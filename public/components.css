@@ -622,6 +622,9 @@ body.has-brandbar:not(.has-dock) { padding-bottom: var(--brandbar-pad); }
 body.has-brandbar .lrdl-toasts { bottom: calc(var(--dock-clear-bottom, 0px) + var(--brandbar-h, 54px) + 32px); }
 /* while the dock's settings card is open it owns the screen */
 body:has(.dock.is-expanded) .brandbar { opacity: 0; pointer-events: none; }
+/* toasts move into the free strip beside the open settings card */
+body.toasts-top .lrdl-toasts { bottom: auto; top: 14px; flex-direction: column; }
+body.toasts-hidden .lrdl-toasts { opacity: 0; pointer-events: none; }
 .brandbar.no-anim, .no-motion .brandbar { animation: none; }
 @media (prefers-reduced-motion: reduce) { .brandbar { animation: none; } }
 @media (max-width: 420px) {

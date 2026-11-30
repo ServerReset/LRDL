@@ -491,11 +491,30 @@
       }
       trap.activate();
     }
+    // While the settings card is open, toasts must not paint over it: park the
+    // stack in whichever free strip is bigger (above or below the card), and
+    // only fall back to invisible-but-announced when the card fills the screen.
+    function syncToastLane() {
+      const body = document.body;
+      body.classList.remove("toasts-hidden");
+      if (!expanded) { body.classList.remove("toasts-top"); return; }
+      const r = nav.getBoundingClientRect();
+      const vv = window.visualViewport;
+      const vh = vv && Math.abs((vv.scale || 1) - 1) < 0.01 ? vv.height : innerHeight;
+      const topGap = Math.max(0, r.top);
+      const bottomGap = Math.max(0, vh - r.bottom);
+      const fits = 64;
+      if (topGap >= fits && topGap >= bottomGap) body.classList.add("toasts-top");
+      else body.classList.remove("toasts-top");
+      if (topGap < fits && bottomGap < fits) body.classList.add("toasts-hidden");
+    }
+
     function settleCard(t) {
       nav.style.width = t.w + "px"; nav.style.height = t.h + "px";
       nav.style.setProperty("--dx", t.x + "px"); nav.style.setProperty("--dy", t.y + "px");
       pos = { x: t.x, y: t.y, w: t.w, h: t.h };
       nav.classList.add("is-settled");
+      syncToastLane();
     }
     function close() {
       if (!expanded) return;
@@ -515,6 +534,7 @@
         expanded = false;
         document.body.style.removeProperty("--lrdl-lane"); delete document.body.dataset.lrdlLane;
         applyBodyEdge(); layoutAlong(); moveHighlight(activeNow(), true);
+        syncToastLane();
         trap.deactivate();
       };
       if (DS.motionOff()) { finish(); return; }
