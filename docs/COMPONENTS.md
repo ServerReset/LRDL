@@ -121,6 +121,12 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   and pass *behind* the dock.
 - While dragging, a dashed **drop-zone ghost** previews the target edge; release
   snaps there.
+- **Docked side panel (wide screens):** expanding the settings at a left/right
+  edge reserves a gutter and the page **reflows to its own width** via
+  `@container page` (section heads stack, grids drop columns) — it is a real
+  reflow beside the panel, not an overlay and not a squeezed wide layout.
+- **Small screens:** the bar's items shrink (46 → 40px ≤420px) so a full bar
+  still fits one row at 320px; callbacks and controls tested down to 320.
 - Pressing the gear expands **the bar itself** — the same element — into a
   **frosted-glass** settings card (`backdrop-filter: blur(30px)` on an ~80% paper
   tint); the content fades/scales in *as* the bar grows, and on close it fades
