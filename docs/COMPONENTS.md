@@ -35,7 +35,8 @@ All four are keyboard-operable and ARIA-complete out of the box:
 - **slider** — `role=slider` + `aria-valuemin/max/now`, Arrow/Home/End, pointer
   drag, animated fill + bubble + tick labels.
 - **disclosure** — `aria-expanded`, height/opacity animation with reduced-motion
-  and hidden-tab fallbacks.
+  and hidden-tab fallbacks; when open the **whole card turns sun-yellow** (not
+  just the header), matching the FAQ fold.
 - **segmented** — `role=radiogroup`/`radio` + `aria-checked`.
 
 Runtime helpers: `UI.setSlider(id, v)`, `UI.setSelect(id, v)`,
@@ -86,13 +87,16 @@ const dock = UI.dock({
 // dock.open(), dock.close(), dock.toggle(), dock.setEdge("bottom"|"top"|"left"|"right")
 ```
 
-A modular bottom bar that works at every size (text on wide, icons on narrow;
-bottom by default, movable to any edge). Its settings pop-out holds **every
-accessibility setting** (theme, reduce motion, high contrast, invert, haptics)
-plus **one app-defined slot** (`appSettings`) for site-specific options. It is
-fully accessible: labelled `<nav>`, `aria-expanded`/`aria-controls`, a focus trap
-for the pop-out, Escape to close, focus return, and reduced-motion support. All
-preferences persist through `DS.prefs`.
+A modular bar that works at every size (text on wide, icons on narrow) and can
+sit on **any of the four edges** (bottom by default). Pressing the gear expands
+**the bar itself** — the very same element — into the settings card, with a
+spring expand and a matching collapse; it is not a separate popover. The
+settings hold **every accessibility setting** (theme, reduce motion, high
+contrast, invert, haptics) plus **one app-defined slot** (`appSettings`). While
+it expands and when it moves edges, the page content shifts around it
+(`body.has-dock` padding, transitioned — the "dance"). Fully accessible:
+labelled `<nav>`, `aria-expanded`/`aria-controls`, focus trap, Escape, focus
+return, reduced-motion. Preferences persist through `DS.prefs`.
 
 ## Feedback runtime
 
