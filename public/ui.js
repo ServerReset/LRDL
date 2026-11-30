@@ -604,13 +604,14 @@
   /* ── shared preferences: theme + accessibility + bar edge ───────────── */
   DS.prefs = (() => {
     const KEY = "lrdl";
-    const DEFAULTS = { theme: "auto", motion: "0", contrast: "0", invert: "0", haptics: "1", edge: "bottom" };
+    const DEFAULTS = { theme: "auto", palette: "default", motion: "0", contrast: "0", invert: "0", haptics: "1", edge: "bottom" };
     const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } };
     const all = () => ({ ...DEFAULTS, ...read() });
     const apply = () => {
       const p = all();
       const root = document.documentElement;
       if (p.theme === "auto") root.removeAttribute("data-theme"); else root.dataset.theme = p.theme;
+      if (!p.palette || p.palette === "default") root.removeAttribute("data-palette"); else root.dataset.palette = p.palette;
       root.classList.toggle("no-motion", p.motion === "1");
       root.classList.toggle("high-contrast", p.contrast === "1");
       root.classList.toggle("invert-colors", p.invert === "1");

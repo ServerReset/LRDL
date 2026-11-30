@@ -601,7 +601,7 @@ body[data-lrdl-lane="right"] .lrdl-toasts { left: calc(50% - (var(--lrdl-lane, 0
   box-shadow: var(--drop-2), inset 0 1px 0 var(--sheen);
   max-width: calc(100% - 24px);
   animation: brandbar-in 0.42s var(--spring);
-  transition: bottom var(--dur-slow) var(--ease);
+  transition: bottom var(--dur-slow) var(--ease), opacity var(--dur) var(--ease);
 }
 .brandbar[hidden] { display: none; }
 .brandbar-name {
@@ -620,6 +620,8 @@ a.brandbar-name:hover em, a.brandbar-name:focus-visible em { text-decoration: un
 body.has-brandbar { --brandbar-pad: calc(var(--brandbar-h, 54px) + 46px); }
 body.has-brandbar:not(.has-dock) { padding-bottom: var(--brandbar-pad); }
 body.has-brandbar .lrdl-toasts { bottom: calc(var(--dock-clear-bottom, 0px) + var(--brandbar-h, 54px) + 32px); }
+/* while the dock's settings card is open it owns the screen */
+body:has(.dock.is-expanded) .brandbar { opacity: 0; pointer-events: none; }
 .brandbar.no-anim, .no-motion .brandbar { animation: none; }
 @media (prefers-reduced-motion: reduce) { .brandbar { animation: none; } }
 @media (max-width: 420px) {

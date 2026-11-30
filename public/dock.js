@@ -45,6 +45,9 @@
         <fieldset class="set-group"><legend>Theme</legend>
           <div class="segset" data-pref="theme"><button type="button" data-theme-choice="auto">Auto</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button></div>
         </fieldset>
+        <fieldset class="set-group"><legend>Palette</legend>
+          <div class="segset" data-pref="palette"><button type="button" data-palette-choice="default">Default</button><button type="button" data-palette-choice="blueprint">Blueprint</button><button type="button" data-palette-choice="newsprint">Newsprint</button></div>
+        </fieldset>
         <fieldset class="set-group"><legend>Accessibility</legend>
           ${UI.switch({ id: "lrdl-motion", label: "Reduce motion", hint: "No confetti, floats or springs" })}
           ${UI.switch({ id: "lrdl-contrast", label: "High contrast", hint: "Stronger borders, black on white" })}
@@ -528,6 +531,7 @@
       const p = P.all();
       panel.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === p.theme)));
       panel.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.edgeChoice === edge)));
+      panel.querySelectorAll("[data-palette-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.paletteChoice === (p.palette || "default"))));
       const m = panel.querySelector("#lrdl-motion"); if (m) m.checked = p.motion === "1";
       const c = panel.querySelector("#lrdl-contrast"); if (c) c.checked = p.contrast === "1";
       const iv = panel.querySelector("#lrdl-invert"); if (iv) iv.checked = p.invert === "1";
@@ -542,6 +546,8 @@
       if (t) { P.set("theme", t.dataset.themeChoice); reflect(); onSettingsChange("theme"); return; }
       const d = e.target.closest("[data-edge-choice]");
       if (d) { place(d.dataset.edgeChoice, true); onSettingsChange("edge"); }
+      const pal = e.target.closest("[data-palette-choice]");
+      if (pal) { P.set("palette", pal.dataset.paletteChoice); reflect(); onSettingsChange("palette"); }
     });
     [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"], ["lrdl-haptics", "haptics"]].forEach(([id, key]) => {
       const el = panel.querySelector("#" + id);
