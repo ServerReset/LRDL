@@ -273,6 +273,20 @@
     /* ── place: move to an edge, reorienting if needed ────────────────── */
     function place(e, animate) {
       if (!nav) return;
+      // While the card is open the bar isn't there: move the card instead of
+      // collapsing it. (The auto-nav observer calls place() on every DOM change —
+      // a toast appearing must not shrink the settings panel back to a bar.)
+      if (expanded) {
+        edge = e;
+        nav.dataset.edge = e;
+        P.set("edge", e);
+        reflect();
+        const t = cardTarget();
+        settleCard(t);
+        applyBodyEdge();
+        dockLane(edge, t.w);
+        return;
+      }
       edge = e;
       nav.dataset.edge = e;
       const targetV = e === "left" || e === "right";

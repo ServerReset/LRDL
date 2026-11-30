@@ -99,7 +99,7 @@
 
   UI.segmented = ({ kind, options, value }) => `
     <div class="seg seg-${esc(kind)}" data-lrdl role="radiogroup" aria-label="${esc(kind)}">
-      ${options.map((o) => `<button class="seg-btn ${o.id === value ? "on" : ""}" type="button" data-${esc(kind)}="${esc(o.id)}" role="radio" aria-checked="${o.id === value}"><b>${esc(o.label)}</b>${o.sub ? `<i>${esc(o.sub)}</i>` : ""}</button>`).join("")}
+      ${options.map((o) => `<button class="seg-btn ${o.id === value ? "on" : ""}" type="button" data-${esc(kind)}="${esc(o.id)}" data-seg-id="${esc(o.id)}" role="radio" aria-checked="${o.id === value}" tabindex="${o.id === value ? "0" : "-1"}"><b>${esc(o.label)}</b>${o.sub ? `<i>${esc(o.sub)}</i>` : ""}</button>`).join("")}
     </div>`;
 
   /* ── atoms ──────────────────────────────────────────────────────────── */
@@ -271,6 +271,42 @@
     if (fire) input.dispatchEvent(new Event("change", { bubbles: true }));
     closeSelect(el);
   }
+
+  /* ── segmented: click + arrow keys pick one option ──────────────────── */
+  function chooseSeg(btn) {
+    const root = btn.closest(".seg");
+    if (!root) return;
+    root.querySelectorAll(".seg-btn").forEach((b) => {
+      const on = b === btn;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    btn.classList.remove("pop");
+    void btn.offsetWidth;
+    btn.classList.add("pop");
+    root.dispatchEvent(new CustomEvent("segchange", { bubbles: true, detail: { id: btn.dataset.segId } }));
+    root.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest(".seg .seg-btn");
+    if (b) chooseSeg(b);
+  });
+  document.addEventListener("keydown", (ev) => {
+    const b = ev.target.closest(".seg .seg-btn");
+    if (!b) return;
+    const k = ev.key;
+    if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(k)) return;
+    ev.preventDefault();
+    const list = [...b.closest(".seg").querySelectorAll(".seg-btn")];
+    let i = list.indexOf(b);
+    if (k === "Home") i = 0;
+    else if (k === "End") i = list.length - 1;
+    else if (k === "ArrowRight" || k === "ArrowDown") i = (i + 1) % list.length;
+    else i = (i - 1 + list.length) % list.length;
+    list[i].focus();
+    chooseSeg(list[i]);
+  });
 
   document.addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-select-btn]");
