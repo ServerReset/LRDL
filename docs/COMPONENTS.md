@@ -41,6 +41,14 @@ All four are keyboard-operable and ARIA-complete out of the box:
 Runtime helpers: `UI.setSlider(id, v)`, `UI.setSelect(id, v)`,
 `UI.toggleDisc(idOrEl, open)`.
 
+```js
+UI.checkbox({ id, name, label, hint, checked, cls })   // custom, accessible check
+UI.switch({ id, name, label, hint, checked, cls })     // sliding on/off (role=switch)
+```
+
+Both use a visually-hidden native input + a styled box/track, so they stay
+keyboard- and screen-reader-native while looking like LRDL.
+
 ## Atoms
 
 ```js
@@ -67,13 +75,24 @@ so a page stays readable and SEO-friendly without JavaScript.
 
 ## The floating bar (dock)
 
-The movable glass dock (drag, fling, edge-snap, morph into a settings card, the
-active blob, lane inset) is the reference floating bar. Its look comes from the
-shared tokens (`30% paper + blur(22px) saturate(1.7)`, `--spring`) and its
-accessibility is shared (`DS.a11y.focusTrap`, labelled `<nav>`, forced-colours,
-reduced-motion). The physics currently live in the front door
-(`lordreset/public/assets/js/site.js`); packaging them as a `UI.dock(config)`
-factory in LRDL is the next extraction.
+```js
+const dock = UI.dock({
+  label: "Site",
+  settingsTitle: "Settings",
+  items: [{ href: "#top", label: "Home", icon: "<path …/>", current: true }, …],
+  appSettings: [{ id: "sound", label: "Sound", hint: "…", checked: true, onChange(v) {} }],
+  onSettingsChange(key) {},
+});
+// dock.open(), dock.close(), dock.toggle(), dock.setEdge("bottom"|"top"|"left"|"right")
+```
+
+A modular bottom bar that works at every size (text on wide, icons on narrow;
+bottom by default, movable to any edge). Its settings pop-out holds **every
+accessibility setting** (theme, reduce motion, high contrast, invert, haptics)
+plus **one app-defined slot** (`appSettings`) for site-specific options. It is
+fully accessible: labelled `<nav>`, `aria-expanded`/`aria-controls`, a focus trap
+for the pop-out, Escape to close, focus return, and reduced-motion support. All
+preferences persist through `DS.prefs`.
 
 ## Feedback runtime
 
