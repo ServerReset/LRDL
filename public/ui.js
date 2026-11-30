@@ -524,126 +524,221 @@
   const GEAR = '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
 
   UI.dock = (config = {}) => {
+    const P = DS.prefs;
     const {
       items = [], label = "Site", settingsTitle = "Settings",
-      appSettings = [], appSettingsTitle = "This app", defaultEdge = "bottom",
-      onSettingsChange = () => {},
+      appSettings = [], appSettingsTitle = "This app",
+      defaultEdge = "bottom", onSettingsChange = () => {},
     } = config;
-    const P = DS.prefs;
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    let edge = P.get("edge") || defaultEdge || "bottom";
 
     const nav = document.createElement("nav");
     nav.className = "dock";
+    nav.dataset.edge = edge;
     nav.setAttribute("aria-label", label);
-    nav.dataset.edge = P.get("edge") || defaultEdge;
-    nav.innerHTML = `<div class="dock-bar">${items.map((it) =>
-      `<a class="dock-link" href="${esc(it.href)}"${it.current ? ' aria-current="page"' : ""}>${it.icon ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg>` : ""}<span class="dock-text">${esc(it.label)}</span></a>`
-    ).join("")}<button class="dock-gear" type="button" aria-label="${esc(settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button></div>`;
-    document.body.appendChild(nav);
-    document.body.classList.add("has-dock");
-    document.body.dataset.edge = nav.dataset.edge;
+    nav.style.setProperty("--dx", "0px");
+    nav.style.setProperty("--dy", "0px");
 
-    const pop = document.createElement("section");
-    pop.className = "settings-pop";
-    pop.id = "lrdl-settings";
-    pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-label", settingsTitle);
-    pop.hidden = true;
     const appHTML = appSettings.length
       ? `<fieldset class="set-group"><legend>${esc(appSettingsTitle)}</legend>${appSettings.map((s) => UI.switch({ id: `lrdl-app-${esc(s.id)}`, label: s.label, hint: s.hint || "", checked: !!s.checked })).join("")}</fieldset>`
       : "";
-    pop.innerHTML = `
-      <div class="settings-head"><h2>${esc(settingsTitle)}</h2><button class="sheet-close" type="button" aria-label="Close settings">×</button></div>
-      <fieldset class="set-group"><legend>Theme</legend>
-        <div class="segset" data-pref="theme">
-          <button type="button" data-theme-choice="auto">Auto</button>
-          <button type="button" data-theme-choice="light">Light</button>
-          <button type="button" data-theme-choice="dark">Dark</button>
-        </div>
-      </fieldset>
-      <fieldset class="set-group"><legend>Accessibility</legend>
-        ${UI.switch({ id: "lrdl-motion", label: "Reduce motion", hint: "No confetti, floats or springs" })}
-        ${UI.switch({ id: "lrdl-contrast", label: "High contrast", hint: "Stronger borders, black on white" })}
-        ${UI.switch({ id: "lrdl-invert", label: "Invert colours", hint: "Full-page colour inversion" })}
-        ${UI.switch({ id: "lrdl-haptics", label: "Haptics", hint: "Vibration on taps and snaps" })}
-      </fieldset>
-      <fieldset class="set-group"><legend>Bar position</legend>
-        <div class="segset" data-pref="edge">
-          <button type="button" data-edge-choice="bottom">Bottom</button>
-          <button type="button" data-edge-choice="top">Top</button>
-          <button type="button" data-edge-choice="left">Left</button>
-          <button type="button" data-edge-choice="right">Right</button>
-        </div>
-      </fieldset>
-      ${appHTML}
-      <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>`;
-    document.body.appendChild(pop);
+
+    nav.innerHTML = `
+      <div class="dock-bar">
+        ${items.map((it) => `<a class="dock-link" href="${esc(it.href)}"${it.current ? ' aria-current="page"' : ""}>${it.icon ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg>` : ""}<span class="dock-text">${esc(it.label)}</span></a>`).join("")}
+        <button class="dock-gear" type="button" aria-label="${esc(settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button>
+      </div>
+      <section class="dock-settings" id="lrdl-settings" aria-label="${esc(settingsTitle)}" hidden>
+        <div class="settings-head"><h2>${esc(settingsTitle)}</h2><button class="sheet-close" type="button" aria-label="Close settings">×</button></div>
+        <fieldset class="set-group"><legend>Theme</legend>
+          <div class="segset" data-pref="theme">
+            <button type="button" data-theme-choice="auto">Auto</button>
+            <button type="button" data-theme-choice="light">Light</button>
+            <button type="button" data-theme-choice="dark">Dark</button>
+          </div>
+        </fieldset>
+        <fieldset class="set-group"><legend>Accessibility</legend>
+          ${UI.switch({ id: "lrdl-motion", label: "Reduce motion", hint: "No confetti, floats or springs" })}
+          ${UI.switch({ id: "lrdl-contrast", label: "High contrast", hint: "Stronger borders, black on white" })}
+          ${UI.switch({ id: "lrdl-invert", label: "Invert colours", hint: "Full-page colour inversion" })}
+          ${UI.switch({ id: "lrdl-haptics", label: "Haptics", hint: "Vibration on taps and snaps" })}
+        </fieldset>
+        <fieldset class="set-group"><legend>Bar edge</legend>
+          <div class="segset" data-pref="edge">
+            <button type="button" data-edge-choice="bottom">Bottom</button>
+            <button type="button" data-edge-choice="top">Top</button>
+            <button type="button" data-edge-choice="left">Left</button>
+            <button type="button" data-edge-choice="right">Right</button>
+          </div>
+        </fieldset>
+        ${appHTML}
+        <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>
+      </section>`;
+    document.body.appendChild(nav);
+    document.body.classList.add("has-dock");
+    document.documentElement.classList.add("has-dock");
+    document.body.dataset.edge = edge;
+    document.documentElement.dataset.edge = edge;
 
     const gear = nav.querySelector(".dock-gear");
-    const closeBtn = pop.querySelector(".sheet-close");
-    const trap = DS.a11y.focusTrap(pop, { onEscape: close, returnTo: gear });
+    const panel = nav.querySelector(".dock-settings");
+    const closeBtn = panel.querySelector(".sheet-close");
+    const trap = DS.a11y.focusTrap(panel, { onEscape: close, returnTo: gear });
+
+    let expanded = false;
+    let anim = null;
+
+    function barTarget(w, h) {
+      const gap = 14, vw = innerWidth, vh = innerHeight;
+      let x, y;
+      if (edge === "bottom") { x = (vw - w) / 2; y = vh - h - gap; }
+      else if (edge === "top") { x = (vw - w) / 2; y = gap; }
+      else if (edge === "left") { x = gap; y = (vh - h) / 2; }
+      else { x = vw - w - gap; y = (vh - h) / 2; }
+      return { x: clamp(x, 8, Math.max(8, vw - w - 8)), y: clamp(y, 8, Math.max(8, vh - h - 8)), w, h };
+    }
+
+    function placeBar(instant) {
+      if (expanded) return;
+      const w = nav.offsetWidth, h = nav.offsetHeight;
+      const t = barTarget(w, h);
+      if (!instant) nav.classList.add("no-anim");
+      nav.style.setProperty("--dx", t.x + "px");
+      nav.style.setProperty("--dy", t.y + "px");
+      void nav.offsetWidth;
+      nav.classList.remove("no-anim");
+    }
+
+    function cardTarget() {
+      const m = 14, vw = innerWidth, vh = innerHeight;
+      const w = Math.round(Math.min(420, Math.max(212, vw * 0.44)));
+      const wasHidden = panel.hidden;
+      nav.style.width = w + "px";
+      panel.hidden = false;
+      const natural = Math.min(panel.scrollHeight + 4, vh - 2 * m - 8);
+      panel.hidden = wasHidden;
+      nav.style.width = "";
+      const h = natural;
+      let x, y;
+      if (edge === "bottom") { x = (vw - w) / 2; y = vh - h - m; }
+      else if (edge === "top") { x = (vw - w) / 2; y = m; }
+      else if (edge === "left") { x = m; y = (vh - h) / 2; }
+      else { x = vw - w - m; y = (vh - h) / 2; }
+      return { x: clamp(x, 8, Math.max(8, vw - w - 8)), y: clamp(y, 8, Math.max(8, vh - h - 8)), w, h };
+    }
+
+    function settle(t) {
+      nav.style.width = t.w + "px";
+      nav.style.height = t.h + "px";
+      nav.style.setProperty("--dx", t.x + "px");
+      nav.style.setProperty("--dy", t.y + "px");
+    }
+    function cancelAnim() { if (anim) { try { anim.cancel(); } catch (_) {} anim = null; } }
+
+    function open() {
+      if (expanded) return;
+      expanded = true;
+      const from = nav.getBoundingClientRect();
+      const fromBG = getComputedStyle(nav).backgroundColor;
+      nav.classList.add("is-expanded");
+      panel.hidden = false;
+      const to = cardTarget();
+      const toBG = getComputedStyle(nav).backgroundColor;
+      gear.setAttribute("aria-expanded", "true");
+      cancelAnim();
+      if (DS.motionOff()) {
+        settle(to); nav.classList.add("is-settled");
+      } else {
+        nav.classList.add("is-animating");
+        anim = nav.animate([
+          { width: from.width + "px", height: from.height + "px", transform: `translate3d(${from.left}px, ${from.top}px, 0)`, borderRadius: "34px", backgroundColor: fromBG },
+          { width: to.w + "px", height: to.h + "px", transform: `translate3d(${to.x}px, ${to.y}px, 0)`, borderRadius: "22px", backgroundColor: toBG },
+        ], { duration: 460, easing: "cubic-bezier(0.22, 1.04, 0.3, 1)", fill: "both" });
+        anim.onfinish = () => { cancelAnim(); settle(to); nav.classList.add("is-settled"); };
+      }
+      trap.activate();
+      DS.haptic(6);
+    }
+
+    function close() {
+      if (!expanded) return;
+      gear.setAttribute("aria-expanded", "false");
+      const from = nav.getBoundingClientRect();
+      nav.classList.add("no-anim");
+      nav.classList.remove("is-expanded", "is-settled", "is-animating");
+      nav.style.width = ""; nav.style.height = "";
+      const bw = nav.offsetWidth, bh = nav.offsetHeight;
+      const to = barTarget(bw, bh);
+      nav.classList.add("is-expanded");
+      nav.style.width = from.width + "px"; nav.style.height = from.height + "px";
+      panel.hidden = false;
+      nav.classList.remove("no-anim");
+      cancelAnim();
+      const finish = () => {
+        cancelAnim();
+        nav.classList.remove("is-expanded", "is-settled", "is-animating");
+        panel.hidden = true;
+        nav.style.width = ""; nav.style.height = "";
+        nav.style.setProperty("--dx", to.x + "px");
+        nav.style.setProperty("--dy", to.y + "px");
+        expanded = false;
+        trap.deactivate();
+      };
+      if (DS.motionOff()) { finish(); return; }
+      anim = nav.animate([
+        { width: from.width + "px", height: from.height + "px", transform: `translate3d(${from.left}px, ${from.top}px, 0)`, borderRadius: "22px" },
+        { width: to.w + "px", height: to.h + "px", transform: `translate3d(${to.x}px, ${to.y}px, 0)`, borderRadius: "34px" },
+      ], { duration: 400, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "both" });
+      anim.onfinish = finish;
+    }
+
+    const toggle = () => (expanded ? close() : open());
 
     function reflect() {
       const p = P.all();
-      pop.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === p.theme)));
-      pop.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.edgeChoice === nav.dataset.edge)));
-      const m = pop.querySelector("#lrdl-motion"); if (m) m.checked = p.motion === "1";
-      const c = pop.querySelector("#lrdl-contrast"); if (c) c.checked = p.contrast === "1";
-      const iv = pop.querySelector("#lrdl-invert"); if (iv) iv.checked = p.invert === "1";
-      const h = pop.querySelector("#lrdl-haptics"); if (h) h.checked = p.haptics !== "0";
+      panel.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === p.theme)));
+      panel.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.edgeChoice === edge)));
+      const m = panel.querySelector("#lrdl-motion"); if (m) m.checked = p.motion === "1";
+      const c = panel.querySelector("#lrdl-contrast"); if (c) c.checked = p.contrast === "1";
+      const iv = panel.querySelector("#lrdl-invert"); if (iv) iv.checked = p.invert === "1";
+      const h = panel.querySelector("#lrdl-haptics"); if (h) h.checked = p.haptics !== "0";
     }
+
     function setEdge(e) {
-      nav.dataset.edge = e; document.body.dataset.edge = e; P.set("edge", e);
-      reflect(); positionPop(); DS.haptic(8);
+      edge = e;
+      nav.dataset.edge = e;
+      document.body.dataset.edge = e;
+      document.documentElement.dataset.edge = e;
+      P.set("edge", e);
+      if (expanded) settle(cardTarget()); else placeBar(false);
+      reflect();
+      DS.haptic(8);
     }
-    function positionPop() {
-      if (pop.hidden) return;
-      const gap = 12, m = 12;
-      const r = nav.getBoundingClientRect();
-      const pw = pop.offsetWidth, ph = pop.offsetHeight;
-      const edge = nav.dataset.edge;
-      let left, top;
-      if (edge === "bottom") { left = r.left + r.width / 2 - pw / 2; top = r.top - ph - gap; }
-      else if (edge === "top") { left = r.left + r.width / 2 - pw / 2; top = r.bottom + gap; }
-      else if (edge === "left") { left = r.right + gap; top = r.top + r.height / 2 - ph / 2; }
-      else { left = r.left - pw - gap; top = r.top + r.height / 2 - ph / 2; }
-      pop.style.left = Math.min(Math.max(m, left), innerWidth - pw - m) + "px";
-      pop.style.top = Math.min(Math.max(m, top), innerHeight - ph - m) + "px";
-    }
-    function open() {
-      if (!pop.hidden) return;
-      reflect(); pop.hidden = false; pop.classList.add("show");
-      gear.setAttribute("aria-expanded", "true"); positionPop(); trap.activate(); DS.haptic(6);
-    }
-    function close() {
-      if (pop.hidden) return;
-      pop.classList.remove("show"); gear.setAttribute("aria-expanded", "false"); trap.deactivate();
-      setTimeout(() => { if (!pop.classList.contains("show")) pop.hidden = true; }, 240);
-    }
-    const toggle = () => (pop.hidden ? open() : close());
 
     gear.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
     closeBtn.addEventListener("click", close);
-    document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target) && !gear.contains(e.target)) close(); }, true);
-    addEventListener("resize", positionPop);
-    addEventListener("scroll", positionPop, { passive: true });
+    document.addEventListener("click", (e) => { if (expanded && !nav.contains(e.target)) close(); }, true);
+    addEventListener("resize", () => { if (expanded) settle(cardTarget()); else placeBar(false); });
 
-    pop.addEventListener("click", (e) => {
+    panel.addEventListener("click", (e) => {
       const t = e.target.closest("[data-theme-choice]");
       if (t) { P.set("theme", t.dataset.themeChoice); reflect(); DS.haptic(6); onSettingsChange("theme"); return; }
       const d = e.target.closest("[data-edge-choice]");
       if (d) { setEdge(d.dataset.edgeChoice); onSettingsChange("edge"); }
     });
     [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"], ["lrdl-haptics", "haptics"]].forEach(([id, key]) => {
-      const el = pop.querySelector("#" + id);
+      const el = panel.querySelector("#" + id);
       if (el) el.addEventListener("change", (e) => { P.set(key, e.target.checked ? "1" : "0"); DS.haptic(8); onSettingsChange(key); });
     });
     appSettings.forEach((s) => {
-      const el = pop.querySelector("#lrdl-app-" + CSS.escape(s.id));
+      const el = panel.querySelector("#lrdl-app-" + CSS.escape(s.id));
       if (el) el.addEventListener("change", (e) => { if (s.onChange) s.onChange(e.target.checked); DS.haptic(8); });
     });
 
-    requestAnimationFrame(() => { nav.classList.add("is-ready"); reflect(); });
-    return { el: nav, pop, open, close, toggle, setEdge, refresh: reflect };
+    requestAnimationFrame(() => { nav.classList.add("is-ready"); placeBar(true); reflect(); });
+
+    return { el: nav, open, close, toggle, setEdge, refresh: reflect };
   };
 
   window.DS = DS;
