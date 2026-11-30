@@ -308,8 +308,11 @@ behaviour follows automatically:
 - **Reserved band (hard shell).** A top/bottom bar owns a band the page cannot
   enter: `html.lrdl-shell body` becomes the scroller (`position: fixed`, inset
   by the bar band), so content is clipped at the band edge at every scroll
-  position — not covered, not masked. The band is released with the same
-  real-time transition when the bar is picked up.
+  position — not covered, not masked. The scrollport's edge is **flush with the
+  bar's edge** (`scrollport.bottom === bar.top`, no slack), and the band is
+  released with the same real-time transition when the bar is picked up.
+  `window.__dock.audit()` reports the invariant (`reserved`), plus visible and
+  raw-box counts, so it can be checked live.
 - **Picked up = space released.** The moment a drag starts, the reserved band
   is dropped (`body.is-floating-dock { padding: 0 }`, 0.36s transition) and the
   page reclaims the width in real time. The bar also lifts, scales and expands
