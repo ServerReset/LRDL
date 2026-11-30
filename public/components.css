@@ -339,3 +339,59 @@ button.row:hover .row-sub { color: #3a352c; }
 }
 .callout p { margin: 0; }
 .callout .pill { border-color: #15130f; color: #15130f; }
+
+/* ── checkbox: a custom, keyboard-friendly check (no bare native box) ─── */
+.check {
+  display: flex; align-items: flex-start; gap: var(--s3);
+  padding: 10px 0; cursor: pointer; position: relative;
+}
+.check input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.check-box {
+  flex: none; width: 22px; height: 22px; margin-top: 1px;
+  border: 2px solid var(--ink); border-radius: 6px; background: var(--white);
+  display: grid; place-items: center;
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.check-box::after {
+  content: ""; width: 11px; height: 6px; margin-top: -3px;
+  border-left: 3px solid var(--paper); border-bottom: 3px solid var(--paper);
+  transform: rotate(-45deg) scale(0.4); opacity: 0;
+  transition: transform 0.2s var(--spring), opacity 0.15s var(--ease);
+}
+.check input:checked + .check-box { background: var(--ink); border-color: var(--ink); }
+.check input:checked + .check-box::after { transform: rotate(-45deg) scale(1); opacity: 1; }
+.check input:focus-visible + .check-box { outline: 3px solid var(--rust); outline-offset: 3px; }
+.check-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.check-text b { font-size: 13.5px; font-weight: 700; }
+.check-text small { font-size: 10.5px; line-height: 1.35; color: var(--ink-soft); }
+
+/* ── switch: a sliding on/off (same accessible pattern) ───────────────── */
+.switch {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+  padding: 10px 0; cursor: pointer; position: relative;
+}
+.switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.switch-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.switch-text b { font-size: 13.5px; font-weight: 700; }
+.switch-text small { font-size: 10.5px; line-height: 1.35; color: var(--ink-soft); }
+.switch-track {
+  flex: none; width: 46px; height: 26px; border: 2px solid var(--ink); border-radius: var(--pill);
+  background: var(--white); position: relative; transition: background 0.2s var(--ease);
+}
+.switch-track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--ink); transition: transform 0.25s var(--spring), background 0.2s;
+}
+.switch input:checked + .switch-track { background: var(--mint); }
+.switch input:checked + .switch-track::after { transform: translateX(20px); }
+.switch input:focus-visible + .switch-track { outline: 3px solid var(--rust); outline-offset: 3px; }
+
+/* ── settings segmented pill group (used by the dock settings) ────────── */
+.segset { display: flex; gap: 6px; flex-wrap: wrap; }
+.segset button {
+  border: 2px solid var(--ink); background: transparent; color: var(--ink);
+  border-radius: var(--pill); padding: 7px 11px; cursor: pointer;
+  font-family: var(--sans); font-variation-settings: "wdth" 110, "wght" 700; font-size: 12px; line-height: 1;
+}
+.segset button:hover { background: var(--sun); color: #15130f; }
+.segset button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

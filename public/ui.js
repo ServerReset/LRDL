@@ -118,6 +118,20 @@
 
   UI.callout = ({ body = "", cls = "" }) => `<div class="callout ${cls}">${body}</div>`;
 
+  UI.checkbox = ({ id = "", name = "", label = "", hint = "", checked = false, cls = "" }) => `
+    <label class="check ${cls}">
+      <input type="checkbox"${id ? ` id="${id}"` : ""}${name ? ` name="${name}"` : ""}${checked ? " checked" : ""}>
+      <span class="check-box" aria-hidden="true"></span>
+      <span class="check-text"><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>
+    </label>`;
+
+  UI.switch = ({ id = "", name = "", label = "", hint = "", checked = false, cls = "" }) => `
+    <label class="switch ${cls}">
+      <span class="switch-text"><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>
+      <input type="checkbox" role="switch"${id ? ` id="${id}"` : ""}${name ? ` name="${name}"` : ""}${checked ? " checked" : ""}>
+      <span class="switch-track" aria-hidden="true"></span>
+    </label>`;
+
   UI.hero = ({ masthead = "", title = "", lede = "", actions = "", foot = "" }) => `
     <section class="hero"><div class="wrap">
       ${masthead ? `<p class="masthead rise"><span class="masthead-dot" aria-hidden="true"></span>${masthead}</p>` : ""}
@@ -483,6 +497,154 @@
     motionOff: () => DS.motionOff(),
   };
   DS.a11y = a11y;
+
+  /* ── shared preferences: theme + accessibility + bar edge ───────────── */
+  DS.prefs = (() => {
+    const KEY = "lrdl";
+    const DEFAULTS = { theme: "auto", motion: "0", contrast: "0", invert: "0", haptics: "1", edge: "bottom" };
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } };
+    const all = () => ({ ...DEFAULTS, ...read() });
+    const apply = () => {
+      const p = all();
+      const root = document.documentElement;
+      if (p.theme === "auto") root.removeAttribute("data-theme"); else root.dataset.theme = p.theme;
+      root.classList.toggle("no-motion", p.motion === "1");
+      root.classList.toggle("high-contrast", p.contrast === "1");
+      root.classList.toggle("invert-colors", p.invert === "1");
+      DS.setHaptics(p.haptics !== "0");
+      return p;
+    };
+    const set = (k, v) => { const o = all(); o[k] = v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) {} apply(); };
+    const reset = () => { try { localStorage.removeItem(KEY); } catch (_) {} apply(); };
+    apply();
+    return { get: (k) => all()[k], all, set, apply, reset, KEY, DEFAULTS };
+  })();
+
+  /* ── UI.dock — modular bottom bar + settings pop-out ────────────────── */
+  const GEAR = '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+
+  UI.dock = (config = {}) => {
+    const {
+      items = [], label = "Site", settingsTitle = "Settings",
+      appSettings = [], appSettingsTitle = "This app", defaultEdge = "bottom",
+      onSettingsChange = () => {},
+    } = config;
+    const P = DS.prefs;
+
+    const nav = document.createElement("nav");
+    nav.className = "dock";
+    nav.setAttribute("aria-label", label);
+    nav.dataset.edge = P.get("edge") || defaultEdge;
+    nav.innerHTML = `<div class="dock-bar">${items.map((it) =>
+      `<a class="dock-link" href="${esc(it.href)}"${it.current ? ' aria-current="page"' : ""}>${it.icon ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg>` : ""}<span class="dock-text">${esc(it.label)}</span></a>`
+    ).join("")}<button class="dock-gear" type="button" aria-label="${esc(settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button></div>`;
+    document.body.appendChild(nav);
+    document.body.classList.add("has-dock");
+    document.body.dataset.edge = nav.dataset.edge;
+
+    const pop = document.createElement("section");
+    pop.className = "settings-pop";
+    pop.id = "lrdl-settings";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", settingsTitle);
+    pop.hidden = true;
+    const appHTML = appSettings.length
+      ? `<fieldset class="set-group"><legend>${esc(appSettingsTitle)}</legend>${appSettings.map((s) => UI.switch({ id: `lrdl-app-${esc(s.id)}`, label: s.label, hint: s.hint || "", checked: !!s.checked })).join("")}</fieldset>`
+      : "";
+    pop.innerHTML = `
+      <div class="settings-head"><h2>${esc(settingsTitle)}</h2><button class="sheet-close" type="button" aria-label="Close settings">×</button></div>
+      <fieldset class="set-group"><legend>Theme</legend>
+        <div class="segset" data-pref="theme">
+          <button type="button" data-theme-choice="auto">Auto</button>
+          <button type="button" data-theme-choice="light">Light</button>
+          <button type="button" data-theme-choice="dark">Dark</button>
+        </div>
+      </fieldset>
+      <fieldset class="set-group"><legend>Accessibility</legend>
+        ${UI.switch({ id: "lrdl-motion", label: "Reduce motion", hint: "No confetti, floats or springs" })}
+        ${UI.switch({ id: "lrdl-contrast", label: "High contrast", hint: "Stronger borders, black on white" })}
+        ${UI.switch({ id: "lrdl-invert", label: "Invert colours", hint: "Full-page colour inversion" })}
+        ${UI.switch({ id: "lrdl-haptics", label: "Haptics", hint: "Vibration on taps and snaps" })}
+      </fieldset>
+      <fieldset class="set-group"><legend>Bar position</legend>
+        <div class="segset" data-pref="edge">
+          <button type="button" data-edge-choice="bottom">Bottom</button>
+          <button type="button" data-edge-choice="top">Top</button>
+          <button type="button" data-edge-choice="left">Left</button>
+          <button type="button" data-edge-choice="right">Right</button>
+        </div>
+      </fieldset>
+      ${appHTML}
+      <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>`;
+    document.body.appendChild(pop);
+
+    const gear = nav.querySelector(".dock-gear");
+    const closeBtn = pop.querySelector(".sheet-close");
+    const trap = DS.a11y.focusTrap(pop, { onEscape: close, returnTo: gear });
+
+    function reflect() {
+      const p = P.all();
+      pop.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === p.theme)));
+      pop.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.edgeChoice === nav.dataset.edge)));
+      const m = pop.querySelector("#lrdl-motion"); if (m) m.checked = p.motion === "1";
+      const c = pop.querySelector("#lrdl-contrast"); if (c) c.checked = p.contrast === "1";
+      const iv = pop.querySelector("#lrdl-invert"); if (iv) iv.checked = p.invert === "1";
+      const h = pop.querySelector("#lrdl-haptics"); if (h) h.checked = p.haptics !== "0";
+    }
+    function setEdge(e) {
+      nav.dataset.edge = e; document.body.dataset.edge = e; P.set("edge", e);
+      reflect(); positionPop(); DS.haptic(8);
+    }
+    function positionPop() {
+      if (pop.hidden) return;
+      const gap = 12, m = 12;
+      const r = nav.getBoundingClientRect();
+      const pw = pop.offsetWidth, ph = pop.offsetHeight;
+      const edge = nav.dataset.edge;
+      let left, top;
+      if (edge === "bottom") { left = r.left + r.width / 2 - pw / 2; top = r.top - ph - gap; }
+      else if (edge === "top") { left = r.left + r.width / 2 - pw / 2; top = r.bottom + gap; }
+      else if (edge === "left") { left = r.right + gap; top = r.top + r.height / 2 - ph / 2; }
+      else { left = r.left - pw - gap; top = r.top + r.height / 2 - ph / 2; }
+      pop.style.left = Math.min(Math.max(m, left), innerWidth - pw - m) + "px";
+      pop.style.top = Math.min(Math.max(m, top), innerHeight - ph - m) + "px";
+    }
+    function open() {
+      if (!pop.hidden) return;
+      reflect(); pop.hidden = false; pop.classList.add("show");
+      gear.setAttribute("aria-expanded", "true"); positionPop(); trap.activate(); DS.haptic(6);
+    }
+    function close() {
+      if (pop.hidden) return;
+      pop.classList.remove("show"); gear.setAttribute("aria-expanded", "false"); trap.deactivate();
+      setTimeout(() => { if (!pop.classList.contains("show")) pop.hidden = true; }, 240);
+    }
+    const toggle = () => (pop.hidden ? open() : close());
+
+    gear.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target) && !gear.contains(e.target)) close(); }, true);
+    addEventListener("resize", positionPop);
+    addEventListener("scroll", positionPop, { passive: true });
+
+    pop.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-theme-choice]");
+      if (t) { P.set("theme", t.dataset.themeChoice); reflect(); DS.haptic(6); onSettingsChange("theme"); return; }
+      const d = e.target.closest("[data-edge-choice]");
+      if (d) { setEdge(d.dataset.edgeChoice); onSettingsChange("edge"); }
+    });
+    [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"], ["lrdl-haptics", "haptics"]].forEach(([id, key]) => {
+      const el = pop.querySelector("#" + id);
+      if (el) el.addEventListener("change", (e) => { P.set(key, e.target.checked ? "1" : "0"); DS.haptic(8); onSettingsChange(key); });
+    });
+    appSettings.forEach((s) => {
+      const el = pop.querySelector("#lrdl-app-" + CSS.escape(s.id));
+      if (el) el.addEventListener("change", (e) => { if (s.onChange) s.onChange(e.target.checked); DS.haptic(8); });
+    });
+
+    requestAnimationFrame(() => { nav.classList.add("is-ready"); reflect(); });
+    return { el: nav, pop, open, close, toggle, setEdge, refresh: reflect };
+  };
 
   window.DS = DS;
   window.UI = UI;

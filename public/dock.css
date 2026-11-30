@@ -1,0 +1,95 @@
+/* LRDL — the modular bottom bar (dock) and its settings pop-out.
+   Bottom by default, works at every size (text → icons), glass on paper.
+   The settings pop-out holds the shared accessibility settings plus an
+   app-defined slot. */
+
+.dock {
+  position: fixed; left: 50%; z-index: 60;
+  bottom: max(14px, var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 3px;
+  padding: 7px; border-radius: var(--pill);
+  width: max-content; max-width: calc(100% - 24px);
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  border: 2px solid var(--ink);
+  box-shadow: 0 10px 34px -14px rgba(0, 0, 0, 0.45);
+  transition: bottom 0.3s var(--ease), top 0.3s var(--ease),
+    transform 0.5s var(--ease), opacity 0.2s var(--ease);
+  opacity: 0;
+}
+.dock.is-ready { opacity: 1; }
+.dock[data-edge="top"] {
+  top: max(14px, var(--safe-top, env(safe-area-inset-top, 0px))); bottom: auto;
+}
+.dock[data-edge="left"] {
+  left: max(14px, var(--safe-left, env(safe-area-inset-left, 0px)));
+  top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column;
+}
+.dock[data-edge="right"] {
+  left: auto; right: max(14px, env(safe-area-inset-right, 0px));
+  top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column;
+}
+.dock-bar { display: flex; align-items: center; gap: 3px; }
+.dock[data-edge="left"] .dock-bar, .dock[data-edge="right"] .dock-bar { flex-direction: column; }
+
+.dock-link, .dock-gear {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 18px; min-height: 48px; border-radius: var(--pill);
+  border: 0; background: none; color: var(--ink); text-decoration: none;
+  font: 700 15px/1.2 var(--sans); white-space: nowrap; cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--spring);
+}
+.dock-link:hover, .dock-gear:hover { background: var(--sun); color: #15130f; }
+.dock-link:active, .dock-gear:active { transform: scale(0.95); }
+.dock-link[aria-current="page"] { background: var(--ink); color: var(--paper); }
+.dock-icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dock-gear { min-width: 48px; padding: 12px; }
+.dock[data-edge="left"] .dock-text, .dock[data-edge="right"] .dock-text { display: none; }
+
+@media (max-width: 640px) {
+  .dock { padding: 6px; gap: 2px; }
+  .dock-text { display: none; }
+  .dock-link, .dock-gear { width: 44px; height: 44px; min-width: 44px; padding: 0; }
+  .dock-icon { width: 21px; height: 21px; }
+}
+
+/* Reserve room so the bar never covers content. */
+body.has-dock { padding-bottom: 104px; }
+body.has-dock[data-edge="top"] { padding-bottom: 0; padding-top: 104px; }
+body.has-dock[data-edge="left"] { padding-left: 88px; }
+body.has-dock[data-edge="right"] { padding-right: 88px; }
+
+/* ── settings pop-out ─────────────────────────────────────────────────── */
+.settings-pop {
+  position: fixed; z-index: 65; width: min(420px, calc(100% - 24px));
+  max-height: min(72vh, 640px); overflow: auto; overscroll-behavior: contain;
+  border: 2px solid var(--ink); border-radius: var(--r4);
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: 0 24px 70px -26px rgba(0, 0, 0, 0.5);
+  padding: 18px 18px 16px;
+  transform: translateY(10px) scale(0.98); opacity: 0; visibility: hidden;
+  transition: transform 0.25s var(--spring), opacity 0.2s var(--ease), visibility 0.2s;
+}
+.settings-pop.show { transform: none; opacity: 1; visibility: visible; }
+.settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.settings-head h2 { margin: 0; font-family: var(--serif); font-size: 26px; letter-spacing: -0.02em; }
+.sheet-close {
+  width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--paper); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.sheet-close:hover { background: var(--sun); color: #15130f; }
+.set-group { border: 0; padding: 0; margin: 14px 0; min-width: 0; }
+.set-group legend {
+  padding: 0; margin-bottom: 4px;
+  font: 800 9.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.settings-pop .fine { margin: 12px 0 0; font-size: 11.5px; }
+.settings-pop .set-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 2px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+.settings-pop .set-row:first-of-type { border-top: 0; }
+.settings-pop .set-row label { font-weight: 700; font-size: 13.5px; }
+.settings-pop .set-row small { display: block; font-size: 10.5px; font-weight: 400; color: var(--ink-soft); }
