@@ -299,7 +299,7 @@
     }
     function queueSpy() { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }
     if (spyEls.length) { addEventListener("scroll", queueSpy, { passive: true }); addEventListener("resize", queueSpy, { passive: true }); requestAnimationFrame(spy); }
-    nav.querySelectorAll(".dock-link").forEach((a) => a.addEventListener("click", () => { spyLocked = performance.now() + 900; setActive(a, true); DS.haptic(6); }));
+    nav.querySelectorAll(".dock-link").forEach((a) => a.addEventListener("click", () => { spyLocked = performance.now() + 900; setActive(a, true); }));
 
     /* ── drag + choose edge ───────────────────────────────────────────── */
     function chooseEdge() {
@@ -388,22 +388,24 @@
     function open() {
       if (expanded) return;
       expanded = true;
-      const from = nav.getBoundingClientRect(); const fromBG = getComputedStyle(nav).backgroundColor;
-      nav.classList.add("is-expanded"); panel.hidden = false;
-      const to = cardTarget(); dockLane(edge, to.w);
-      const toBG = getComputedStyle(nav).backgroundColor;
+      const from = nav.getBoundingClientRect();
+      nav.classList.add("is-expanded");
+      panel.hidden = false;
+      const to = cardTarget();
+      dockLane(edge, to.w);
       gear.setAttribute("aria-expanded", "true");
       if (settingsAnim) { try { settingsAnim.cancel(); } catch (_) {} }
       if (DS.motionOff()) { settleCard(to); }
       else {
         nav.classList.add("is-animating");
         settingsAnim = nav.animate([
-          { width: from.width + "px", height: from.height + "px", transform: `translate3d(${from.left}px, ${from.top}px, 0)`, borderRadius: "34px", backgroundColor: fromBG },
-          { width: to.w + "px", height: to.h + "px", transform: `translate3d(${to.x}px, ${to.y}px, 0)`, borderRadius: "22px", backgroundColor: toBG },
-        ], { duration: 460, easing: "cubic-bezier(0.22, 1.04, 0.3, 1)", fill: "both" });
-        settingsAnim.onfinish = () => { const a = settingsAnim; settingsAnim = null; if (a) { try { a.cancel(); } catch (_) {} } settleCard(to); nav.classList.add("is-settled"); };
+          { width: from.width + "px", height: from.height + "px", transform: `translate3d(${from.left}px, ${from.top}px, 0)`, borderRadius: "34px" },
+          { width: to.w + "px", height: to.h + "px", transform: `translate3d(${to.x}px, ${to.y}px, 0)`, borderRadius: "22px" },
+        ], { duration: 440, easing: "cubic-bezier(0.3, 1.02, 0.35, 1)", fill: "both" });
+        requestAnimationFrame(() => nav.classList.add("is-settled")); // content fades in while the glass grows
+        settingsAnim.onfinish = () => { const a = settingsAnim; settingsAnim = null; if (a) { try { a.cancel(); } catch (_) {} } settleCard(to); nav.classList.remove("is-animating"); };
       }
-      trap.activate(); DS.haptic(6);
+      trap.activate();
     }
     function settleCard(t) {
       nav.style.width = t.w + "px"; nav.style.height = t.h + "px";
@@ -414,18 +416,16 @@
     function close() {
       if (!expanded) return;
       gear.setAttribute("aria-expanded", "false");
+      nav.classList.remove("is-settled");               // fade content out first
       const from = nav.getBoundingClientRect();
-      nav.classList.add("no-anim"); nav.classList.remove("is-expanded", "is-settled", "is-animating");
-      nav.style.width = ""; nav.style.height = "";
       const dims = dockDims(vertical);
       const t = targetFor(edge, dims.w, dims.h);
-      nav.classList.add("is-expanded"); panel.hidden = false;
-      nav.style.width = from.width + "px"; nav.style.height = from.height + "px";
-      nav.classList.remove("no-anim");
       if (settingsAnim) { try { settingsAnim.cancel(); } catch (_) {} }
       const finish = () => {
+        if (settingsAnim) { try { settingsAnim.cancel(); } catch (_) {} settingsAnim = null; }
         nav.classList.remove("is-expanded", "is-settled", "is-animating");
-        panel.hidden = true; nav.style.width = ""; nav.style.height = "";
+        nav.style.width = ""; nav.style.height = "";
+        panel.hidden = true;
         pos = { x: t.x, y: t.y, w: dims.w, h: dims.h };
         setBox(t.x, t.y);
         expanded = false;
@@ -434,10 +434,11 @@
         trap.deactivate();
       };
       if (DS.motionOff()) { finish(); return; }
+      nav.classList.add("is-animating");
       settingsAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", transform: `translate3d(${from.left}px, ${from.top}px, 0)`, borderRadius: "22px" },
         { width: t.w + "px", height: t.h + "px", transform: `translate3d(${t.x}px, ${t.y}px, 0)`, borderRadius: "34px" },
-      ], { duration: 400, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "both" });
+      ], { duration: 360, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "both" });
       settingsAnim.onfinish = finish;
     }
     const toggle = () => (expanded ? close() : open());
@@ -457,15 +458,15 @@
     document.addEventListener("click", (e) => { if (expanded && !nav.contains(e.target)) close(); }, true);
     panel.addEventListener("click", (e) => {
       const t = e.target.closest("[data-theme-choice]");
-      if (t) { P.set("theme", t.dataset.themeChoice); reflect(); DS.haptic(6); onSettingsChange("theme"); return; }
+      if (t) { P.set("theme", t.dataset.themeChoice); reflect(); onSettingsChange("theme"); return; }
       const d = e.target.closest("[data-edge-choice]");
       if (d) { place(d.dataset.edgeChoice, true); onSettingsChange("edge"); }
     });
     [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"], ["lrdl-haptics", "haptics"]].forEach(([id, key]) => {
       const el = panel.querySelector("#" + id);
-      if (el) el.addEventListener("change", (e) => { P.set(key, e.target.checked ? "1" : "0"); DS.haptic(8); onSettingsChange(key); });
+      if (el) el.addEventListener("change", (e) => { P.set(key, e.target.checked ? "1" : "0"); onSettingsChange(key); });
     });
-    appSettings.forEach((s) => { const el = panel.querySelector("#lrdl-app-" + CSS.escape(s.id)); if (el) el.addEventListener("change", (e) => { if (s.onChange) s.onChange(e.target.checked); DS.haptic(8); }); });
+    appSettings.forEach((s) => { const el = panel.querySelector("#lrdl-app-" + CSS.escape(s.id)); if (el) el.addEventListener("change", (e) => { if (s.onChange) s.onChange(e.target.checked); }); });
 
     addEventListener("scroll", queueAlong, { passive: true });
     addEventListener("resize", () => {

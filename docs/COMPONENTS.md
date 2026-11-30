@@ -104,8 +104,10 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   and pass *behind* the dock.
 - While dragging, a dashed **drop-zone ghost** previews the target edge; release
   snaps there.
-- Pressing the gear expands **the bar itself** — the same element — into the
-  settings card (spring expand, matching collapse), holding every accessibility
+- Pressing the gear expands **the bar itself** — the same element — into a
+  **frosted-glass** settings card (`backdrop-filter: blur(30px)` on an ~80% paper
+  tint); the content fades/scales in *as* the bar grows, and on close it fades
+  out before the glass collapses back onto the bar. It holds every accessibility
   setting plus one app slot (`appSettings`).
 - **Scroll-spy:** pass `sections`; the ink highlight follows the section in view
   in real time. The highlight is the front door's ink blob (pill in text mode,
@@ -128,3 +130,9 @@ DS.countUp(el, to, dur)
 DS.glow(root)              // cursor spotlight (off under reduced motion)
 DS.a11y.announce(msg)      // screen-reader live region
 ```
+
+Every interactive component is haptic out of the box: `ui.js` delegates `click`
+(buttons, pills, chips, dock links/gear, segmented, select, disclosure heads,
+slider ticks) and `change` (checkbox/switch) to `DS.haptic`; the slider buzzes on
+each value change. Guarded by `navigator.vibrate` and the Haptics setting, so it
+is a no-op on desktop.

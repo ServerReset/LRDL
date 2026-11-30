@@ -24,7 +24,7 @@
 .dock.is-morphing { overflow: hidden; }
 .dock.is-vertical { flex-direction: column; }
 
-.dock-bar { position: relative; display: flex; flex-direction: row; align-items: center; gap: 3px; }
+.dock-bar { position: relative; display: flex; flex-direction: row; align-items: center; gap: 3px; transition: opacity 0.18s var(--ease); }
 .dock.is-vertical .dock-bar { flex-direction: column; }
 
 .dock-link, .dock-gear {
@@ -81,18 +81,23 @@
   .dock-icon { width: 21px; height: 21px; }
 }
 
-/* ── expanded: the same element becomes the settings card ─────────────── */
+/* ── expanded: the same element becomes a frosted-glass settings card ─── */
 .dock.is-expanded {
   display: block; padding: 0; gap: 0; overflow: hidden; cursor: default;
   border-radius: var(--r4);
-  background: color-mix(in srgb, var(--paper) 96%, transparent);
-  box-shadow: 0 24px 70px -26px rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  backdrop-filter: blur(30px) saturate(1.7);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.55);
 }
-.dock.is-expanded .dock-bar { position: absolute; left: 7px; top: 7px; width: max-content; opacity: 0; pointer-events: none; }
+.dock.is-expanded .dock-bar {
+  position: absolute; left: 7px; top: 7px; width: max-content;
+  opacity: 0; pointer-events: none;
+}
 .dock-settings {
   display: none; height: 100%; overflow: auto; overscroll-behavior: contain;
-  padding: 18px 18px 16px; opacity: 0; transform: translateY(8px);
-  transition: opacity 0.24s var(--ease), transform 0.3s var(--spring);
+  padding: 18px 18px 16px; opacity: 0; transform: translateY(6px) scale(0.985);
+  transition: opacity 0.26s var(--ease), transform 0.3s var(--spring);
 }
 .dock.is-expanded .dock-settings { display: block; }
 .dock.is-expanded.is-settled .dock-settings { opacity: 1; transform: none; }

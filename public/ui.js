@@ -174,8 +174,10 @@
       h.classList.add("swap");
     }
     el.querySelectorAll("[data-slider-step]").forEach((b) => b.classList.toggle("on", Number(b.dataset.sliderStep) === v));
+    const changed = Number(input.value) !== v;
     input.value = v;
     if (fire) {
+      if (changed) DS.haptic(6);
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
     }
@@ -519,6 +521,14 @@
     apply();
     return { get: (k) => all()[k], all, set, apply, reset, KEY, DEFAULTS };
   })();
+
+  /* ── haptics on every interactive component (guarded; no-op on desktop) ── */
+  const HAPTIC_SEL = ".btn, .pill, .chip, .tag, .dock-link, .dock-gear, .seg-btn, .segset button, .select-btn, .select-opt, .disc-head, .slider-ticks button, .sheet-close, button.row, [data-act]";
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(HAPTIC_SEL)) DS.haptic(8); }, true);
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t && t.matches && t.matches("input[type=checkbox], input[type=radio]")) DS.haptic(10);
+  }, true);
 
   window.DS = DS;
   window.UI = UI;
