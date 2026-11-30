@@ -47,7 +47,9 @@ All four are keyboard-operable and ARIA-complete out of the box:
   hidden-tab fallbacks. It stays **neutral in every state**: same glass surface
   collapsed, hovered, pressed and open (no yellow fill, no sideways jump — the
   header only gets a 5% ink tint on hover, and the `+` glyph rotates to `×`).
-- **segmented** — `role=radiogroup`/`radio` + `aria-checked`.
+- **segmented** — `role=radiogroup`/`radio` + `aria-checked`, roving tabindex,
+  click or Arrow/Home/End to choose, a `segchange` event on the root, and the
+  pop animation + haptic on every pick.
 
 Runtime helpers: `UI.setSlider(id, v)`, `UI.setSelect(id, v)`,
 `UI.toggleDisc(idOrEl, open)`.

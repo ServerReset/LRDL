@@ -107,6 +107,7 @@ colour, a lift or a press. That is what makes a per-site palette switch safe.
 |---|---|
 | [`media/palette.mp4`](media/palette.mp4) | one attribute switching the whole system |
 | [`media/modal.mp4`](media/modal.mp4) | dialog open (spring + scrim), focus trap, Escape |
+| [`media/settings.mp4`](media/settings.mp4) | settings card, palette + edge switch, toast clears the card |
 | [`media/dock.mp4`](media/dock.mp4) | drag, reorient, docked settings |
 | [`media/toasts.mp4`](media/toasts.mp4) | stacking toasts, tones, dismissal |
 | [`media/inputs.mp4`](media/inputs.mp4) | select, slider, segmented, check, switch |
