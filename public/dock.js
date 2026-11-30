@@ -557,7 +557,7 @@
       nav.classList.add("is-animating");
       settingsAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", transform: `translate3d(${from.left}px, ${from.top}px, 0)`, borderRadius: "22px" },
-        { width: t.w + "px", height: t.h + "px", transform: `translate3d(${t.x}px, ${t.y}px, 0)`, borderRadius: "34px" },
+        { width: dims.w + "px", height: dims.h + "px", transform: `translate3d(${t.x}px, ${t.y}px, 0)`, borderRadius: "34px" },
       ], { duration: 360, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "both" });
       settingsAnim.onfinish = finish;
     }
