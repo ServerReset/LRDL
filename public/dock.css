@@ -22,6 +22,13 @@
 .dock.is-expanded, .dock.is-settings { z-index: 75; }
 .dock.no-anim { transition: none; }
 .dock.is-dragging { cursor: grabbing; }
+/* picked up: lift + grow, and the reserved lane is gone (page reflows) */
+.dock.is-floating {
+  z-index: 90; cursor: grabbing;
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(1.06);
+  box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.55), var(--shadow);
+  transition: transform 0.2s var(--spring), box-shadow 0.2s var(--ease);
+}
 .dock.is-moving { will-change: transform; }
 .dock.is-morphing { overflow: hidden; }
 .dock.is-vertical { flex-direction: column; }
@@ -119,6 +126,8 @@ body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--dock-clear-bottom
    page reflows beside it — the .wrap container query then re-lays-out the grids */
 body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px) + 28px); padding-right: 0; padding-bottom: 0; }
 body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px); padding-left: 0; padding-bottom: 0; }
+/* picked up: release every reserved band so the page reclaims the space */
+body.is-floating-dock { padding: 0 !important; }
 html.has-dock[data-edge="top"] { scroll-padding-top: calc(var(--dock-clear-top, 0px) + 26px); }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: calc(var(--dock-clear-bottom, 0px) + 26px); }
 

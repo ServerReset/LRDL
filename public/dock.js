@@ -206,6 +206,18 @@
       document.body.style.setProperty("--dock-clear-y", horizontal ? "0px" : pos.h + 14 + "px");
       document.body.style.setProperty("--dock-clear-bottom", edge === "bottom" ? pos.h + 14 + "px" : "0px");
       document.body.style.setProperty("--dock-clear-top", edge === "top" ? pos.h + 14 + "px" : "0px");
+      // HARD LANE: a docked side bar reserves its column, always. The page
+      // reflows around it, so nothing can ever overlap it. The expanded card
+      // overrides this with its own width via dockLane().
+      if (!expanded) {
+        if (horizontal) {
+          document.body.style.setProperty("--lrdl-lane", pos.w + "px");
+          document.body.dataset.lrdlLane = edge;
+        } else {
+          document.body.style.removeProperty("--lrdl-lane");
+          delete document.body.dataset.lrdlLane;
+        }
+      }
       // a brand bar above the dock changes the toast lane
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
     }
@@ -400,7 +412,13 @@
     function layoutAlong() {
       alongRaf = 0;
       if (!componentEls.length) return;
-      if (expanded) { componentEls.forEach((el) => { clearDodge(el); el.__need = null; }); return; }
+      // Side docks reserve space with the body lane; shifting elements too
+      // would double up during the padding transition. Only a top/bottom bar
+      // needs element dodging, and only for fixed/sticky things.
+      if (expanded || edge === "left" || edge === "right") {
+        componentEls.forEach((el) => { clearDodge(el); el.__need = null; });
+        return;
+      }
       const pad = 24;
       // the hard drop shadow is part of the component's footprint
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
@@ -523,6 +541,58 @@
       DS.haptic(6);
     }
     function hideZone() { if (!zone) return; zone.classList.remove("show"); setTimeout(() => { if (!zone.classList.contains("show")) zone.hidden = true; }, 160); }
+    // Floating = picked up: release the reserved lane immediately (the page
+    // reflows in real time), lift the bar, and expand it if it was icon-only.
+    function floatOn() {
+      // release the reserved space immediately — the page reflows in real time
+      document.body.style.removeProperty("--lrdl-lane");
+      delete document.body.dataset.lrdlLane;
+      document.body.classList.add("is-floating-dock");
+      const from = nav.getBoundingClientRect();
+      const wasVertical = nav.classList.contains("is-vertical");
+      const wasCondensed = nav.classList.contains("is-condensed");
+      nav.classList.add("is-floating");
+      // floating expands: a rail/icon pill becomes a labelled bar
+      if (wasVertical || wasCondensed) {
+        // FLIP so the items fly from the rail layout into the floating bar
+        const items = [...nav.querySelectorAll(".dock-link, .dock-gear")];
+        const firstItems = items.map((el) => el.getBoundingClientRect());
+        const firstRect = nav.getBoundingClientRect();
+        nav.classList.remove("is-vertical", "is-condensed");
+        vertical = false;                 // the bar is horizontal while it floats
+        nav.style.setProperty("--dock-item", "46px");
+        fitDock();                       // re-condense only if labels cannot fit
+        const w1 = nav.offsetWidth, h1 = nav.offsetHeight;
+        pos.w = w1; pos.h = h1;
+        if (!DS.motionOff()) {
+          const lastItems = items.map((el) => el.getBoundingClientRect());
+          items.forEach((el, i) => {
+            const dx = firstItems[i].left - lastItems[i].left;
+            const dy = firstItems[i].top - lastItems[i].top;
+            if (dx || dy) {
+              el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+                { duration: 280, easing: "cubic-bezier(0.3, 1.25, 0.4, 1)" });
+            }
+          });
+          nav.animate([
+            { width: firstRect.width + "px", height: firstRect.height + "px" },
+            { width: w1 + "px", height: h1 + "px" },
+          ], { duration: 280, easing: "cubic-bezier(0.3, 1.25, 0.4, 1)" });
+        }
+        // keep the grown bar on screen and put the ink pill back on its item
+        const nx = clamp(from.left, 6, Math.max(6, innerWidth - w1 - 6));
+        const ny = clamp(from.top, 6, Math.max(6, innerHeight - h1 - 6));
+        setBox(nx, ny);
+        pos.x = nx; pos.y = ny;
+        if (drag) { drag.ox = nx; drag.oy = ny; }
+        moveHighlight(activeNow(), true);
+      }
+    }
+    function floatOff() {
+      nav.classList.remove("is-floating");
+      document.body.classList.remove("is-floating-dock");
+    }
+
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || expanded) return;
       if (morphEnd) { clearTimeout(morphTimer); morphTimer = 0; const f = morphEnd; morphEnd = null; f(); }
@@ -534,7 +604,9 @@
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (!drag.moved && Math.hypot(dx, dy) > (drag.touch ? 12 : 6)) {
-        drag.moved = true; nav.classList.add("is-dragging");
+        drag.moved = true;
+        nav.classList.add("is-dragging");
+        floatOn();
         try { nav.setPointerCapture(e.pointerId); } catch (_) {}
         DS.haptic([10, 20, 10]);
       }
@@ -553,6 +625,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved; drag = null;
       nav.classList.remove("is-dragging", "no-anim");
+      floatOff();
       try { nav.releasePointerCapture(e.pointerId); } catch (_) {}
       hideZone();
       if (!moved) return;
@@ -560,7 +633,7 @@
       place(chooseEdge(), true);
       DS.haptic([12, 24, 8]);
     });
-    document.addEventListener("pointercancel", () => { drag = null; nav.classList.remove("is-dragging", "no-anim"); hideZone(); });
+    document.addEventListener("pointercancel", () => { drag = null; nav.classList.remove("is-dragging", "no-anim"); floatOff(); hideZone(); });
     nav.addEventListener("click", (e) => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; } }, true);
 
     /* ── settings: the same element expands ───────────────────────────── */
