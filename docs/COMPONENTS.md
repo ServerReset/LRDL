@@ -97,6 +97,8 @@ preferences persist through `DS.prefs`.
 ## Feedback runtime
 
 ```js
+DS.prefs.get(key); DS.prefs.set(key, value); DS.prefs.all(); DS.prefs.reset()
+// theme | motion | contrast | invert | haptics | edge   (stored under "lrdl")
 DS.toast(msg, ms)          // visible toast + role=status live region
 DS.confetti(count)         // ink-edged confetti (off under reduced motion)
 DS.burst(x, y, n, d)       // tap / copy particle burst
@@ -104,4 +106,5 @@ DS.haptic(pattern)         // guarded navigator.vibrate
 DS.motionOff()             // prefers-reduced-motion or html.no-motion
 DS.countUp(el, to, dur)
 DS.glow(root)              // cursor spotlight (off under reduced motion)
+DS.a11y.announce(msg)      // screen-reader live region
 ```

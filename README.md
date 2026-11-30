@@ -46,6 +46,13 @@ when there are changes, and local changes are pushed back:
 directions. The credential helper reads the token from
 `/share/tools/secrets/github.token`, so no token is stored in `.git/config`.
 
+## The lab (`/test`)
+
+`https://lordreset.duckdns.org/test/` is the bleeding-edge component lab — every
+component, live, composed entirely from `UI.*` calls, with the floating bar and
+its settings pop-out. Components land here first, get abused, then ship. It is
+expected to be a little broken.
+
 ## What is here
 
 ```
@@ -57,7 +64,8 @@ public/
   layout.css       wrap, section, auto-grid, stack, cluster, section-head
   components.css   button, panel, row, stat, sticker, marquee, pill, chip,
                    tag, avatar, field, select, slider, disclosure, segmented,
-                   toast, confetti, dock (the movable floating bar)
+                   checkbox, switch, toast, confetti
+  dock.css         the modular bottom bar + settings pop-out
   ui.js            UI factory + control runtime + feedback/a11y runtime
                    (window.DS = runtime, window.UI = factory)
   template.html    canonical accessible page skeleton
