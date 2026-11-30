@@ -17,6 +17,9 @@ UI.button({ label, act, name, tone, size, type, cls, id })
 // tone: ink | ghost | sun | mint | rust | plain | danger
 // size: xs | sm | md (default) | lg      (add cls: "wide-btn" for full width)
 
+UI.field({ id, label, name, type, value, placeholder, hint, required, cls })
+// one labelled input; the label wraps it, so a click focuses the field
+
 UI.row({ lead, label, sub, body, trail, icon, act, name, cls, glyph, glyphKey })
 // the only stacked line: dropdown options, fold heads, rules, player lines,
 // log lines, settings actions, room facts. A `row` with `act` is a <button>.
@@ -240,6 +243,10 @@ behaviour follows automatically:
   components; the slider buzzes per step.
 - **A11y & motion** — focus rings, forced-colours, reduced-motion and the ARIA on
   the controls are shared CSS/JS.
+
+Two factories deliberately carry no `data-lrdl`: `UI.section` (a full-width page
+band must not shift) and `UI.modal` (a fixed dialog must not move). Everything
+inside them still dodges normally.
 
 So a new component is just:
 
