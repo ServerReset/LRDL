@@ -140,10 +140,14 @@ body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420
 html.has-dock[data-edge="top"] { scroll-padding-top: 104px; }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 104px; }
 
-/* a left/right dock pushes individual content boxes out of its vertical band */
-.lrdl-lane-target { transition: margin var(--dur) var(--ease), max-width var(--dur) var(--ease); }
-.beside-left { margin-left: var(--lane, 0px) !important; max-width: calc(100% - var(--lane, 0px)) !important; }
-.beside-right { margin-right: var(--lane, 0px) !important; max-width: calc(100% - var(--lane, 0px)) !important; }
+/* Universal dodge: the bar (any edge) pushes the components it overlaps out
+   of its lane by exactly the overlap. Margin (not max-width) so a block
+   shrinks naturally instead of feeding back into the measurement. */
+.lrdl-lane-target { transition: margin 0.26s var(--ease); }
+.beside-left { margin-left: var(--lane-x, 0px) !important; }
+.beside-right { margin-right: var(--lane-x, 0px) !important; }
+.beside-top { margin-top: var(--lane-y, 0px) !important; }
+.beside-bottom { margin-bottom: var(--lane-y, 0px) !important; }
 
 @media (max-width: 640px) {
   body.has-dock[data-edge="top"] { padding-top: 88px; }

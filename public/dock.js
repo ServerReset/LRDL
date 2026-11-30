@@ -329,33 +329,68 @@
     }
 
     /* ── reflow: shift page boxes out of a vertical dock's lane ───────── */
+    function clearDodge(el) {
+      const had = el.__insetX || el.__insetY || el.classList.contains("beside-left")
+        || el.classList.contains("beside-right") || el.classList.contains("beside-top")
+        || el.classList.contains("beside-bottom");
+      if (!had) return false;
+      el.__insetX = 0; el.__insetY = 0;
+      el.style.removeProperty("--lane-x");
+      el.style.removeProperty("--lane-y");
+      el.classList.remove("beside-left", "beside-right", "beside-top", "beside-bottom");
+      return true;
+    }
+
+    // Universal dodge: whichever edge the bar is on, every component that the
+    // bar actually overlaps moves out of its lane by exactly the overlap, on
+    // that axis. Nested components don't compound (the outer one carries it),
+    // and the shift is dynamic rather than a fixed 96px cap.
     function layoutAlong() {
       alongRaf = 0;
       if (!componentEls.length) return;
-      if (!vertical || expanded) {
-        componentEls.forEach((el) => { if (el.__beside) { el.__beside = false; el.classList.remove("beside-left", "beside-right"); } });
-        return;
-      }
-      const clear = 96, pad = 28;
+      if (expanded) { componentEls.forEach(clearDodge); return; }   // the card's lane is body padding
+      const pad = 24;
       const d = nav.getBoundingClientRect();
-      const lane = edge === "left" ? d.right + pad : d.left - pad;
-      const bandTop = d.top - 14, bandBottom = d.bottom + 14;
+      const horizontal = edge === "left" || edge === "right";
       let changed = false;
       componentEls.forEach((el) => {
+        if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
         const r = el.getBoundingClientRect();
-        const cur = el.__inset || 0;
-        const naturalLeft = r.left - (edge === "left" ? cur : 0);
-        const naturalRight = r.right + (edge === "right" ? cur : 0);
-        const need = edge === "left" ? Math.max(0, lane - naturalLeft) : Math.max(0, naturalRight - lane);
-        const inBand = r.bottom > bandTop && r.top < bandBottom;
-        const want = inBand ? Math.min(clear, Math.round(need)) : 0;
-        if (want !== cur) { el.style.setProperty("--lane", want + "px"); el.__inset = want; changed = true; }
-        if (want > 0) {
-          if (el.__off) { clearTimeout(el.__off); el.__off = 0; }
-          if (!el.__beside) { el.__beside = true; el.classList.toggle("beside-left", edge === "left"); el.classList.toggle("beside-right", edge === "right"); }
-        } else if (el.__beside && !el.__off) {
-          el.__off = setTimeout(() => { el.__off = 0; if ((el.__inset || 0) === 0) { el.__beside = false; el.classList.remove("beside-left", "beside-right"); } }, 260);
+        const curX = el.__insetX || 0;
+        const curY = el.__insetY || 0;
+        const left = r.left - curX;
+        const right = r.right + curX;
+        const top = r.top - curY;
+        const bottom = r.bottom + curY;
+        let wantX = 0, wantY = 0;
+        if (horizontal) {
+          const overlapsY = bottom > d.top - pad && top < d.bottom + pad;
+          if (overlapsY) {
+            wantX = edge === "left"
+              ? Math.max(0, Math.ceil(d.right + pad - left))
+              : Math.max(0, Math.ceil(right - (d.left - pad)));
+          }
+          wantX = Math.min(wantX, Math.ceil(d.width + pad));
+        } else {
+          const overlapsX = right > d.left - pad && left < d.right + pad;
+          if (overlapsX) {
+            wantY = edge === "top"
+              ? Math.max(0, Math.ceil(d.bottom + pad - top))
+              : Math.max(0, Math.ceil(bottom - (d.top - pad)));
+          }
+          wantY = Math.min(wantY, Math.ceil(d.height + pad));
         }
+        if (wantX !== curX || wantY !== curY) {
+          el.__insetX = wantX;
+          el.__insetY = wantY;
+          if (wantX) el.style.setProperty("--lane-x", wantX + "px"); else el.style.removeProperty("--lane-x");
+          if (wantY) el.style.setProperty("--lane-y", wantY + "px"); else el.style.removeProperty("--lane-y");
+          changed = true;
+        }
+        el.classList.toggle("beside-left", wantX > 0 && edge === "left");
+        el.classList.toggle("beside-right", wantX > 0 && edge === "right");
+        el.classList.toggle("beside-top", wantY > 0 && edge === "top");
+        el.classList.toggle("beside-bottom", wantY > 0 && edge === "bottom");
       });
       if (changed && alongPasses < 3) { alongPasses += 1; queueAlong(); } else { alongPasses = 0; }
     }
@@ -532,12 +567,27 @@
       // one more pass on the next frame, when the animated box has landed
       requestAnimationFrame(syncToastLane);
     }
+    // The real bar size, measured off the bar element (it is still laid out,
+    // just visually hidden, while the card is open). dockDims() is only an
+    // estimate — animating to it made the bar snap to a different size at the
+    // end of the collapse.
+    function realBarDims() {
+      const bar = nav.querySelector(".dock-bar");
+      const cs = getComputedStyle(nav);
+      const pad = (parseFloat(cs.getPropertyValue("--dock-pad")) || 7) * 2;
+      const border = (parseFloat(cs.borderLeftWidth) || 0) * 2;
+      if (bar && bar.offsetWidth) {
+        return { w: Math.round(bar.offsetWidth + pad + border), h: Math.round(bar.offsetHeight + pad + border) };
+      }
+      return dockDims(vertical);
+    }
+
     function close() {
       if (!expanded) return;
       gear.setAttribute("aria-expanded", "false");
       nav.classList.remove("is-settled");               // fade content out first
       const from = nav.getBoundingClientRect();
-      const dims = dockDims(vertical);
+      const dims = realBarDims();
       const t = targetFor(edge, dims.w, dims.h);
       if (settingsAnim) { try { settingsAnim.cancel(); } catch (_) {} }
       const finish = () => {
