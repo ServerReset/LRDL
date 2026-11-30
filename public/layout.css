@@ -34,7 +34,7 @@
   transition: transform 0.3s var(--spring);
   border: 2px solid var(--ink); border-radius: var(--pill); padding: 5px 10px;
   font-family: var(--sans); font-variation-settings: "wdth" 110, "wght" 700;
-  font-size: 12px; line-height: 1; color: #15130f;
+  font-size: 12px; line-height: 1; color: var(--on-bright);
 }
 .tags li:nth-child(3n+1) { background: var(--sky); }
 .tags li:nth-child(3n+2) { background: var(--mint); }
@@ -77,7 +77,7 @@
 /* ── faq: the reader-friendly question fold ───────────────────────────── */
 .qa { display: grid; gap: 12px; }
 .qa details { border: 3px solid var(--ink); border-radius: 20px; padding: 2px 20px; background: var(--paper); }
-.qa details[open] { background: var(--sun); color: #15130f; }
+.qa details[open] { background: var(--sun); color: var(--on-bright); }
 .qa summary {
   cursor: pointer; list-style: none; font-family: var(--serif); font-weight: 650;
   font-size: clamp(19px, 2.1vw, 25px); padding: 15px 0;
@@ -91,20 +91,20 @@
 .qa .answer .big-no {
   display: block; font-family: var(--serif); font-weight: 900;
   font-size: clamp(76px, 12vw, 128px); line-height: 0.78; letter-spacing: -0.05em;
-  color: #15130f; text-shadow: 5px 5px 0 var(--rust); margin: 2px 0 14px; transform-origin: left center;
+  color: var(--on-bright); text-shadow: 5px 5px 0 var(--rust); margin: 2px 0 14px; transform-origin: left center;
 }
 .qa details[open] .big-no { animation: lrdl-noPop 0.5s var(--spring) both; }
 @keyframes lrdl-noPop { from { opacity: 0; transform: scale(0.55) rotate(-7deg); } to { opacity: 1; transform: none; } }
 
 /* ── closing / call-to-action band ─────────────────────────────────────── */
 .final {
-  margin: 80px 0 0; background: var(--rust); color: #fff;
+  margin: 80px 0 0; background: var(--rust); color: var(--on-accent);
   border-radius: 42px; padding: clamp(34px, 5.5vw, 72px) clamp(20px, 5vw, 60px);
   text-align: center; overflow: hidden; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink);
 }
-.final .display { font-size: clamp(40px, 8.5vw, 118px); color: #fff; }
+.final .display { font-size: clamp(40px, 8.5vw, 118px); color: var(--on-accent); }
 .final .display em { color: var(--sun); }
 .final .btns { justify-content: center; margin-top: 30px; }
-.final .btn { border-color: #fff; background: #fff; color: var(--rust); }
-.final .btn-ghost { background: transparent; color: #fff; }
-.final .btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.final .btn { border-color: var(--on-accent); background: var(--on-accent); color: var(--rust); }
+.final .btn-ghost { background: transparent; color: var(--on-accent); }
+.final .btn:hover { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }

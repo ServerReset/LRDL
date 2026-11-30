@@ -5,6 +5,11 @@
 (() => {
   "use strict";
 
+  // `html.js` switches the no-JS fallback off: without it, `.rise` elements
+  // would sit at `transform: none` forever — killing the reveal AND every
+  // hover lift on cards (that rule outranks `.sticker:hover`).
+  document.documentElement.classList.add("js");
+
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -609,7 +614,7 @@
   })();
 
   /* ── haptics on every interactive component (guarded; no-op on desktop) ── */
-  const HAPTIC_SEL = ".btn, .pill, .chip, .tag, .dock-link, .dock-gear, .seg-btn, .segset button, .select-btn, .select-opt, .disc-head, .slider-ticks button, .sheet-close, .tab, button.row, [data-act]";
+  const HAPTIC_SEL = ".btn, .pill, .chip, .tag, .dock-link, .dock-gear, .seg-btn, .segset button, .select-btn, .select-opt, .disc-head, .slider-ticks button, .sheet-close, .tab, .code-copy, button.row, [data-act]";
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(HAPTIC_SEL)) DS.haptic(8); }, true);
   document.addEventListener("change", (e) => {
     const t = e.target;
@@ -617,7 +622,10 @@
   }, true);
 
   /* ── common components (compose with the standard base) ─────────────── */
-  UI.divider = ({ label = "", start = false } = {}) => `<div class="divider${start ? " start" : ""}" data-lrdl>${esc(label)}</div>`;
+  UI.divider = ({ label = "", start = false, subtle = false, vertical = false, bare = false } = {}) => {
+    const cls = ["divider", start && "start", subtle && "subtle", vertical && "vertical", bare && "bare"].filter(Boolean).join(" ");
+    return `<div class="${cls}" role="separator"${vertical ? ' aria-orientation="vertical"' : ""} data-lrdl>${esc(label)}</div>`;
+  };
   UI.badge = ({ text = "", tone = "neutral", dot = false } = {}) => `<span class="badge ${esc(tone)}" data-lrdl>${dot ? '<i class="dot" aria-hidden="true"></i>' : ""}${esc(text)}</span>`;
   UI.kbd = (text = "") => `<kbd class="kbd" data-lrdl>${esc(text)}</kbd>`;
   UI.alert = ({ tone = "info", title = "", body = "", icon = "" } = {}) =>
@@ -695,6 +703,94 @@
   } else {
     measureBottombar();
   }
+
+  // ── hero, metrics, quote, cta, steps, code, skeleton ─────────────────
+  UI.hero = ({ id = "", eyebrow = "", lines = [], title = "", lead = "", actions = "", panel = "", cls = "" } = {}) => {
+    const list = lines.length ? lines : (title ? [{ text: title }] : []);
+    const eyebrowHtml = eyebrow
+      ? `<p class="hero-eyebrow">${String(eyebrow).split(" / ").map((part, i) => i ? `<span class="hero-sep" aria-hidden="true">/</span>${esc(part)}` : esc(part)).join(" ")}</p>`
+      : "";
+    const lineHtml = list.map((l) => {
+      const o = typeof l === "string" ? { text: l } : l;
+      let html = esc(o.text || "");
+      if (o.em) {
+        const word = esc(o.em);
+        if (html.includes(word)) html = html.replace(word, `<em>${word}</em>`);
+      }
+      return `<span class="${o.style || "serif"}">${html}</span>`;
+    }).join("");
+    return `<div class="hero ${cls}"${id ? ` id="${esc(id)}"` : ""} data-lrdl>
+      <div class="hero-copy">
+        ${eyebrowHtml}
+        <h1 class="hero-title">${lineHtml}</h1>
+        ${lead ? `<p class="hero-lead">${esc(lead)}</p>` : ""}
+        ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
+      </div>
+      ${panel ? `<div class="hero-panel">${panel}</div>` : ""}
+    </div>`;
+  };
+
+  UI.metrics = ({ items = [] } = {}) =>
+    `<div class="metrics" data-lrdl>${items.map((m) =>
+      `<div class="metric${m.note ? " note" : ""}"><b>${esc(m.value)}</b><span>${esc(m.label)}</span></div>`).join("")}</div>`;
+
+  UI.quote = ({ text = "", cite = "", role = "" } = {}) =>
+    `<figure class="quote" data-lrdl>
+      <blockquote><p>${esc(text)}</p></blockquote>
+      ${cite ? `<figcaption><cite>${esc(cite)}</cite>${role ? `<span class="quote-role">${esc(role)}</span>` : ""}</figcaption>` : ""}
+    </figure>`;
+
+  UI.cta = ({ title = "", body = "", actions = "" } = {}) =>
+    `<div class="cta" data-lrdl>
+      <div class="cta-copy"><b>${esc(title)}</b>${body ? `<p>${esc(body)}</p>` : ""}</div>
+      ${actions ? `<div class="cta-actions">${actions}</div>` : ""}
+    </div>`;
+
+  UI.steps = ({ items = [] } = {}) =>
+    `<ol class="steps" data-lrdl>${items.map((s, i) =>
+      `<li class="step"><span class="step-num" aria-hidden="true">${i + 1}</span><div><b>${esc(s.title)}</b>${s.body ? `<p>${esc(s.body)}</p>` : ""}</div></li>`).join("")}</ol>`;
+
+  UI.code = ({ code = "", lang = "", copy = true } = {}) =>
+    `<div class="code" data-code data-lrdl>
+      <div class="code-head"><span>${esc(lang || "code")}</span>${copy ? `<button class="code-copy" type="button" data-copy aria-label="Copy code">Copy</button>` : ""}</div>
+      <pre><code>${esc(code)}</code></pre>
+    </div>`;
+
+  UI.skeleton = ({ media = false, lines = 3, label = "Loading" } = {}) => {
+    const widths = ["w90", "w75", "w60", "w40"];
+    return `<div class="skeleton" data-lrdl role="status" aria-busy="true" aria-label="${esc(label)}">
+      ${media ? '<div class="skeleton-media"></div>' : ""}
+      ${Array.from({ length: Math.max(1, lines) }, (_, i) => `<div class="skeleton-line ${widths[i % 4]}"></div>`).join("")}
+    </div>`;
+  };
+
+  // code copy
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const box = btn.closest(".code");
+    const codeEl = box && box.querySelector("code");
+    if (!codeEl) return;
+    const text = codeEl.textContent;
+    const done = () => {
+      const was = btn.textContent;
+      btn.textContent = "Copied";
+      DS.haptic(8);
+      setTimeout(() => { btn.textContent = was; }, 1400);
+    };
+    try {
+      await navigator.clipboard.writeText(text);
+      done();
+    } catch (_) {
+      // no clipboard permission — select the code and copy the old way
+      const r = document.createRange();
+      r.selectNodeContents(codeEl);
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      try { if (document.execCommand("copy")) done(); } catch (_) {}
+    }
+  });
 
   function openModal(id) {
     const m = document.getElementById(id); if (!m || !m.hidden) return;

@@ -259,6 +259,14 @@
       return { w: lastDock.w, h: lastDock.h };
     }
 
+    // A bar with many sections can outgrow the screen: when the labelled row
+    // doesn't fit, drop to icon-only instead of clipping the last items.
+    function condense() {
+      if (!nav) return;
+      nav.classList.remove("is-condensed");
+      if (!vertical && nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("is-condensed");
+    }
+
     /* ── place: move to an edge, reorienting if needed ────────────────── */
     function place(e, animate) {
       if (!nav) return;
@@ -271,6 +279,7 @@
       if (!animate || DS.motionOff()) {
         vertical = targetV;
         nav.classList.toggle("is-vertical", vertical);
+        condense();
         const dims = dockDims(vertical);
         pos = { x: 0, y: 0, w: dims.w, h: dims.h };
         const t = targetFor(e, dims.w, dims.h);
@@ -542,6 +551,7 @@
 
     function refit() {
       if (expanded) { const t = cardTarget(); settleCard(t); dockLane(edge, t.w); return; }
+      condense();
       const dims = dockDims(vertical);
       const t = targetFor(edge, dims.w, dims.h);
       if (Math.abs(t.x - pos.x) < 1 && Math.abs(t.y - pos.y) < 1 && dims.w === pos.w && dims.h === pos.h) return;

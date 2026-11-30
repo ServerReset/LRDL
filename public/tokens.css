@@ -1,29 +1,95 @@
 /* Lord Reset design language — tokens.
    One source of truth for every site. Cream paper, ink borders, sticker
-   shadows, Fraunces + Roboto Flex. No build, no CDN, no third-party fonts. */
+   shadows, Fraunces + Roboto Flex. No build, no CDN, no third-party fonts.
+
+   Colours are layered so a site only ever edits ONE block:
+
+     1. PALETTE   --pal-*  raw brand values. Override per site / per palette.
+     2. SEMANTIC  --paper, --ink, --rust … aliases the palette (never hand-set).
+     3. DERIVED   --on-*, --hairline, --glass, --sun-1 … computed with color-mix,
+                  so they follow the palette automatically (theme included).
+
+   Re-skin one site:            set the --pal-* vars in that site's CSS.
+   Re-skin everything at once:  edit the palette below.
+   Ship a second look:          add an `html[data-palette="…"]` block (see end). */
 
 :root {
-  /* colour */
-  --paper: #fbf6ec;
-  --ink: #15130f;
-  --ink-soft: #3d3a33;
-  --rust: #e2552b;
-  --rust-ink: #b23a14;
-  --sun: #ffc83d;
-  --sky: #6fc3ff;
-  --mint: #8fe3b1;
-  --plum: #3b1f4a;
-  --white: #fffdf8;
+  /* ── 1. palette (the only colours you edit) ─────────────────────────── */
+  --pal-paper: #fbf6ec;      /* page */
+  --pal-paper-raised: #fffdf8; /* cards over paper */
+  --pal-ink: #15130f;        /* text + borders */
+  --pal-ink-soft: #3d3a33;   /* secondary text */
+  --pal-accent: #e2552b;     /* the one accent */
+  --pal-accent-deep: #b23a14; /* accent for small text */
+  --pal-sun: #ffc83d;
+  --pal-sky: #6fc3ff;
+  --pal-mint: #8fe3b1;
+  --pal-plum: #3b1f4a;
+
+  /* ── 2. semantic aliases (do not hand-set these per site) ───────────── */
+  --paper: var(--pal-paper);
+  --white: var(--pal-paper-raised);
+  --ink: var(--pal-ink);
+  --ink-soft: var(--pal-ink-soft);
+  --rust: var(--pal-accent);
+  --rust-ink: var(--pal-accent-deep);
+  --sun: var(--pal-sun);
+  --sky: var(--pal-sky);
+  --mint: var(--pal-mint);
+  --plum: var(--pal-plum);
+
+  /* ── 3. derived (computed — never hand-set) ─────────────────────────── */
+  --on-ink: var(--paper);                       /* text on ink fills */
+  --on-bright: #15130f;                         /* text on sun/mint/sky */
+  --on-accent: #fffdf8;                         /* text on accent fills */
+  --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--ink) 9%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--ink) 26%, transparent);
+  --tint: color-mix(in srgb, var(--ink) 5%, transparent);
+  --tint-strong: color-mix(in srgb, var(--ink) 12%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --scrim: color-mix(in srgb, var(--ink) 38%, transparent);
+  --sheen: rgba(255, 255, 255, 0.5);
+  --sheen-soft: rgba(255, 255, 255, 0.3);
+
+  /* tone ramps: light → base → deep, all derived from the palette */
+  --sun-1: color-mix(in srgb, var(--sun) 58%, var(--white));
+  --sun-3: color-mix(in srgb, var(--sun) 80%, var(--ink));
+  --accent-1: color-mix(in srgb, var(--rust) 60%, var(--white));
+  --accent-3: color-mix(in srgb, var(--rust) 84%, var(--ink));
+  --mint-1: color-mix(in srgb, var(--mint) 58%, var(--white));
+  --mint-3: color-mix(in srgb, var(--mint) 82%, var(--ink));
+  --sky-1: color-mix(in srgb, var(--sky) 55%, var(--white));
+  --sky-3: color-mix(in srgb, var(--sky) 80%, var(--ink));
+
+  /* glass + depth */
+  --glass: color-mix(in srgb, var(--paper) 74%, transparent);
+  --glass-strong: color-mix(in srgb, var(--paper) 88%, transparent);
+  --glass-blur: blur(16px) saturate(1.5);
+  --blur-bar: blur(22px) saturate(1.7);
+  --drop-1: 0 10px 34px -14px rgba(0, 0, 0, 0.45);
+  --drop-2: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  --drop-3: 0 30px 80px -30px rgba(0, 0, 0, 0.55);
 
   /* type */
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --sans: "Roboto Flex", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* interaction: one lift/press language for every control */
+  --lift: -2px;
+  --lift-card: -4px;
+  --press: 0.97;
+  --press-hard: 0.95;
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--rust) 42%, transparent);
+
   /* motion */
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --spring-pop: cubic-bezier(0.34, 1.85, 0.5, 1);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 0.14s;
+  --dur: 0.24s;
+  --dur-slow: 0.42s;
 
   /* spacing — one scale for every screen */
   --s1: 4px;
@@ -43,13 +109,13 @@
   --r5: 28px;
   --pill: 999px;
 
-  /* borders + shadows */
+  /* borders + sticker shadows */
   --line: 2px;
   --line-3: 3px;
   --shadow-s: 3px 3px 0 var(--ink);
   --shadow: 6px 6px 0 var(--ink);
   --shadow-l: 8px 8px 0 var(--ink);
-  --shade: color-mix(in srgb, var(--ink) 14%, transparent);
+  --shade: var(--hairline);
 
   /* the one row */
   --row-h: 46px;
@@ -65,34 +131,63 @@
   color-scheme: light;
 }
 
+/* ── dark: remap the palette only; every derived token follows ────────── */
 html[data-theme="dark"] {
-  --paper: #14110d;
-  --ink: #fbf6ec;
-  --ink-soft: #d8d0bf;
-  --plum: #2a1638;
-  --rust-ink: #ff9a78;
-  --white: #1d1913;
+  --pal-paper: #14110d;
+  --pal-paper-raised: #1d1913;
+  --pal-ink: #fbf6ec;
+  --pal-ink-soft: #d8d0bf;
+  --pal-accent-deep: #ff9a78;
+  --pal-plum: #2a1638;
   color-scheme: dark;
 }
 
 html[data-theme="light"] {
-  --paper: #fbf6ec;
-  --ink: #15130f;
-  --ink-soft: #3d3a33;
-  --plum: #3b1f4a;
-  --rust-ink: #b23a14;
-  --white: #fffdf8;
+  --pal-paper: #fbf6ec;
+  --pal-paper-raised: #fffdf8;
+  --pal-ink: #15130f;
+  --pal-ink-soft: #3d3a33;
+  --pal-accent-deep: #b23a14;
+  --pal-plum: #3b1f4a;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #14110d;
-    --ink: #fbf6ec;
-    --ink-soft: #d8d0bf;
-    --plum: #2a1638;
-    --rust-ink: #ff9a78;
-    --white: #1d1913;
+    --pal-paper: #14110d;
+    --pal-paper-raised: #1d1913;
+    --pal-ink: #fbf6ec;
+    --pal-ink-soft: #d8d0bf;
+    --pal-accent-deep: #ff9a78;
+    --pal-plum: #2a1638;
     color-scheme: dark;
   }
+}
+
+/* ── alternate palettes: `html[data-palette="…"]` ─────────────────────── */
+/* Same components, completely different look. Add your own block here and
+   set data-palette on <html> (or on a section, to re-skin part of a page). */
+html[data-palette="blueprint"] {
+  --pal-paper: #eef4fb;
+  --pal-paper-raised: #ffffff;
+  --pal-ink: #0d2137;
+  --pal-ink-soft: #33506d;
+  --pal-accent: #1f6feb;
+  --pal-accent-deep: #144fae;
+  --pal-sun: #ffd05a;
+  --pal-sky: #8fd0ff;
+  --pal-mint: #9be6c4;
+  --pal-plum: #1b2a4a;
+}
+html[data-palette="newsprint"] {
+  --pal-paper: #f4f1e8;
+  --pal-paper-raised: #fffefb;
+  --pal-ink: #171512;
+  --pal-ink-soft: #4a453c;
+  --pal-accent: #b3261e;
+  --pal-accent-deep: #8a1c16;
+  --pal-sun: #f2c94c;
+  --pal-sky: #a8c7dd;
+  --pal-mint: #b7d8b1;
+  --pal-plum: #2d2433;
 }

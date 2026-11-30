@@ -20,7 +20,7 @@ a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; 
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; border-radius: 6px; }
-::selection { background: var(--sun); color: #15130f; }
+::selection { background: var(--sun); color: var(--on-bright); }
 [hidden] { display: none !important; }
 
 .sr-only {
@@ -107,15 +107,19 @@ html[data-theme="dark"] .glow { mix-blend-mode: screen; }
 
 /* ── accessibility ────────────────────────────────────────────────────── */
 html.high-contrast {
-  --paper: #ffffff; --ink: #000000; --ink-soft: #1a1a1a;
-  --rust: #a63d12; --rust-ink: #7a2a08; --sun: #ffe600; --sky: #d6ecff; --mint: #c9f7d8; --plum: #14061c;
+  --pal-paper: #ffffff; --pal-paper-raised: #ffffff;
+  --pal-ink: #000000; --pal-ink-soft: #1a1a1a;
+  --pal-accent: #a63d12; --pal-accent-deep: #7a2a08;
+  --pal-sun: #ffe600; --pal-sky: #d6ecff; --pal-mint: #c9f7d8; --pal-plum: #14061c;
   color-scheme: light;
 }
 html.invert-colors { filter: invert(1) hue-rotate(180deg); background: #fff; }
 @media (prefers-contrast: more) {
   :root {
-    --paper: #fff; --ink: #000; --ink-soft: #111; --rust: #a63d12; --rust-ink: #7a2a08;
-    --sun: #ffe600; --sky: #d6ecff; --mint: #c9f7d8; --plum: #14061c;
+    --pal-paper: #fff; --pal-paper-raised: #fff;
+    --pal-ink: #000; --pal-ink-soft: #111;
+    --pal-accent: #a63d12; --pal-accent-deep: #7a2a08;
+    --pal-sun: #ffe600; --pal-sky: #d6ecff; --pal-mint: #c9f7d8; --pal-plum: #14061c;
   }
 }
 html.no-motion *, html.no-motion *::before, html.no-motion *::after {
