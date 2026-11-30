@@ -31,7 +31,7 @@
 /* ── tags: the coloured interest/label pills ──────────────────────────── */
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 24px 0 0; }
 .tags li {
-  transition: transform 0.3s var(--spring);
+  transition: transform var(--dur-slow) var(--spring);
   border: 2px solid var(--ink); border-radius: var(--pill); padding: 5px 10px;
   font-family: var(--sans); font-variation-settings: "wdth" 110, "wght" 700;
   font-size: 12px; line-height: 1; color: var(--on-bright);
@@ -76,7 +76,7 @@
 
 /* ── faq: the reader-friendly question fold ───────────────────────────── */
 .qa { display: grid; gap: 12px; }
-.qa details { border: 3px solid var(--ink); border-radius: 20px; padding: 2px 20px; background: var(--paper); }
+.qa details { border: var(--line-3) solid var(--ink); border-radius: var(--r4); padding: 2px 20px; background: var(--paper); }
 .qa details[open] { background: var(--sun); color: var(--on-bright); }
 .qa summary {
   cursor: pointer; list-style: none; font-family: var(--serif); font-weight: 650;
@@ -84,7 +84,7 @@
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
 }
 .qa summary::-webkit-details-marker { display: none; }
-.qa summary::after { content: "+"; font-family: var(--sans); font-weight: 800; font-size: 28px; transition: transform 0.45s var(--spring); }
+.qa summary::after { content: "+"; font-family: var(--sans); font-weight: 800; font-size: 28px; transition: transform var(--dur-slow) var(--spring); }
 .qa details[open] summary::after { transform: rotate(135deg); }
 .qa .answer { padding: 0 0 16px; }
 .qa .answer p { margin: 0; font-size: 16px; max-width: 64ch; }
@@ -99,7 +99,7 @@
 /* ── closing / call-to-action band ─────────────────────────────────────── */
 .final {
   margin: 80px 0 0; background: var(--rust); color: var(--on-accent);
-  border-radius: 42px; padding: clamp(34px, 5.5vw, 72px) clamp(20px, 5vw, 60px);
+  border-radius: var(--r5); padding: clamp(34px, 5.5vw, 72px) clamp(20px, 5vw, 60px);
   text-align: center; overflow: hidden; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink);
 }
 .final .display { font-size: clamp(40px, 8.5vw, 118px); color: var(--on-accent); }

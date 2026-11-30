@@ -14,6 +14,8 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const $ = (s, r = document) => r.querySelector(s);
+  // pages may load this before <body> exists (just1 does) — never assume it
+  const bodyOrRoot = () => document.body || document.documentElement;
   const actAttr = (act, name) =>
     `${act ? ` data-act="${esc(act)}"` : ""}${name ? ` data-name="${esc(name)}"` : ""}`;
 
@@ -356,7 +358,7 @@
       host.setAttribute("role", "region");
       host.setAttribute("aria-label", "Notifications");
       host.setAttribute("aria-live", "polite");
-      document.body.appendChild(host);
+      bodyOrRoot().appendChild(host);
     }
     // a page that still ships its own #toast keeps it, but we drive the stack
     const legacy = document.getElementById("toast");
@@ -454,7 +456,7 @@
       bit.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
       bit.style.animationDuration = (1.6 + Math.random() * 1.2).toFixed(2) + "s";
       bit.style.rotate = Math.round(Math.random() * 360) + "deg";
-      document.body.append(bit);
+      bodyOrRoot().append(bit);
       setTimeout(() => bit.remove(), 4200);
     }
   };
@@ -475,7 +477,7 @@
       bit.style.transform = `rotate(${Math.random() * 360}deg)`;
       box.appendChild(bit);
     }
-    document.body.appendChild(box);
+    bodyOrRoot().appendChild(box);
     setTimeout(() => box.remove(), 900);
   };
 
@@ -551,7 +553,7 @@
         live.setAttribute("aria-live", "polite");
         live.setAttribute("aria-atomic", "true");
         live.className = "sr-only";
-        document.body.appendChild(live);
+        bodyOrRoot().appendChild(live);
       }
       live.setAttribute("aria-live", assertive ? "assertive" : "polite");
       live.textContent = "";
@@ -638,9 +640,19 @@
   UI.kbd = (text = "") => `<kbd class="kbd" data-lrdl>${esc(text)}</kbd>`;
   UI.alert = ({ tone = "info", title = "", body = "", icon = "" } = {}) =>
     `<div class="alert ${esc(tone)}" role="status" data-lrdl>${icon ? `<span aria-hidden="true">${icon}</span>` : ""}<div>${title ? `<b class="alert-title">${esc(title)}</b>` : ""}${body ? `<p>${body}</p>` : ""}</div></div>`;
-  UI.progress = ({ value = 0, max = 100, label = "" } = {}) => {
+  UI.progress = ({ id = "", name = "", value = 0, max = 100, label = "" } = {}) => {
     const pct = Math.max(0, Math.min(100, Math.round((value / max) * 100)));
-    return `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"${label ? ` aria-label="${esc(label)}"` : ""} data-lrdl><span style="width:${pct}%"></span></div>`;
+    return `<div class="progress"${id ? ` id="${esc(id)}"` : ""} role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"${label ? ` aria-label="${esc(label)}"` : ""} data-progress${name ? ` data-name="${esc(name)}"` : ""} data-lrdl><span style="width:${pct}%"></span></div>`;
+  };
+  // DS.progress(id, value) animates the bar and keeps ARIA honest
+  DS.progress = (id, value, max) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = max != null ? max : Number(el.getAttribute("aria-valuemax")) || 100;
+    const pct = Math.max(0, Math.min(100, Math.round((value / top) * 100)));
+    el.setAttribute("aria-valuenow", value);
+    const fill = el.firstElementChild;
+    if (fill) fill.style.width = pct + "%";
   };
   UI.avatarGroup = (names = [], max = 4) => {
     const shown = names.slice(0, max), extra = names.length - shown.length;
@@ -681,7 +693,7 @@
   function measureBottombar() {
     const bars = [...document.querySelectorAll("[data-brandbar]")]
       .filter((b) => !b.hidden && b.getClientRects().length);
-    const body = document.body;
+    const body = bodyOrRoot();
     body.classList.toggle("has-brandbar", bars.length > 0);
     const h = Math.round(bars.reduce((m, b) => Math.max(m, b.getBoundingClientRect().height), 0));
     const next = h + "px";
@@ -703,13 +715,15 @@
       });
       measureBottombar();
     };
-    new MutationObserver(scan).observe(document.body, {
+    new MutationObserver(scan).observe(document.documentElement, {
       subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"],
     });
     window.addEventListener("resize", () => measureBottombar());
-    scan();
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan, { once: true });
+    else scan();
   } else {
-    measureBottombar();
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", measureBottombar, { once: true });
+    else measureBottombar();
   }
 
   // ── hero, metrics, quote, cta, steps, code, skeleton ─────────────────

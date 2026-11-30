@@ -113,9 +113,11 @@
   /* borders + sticker shadows */
   --line: 2px;
   --line-3: 3px;
+  --shadow-xs: 2px 2px 0 var(--ink);
   --shadow-s: 3px 3px 0 var(--ink);
   --shadow: 6px 6px 0 var(--ink);
   --shadow-l: 8px 8px 0 var(--ink);
+  --shadow-hover: 12px 12px 0 var(--ink);
   --shade: var(--hairline);
 
   /* the one row */
