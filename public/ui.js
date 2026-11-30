@@ -48,6 +48,16 @@
     `<div class="stat stat-${tone}" data-lrdl><b id="${id}">${value}</b><span>${esc(label)}</span></div>`;
 
   /* ── controls ───────────────────────────────────────────────────────── */
+  let fieldSeq = 0;
+  UI.field = ({ id = "", label = "", name = "", type = "text", value = "", placeholder = "", hint = "", required = false, cls = "" } = {}) => {
+    const fid = id || "lrdl-field-" + (++fieldSeq);
+    return `<label class="field ${cls}" for="${esc(fid)}" data-lrdl>
+      ${label ? `<span class="field-label">${esc(label)}</span>` : ""}
+      <input id="${esc(fid)}" type="${esc(type)}"${name ? ` name="${esc(name)}"` : ""}${value ? ` value="${esc(value)}"` : ""}${placeholder ? ` placeholder="${esc(placeholder)}"` : ""}${required ? " required" : ""}>
+      ${hint ? `<span class="field-hint">${esc(hint)}</span>` : ""}
+    </label>`;
+  };
+
   UI.select = ({ id, inputId, name, options, value }) => {
     const cur = options.find((o) => o.id === value) || options[0];
     return `<div class="select" data-select data-lrdl id="${id}">
@@ -63,7 +73,7 @@
   };
 
   UI.slider = ({ id, inputId, name, min = 1, max = 5, value = 1, label = "difficulty", steps = [], cls = "" }) => {
-    const cur = steps.find((s) => s.value === value) || steps[0];
+    const cur = steps.find((s) => s.value === value) || steps[0] || { value, label: String(value), hint: "" };
     const p = (value - min) / (max - min);
     return `<div class="slider-field ${cls}" data-slider data-lrdl id="${id}" data-min="${min}" data-max="${max}">
       <div class="field-head"><span class="field-label">${esc(label)}</span><b class="diff-value" data-slider-label>${esc(cur.label)}</b></div>
