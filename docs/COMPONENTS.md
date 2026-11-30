@@ -98,6 +98,11 @@ it expands and when it moves edges, the page content shifts around it
 labelled `<nav>`, `aria-expanded`/`aria-controls`, focus trap, Escape, focus
 return, reduced-motion. Preferences persist through `DS.prefs`.
 
+- **Scroll-spy:** pass `sections: ["#top", "#about", …]`; the ink highlight
+  follows the section in view in real time as you scroll.
+- **The highlight** is the main site's ink blob: a pill in text mode, a circle in
+  icon mode, with the active item's text/icon in paper — it springs between
+  items on scroll and on click.
 - **Movable:** drag the collapsed bar anywhere and release — it snaps to the
   nearest edge (top/bottom/left/right). The settings "Bar edge" buttons are the
   keyboard path.

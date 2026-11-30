@@ -29,15 +29,16 @@
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 16%, transparent);
 }
 .dock[data-edge="left"] .dock-link[aria-current="page"],
-.dock[data-edge="right"] .dock-link[aria-current="page"] { background: transparent; color: #15130f; box-shadow: none; }
+.dock[data-edge="right"] .dock-link[aria-current="page"] { background: transparent; color: var(--paper); box-shadow: none; }
 
 .dock-bar { position: relative; display: flex; align-items: center; gap: 3px; transition: opacity 0.16s var(--ease); }
 .dock-bar > .dock-link, .dock-bar > .dock-gear { position: relative; z-index: 1; }
-/* the moving highlight: a sun circle/pill that sits behind the active item */
+/* the moving highlight: an ink circle/pill that sits behind the active item,
+   springing between items as you scroll (the main site's dock, shared) */
 .dock-highlight {
   position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 999px;
-  background: var(--sun); border: 2px solid var(--ink);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 26%, transparent);
+  background: var(--ink);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
   z-index: 0; opacity: 0; pointer-events: none;
   transition: transform 0.42s var(--spring), width 0.42s var(--spring), height 0.42s var(--spring), opacity 0.2s;
 }
@@ -52,7 +53,7 @@
 }
 .dock-link:hover, .dock-gear:hover { background: var(--sun); color: #15130f; }
 .dock-link:active, .dock-gear:active { transform: scale(0.95); }
-.dock-link[aria-current="page"] { background: transparent; color: #15130f; font-weight: 800; }
+.dock-link[aria-current="page"] { background: transparent; color: var(--paper); font-weight: 800; }
 .dock-icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dock-gear { min-width: 48px; padding: 12px; }
 
@@ -64,7 +65,7 @@
     background: transparent;
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 16%, transparent);
   }
-  .dock-link[aria-current="page"] { background: transparent; color: #15130f; box-shadow: none; }
+  .dock-link[aria-current="page"] { background: transparent; color: var(--paper); box-shadow: none; }
   .dock-icon { width: 21px; height: 21px; }
 }
 
