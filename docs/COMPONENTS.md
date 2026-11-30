@@ -98,6 +98,16 @@ it expands and when it moves edges, the page content shifts around it
 labelled `<nav>`, `aria-expanded`/`aria-controls`, focus trap, Escape, focus
 return, reduced-motion. Preferences persist through `DS.prefs`.
 
+- **Movable:** drag the collapsed bar anywhere and release — it snaps to the
+  nearest edge (top/bottom/left/right). The settings "Bar edge" buttons are the
+  keyboard path.
+- **Icon circles:** when icon-only (phones, or any left/right edge) each item is
+  its own circle.
+- **Big on phones:** the expanded card fills most of the screen (`vw − 24`).
+- **Side-by-side on desktop:** when expanded at a left/right edge on a wide
+  screen the card docks and the page takes a matching gutter, so content sits
+  beside it instead of under it.
+
 ## Feedback runtime
 
 ```js
