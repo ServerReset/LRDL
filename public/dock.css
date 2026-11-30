@@ -93,10 +93,10 @@
 
 /* ── reflow: page content moves out of the dock's lane ────────────────── */
 body.has-dock { transition: padding 0.36s var(--ease); }
-body.has-dock[data-edge="top"] { padding-top: calc(var(--dock-h, 60px) + 28px); }
-body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--dock-h, 60px) + 28px); }
-html.has-dock[data-edge="top"] { scroll-padding-top: calc(var(--dock-h, 60px) + 28px); }
-html.has-dock[data-edge="bottom"] { scroll-padding-bottom: calc(var(--dock-h, 60px) + 28px); }
+body.has-dock[data-edge="top"] { padding-top: 104px; }
+body.has-dock[data-edge="bottom"] { padding-bottom: 104px; }
+html.has-dock[data-edge="top"] { scroll-padding-top: 104px; }
+html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 104px; }
 
 /* a left/right dock pushes individual content boxes out of its vertical band */
 .lrdl-lane-target { transition: margin 0.28s var(--ease), max-width 0.28s var(--ease); }
@@ -104,6 +104,6 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: calc(var(--dock-h, 60
 .beside-right { margin-right: var(--lane, 0px) !important; max-width: calc(100% - var(--lane, 0px)) !important; }
 
 @media (max-width: 640px) {
-  body.has-dock[data-edge="top"] { padding-top: calc(var(--dock-h, 52px) + 20px); }
-  body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--dock-h, 52px) + 20px); }
+  body.has-dock[data-edge="top"] { padding-top: 88px; }
+  body.has-dock[data-edge="bottom"] { padding-bottom: 88px; }
 }

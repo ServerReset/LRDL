@@ -115,3 +115,17 @@ DS.handoff({ status: "/bambu/status?t=" + TOKEN, done: "/household/", every: 200
 It reloads when the server's state fingerprint changes, navigates to `done` when
 the flow completes, pauses while the tab is hidden, and never reloads while the
 person is typing on the same step.
+
+## Toasts
+
+`public/toast.js` puts messages at the bottom of the screen where they belong —
+floating over the page instead of shoving the form around:
+
+```js
+DS.toast("Saved");                                   // info
+DS.toast({ msg: "Wrong code", kind: "bad" });        // rust, 7 s
+DS.toast({ msg: "Printer connected", kind: "good" });// mint, 4.5 s
+```
+
+Bottom-centre, sticker shadow, slides up, stacks, tap to dismiss, timer pauses
+on hover, honours `prefers-reduced-motion`.
