@@ -254,10 +254,39 @@
         root.classList.add("lrdl-shell");
         shellOn = true;
       }
-      const top = edge === "top" ? (pos.h + 14 + 12) : 0;
-      const bottom = edge === "bottom" ? (pos.h + 14 + 12) : 0;
+      // flush: the scrollport's edge *is* the bar's edge (no slack gap)
+      const top = edge === "top" ? (pos.h + 14) : 0;
+      const bottom = edge === "bottom" ? (pos.h + 14) : 0;
       if (body.style.getPropertyValue("--shell-top") !== top + "px") body.style.setProperty("--shell-top", top + "px");
       if (body.style.getPropertyValue("--shell-bottom") !== bottom + "px") body.style.setProperty("--shell-bottom", bottom + "px");
+    }
+
+    // Audit the reservation: the scrollport must never enter the bar's band.
+    function shellAudit() {
+      const b = document.body.getBoundingClientRect();
+      const d = nav.getBoundingClientRect();
+      const port = { left: Math.max(0, b.left), right: Math.min(innerWidth, b.right), top: Math.max(0, b.top), bottom: Math.min(innerHeight, b.bottom) };
+      let visible = 0, boxes = 0;
+      componentEls.forEach((el) => {
+        if (el.closest(".dock")) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const hit = r.left < d.right - 1 && r.right > d.left + 1 && r.bottom > d.top + 1 && r.top < d.bottom - 1;
+        if (!hit) return;
+        boxes += 1;
+        const l = Math.max(r.left, port.left), rr = Math.min(r.right, port.right);
+        const t = Math.max(r.top, port.top), bb = Math.min(r.bottom, port.bottom);
+        if (rr > l && bb > t && l < d.right - 1 && rr > d.left + 1 && bb > d.top + 1 && t < d.bottom - 1) visible += 1;
+      });
+      return {
+        edge,
+        scrollport: { top: Math.round(port.top), bottom: Math.round(port.bottom), left: Math.round(port.left), right: Math.round(port.right) },
+        bar: { top: Math.round(d.top), bottom: Math.round(d.bottom), left: Math.round(d.left), right: Math.round(d.right) },
+        reserved: edge === "top" || edge === "bottom"
+          ? port.top >= d.bottom - 1 || port.bottom <= d.top + 1
+          : port.right <= d.left + 1 || port.left >= d.right - 1,
+        visible, boxes,
+      };
     }
 
     function setBox(x, y) {
@@ -880,6 +909,6 @@
       queueSpy();
     });
 
-    return { el: nav, place: (e) => place(e, true), open, close, toggle, refresh: () => { refreshComponents(); layoutAlong(); } };
+    return { el: nav, place: (e) => place(e, true), open, close, toggle, audit: shellAudit, refresh: () => { refreshComponents(); layoutAlong(); } };
   };
 })();
