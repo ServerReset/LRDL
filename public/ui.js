@@ -521,12 +521,74 @@
   })();
 
   /* ── haptics on every interactive component (guarded; no-op on desktop) ── */
-  const HAPTIC_SEL = ".btn, .pill, .chip, .tag, .dock-link, .dock-gear, .seg-btn, .segset button, .select-btn, .select-opt, .disc-head, .slider-ticks button, .sheet-close, button.row, [data-act]";
+  const HAPTIC_SEL = ".btn, .pill, .chip, .tag, .dock-link, .dock-gear, .seg-btn, .segset button, .select-btn, .select-opt, .disc-head, .slider-ticks button, .sheet-close, .tab, button.row, [data-act]";
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(HAPTIC_SEL)) DS.haptic(8); }, true);
   document.addEventListener("change", (e) => {
     const t = e.target;
     if (t && t.matches && t.matches("input[type=checkbox], input[type=radio]")) DS.haptic(10);
   }, true);
+
+  /* ── common components (compose with the standard base) ─────────────── */
+  UI.divider = ({ label = "", start = false } = {}) => `<div class="divider${start ? " start" : ""}" data-lrdl>${esc(label)}</div>`;
+  UI.badge = ({ text = "", tone = "neutral", dot = false } = {}) => `<span class="badge ${esc(tone)}" data-lrdl>${dot ? '<i class="dot" aria-hidden="true"></i>' : ""}${esc(text)}</span>`;
+  UI.kbd = (text = "") => `<kbd class="kbd" data-lrdl>${esc(text)}</kbd>`;
+  UI.alert = ({ tone = "info", title = "", body = "", icon = "" } = {}) =>
+    `<div class="alert ${esc(tone)}" role="status" data-lrdl>${icon ? `<span aria-hidden="true">${icon}</span>` : ""}<div>${title ? `<b class="alert-title">${esc(title)}</b>` : ""}${body ? `<p>${body}</p>` : ""}</div></div>`;
+  UI.progress = ({ value = 0, max = 100, label = "" } = {}) => {
+    const pct = Math.max(0, Math.min(100, Math.round((value / max) * 100)));
+    return `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"${label ? ` aria-label="${esc(label)}"` : ""} data-lrdl><span style="width:${pct}%"></span></div>`;
+  };
+  UI.avatarGroup = (names = [], max = 4) => {
+    const shown = names.slice(0, max), extra = names.length - shown.length;
+    const av = (n) => { let h = 0; for (const ch of n || "?") h = (h * 31 + ch.charCodeAt(0)) || 0; return `<span class="avatar c${Math.abs(h) % 4}">${esc((n || "?").slice(0, 1).toUpperCase())}</span>`; };
+    return `<span class="avatar-group" data-lrdl>${shown.map(av).join("")}${extra > 0 ? `<span class="avatar more">+${extra}</span>` : ""}</span>`;
+  };
+  UI.table = ({ head = [], rows = [] } = {}) =>
+    `<div class="table-wrap" data-lrdl><table class="table"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  UI.empty = ({ icon = "", title = "", body = "", action = "" } = {}) =>
+    `<div class="empty-state" data-lrdl>${icon ? `<div class="empty-icon" aria-hidden="true">${icon}</div>` : ""}${title ? `<b>${esc(title)}</b>` : ""}${body ? `<p>${esc(body)}</p>` : ""}${action || ""}</div>`;
+  UI.tabs = ({ id = "tabs", tabs = [], active = "" } = {}) => {
+    const act = active || (tabs[0] && tabs[0].id);
+    return `<div class="tabs" id="${esc(id)}" data-tabs data-lrdl>
+      <div class="tablist" role="tablist">${tabs.map((t) => `<button type="button" class="tab" role="tab" data-tab="${esc(t.id)}" aria-selected="${t.id === act}">${esc(t.label)}</button>`).join("")}</div>
+      ${tabs.map((t) => `<div class="tabpanel ${t.id === act ? "on" : ""}" role="tabpanel" data-tabpanel="${esc(t.id)}">${t.body || ""}</div>`).join("")}
+    </div>`;
+  };
+  UI.modal = ({ id = "modal", title = "", body = "", actions = "" } = {}) =>
+    `<div class="modal-backdrop" id="${esc(id)}" data-modal hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="modal-head"><h2>${esc(title)}</h2><button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-body">${body}</div>${actions ? `<div class="modal-actions">${actions}</div>` : ""}
+      </div></div>`;
+
+  function openModal(id) {
+    const m = document.getElementById(id); if (!m || !m.hidden) return;
+    m.hidden = false;
+    const dlg = m.querySelector(".modal");
+    m._trap = DS.a11y.focusTrap(dlg, { onEscape: () => closeModal(id), returnTo: document.activeElement });
+    m._trap.activate(); DS.haptic(6);
+  }
+  function closeModal(id) {
+    const m = document.getElementById(id); if (!m || m.hidden) return;
+    if (m._trap) { m._trap.deactivate(); m._trap = null; }
+    m.hidden = true;
+  }
+  UI.openModal = openModal;
+  UI.closeModal = closeModal;
+
+  // tabs + modal runtimes
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-tab]");
+    if (tab) {
+      const root = tab.closest("[data-tabs]");
+      root.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === tab)));
+      root.querySelectorAll("[data-tabpanel]").forEach((p) => p.classList.toggle("on", p.dataset.tabpanel === tab.dataset.tab));
+      return;
+    }
+    const c = e.target.closest("[data-modal-close]");
+    if (c) { const bd = c.closest(".modal-backdrop"); if (bd) closeModal(bd.id); return; }
+    if (e.target.classList && e.target.classList.contains("modal-backdrop")) closeModal(e.target.id);
+  });
 
   window.DS = DS;
   window.UI = UI;

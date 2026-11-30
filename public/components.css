@@ -398,3 +398,86 @@ button.row:hover .row-sub { color: #3a352c; }
 }
 .segset button:hover { background: var(--sun); color: #15130f; }
 .segset button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* ── frosted glass across the surfaces ───────────────────────────────── */
+:root {
+  --glass: color-mix(in srgb, var(--paper) 74%, transparent);
+  --glass-strong: color-mix(in srgb, var(--paper) 88%, transparent);
+  --glass-blur: blur(16px) saturate(1.5);
+}
+.panel, .disc { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.select-btn, .seg-btn, .field input:not([type="hidden"]), .inline-form input { background: var(--glass-strong); }
+.check-box, .switch-track { background: var(--glass-strong); }
+.select-menu { background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.stat, .callout, .sticker { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+
+/* ── divider ─────────────────────────────────────────────────────────── */
+.divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--ink-soft);
+  font: 800 9.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.14em; }
+.divider::before, .divider::after { content: ""; height: 2px; flex: 1; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.divider.start::before { display: none; }
+
+/* ── badge ───────────────────────────────────────────────────────────── */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+  border: 2px solid var(--ink); background: var(--glass-strong); color: var(--ink);
+  font: 800 10px/1.4 var(--sans); text-transform: uppercase; letter-spacing: 0.06em; }
+.badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.ok { background: var(--mint); } .badge.warn { background: var(--sun); }
+.badge.bad { background: var(--rust); color: #fff; } .badge.info { background: var(--sky); }
+.badge.neutral .dot { background: var(--ink-soft); }
+
+/* ── alert ───────────────────────────────────────────────────────────── */
+.alert { display: flex; gap: 12px; align-items: flex-start; padding: 13px 16px; border: 2px solid var(--ink);
+  border-left-width: 6px; border-radius: var(--r3); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.alert .alert-title { display: block; margin-bottom: 1px; font-weight: 800; }
+.alert p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+.alert.info { border-left-color: var(--sky); } .alert.ok { border-left-color: var(--mint); }
+.alert.warn { border-left-color: var(--sun); } .alert.bad { border-left-color: var(--rust); }
+
+/* ── progress ────────────────────────────────────────────────────────── */
+.progress { height: 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--glass-strong); overflow: hidden; }
+.progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--mint), var(--sun)); transition: width 0.4s var(--ease); }
+
+/* ── kbd ─────────────────────────────────────────────────────────────── */
+.kbd { display: inline-block; padding: 2px 7px; border: 2px solid var(--ink); border-bottom-width: 3px;
+  border-radius: 7px; background: var(--glass-strong); font-family: var(--mono); font-size: 11px; line-height: 1.5; }
+
+/* ── avatar group ────────────────────────────────────────────────────── */
+.avatar-group { display: inline-flex; }
+.avatar-group .avatar { margin-left: -10px; border: 2px solid var(--paper); }
+.avatar-group .avatar:first-child { margin-left: 0; }
+.avatar-group .avatar.more { background: var(--ink); color: var(--paper); }
+
+/* ── tabs ────────────────────────────────────────────────────────────── */
+.tabs { display: flex; flex-direction: column; gap: 14px; }
+.tablist { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; width: fit-content; max-width: 100%;
+  border: 2px solid var(--ink); border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.tab { border: 0; background: none; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  font: 700 13px/1 var(--sans); color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.tabpanel { display: none; } .tabpanel.on { display: block; }
+
+/* ── table ───────────────────────────────────────────────────────────── */
+.table-wrap { overflow: auto; border: 2px solid var(--ink); border-radius: var(--r3); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { text-align: left; padding: 10px 14px; border-bottom: 2px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.table th { font: 800 10px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.table tr:last-child td { border-bottom: 0; }
+
+/* ── empty state ─────────────────────────────────────────────────────── */
+.empty-state { display: grid; place-items: center; gap: 8px; text-align: center; padding: 40px 20px;
+  border: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); border-radius: var(--r3); color: var(--ink-soft); }
+.empty-state .empty-icon { font-size: 28px; line-height: 1; }
+.empty-state b { color: var(--ink); }
+
+/* ── modal ───────────────────────────────────────────────────────────── */
+.modal-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--ink) 32%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.modal-backdrop[hidden] { display: none; }
+.modal { width: min(440px, 100%); max-height: 85vh; overflow: auto; border: 2px solid var(--ink); border-radius: var(--r4);
+  background: color-mix(in srgb, var(--paper) 84%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.55); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 6px; }
+.modal-head h2 { margin: 0; font-family: var(--serif); font-size: 24px; letter-spacing: -0.02em; }
+.modal-body { padding: 6px 18px 18px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 0 18px 18px; flex-wrap: wrap; }

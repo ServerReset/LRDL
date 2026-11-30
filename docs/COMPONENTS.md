@@ -57,6 +57,24 @@ UI.tag(text, cls)       // .tag / .guest / .vote
 UI.avatar(name, size)   // deterministic colour from the name
 ```
 
+## Common components
+
+The everyday pieces a site needs, all built on the standard base (so they dodge,
+haptic and share the frosted-glass surfaces):
+
+```js
+UI.divider({ label, start })
+UI.badge({ text, tone: "neutral|ok|warn|bad|info", dot })
+UI.alert({ tone: "info|ok|warn|bad", title, body, icon })
+UI.progress({ value, max, label })
+UI.kbd(text)
+UI.avatarGroup(names, max)
+UI.tabs({ id, tabs: [{ id, label, body }], active })
+UI.table({ head, rows })
+UI.empty({ icon, title, body, action })
+UI.modal({ id, title, body, actions }); UI.openModal(id); UI.closeModal(id)
+```
+
 ## Layout & page sections
 
 A deliberately **small** set — fewer, higher-quality components, not a kitchen
