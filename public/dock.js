@@ -5,6 +5,25 @@
    the same element expanding into a card. Load after ui.js. */
 (() => {
   "use strict";
+
+  // The shell makes <body> the scroller; keep programmatic page scrolling
+  // working for pages (and scripts) that call window.scrollTo/scrollBy.
+  if (!window.__lrdlScrollShim) {
+    window.__lrdlScrollShim = true;
+    const nativeTo = window.scrollTo.bind(window);
+    const nativeBy = window.scrollBy.bind(window);
+    const shelled = () => document.documentElement.classList.contains("lrdl-shell");
+    window.scrollTo = function (x, y) {
+      if (!shelled()) return nativeTo(x, y);
+      const b = document.body;
+      if (x && typeof x === "object") b.scrollTo(x); else b.scrollTo(x, y);
+    };
+    window.scrollBy = function (x, y) {
+      if (!shelled()) return nativeBy(x, y);
+      const b = document.body;
+      if (x && typeof x === "object") b.scrollBy(x); else b.scrollBy(x, y);
+    };
+  }
   const DS = window.DS;
   if (!DS || !window.UI) return;
   const UI = window.UI;
