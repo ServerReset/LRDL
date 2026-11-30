@@ -12,7 +12,7 @@ UI.button({ label, act, name, tone, size, type, cls, id })
 // size: xs | sm | md (default) | lg      (add cls: "wide-btn" for full width)
 
 UI.row({ lead, label, sub, body, trail, icon, act, name, cls, glyph, glyphKey })
-// the only stacked line: dropdown options, disclosure heads, rules, player lines,
+// the only stacked line: dropdown options, fold heads, rules, player lines,
 // log lines, settings actions, room facts. A `row` with `act` is a <button>.
 
 UI.panel({ title, kicker, actions, body, cls, id })
@@ -24,7 +24,7 @@ UI.stat({ label, value, id, tone })            // mint | rust | sun | sky
 ```js
 UI.select({ id, inputId, name, options, value })      // multiple-choice pop-up
 UI.slider({ id, inputId, name, min, max, value, label, steps, cls })  // no <input range>
-UI.disclosure({ id, title, body, cls, open })         // animated fold, no <details>
+UI.fold({ id, title, body, cls, open })               // animated disclosure, no <details>
 UI.segmented({ kind, options, value })                // multiple-choice cards
 ```
 
@@ -34,9 +34,10 @@ All four are keyboard-operable and ARIA-complete out of the box:
   click or **Escape**.
 - **slider** — `role=slider` + `aria-valuemin/max/now`, Arrow/Home/End, pointer
   drag, animated fill + bubble + tick labels.
-- **disclosure** — `aria-expanded`, height/opacity animation with reduced-motion
-  and hidden-tab fallbacks; when open the **whole card turns sun-yellow** (not
-  just the header), matching the FAQ fold.
+- **fold** — `aria-expanded`, height/opacity animation with reduced-motion and
+  hidden-tab fallbacks. It stays **neutral in every state**: same glass surface
+  collapsed, hovered, pressed and open (no yellow fill, no sideways jump — the
+  header only gets a 5% ink tint on hover, and the `+` glyph rotates to `×`).
 - **segmented** — `role=radiogroup`/`radio` + `aria-checked`.
 
 Runtime helpers: `UI.setSlider(id, v)`, `UI.setSelect(id, v)`,
@@ -251,7 +252,7 @@ DS.dismissToasts();
 ## Haptics
 
 Every interactive component is haptic out of the box: `ui.js` delegates `click`
-(buttons, pills, chips, dock links/gear, segmented, select, disclosure heads,
+(buttons, pills, chips, dock links/gear, segmented, select, fold heads,
 slider ticks) and `change` (checkbox/switch) to `DS.haptic`; the slider buzzes on
 each value change. Guarded by `navigator.vibrate` and the Haptics setting, so it
 is a no-op on desktop.

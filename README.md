@@ -28,7 +28,7 @@ const UI = window.DS.UI;
 UI.button({ label: "Go", act: "go" });
 UI.section({ kicker: "Work", title: "Things that got out." });
 UI.workCard({ num: "01", title: "Bloo", body: "…", links: [...] });
-UI.select({ … }); UI.slider({ … }); UI.disclosure({ … }); UI.segmented({ … });
+UI.select({ … }); UI.slider({ … }); UI.fold({ … }); UI.segmented({ … });
 ```
 
 ## Sync: local ⇄ GitHub
@@ -63,7 +63,7 @@ public/
   base.css         reset, typography, atoms, accessibility, entrance
   layout.css       wrap, section, auto-grid, stack, cluster, section-head
   components.css   button, panel, row, stat, sticker, marquee, pill, chip,
-                   tag, avatar, field, select, slider, disclosure, segmented,
+                   tag, avatar, field, select, slider, fold, segmented,
                    checkbox, switch, toast, confetti
   dock.css         the movable dock (movable bar + settings + reflow)
   dock.js          dock module: drag, reorient, reflow, settings, scroll-spy

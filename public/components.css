@@ -267,7 +267,7 @@ button.row:hover .row-sub { color: #3a352c; }
 .slider-hint.swap { animation: ds-hintin 0.3s var(--ease); }
 @keyframes ds-hintin { from { opacity: 0; transform: translateY(-3px); } to { opacity: 0.85; transform: none; } }
 
-/* ── disclosure: the animated fold (no <details>) ─────────────────────── */
+/* ── fold: the animated disclosure (no <details>) ─────────────────────── */
 .disc {
   position: relative;
   background: linear-gradient(170deg, var(--white), var(--paper) 70%);
@@ -278,9 +278,16 @@ button.row:hover .row-sub { color: #3a352c; }
 .disc .disc-head { min-height: 56px; padding: 14px var(--s4); }
 .disc .disc-head .row-label { font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
 .disc .disc-head .row-glyph { font-size: 20px; opacity: 0.75; }
-.disc.open { background: var(--sun); color: #15130f; }
-.disc.open .disc-head { background: transparent; color: #15130f; }
-.disc.open .disc-head .row-sub, .disc.open .disc-inner { color: #2a2419; }
+/* neutral in every state: no poppy fill, no sideways jump on hover/press */
+.disc .disc-head:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink); transform: none;
+}
+.disc .disc-head:active { transform: none; }
+.disc .disc-head:hover .row-sub { color: var(--ink-soft); }
+.disc.open { background: var(--glass); color: var(--ink); }
+.disc.open .disc-head { background: transparent; color: var(--ink); }
+.disc.open .disc-head .row-sub, .disc.open .disc-inner { color: var(--ink-soft); }
 .disc.open .disc-head .row-glyph { transform: rotate(135deg); opacity: 1; }
 .disc-body { height: 0; overflow: hidden; transition: height 0.35s var(--spring); }
 .disc.open .disc-body { height: auto; }

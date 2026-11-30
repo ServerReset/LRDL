@@ -72,11 +72,13 @@
     </div>`;
   };
 
-  UI.disclosure = ({ id, title, body, cls = "", open = false }) => `
+  // the fold — an animated disclosure without <details>
+  UI.fold = ({ id, title, body, cls = "", open = false }) => `
     <div class="disc ${cls} ${open ? "open" : ""}" data-disc data-lrdl id="${id}">
       <button type="button" class="row disc-head" data-disc-head aria-expanded="${open}"><span class="row-text"><b class="row-label">${title}</b></span><i class="row-glyph">+</i></button>
       <div class="disc-body"><div class="disc-inner">${body}</div></div>
     </div>`;
+  UI.disclosure = UI.fold; // old name, same component
 
   UI.segmented = ({ kind, options, value }) => `
     <div class="seg seg-${esc(kind)}" data-lrdl role="radiogroup" aria-label="${esc(kind)}">
@@ -275,7 +277,7 @@
     if (!ev.target.closest("[data-select]")) document.querySelectorAll("[data-select].open").forEach(closeSelect);
   });
 
-  /* ── disclosure runtime ─────────────────────────────────────────────── */
+  /* ── fold runtime ───────────────────────────────────────────────────── */
   function toggleDisc(el, open) {
     if (!el) return;
     const body = el.querySelector(".disc-body");
