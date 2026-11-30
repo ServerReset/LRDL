@@ -647,6 +647,53 @@
         <div class="modal-body">${body}</div>${actions ? `<div class="modal-actions">${actions}</div>` : ""}
       </div></div>`;
 
+  // ── brand / service bar (optional) ────────────────────────────────────
+  // UI.bottombar({ name: "just", accent: "one!", actions }) → one floating
+  // glass bar that just names the service, exactly like just1's bottombar.
+  UI.bottombar = ({ id = "brandbar", name = "", accent = "", href = "", actions = "", label = "", hidden = false } = {}) => {
+    const mark = `${esc(name)}${accent ? ` <em>${esc(accent)}</em>` : ""}`;
+    const nameEl = href
+      ? `<a class="brandbar-name" href="${esc(href)}">${mark}</a>`
+      : `<span class="brandbar-name">${mark}</span>`;
+    return `<div class="brandbar" id="${esc(id)}" data-brandbar data-lrdl role="contentinfo"`
+      + `${label ? ` aria-label="${esc(label)}"` : ""}${hidden ? " hidden" : ""}>`
+      + `${nameEl}${actions ? `<span class="brandbar-sep" aria-hidden="true"></span><div class="brandbar-actions">${actions}</div>` : ""}</div>`;
+  };
+
+  function measureBottombar() {
+    const bars = [...document.querySelectorAll("[data-brandbar]")]
+      .filter((b) => !b.hidden && b.getClientRects().length);
+    const body = document.body;
+    body.classList.toggle("has-brandbar", bars.length > 0);
+    const h = Math.round(bars.reduce((m, b) => Math.max(m, b.getBoundingClientRect().height), 0));
+    const next = h + "px";
+    if (body.style.getPropertyValue("--brandbar-h") !== next) body.style.setProperty("--brandbar-h", next);
+  }
+  UI.measureBottombar = measureBottombar;
+  UI.showBottombar = (on = true, id = "brandbar") => {
+    const bar = document.getElementById(id);
+    if (!bar) return;
+    bar.hidden = !on;
+    measureBottombar();
+  };
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => measureBottombar());
+    const seen = new WeakSet();
+    const scan = () => {
+      document.querySelectorAll("[data-brandbar]").forEach((b) => {
+        if (!seen.has(b)) { seen.add(b); ro.observe(b); }
+      });
+      measureBottombar();
+    };
+    new MutationObserver(scan).observe(document.body, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"],
+    });
+    window.addEventListener("resize", () => measureBottombar());
+    scan();
+  } else {
+    measureBottombar();
+  }
+
   function openModal(id) {
     const m = document.getElementById(id); if (!m || !m.hidden) return;
     m.hidden = false;

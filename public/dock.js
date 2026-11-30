@@ -169,6 +169,10 @@
       const horizontal = edge === "left" || edge === "right";
       document.body.style.setProperty("--dock-clear-x", horizontal ? pos.w + 14 + "px" : "0px");
       document.body.style.setProperty("--dock-clear-y", horizontal ? "0px" : pos.h + 14 + "px");
+      document.body.style.setProperty("--dock-clear-bottom", edge === "bottom" ? pos.h + 14 + "px" : "0px");
+      document.body.style.setProperty("--dock-clear-top", edge === "top" ? pos.h + 14 + "px" : "0px");
+      // a brand bar above the dock changes the toast lane
+      if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
     }
 
     function setBox(x, y) {

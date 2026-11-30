@@ -73,7 +73,39 @@ UI.tabs({ id, tabs: [{ id, label, body }], active })
 UI.table({ head, rows })
 UI.empty({ icon, title, body, action })
 UI.modal({ id, title, body, actions }); UI.openModal(id); UI.closeModal(id)
+UI.bottombar({ id, name, accent, href, actions, label, hidden })   // brand/service bar
+UI.showBottombar(on, id)   // optional: show/hide it per screen
 ```
+
+## Brand / service bar
+
+One floating glass pill that just names the app — the same bar the just1 site
+uses. It is entirely optional and deliberately small: a name, an optional
+italic accent, and optional actions.
+
+```js
+// just the name
+UI.bottombar({ name: "Lord Reset" });
+
+// name + accent + actions (any UI.button / link)
+UI.bottombar({
+  name: "just", accent: "one!",
+  actions: UI.button({ label: "rules", size: "sm", tone: "ghost" }),
+});
+
+UI.showBottombar(false); // hide it on a screen, true to bring it back
+```
+
+It composes with everything else automatically:
+
+- **Above the dock** — it offsets by the dock's bottom clearance and animates
+  with it; if the dock is on the top edge the bar simply sits at the bottom.
+- **Toasts clear it** — the runtime measures the bar (`--brandbar-h`) and the
+  toast stack sits above it, above the dock.
+- **Page padding** — `body.has-brandbar` reserves room so the last section is
+  never hidden behind it (and it adds to the dock's own bottom padding).
+- **Glass + motion + a11y** — frosted glass, spring rise-in, `role=contentinfo`,
+  reduced-motion off switch.
 
 ## Layout & page sections
 

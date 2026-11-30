@@ -314,7 +314,7 @@ button.row:hover .row-sub { color: #3a352c; }
    above a bottom bar, below a top bar, and beside a side rail. */
 .lrdl-toasts {
   position: fixed; z-index: 130;
-  left: 50%; bottom: calc(var(--dock-clear-y, 0px) + 14px);
+  left: 50%; bottom: calc(var(--dock-clear-bottom, 0px) + 14px);
   transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   width: min(460px, calc(100% - 24px));
@@ -324,7 +324,7 @@ button.row:hover .row-sub { color: #3a352c; }
   transition: bottom 0.36s var(--ease), top 0.36s var(--ease), left 0.36s var(--ease);
 }
 body[data-edge="top"] .lrdl-toasts {
-  top: calc(var(--dock-clear-y, 0px) + 14px); bottom: auto; flex-direction: column-reverse;
+  top: calc(var(--dock-clear-top, 0px) + 14px); bottom: auto; flex-direction: column-reverse;
 }
 body[data-edge="left"] .lrdl-toasts { left: calc(50% + var(--dock-clear-x, 0px) / 2); }
 body[data-edge="right"] .lrdl-toasts { left: calc(50% - var(--dock-clear-x, 0px) / 2); }
@@ -546,3 +546,47 @@ body[data-lrdl-lane="right"] .lrdl-toasts { left: calc(50% - (var(--lrdl-lane, 0
 .modal-head h2 { margin: 0; font-family: var(--serif); font-size: 24px; letter-spacing: -0.02em; }
 .modal-body { padding: 6px 18px 18px; }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 0 18px 18px; flex-wrap: wrap; }
+
+/* ── brand / service bar (optional) ───────────────────────────────────── */
+/* A single floating glass bar that just names the service. Sits above a
+   bottom dock, lifts toasts above itself, and reserves page padding so the
+   last section is never hidden behind it. */
+.brandbar {
+  position: fixed; z-index: 70;
+  left: 50%; bottom: calc(var(--dock-clear-bottom, 0px) + 18px);
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px;
+  padding: 9px 12px 9px 20px;
+  border: 2px solid var(--ink); border-radius: var(--pill);
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 20px 60px -26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  max-width: calc(100% - 24px);
+  animation: brandbar-in 0.42s var(--spring);
+  transition: bottom 0.36s var(--ease);
+}
+.brandbar[hidden] { display: none; }
+.brandbar-name {
+  font-family: var(--serif); font-weight: 800; letter-spacing: -0.035em;
+  font-size: clamp(17px, 1.9vw, 22px); line-height: 1.15;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+.brandbar-name em { font-style: italic; font-weight: 300; color: var(--rust); }
+a.brandbar-name:hover em, a.brandbar-name:focus-visible em { text-decoration: underline; }
+.brandbar-sep { width: 2px; height: 22px; margin: 0 5px; flex-shrink: 0; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.brandbar-actions { display: flex; align-items: center; gap: 4px; }
+@keyframes brandbar-in {
+  from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+body.has-brandbar { --brandbar-pad: calc(var(--brandbar-h, 54px) + 46px); }
+body.has-brandbar:not(.has-dock) { padding-bottom: var(--brandbar-pad); }
+body.has-brandbar .lrdl-toasts { bottom: calc(var(--dock-clear-bottom, 0px) + var(--brandbar-h, 54px) + 32px); }
+.brandbar.no-anim, .no-motion .brandbar { animation: none; }
+@media (prefers-reduced-motion: reduce) { .brandbar { animation: none; } }
+@media (max-width: 420px) {
+  .brandbar { padding: 7px 10px 7px 16px; gap: 2px; }
+  .brandbar-name { font-size: 17px; }
+  .brandbar-sep { height: 18px; margin: 0 3px; }
+}
