@@ -76,6 +76,16 @@ docs/
   USING.md         how to compose a lean page
 ```
 
+## Palettes
+
+Colour is layered: **`--pal-*` (palette) → semantic aliases → derived tokens**
+(glass, hairlines, gradients, on-fill text, focus rings) computed with
+`color-mix`. A site re-skins itself by setting ten values; the library ships
+`blueprint` and `newsprint` as `html[data-palette="…"]` examples.
+
+- Contract + recipes: [`docs/PALETTE.md`](docs/PALETTE.md)
+- Demos: [`docs/media/`](docs/media/) — palette, dock, toasts, inputs, fold, hero
+
 ## Rules
 
 - No native `<select>`, `<details>`, `<input type=range>`, checkboxes, prompts,

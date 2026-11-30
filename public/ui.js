@@ -230,10 +230,16 @@
   });
 
   /* ── select runtime ─────────────────────────────────────────────────── */
+  // A card with a glass backdrop-filter is its own stacking context, so an
+  // open menu would paint under the next card. Lift the owning card while open.
+  function selectHost(el) { return el.closest(".panel, .card, .disc"); }
+
   function closeSelect(el) {
     el.classList.remove("open");
     const btn = el.querySelector("[data-select-btn]");
     if (btn) btn.setAttribute("aria-expanded", "false");
+    const host = selectHost(el);
+    if (host) host.classList.remove("is-front");
   }
 
   function chooseSelect(el, value, fire = true) {
@@ -262,6 +268,8 @@
       document.querySelectorAll("[data-select].open").forEach(closeSelect);
       el.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", open);
+      const host = selectHost(el);
+      if (host) host.classList.toggle("is-front", open);
       return;
     }
     const opt = ev.target.closest("[data-select-opt]");

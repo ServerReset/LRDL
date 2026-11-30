@@ -4,6 +4,12 @@ Everything on a page is an LRDL component. Build pages by placing components,
 not by writing bespoke markup. `window.DS.UI` is the factory; `window.DS` is the
 runtime.
 
+Colour, spacing, radii, motion and interaction live in
+[`tokens.css`](PALETTE.md). A component never names a raw colour — it names a
+token, so one palette change re-skins every site and every state.
+
+Demos: [`media/`](media/) has short clips of each interaction.
+
 ## Primitives
 
 ```js
@@ -107,6 +113,35 @@ It composes with everything else automatically:
   never hidden behind it (and it adds to the dock's own bottom padding).
 - **Glass + motion + a11y** — frosted glass, spring rise-in, `role=contentinfo`,
   reduced-motion off switch.
+
+## Hero, and the rest of a page
+
+```js
+UI.hero({ eyebrow, lines, lead, actions, panel, id, cls })
+// lines: [{ text, style: "serif"|"wide"|"mid", em: "word" }]
+// eyebrow splits on " / " into a masthead; panel is any markup (metrics fit)
+
+UI.metrics({ items: [{ value, label, note }] })   // big numbers, hairline dividers
+UI.quote({ text, cite, role })                    // serif pull quote + rust rule
+UI.cta({ title, body, actions })                  // closing band
+UI.steps({ items: [{ title, body }] })            // numbered, hairline separators
+UI.code({ code, lang, copy })                     // dark block + copy button
+UI.skeleton({ media, lines, label })              // loading state
+```
+
+Dividers are part of the same family — one component, four looks:
+
+```js
+UI.divider({ label, start })            // labelled rule
+UI.divider({ label, subtle: true })     // 1px hairline, quieter
+UI.divider({ bare: true })              // unlabelled rule
+UI.divider({ label, vertical: true })   // separator between columns
+```
+
+`UI.hero` is the front door: one composition with the masthead, up to three
+stacked display lines (serif / stretched sans / mid), a lead paragraph, actions
+and an optional glass panel. It reflows to a single column by the container's
+own width, so a docked side panel stacks it instead of squeezing it.
 
 ## Layout & page sections
 
@@ -212,6 +247,19 @@ So a new component is just:
 UI.component("div", { cls: "panel thing", html: "…" }); // data-lrdl included
 // or a factory returning markup that uses the standard classes + data-lrdl
 ```
+
+## Interaction (one language, every control)
+
+| state | what happens |
+|---|---|
+| hover (fine pointer) | buttons/pills/chips lift `--lift` (−2px), cards/stickers `--lift-card` (−4px); rows shift 3px; surfaces that can't move tint instead |
+| press | everything settles to `scale(--press)` (0.97) over `--dur-fast` |
+| focus | the same 3px rust ring via `:focus-visible`, everywhere |
+| touch | the hover lift is dropped (`@media (hover: none)`), press still fires |
+| reduced motion | reveals, marquees, glows, toasts and skeletons stop; nothing jumps |
+
+The values are tokens (`--lift`, `--lift-card`, `--press`, `--dur`, `--dur-slow`,
+`--focus-ring`), so retuning the feel is one edit, not 40.
 
 ## Feedback runtime
 
