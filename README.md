@@ -65,7 +65,8 @@ public/
   components.css   button, panel, row, stat, sticker, marquee, pill, chip,
                    tag, avatar, field, select, slider, disclosure, segmented,
                    checkbox, switch, toast, confetti
-  dock.css         the modular bottom bar + settings pop-out
+  dock.css         the movable dock (movable bar + settings + reflow)
+  dock.js          dock module: drag, reorient, reflow, settings, scroll-spy
   ui.js            UI factory + control runtime + feedback/a11y runtime
                    (window.DS = runtime, window.UI = factory)
   template.html    canonical accessible page skeleton

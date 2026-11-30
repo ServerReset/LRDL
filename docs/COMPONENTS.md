@@ -81,37 +81,34 @@ const dock = UI.dock({
   label: "Site",
   settingsTitle: "Settings",
   items: [{ href: "#top", label: "Home", icon: "<path …/>", current: true }, …],
+  sections: ["#top", "#about", "#work"],     // scroll-spy
+  components: ".masthead, .hero-title, .sticker, .section-head",  // reflow targets
   appSettings: [{ id: "sound", label: "Sound", hint: "…", checked: true, onChange(v) {} }],
   onSettingsChange(key) {},
 });
-// dock.open(), dock.close(), dock.toggle(), dock.setEdge("bottom"|"top"|"left"|"right")
+// dock.place("bottom"|"top"|"left"|"right"), dock.open(), dock.close(), dock.toggle()
 ```
 
-A modular bar that works at every size (text on wide, icons on narrow) and can
-sit on **any of the four edges** (bottom by default). Pressing the gear expands
-**the bar itself** — the very same element — into the settings card, with a
-spring expand and a matching collapse; it is not a separate popover. The
-settings hold **every accessibility setting** (theme, reduce motion, high
-contrast, invert, haptics) plus **one app-defined slot** (`appSettings`). While
-it expands and when it moves edges, the page content shifts around it
-(`body.has-dock` padding, transitioned — the "dance"). Fully accessible:
-labelled `<nav>`, `aria-expanded`/`aria-controls`, focus trap, Escape, focus
-return, reduced-motion. Preferences persist through `DS.prefs`.
+The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
+**`dock.css`**. It is a movable floating bar modelled on the front door's dock:
 
-- **Scroll-spy:** pass `sections: ["#top", "#about", …]`; the ink highlight
-  follows the section in view in real time as you scroll.
-- **The highlight** is the main site's ink blob: a pill in text mode, a circle in
-  icon mode, with the active item's text/icon in paper — it springs between
-  items on scroll and on click.
-- **Movable:** drag the collapsed bar anywhere and release — it snaps to the
-  nearest edge (top/bottom/left/right). The settings "Bar edge" buttons are the
-  keyboard path.
-- **Icon circles:** when icon-only (phones, or any left/right edge) each item is
-  its own circle.
-- **Big on phones:** the expanded card fills most of the screen (`vw − 24`).
-- **Side-by-side on desktop:** when expanded at a left/right edge on a wide
-  screen the card docks and the page takes a matching gutter, so content sits
-  beside it instead of under it.
+- **Drag to any edge.** Pick it up and release — it snaps to the nearest edge
+  (or the throw direction). The settings "Bar edge" buttons are the keyboard path.
+- **It reorients.** Top/bottom = a horizontal text bar; left/right = a vertical
+  icon rail (circles). The change animates (FLIP), so icons stay put.
+- **It reflows the page.** On top/bottom the body takes a padding (content moves
+  below/above it). On left/right it shifts the boxes named by `components` out of
+  its vertical band (`--lane` + `.beside-left/right`), so content flows around
+  it — the "dance".
+- Pressing the gear expands **the bar itself** — the same element — into the
+  settings card (spring expand, matching collapse), holding every accessibility
+  setting plus one app slot (`appSettings`).
+- **Scroll-spy:** pass `sections`; the ink highlight follows the section in view
+  in real time. The highlight is the front door's ink blob (pill in text mode,
+  circle in icon mode, paper active content), springing between items.
+- **Big on phones:** the expanded card fills most of the screen.
+- Fully accessible: labelled `<nav>`, `aria-expanded`/`aria-controls`, focus trap,
+  Escape, focus return, reduced-motion. Preferences persist through `DS.prefs`.
 
 ## Feedback runtime
 
