@@ -92,6 +92,39 @@
     return `<span class="avatar c${Math.abs(hue) % 4} ${size}">${esc((name || "?").slice(0, 1).toUpperCase())}</span>`;
   };
 
+  /* ── layout + page sections (place these on a page) ─────────────────── */
+  UI.section = ({ id = "", kicker = "", title = "", note = "", action = "", body = "", cls = "", head = true }) => {
+    const headHTML = head && (kicker || title || note || action)
+      ? `<div class="section-head"><div>${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<h2 class="h2 rise">${title}</h2>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`
+      : "";
+    return `<section class="section ${cls}"${id ? ` id="${id}"` : ""}><div class="wrap">${headHTML}${body}</div></section>`;
+  };
+
+  UI.marquee = (words = [], cls = "") => {
+    const one = words.map((w) => `<span>${esc(w)}</span>`).join("");
+    return `<div class="marquee ${cls}" aria-hidden="true"><div class="marquee-track">${one}${one}</div></div>`;
+  };
+
+  UI.workCard = ({ num = "", title = "", body = "", links = [], cls = "" }) => `
+    <article class="sticker rise ${cls}">
+      ${num ? `<span class="num">${esc(num)}</span>` : ""}
+      ${title ? `<h3 class="h3">${title}</h3>` : ""}
+      ${body ? `<p>${body}</p>` : ""}
+      ${links.length ? `<div class="links">${links.map((l) => `<a class="pill" href="${esc(l.href)}"${l.external ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)} <span aria-hidden="true">↗</span></a>`).join("")}</div>` : ""}
+    </article>`;
+
+  UI.faqItem = ({ q = "", a = "", open = false }) => `
+    <details class="rise"${open ? " open" : ""}><summary>${q}</summary><div class="answer"><p>${a}</p></div></details>`;
+
+  UI.callout = ({ body = "", cls = "" }) => `<div class="callout ${cls}">${body}</div>`;
+
+  UI.hero = ({ masthead = "", title = "", lede = "", actions = "", foot = "" }) => `
+    <section class="hero"><div class="wrap">
+      ${masthead ? `<p class="masthead rise"><span class="masthead-dot" aria-hidden="true"></span>${masthead}</p>` : ""}
+      ${title ? `<h1 class="display hero-title rise">${title}</h1>` : ""}
+      <div class="hero-foot"><div class="rise">${lede ? `<p class="lede">${lede}</p>` : ""}${actions ? `<div class="btns">${actions}</div>` : ""}</div>${foot}</div>
+    </div></section>`;
+
   /* ── slider runtime ─────────────────────────────────────────────────── */
   function sliderState(el) {
     const min = Number(el.dataset.min);

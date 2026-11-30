@@ -67,22 +67,13 @@ so a page stays readable and SEO-friendly without JavaScript.
 
 ## The floating bar (dock)
 
-```js
-const dock = UI.dock({
-  root: ".dock", zone: "#dock-zone", blob: ".dock-blob",
-  sections: ["#top", "#about", "#work", "#arcade", "#services"],
-  componentsSelector: ".masthead, .sticker, .svc-card, …",
-  storageKey: "lr-dock",
-  defaultEdge: { wide: "top", narrow: "bottom" },
-  settings: { panel: "#settings", open: "#settings-open", close: "#settings-close" },
-});
-// dock.place(edge), dock.openSettings(), dock.closeSettings(), dock.destroy()
-```
-
-Drag, fling, edge-snap, the morph into a settings card, the active blob and the
-lane inset are all handled here. Its accessibility is built in: labelled
-`<nav>`, `aria-current`, a focus trap for the settings card, Escape to close,
-focus return, and reduced-motion/forced-colours support.
+The movable glass dock (drag, fling, edge-snap, morph into a settings card, the
+active blob, lane inset) is the reference floating bar. Its look comes from the
+shared tokens (`30% paper + blur(22px) saturate(1.7)`, `--spring`) and its
+accessibility is shared (`DS.a11y.focusTrap`, labelled `<nav>`, forced-colours,
+reduced-motion). The physics currently live in the front door
+(`lordreset/public/assets/js/site.js`); packaging them as a `UI.dock(config)`
+factory in LRDL is the next extraction.
 
 ## Feedback runtime
 

@@ -4,8 +4,9 @@ The shared UI component library for every ServerReset / Lord Reset website. You
 don't build a page from scratch — you place LRDL components on it. One set of
 tokens, one set of components, one accessibility contract, one doc.
 
-Repository: **`github.com/ServerReset/LRDL`** (private — write access is the
-owner only).
+Repository: **`github.com/ServerReset/LRDL`** — **public & source-available**:
+read it, learn from it, link to it. Only the owner can push. It is **not** open
+source and **not licensed for cloning or reuse** — see [`LICENSE`](LICENSE).
 
 ## How the sites consume it
 

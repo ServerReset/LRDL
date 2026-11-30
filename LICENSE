@@ -1,21 +1,41 @@
-# Proprietary — All Rights Reserved
+# LRDL — Closed Design Language License
 
 Copyright (c) 2026 ServerReset (Lord Reset). All rights reserved.
 
-This repository and everything in it (the “Component Library”) is proprietary
-and confidential. It is made available **only** to its owner, ServerReset.
+LRDL (the Lord Reset Design Language) is **source-available**: this repository is
+public so that people can **read it and learn from it**. It is **not open
+source**, and it is **not free to reuse**.
 
-**You may not**, without the prior written permission of the copyright holder:
+## What you may do
 
-- copy, reproduce, mirror or clone this repository or any part of it;
-- use, deploy, link to or embed the component library, its CSS or its JavaScript
-  in any product or website;
-- modify, adapt, translate, or create derivative works from it;
-- redistribute, sublicense, sell or otherwise make it available to anyone else.
+- **Read** the source, styles and documentation.
+- **Learn** from the techniques, structure and ideas.
+- **Link** to the repository or quote short excerpts with clear attribution for
+  commentary, review or education.
 
-Write access is reserved to the copyright holder. No license, express or
-implied, is granted to any other person or entity.
+## What you may NOT do
 
-The self-hosted font files in `public/fonts/` are licensed separately under the
-SIL Open Font License 1.1 by their respective authors (Fraunces, Roboto Flex);
-that license covers the font files only, not this library.
+Without prior written permission from the copyright holder, you may **not**:
+
+- **clone, download or copy** this repository or any part of it for use;
+- **use** LRDL, its CSS, JavaScript, tokens, components or fonts in any website,
+  app, product or project of your own;
+- **modify**, adapt, translate, or create derivative works from it;
+- **redistribute**, sublicense, sell, publish or otherwise make it available to
+  anyone else, in whole or in part;
+- use it in any commercial or non-commercial product.
+
+In short: **learn from it, don't clone it and don't use it.** Write access is
+reserved to the copyright holder.
+
+## Fonts
+
+The self-hosted font files in `public/fonts/` are third-party works licensed
+under the **SIL Open Font License 1.1** by their respective authors (Fraunces,
+Roboto Flex). That license covers those font files only, and not LRDL itself.
+
+## No warranty
+
+This software is provided “as is”, without warranty of any kind, express or
+implied, including but not limited to the warranties of merchantability, fitness
+for a particular purpose and noninfringement.
