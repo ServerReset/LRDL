@@ -78,6 +78,12 @@
   }
   .dock-icon { width: 21px; height: 21px; }
 }
+/* very small phones: shrink so a full bar still fits in one row */
+@media (max-width: 420px) {
+  .dock { padding: 5px; gap: 2px; --dock-item: 40px; }
+  .dock-link, .dock-gear { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+  .dock-icon { width: 19px; height: 19px; }
+}
 
 /* ── expanded: the same element becomes a frosted-glass settings card ─── */
 .dock.is-expanded {

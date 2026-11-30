@@ -6,9 +6,13 @@
 .section > .wrap { position: relative; }
 
 .section-head { display: grid; gap: clamp(14px, 2vw, 22px); align-items: end; margin-bottom: clamp(24px, 3vw, 40px); }
-@media (min-width: 900px) { .section-head { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(28px, 4vw, 56px); } }
 .section-head .btn { justify-self: start; }
-@media (min-width: 900px) { .section-head .btn { justify-self: end; } }
+/* reflow by the content's own width (container), not the viewport — so a docked
+   side panel makes the page reflow instead of squeezing the wide layout */
+@container page (min-width: 900px) {
+  .section-head { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(28px, 4vw, 56px); }
+  .section-head .btn { justify-self: end; }
+}
 .section-note { margin: 0 0 4px; max-width: 38ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
 .section-lead { margin: 12px 0 0; max-width: 52ch; color: var(--ink-soft); font-size: clamp(16px, 1.7vw, 20px); line-height: 1.45; }
 
