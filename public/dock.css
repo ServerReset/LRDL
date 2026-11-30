@@ -49,6 +49,19 @@
 }
 .dock.is-ready .dock-highlight { opacity: 1; }
 
+/* drop-zone ghost shown while dragging */
+.dock-zone {
+  position: fixed; z-index: 59; pointer-events: none;
+  border: 2px dashed var(--ink); border-radius: var(--pill);
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--sun) 18%, transparent);
+  opacity: 0;
+  transition: opacity 0.18s var(--ease), left 0.18s var(--ease), top 0.18s var(--ease),
+    width 0.18s var(--ease), height 0.18s var(--ease);
+}
+.dock-zone[hidden] { display: none; }
+.dock-zone.show { opacity: 0.9; }
+
 /* vertical rail: icon-only circles */
 .dock.is-vertical .dock-text { display: none; }
 .dock.is-vertical .dock-link, .dock.is-vertical .dock-gear {

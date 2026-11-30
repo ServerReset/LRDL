@@ -57,6 +57,10 @@
         <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>
       </section>`;
     document.body.appendChild(nav);
+    const zone = document.createElement("div");
+    zone.className = "dock-zone";
+    zone.hidden = true;
+    document.body.appendChild(zone);
     document.body.classList.add("has-dock");
     document.documentElement.classList.add("has-dock");
     document.body.dataset.edge = edge;
@@ -306,6 +310,19 @@
       if (speed > 0.35) { if (Math.abs(vx) > Math.abs(vy)) return vx > 0 ? "right" : "left"; return vy > 0 ? "bottom" : "top"; }
       return nearest;
     }
+    function showZone(e) {
+      if (!zone || (zone.dataset.edge === e && !zone.hidden)) return;
+      zone.dataset.edge = e;
+      const v = e === "left" || e === "right";
+      const dims = dockDims(v);
+      const t = targetFor(e, dims.w, dims.h);
+      zone.style.left = t.x + "px"; zone.style.top = t.y + "px";
+      zone.style.width = dims.w + "px"; zone.style.height = dims.h + "px";
+      zone.hidden = false;
+      requestAnimationFrame(() => zone.classList.add("show"));
+      DS.haptic(6);
+    }
+    function hideZone() { if (!zone) return; zone.classList.remove("show"); setTimeout(() => { if (!zone.classList.contains("show")) zone.hidden = true; }, 160); }
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || expanded) return;
       if (morphEnd) { clearTimeout(morphTimer); morphTimer = 0; const f = morphEnd; morphEnd = null; f(); }
@@ -330,18 +347,20 @@
       if (dt > 0) { vx = (e.clientX - lastX) / dt; vy = (e.clientY - lastY) / dt; }
       lastX = e.clientX; lastY = e.clientY; lastT = now;
       pos.x = x; pos.y = y;
+      showZone(chooseEdge());
     });
     document.addEventListener("pointerup", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved; drag = null;
       nav.classList.remove("is-dragging", "no-anim");
       try { nav.releasePointerCapture(e.pointerId); } catch (_) {}
+      hideZone();
       if (!moved) return;
       suppressClick = true; setTimeout(() => { suppressClick = false; }, 160);
       place(chooseEdge(), true);
       DS.haptic([12, 24, 8]);
     });
-    document.addEventListener("pointercancel", () => { drag = null; nav.classList.remove("is-dragging", "no-anim"); });
+    document.addEventListener("pointercancel", () => { drag = null; nav.classList.remove("is-dragging", "no-anim"); hideZone(); });
     nav.addEventListener("click", (e) => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; } }, true);
 
     /* ── settings: the same element expands ───────────────────────────── */

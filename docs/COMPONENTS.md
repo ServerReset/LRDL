@@ -96,10 +96,14 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   (or the throw direction). The settings "Bar edge" buttons are the keyboard path.
 - **It reorients.** Top/bottom = a horizontal text bar; left/right = a vertical
   icon rail (circles). The change animates (FLIP), so icons stay put.
-- **It reflows the page.** On top/bottom the body takes a padding (content moves
-  below/above it). On left/right it shifts the boxes named by `components` out of
-  its vertical band (`--lane` + `.beside-left/right`), so content flows around
-  it — the "dance".
+- **It reflows the page per component.** On top/bottom the body takes a
+  padding (content moves below/above it). On left/right it shifts **each** box
+  named by `components` out of its vertical band (`--lane` + `.beside-left/right`)
+  — one component at a time as it enters the band, not whole sections. Exclude
+  background layers (marquees, washes) from `components`: they stay full-width
+  and pass *behind* the dock.
+- While dragging, a dashed **drop-zone ghost** previews the target edge; release
+  snaps there.
 - Pressing the gear expands **the bar itself** — the same element — into the
   settings card (spring expand, matching collapse), holding every accessibility
   setting plus one app slot (`appSettings`).
