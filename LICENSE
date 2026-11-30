@@ -1,0 +1,21 @@
+# Proprietary — All Rights Reserved
+
+Copyright (c) 2026 ServerReset (Lord Reset). All rights reserved.
+
+This repository and everything in it (the “Component Library”) is proprietary
+and confidential. It is made available **only** to its owner, ServerReset.
+
+**You may not**, without the prior written permission of the copyright holder:
+
+- copy, reproduce, mirror or clone this repository or any part of it;
+- use, deploy, link to or embed the component library, its CSS or its JavaScript
+  in any product or website;
+- modify, adapt, translate, or create derivative works from it;
+- redistribute, sublicense, sell or otherwise make it available to anyone else.
+
+Write access is reserved to the copyright holder. No license, express or
+implied, is granted to any other person or entity.
+
+The self-hosted font files in `public/fonts/` are licensed separately under the
+SIL Open Font License 1.1 by their respective authors (Fraunces, Roboto Flex);
+that license covers the font files only, not this library.

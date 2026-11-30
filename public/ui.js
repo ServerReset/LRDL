@@ -1,0 +1,456 @@
+/* Lord Reset design language — UI toolkit + runtime.
+   One factory, four controls, two atoms, and the shared feedback runtime.
+   Exposes window.DS (runtime) and window.UI (factory + control runtime).
+   No build step, no dependencies, strict-CSP safe. */
+(() => {
+  "use strict";
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const $ = (s, r = document) => r.querySelector(s);
+  const actAttr = (act, name) =>
+    `${act ? ` data-act="${esc(act)}"` : ""}${name ? ` data-name="${esc(name)}"` : ""}`;
+
+  const UI = { esc, clamp };
+
+  /* ── 1. button: every clickable that is not a line ──────────────────── */
+  UI.button = ({ label, act, name = "", tone = "ink", size = "md", type = "button", cls = "", id = "" }) =>
+    `<button class="btn btn-${tone} btn-${size} ${cls}" type="${type}"${id ? ` id="${id}"` : ""}${actAttr(act, name)}>${label}</button>`;
+
+  /* ── 2. row: the only stacked line ──────────────────────────────────── */
+  UI.row = ({ lead = "", label = "", sub = "", body = "", trail = "", icon = "", act, name = "", cls = "", glyph = false, glyphKey = "theme" }) => {
+    const text = body || `<b class="row-label">${label}</b>${sub ? `<small class="row-sub">${sub}</small>` : ""}`;
+    const inner = `${lead ? `<span class="row-lead">${lead}</span>` : ""}<span class="row-text">${text}</span>${trail ? `<span class="row-trail">${trail}</span>` : ""}${icon ? `<i class="row-glyph"${glyph ? ` data-${glyphKey}-glyph` : ""}>${esc(icon)}</i>` : ""}`;
+    const attrs = `class="row ${cls}"${actAttr(act, name)}`;
+    return act
+      ? `<button type="button" ${attrs}>${inner}</button>`
+      : `<div ${attrs}>${inner}</div>`;
+  };
+
+  /* ── 3. panel: the only card ────────────────────────────────────────── */
+  UI.panel = ({ title = "", kicker = "", actions = "", body = "", cls = "", id = "" }) => {
+    const head = (title || kicker || actions)
+      ? `<div class="panel-head">${kicker ? `<span class="kicker">${kicker}</span>` : ""}${title ? `<h2 class="panel-title">${title}</h2>` : ""}${actions ? `<span class="panel-actions">${actions}</span>` : ""}</div>`
+      : "";
+    return `<section class="panel ${cls}"${id ? ` id="${id}"` : ""}>${head}${body}</section>`;
+  };
+
+  /* ── stat: a big number over a label ────────────────────────────────── */
+  UI.stat = ({ label, value = 0, id, tone = "mint" }) =>
+    `<div class="stat stat-${tone}"><b id="${id}">${value}</b><span>${esc(label)}</span></div>`;
+
+  /* ── controls ───────────────────────────────────────────────────────── */
+  UI.select = ({ id, inputId, name, options, value }) => {
+    const cur = options.find((o) => o.id === value) || options[0];
+    return `<div class="select" data-select id="${id}">
+      <button type="button" class="select-btn" data-select-btn aria-expanded="false"><span data-select-label>${esc(cur.label)}</span><i>▾</i></button>
+      <div class="select-menu" data-select-menu role="listbox">
+        ${options.map((o) => {
+          const on = o.id === cur.id;
+          return `<button type="button" class="row select-opt ${on ? "on" : ""}" data-select-opt data-value="${esc(o.id)}" role="option" aria-selected="${on}"><span class="row-text"><b class="row-label">${esc(o.label)}</b></span><i class="row-glyph">${on ? "✓" : ""}</i></button>`;
+        }).join("")}
+      </div>
+      <input type="hidden" id="${inputId}" name="${name}" value="${esc(cur.id)}">
+    </div>`;
+  };
+
+  UI.slider = ({ id, inputId, name, min = 1, max = 5, value = 1, label = "difficulty", steps = [], cls = "" }) => {
+    const cur = steps.find((s) => s.value === value) || steps[0];
+    const p = (value - min) / (max - min);
+    return `<div class="slider-field ${cls}" data-slider id="${id}" data-min="${min}" data-max="${max}">
+      <div class="field-head"><span class="field-label">${esc(label)}</span><b class="diff-value" data-slider-label>${esc(cur.label)}</b></div>
+      <div class="slider-track" data-slider-track style="--pn:${p}" tabindex="0" role="slider" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${value}" aria-label="${esc(label)}">
+        <span class="slider-fill" data-slider-fill></span>
+        <span class="slider-thumb" data-slider-thumb><span class="slider-bubble" data-slider-bubble>${esc(cur.label)}</span></span>
+      </div>
+      <div class="slider-ticks">
+        ${steps.map((s) => `<button type="button" class="${s.value === value ? "on" : ""}" data-slider-step="${s.value}" data-label="${esc(s.label)}" data-hint="${esc(s.hint || "")}">${esc(s.label)}</button>`).join("")}
+      </div>
+      <p class="slider-hint" data-slider-hint>${esc(cur.hint || "")}</p>
+      <input type="hidden" id="${inputId}" name="${name}" value="${value}">
+    </div>`;
+  };
+
+  UI.disclosure = ({ id, title, body, cls = "", open = false }) => `
+    <div class="disc ${cls} ${open ? "open" : ""}" data-disc id="${id}">
+      <button type="button" class="row disc-head" data-disc-head aria-expanded="${open}"><span class="row-text"><b class="row-label">${title}</b></span><i class="row-glyph">+</i></button>
+      <div class="disc-body"><div class="disc-inner">${body}</div></div>
+    </div>`;
+
+  UI.segmented = ({ kind, options, value }) => `
+    <div class="seg seg-${esc(kind)}" role="radiogroup" aria-label="${esc(kind)}">
+      ${options.map((o) => `<button class="seg-btn ${o.id === value ? "on" : ""}" type="button" data-${esc(kind)}="${esc(o.id)}" role="radio" aria-checked="${o.id === value}"><b>${esc(o.label)}</b>${o.sub ? `<i>${esc(o.sub)}</i>` : ""}</button>`).join("")}
+    </div>`;
+
+  /* ── atoms ──────────────────────────────────────────────────────────── */
+  UI.tag = (text, cls = "") => `<span class="tag ${cls}">${esc(text)}</span>`;
+
+  UI.avatar = (name, size = "") => {
+    let hue = 0;
+    for (const ch of name || "?") hue = (hue * 31 + ch.charCodeAt(0)) || 0;
+    return `<span class="avatar c${Math.abs(hue) % 4} ${size}">${esc((name || "?").slice(0, 1).toUpperCase())}</span>`;
+  };
+
+  /* ── slider runtime ─────────────────────────────────────────────────── */
+  function sliderState(el) {
+    const min = Number(el.dataset.min);
+    const max = Number(el.dataset.max);
+    const input = el.querySelector("input[type=hidden]");
+    return { min, max, input, value: Number(input.value) };
+  }
+
+  function setSlider(el, value, fire = true) {
+    if (!el) return;
+    const { min, max, input } = sliderState(el);
+    const v = clamp(Math.round(value), min, max);
+    const p = (v - min) / (max - min);
+    el.querySelector("[data-slider-track]").style.setProperty("--pn", p);
+    el.querySelector("[data-slider-track]").setAttribute("aria-valuenow", v);
+    const step = el.querySelector(`[data-slider-step="${v}"]`);
+    const label = step ? step.dataset.label : String(v);
+    const hint = step ? step.dataset.hint : "";
+    const lab = el.querySelector("[data-slider-label]");
+    const bub = el.querySelector("[data-slider-bubble]");
+    const h = el.querySelector("[data-slider-hint]");
+    if (lab) lab.textContent = label;
+    if (bub) {
+      bub.textContent = label;
+      bub.classList.remove("pop");
+      void bub.offsetWidth;
+      bub.classList.add("pop");
+    }
+    if (h && h.textContent !== hint) {
+      h.textContent = hint;
+      h.classList.remove("swap");
+      void h.offsetWidth;
+      h.classList.add("swap");
+    }
+    el.querySelectorAll("[data-slider-step]").forEach((b) => b.classList.toggle("on", Number(b.dataset.sliderStep) === v));
+    input.value = v;
+    if (fire) {
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
+  function sliderFromPointer(track, clientX) {
+    const el = track.closest("[data-slider]");
+    const { min, max } = sliderState(el);
+    const r = track.getBoundingClientRect();
+    const p = clamp((clientX - r.left) / r.width, 0, 1);
+    setSlider(el, min + p * (max - min));
+  }
+
+  let dragging = null;
+  document.addEventListener("pointerdown", (ev) => {
+    const track = ev.target.closest("[data-slider-track]");
+    if (!track) return;
+    dragging = track;
+    try { track.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
+    sliderFromPointer(track, ev.clientX);
+    ev.preventDefault();
+  });
+  document.addEventListener("pointermove", (ev) => { if (dragging) sliderFromPointer(dragging, ev.clientX); });
+  document.addEventListener("pointerup", () => { dragging = null; });
+  document.addEventListener("pointercancel", () => { dragging = null; });
+
+  document.addEventListener("keydown", (ev) => {
+    const track = ev.target.closest("[data-slider-track]");
+    if (!track) return;
+    const el = track.closest("[data-slider]");
+    const { min, max, value } = sliderState(el);
+    let next = value;
+    if (ev.key === "ArrowRight" || ev.key === "ArrowUp") next = value + 1;
+    else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") next = value - 1;
+    else if (ev.key === "Home") next = min;
+    else if (ev.key === "End") next = max;
+    else return;
+    ev.preventDefault();
+    setSlider(el, next);
+  });
+
+  // Escape closes any open select (standardised keyboard behaviour)
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") document.querySelectorAll("[data-select].open").forEach(closeSelect);
+  });
+
+  /* ── select runtime ─────────────────────────────────────────────────── */
+  function closeSelect(el) {
+    el.classList.remove("open");
+    const btn = el.querySelector("[data-select-btn]");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  function chooseSelect(el, value, fire = true) {
+    const opt = el.querySelector(`[data-select-opt][data-value="${CSS.escape(value)}"]`);
+    if (!opt) return;
+    el.querySelectorAll("[data-select-opt]").forEach((o) => {
+      const on = o === opt;
+      o.classList.toggle("on", on);
+      o.setAttribute("aria-selected", on);
+      const icon = o.querySelector(".row-glyph");
+      if (icon) icon.textContent = on ? "✓" : "";
+    });
+    const lab = el.querySelector("[data-select-label]");
+    if (lab) lab.textContent = (opt.querySelector(".row-label") || opt).textContent;
+    const input = el.querySelector("input[type=hidden]");
+    input.value = value;
+    if (fire) input.dispatchEvent(new Event("change", { bubbles: true }));
+    closeSelect(el);
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-select-btn]");
+    if (btn) {
+      const el = btn.closest("[data-select]");
+      const open = !el.classList.contains("open");
+      document.querySelectorAll("[data-select].open").forEach(closeSelect);
+      el.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open);
+      return;
+    }
+    const opt = ev.target.closest("[data-select-opt]");
+    if (opt) {
+      chooseSelect(opt.closest("[data-select]"), opt.dataset.value);
+      return;
+    }
+    const step = ev.target.closest("[data-slider-step]");
+    if (step) {
+      setSlider(step.closest("[data-slider]"), Number(step.dataset.sliderStep));
+      return;
+    }
+    const head = ev.target.closest("[data-disc-head]");
+    if (head) {
+      toggleDisc(head.closest("[data-disc]"));
+      return;
+    }
+    if (!ev.target.closest("[data-select]")) document.querySelectorAll("[data-select].open").forEach(closeSelect);
+  });
+
+  /* ── disclosure runtime ─────────────────────────────────────────────── */
+  function toggleDisc(el, open) {
+    if (!el) return;
+    const body = el.querySelector(".disc-body");
+    const head = el.querySelector("[data-disc-head]");
+    const next = open === undefined ? !el.classList.contains("open") : open;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || document.hidden) {
+      el.classList.toggle("open", next);
+      body.style.height = next ? "auto" : "0px";
+      body.style.opacity = next ? "1" : "0";
+      head.setAttribute("aria-expanded", next);
+      return;
+    }
+    clearTimeout(el._anim);
+    const h = body.scrollHeight;
+    if (next) {
+      el.classList.add("open");
+      body.style.height = "0px";
+      body.style.opacity = "0";
+      void body.offsetHeight;
+      body.style.height = h + "px";
+      body.style.opacity = "1";
+      el._anim = setTimeout(() => { body.style.height = "auto"; body.style.opacity = "1"; }, 380);
+    } else {
+      body.style.height = h + "px";
+      body.style.opacity = "1";
+      void body.offsetHeight;
+      el.classList.remove("open");
+      body.style.height = "0px";
+      body.style.opacity = "0";
+      el._anim = setTimeout(() => { body.style.height = "0px"; body.style.opacity = "0"; }, 380);
+    }
+    head.setAttribute("aria-expanded", next);
+  }
+
+  UI.setSlider = (id, value) => setSlider(document.getElementById(id), value);
+  UI.setSelect = (id, value) => chooseSelect(document.getElementById(id), value);
+  UI.toggleDisc = (idOrEl, open) => toggleDisc(typeof idOrEl === "string" ? document.getElementById(idOrEl) : idOrEl, open);
+
+  /* ── shared runtime ─────────────────────────────────────────────────── */
+  const DS = { esc, clamp, UI, reduce };
+
+  DS.motionOff = () => reduce || document.documentElement.classList.contains("no-motion");
+
+  let hapticsOn = !!navigator.vibrate;
+  DS.haptic = (pattern) => {
+    if (!hapticsOn || !("vibrate" in navigator)) return;
+    const p = Array.isArray(pattern) ? pattern : [pattern || 10];
+    try { navigator.vibrate(p); } catch (_) {}
+  };
+  DS.setHaptics = (on) => { hapticsOn = on; };
+
+  DS.toast = (msg, ms = 2600) => {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    // Standardised: every toast is a polite live region, whether the page set
+    // the attributes or not.
+    if (!el.getAttribute("role")) el.setAttribute("role", "status");
+    if (!el.getAttribute("aria-live")) el.setAttribute("aria-live", "polite");
+    el.textContent = msg;
+    el.hidden = false;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.hidden = true; el.classList.remove("show"); }, ms);
+  };
+
+  DS.confetti = (count = 32) => {
+    if (DS.motionOff()) return;
+    const colours = ["#ffc83d", "#6fc3ff", "#8fe3b1", "#e2552b", "#fbf6ec"];
+    for (let i = 0; i < count; i += 1) {
+      const bit = document.createElement("i");
+      bit.className = "confetti";
+      bit.style.left = Math.random() * 100 + "vw";
+      bit.style.background = colours[i % colours.length];
+      bit.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
+      bit.style.animationDuration = (1.6 + Math.random() * 1.2).toFixed(2) + "s";
+      bit.style.rotate = Math.round(Math.random() * 360) + "deg";
+      document.body.append(bit);
+      setTimeout(() => bit.remove(), 4200);
+    }
+  };
+
+  DS.burst = (x, y, n = 6, d = 22) => {
+    const box = document.createElement("div");
+    box.className = "copy-burst";
+    box.style.left = `${x}px`;
+    box.style.top = `${y}px`;
+    const colours = ["var(--sun)", "var(--mint)", "var(--sky)", "var(--rust)"];
+    for (let i = 0; i < n; i++) {
+      const bit = document.createElement("i");
+      const a = Math.random() * Math.PI * 2;
+      const dist = d * (0.7 + Math.random() * 1.1);
+      bit.style.setProperty("--dx", `${Math.cos(a) * dist}px`);
+      bit.style.setProperty("--dy", `${Math.sin(a) * dist}px`);
+      bit.style.background = colours[i % colours.length];
+      bit.style.transform = `rotate(${Math.random() * 360}deg)`;
+      box.appendChild(bit);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 900);
+  };
+
+  DS.revealRise = (root = document) => {
+    const rises = root.querySelectorAll(".rise");
+    if ("IntersectionObserver" in window && !DS.motionOff()) {
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }), { threshold: 0.15 });
+      rises.forEach((el) => io.observe(el));
+      const revealPast = () => {
+        root.querySelectorAll(".rise:not(.in)").forEach((el) => {
+          if (el.getBoundingClientRect().top < innerHeight * 0.95) el.classList.add("in");
+        });
+      };
+      addEventListener("scroll", revealPast, { passive: true });
+      addEventListener("resize", revealPast, { passive: true });
+    } else {
+      rises.forEach((el) => el.classList.add("in"));
+    }
+  };
+
+  DS.countUp = (el, to, dur = 700) => {
+    if (DS.motionOff() || !Number.isFinite(to) || to <= 0) { if (el) el.textContent = to; return; }
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  DS.countTo = (el, from, to, dur = 480) => {
+    if (!el) return;
+    if (from === to || DS.motionOff()) { el.textContent = to; return; }
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    setTimeout(() => { el.textContent = to; }, dur + 140);
+  };
+
+  DS.glow = (root = document) => {
+    if (DS.motionOff()) return;
+    addEventListener("pointermove", (e) => {
+      root.documentElement.style.setProperty("--mx", e.clientX + "px");
+      root.documentElement.style.setProperty("--my", e.clientY + "px");
+    }, { passive: true });
+  };
+
+  DS.theme = (key = "lr-theme") => ({
+    get: () => { try { return localStorage.getItem(key) || "auto"; } catch (_) { return "auto"; } },
+    set: (v) => { try { localStorage.setItem(key, v); } catch (_) {} },
+    apply: (v) => {
+      const root = document.documentElement;
+      if (v === "auto") root.removeAttribute("data-theme");
+      else root.dataset.theme = v;
+    },
+  });
+
+  /* ── accessibility runtime (shared by every site) ───────────────────── */
+  const a11y = {
+    // announce to assistive tech via one shared polite/assertive live region
+    announce(msg, assertive = false) {
+      let live = document.getElementById("ds-live");
+      if (!live) {
+        live = document.createElement("div");
+        live.id = "ds-live";
+        live.setAttribute("aria-live", "polite");
+        live.setAttribute("aria-atomic", "true");
+        live.className = "sr-only";
+        document.body.appendChild(live);
+      }
+      live.setAttribute("aria-live", assertive ? "assertive" : "polite");
+      live.textContent = "";
+      requestAnimationFrame(() => { live.textContent = msg; });
+    },
+
+    // keep Tab/Shift+Tab inside a container; restore focus on close.
+    focusTrap(container, { onEscape, returnTo, initialFocus } = {}) {
+      const getItems = () => [...container.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      )].filter((el) => !el.disabled && el.offsetParent !== null);
+      let previous = returnTo || document.activeElement;
+      const onKey = (e) => {
+        if (e.key === "Escape") { if (onEscape) onEscape(); return; }
+        if (e.key !== "Tab") return;
+        const items = getItems();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      };
+      return {
+        activate() {
+          previous = returnTo || document.activeElement;
+          container.addEventListener("keydown", onKey);
+          const target = initialFocus || getItems()[0];
+          if (target && target.focus) target.focus();
+        },
+        deactivate() {
+          container.removeEventListener("keydown", onKey);
+          if (previous && previous.focus) previous.focus();
+        },
+      };
+    },
+
+    // close a popover/panel on Escape; returns a cleanup function
+    closeOnEscape(el, close) {
+      const onKey = (e) => { if (e.key === "Escape") close(); };
+      el.addEventListener("keydown", onKey);
+      return () => el.removeEventListener("keydown", onKey);
+    },
+
+    motionOff: () => DS.motionOff(),
+  };
+  DS.a11y = a11y;
+
+  window.DS = DS;
+  window.UI = UI;
+})();

@@ -1,0 +1,94 @@
+# LRDL — Lord Reset Design Language
+
+The shared UI component library for every ServerReset / Lord Reset website. You
+don't build a page from scratch — you place LRDL components on it. One set of
+tokens, one set of components, one accessibility contract, one doc.
+
+Repository: **`github.com/ServerReset/LRDL`** (private — write access is the
+owner only).
+
+## How the sites consume it
+
+The Pi keeps a local checkout at **`/share/projects/LRDL`**. nginx serves it at
+**`https://lordreset.duckdns.org/lrdl/*`**. Every site just links it:
+
+```html
+<link rel="stylesheet" href="/lrdl/tokens.css">
+<link rel="stylesheet" href="/lrdl/fonts.css">
+<link rel="stylesheet" href="/lrdl/base.css">
+<link rel="stylesheet" href="/lrdl/components.css">
+<script src="/lrdl/ui.js" defer></script>
+```
+
+Then compose with the factory (or the CSS classes directly):
+
+```js
+const UI = window.DS.UI;
+UI.button({ label: "Go", act: "go" });
+UI.section({ kicker: "Work", title: "Things that got out." });
+UI.workCard({ num: "01", title: "Bloo", body: "…", links: [...] });
+UI.select({ … }); UI.slider({ … }); UI.disclosure({ … }); UI.segmented({ … });
+```
+
+## Sync: local ⇄ GitHub
+
+The local checkout is a git clone of `ServerReset/LRDL`. It updates from GitHub
+when there are changes, and local changes are pushed back:
+
+```sh
+/share/tools/lrdl.sh pull     # fetch+fast-forward when GitHub has newer
+/share/tools/lrdl.sh push     # commit any local changes and push
+/share/tools/lrdl.sh sync     # pull (rebase) then commit+push local changes
+```
+
+`cron` runs `lrdl.sh sync` regularly, so the served copy tracks GitHub in both
+directions. The credential helper reads the token from
+`/share/tools/secrets/github.token`, so no token is stored in `.git/config`.
+
+## What is here
+
+```
+public/
+  tokens.css       colours, type, spacing, radii, borders, shadows, motion
+  fonts.css        Fraunces + Roboto Flex, self-hosted (no font CDN)
+  fonts/*.woff2    the six variable font files
+  base.css         reset, typography, atoms, accessibility, entrance
+  layout.css       wrap, section, auto-grid, stack, cluster, section-head
+  components.css   button, panel, row, stat, sticker, marquee, pill, chip,
+                   tag, avatar, field, select, slider, disclosure, segmented,
+                   toast, confetti, dock (the movable floating bar)
+  ui.js            UI factory + control runtime + feedback/a11y runtime
+                   (window.DS = runtime, window.UI = factory)
+  template.html    canonical accessible page skeleton
+docs/
+  COMPONENTS.md    the component API
+  ACCESSIBILITY.md the a11y contract
+  USING.md         how to compose a lean page
+```
+
+## Rules
+
+- No native `<select>`, `<details>`, `<input type=range>`, checkboxes, prompts,
+  alerts, confirms or modal popups. The controls above replace them.
+- No third-party scripts, fonts or CDNs. Fonts are self-hosted here.
+- One spacing scale (`--s1…--s8`), one radius set (`--r1…--r5`, `--pill`),
+  one row contract (`--row-*`). No one-off pixel gaps.
+- A new list line is a `UI.row`; a new card is a `UI.panel` or `UI.sticker`;
+  a new clickable is a `UI.button`; a new page section is `UI.section`.
+- Never animate a popover's `opacity` from 0 — visibility/height only, so a
+  throttled tab can never leave an open-but-blank panel.
+
+## Serving & caching
+
+Served by the nginx add-on at `/lrdl/*` from `/share/projects/LRDL/public`;
+`expires -1` (no-cache) so a `git pull` is live immediately. Bump the `?v=`
+stamp only on a site's own CSS/JS, not on LRDL (it revalidates).
+
+## Consumers
+
+- `lordreset` — the front door (`/share/projects/lordreset`)
+- `just1` — the word game (`/share/projects/just1`, at `/just1/`)
+
+See [`docs/COMPONENTS.md`](docs/COMPONENTS.md),
+[`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) and
+[`docs/USING.md`](docs/USING.md).

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Site — one line, no keywords</title>
+<meta name="description" content="One sentence that says what this page is.">
+<meta name="theme-color" content="#fbf6ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/lrdl/tokens.css">
+<link rel="stylesheet" href="/lrdl/fonts.css">
+<link rel="stylesheet" href="/lrdl/base.css">
+<link rel="stylesheet" href="/lrdl/components.css">
+<script src="/lrdl/ui.js" defer></script>
+<!-- Pre-paint class so the animation layer can hide its own elements without
+     flashing them (strict CSP: keep this in its own file, not inline). -->
+<script src="/assets/js/boot.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="glow" aria-hidden="true"></div>
+
+<main id="main">
+  <!-- .wrap is the content column; sections use .rise for the shared entrance.
+       Headings stay in order; every image has real alt text or aria-hidden. -->
+  <section aria-labelledby="…">
+    <div class="wrap">
+      <span class="kicker rise">…</span>
+      <h1 class="display rise">…</h1>
+      <p class="lede rise">…</p>
+    </div>
+  </section>
+</main>
+
+<!-- Visual toast (role=status) + a screen-reader live region for non-visual
+     announcements (DS.a11y.announce). Both are shared conventions. -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div id="ds-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<noscript>
+  <p class="callout">This page needs JavaScript for the interactive bits. The text is all here.</p>
+</noscript>
+
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
