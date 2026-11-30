@@ -308,7 +308,56 @@ button.row:hover .row-sub { color: #3a352c; }
 .seg-btn.pop { animation: ds-segpop 0.4s var(--spring); }
 @keyframes ds-segpop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 
-/* ── feedback: toast, confetti, callout ───────────────────────────────── */
+/* ── feedback: toasts, confetti, callout ──────────────────────────────── */
+/* Toast stack. Lives inside the content area (never under the bar): the host
+   offsets itself from the dock's edge and its measured size, so toasts stack
+   above a bottom bar, below a top bar, and beside a side rail. */
+.lrdl-toasts {
+  position: fixed; z-index: 130;
+  left: 50%; bottom: calc(var(--dock-h, 0px) + 22px);
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  width: min(460px, calc(100% - 24px));
+  max-height: calc(100% - var(--dock-h, 0px) - 44px);
+  overflow: hidden;
+  pointer-events: none;
+  transition: bottom 0.36s var(--ease), top 0.36s var(--ease), left 0.36s var(--ease);
+}
+body[data-edge="top"] .lrdl-toasts {
+  top: calc(var(--dock-h, 0px) + 22px); bottom: auto; flex-direction: column-reverse;
+}
+body[data-edge="left"] .lrdl-toasts { left: calc(50% + var(--dock-w, 0px) / 2); }
+body[data-edge="right"] .lrdl-toasts { left: calc(50% - var(--dock-w, 0px) / 2); }
+/* expanded settings panel: centre inside the remaining content lane */
+body[data-lrdl-lane="left"] .lrdl-toasts { left: calc(50% + var(--lrdl-lane, 0px) / 2); }
+body[data-lrdl-lane="right"] .lrdl-toasts { left: calc(50% - var(--lrdl-lane, 0px) / 2); }
+
+.lrdl-toast {
+  pointer-events: auto; cursor: pointer;
+  display: flex; align-items: center; gap: 9px;
+  max-width: 100%; padding: 10px 16px 10px 14px;
+  border: 2px solid color-mix(in srgb, var(--paper) 34%, transparent);
+  border-radius: var(--pill);
+  background: color-mix(in srgb, var(--ink) 90%, transparent); color: var(--paper);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  font: 700 13px/1.25 var(--sans); text-align: left;
+  opacity: 0; transform: translateY(16px) scale(0.94);
+  transition: opacity 0.22s var(--ease), transform 0.36s var(--spring);
+  will-change: transform, opacity;
+}
+.lrdl-toast.in { opacity: 1; transform: none; }
+.lrdl-toast.out { opacity: 0; transform: translateY(12px) scale(0.9); transition-duration: 0.16s, 0.2s; }
+.lrdl-toast-text { min-width: 0; overflow-wrap: anywhere; }
+.lrdl-toast-icon { display: inline-flex; font-size: 14px; line-height: 1; }
+.lrdl-toast.ok { border-color: var(--mint); }
+.lrdl-toast.warn { border-color: var(--sun); }
+.lrdl-toast.bad { border-color: var(--rust); }
+.lrdl-toast.info { border-color: var(--sky); }
+.lrdl-toast.no-anim, .no-motion .lrdl-toast { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .lrdl-toast { transition: none; } }
+
+/* legacy single toast (kept for old pages that ship #toast themselves) */
 .toast {
   position: fixed; left: 50%; bottom: var(--toast-bottom, 24px);
   transform: translate(-50%, 10px); z-index: 130;

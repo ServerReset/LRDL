@@ -328,18 +328,73 @@
   };
   DS.setHaptics = (on) => { hapticsOn = on; };
 
-  DS.toast = (msg, ms = 2600) => {
-    const el = document.getElementById("toast");
-    if (!el) return;
-    // Standardised: every toast is a polite live region, whether the page set
-    // the attributes or not.
-    if (!el.getAttribute("role")) el.setAttribute("role", "status");
-    if (!el.getAttribute("aria-live")) el.setAttribute("aria-live", "polite");
-    el.textContent = msg;
-    el.hidden = false;
-    el.classList.add("show");
+  /* ── toasts: stacked, animated, and dock-aware ───────────────────────── */
+  const MAX_TOASTS = 4;
+  let toastSeq = 0;
+
+  function toastHost() {
+    let host = document.getElementById("lrdl-toasts");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "lrdl-toasts";
+      host.className = "lrdl-toasts";
+      host.setAttribute("role", "region");
+      host.setAttribute("aria-label", "Notifications");
+      host.setAttribute("aria-live", "polite");
+      document.body.appendChild(host);
+    }
+    // a page that still ships its own #toast keeps it, but we drive the stack
+    const legacy = document.getElementById("toast");
+    if (legacy) { legacy.hidden = true; legacy.classList.remove("show"); }
+    return host;
+  }
+
+  function dismissToast(el) {
+    if (!el || el._gone) return;
+    el._gone = true;
     clearTimeout(el._t);
-    el._t = setTimeout(() => { el.hidden = true; el.classList.remove("show"); }, ms);
+    if (DS.motionOff()) { el.remove(); return; }
+    el.classList.remove("in");
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 260);
+  }
+  DS.dismissToasts = () => document.querySelectorAll(".lrdl-toast").forEach(dismissToast);
+
+  // DS.toast("Saved.") · DS.toast("Saved.", 3000) · DS.toast({ text, tone, icon, ms })
+  DS.toast = (msg, ms) => {
+    const o = msg && typeof msg === "object" ? msg : { text: msg };
+    const life = o.ms != null ? o.ms : (ms != null ? ms : 2600);
+    const host = toastHost();
+
+    const live = [...host.querySelectorAll(".lrdl-toast")];
+    if (live.length >= MAX_TOASTS) dismissToast(live[0]);
+
+    const el = document.createElement("div");
+    el.className = "lrdl-toast" + (o.tone ? " " + o.tone : "");
+    el.id = "lrdl-toast-" + (++toastSeq);
+    el.setAttribute("role", "status");
+    if (o.icon) {
+      const icon = document.createElement("span");
+      icon.className = "lrdl-toast-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = o.icon;
+      el.appendChild(icon);
+    }
+    const text = document.createElement("span");
+    text.className = "lrdl-toast-text";
+    text.textContent = o.text != null ? String(o.text) : "";
+    el.appendChild(text);
+    el.addEventListener("click", () => dismissToast(el), { once: true });
+
+    host.appendChild(el);
+    if (DS.motionOff()) {
+      el.classList.add("in", "no-anim");
+    } else {
+      void el.offsetHeight; // commit the start frame, then animate in
+      el.classList.add("in");
+    }
+    if (life > 0) el._t = setTimeout(() => dismissToast(el), life);
+    return el;
   };
 
   DS.confetti = (count = 32) => {
