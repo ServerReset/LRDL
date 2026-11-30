@@ -611,21 +611,24 @@
     }
 
     function cardTarget() {
-      const m = 14, vw = innerWidth, vh = innerHeight;
-      const w = Math.round(Math.min(420, Math.max(212, vw * 0.44)));
+      const m = 12, vw = innerWidth, vh = innerHeight;
+      const narrow = vw <= 640;
+      const w = narrow ? Math.round(vw - 2 * m) : Math.round(Math.min(420, Math.max(212, vw * 0.44)));
       const wasHidden = panel.hidden;
       nav.style.width = w + "px";
       panel.hidden = false;
-      const natural = Math.min(panel.scrollHeight + 4, vh - 2 * m - 8);
+      const natural = panel.scrollHeight + 4;
       panel.hidden = wasHidden;
       nav.style.width = "";
-      const h = natural;
+      const h = narrow
+        ? Math.round(Math.min(vh - 2 * m, Math.max(natural, vh * 0.82)))
+        : Math.min(natural, vh - 2 * m - 8);
       let x, y;
-      if (edge === "bottom") { x = (vw - w) / 2; y = vh - h - m; }
-      else if (edge === "top") { x = (vw - w) / 2; y = m; }
+      if (edge === "bottom") { x = narrow ? m : (vw - w) / 2; y = vh - h - m; }
+      else if (edge === "top") { x = narrow ? m : (vw - w) / 2; y = m; }
       else if (edge === "left") { x = m; y = (vh - h) / 2; }
       else { x = vw - w - m; y = (vh - h) / 2; }
-      return { x: clamp(x, 8, Math.max(8, vw - w - 8)), y: clamp(y, 8, Math.max(8, vh - h - 8)), w, h };
+      return { x: clamp(x, 6, Math.max(6, vw - w - 6)), y: clamp(y, 6, Math.max(6, vh - h - 6)), w, h };
     }
 
     function settle(t) {
@@ -636,6 +639,21 @@
     }
     function cancelAnim() { if (anim) { try { anim.cancel(); } catch (_) {} anim = null; } }
 
+    // On wide screens the expanded card docks beside the content (side by side);
+    // the page gets a gutter on that edge. On phones it overlays instead.
+    function dockLane(e, w) {
+      if (innerWidth > 900 && (e === "left" || e === "right")) {
+        document.body.style.setProperty("--lrdl-lane", w + "px");
+        document.body.dataset.lrdlLane = e;
+      } else {
+        clearLane();
+      }
+    }
+    function clearLane() {
+      document.body.style.removeProperty("--lrdl-lane");
+      delete document.body.dataset.lrdlLane;
+    }
+
     function open() {
       if (expanded) return;
       expanded = true;
@@ -644,6 +662,7 @@
       nav.classList.add("is-expanded");
       panel.hidden = false;
       const to = cardTarget();
+      dockLane(edge, to.w);
       const toBG = getComputedStyle(nav).backgroundColor;
       gear.setAttribute("aria-expanded", "true");
       cancelAnim();
@@ -683,6 +702,7 @@
         nav.style.setProperty("--dx", to.x + "px");
         nav.style.setProperty("--dy", to.y + "px");
         expanded = false;
+        clearLane();
         trap.deactivate();
       };
       if (DS.motionOff()) { finish(); return; }
@@ -711,7 +731,7 @@
       document.body.dataset.edge = e;
       document.documentElement.dataset.edge = e;
       P.set("edge", e);
-      if (expanded) settle(cardTarget()); else placeBar(false);
+      if (expanded) { const t = cardTarget(); settle(t); dockLane(e, t.w); } else { clearLane(); placeBar(false); }
       reflect();
       DS.haptic(8);
     }
@@ -719,7 +739,48 @@
     gear.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
     closeBtn.addEventListener("click", close);
     document.addEventListener("click", (e) => { if (expanded && !nav.contains(e.target)) close(); }, true);
-    addEventListener("resize", () => { if (expanded) settle(cardTarget()); else placeBar(false); });
+    addEventListener("resize", () => { if (expanded) { const t = cardTarget(); settle(t); dockLane(edge, t.w); } else placeBar(false); });
+
+    /* drag the collapsed bar to any edge (nearest edge on release) */
+    let dragState = null;
+    let suppressClick = false;
+    nav.addEventListener("pointerdown", (e) => {
+      if (expanded || e.button !== 0) return;
+      const r = nav.getBoundingClientRect();
+      dragState = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, w: r.width, h: r.height, moved: false };
+    });
+    document.addEventListener("pointermove", (e) => {
+      if (!dragState || e.pointerId !== dragState.id || expanded) return;
+      const dx = e.clientX - dragState.sx, dy = e.clientY - dragState.sy;
+      if (!dragState.moved && Math.hypot(dx, dy) > 8) {
+        dragState.moved = true;
+        nav.classList.add("is-dragging");
+        try { nav.setPointerCapture(e.pointerId); } catch (_) {}
+        DS.haptic(8);
+      }
+      if (!dragState.moved) return;
+      const x = clamp(dragState.ox + dx, 6, innerWidth - dragState.w - 6);
+      const y = clamp(dragState.oy + dy, 6, innerHeight - dragState.h - 6);
+      nav.style.setProperty("--dx", x + "px");
+      nav.style.setProperty("--dy", y + "px");
+    });
+    const endDrag = (e) => {
+      if (!dragState || (e && e.pointerId !== dragState.id)) return;
+      const moved = dragState.moved;
+      dragState = null;
+      nav.classList.remove("is-dragging");
+      if (!moved) return;
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 220);
+      const r = nav.getBoundingClientRect();
+      const dist = { bottom: innerHeight - r.bottom, top: r.top, left: r.left, right: innerWidth - r.right };
+      const nearest = Object.keys(dist).sort((a, b) => dist[a] - dist[b])[0];
+      setEdge(nearest);
+      DS.haptic(12);
+    };
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", () => { dragState = null; nav.classList.remove("is-dragging"); });
+    nav.addEventListener("click", (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } }, true);
 
     panel.addEventListener("click", (e) => {
       const t = e.target.closest("[data-theme-choice]");
