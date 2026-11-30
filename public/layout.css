@@ -2,26 +2,27 @@
    site places on a page. Loaded after base.css (uses its tokens). */
 
 /* ── section: the vertical rhythm of a page ───────────────────────────── */
-.section { padding: 92px 0 0; }
+.section { padding: clamp(56px, 7vw, 104px) 0 0; }
 .section > .wrap { position: relative; }
-@media (max-width: 620px) { .section { padding-top: 66px; } }
 
-.section-head { display: grid; gap: 18px; align-items: end; margin-bottom: 32px; }
-@media (min-width: 900px) { .section-head { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; } }
+.section-head { display: grid; gap: clamp(14px, 2vw, 22px); align-items: end; margin-bottom: clamp(24px, 3vw, 40px); }
+@media (min-width: 900px) { .section-head { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(28px, 4vw, 56px); } }
 .section-head .btn { justify-self: start; }
 @media (min-width: 900px) { .section-head .btn { justify-self: end; } }
 .section-note { margin: 0 0 4px; max-width: 38ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+.section-lead { margin: 12px 0 0; max-width: 52ch; color: var(--ink-soft); font-size: clamp(16px, 1.7vw, 20px); line-height: 1.45; }
 
-/* ── grids + stacks + clusters ────────────────────────────────────────── */
-.auto-grid { display: grid; gap: var(--s4); grid-template-columns: 1fr; }
-@media (min-width: 700px) { .auto-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .auto-grid.g3 { grid-template-columns: repeat(3, 1fr); } }
-.auto-grid.g2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.auto-grid.g3-cards { grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); }
+/* ── grids + stacks + clusters — fill the row on large screens ────────── */
+.auto-grid { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.auto-grid.g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.auto-grid.g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 
 .stack { display: flex; flex-direction: column; gap: var(--s4); }
 .stack.tight { gap: var(--s2); }
 .cluster { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+
+/* Let the content use very wide screens instead of stranding it in a column. */
+@media (min-width: 1600px) { :root { --wrap: min(1440px, 100% - 72px); } }
 
 /* ── tags: the coloured interest/label pills ──────────────────────────── */
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 24px 0 0; }

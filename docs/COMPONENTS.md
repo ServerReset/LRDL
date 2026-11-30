@@ -59,20 +59,29 @@ UI.avatar(name, size)   // deterministic colour from the name
 
 ## Layout & page sections
 
-```js
-UI.section({ kicker, title, note, action, body, cls, id, head })
-// renders <section> + .section-head + optional .section-note / action button.
+A deliberately **small** set — fewer, higher-quality components, not a kitchen
+sink:
 
-UI.hero({ masthead, title, lede, actions, aside })   // hero block
-UI.marquee(words)                                     // the sun marquee
-UI.workCard({ num, title, body, links })              // a tilted .sticker card
-UI.faqItem({ q, a, open })                            // <details>-free QA fold
-UI.callout({ body })                                  // sun callout
+```js
+UI.section({ id, kicker, title, lead, note, action, body, cls, head })
+// <section> + .section-head (kicker / h2 / optional .section-lead) + note/action.
+
+UI.card({ variant, ... })
+// One card, three variants:
+//   variant:"surface" (default) → the base panel  (kicker, title, actions, body)
+//   variant:"work"              → a tilted sticker (num, title, body, links)
+//   variant:"sun"               → a sun callout    (body)
+
+UI.marquee(words)   // the scrolling sun band
 ```
 
-The CSS classes (`.wrap`, `.section`, `.section-head`, `.auto-grid`, `.stack`,
-`.cluster`, `.tags`, …) are documented in `layout.css` and usable in static HTML
-so a page stays readable and SEO-friendly without JavaScript.
+Everything else is the primitives + controls + the dock. The CSS classes
+(`.wrap`, `.section`, `.section-head`, `.auto-grid`, `.stack`, `.cluster`,
+`.tags`, …) live in `layout.css` and are usable in static HTML.
+
+Sizing is fluid: section rhythm, card padding and the auto-grid (`repeat(auto-fit,
+minmax(min(100%,260px),1fr))`) scale with the viewport, so a wide screen fills
+with more columns instead of a stranded column.
 
 ## The floating bar (dock)
 

@@ -78,7 +78,7 @@
 .panel {
   color: var(--ink);
   border: var(--line-3) solid var(--ink); border-radius: var(--r4);
-  padding: var(--s5); box-shadow: var(--shadow);
+  padding: clamp(16px, 1.6vw, 26px); box-shadow: var(--shadow);
   transition: transform 0.4s var(--spring), box-shadow 0.4s var(--ease);
   background:
     radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--sun) 18%, transparent), transparent 55%),
@@ -138,7 +138,8 @@ button.row:hover .row-sub { color: #3a352c; }
 .sticker {
   position: relative;
   background: var(--paper); border: var(--line-3) solid var(--ink); border-radius: 26px;
-  padding: 22px 22px 20px; box-shadow: 7px 7px 0 var(--ink); color: #15130f;
+  padding: clamp(18px, 1.6vw, 24px) clamp(18px, 1.6vw, 24px) clamp(16px, 1.4vw, 22px);
+  box-shadow: 7px 7px 0 var(--ink); color: #15130f;
   transition: transform 0.45s var(--spring), box-shadow 0.45s var(--spring);
   display: flex; flex-direction: column;
 }
@@ -336,7 +337,7 @@ button.row:hover .row-sub { color: #3a352c; }
 
 .callout {
   border: var(--line-3) solid var(--ink); border-radius: var(--r4);
-  padding: 18px 20px; background: var(--sun); color: #15130f;
+  padding: clamp(16px, 1.5vw, 22px) clamp(18px, 1.7vw, 24px); background: var(--sun); color: #15130f;
   margin: 20px 0 0; box-shadow: 7px 7px 0 var(--ink); max-width: 720px;
 }
 .callout p { margin: 0; }
