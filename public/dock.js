@@ -129,8 +129,19 @@
     }
 
     /* ── geometry ─────────────────────────────────────────────────────── */
+    // The visible area, not the layout viewport: a phone's URL bar changes
+    // innerHeight while you scroll, and a bar that chases it looks jumpy.
+    function viewportBox() {
+      const vv = window.visualViewport;
+      const zoomed = vv && Math.abs((vv.scale || 1) - 1) > 0.01;
+      return {
+        w: innerWidth,
+        h: vv && !zoomed ? vv.height : innerHeight,
+      };
+    }
     function targetFor(e, w, h) {
-      const m = 14, vw = innerWidth, vh = innerHeight;
+      const m = 14;
+      const { w: vw, h: vh } = viewportBox();
       let x, y;
       if (e === "top") { x = (vw - w) / 2; y = m; }
       else if (e === "bottom") { x = (vw - w) / 2; y = vh - h - m; }
@@ -344,8 +355,17 @@
       spyRaf = 0;
       if (!spyEls.length || performance.now() < spyLocked) return;
       const marker = innerHeight * 0.4;
-      let cur = spyEls[0];
-      spyEls.forEach((el) => { if (el.getBoundingClientRect().top <= marker) cur = el; });
+      const DEAD = 28; // hysteresis: don't flip the highlight right at a boundary
+      let idx = 0;
+      spyEls.forEach((el, i) => { if (el.getBoundingClientRect().top <= marker) idx = i; });
+      const current = nav.querySelector('.dock-link[aria-current="page"]');
+      const curId = current ? (current.getAttribute("href") || "").slice(1) : "";
+      const curIdx = spyEls.findIndex((s) => s.id === curId);
+      if (curIdx >= 0 && Math.abs(idx - curIdx) === 1) {
+        const boundary = spyEls[Math.max(idx, curIdx)].getBoundingClientRect().top;
+        if (Math.abs(boundary - marker) < DEAD) idx = curIdx;
+      }
+      const cur = spyEls[idx];
       const link = [...nav.querySelectorAll(".dock-link")].find((a) => a.getAttribute("href") === "#" + cur.id);
       if (link && link.getAttribute("aria-current") !== "page") setActive(link, true);
     }
@@ -520,15 +540,20 @@
     });
     appSettings.forEach((s) => { const el = panel.querySelector("#lrdl-app-" + CSS.escape(s.id)); if (el) el.addEventListener("change", (e) => { if (s.onChange) s.onChange(e.target.checked); }); });
 
-    addEventListener("scroll", queueAlong, { passive: true });
-    addEventListener("resize", () => {
+    function refit() {
       if (expanded) { const t = cardTarget(); settleCard(t); dockLane(edge, t.w); return; }
       const dims = dockDims(vertical);
       const t = targetFor(edge, dims.w, dims.h);
+      if (Math.abs(t.x - pos.x) < 1 && Math.abs(t.y - pos.y) < 1 && dims.w === pos.w && dims.h === pos.h) return;
       pos.x = t.x; pos.y = t.y; pos.w = dims.w; pos.h = dims.h;
       nav.classList.add("no-anim"); setBox(t.x, t.y); void nav.offsetWidth; nav.classList.remove("no-anim");
       applyBodyEdge(); layoutAlong(); moveHighlight(activeNow(), true);
-    });
+    }
+    // Scrolling never moves the bar. Only the viewport changing size does, and
+    // then it snaps (no tween) so it reads as glued to the edge, not sliding.
+    addEventListener("scroll", queueAlong, { passive: true });
+    addEventListener("resize", refit);
+    if (window.visualViewport) visualViewport.addEventListener("resize", refit, { passive: true });
 
     /* ── init ─────────────────────────────────────────────────────────── */
     renderLinks();

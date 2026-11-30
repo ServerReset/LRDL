@@ -176,6 +176,11 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   edge reserves a gutter and the page **reflows to its own width** via
   `@container page` (section heads stack, grids drop columns) — it is a real
   reflow beside the panel, not an overlay and not a squeezed wide layout.
+- **Scrolling never moves the bar.** It is anchored to the visible viewport
+  (phone URL bar included) and snaps rather than tweening when the viewport
+  changes size, so it reads as glued to the edge instead of sliding.
+- **The section highlight has hysteresis** (28px deadband): jiggling the scroll
+  around a section boundary doesn't flip it back and forth.
 - **Small screens:** the bar's items shrink (46 → 40px ≤420px) so a full bar
   still fits one row at 320px; callbacks and controls tested down to 320.
 - Pressing the gear expands **the bar itself** — the same element — into a
