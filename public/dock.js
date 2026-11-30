@@ -17,6 +17,7 @@
       items = [], label = "Site", settingsTitle = "Settings",
       appSettings = [], appSettingsTitle = "This app",
       sections = [], components = "", defaultEdge = "bottom",
+      autoNav = false, navSelector = "section[id]",
       onSettingsChange = () => {},
     } = config;
     const P = DS.prefs;
@@ -31,7 +32,7 @@
     nav.setAttribute("aria-label", label);
     nav.style.setProperty("--dx", "0px");
     nav.style.setProperty("--dy", "0px");
-    const links = items.map((it) => `<a class="dock-link" href="${esc(it.href)}"${it.current ? ' aria-current="page"' : ""}>${it.icon ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg>` : ""}<span class="dock-text">${esc(it.label)}</span></a>`).join("");
+    const links = "";
     const appHTML = appSettings.length
       ? `<fieldset class="set-group"><legend>${esc(appSettingsTitle)}</legend>${appSettings.map((s) => UI.switch({ id: `lrdl-app-${esc(s.id)}`, label: s.label, hint: s.hint || "", checked: !!s.checked })).join("")}</fieldset>`
       : "";
@@ -82,6 +83,39 @@
     let spyLocked = 0, alongRaf = 0, alongPasses = 0, settingsAnim = null;
     let componentEls = components ? [...document.querySelectorAll(components)] : [];
     componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));
+
+    /* ── nav items: given, or auto-generated from the page sections ───── */
+    let itemEls = [];
+    let spyEls = [];
+    function collectItems() {
+      if (!autoNav) return items.slice();
+      const sel = typeof autoNav === "string" ? autoNav : navSelector;
+      return [...document.querySelectorAll(sel)].map((el) => {
+        const h = el.querySelector(".h2, h2");
+        return {
+          href: "#" + el.id,
+          label: el.getAttribute("data-nav") || (h ? h.textContent.trim() : el.id),
+          icon: el.getAttribute("data-icon") || "",
+        };
+      });
+    }
+    function renderLinks() {
+      bar.querySelectorAll(".dock-link").forEach((a) => a.remove());
+      const list = collectItems();
+      list.forEach((it) => {
+        const a = document.createElement("a");
+        a.className = "dock-link";
+        a.href = it.href;
+        a.innerHTML = it.icon
+          ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg><span class="dock-text">${esc(it.label)}</span>`
+          : `<span class="dock-text">${esc(it.label)}</span>`;
+        bar.insertBefore(a, gear);
+        a.addEventListener("click", () => { spyLocked = performance.now() + 900; setActive(a, true); });
+      });
+      itemEls = [...bar.querySelectorAll(".dock-link")];
+      spyEls = list.map((it) => document.querySelector(it.href)).filter(Boolean);
+      if (!activeNow() && itemEls[0]) setActive(itemEls[0], true);
+    }
 
     /* ── geometry ─────────────────────────────────────────────────────── */
     function targetFor(e, w, h) {
@@ -286,7 +320,6 @@
       nav.querySelectorAll(".dock-link").forEach((a) => { if (a === link) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
       moveHighlight(link, !animate);
     }
-    const spyEls = sections.map((s) => document.querySelector(s.startsWith("#") ? s : "#" + s)).filter(Boolean);
     let spyRaf = 0;
     function spy() {
       spyRaf = 0;
@@ -298,8 +331,8 @@
       if (link && link.getAttribute("aria-current") !== "page") setActive(link, true);
     }
     function queueSpy() { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }
-    if (spyEls.length) { addEventListener("scroll", queueSpy, { passive: true }); addEventListener("resize", queueSpy, { passive: true }); requestAnimationFrame(spy); }
-    nav.querySelectorAll(".dock-link").forEach((a) => a.addEventListener("click", () => { spyLocked = performance.now() + 900; setActive(a, true); }));
+    addEventListener("scroll", queueSpy, { passive: true });
+    addEventListener("resize", queueSpy, { passive: true });
 
     /* ── drag + choose edge ───────────────────────────────────────────── */
     function chooseEdge() {
@@ -479,11 +512,22 @@
     });
 
     /* ── init ─────────────────────────────────────────────────────────── */
+    renderLinks();
+    if (autoNav && "MutationObserver" in window) {
+      let mt = 0;
+      new MutationObserver((muts) => {
+        if (muts.every((m) => nav.contains(m.target) || zone.contains(m.target))) return;
+        clearTimeout(mt);
+        mt = setTimeout(() => { renderLinks(); place(edge, false); layoutAlong(); queueSpy(); }, 140);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     requestAnimationFrame(() => {
       nav.classList.add("is-ready");
       place(edge, false);
       reflect();
-      moveHighlight(activeNow() || nav.querySelector(".dock-link"), true);
+      setActive(activeNow() || itemEls[0], true);
+      moveHighlight(activeNow() || itemEls[0], true);
+      queueSpy();
     });
 
     return { el: nav, place: (e) => place(e, true), open, close, toggle, refresh: () => { componentEls = components ? [...document.querySelectorAll(components)] : []; layoutAlong(); } };

@@ -104,7 +104,15 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
 - **Drag to any edge.** Pick it up and release — it snaps to the nearest edge
   (or the throw direction). The settings "Bar edge" buttons are the keyboard path.
 - **It reorients.** Top/bottom = a horizontal text bar; left/right = a vertical
-  icon rail (circles). The change animates (FLIP), so icons stay put.
+  icon rail. The change animates (FLIP), so icons stay put.
+- **Only the current item is a circle.** Inactive rail items are bare icons — no
+  decorative rings. The single moving highlight (ink circle in icon mode, ink pill
+  in text mode) is the "you are here" marker.
+- **Auto-nav.** Pass `autoNav: true` (and optionally `navSelector`, default
+  `section[id]`) and the bar is generated from the page's sections **in document
+  order**, taking each section's `data-nav` / `data-icon` (which `UI.section`
+  emits). Move or add a section and the bar follows automatically via a
+  `MutationObserver` — no bar config to touch.
 - **It reflows the page per component.** On top/bottom the body takes a
   padding (content moves below/above it). On left/right it shifts **each** box
   named by `components` out of its vertical band (`--lane` + `.beside-left/right`)
@@ -118,9 +126,8 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   tint); the content fades/scales in *as* the bar grows, and on close it fades
   out before the glass collapses back onto the bar. It holds every accessibility
   setting plus one app slot (`appSettings`).
-- **Scroll-spy:** pass `sections`; the ink highlight follows the section in view
-  in real time. The highlight is the front door's ink blob (pill in text mode,
-  circle in icon mode, paper active content), springing between items.
+- **Scroll-spy:** the ink highlight follows the section in view in real time
+  (with `autoNav` the spy list is the sections themselves).
 - **Big on phones:** the expanded card fills most of the screen.
 - Fully accessible: labelled `<nav>`, `aria-expanded`/`aria-controls`, focus trap,
   Escape, focus return, reduced-motion. Preferences persist through `DS.prefs`.

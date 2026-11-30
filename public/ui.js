@@ -93,11 +93,13 @@
   };
 
   /* ── layout + page sections (place these on a page) ─────────────────── */
-  UI.section = ({ id = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true }) => {
+  UI.section = ({ id = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true, nav = "", icon = "" }) => {
     const headHTML = head && (kicker || title || note || action)
       ? `<div class="section-head"><div>${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<h2 class="h2 rise">${title}</h2>` : ""}${lead ? `<p class="section-lead rise">${lead}</p>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`
       : "";
-    return `<section class="section ${cls}"${id ? ` id="${id}"` : ""}><div class="wrap">${headHTML}${body}</div></section>`;
+    const label = nav || (title ? String(title).replace(/<[^>]+>/g, "").trim() : "");
+    const attrs = `${id ? ` id="${id}"` : ""}${label ? ` data-nav="${esc(label)}"` : ""}${icon ? ` data-icon="${esc(icon)}"` : ""}`;
+    return `<section class="section ${cls}"${attrs}><div class="wrap">${headHTML}${body}</div></section>`;
   };
 
   UI.marquee = (words = [], cls = "") => {
