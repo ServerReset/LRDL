@@ -305,6 +305,11 @@ behaviour follows automatically:
   column: body padding = bar width + 28px, so the page reflows and nothing can
   sit under it. On a wide screen the settings card reserves its own (larger)
   lane instead.
+- **Reserved band (hard shell).** A top/bottom bar owns a band the page cannot
+  enter: `html.lrdl-shell body` becomes the scroller (`position: fixed`, inset
+  by the bar band), so content is clipped at the band edge at every scroll
+  position — not covered, not masked. The band is released with the same
+  real-time transition when the bar is picked up.
 - **Picked up = space released.** The moment a drag starts, the reserved band
   is dropped (`body.is-floating-dock { padding: 0 }`, 0.36s transition) and the
   page reclaims the width in real time. The bar also lifts, scales and expands

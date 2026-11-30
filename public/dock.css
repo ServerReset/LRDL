@@ -135,6 +135,8 @@ html.lrdl-shell body {
 }
 html.lrdl-shell body.has-dock[data-edge="top"],
 html.lrdl-shell body.has-dock[data-edge="bottom"] { padding-top: 0; padding-bottom: 0; }
+/* picked up: hand the band back in real time as well */
+body.is-floating-dock { --shell-top: 0px !important; --shell-bottom: 0px !important; }
 
 /* ── reflow: page content moves out of the dock's lane ────────────────── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); }
