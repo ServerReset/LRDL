@@ -515,6 +515,8 @@
       pos = { x: t.x, y: t.y, w: t.w, h: t.h };
       nav.classList.add("is-settled");
       syncToastLane();
+      // one more pass on the next frame, when the animated box has landed
+      requestAnimationFrame(syncToastLane);
     }
     function close() {
       if (!expanded) return;
