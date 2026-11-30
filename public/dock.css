@@ -29,6 +29,9 @@
   box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.55), var(--shadow);
   transition: transform 0.2s var(--spring), box-shadow 0.2s var(--ease);
 }
+.dock.is-floating.is-floating-wide {
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(1);
+}
 .dock.is-moving { will-change: transform; }
 .dock.is-morphing { overflow: hidden; }
 .dock.is-vertical { flex-direction: column; }

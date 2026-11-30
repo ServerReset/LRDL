@@ -301,6 +301,15 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
 Every factory emits a root with **`data-lrdl`**. From that one marker, the standard
 behaviour follows automatically:
 
+- **Reserved space (hard lane).** A side-docked bar always reserves its own
+  column: body padding = bar width + 28px, so the page reflows and nothing can
+  sit under it. On a wide screen the settings card reserves its own (larger)
+  lane instead.
+- **Picked up = space released.** The moment a drag starts, the reserved band
+  is dropped (`body.is-floating-dock { padding: 0 }`, 0.36s transition) and the
+  page reclaims the width in real time. The bar also lifts, scales and expands
+  from an icon rail into a labelled bar while it floats; on drop the destination
+  lane is reserved *first* and the bar then slides/morphs into its spot.
 - **Dodge** — universal and edge-independent: whichever edge the bar is on,
   every `[data-lrdl]` block it actually overlaps moves out of its lane by
   exactly the overlap (no fixed 96px cap). Nested components don't compound —

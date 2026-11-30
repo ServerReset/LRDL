@@ -371,7 +371,16 @@
         return;
       }
       if (targetV !== wasV) {
-        // reshape and travel in one motion
+        // reserve the destination lane *before* the bar travels, so the page
+        // makes room first and the bar then slides into its spot
+        if (targetV) {
+          const laneW = dockDims(true).w;
+          document.body.style.setProperty("--lrdl-lane", laneW + "px");
+          document.body.dataset.lrdlLane = e;
+        } else {
+          document.body.style.removeProperty("--lrdl-lane");
+          delete document.body.dataset.lrdlLane;
+        }
         vertical = targetV;
         DS.haptic([10, 16, 10]);
         morph(targetV);
@@ -552,6 +561,8 @@
       const wasVertical = nav.classList.contains("is-vertical");
       const wasCondensed = nav.classList.contains("is-condensed");
       nav.classList.add("is-floating");
+      // a wide bar is already big: skip the scale so it can't spill off-screen
+      nav.classList.toggle("is-floating-wide", nav.offsetWidth > innerWidth * 0.55);
       // floating expands: a rail/icon pill becomes a labelled bar
       if (wasVertical || wasCondensed) {
         // FLIP so the items fly from the rail layout into the floating bar
@@ -562,6 +573,7 @@
         vertical = false;                 // the bar is horizontal while it floats
         nav.style.setProperty("--dock-item", "46px");
         fitDock();                       // re-condense only if labels cannot fit
+        nav.classList.toggle("is-floating-wide", nav.offsetWidth > innerWidth * 0.55);
         const w1 = nav.offsetWidth, h1 = nav.offsetHeight;
         pos.w = w1; pos.h = h1;
         if (!DS.motionOff()) {
@@ -589,7 +601,7 @@
       }
     }
     function floatOff() {
-      nav.classList.remove("is-floating");
+      nav.classList.remove("is-floating", "is-floating-wide");
       document.body.classList.remove("is-floating-dock");
     }
 
