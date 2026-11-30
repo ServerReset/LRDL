@@ -218,8 +218,27 @@
           delete document.body.dataset.lrdlLane;
         }
       }
+      shellSync();
       // a brand bar above the dock changes the toast lane
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
+    }
+
+    // HARD SHELL: top/bottom bars get a reserved band the page cannot enter.
+    // The body becomes a viewport-sized scroller inset above/below the bar, so
+    // scrolling content physically cannot render behind it (not a mask, not a
+    // fixed overlay covering content). Side edges need no vertical inset.
+    let shellOn = false;
+    function shellSync() {
+      const root = document.documentElement;
+      const body = document.body;
+      if (!shellOn) {
+        root.classList.add("lrdl-shell");
+        shellOn = true;
+      }
+      const top = edge === "top" ? (pos.h + 14 + 12) : 0;
+      const bottom = edge === "bottom" ? (pos.h + 14 + 12) : 0;
+      if (body.style.getPropertyValue("--shell-top") !== top + "px") body.style.setProperty("--shell-top", top + "px");
+      if (body.style.getPropertyValue("--shell-bottom") !== bottom + "px") body.style.setProperty("--shell-bottom", bottom + "px");
     }
 
     function setBox(x, y) {
@@ -525,7 +544,7 @@
       if (link && link.getAttribute("aria-current") !== "page") setActive(link, true);
     }
     function queueSpy() { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }
-    addEventListener("scroll", queueSpy, { passive: true });
+    document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
     addEventListener("resize", queueSpy, { passive: true });
 
     /* ── drag + choose edge ───────────────────────────────────────────── */
@@ -819,7 +838,7 @@
     }
     // Scrolling never moves the bar. Only the viewport changing size does, and
     // then it snaps (no tween) so it reads as glued to the edge, not sliding.
-    addEventListener("scroll", queueAlong, { passive: true });
+    document.addEventListener("scroll", queueAlong, { passive: true, capture: true });
     addEventListener("resize", refit);
     if (window.visualViewport) visualViewport.addEventListener("resize", refit, { passive: true });
 

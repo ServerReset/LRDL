@@ -121,6 +121,21 @@
 .set-group legend { padding: 0; margin-bottom: 4px; font: 800 9.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
 .dock-settings .fine { margin: 12px 0 0; font-size: 11.5px; }
 
+/* ── hard shell: top/bottom bars own a band the page cannot enter ─────── */
+/* The body becomes the scroller, inset above/below the bar. Content is
+   clipped to the scrollport, so nothing can render behind the bar at any
+   scroll position — a real reservation, not an overlay mask. */
+html.lrdl-shell { height: 100%; overflow: hidden; background: var(--paper); }
+html.lrdl-shell body {
+  position: fixed; left: 0; right: 0;
+  top: var(--shell-top, 0px); bottom: var(--shell-bottom, 0px);
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  padding-top: 0; padding-bottom: 0;
+  transition: top 0.36s var(--ease), bottom 0.36s var(--ease), padding 0.36s var(--ease);
+}
+html.lrdl-shell body.has-dock[data-edge="top"],
+html.lrdl-shell body.has-dock[data-edge="bottom"] { padding-top: 0; padding-bottom: 0; }
+
 /* ── reflow: page content moves out of the dock's lane ────────────────── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); }
 body.has-dock[data-edge="top"] { padding-top: calc(var(--dock-clear-top, 0px) + 26px); }

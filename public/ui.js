@@ -557,7 +557,7 @@
           if (el.getBoundingClientRect().top < innerHeight * 0.95) el.classList.add("in");
         });
       };
-      addEventListener("scroll", revealPast, { passive: true });
+      document.addEventListener("scroll", revealPast, { passive: true, capture: true });
       addEventListener("resize", revealPast, { passive: true });
     } else {
       rises.forEach((el) => el.classList.add("in"));
