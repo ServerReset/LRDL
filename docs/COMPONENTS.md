@@ -216,6 +216,15 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   edge reserves a gutter and the page **reflows to its own width** via
   `@container page` (section heads stack, grids drop columns) — it is a real
   reflow beside the panel, not an overlay and not a squeezed wide layout.
+- **Labels only when they fit.** There are no width breakpoints: the bar
+  measures its labelled row against the viewport and drops to icon-only the
+  moment it wouldn't fit, then shrinks the icons (46 → 30px) until the row
+  fits. A vertical rail shrinks its icons until it fits the height.
+- **Settings docks beside the page** on wide screens (≥980px): the card becomes
+  a side panel, reserves a gutter and the content reflows into the smaller
+  container (grids drop columns, heads stack). Narrow screens keep the sheet.
+- **One section, no bar.** If auto-nav would only produce a single item the
+  dock hides itself and gives the page its space back.
 - **Scrolling never moves the bar.** It is anchored to the visible viewport
   (phone URL bar included) and snaps rather than tweening when the viewport
   changes size, so it reads as glued to the edge instead of sliding.
@@ -272,6 +281,8 @@ UI.component("div", { cls: "panel thing", html: "…" }); // data-lrdl included
 | focus | the same 3px rust ring via `:focus-visible`, everywhere |
 | touch | the hover lift is dropped (`@media (hover: none)`), press still fires |
 | reduced motion | reveals, marquees, glows, toasts and skeletons stop; nothing jumps |
+| expand/collapse | every open (fold, modal, select menu, tab panel) ends with the same 420ms overshoot (`DS.overshoot`) |
+| shadow | one hard `6px 6px 0` surface shadow for every card; the shadow's bottom-right extent counts as component footprint |
 
 The values are tokens (`--lift`, `--lift-card`, `--press`, `--dur`, `--dur-slow`,
 `--focus-ring`), so retuning the feel is one edit, not 40.

@@ -343,16 +343,6 @@ button.row:hover .row-sub { color: var(--on-bright); }
 .seg-btn.pop { animation: ds-segpop 0.4s var(--spring); }
 @keyframes ds-segpop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 
-/* ── universal overshoot: every expand/collapse bounce ────────────────── */
-.lrdl-overshoot { animation: lrdl-overshoot var(--dur-slow) var(--spring-pop) both; }
-@keyframes lrdl-overshoot {
-  0%   { scale: 0.965; }
-  55%  { scale: 1.012; }
-  100% { scale: 1; }
-}
-@media (prefers-reduced-motion: reduce) { .lrdl-overshoot { animation: none; } }
-.no-motion .lrdl-overshoot { animation: none; }
-
 /* ── feedback: toasts, confetti, callout ──────────────────────────────── */
 /* Toast stack. Lives inside the content area (never under the bar): the host
    offsets itself from the dock's edge and its measured size, so toasts stack

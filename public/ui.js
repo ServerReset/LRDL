@@ -497,14 +497,16 @@
   };
 
   // Universal overshoot: every expand/collapse ends with the same tiny bounce.
-  // Uses the independent `scale` property so it composes with any transform.
+  // A WAAPI animation on the independent `scale` property, so it composes with
+  // any transform/animation the component already has.
   DS.overshoot = (el) => {
-    if (!el || DS.motionOff()) return;
-    el.classList.remove("lrdl-overshoot");
-    void el.offsetWidth;
-    el.classList.add("lrdl-overshoot");
-    clearTimeout(el._ovT);
-    el._ovT = setTimeout(() => el.classList.remove("lrdl-overshoot"), 460);
+    if (!el || DS.motionOff() || typeof el.animate !== "function") return;
+    if (el._ov) { try { el._ov.cancel(); } catch (_) {} }
+    el._ov = el.animate(
+      [{ scale: 0.965 }, { scale: 1.012, offset: 0.55 }, { scale: 1 }],
+      { duration: 420, easing: "cubic-bezier(0.3, 1.25, 0.45, 1)" }
+    );
+    el._ov.onfinish = () => { el._ov = null; };
   };
 
   DS.confetti = (count = 32) => {
