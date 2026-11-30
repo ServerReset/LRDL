@@ -565,6 +565,9 @@
       nav.classList.toggle("is-floating-wide", nav.offsetWidth > innerWidth * 0.55);
       // floating expands: a rail/icon pill becomes a labelled bar
       if (wasVertical || wasCondensed) {
+        // clip while the box grows, so labels can't spill past the rail width
+        nav.classList.add("is-morphing");
+        setTimeout(() => nav.classList.remove("is-morphing"), 320);
         // FLIP so the items fly from the rail layout into the floating bar
         const items = [...nav.querySelectorAll(".dock-link, .dock-gear")];
         const firstItems = items.map((el) => el.getBoundingClientRect());
