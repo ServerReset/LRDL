@@ -67,39 +67,21 @@
 /* vertical rail: icon-only, no decorative ring — only the active gets the circle */
 .dock.is-vertical .dock-text { display: none; }
 .dock.is-vertical .dock-link, .dock.is-vertical .dock-gear {
-  width: 46px; height: 46px; min-width: 46px; min-height: 46px; padding: 0; border-radius: 50%;
-  background: transparent;
+  width: var(--dock-item, 46px); height: var(--dock-item, 46px);
+  min-width: var(--dock-item, 46px); min-height: var(--dock-item, 46px);
+  padding: 0; border-radius: 50%; background: transparent;
 }
 
 /* too many sections for a labelled row: drop to icon-only, same as a phone */
 .dock.is-condensed .dock-text { display: none; }
 .dock.is-condensed .dock-link,
 .dock.is-condensed .dock-gear {
-  width: 46px; height: 46px; min-width: 46px; min-height: 46px; padding: 0; border-radius: 50%;
-  background: transparent;
+  width: var(--dock-item, 46px); height: var(--dock-item, 46px);
+  min-width: var(--dock-item, 46px); min-height: var(--dock-item, 46px);
+  padding: 0; border-radius: 50%; background: transparent;
 }
 .dock.is-condensed .dock-icon { width: 21px; height: 21px; }
 
-@media (max-width: 640px) {
-  .dock { padding: 6px; gap: 4px; --dock-item: 46px; }
-  .dock-text { display: none; }
-  .dock-link, .dock-gear {
-    width: 46px; height: 46px; min-width: 46px; min-height: 46px; padding: 0; border-radius: 50%;
-    background: transparent;
-  }
-  .dock-icon { width: 21px; height: 21px; }
-}
-/* very small phones: shrink so a full bar still fits in one row */
-@media (max-width: 420px) {
-  .dock { padding: 4px; gap: 2px; --dock-item: 34px; }
-  .dock-link, .dock-gear { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
-  .dock-icon { width: 17px; height: 17px; }
-}
-@media (max-width: 360px) {
-  .dock { --dock-item: 30px; }
-  .dock-link, .dock-gear { width: 30px; height: 30px; min-width: 30px; min-height: 30px; }
-  .dock-icon { width: 15px; height: 15px; }
-}
 
 /* ── expanded: the same element becomes a frosted-glass settings card ─── */
 .dock.is-expanded {
@@ -131,14 +113,14 @@
 
 /* ── reflow: page content moves out of the dock's lane ────────────────── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); }
-body.has-dock[data-edge="top"] { padding-top: 104px; }
-body.has-dock[data-edge="bottom"] { padding-bottom: calc(104px + var(--brandbar-pad, 0px)); }
+body.has-dock[data-edge="top"] { padding-top: calc(var(--dock-clear-top, 0px) + 26px); }
+body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--dock-clear-bottom, 0px) + 26px + var(--brandbar-pad, 0px)); }
 /* docked settings side panel (wide, left/right): reserve a matching gutter so the
    page reflows beside it — the .wrap container query then re-lays-out the grids */
 body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px) + 28px); padding-right: 0; padding-bottom: 0; }
 body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px); padding-left: 0; padding-bottom: 0; }
-html.has-dock[data-edge="top"] { scroll-padding-top: 104px; }
-html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 104px; }
+html.has-dock[data-edge="top"] { scroll-padding-top: calc(var(--dock-clear-top, 0px) + 26px); }
+html.has-dock[data-edge="bottom"] { scroll-padding-bottom: calc(var(--dock-clear-bottom, 0px) + 26px); }
 
 /* Universal dodge: the bar (any edge) pushes the components it overlaps out
    of its lane by exactly the overlap. Margin (not max-width) so a block
@@ -149,7 +131,3 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 104px; }
 .beside-top { margin-top: var(--lane-y, 0px) !important; }
 .beside-bottom { margin-bottom: var(--lane-y, 0px) !important; }
 
-@media (max-width: 640px) {
-  body.has-dock[data-edge="top"] { padding-top: 88px; }
-  body.has-dock[data-edge="bottom"] { padding-bottom: calc(88px + var(--brandbar-pad, 0px)); }
-}

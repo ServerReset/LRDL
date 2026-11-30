@@ -86,7 +86,7 @@
     let spyLocked = 0, alongRaf = 0, alongPasses = 0, settingsAnim = null;
     // Dodge is standard: every component carries data-lrdl. The dock shifts each
     // one out of its lane automatically; `components` can add more.
-    const DODGE_DEFAULT = "[data-lrdl], .kicker, .h2, .section-lead, .section-note";
+    const DODGE_DEFAULT = "[data-lrdl], .kicker, .h2, .section-lead, .section-note, .cluster, .btns, .tags, .field-row";
     let componentEls = [];
     function collectComponents() {
       const sel = components ? DODGE_DEFAULT + ", " + components : DODGE_DEFAULT;
@@ -113,6 +113,26 @@
         };
       });
     }
+    // A page with a single section doesn't need a nav: hide the bar entirely
+    // and give the page its space back.
+    let singleHidden = false;
+    function applySingleSection() {
+      const hide = !!(autoNav && collectItems().length <= 1);
+      if (hide === singleHidden) return;
+      singleHidden = hide;
+      nav.style.display = hide ? "none" : "";
+      document.body.classList.toggle("has-dock", !hide);
+      document.documentElement.classList.toggle("has-dock", !hide);
+      if (hide) {
+        ["top", "bottom", "x", "y"].forEach((k) => document.body.style.setProperty("--dock-clear-" + k, "0px"));
+        document.body.style.removeProperty("--lrdl-lane");
+        delete document.body.dataset.lrdlLane;
+      } else {
+        applyBodyEdge();
+        fitDock();
+      }
+    }
+
     function renderLinks() {
       bar.querySelectorAll(".dock-link").forEach((a) => a.remove());
       const list = collectItems();
@@ -129,6 +149,7 @@
       itemEls = [...bar.querySelectorAll(".dock-link")];
       spyEls = list.map((it) => document.querySelector(it.href)).filter(Boolean);
       if (!activeNow() && itemEls[0]) setActive(itemEls[0], true);
+      applySingleSection();
     }
 
     /* ── geometry ─────────────────────────────────────────────────────── */
@@ -220,7 +241,9 @@
 
     /* ── morph (reorient horizontal <-> vertical) ─────────────────────── */
     function morph(targetVertical) {
-      const EASE = "cubic-bezier(0.22, 0.9, 0.2, 1)", DUR = 540;
+      // One springy move: the box travels to the new edge *while* it reshapes,
+      // instead of travelling first and morphing afterwards (that felt slow).
+      const EASE = "cubic-bezier(0.3, 1.32, 0.45, 1)", DUR = 380;
       const its = [...nav.querySelectorAll(".dock-link, .dock-gear")];
       const firstDock = { w: nav.offsetWidth, h: nav.offsetHeight };
       const firstItems = its.map((e) => e.getBoundingClientRect());
@@ -262,12 +285,35 @@
       return { w: lastDock.w, h: lastDock.h };
     }
 
-    // A bar with many sections can outgrow the screen: when the labelled row
-    // doesn't fit, drop to icon-only instead of clipping the last items.
-    function condense() {
+    // Dynamic sizing — no breakpoints. A horizontal bar shows labels only while
+    // the labelled row actually fits; otherwise it falls back to icons and
+    // shrinks the icons until they fit. A vertical rail always uses icons and
+    // shrinks until it fits the viewport height.
+    function fitDock() {
       if (!nav) return;
+      const vv = window.visualViewport;
+      const vw = innerWidth;
+      const vh = vv && Math.abs((vv.scale || 1) - 1) < 0.01 ? vv.height : innerHeight;
       nav.classList.remove("is-condensed");
-      if (!vertical && nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("is-condensed");
+      if (vertical) {
+        let size = 46;
+        nav.style.setProperty("--dock-item", size + "px");
+        let guard = 0;
+        while (nav.scrollHeight > vh - 24 && size > 26 && guard++ < 12) {
+          size -= 2;
+          nav.style.setProperty("--dock-item", size + "px");
+        }
+        return;
+      }
+      if (nav.scrollWidth <= vw - 16) return;      // labels fit
+      nav.classList.add("is-condensed");
+      let size = 46;
+      nav.style.setProperty("--dock-item", size + "px");
+      let guard = 0;
+      while (nav.scrollWidth > vw - 16 && size > 26 && guard++ < 12) {
+        size -= 2;
+        nav.style.setProperty("--dock-item", size + "px");
+      }
     }
 
     /* ── place: move to an edge, reorienting if needed ────────────────── */
@@ -296,7 +342,7 @@
       if (!animate || DS.motionOff()) {
         vertical = targetV;
         nav.classList.toggle("is-vertical", vertical);
-        condense();
+        fitDock();
         const dims = dockDims(vertical);
         pos = { x: 0, y: 0, w: dims.w, h: dims.h };
         const t = targetFor(e, dims.w, dims.h);
@@ -313,12 +359,10 @@
         return;
       }
       if (targetV !== wasV) {
-        // travel to the edge in the current shape, then morph
-        const dims = dockDims(wasV);
-        const t = targetFor(e, dims.w, dims.h);
-        pos = { x: t.x, y: t.y, w: dims.w, h: dims.h };
-        applyBodyEdge();
-        snap(t.x, t.y, () => { if (edge !== e) return; vertical = targetV; morph(targetV); });
+        // reshape and travel in one motion
+        vertical = targetV;
+        DS.haptic([10, 16, 10]);
+        morph(targetV);
         return;
       }
       // same shape: snap
@@ -358,6 +402,8 @@
       if (!componentEls.length) return;
       if (expanded) { componentEls.forEach((el) => { clearDodge(el); el.__need = null; }); return; }
       const pad = 24;
+      // the hard drop shadow is part of the component's footprint
+      const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
       const d = nav.getBoundingClientRect();
       const horizontal = edge === "left" || edge === "right";
       const epoch = dodgeEpoch;
@@ -368,9 +414,9 @@
         const curX = el.__insetX || 0;
         const curY = el.__insetY || 0;
         const left = r.left - curX;
-        const right = r.right + curX;
+        const right = r.right + curX + shadow;
         const top = r.top - curY;
-        const bottom = r.bottom + curY;
+        const bottom = r.bottom + curY + shadow;
         const inBand = horizontal
           ? bottom > d.top - pad && top < d.bottom + pad
           : right > d.left - pad && left < d.right + pad;
@@ -382,13 +428,21 @@
         }
         if (el.__epoch !== epoch || el.__need == null) {
           el.__epoch = epoch;
-          el.__need = horizontal
-            ? (edge === "left"
+          if (horizontal) {
+            el.__need = edge === "left"
               ? Math.max(0, Math.ceil(d.right + pad - left))
-              : Math.max(0, Math.ceil(right - (d.left - pad))))
-            : (edge === "top"
-              ? Math.max(0, Math.ceil(d.bottom + pad - top))
-              : Math.max(0, Math.ceil(bottom - (d.top - pad))));
+              : Math.max(0, Math.ceil(right - (d.left - pad)));
+          } else {
+            // in-flow content is already clear of a top/bottom bar (body
+            // padding); only sticky/fixed elements can really sit under it
+            const positioned = el.__pos || (el.__pos = getComputedStyle(el).position);
+            const floats = positioned === "fixed" || positioned === "sticky";
+            el.__need = !floats
+              ? 0
+              : (edge === "top"
+                ? Math.max(0, Math.ceil(d.bottom + pad - top))
+                : Math.max(0, Math.ceil(bottom - (d.top - pad))));
+          }
         }
         const want = el.__need || 0;
         const wantX = horizontal ? want : 0;
@@ -511,22 +565,33 @@
 
     /* ── settings: the same element expands ───────────────────────────── */
     function cardTarget() {
-      const m = 12, vw = innerWidth, vh = innerHeight, narrow = vw <= 640;
-      const w = narrow ? Math.round(vw - 2 * m) : Math.round(Math.min(420, Math.max(212, vw * 0.44)));
+      const m = 12, vw = innerWidth, vh = innerHeight;
+      const wide = vw >= 980;
+      const narrow = vw <= 640;
+      const w = narrow
+        ? Math.round(vw - 2 * m)
+        : wide
+          ? Math.round(Math.min(420, Math.max(300, vw * 0.32)))
+          : Math.round(Math.min(420, Math.max(212, vw * 0.44)));
       const wasHidden = panel.hidden;
       nav.style.width = w + "px"; panel.hidden = false;
       const natural = panel.scrollHeight + 4;
       panel.hidden = wasHidden; nav.style.width = "";
       const h = narrow ? Math.round(Math.min(vh - 2 * m, Math.max(natural, vh * 0.82))) : Math.min(natural, vh - 2 * m - 8);
-      let x, y;
-      if (edge === "bottom") { x = narrow ? m : (vw - w) / 2; y = vh - h - m; }
+      let x, y, side = null;
+      if (wide) {
+        // large screens: the card becomes a side panel and the page reflows
+        side = edge === "left" ? "left" : "right";
+        x = side === "left" ? m : vw - w - m;
+        y = Math.round((vh - h) / 2);
+      } else if (edge === "bottom") { x = narrow ? m : (vw - w) / 2; y = vh - h - m; }
       else if (edge === "top") { x = narrow ? m : (vw - w) / 2; y = m; }
       else if (edge === "left") { x = m; y = (vh - h) / 2; }
       else { x = vw - w - m; y = (vh - h) / 2; }
-      return { x: clamp(x, 6, Math.max(6, vw - w - 6)), y: clamp(y, 6, Math.max(6, vh - h - 6)), w, h };
+      return { x: clamp(x, 6, Math.max(6, vw - w - 6)), y: clamp(y, 6, Math.max(6, vh - h - 6)), w, h, side };
     }
     function dockLane(e, w) {
-      if (innerWidth > 900 && (e === "left" || e === "right")) {
+      if (e === "left" || e === "right") {
         document.body.style.setProperty("--lrdl-lane", w + "px");
         document.body.dataset.lrdlLane = e;
       } else { document.body.style.removeProperty("--lrdl-lane"); delete document.body.dataset.lrdlLane; }
@@ -538,7 +603,7 @@
       nav.classList.add("is-expanded");
       panel.hidden = false;
       const to = cardTarget();
-      dockLane(edge, to.w);
+      dockLane(to.side || edge, to.w);
       gear.setAttribute("aria-expanded", "true");
       if (settingsAnim) { try { settingsAnim.cancel(); } catch (_) {} }
       if (DS.motionOff()) { settleCard(to); }
@@ -655,8 +720,8 @@
     appSettings.forEach((s) => { const el = panel.querySelector("#lrdl-app-" + CSS.escape(s.id)); if (el) el.addEventListener("change", (e) => { if (s.onChange) s.onChange(e.target.checked); }); });
 
     function refit() {
-      if (expanded) { const t = cardTarget(); settleCard(t); dockLane(edge, t.w); return; }
-      condense();
+      if (expanded) { const t = cardTarget(); settleCard(t); dockLane(t.side || edge, t.w); return; }
+      fitDock();
       const dims = dockDims(vertical);
       const t = targetFor(edge, dims.w, dims.h);
       if (Math.abs(t.x - pos.x) < 1 && Math.abs(t.y - pos.y) < 1 && dims.w === pos.w && dims.h === pos.h) return;

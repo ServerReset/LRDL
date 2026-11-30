@@ -123,7 +123,8 @@
   --shadow-s: 3px 3px 0 var(--ink);
   --shadow: 6px 6px 0 var(--ink);
   --shadow-l: 8px 8px 0 var(--ink);
-  --shadow-hover: 12px 12px 0 var(--ink);
+  --shadow-hover: var(--shadow-l);
+  --shadow-extent: 6px;      /* the hard shadow counts as component footprint */
   --shade: var(--hairline);
 
   /* the one row */

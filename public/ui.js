@@ -318,6 +318,10 @@
       btn.setAttribute("aria-expanded", open);
       const host = selectHost(el);
       if (host) host.classList.toggle("is-front", open);
+      if (open) {
+        const menu = el.querySelector(".select-menu");
+        if (menu) DS.overshoot(menu);
+      }
       return;
     }
     const opt = ev.target.closest("[data-select-opt]");
@@ -344,6 +348,7 @@
     const body = el.querySelector(".disc-body");
     const head = el.querySelector("[data-disc-head]");
     const next = open === undefined ? !el.classList.contains("open") : open;
+    if (next) DS.overshoot(el);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || document.hidden) {
       el.classList.toggle("open", next);
@@ -489,6 +494,17 @@
       armToast(el, life);
     }
     return el;
+  };
+
+  // Universal overshoot: every expand/collapse ends with the same tiny bounce.
+  // Uses the independent `scale` property so it composes with any transform.
+  DS.overshoot = (el) => {
+    if (!el || DS.motionOff()) return;
+    el.classList.remove("lrdl-overshoot");
+    void el.offsetWidth;
+    el.classList.add("lrdl-overshoot");
+    clearTimeout(el._ovT);
+    el._ovT = setTimeout(() => el.classList.remove("lrdl-overshoot"), 460);
   };
 
   DS.confetti = (count = 32) => {
@@ -868,7 +884,7 @@
     m.hidden = false;
     const dlg = m.querySelector(".modal");
     m._trap = DS.a11y.focusTrap(dlg, { onEscape: () => closeModal(id), returnTo: document.activeElement });
-    m._trap.activate(); DS.haptic(6);
+    m._trap.activate(); DS.haptic(6); DS.overshoot(dlg);
   }
   function closeModal(id) {
     const m = document.getElementById(id); if (!m || m.hidden) return;
@@ -887,7 +903,11 @@
     if (tab) {
       const root = tab.closest("[data-tabs]");
       root.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === tab)));
-      root.querySelectorAll("[data-tabpanel]").forEach((p) => p.classList.toggle("on", p.dataset.tabpanel === tab.dataset.tab));
+      root.querySelectorAll("[data-tabpanel]").forEach((p) => {
+        const on = p.dataset.tabpanel === tab.dataset.tab;
+        p.classList.toggle("on", on);
+        if (on) DS.overshoot(p);
+      });
       return;
     }
     const c = e.target.closest("[data-modal-close]");
