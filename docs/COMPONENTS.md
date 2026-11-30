@@ -143,10 +143,32 @@ UI.divider({ bare: true })              // unlabelled rule
 UI.divider({ label, vertical: true })   // separator between columns
 ```
 
-`UI.hero` is the front door: one composition with the masthead, up to three
-stacked display lines (serif / stretched sans / mid), a lead paragraph, actions
-and an optional glass panel. It reflows to a single column by the container's
-own width, so a docked side panel stacks it instead of squeezing it.
+The top header is **four small modules**, not one blob:
+
+```js
+UI.masthead({ label: "A / B" })        // or parts: ["A","B"] — the eyebrow line
+UI.display({ lines, as, id, cls })     // stacked lines; style serif|wide|mid, em italicises a word
+UI.lede({ text, cls })                 // the one lead paragraph
+UI.actions({ items, cls })             // the button row (items: markup or array)
+UI.sectionHead({ kicker, title, lead, note, action })   // every section's head
+```
+
+`UI.hero` is only the layout container around them — every slot takes data or a
+prebuilt module, so the same pieces work on their own:
+
+```js
+UI.hero({
+  eyebrow: UI.masthead({ parts: ["LRDL", "shared component library"] }),
+  display: UI.display({ lines: [{ text: "One design language.", em: "language." },
+                                { text: "Every page.", style: "wide" }] }),
+  lead: UI.lede({ text: "…" }),
+  actions: UI.actions({ items: [UI.button({ label: "Browse" })] }),
+  panel: UI.metrics({ items: [...] }),
+});
+```
+
+It reflows to a single column by the container's own width, so a docked side
+panel stacks it instead of squeezing it.
 
 ## Layout & page sections
 

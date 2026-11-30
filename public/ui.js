@@ -121,7 +121,7 @@
   /* ── layout + page sections (place these on a page) ─────────────────── */
   UI.section = ({ id = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true, nav = "", icon = "" }) => {
     const headHTML = head && (kicker || title || note || action)
-      ? `<div class="section-head"><div>${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<h2 class="h2 rise">${title}</h2>` : ""}${lead ? `<p class="section-lead rise">${lead}</p>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`
+      ? UI.sectionHead({ kicker, title, lead, note, action })
       : "";
     const label = nav || (title ? String(title).replace(/<[^>]+>/g, "").trim() : "");
     const attrs = `${id ? ` id="${id}"` : ""}${label ? ` data-nav="${esc(label)}"` : ""}${icon ? ` data-icon="${esc(icon)}"` : ""}`;
@@ -792,26 +792,57 @@
   }
 
   // ── hero, metrics, quote, cta, steps, code, skeleton ─────────────────
-  UI.hero = ({ id = "", eyebrow = "", lines = [], title = "", lead = "", actions = "", panel = "", cls = "" } = {}) => {
+  /* ── header modules: the top of a page is a composition, not a monolith ── */
+  // UI.masthead — the eyebrow line. "A / B / C" becomes separators.
+  UI.masthead = ({ label = "", parts = [], cls = "" } = {}) => {
+    const list = (parts && parts.length ? parts : String(label).split(" / ")).filter(Boolean);
+    return `<p class="hero-eyebrow ${cls}" data-lrdl>${list
+      .map((part, i) => `${i ? ' <span class="hero-sep" aria-hidden="true">/</span> ' : ""}${esc(part)}`)
+      .join("")}</p>`;
+  };
+
+  // UI.display — stacked display lines. style: serif | wide | mid; em italicises one word.
+  UI.display = ({ lines = [], title = "", as = "h1", id = "", cls = "" } = {}) => {
     const list = lines.length ? lines : (title ? [{ text: title }] : []);
-    const eyebrowHtml = eyebrow
-      ? `<p class="hero-eyebrow">${String(eyebrow).split(" / ").map((part, i) => i ? `<span class="hero-sep" aria-hidden="true">/</span>${esc(part)}` : esc(part)).join(" ")}</p>`
-      : "";
-    const lineHtml = list.map((l) => {
+    const html = list.map((l) => {
       const o = typeof l === "string" ? { text: l } : l;
-      let html = esc(o.text || "");
+      let out = esc(o.text || "");
       if (o.em) {
         const word = esc(o.em);
-        if (html.includes(word)) html = html.replace(word, `<em>${word}</em>`);
+        if (out.includes(word)) out = out.replace(word, `<em>${word}</em>`);
       }
-      return `<span class="${o.style || "serif"}">${html}</span>`;
+      return `<span class="${o.style || "serif"}">${out}</span>`;
     }).join("");
+    return `<${as} class="hero-title ${cls}"${id ? ` id="${esc(id)}"` : ""} data-lrdl>${html}</${as}>`;
+  };
+
+  // UI.lede — the one lead paragraph.
+  UI.lede = ({ text = "", cls = "" } = {}) => `<p class="hero-lead ${cls}" data-lrdl>${esc(text)}</p>`;
+
+  // UI.actions — the button row. items: markup string or array of them.
+  UI.actions = ({ items = "", cls = "" } = {}) =>
+    `<div class="hero-actions ${cls}" data-lrdl>${Array.isArray(items) ? items.join("") : items}</div>`;
+
+  // UI.sectionHead — kicker / title / lead / note / action, used by UI.section.
+  UI.sectionHead = ({ kicker = "", title = "", lead = "", note = "", action = "" } = {}) =>
+    `<div class="section-head"><div>${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<h2 class="h2 rise">${title}</h2>` : ""}${lead ? `<p class="section-lead rise">${lead}</p>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`;
+
+  const markup = (v) => typeof v === "string" && v.trim().startsWith("<");
+
+  // UI.hero — the layout container; every slot takes data OR a prebuilt module.
+  UI.hero = ({ id = "", eyebrow = "", lines = [], title = "", lead = "", actions = "", panel = "", display = "", cls = "" } = {}) => {
+    const eyebrowHtml = eyebrow ? (markup(eyebrow) ? eyebrow : UI.masthead({ label: eyebrow })) : "";
+    const displayHtml = display || UI.display({ lines, title });
+    const leadHtml = lead ? (markup(lead) ? lead : UI.lede({ text: lead })) : "";
+    const actionsHtml = actions
+      ? (markup(actions) && String(actions).includes('class="hero-actions') ? actions : UI.actions({ items: actions }))
+      : "";
     return `<div class="hero ${cls}"${id ? ` id="${esc(id)}"` : ""} data-lrdl>
       <div class="hero-copy">
         ${eyebrowHtml}
-        <h1 class="hero-title">${lineHtml}</h1>
-        ${lead ? `<p class="hero-lead">${esc(lead)}</p>` : ""}
-        ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
+        ${displayHtml}
+        ${leadHtml}
+        ${actionsHtml}
       </div>
       ${panel ? `<div class="hero-panel">${panel}</div>` : ""}
     </div>`;
