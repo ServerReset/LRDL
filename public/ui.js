@@ -813,7 +813,7 @@
       }
       return `<span class="${o.style || "serif"}">${out}</span>`;
     }).join("");
-    return `<${as} class="hero-title ${cls}"${id ? ` id="${esc(id)}"` : ""} data-lrdl>${html}</${as}>`;
+    return `<${as} class="hero-title txt-display ${cls}"${id ? ` id="${esc(id)}"` : ""} data-lrdl>${html}</${as}>`;
   };
 
   // UI.lede — the one lead paragraph.
@@ -826,6 +826,59 @@
   // UI.sectionHead — kicker / title / lead / note / action, used by UI.section.
   UI.sectionHead = ({ kicker = "", title = "", lead = "", note = "", action = "" } = {}) =>
     `<div class="section-head"><div>${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<h2 class="h2 rise">${title}</h2>` : ""}${lead ? `<p class="section-lead rise">${lead}</p>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`;
+
+  // UI.text — one typographic component: display | title | lead | body | meta | eyebrow
+  UI.text = ({ as = "", size = "body", text = "", lines = [], cls = "" } = {}) => {
+    const tag = as || ({ display: "h1", title: "h2" }[size] || "p");
+    if (size === "display") return UI.display({ lines: lines.length ? lines : [{ text }], as: tag, cls });
+    const map = { title: "txt-title", lead: "txt-lead", body: "txt-body", meta: "txt-meta", eyebrow: "txt-eyebrow" };
+    return `<${tag} class="txt ${map[size] || "txt-body"} ${cls}" data-lrdl>${esc(text)}</${tag}>`;
+  };
+
+  // UI.block — the plain surface: title / actions / body, composed anywhere.
+  UI.block = ({ id = "", title = "", body = "", actions = "", tone = "", cls = "" } = {}) => {
+    const head = title || actions
+      ? `<div class="block-head">${title ? `<h3 class="block-title">${esc(title)}</h3>` : ""}${actions ? `<div class="block-actions">${actions}</div>` : ""}</div>`
+      : "";
+    return `<section class="block ${tone} ${cls}"${id ? ` id="${esc(id)}"` : ""} data-lrdl>${head}${body ? `<div class="block-body">${body}</div>` : ""}</section>`;
+  };
+
+  // layout modules
+  const join = (v) => Array.isArray(v) ? v.join("") : (v || "");
+  UI.stack = ({ items = "", gap = "", tight = false, cls = "" } = {}) =>
+    `<div class="stack${tight ? " tight" : ""} ${cls}"${gap ? ` style="gap:${esc(gap)}"` : ""} data-lrdl>${join(items)}</div>`;
+  UI.cluster = ({ items = "", gap = "", cls = "" } = {}) =>
+    `<div class="cluster ${cls}"${gap ? ` style="gap:${esc(gap)}"` : ""} data-lrdl>${join(items)}</div>`;
+  UI.grid = ({ items = "", min = "", cls = "" } = {}) =>
+    `<div class="auto-grid ${cls}"${min ? ` style="--min:${esc(min)}"` : ""} data-lrdl>${join(items)}</div>`;
+
+  // UI.media — framed image or an empty tinted frame for a skeleton
+  UI.media = ({ src = "", alt = "", ratio = "16 / 9", caption = "", cls = "" } = {}) =>
+    `<figure class="media ${cls}" style="aspect-ratio:${esc(ratio)}" data-lrdl>
+      <div class="media-frame">${src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : ""}</div>
+      ${caption ? `<figcaption class="media-cap">${esc(caption)}</figcaption>` : ""}
+    </figure>`;
+
+  // UI.meta — the small dot-separated line
+  UI.meta = ({ items = [], cls = "" } = {}) =>
+    `<p class="meta ${cls}" data-lrdl>${items.map((i) => `<span>${typeof i === "string" ? esc(i) : i}</span>`).join("")}</p>`;
+
+  // UI.list — bullets or numbers
+  UI.list = ({ items = [], ordered = false, cls = "" } = {}) => {
+    const tag = ordered ? "ol" : "ul";
+    return `<${tag} class="list${ordered ? " ordered" : ""} ${cls}" data-lrdl>${items.map((i) => {
+      if (typeof i === "string") return `<li>${esc(i)}</li>`;
+      return `<li><b>${esc(i.title || "")}</b>${i.body ? `<span>${esc(i.body)}</span>` : ""}</li>`;
+    }).join("")}</${tag}>`;
+  };
+
+  // UI.icon — one inline svg, currentColor
+  UI.icon = (path = "", { size = 22, cls = "", label = "" } = {}) =>
+    `<svg class="icon ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'} data-lrdl>${path}</svg>`;
+
+  // UI.spacer — explicit breathing room
+  UI.spacer = ({ size = "var(--s4)", cls = "" } = {}) =>
+    `<div class="spacer ${cls}" style="height:${esc(size)}" aria-hidden="true" data-lrdl></div>`;
 
   const markup = (v) => typeof v === "string" && v.trim().startsWith("<");
 

@@ -143,6 +143,37 @@ UI.divider({ bare: true })              // unlabelled rule
 UI.divider({ label, vertical: true })   // separator between columns
 ```
 
+### Blocks, text and layout modules
+
+Everything is built from small pieces you place yourself:
+
+```js
+UI.text({ as, size, text, lines })   // size: display | title | lead | body | meta | eyebrow
+UI.block({ title, body, actions, tone })   // the plain surface (tone: "" | flat | tint)
+UI.media({ src, alt, ratio, caption })     // framed image, or a patterned placeholder
+UI.meta({ items })                          // the small dot-separated line
+UI.list({ items, ordered })                 // dots or numbers; items can be {title, body}
+UI.icon(path, { size, label })              // one inline svg, currentColor
+UI.stack({ items, gap, tight })             // column
+UI.cluster({ items, gap })                  // wrapping row
+UI.grid({ items, min })                     // auto-fit grid, min column width
+UI.spacer({ size })                         // explicit breathing room
+```
+
+The page header is those pieces, side by side — no wrapper component needed:
+
+```html
+<div class="header">
+  <div class="header-copy">
+    ${UI.masthead(...)}
+    ${UI.text({ as: "h1", size: "display", lines })}
+    ${UI.text({ size: "lead", text })}
+    ${UI.actions({ items })}
+  </div>
+  <div class="header-panel">${UI.metrics(...)}</div>
+</div>
+```
+
 The top header is **four small modules**, not one blob:
 
 ```js
