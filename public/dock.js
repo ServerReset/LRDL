@@ -307,6 +307,7 @@
         nav.classList.remove("no-anim");
         if (!vertical) lastH = dims;
         applyBodyEdge();
+        resetDodge();
         layoutAlong();
         requestAnimationFrame(() => moveHighlight(activeNow(), true));
         return;
@@ -341,17 +342,25 @@
       return true;
     }
 
-    // Universal dodge: whichever edge the bar is on, every component that the
-    // bar actually overlaps moves out of its lane by exactly the overlap, on
-    // that axis. Nested components don't compound (the outer one carries it),
-    // and the shift is dynamic rather than a fixed 96px cap.
+    // Universal dodge: whichever edge the bar is on, every component it
+    // overlaps moves out of its lane by exactly the overlap, on that axis.
+    // The needed inset is measured once when the element enters the band and
+    // cached — re-measuring on every scroll read mid-transition rects and made
+    // the whole page twitch. Nested components don't compound (the outer wins).
+    let dodgeEpoch = 0;
+    function resetDodge() {
+      dodgeEpoch += 1;
+      componentEls.forEach((el) => { el.__need = null; });
+    }
+
     function layoutAlong() {
       alongRaf = 0;
       if (!componentEls.length) return;
-      if (expanded) { componentEls.forEach(clearDodge); return; }   // the card's lane is body padding
+      if (expanded) { componentEls.forEach((el) => { clearDodge(el); el.__need = null; }); return; }
       const pad = 24;
       const d = nav.getBoundingClientRect();
       const horizontal = edge === "left" || edge === "right";
+      const epoch = dodgeEpoch;
       let changed = false;
       componentEls.forEach((el) => {
         if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
@@ -362,24 +371,28 @@
         const right = r.right + curX;
         const top = r.top - curY;
         const bottom = r.bottom + curY;
-        let wantX = 0, wantY = 0;
-        if (horizontal) {
-          const overlapsY = bottom > d.top - pad && top < d.bottom + pad;
-          if (overlapsY) {
-            wantX = edge === "left"
-              ? Math.max(0, Math.ceil(d.right + pad - left))
-              : Math.max(0, Math.ceil(right - (d.left - pad)));
-          }
-          wantX = Math.min(wantX, Math.ceil(d.width + pad));
-        } else {
-          const overlapsX = right > d.left - pad && left < d.right + pad;
-          if (overlapsX) {
-            wantY = edge === "top"
-              ? Math.max(0, Math.ceil(d.bottom + pad - top))
-              : Math.max(0, Math.ceil(bottom - (d.top - pad)));
-          }
-          wantY = Math.min(wantY, Math.ceil(d.height + pad));
+        const inBand = horizontal
+          ? bottom > d.top - pad && top < d.bottom + pad
+          : right > d.left - pad && left < d.right + pad;
+        if (!inBand) {
+          if (clearDodge(el)) changed = true;
+          el.__need = null;
+          el.__epoch = epoch;
+          return;
         }
+        if (el.__epoch !== epoch || el.__need == null) {
+          el.__epoch = epoch;
+          el.__need = horizontal
+            ? (edge === "left"
+              ? Math.max(0, Math.ceil(d.right + pad - left))
+              : Math.max(0, Math.ceil(right - (d.left - pad))))
+            : (edge === "top"
+              ? Math.max(0, Math.ceil(d.bottom + pad - top))
+              : Math.max(0, Math.ceil(bottom - (d.top - pad))));
+        }
+        const want = el.__need || 0;
+        const wantX = horizontal ? want : 0;
+        const wantY = horizontal ? 0 : want;
         if (wantX !== curX || wantY !== curY) {
           el.__insetX = wantX;
           el.__insetY = wantY;
@@ -649,7 +662,7 @@
       if (Math.abs(t.x - pos.x) < 1 && Math.abs(t.y - pos.y) < 1 && dims.w === pos.w && dims.h === pos.h) return;
       pos.x = t.x; pos.y = t.y; pos.w = dims.w; pos.h = dims.h;
       nav.classList.add("no-anim"); setBox(t.x, t.y); void nav.offsetWidth; nav.classList.remove("no-anim");
-      applyBodyEdge(); layoutAlong(); moveHighlight(activeNow(), true);
+      applyBodyEdge(); resetDodge(); layoutAlong(); moveHighlight(activeNow(), true);
     }
     // Scrolling never moves the bar. Only the viewport changing size does, and
     // then it snaps (no tween) so it reads as glued to the edge, not sliding.

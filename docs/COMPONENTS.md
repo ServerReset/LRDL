@@ -239,8 +239,14 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
 Every factory emits a root with **`data-lrdl`**. From that one marker, the standard
 behaviour follows automatically:
 
-- **Dodge** — the dock shifts every `[data-lrdl]` element (plus `.kicker`, `.h2`,
-  `.section-lead`) out of its lane. No `components` selector needed.
+- **Dodge** — universal and edge-independent: whichever edge the bar is on,
+  every `[data-lrdl]` block it actually overlaps moves out of its lane by
+  exactly the overlap (no fixed 96px cap). Nested components don't compound —
+  the outermost one carries the shift. On a left/right rail in-flow content is
+  shifted horizontally (`--lane-x`); on a top/bottom bar the body padding
+  already keeps flow content clear, so only positioned (sticky/fixed) elements
+  are shifted (`--lane-y`). Insets are measured once on entry and cached, so
+  scrolling doesn't twitch; the cache resets on an edge or viewport change.
 - **Haptics** — a delegated `click`/`change` handler buzzes interactive
   components; the slider buzzes per step.
 - **A11y & motion** — focus rings, forced-colours, reduced-motion and the ARIA on
