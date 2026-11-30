@@ -81,8 +81,19 @@
     let snapAnim = null, morphAnim = null, morphAnims = null, morphEnd = null, morphTimer = 0;
     let drag = null, suppressClick = false, vx = 0, vy = 0, lastX = 0, lastY = 0, lastT = 0;
     let spyLocked = 0, alongRaf = 0, alongPasses = 0, settingsAnim = null;
-    let componentEls = components ? [...document.querySelectorAll(components)] : [];
-    componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));
+    // Dodge is standard: every component carries data-lrdl. The dock shifts each
+    // one out of its lane automatically; `components` can add more.
+    const DODGE_DEFAULT = "[data-lrdl], .kicker, .h2, .section-lead, .section-note";
+    let componentEls = [];
+    function collectComponents() {
+      const sel = components ? DODGE_DEFAULT + ", " + components : DODGE_DEFAULT;
+      return [...new Set([...document.querySelectorAll(sel)])];
+    }
+    function refreshComponents() {
+      componentEls = collectComponents();
+      componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));
+    }
+    refreshComponents();
 
     /* ── nav items: given, or auto-generated from the page sections ───── */
     let itemEls = [];
@@ -518,7 +529,7 @@
       new MutationObserver((muts) => {
         if (muts.every((m) => nav.contains(m.target) || zone.contains(m.target))) return;
         clearTimeout(mt);
-        mt = setTimeout(() => { renderLinks(); place(edge, false); layoutAlong(); queueSpy(); }, 140);
+        mt = setTimeout(() => { renderLinks(); refreshComponents(); place(edge, false); layoutAlong(); queueSpy(); }, 140);
       }).observe(document.body, { childList: true, subtree: true });
     }
     requestAnimationFrame(() => {
@@ -530,6 +541,6 @@
       queueSpy();
     });
 
-    return { el: nav, place: (e) => place(e, true), open, close, toggle, refresh: () => { componentEls = components ? [...document.querySelectorAll(components)] : []; layoutAlong(); } };
+    return { el: nav, place: (e) => place(e, true), open, close, toggle, refresh: () => { refreshComponents(); layoutAlong(); } };
   };
 })();

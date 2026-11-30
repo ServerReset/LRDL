@@ -16,13 +16,13 @@
 
   /* ── 1. button: every clickable that is not a line ──────────────────── */
   UI.button = ({ label, act, name = "", tone = "ink", size = "md", type = "button", cls = "", id = "" }) =>
-    `<button class="btn btn-${tone} btn-${size} ${cls}" type="${type}"${id ? ` id="${id}"` : ""}${actAttr(act, name)}>${label}</button>`;
+    `<button class="btn btn-${tone} btn-${size} ${cls}" data-lrdl type="${type}"${id ? ` id="${id}"` : ""}${actAttr(act, name)}>${label}</button>`;
 
   /* ── 2. row: the only stacked line ──────────────────────────────────── */
   UI.row = ({ lead = "", label = "", sub = "", body = "", trail = "", icon = "", act, name = "", cls = "", glyph = false, glyphKey = "theme" }) => {
     const text = body || `<b class="row-label">${label}</b>${sub ? `<small class="row-sub">${sub}</small>` : ""}`;
     const inner = `${lead ? `<span class="row-lead">${lead}</span>` : ""}<span class="row-text">${text}</span>${trail ? `<span class="row-trail">${trail}</span>` : ""}${icon ? `<i class="row-glyph"${glyph ? ` data-${glyphKey}-glyph` : ""}>${esc(icon)}</i>` : ""}`;
-    const attrs = `class="row ${cls}"${actAttr(act, name)}`;
+    const attrs = `class="row ${cls}" data-lrdl${actAttr(act, name)}`;
     return act
       ? `<button type="button" ${attrs}>${inner}</button>`
       : `<div ${attrs}>${inner}</div>`;
@@ -33,17 +33,17 @@
     const head = (title || kicker || actions)
       ? `<div class="panel-head">${kicker ? `<span class="kicker">${kicker}</span>` : ""}${title ? `<h2 class="panel-title">${title}</h2>` : ""}${actions ? `<span class="panel-actions">${actions}</span>` : ""}</div>`
       : "";
-    return `<section class="panel ${cls}"${id ? ` id="${id}"` : ""}>${head}${body}</section>`;
+    return `<section class="panel ${cls}" data-lrdl${id ? ` id="${id}"` : ""}>${head}${body}</section>`;
   };
 
   /* ── stat: a big number over a label ────────────────────────────────── */
   UI.stat = ({ label, value = 0, id, tone = "mint" }) =>
-    `<div class="stat stat-${tone}"><b id="${id}">${value}</b><span>${esc(label)}</span></div>`;
+    `<div class="stat stat-${tone}" data-lrdl><b id="${id}">${value}</b><span>${esc(label)}</span></div>`;
 
   /* ── controls ───────────────────────────────────────────────────────── */
   UI.select = ({ id, inputId, name, options, value }) => {
     const cur = options.find((o) => o.id === value) || options[0];
-    return `<div class="select" data-select id="${id}">
+    return `<div class="select" data-select data-lrdl id="${id}">
       <button type="button" class="select-btn" data-select-btn aria-expanded="false"><span data-select-label>${esc(cur.label)}</span><i>▾</i></button>
       <div class="select-menu" data-select-menu role="listbox">
         ${options.map((o) => {
@@ -58,7 +58,7 @@
   UI.slider = ({ id, inputId, name, min = 1, max = 5, value = 1, label = "difficulty", steps = [], cls = "" }) => {
     const cur = steps.find((s) => s.value === value) || steps[0];
     const p = (value - min) / (max - min);
-    return `<div class="slider-field ${cls}" data-slider id="${id}" data-min="${min}" data-max="${max}">
+    return `<div class="slider-field ${cls}" data-slider data-lrdl id="${id}" data-min="${min}" data-max="${max}">
       <div class="field-head"><span class="field-label">${esc(label)}</span><b class="diff-value" data-slider-label>${esc(cur.label)}</b></div>
       <div class="slider-track" data-slider-track style="--pn:${p}" tabindex="0" role="slider" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${value}" aria-label="${esc(label)}">
         <span class="slider-fill" data-slider-fill></span>
@@ -73,24 +73,31 @@
   };
 
   UI.disclosure = ({ id, title, body, cls = "", open = false }) => `
-    <div class="disc ${cls} ${open ? "open" : ""}" data-disc id="${id}">
+    <div class="disc ${cls} ${open ? "open" : ""}" data-disc data-lrdl id="${id}">
       <button type="button" class="row disc-head" data-disc-head aria-expanded="${open}"><span class="row-text"><b class="row-label">${title}</b></span><i class="row-glyph">+</i></button>
       <div class="disc-body"><div class="disc-inner">${body}</div></div>
     </div>`;
 
   UI.segmented = ({ kind, options, value }) => `
-    <div class="seg seg-${esc(kind)}" role="radiogroup" aria-label="${esc(kind)}">
+    <div class="seg seg-${esc(kind)}" data-lrdl role="radiogroup" aria-label="${esc(kind)}">
       ${options.map((o) => `<button class="seg-btn ${o.id === value ? "on" : ""}" type="button" data-${esc(kind)}="${esc(o.id)}" role="radio" aria-checked="${o.id === value}"><b>${esc(o.label)}</b>${o.sub ? `<i>${esc(o.sub)}</i>` : ""}</button>`).join("")}
     </div>`;
 
   /* ── atoms ──────────────────────────────────────────────────────────── */
-  UI.tag = (text, cls = "") => `<span class="tag ${cls}">${esc(text)}</span>`;
+  UI.tag = (text, cls = "") => `<span class="tag ${cls}" data-lrdl>${esc(text)}</span>`;
 
   UI.avatar = (name, size = "") => {
     let hue = 0;
     for (const ch of name || "?") hue = (hue * 31 + ch.charCodeAt(0)) || 0;
-    return `<span class="avatar c${Math.abs(hue) % 4} ${size}">${esc((name || "?").slice(0, 1).toUpperCase())}</span>`;
+    return `<span class="avatar c${Math.abs(hue) % 4} ${size}" data-lrdl>${esc((name || "?").slice(0, 1).toUpperCase())}</span>`;
   };
+
+  // Base for any new component. Emits a root carrying `data-lrdl`, so it
+  // automatically dodges the dock, gets the shared focus/contrast/reduced-motion
+  // styling, and — when it uses a standard interactive class — haptics. New
+  // components are just `UI.component("div", { cls: "thing", html })`.
+  UI.component = (tag, { cls = "", attrs = "", html = "" } = {}) =>
+    `<${tag} class="${cls}" data-lrdl${attrs ? " " + attrs : ""}>${html}</${tag}>`;
 
   /* ── layout + page sections (place these on a page) ─────────────────── */
   UI.section = ({ id = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true, nav = "", icon = "" }) => {
@@ -110,21 +117,21 @@
   // One card, three variants: a surface panel, a tilted work sticker, a sun callout.
   UI.card = ({ variant = "surface", kicker = "", title = "", body = "", actions = "", links = [], num = "", cls = "", id = "" }) => {
     if (variant === "work") {
-      return `<article class="sticker rise ${cls}"${id ? ` id="${id}"` : ""}>${num ? `<span class="num">${esc(num)}</span>` : ""}${title ? `<h3 class="h3">${title}</h3>` : ""}${body ? `<p>${body}</p>` : ""}${links.length ? `<div class="links">${links.map((l) => `<a class="pill" href="${esc(l.href)}"${l.external ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join("")}</div>` : ""}</article>`;
+      return `<article class="sticker rise ${cls}" data-lrdl${id ? ` id="${id}"` : ""}>${num ? `<span class="num">${esc(num)}</span>` : ""}${title ? `<h3 class="h3">${title}</h3>` : ""}${body ? `<p>${body}</p>` : ""}${links.length ? `<div class="links">${links.map((l) => `<a class="pill" href="${esc(l.href)}"${l.external ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join("")}</div>` : ""}</article>`;
     }
-    if (variant === "sun") return `<div class="callout ${cls}"${id ? ` id="${id}"` : ""}>${body}</div>`;
+    if (variant === "sun") return `<div class="callout ${cls}" data-lrdl${id ? ` id="${id}"` : ""}>${body}</div>`;
     return UI.panel({ title, kicker, actions, body, cls, id });
   };
 
   UI.checkbox = ({ id = "", name = "", label = "", hint = "", checked = false, cls = "" }) => `
-    <label class="check ${cls}">
+    <label class="check ${cls}" data-lrdl>
       <input type="checkbox"${id ? ` id="${id}"` : ""}${name ? ` name="${name}"` : ""}${checked ? " checked" : ""}>
       <span class="check-box" aria-hidden="true"></span>
       <span class="check-text"><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>
     </label>`;
 
   UI.switch = ({ id = "", name = "", label = "", hint = "", checked = false, cls = "" }) => `
-    <label class="switch ${cls}">
+    <label class="switch ${cls}" data-lrdl>
       <span class="switch-text"><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>
       <input type="checkbox" role="switch"${id ? ` id="${id}"` : ""}${name ? ` name="${name}"` : ""}${checked ? " checked" : ""}>
       <span class="switch-track" aria-hidden="true"></span>

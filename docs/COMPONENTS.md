@@ -132,6 +132,25 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
 - Fully accessible: labelled `<nav>`, `aria-expanded`/`aria-controls`, focus trap,
   Escape, focus return, reduced-motion. Preferences persist through `DS.prefs`.
 
+## Building a component (the standard base)
+
+Every factory emits a root with **`data-lrdl`**. From that one marker, the standard
+behaviour follows automatically:
+
+- **Dodge** — the dock shifts every `[data-lrdl]` element (plus `.kicker`, `.h2`,
+  `.section-lead`) out of its lane. No `components` selector needed.
+- **Haptics** — a delegated `click`/`change` handler buzzes interactive
+  components; the slider buzzes per step.
+- **A11y & motion** — focus rings, forced-colours, reduced-motion and the ARIA on
+  the controls are shared CSS/JS.
+
+So a new component is just:
+
+```js
+UI.component("div", { cls: "panel thing", html: "…" }); // data-lrdl included
+// or a factory returning markup that uses the standard classes + data-lrdl
+```
+
 ## Feedback runtime
 
 ```js
