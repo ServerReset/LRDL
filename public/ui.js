@@ -802,6 +802,8 @@
 
   function openModal(id) {
     const m = document.getElementById(id); if (!m || !m.hidden) return;
+    clearTimeout(m._closeT);
+    m.classList.remove("closing");
     m.hidden = false;
     const dlg = m.querySelector(".modal");
     m._trap = DS.a11y.focusTrap(dlg, { onEscape: () => closeModal(id), returnTo: document.activeElement });
@@ -810,7 +812,10 @@
   function closeModal(id) {
     const m = document.getElementById(id); if (!m || m.hidden) return;
     if (m._trap) { m._trap.deactivate(); m._trap = null; }
-    m.hidden = true;
+    if (DS.motionOff()) { m.hidden = true; m.classList.remove("closing"); return; }
+    m.classList.add("closing");
+    clearTimeout(m._closeT);
+    m._closeT = setTimeout(() => { m.hidden = true; m.classList.remove("closing"); }, 160);
   }
   UI.openModal = openModal;
   UI.closeModal = closeModal;
