@@ -64,6 +64,10 @@ html[data-palette="blueprint"] { --pal-paper: …; --pal-ink: …; /* … */ }
 `blueprint` and `newsprint` ship as examples. The attribute can also go on a
 `<section>` to re-skin part of a page.
 
+The shared dock exposes the same switch in **Settings → Palette** (Default /
+Blueprint / Newsprint), persisted in `DS.prefs` (`palette`) and re-applied on
+every load — so a site can be tried in another look without touching its code.
+
 ## Dark mode
 
 Dark mode is just another palette. `html[data-theme="dark"]` (and the
