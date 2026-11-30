@@ -1,0 +1,471 @@
+/* LRDL dock — a movable floating bar.
+   Modelled on the front door's dock: drag it to any edge; it snaps, reorients
+   between a horizontal text bar (top/bottom) and a vertical icon rail
+   (left/right), and reflows the page content out of its lane. The settings are
+   the same element expanding into a card. Load after ui.js. */
+(() => {
+  "use strict";
+  const DS = window.DS;
+  if (!DS || !window.UI) return;
+  const UI = window.UI;
+  const esc = DS.esc;
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const GEAR = '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+
+  UI.dock = (config = {}) => {
+    const {
+      items = [], label = "Site", settingsTitle = "Settings",
+      appSettings = [], appSettingsTitle = "This app",
+      sections = [], components = "", defaultEdge = "bottom",
+      onSettingsChange = () => {},
+    } = config;
+    const P = DS.prefs;
+    let edge = P.get("edge") || defaultEdge;
+    if (!["top", "bottom", "left", "right"].includes(edge)) edge = "bottom";
+    let vertical = edge === "left" || edge === "right";
+
+    /* ── DOM ──────────────────────────────────────────────────────────── */
+    const nav = document.createElement("nav");
+    nav.className = "dock";
+    nav.dataset.edge = edge;
+    nav.setAttribute("aria-label", label);
+    nav.style.setProperty("--dx", "0px");
+    nav.style.setProperty("--dy", "0px");
+    const links = items.map((it) => `<a class="dock-link" href="${esc(it.href)}"${it.current ? ' aria-current="page"' : ""}>${it.icon ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg>` : ""}<span class="dock-text">${esc(it.label)}</span></a>`).join("");
+    const appHTML = appSettings.length
+      ? `<fieldset class="set-group"><legend>${esc(appSettingsTitle)}</legend>${appSettings.map((s) => UI.switch({ id: `lrdl-app-${esc(s.id)}`, label: s.label, hint: s.hint || "", checked: !!s.checked })).join("")}</fieldset>`
+      : "";
+    nav.innerHTML = `
+      <div class="dock-bar"><span class="dock-highlight" aria-hidden="true"></span>${links}
+        <button class="dock-gear" type="button" aria-label="${esc(settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button>
+      </div>
+      <section class="dock-settings" id="lrdl-settings" aria-label="${esc(settingsTitle)}" hidden>
+        <div class="settings-head"><h2>${esc(settingsTitle)}</h2><button class="sheet-close" type="button" aria-label="Close settings">×</button></div>
+        <fieldset class="set-group"><legend>Theme</legend>
+          <div class="segset" data-pref="theme"><button type="button" data-theme-choice="auto">Auto</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button></div>
+        </fieldset>
+        <fieldset class="set-group"><legend>Accessibility</legend>
+          ${UI.switch({ id: "lrdl-motion", label: "Reduce motion", hint: "No confetti, floats or springs" })}
+          ${UI.switch({ id: "lrdl-contrast", label: "High contrast", hint: "Stronger borders, black on white" })}
+          ${UI.switch({ id: "lrdl-invert", label: "Invert colours", hint: "Full-page colour inversion" })}
+          ${UI.switch({ id: "lrdl-haptics", label: "Haptics", hint: "Vibration on taps and snaps" })}
+        </fieldset>
+        <fieldset class="set-group"><legend>Bar edge</legend>
+          <div class="segset" data-pref="edge"><button type="button" data-edge-choice="bottom">Bottom</button><button type="button" data-edge-choice="top">Top</button><button type="button" data-edge-choice="left">Left</button><button type="button" data-edge-choice="right">Right</button></div>
+        </fieldset>
+        ${appHTML}
+        <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>
+      </section>`;
+    document.body.appendChild(nav);
+    document.body.classList.add("has-dock");
+    document.documentElement.classList.add("has-dock");
+    document.body.dataset.edge = edge;
+    document.documentElement.dataset.edge = edge;
+
+    const bar = nav.querySelector(".dock-bar");
+    const gear = nav.querySelector(".dock-gear");
+    const panel = nav.querySelector(".dock-settings");
+    const closeBtn = panel.querySelector(".sheet-close");
+    const highlight = nav.querySelector(".dock-highlight");
+    const trap = DS.a11y.focusTrap(panel, { onEscape: close, returnTo: gear });
+
+    /* ── state ────────────────────────────────────────────────────────── */
+    let expanded = false;
+    let pos = { x: 0, y: 0, w: 0, h: 0 };
+    let lastH = null;              // cached horizontal dims
+    let snapAnim = null, morphAnim = null, morphAnims = null, morphEnd = null, morphTimer = 0;
+    let drag = null, suppressClick = false, vx = 0, vy = 0, lastX = 0, lastY = 0, lastT = 0;
+    let spyLocked = 0, alongRaf = 0, alongPasses = 0, settingsAnim = null;
+    let componentEls = components ? [...document.querySelectorAll(components)] : [];
+    componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));
+
+    /* ── geometry ─────────────────────────────────────────────────────── */
+    function targetFor(e, w, h) {
+      const m = 14, vw = innerWidth, vh = innerHeight;
+      let x, y;
+      if (e === "top") { x = (vw - w) / 2; y = m; }
+      else if (e === "bottom") { x = (vw - w) / 2; y = vh - h - m; }
+      else if (e === "left") { x = m; y = (vh - h) / 2; }
+      else { x = vw - w - m; y = (vh - h) / 2; }
+      const pad = 8;
+      return { x: clamp(x, pad, Math.max(pad, vw - w - pad)), y: clamp(y, pad, Math.max(pad, vh - h - pad)) };
+    }
+
+    function dockDims(v) {
+      const its = [...nav.querySelectorAll(".dock-link, .dock-gear")];
+      if (!its.length) return { w: nav.offsetWidth, h: nav.offsetHeight };
+      const cs = getComputedStyle(nav);
+      const gap = parseFloat(cs.columnGap || cs.gap) || 3;
+      const pad = (parseFloat(cs.getPropertyValue("--dock-pad")) || 7) * 2;
+      const border = (parseFloat(cs.borderLeftWidth) || 0) * 2;
+      const n = its.length;
+      if (v) {
+        const size = parseFloat(cs.getPropertyValue("--dock-item")) || 50;
+        return { w: Math.round(size + pad + border), h: Math.round(n * size + gap * (n - 1) + pad + border) };
+      }
+      if (vertical && lastH) return lastH;
+      const widths = its.map((i) => i.offsetWidth);
+      const heights = its.map((i) => i.offsetHeight);
+      const d = { w: Math.round(widths.reduce((a, b) => a + b, 0) + gap * (n - 1) + pad + border), h: Math.round(Math.max(...heights) + pad + border) };
+      lastH = d;
+      return d;
+    }
+
+    function applyBodyEdge() {
+      document.body.dataset.edge = edge;
+      document.documentElement.dataset.edge = edge;
+      document.body.style.setProperty("--dock-h", pos.h + "px");
+      document.body.style.setProperty("--dock-w", pos.w + "px");
+    }
+
+    function setBox(x, y) {
+      nav.style.setProperty("--dx", x + "px");
+      nav.style.setProperty("--dy", y + "px");
+    }
+
+    /* ── snap (move in the current shape) ─────────────────────────────── */
+    function snap(x, y, done) {
+      const move = startMove();
+      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} }
+      let sx = pos.x, sy = pos.y;
+      try {
+        const m = new DOMMatrixReadOnly(getComputedStyle(nav).transform === "none" ? "" : getComputedStyle(nav).transform);
+        sx = m.m41 || sx; sy = m.m42 || sy;
+      } catch (_) {}
+      const finish = () => { nav.style.transition = "none"; setBox(x, y); void nav.offsetWidth; nav.style.transition = ""; endMove(move); };
+      if (DS.motionOff()) { setBox(x, y); if (done) done(); endMove(move); return; }
+      const dist = Math.hypot(x - sx, y - sy);
+      const ms = dist < 10 ? 1 : (dist < 260 ? 560 : 640);
+      const ez = dist < 260 ? "cubic-bezier(0.3, 1.18, 0.6, 1)" : "cubic-bezier(0.22, 1, 0.36, 1)";
+      snapAnim = nav.animate([
+        { transform: `translate3d(${sx}px, ${sy}px, 0) scale(1.03)` },
+        { transform: `translate3d(${x}px, ${y}px, 0) scale(1)` },
+      ], { duration: ms, easing: ez });
+      snapAnim.onfinish = () => { snapAnim = null; finish(); if (done) done(); moveHighlight(activeNow(), true); };
+    }
+
+    function startMove() { nav.classList.add("is-moving"); const id = (startMove.id = (startMove.id || 0) + 1); setTimeout(() => { if (id === startMove.id) nav.classList.remove("is-moving"); }, 2400); return id; }
+    function endMove() { /* no-op; visual only */ }
+
+    /* ── morph (reorient horizontal <-> vertical) ─────────────────────── */
+    function morph(targetVertical) {
+      const EASE = "cubic-bezier(0.22, 0.9, 0.2, 1)", DUR = 540;
+      const its = [...nav.querySelectorAll(".dock-link, .dock-gear")];
+      const firstDock = { w: nav.offsetWidth, h: nav.offsetHeight };
+      const firstItems = its.map((e) => e.getBoundingClientRect());
+      let fromX = pos.x, fromY = pos.y;
+      nav.classList.toggle("is-vertical", targetVertical);
+      nav.dataset.edge = edge;
+      const lastDock = { w: nav.offsetWidth, h: nav.offsetHeight };
+      const lastItems = its.map((e) => e.getBoundingClientRect());
+      const dest = targetFor(edge, lastDock.w, lastDock.h);
+      nav.classList.add("is-morphing");
+      if (morphAnims) morphAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+      if (morphAnim) { try { morphAnim.cancel(); } catch (_) {} }
+      morphAnims = its.map((el, i) => el.animate([
+        { transform: `translate(${firstItems[i].left - lastItems[i].left}px, ${firstItems[i].top - lastItems[i].top}px)` },
+        { transform: "none" },
+      ], { duration: DUR, easing: EASE, fill: "both" }));
+      morphAnim = nav.animate([
+        { width: firstDock.w + "px", height: firstDock.h + "px", transform: `translate3d(${fromX}px, ${fromY}px, 0)` },
+        { width: lastDock.w + "px", height: lastDock.h + "px", transform: `translate3d(${dest.x}px, ${dest.y}px, 0)` },
+      ], { duration: DUR, easing: EASE, fill: "both" });
+      pos = { x: dest.x, y: dest.y, w: lastDock.w, h: lastDock.h };
+      const active = activeNow();
+      if (active) { active.style.transition = "none"; active.style.background = "var(--ink)"; }
+      if (highlight) highlight.style.opacity = "0";
+      morphEnd = () => {
+        setBox(dest.x, dest.y);
+        if (morphAnim) { try { morphAnim.cancel(); } catch (_) {} morphAnim = null; }
+        if (morphAnims) { morphAnims.forEach((a) => { try { a.cancel(); } catch (_) {} }); morphAnims = null; }
+        nav.classList.remove("is-morphing");
+        its.forEach((el) => { el.style.transition = ""; el.style.transform = ""; });
+        if (active) active.style.background = "";
+        if (highlight) highlight.style.opacity = "";
+        if (!targetVertical) lastH = { w: lastDock.w, h: lastDock.h };
+        place(edge, false);
+        moveHighlight(activeNow(), true);
+        layoutAlong();
+      };
+      morphTimer = setTimeout(() => { morphTimer = 0; const f = morphEnd; morphEnd = null; if (f) f(); }, DUR + 20);
+      return { w: lastDock.w, h: lastDock.h };
+    }
+
+    /* ── place: move to an edge, reorienting if needed ────────────────── */
+    function place(e, animate) {
+      if (!nav) return;
+      edge = e;
+      nav.dataset.edge = e;
+      const targetV = e === "left" || e === "right";
+      const wasV = vertical;
+      P.set("edge", e);
+      reflect();
+      if (!animate || DS.motionOff()) {
+        vertical = targetV;
+        nav.classList.toggle("is-vertical", vertical);
+        const dims = dockDims(vertical);
+        pos = { x: 0, y: 0, w: dims.w, h: dims.h };
+        const t = targetFor(e, dims.w, dims.h);
+        pos.x = t.x; pos.y = t.y;
+        nav.classList.add("no-anim");
+        setBox(t.x, t.y);
+        void nav.offsetWidth;
+        nav.classList.remove("no-anim");
+        if (!vertical) lastH = dims;
+        applyBodyEdge();
+        layoutAlong();
+        requestAnimationFrame(() => moveHighlight(activeNow(), true));
+        return;
+      }
+      if (targetV !== wasV) {
+        // travel to the edge in the current shape, then morph
+        const dims = dockDims(wasV);
+        const t = targetFor(e, dims.w, dims.h);
+        pos = { x: t.x, y: t.y, w: dims.w, h: dims.h };
+        applyBodyEdge();
+        snap(t.x, t.y, () => { if (edge !== e) return; vertical = targetV; morph(targetV); });
+        return;
+      }
+      // same shape: snap
+      const dims = dockDims(vertical);
+      const t = targetFor(e, dims.w, dims.h);
+      pos = { x: t.x, y: t.y, w: dims.w, h: dims.h };
+      applyBodyEdge();
+      snap(t.x, t.y, () => layoutAlong());
+    }
+
+    /* ── reflow: shift page boxes out of a vertical dock's lane ───────── */
+    function layoutAlong() {
+      alongRaf = 0;
+      if (!componentEls.length) return;
+      if (!vertical || expanded) {
+        componentEls.forEach((el) => { if (el.__beside) { el.__beside = false; el.classList.remove("beside-left", "beside-right"); } });
+        return;
+      }
+      const clear = 96, pad = 28;
+      const d = nav.getBoundingClientRect();
+      const lane = edge === "left" ? d.right + pad : d.left - pad;
+      const bandTop = d.top - 14, bandBottom = d.bottom + 14;
+      let changed = false;
+      componentEls.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const cur = el.__inset || 0;
+        const naturalLeft = r.left - (edge === "left" ? cur : 0);
+        const naturalRight = r.right + (edge === "right" ? cur : 0);
+        const need = edge === "left" ? Math.max(0, lane - naturalLeft) : Math.max(0, naturalRight - lane);
+        const inBand = r.bottom > bandTop && r.top < bandBottom;
+        const want = inBand ? Math.min(clear, Math.round(need)) : 0;
+        if (want !== cur) { el.style.setProperty("--lane", want + "px"); el.__inset = want; changed = true; }
+        if (want > 0) {
+          if (el.__off) { clearTimeout(el.__off); el.__off = 0; }
+          if (!el.__beside) { el.__beside = true; el.classList.toggle("beside-left", edge === "left"); el.classList.toggle("beside-right", edge === "right"); }
+        } else if (el.__beside && !el.__off) {
+          el.__off = setTimeout(() => { el.__off = 0; if ((el.__inset || 0) === 0) { el.__beside = false; el.classList.remove("beside-left", "beside-right"); } }, 260);
+        }
+      });
+      if (changed && alongPasses < 3) { alongPasses += 1; queueAlong(); } else { alongPasses = 0; }
+    }
+    function queueAlong() { if (!alongRaf) alongRaf = requestAnimationFrame(layoutAlong); }
+
+    /* ── highlight + scroll spy ───────────────────────────────────────── */
+    function moveHighlight(link, instant) {
+      if (!link || !highlight) return;
+      if (instant) highlight.style.transition = "none";
+      highlight.style.width = link.offsetWidth + "px";
+      highlight.style.height = link.offsetHeight + "px";
+      highlight.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+      if (instant) { void highlight.offsetWidth; highlight.style.transition = ""; }
+    }
+    function activeNow() { return nav.querySelector('.dock-link[aria-current="page"]'); }
+    function setActive(link, animate) {
+      if (!link) return;
+      nav.querySelectorAll(".dock-link").forEach((a) => { if (a === link) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      moveHighlight(link, !animate);
+    }
+    const spyEls = sections.map((s) => document.querySelector(s.startsWith("#") ? s : "#" + s)).filter(Boolean);
+    let spyRaf = 0;
+    function spy() {
+      spyRaf = 0;
+      if (!spyEls.length || performance.now() < spyLocked) return;
+      const marker = innerHeight * 0.4;
+      let cur = spyEls[0];
+      spyEls.forEach((el) => { if (el.getBoundingClientRect().top <= marker) cur = el; });
+      const link = [...nav.querySelectorAll(".dock-link")].find((a) => a.getAttribute("href") === "#" + cur.id);
+      if (link && link.getAttribute("aria-current") !== "page") setActive(link, true);
+    }
+    function queueSpy() { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }
+    if (spyEls.length) { addEventListener("scroll", queueSpy, { passive: true }); addEventListener("resize", queueSpy, { passive: true }); requestAnimationFrame(spy); }
+    nav.querySelectorAll(".dock-link").forEach((a) => a.addEventListener("click", () => { spyLocked = performance.now() + 900; setActive(a, true); DS.haptic(6); }));
+
+    /* ── drag + choose edge ───────────────────────────────────────────── */
+    function chooseEdge() {
+      const gaps = { top: pos.y, bottom: innerHeight - pos.y - pos.h, left: pos.x, right: innerWidth - pos.x - pos.w };
+      const nearest = Object.keys(gaps).sort((a, b) => gaps[a] - gaps[b])[0];
+      if (gaps[nearest] < 50) return nearest;
+      const speed = Math.hypot(vx, vy);
+      if (speed > 0.35) { if (Math.abs(vx) > Math.abs(vy)) return vx > 0 ? "right" : "left"; return vy > 0 ? "bottom" : "top"; }
+      return nearest;
+    }
+    nav.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || expanded) return;
+      if (morphEnd) { clearTimeout(morphTimer); morphTimer = 0; const f = morphEnd; morphEnd = null; f(); }
+      const r = nav.getBoundingClientRect();
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false, touch: e.pointerType === "touch" };
+      lastX = e.clientX; lastY = e.clientY; lastT = performance.now(); vx = 0; vy = 0;
+    });
+    document.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.moved && Math.hypot(dx, dy) > (drag.touch ? 12 : 6)) {
+        drag.moved = true; nav.classList.add("is-dragging");
+        try { nav.setPointerCapture(e.pointerId); } catch (_) {}
+        DS.haptic([10, 20, 10]);
+      }
+      if (!drag.moved) return;
+      const x = clamp(drag.ox + dx, 6, innerWidth - pos.w - 6);
+      const y = clamp(drag.oy + dy, 6, innerHeight - pos.h - 6);
+      nav.classList.add("no-anim");
+      setBox(x, y);
+      const now = performance.now(), dt = now - lastT;
+      if (dt > 0) { vx = (e.clientX - lastX) / dt; vy = (e.clientY - lastY) / dt; }
+      lastX = e.clientX; lastY = e.clientY; lastT = now;
+      pos.x = x; pos.y = y;
+    });
+    document.addEventListener("pointerup", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const moved = drag.moved; drag = null;
+      nav.classList.remove("is-dragging", "no-anim");
+      try { nav.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (!moved) return;
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 160);
+      place(chooseEdge(), true);
+      DS.haptic([12, 24, 8]);
+    });
+    document.addEventListener("pointercancel", () => { drag = null; nav.classList.remove("is-dragging", "no-anim"); });
+    nav.addEventListener("click", (e) => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; } }, true);
+
+    /* ── settings: the same element expands ───────────────────────────── */
+    function cardTarget() {
+      const m = 12, vw = innerWidth, vh = innerHeight, narrow = vw <= 640;
+      const w = narrow ? Math.round(vw - 2 * m) : Math.round(Math.min(420, Math.max(212, vw * 0.44)));
+      const wasHidden = panel.hidden;
+      nav.style.width = w + "px"; panel.hidden = false;
+      const natural = panel.scrollHeight + 4;
+      panel.hidden = wasHidden; nav.style.width = "";
+      const h = narrow ? Math.round(Math.min(vh - 2 * m, Math.max(natural, vh * 0.82))) : Math.min(natural, vh - 2 * m - 8);
+      let x, y;
+      if (edge === "bottom") { x = narrow ? m : (vw - w) / 2; y = vh - h - m; }
+      else if (edge === "top") { x = narrow ? m : (vw - w) / 2; y = m; }
+      else if (edge === "left") { x = m; y = (vh - h) / 2; }
+      else { x = vw - w - m; y = (vh - h) / 2; }
+      return { x: clamp(x, 6, Math.max(6, vw - w - 6)), y: clamp(y, 6, Math.max(6, vh - h - 6)), w, h };
+    }
+    function dockLane(e, w) {
+      if (innerWidth > 900 && (e === "left" || e === "right")) {
+        document.body.style.setProperty("--lrdl-lane", w + "px");
+        document.body.dataset.lrdlLane = e;
+      } else { document.body.style.removeProperty("--lrdl-lane"); delete document.body.dataset.lrdlLane; }
+    }
+    function open() {
+      if (expanded) return;
+      expanded = true;
+      const from = nav.getBoundingClientRect(); const fromBG = getComputedStyle(nav).backgroundColor;
+      nav.classList.add("is-expanded"); panel.hidden = false;
+      const to = cardTarget(); dockLane(edge, to.w);
+      const toBG = getComputedStyle(nav).backgroundColor;
+      gear.setAttribute("aria-expanded", "true");
+      if (settingsAnim) { try { settingsAnim.cancel(); } catch (_) {} }
+      if (DS.motionOff()) { settleCard(to); }
+      else {
+        nav.classList.add("is-animating");
+        settingsAnim = nav.animate([
+          { width: from.width + "px", height: from.height + "px", transform: `translate3d(${from.left}px, ${from.top}px, 0)`, borderRadius: "34px", backgroundColor: fromBG },
+          { width: to.w + "px", height: to.h + "px", transform: `translate3d(${to.x}px, ${to.y}px, 0)`, borderRadius: "22px", backgroundColor: toBG },
+        ], { duration: 460, easing: "cubic-bezier(0.22, 1.04, 0.3, 1)", fill: "both" });
+        settingsAnim.onfinish = () => { const a = settingsAnim; settingsAnim = null; if (a) { try { a.cancel(); } catch (_) {} } settleCard(to); nav.classList.add("is-settled"); };
+      }
+      trap.activate(); DS.haptic(6);
+    }
+    function settleCard(t) {
+      nav.style.width = t.w + "px"; nav.style.height = t.h + "px";
+      nav.style.setProperty("--dx", t.x + "px"); nav.style.setProperty("--dy", t.y + "px");
+      pos = { x: t.x, y: t.y, w: t.w, h: t.h };
+      nav.classList.add("is-settled");
+    }
+    function close() {
+      if (!expanded) return;
+      gear.setAttribute("aria-expanded", "false");
+      const from = nav.getBoundingClientRect();
+      nav.classList.add("no-anim"); nav.classList.remove("is-expanded", "is-settled", "is-animating");
+      nav.style.width = ""; nav.style.height = "";
+      const dims = dockDims(vertical);
+      const t = targetFor(edge, dims.w, dims.h);
+      nav.classList.add("is-expanded"); panel.hidden = false;
+      nav.style.width = from.width + "px"; nav.style.height = from.height + "px";
+      nav.classList.remove("no-anim");
+      if (settingsAnim) { try { settingsAnim.cancel(); } catch (_) {} }
+      const finish = () => {
+        nav.classList.remove("is-expanded", "is-settled", "is-animating");
+        panel.hidden = true; nav.style.width = ""; nav.style.height = "";
+        pos = { x: t.x, y: t.y, w: dims.w, h: dims.h };
+        setBox(t.x, t.y);
+        expanded = false;
+        document.body.style.removeProperty("--lrdl-lane"); delete document.body.dataset.lrdlLane;
+        applyBodyEdge(); layoutAlong(); moveHighlight(activeNow(), true);
+        trap.deactivate();
+      };
+      if (DS.motionOff()) { finish(); return; }
+      settingsAnim = nav.animate([
+        { width: from.width + "px", height: from.height + "px", transform: `translate3d(${from.left}px, ${from.top}px, 0)`, borderRadius: "22px" },
+        { width: t.w + "px", height: t.h + "px", transform: `translate3d(${t.x}px, ${t.y}px, 0)`, borderRadius: "34px" },
+      ], { duration: 400, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "both" });
+      settingsAnim.onfinish = finish;
+    }
+    const toggle = () => (expanded ? close() : open());
+
+    function reflect() {
+      const p = P.all();
+      panel.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === p.theme)));
+      panel.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.edgeChoice === edge)));
+      const m = panel.querySelector("#lrdl-motion"); if (m) m.checked = p.motion === "1";
+      const c = panel.querySelector("#lrdl-contrast"); if (c) c.checked = p.contrast === "1";
+      const iv = panel.querySelector("#lrdl-invert"); if (iv) iv.checked = p.invert === "1";
+      const h = panel.querySelector("#lrdl-haptics"); if (h) h.checked = p.haptics !== "0";
+    }
+
+    gear.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("click", (e) => { if (expanded && !nav.contains(e.target)) close(); }, true);
+    panel.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-theme-choice]");
+      if (t) { P.set("theme", t.dataset.themeChoice); reflect(); DS.haptic(6); onSettingsChange("theme"); return; }
+      const d = e.target.closest("[data-edge-choice]");
+      if (d) { place(d.dataset.edgeChoice, true); onSettingsChange("edge"); }
+    });
+    [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"], ["lrdl-haptics", "haptics"]].forEach(([id, key]) => {
+      const el = panel.querySelector("#" + id);
+      if (el) el.addEventListener("change", (e) => { P.set(key, e.target.checked ? "1" : "0"); DS.haptic(8); onSettingsChange(key); });
+    });
+    appSettings.forEach((s) => { const el = panel.querySelector("#lrdl-app-" + CSS.escape(s.id)); if (el) el.addEventListener("change", (e) => { if (s.onChange) s.onChange(e.target.checked); DS.haptic(8); }); });
+
+    addEventListener("scroll", queueAlong, { passive: true });
+    addEventListener("resize", () => {
+      if (expanded) { const t = cardTarget(); settleCard(t); dockLane(edge, t.w); return; }
+      const dims = dockDims(vertical);
+      const t = targetFor(edge, dims.w, dims.h);
+      pos.x = t.x; pos.y = t.y; pos.w = dims.w; pos.h = dims.h;
+      nav.classList.add("no-anim"); setBox(t.x, t.y); void nav.offsetWidth; nav.classList.remove("no-anim");
+      applyBodyEdge(); layoutAlong(); moveHighlight(activeNow(), true);
+    });
+
+    /* ── init ─────────────────────────────────────────────────────────── */
+    requestAnimationFrame(() => {
+      nav.classList.add("is-ready");
+      place(edge, false);
+      reflect();
+      moveHighlight(activeNow() || nav.querySelector(".dock-link"), true);
+    });
+
+    return { el: nav, place: (e) => place(e, true), open, close, toggle, refresh: () => { componentEls = components ? [...document.querySelectorAll(components)] : []; layoutAlong(); } };
+  };
+})();
