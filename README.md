@@ -101,3 +101,17 @@ stamp only on a site's own CSS/JS, not on LRDL (it revalidates).
 See [`docs/COMPONENTS.md`](docs/COMPONENTS.md),
 [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) and
 [`docs/USING.md`](docs/USING.md).
+
+## Handoff pages (one-time setup links)
+
+`public/handoff.js` removes the "press refresh" dead end from one-time setup
+pages (credential drops, device pairing, OAuth notices). The page exposes a tiny
+status endpoint and the helper does the rest:
+
+```js
+DS.handoff({ status: "/bambu/status?t=" + TOKEN, done: "/household/", every: 2000 });
+```
+
+It reloads when the server's state fingerprint changes, navigates to `done` when
+the flow completes, pauses while the tab is hidden, and never reloads while the
+person is typing on the same step.
