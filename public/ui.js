@@ -546,6 +546,7 @@
 
     nav.innerHTML = `
       <div class="dock-bar">
+        <span class="dock-highlight" aria-hidden="true"></span>
         ${items.map((it) => `<a class="dock-link" href="${esc(it.href)}"${it.current ? ' aria-current="page"' : ""}>${it.icon ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg>` : ""}<span class="dock-text">${esc(it.label)}</span></a>`).join("")}
         <button class="dock-gear" type="button" aria-label="${esc(settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button>
       </div>
@@ -586,6 +587,45 @@
     const closeBtn = panel.querySelector(".sheet-close");
     const trap = DS.a11y.focusTrap(panel, { onEscape: close, returnTo: gear });
 
+    /* ── moving circle highlight + scroll-spy ─────────────────────────── */
+    const highlight = nav.querySelector(".dock-highlight");
+    function moveHighlight(link, instant) {
+      if (!link || !highlight) return;
+      if (instant) highlight.style.transition = "none";
+      highlight.style.width = link.offsetWidth + "px";
+      highlight.style.height = link.offsetHeight + "px";
+      highlight.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+      if (instant) { void highlight.offsetWidth; highlight.style.transition = ""; }
+    }
+    function setActive(link, animate) {
+      if (!link) return;
+      nav.querySelectorAll(".dock-link").forEach((a) => {
+        if (a === link) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      moveHighlight(link, !animate);
+    }
+    const spyEls = (config.sections || [])
+      .map((s) => document.querySelector(s.startsWith("#") ? s : "#" + s))
+      .filter(Boolean);
+    let spyRaf = 0;
+    function spy() {
+      spyRaf = 0;
+      const marker = innerHeight * 0.4;
+      let cur = spyEls[0];
+      spyEls.forEach((el) => { if (el.getBoundingClientRect().top <= marker) cur = el; });
+      const link = [...nav.querySelectorAll(".dock-link")].find((a) => a.getAttribute("href") === "#" + cur.id);
+      if (link && link.getAttribute("aria-current") !== "page") setActive(link, true);
+    }
+    function queueSpy() { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }
+    if (spyEls.length) {
+      addEventListener("scroll", queueSpy, { passive: true });
+      addEventListener("resize", queueSpy, { passive: true });
+      requestAnimationFrame(spy);
+    }
+    nav.querySelectorAll(".dock-link").forEach((a) => a.addEventListener("click", () => setActive(a, true)));
+    addEventListener("resize", () => { const a = nav.querySelector('.dock-link[aria-current]'); if (a) moveHighlight(a, true); });
+
     let expanded = false;
     let anim = null;
 
@@ -608,6 +648,8 @@
       nav.style.setProperty("--dy", t.y + "px");
       void nav.offsetWidth;
       nav.classList.remove("no-anim");
+      const a = nav.querySelector('.dock-link[aria-current]');
+      if (a) moveHighlight(a, true);
     }
 
     function cardTarget() {
@@ -797,7 +839,7 @@
       if (el) el.addEventListener("change", (e) => { if (s.onChange) s.onChange(e.target.checked); DS.haptic(8); });
     });
 
-    requestAnimationFrame(() => { nav.classList.add("is-ready"); placeBar(true); reflect(); });
+    requestAnimationFrame(() => { nav.classList.add("is-ready"); placeBar(true); reflect(); const a0 = nav.querySelector('.dock-link[aria-current]') || nav.querySelector('.dock-link'); if (a0) moveHighlight(a0, true); });
 
     return { el: nav, open, close, toggle, setEdge, refresh: reflect };
   };

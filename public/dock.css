@@ -25,13 +25,23 @@
 .dock[data-edge="left"] .dock-link, .dock[data-edge="right"] .dock-link,
 .dock[data-edge="left"] .dock-gear, .dock[data-edge="right"] .dock-gear {
   width: 46px; height: 46px; min-width: 46px; min-height: 46px; padding: 0; border-radius: 50%;
-  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  background: transparent;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 16%, transparent);
 }
 .dock[data-edge="left"] .dock-link[aria-current="page"],
-.dock[data-edge="right"] .dock-link[aria-current="page"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.dock[data-edge="right"] .dock-link[aria-current="page"] { background: transparent; color: #15130f; box-shadow: none; }
 
-.dock-bar { display: flex; align-items: center; gap: 3px; transition: opacity 0.16s var(--ease); }
+.dock-bar { position: relative; display: flex; align-items: center; gap: 3px; transition: opacity 0.16s var(--ease); }
+.dock-bar > .dock-link, .dock-bar > .dock-gear { position: relative; z-index: 1; }
+/* the moving highlight: a sun circle/pill that sits behind the active item */
+.dock-highlight {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 999px;
+  background: var(--sun); border: 2px solid var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 26%, transparent);
+  z-index: 0; opacity: 0; pointer-events: none;
+  transition: transform 0.42s var(--spring), width 0.42s var(--spring), height 0.42s var(--spring), opacity 0.2s;
+}
+.dock.is-ready .dock-highlight { opacity: 1; }
 
 .dock-link, .dock-gear {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -42,7 +52,7 @@
 }
 .dock-link:hover, .dock-gear:hover { background: var(--sun); color: #15130f; }
 .dock-link:active, .dock-gear:active { transform: scale(0.95); }
-.dock-link[aria-current="page"] { background: var(--ink); color: var(--paper); }
+.dock-link[aria-current="page"] { background: transparent; color: #15130f; font-weight: 800; }
 .dock-icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dock-gear { min-width: 48px; padding: 12px; }
 
@@ -51,10 +61,10 @@
   .dock-text { display: none; }
   .dock-link, .dock-gear {
     width: 46px; height: 46px; min-width: 46px; min-height: 46px; padding: 0; border-radius: 50%;
-    background: color-mix(in srgb, var(--paper) 55%, transparent);
+    background: transparent;
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 16%, transparent);
   }
-  .dock-link[aria-current="page"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+  .dock-link[aria-current="page"] { background: transparent; color: #15130f; box-shadow: none; }
   .dock-icon { width: 21px; height: 21px; }
 }
 
