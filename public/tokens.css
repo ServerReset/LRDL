@@ -25,6 +25,8 @@
   --pal-sky: #6fc3ff;
   --pal-mint: #8fe3b1;
   --pal-plum: #3b1f4a;
+  --pal-code: #17130d;       /* code / terminal surfaces stay dark */
+  --pal-code-ink: #f7f1e4;
 
   /* ── 2. semantic aliases (do not hand-set these per site) ───────────── */
   --paper: var(--pal-paper);
@@ -37,6 +39,8 @@
   --sky: var(--pal-sky);
   --mint: var(--pal-mint);
   --plum: var(--pal-plum);
+  --code-bg: var(--pal-code);
+  --code-ink: var(--pal-code-ink);
 
   /* ── 3. derived (computed — never hand-set) ─────────────────────────── */
   --on-ink: var(--paper);                       /* text on ink fills */
@@ -49,6 +53,8 @@
   --tint-strong: color-mix(in srgb, var(--ink) 12%, transparent);
   --muted: color-mix(in srgb, var(--ink) 62%, transparent);
   --scrim: color-mix(in srgb, var(--ink) 38%, transparent);
+  --code-line: color-mix(in srgb, var(--code-ink) 20%, transparent);
+  --code-muted: color-mix(in srgb, var(--code-ink) 64%, transparent);
   --sheen: rgba(255, 255, 255, 0.5);
   --sheen-soft: rgba(255, 255, 255, 0.3);
 
@@ -142,6 +148,7 @@ html[data-theme="dark"] {
   --pal-ink-soft: #d8d0bf;
   --pal-accent-deep: #ff9a78;
   --pal-plum: #2a1638;
+  --pal-code: #0e0b07;
   color-scheme: dark;
 }
 
