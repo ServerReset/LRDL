@@ -282,9 +282,12 @@
         edge,
         scrollport: { top: Math.round(port.top), bottom: Math.round(port.bottom), left: Math.round(port.left), right: Math.round(port.right) },
         bar: { top: Math.round(d.top), bottom: Math.round(d.bottom), left: Math.round(d.left), right: Math.round(d.right) },
-        reserved: edge === "top" || edge === "bottom"
-          ? port.top >= d.bottom - 1 || port.bottom <= d.top + 1
-          : port.right <= d.left + 1 || port.left >= d.right - 1,
+        // sides reserve via the lane padding; top/bottom via the shell inset
+        reserved: edge === "left"
+          ? parseFloat(getComputedStyle(document.body).paddingLeft) >= Math.round(pos.w)
+          : edge === "right"
+            ? parseFloat(getComputedStyle(document.body).paddingRight) >= Math.round(pos.w)
+            : (port.top >= d.bottom - 1 || port.bottom <= d.top + 1),
         visible, boxes,
       };
     }
