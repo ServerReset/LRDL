@@ -180,7 +180,9 @@ UI.component("div", { cls: "panel thing", html: "…" }); // data-lrdl included
 ```js
 DS.prefs.get(key); DS.prefs.set(key, value); DS.prefs.all(); DS.prefs.reset()
 // theme | motion | contrast | invert | haptics | edge   (stored under "lrdl")
-DS.toast(msg, ms)          // visible toast + role=status live region
+DS.toast(msg, ms)          // stacked, animated toast (see below)
+DS.toast({ text, tone, icon, ms })   // tone: ok | warn | bad | info
+DS.dismissToasts()         // clear the whole stack
 DS.confetti(count)         // ink-edged confetti (off under reduced motion)
 DS.burst(x, y, n, d)       // tap / copy particle burst
 DS.haptic(pattern)         // guarded navigator.vibrate
@@ -189,6 +191,32 @@ DS.countUp(el, to, dur)
 DS.glow(root)              // cursor spotlight (off under reduced motion)
 DS.a11y.announce(msg)      // screen-reader live region
 ```
+
+## Toasts
+
+`DS.toast` renders into one shared stack (`#lrdl-toasts`, `aria-live="polite"`),
+so messages accumulate instead of overwriting each other:
+
+- **Animated** — spring pop-in (translate + scale) and a quick fade/scale out;
+  no motion at all under reduced motion.
+- **Stacks** — newest nearest the dock, up to 4 live toasts; the oldest leaves
+  as a 5th arrives. Click any toast to dismiss it.
+- **Countdown line** — a hairline shows the time remaining; hovering or
+  focusing a toast pauses both the line and the timer, so it never vanishes
+  mid-read.
+- **Avoids the bar on every edge** — the dock publishes its real clearance
+  (`--dock-clear-x` / `--dock-clear-y`), so toasts sit above a bottom bar,
+  below a top bar, and centred in the remaining space beside a left/right rail
+  (and inside the lane when the settings panel is docked open).
+
+```js
+DS.toast("Saved.");
+DS.toast("Saved.", 4000);                       // custom lifetime, 0 = sticky
+DS.toast({ text: "All green.", tone: "ok", icon: "✓" });
+DS.dismissToasts();
+```
+
+## Haptics
 
 Every interactive component is haptic out of the box: `ui.js` delegates `click`
 (buttons, pills, chips, dock links/gear, segmented, select, disclosure heads,

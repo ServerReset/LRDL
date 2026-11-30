@@ -353,6 +353,7 @@
     if (!el || el._gone) return;
     el._gone = true;
     clearTimeout(el._t);
+    el._t = null;
     if (DS.motionOff()) { el.remove(); return; }
     el.classList.remove("in");
     el.classList.add("out");
@@ -360,13 +361,33 @@
   }
   DS.dismissToasts = () => document.querySelectorAll(".lrdl-toast").forEach(dismissToast);
 
+  function armToast(el, life) {
+    el._life = life;
+    el._left = life;
+    el._start = Date.now();
+    el._t = setTimeout(() => dismissToast(el), life);
+  }
+  function pauseToast(el) {
+    if (!el._t || el._gone) return;
+    clearTimeout(el._t);
+    el._t = null;
+    el._left = Math.max(0, el._left - (Date.now() - el._start));
+    el.classList.add("paused");
+  }
+  function resumeToast(el) {
+    if (el._t || el._gone) return;
+    el._start = Date.now();
+    el.classList.remove("paused");
+    el._t = setTimeout(() => dismissToast(el), Math.max(400, el._left));
+  }
+
   // DS.toast("Saved.") · DS.toast("Saved.", 3000) · DS.toast({ text, tone, icon, ms })
   DS.toast = (msg, ms) => {
     const o = msg && typeof msg === "object" ? msg : { text: msg };
     const life = o.ms != null ? o.ms : (ms != null ? ms : 2600);
     const host = toastHost();
 
-    const live = [...host.querySelectorAll(".lrdl-toast")];
+    const live = [...host.querySelectorAll(".lrdl-toast")].filter((t) => !t.classList.contains("out"));
     if (live.length >= MAX_TOASTS) dismissToast(live[0]);
 
     const el = document.createElement("div");
@@ -384,7 +405,13 @@
     text.className = "lrdl-toast-text";
     text.textContent = o.text != null ? String(o.text) : "";
     el.appendChild(text);
+    el.title = "Dismiss";
     el.addEventListener("click", () => dismissToast(el), { once: true });
+    // reading time shouldn't run out under the pointer
+    el.addEventListener("mouseenter", () => pauseToast(el));
+    el.addEventListener("mouseleave", () => resumeToast(el));
+    el.addEventListener("focusin", () => pauseToast(el));
+    el.addEventListener("focusout", () => resumeToast(el));
 
     host.appendChild(el);
     if (DS.motionOff()) {
@@ -393,7 +420,11 @@
       void el.offsetHeight; // commit the start frame, then animate in
       el.classList.add("in");
     }
-    if (life > 0) el._t = setTimeout(() => dismissToast(el), life);
+    if (life > 0) {
+      el.style.setProperty("--toast-life", life + "ms");
+      el.classList.add("has-life");
+      armToast(el, life);
+    }
     return el;
   };
 

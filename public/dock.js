@@ -165,6 +165,10 @@
       document.documentElement.dataset.edge = edge;
       document.body.style.setProperty("--dock-h", pos.h + "px");
       document.body.style.setProperty("--dock-w", pos.w + "px");
+      // real clearance from the viewport edge to the bar (bar size + its 14px inset)
+      const horizontal = edge === "left" || edge === "right";
+      document.body.style.setProperty("--dock-clear-x", horizontal ? pos.w + 14 + "px" : "0px");
+      document.body.style.setProperty("--dock-clear-y", horizontal ? "0px" : pos.h + 14 + "px");
     }
 
     function setBox(x, y) {
