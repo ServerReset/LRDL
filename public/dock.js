@@ -66,7 +66,7 @@
     let drag = null;           // bar drag
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
-    let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgePending = false, wrapAnimFrom = 0;
+    let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgeSettleTimer = 0, dodgePending = false, wrapAnimFrom = 0;
     let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
@@ -764,6 +764,10 @@
         layoutAlong(true);
         if (dodgePending) { dodgePending = false; layoutAlong(true); }
       }, ms + 40);
+      // the page can still be scroll-anchoring while the width/dodge lands;
+      // one late pass catches components that re-entered the band after it
+      clearTimeout(dodgeSettleTimer);
+      dodgeSettleTimer = setTimeout(() => layoutAlong(true), ms + 220);
     }
     const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(layoutAlong); };
 
