@@ -243,7 +243,25 @@ const dock = UI.dock({
 ```
 
 The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
-**`dock.css`**. It is a movable floating bar modelled on the front door's dock:
+**`dock.css`**. It is built as a state machine — one `state` object, one
+geometry source (`offsetWidth`, never estimates), one render pass per change —
+so a gesture can't leave it half-applied. Every part is configurable:
+
+```js
+UI.dock({
+  labels: "auto",        // auto | always | never
+  railWidth: 40,         // vertical rail item size
+  gap: 3,
+  dodge: true,           // wrap-around reflow on side rails
+  sheetBelow: 640,       // phones get a sheet card
+  cardAbove: 980,        // wide screens get a side-panel card
+  cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
+  spy: true,
+  defaultEdge: "auto",   // auto = device default
+});
+```
+
+It is a movable floating bar modelled on the front door's dock:
 
 - **Drag to any edge.** Pick it up and release — it snaps to the nearest edge
   (or the throw direction). The settings "Bar edge" buttons are the keyboard path.

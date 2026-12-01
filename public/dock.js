@@ -352,6 +352,11 @@
       });
     }
     function clearDodge(el) {
+      if (el.__insetY) {
+        el.__insetY = 0;
+        el.style.removeProperty("--lane-y");
+        el.classList.remove("beside-top", "beside-bottom");
+      }
       if (el.__insetX) {
         el.__insetX = 0;
         el.style.removeProperty("--lane-x");
@@ -379,7 +384,35 @@
       const e = state.previewEdge || state.edge;
       const vertical = isVertical(e);
       // floating clears the wrap, unless a side preview is asking for it
-      if (!cfg.dodge || state.expanded || (state.floating && !state.previewEdge) || !vertical || isPhone()) {
+      if (!cfg.dodge || state.expanded || (state.floating && !state.previewEdge)) {
+        clearAllDodges();
+        return;
+      }
+      if (!vertical) {
+        // horizontal bar: flow content stays behind it, only fixed/sticky moves
+        const d = nav.getBoundingClientRect();
+        const pad = 10;
+        componentEls.forEach((el) => {
+          if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
+          const cs = el.__pos || (el.__pos = getComputedStyle(el).position);
+          if (cs !== "fixed" && cs !== "sticky") { clearDodge(el); return; }
+          const r = el.getBoundingClientRect();
+          const curY = el.__insetY || 0;
+          const top = r.top - curY, bottom = r.bottom + curY;
+          let want = 0;
+          if (bottom > d.top - pad && top < d.bottom + pad) {
+            want = state.edge === "top" ? Math.max(0, Math.ceil(d.bottom + pad - top)) : Math.max(0, Math.ceil(bottom - (d.top - pad)));
+          }
+          if (want !== curY) {
+            el.__insetY = want;
+            if (want) el.style.setProperty("--lane-y", want + "px"); else el.style.removeProperty("--lane-y");
+          }
+          el.classList.toggle("beside-top", want > 0 && state.edge === "top");
+          el.classList.toggle("beside-bottom", want > 0 && state.edge === "bottom");
+        });
+        return;
+      }
+      if (isPhone()) {
         clearAllDodges();
         return;
       }
@@ -533,6 +566,7 @@
       setBox(card.x, card.y);
       if (DS.motionOff()) {
         nav.classList.add("is-settled");
+        DS.overshoot(panel);
         return;
       }
       nav.classList.add("is-animating");
@@ -547,6 +581,7 @@
         nav.classList.remove("is-animating");
         nav.classList.add("is-settled");
         applyBody();
+        DS.overshoot(panel);
       };
       trap = DS.a11y.focusTrap(panel, { onEscape: close, returnTo: document.activeElement });
       trap.activate();
