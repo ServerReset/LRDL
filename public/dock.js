@@ -60,6 +60,7 @@
       cardSide: null,
       tier: "full",            // full | subs-hidden | bare
       tree: [],
+      barH: 0,                 // collapsed bar height: the reserved edge band
     };
     let pos = { x: 0, y: 0, w: 0, h: 0 };
     let drag = null;           // bar drag
@@ -126,7 +127,7 @@
       <div class="dock-bar">
         <span class="dock-highlight" aria-hidden="true"></span>
         <div class="dock-items" id="lrdl-items"></div>
-        <button class="dock-contents" type="button" aria-label="${esc(cfg.contentsTitle)}" aria-expanded="false" aria-controls="lrdl-outline"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${LIST}</svg></button>
+        <button class="dock-contents" type="button" aria-label="${esc(cfg.contentsTitle)}" aria-expanded="false" aria-controls="lrdl-outline"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${LIST}</svg><span class="dock-contents-text">${esc(cfg.contentsTitle)}</span></button>
         <button class="dock-gear" type="button" aria-label="${esc(cfg.settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button>
       </div>
       <div class="dock-subs" id="lrdl-subs" aria-label="Subsections"></div>
@@ -490,6 +491,13 @@
         nav.style.setProperty("--dock-item", "40px");   // slim icons fit longer
         size = naturalSize();
       }
+      if (!v && nav.classList.contains("is-condensed") && size.w > availW) {
+        for (const px of [36, 34]) {
+          nav.style.setProperty("--dock-item", px + "px");
+          size = naturalSize();
+          if (size.w <= availW) break;
+        }
+      }
       if (size.w > availW || (v && size.h > availH)) {
         nav.classList.add("is-bare");
         size = naturalSize();
@@ -519,6 +527,7 @@
       body.style.setProperty("--dock-clear-bottom", state.edge === "bottom" ? h + 14 + s.b + "px" : "0px");
       if (v) body.style.setProperty("--rail-lane", cfg.railWidth + 10 + border() + "px");
       else body.style.removeProperty("--rail-lane");
+      body.style.setProperty("--bar-h", (state.barH || h) + "px");
 
       // toasts live in the content area: the lane of a side rail or an open
       // card, the height of a top/bottom bar, and the safe insets
@@ -528,14 +537,14 @@
         : (state.edge === "left" ? (state.expanded ? railW : w) + 28 : 0);
       const rightLane = cardSide === "right" ? pos.w + 28
         : (state.edge === "right" ? (state.expanded ? railW : w) + 28 : 0);
-      const topBar = state.edge === "top" && !state.expanded ? h + 14 : 0;
-      const bottomBar = state.edge === "bottom" && !state.expanded ? h + 14 : 0;
+      const topBar = state.edge === "top" ? (state.barH || h) + 14 : 0;
+      const bottomBar = state.edge === "bottom" ? (state.barH || h) + 14 : 0;
       body.style.setProperty("--toast-l", (leftLane + s.l) + "px");
       body.style.setProperty("--toast-r", (rightLane + s.r) + "px");
       body.style.setProperty("--toast-t", (topBar + s.t) + "px");
       body.style.setProperty("--toast-b", (bottomBar + s.b) + "px");
-      // anchors land below an overlay bar instead of under it
-      const barH = state.expanded ? 0 : h;
+      // the bar's band is always reserved, so anchors/landing never pop
+      const barH = state.barH || h;
       document.documentElement.style.scrollPaddingTop = state.edge === "top" ? (barH + 14 + s.t) + "px" : "0px";
       document.documentElement.style.scrollPaddingBottom = state.edge === "bottom" ? (barH + 14 + s.b) + "px" : "0px";
       if (state.expanded && state.cardSide) {
@@ -674,6 +683,7 @@
       fit();
       const endRadius = getComputedStyle(nav).borderTopLeftRadius;
       const w = nav.offsetWidth, h = nav.offsetHeight;
+      state.barH = h;
       const t = targetFor(edge, w, h);
       pos = { x: t.x, y: t.y, w, h };
       const shapeChange = wasV !== targetV;
@@ -958,7 +968,7 @@
         const v = isVertical(e);
         const railW = cfg.railWidth + 10 + border();
         const items = itemsEl.hidden || nav.classList.contains("is-bare") ? 0 : itemsEl.querySelectorAll(".dock-link").length;
-        const subsH = nav.classList.contains("no-subs") || v ? 0 : (subsEl.children.length ? 38 : 0);
+        const subsH = 0; // the bar is a single row; subheadings live in the card
         const dims = v
           ? { w: railW, h: Math.min(viewport().h - 28, Math.max(120, (items + 2) * cfg.railWidth + (items + 1) * cfg.gap + 10 + border())) }
           : { w: Math.min(viewport().w - 32, bar.offsetWidth + 14), h: bar.offsetHeight + 14 + subsH };
@@ -1171,6 +1181,7 @@
     fit();
     const start = targetFor(state.edge, nav.offsetWidth, nav.offsetHeight);
     pos = { x: start.x, y: start.y, w: nav.offsetWidth, h: nav.offsetHeight };
+    state.barH = pos.h;
     nav.style.setProperty("--dx", start.x + "px");
     nav.style.setProperty("--dy", start.y + "px");
     applyBody();

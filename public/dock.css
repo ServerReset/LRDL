@@ -49,15 +49,9 @@
   padding: 3px 2px 0;
 }
 .dock.no-subs .dock-subs, .dock.is-vertical .dock-subs { display: none; }
-/* When the page has subheadings the row keeps its height even for a section
-   without any, so scrolling never resizes (or re-centres) the bar. A hairline
-   holds the empty space so it reads as a divider, not a gap. */
-.dock.has-subs .dock-subs { min-height: 43px; }
-.dock-subs:empty { align-items: center; }
-.dock-subs:empty::before {
-  content: ""; flex: 1; height: 1px; margin: 0 10px;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-}
+/* The bar is a single row. Subheadings live in the contents card; a second
+   row would be a reserved band, and a band only belongs on a vertical rail. */
+.dock-subs { display: none !important; }
 /* a bottom bar grows inward: its main row stays put and the subheadings
    appear above it, never pushing the bar off the screen edge */
 .dock[data-edge="bottom"]:not(.is-vertical) { flex-direction: column-reverse; }
@@ -80,6 +74,16 @@
 .dock-link[aria-current="page"] { color: var(--paper); }
 .dock-icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dock-gear, .dock-contents { min-width: 48px; padding: 12px; flex: none; }
+
+/* in the bare bar the contents button keeps its label, so the dock is still a
+   bar (a labelled contents control + the gear), never a two-circle pill */
+.dock-contents-text { display: none; }
+.dock.is-bare:not(.is-vertical) .dock-contents {
+  width: auto; min-width: 0; padding: 0 16px; gap: 8px; border-radius: var(--pill);
+}
+.dock.is-bare:not(.is-vertical) .dock-contents-text {
+  display: inline; font: 700 13px/1 var(--sans);
+}
 
 /* subheadings are smaller and get no moving pill */
 .dock-sub {
@@ -335,7 +339,10 @@
 /* ── reflow: page content moves out of the dock's lane ────────────────── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); }
 /* horizontal bars float over the page — content flows behind them */
-body.has-dock[data-edge="top"], body.has-dock[data-edge="bottom"] { padding-top: 0; padding-bottom: 0; }
+/* horizontal bars reserve their band too: content sits below/above them,
+   never behind — this is the dodge the bar always had */
+body.has-dock[data-edge="top"] { padding-top: calc(var(--bar-h, 66px) + 28px + var(--safe-top, 0px)); padding-bottom: 0; }
+body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--bar-h, 66px) + 28px + var(--safe-bottom, 0px)); padding-top: 0; }
 /* docked card side panel (wide, left/right): reserve a matching gutter so the
    page reflows beside it — the .wrap container query then re-lays-out the grids.
    The gutter includes the safe-area inset so a notch is never covered. */
