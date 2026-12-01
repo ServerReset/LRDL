@@ -913,8 +913,6 @@ body.toasts-hidden .lrdl-toasts { opacity: 0; pointer-events: none; }
    changes their markup or behaviour. */
 
 /* paper bands give the long page a rhythm */
-.section:nth-of-type(even) { background: color-mix(in srgb, var(--ink) 3.4%, transparent); }
-
 /* buttons: a real edge, and a lift on hover */
 .btn { box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 22%, transparent); }
 .btn:hover { box-shadow: 4px 4px 0 var(--ink); }

@@ -339,17 +339,18 @@ body.has-dock[data-edge="top"], body.has-dock[data-edge="bottom"] { padding-top:
 /* docked card side panel (wide, left/right): reserve a matching gutter so the
    page reflows beside it — the .wrap container query then re-lays-out the grids.
    The gutter includes the safe-area inset so a notch is never covered. */
-body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-left, 0px)); padding-right: 0; padding-bottom: 0; }
-body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-right, 0px)); padding-left: 0; padding-bottom: 0; }
+body.has-dock[data-lrdl-lane="left"] { --bleed-left: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-left, 0px)); padding-left: var(--bleed-left); padding-right: 0; padding-bottom: 0; }
+body.has-dock[data-lrdl-lane="right"] { --bleed-right: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-right, 0px)); padding-right: var(--bleed-right); padding-left: 0; padding-bottom: 0; }
 /* the content column fills the lane-free width and reflows around the rail */
 body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
 /* a side rail owns its lane for as long as it is on that edge: opening and
    closing the card only changes the lane's width (rail → card → rail), so the
    content never flashes full-width before the bar comes back */
-body.has-dock[data-lrdl-side="left"] { padding-left: calc(var(--rail-lane, 54px) + 28px + var(--safe-left, 0px)); padding-right: 0; padding-bottom: 0; }
-body.has-dock[data-lrdl-side="right"] { padding-right: calc(var(--rail-lane, 54px) + 28px + var(--safe-right, 0px)); padding-left: 0; padding-bottom: 0; }
+body.has-dock[data-lrdl-side="left"] { --bleed-left: calc(var(--rail-lane, 54px) + 28px + var(--safe-left, 0px)); padding-left: var(--bleed-left); padding-right: 0; padding-bottom: 0; }
+body.has-dock[data-lrdl-side="right"] { --bleed-right: calc(var(--rail-lane, 54px) + 28px + var(--safe-right, 0px)); padding-right: var(--bleed-right); padding-left: 0; padding-bottom: 0; }
 /* the content column fills the lane-free width */
 body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
+body[data-edge="top"], body[data-edge="bottom"] { --bleed-left: 0px; --bleed-right: 0px; }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 
