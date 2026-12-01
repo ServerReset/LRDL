@@ -32,6 +32,8 @@
 .dock.is-floating.is-floating-wide {
   transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(1);
 }
+/* frozen copy of the previous shape while an orientation change crossfades */
+.dock-ghost { opacity: 1; pointer-events: none; }
 .dock.is-moving { will-change: transform; }
 .dock.is-morphing { overflow: hidden; }
 .dock.is-vertical { flex-direction: column; }

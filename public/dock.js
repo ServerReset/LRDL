@@ -330,12 +330,13 @@
 
     /* ── morph (reorient horizontal <-> vertical) ─────────────────────── */
     function morph(targetVertical) {
-      // One scale-FLIP straight to the final box. The element is resized and
-      // repositioned instantly to where it will live, then scaled from the old
-      // visual rect — so it never passes through a square/circle blob and never
-      // snaps at the end (no re-place, the final geometry is computed once).
-      const EASE = "cubic-bezier(0.3, 1.25, 0.4, 1)", DUR = 360;
+      // Orientation change, cleanly: the container alone animates from its old
+      // box to the final box (rounded rect, never a circle), while its items
+      // fade out and back in at the end. No duplicated bar, no stretched icons,
+      // and the final geometry is computed once — nothing snaps afterwards.
+      const DUR = 280;
       const first = nav.getBoundingClientRect();
+      const content = nav.querySelector(".dock-bar") || nav;
       const its = [...nav.querySelectorAll(".dock-link, .dock-gear")];
 
       vertical = targetVertical;
@@ -346,45 +347,49 @@
       const h = nav.offsetHeight;
       const dest = targetFor(edge, w, h);
 
-      // final geometry, applied before the animation starts
-      nav.classList.add("no-anim");
-      setBox(dest.x, dest.y);
+      nav.classList.add("no-anim", "is-morphing");
+      nav.style.setProperty("--dx", dest.x + "px");
+      nav.style.setProperty("--dy", dest.y + "px");
       void nav.offsetWidth;
       nav.classList.remove("no-anim");
       pos = { x: dest.x, y: dest.y, w, h };
 
-      const sx = w ? first.width / w : 1;
-      const sy = h ? first.height / h : 1;
-      const dx = first.left - dest.x;
-      const dy = first.top - dest.y;
-
-      nav.classList.add("is-morphing", "is-unfolding");
-      nav.style.transformOrigin = "top left";
       if (morphAnims) { morphAnims.forEach((a) => { try { a.cancel(); } catch (_) {} }); morphAnims = null; }
       if (morphAnim) { try { morphAnim.cancel(); } catch (_) {} }
       const active = activeNow();
       if (active) { active.style.transition = "none"; active.style.background = "var(--ink)"; }
       if (highlight) highlight.style.opacity = "0";
-      morphAnim = nav.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
-        { transform: "none" },
-      ], { duration: DUR, easing: EASE, fill: "both" });
 
-      morphEnd = () => {
+      const finish = () => {
         if (morphAnim) { try { morphAnim.cancel(); } catch (_) {} morphAnim = null; }
-        nav.classList.remove("is-morphing", "is-unfolding");
-        nav.style.transformOrigin = "";
-        its.forEach((el) => { el.style.transition = ""; el.style.transform = ""; });
+        nav.classList.remove("is-morphing");
         if (active) active.style.background = "";
         if (highlight) highlight.style.opacity = "";
         if (!targetVertical) lastH = { w, h };
-        // finalize without re-measuring: reserve the lane, then paint the active state
         applyBodyEdge();
         resetDodge();
         layoutAlong();
         moveHighlight(activeNow(), true);
+        if (!DS.motionOff()) {
+          const reveal = content.animate([
+            { opacity: 0, transform: "scale(0.985)" },
+            { opacity: 1, transform: "scale(1)" },
+          ], { duration: 200, easing: "cubic-bezier(0.3, 1.2, 0.4, 1)" });
+          setTimeout(() => { try { reveal.cancel(); } catch (_) {} }, 260);
+        }
+        content.style.opacity = "";
       };
-      morphTimer = setTimeout(() => { morphTimer = 0; const f = morphEnd; morphEnd = null; if (f) f(); }, DUR + 20);
+
+      if (DS.motionOff()) { finish(); return { w, h }; }
+
+      content.style.opacity = "0";
+      morphAnim = nav.animate([
+        { width: first.width + "px", height: first.height + "px", transform: `translate(${first.left}px, ${first.top}px)`, borderRadius: "22px" },
+        { width: w + "px", height: h + "px", transform: `translate(${dest.x}px, ${dest.y}px)`, borderRadius: targetVertical ? "30px" : "22px" },
+      ], { duration: DUR, easing: "cubic-bezier(0.3, 1.1, 0.4, 1)", fill: "both" });
+      morphAnim.onfinish = finish;
+      morphEnd = finish;
+      morphTimer = setTimeout(() => { morphTimer = 0; const f = morphEnd; morphEnd = null; if (f) f(); }, DUR + 80);
       return { w, h };
     }
 

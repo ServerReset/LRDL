@@ -313,6 +313,16 @@ behaviour follows automatically:
   released with the same real-time transition when the bar is picked up.
   `window.__dock.audit()` reports the invariant (`reserved`), plus visible and
   raw-box counts, so it can be checked live.
+- **The page wraps the dock.** With a side lane the content column fills the
+  lane-free width with a 16px gutter (left `108…1329` against a rail at `78`),
+  instead of shrinking into a centred column. A top/bottom bar also tightens
+  the first/last section padding, so there's no hero-sized gap under the bar
+  (measured 24px).
+- **Orientation changes morph the container, not a blob.** The bar animates its
+  box from the old rect straight to the final rect (rounded rect, never a
+  circle/squash), its items fade out and back in, and the final geometry is
+  computed once — verified the animated box lands exactly on the settled rect
+  (`1138×66@111,677`) for every drop permutation.
 - **Picked up = space released.** The moment a drag starts, the reserved band
   is dropped (`body.is-floating-dock { padding: 0 }`, 0.36s transition) and the
   page reclaims the width in real time. The bar also lifts, scales and expands
