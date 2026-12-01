@@ -341,8 +341,11 @@
 /* ── reflow: the page is full width; the sidebar dodges the components ── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); padding-bottom: 26px; }
 /* horizontal bars add page space at their edge (no lane, no band in the bar) */
-body.has-dock[data-edge="top"] { padding-top: calc(var(--bar-h, 66px) + 28px + var(--safe-top, 0px)); }
-body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--bar-h, 66px) + 28px + var(--safe-bottom, 0px)); padding-top: 0; }
+body.has-dock[data-edge="top"] { padding-top: calc(var(--bar-h, 66px) + 22px + var(--safe-top, 0px)); }
+body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--bar-h, 66px) + 22px + var(--safe-bottom, 0px)); padding-top: 0; }
+/* the first section's own 95px opener is too much under a top bar: the page
+   band already clears the bar, so the hero starts right below it */
+body.has-dock[data-edge="top"] #app > .section:first-child { padding-top: 0; }
 /* the content column is always full width — the rail/panel no longer narrows it */
 body[data-lrdl-lane] .wrap, body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
