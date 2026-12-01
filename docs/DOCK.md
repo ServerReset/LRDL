@@ -19,23 +19,26 @@ listed.
    height even for a section without subheadings, so the bar's end caps never
    change shape.
 8. Settings is the same element expanding into a card, not a separate popover.
-9. On large screens the settings card sits beside the content and the page
-   reflows around it.
+9. On wide screens (≥860px) the settings/contents card keeps a lane beside the
+   content, the page reflows around it, and the card stays a floating pop-up.
 10. Card placement on large screens: top edge → left, bottom edge → right,
     left/right edges keep their side. Never a centred pop-up.
 11. On a phone the settings card is a sheet/pop-up.
 12. Expanding/collapsing uses the universal overshoot (bounce) on its
-    position; the content never reflows while the shell moves.
+    position; the content never reflows while the shell moves, and the card
+    keeps its glass for the whole transition.
 13. Dodging is standard on every component — built into the component base.
-14. With the bar on the side, content wraps around it and the components it
-    crosses change width to fit around it — at every width, phones included.
+14. With the bar on the side, a lane is reserved for it at every width,
+    phones included, and the content sits beside it.
 15. With the bar on the top or bottom, content flows behind it — it is an
     overlay, not a reserved band.
-16. The space is released the instant the bar is picked up.
-17. The space is reserved on drop, before the bar lands.
-18. Hovering a side drop zone clears the space for it immediately.
-19. On a phone the settings/contents card is a pop-up (a sheet), never a
-    reserved lane; a side rail still wraps the content around itself.
+16. A side lane stays reserved while the bar is in your hand, so the content
+    never expands under the floating bar and then snaps back.
+17. Dropping at a side keeps the lane; dropping at the top/bottom releases it.
+18. There is no hover-only reservation: the lane is simply always there on a
+    side.
+19. On a phone the settings/contents card is a sheet, never a lane; the rail's
+    lane stays reserved underneath it.
 20. Fixed/sticky elements dodge a horizontal bar.
 21. The drop shadow counts as part of the component's footprint when dodging.
 22. The nav is built from the page's heading hierarchy in document order — a
@@ -51,14 +54,16 @@ listed.
     space runs out the subheadings collapse into the contents card first, then
     the headings do too, leaving only the contents button and the gear.
 28. Tapping a link animates the page between sections.
-29. The highlight can be picked up and dragged along the dock — the page scrubs
-    live and releasing settles on that section.
+29. Navigation is tap-only: tapping a section goes to it. Dragging the bar —
+    including by its active item — only moves the bar; it never scrubs or
+    slides the page.
 30. While dragging, a live drop preview appears — a generic placeholder, shown
     only near an edge, never in the middle.
 31. On a page with only one section, the bar is hidden.
 32. Toasts sit clear of the bar on every edge.
 33. It works down to 320px.
-34. The bar and its card use frosted glass.
+34. The bar and its card use frosted glass, and the card keeps that glass
+    through its open and close transition.
 35. Dock interactions have haptics.
 36. There is one shared drop-shadow language across the bar and components.
 37. Safe areas are respected on every edge — notch, rounded corners and home

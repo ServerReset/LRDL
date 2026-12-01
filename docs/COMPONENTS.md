@@ -271,7 +271,7 @@ UI.dock({
   gap: 3,
   dodge: true,                 // wrap-around reflow on side rails
   sheetBelow: 640,             // phones get a sheet card
-  cardAbove: 980,              // wide screens get a side-panel card
+  cardAbove: 860,              // wide screens get a side-panel card
   cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
   spy: true,
   defaultEdge: "auto",         // auto = device default
@@ -342,18 +342,15 @@ dock.audit();         // { visible, boxes } — components still under the bar
 `audit()` is the regression check: at every scroll position with the rail on a
 side, `visible` must be `0` (the wrap-around keeps content out of the lane).
 
-The active pill is both the current-section marker and a handle:
+Navigation is **tap-only**: tapping a section scrolls to it and updates the
+highlight. There is no scrub gesture. Dragging the bar — including from the
+active item or the contents/gear buttons — only moves the dock, so a drag
+never changes the page position.
 
-- drag it **along the bar** (staying inside the strip) → the page scrubs live,
-  release settles on that section;
-- pull it **clear of the bar** (past ~1.4× the bar's thickness) → the gesture
-  becomes a normal dock drag, so you can still relocate the bar by grabbing
-  wherever the pill happens to be. A drag that starts anywhere else on the bar
-  — including the contents and gear buttons — moves the dock.
-
-A side rail wraps the page at **every** width, phones included: the phone-only
-"pop-up" rule is for the settings/contents card, not for the rail. Components
-the rail crosses shift and shrink; the whole page is audited for it.
+A side rail reserves a **lane** at every width, phones included: the body gets
+a gutter for the rail, and the content sits beside it. While the bar is in your
+hand the lane stays reserved; dropping at a side keeps it, dropping at the
+top/bottom releases it. The phone settings/contents card is still a sheet.
 
 Safe areas are part of the geometry, not a CSS afterthought: `targetFor`,
 `cardTarget`, the lane padding and the drag clamp all read
@@ -375,37 +372,34 @@ It is a movable floating bar modelled on the front door's dock:
   order**, taking each section's `data-nav` / `data-icon` (which `UI.section`
   emits). Move or add a section and the bar follows automatically via a
   `MutationObserver` — no bar config to touch.
-- **Phone = pop-up.** On a phone (≤640px) the bar never pushes the page: no
-  lane, no dodging — it floats over the content at any edge (measured
-  `padding-left: 0`, `dodged: 0` with the rail at the left).
-- **Side rail = wrap-around.** On larger screens a left/right rail lets the
-  content use the full width, and each component it crosses **shrinks and
-  shifts** around it (margin + max-width: a card at the rail measured 347px vs
-  423px for its neighbours). Hovering a side during a drag previews that wrap
-  live (6 components dodged before release).
+- **Phone card = sheet; rail = lane.** On a phone (≤640px) the settings card
+  is a sheet. The rail itself still reserves its 82px lane (`padding-left: 82px`
+  at 390), so content never sits under it.
+- **Side rail = one reserved lane.** A left/right rail puts the content in a
+  gutter for as long as it is on that edge — no per-component shifts, and no
+  full-width flash when a card closes. The lane is 54px + 28px gap (+ safe
+  area).
 - **Horizontal bars float.** A top/bottom bar is an overlay — content scrolls
   behind it.
 - **Generic drop preview, near edges only.** Within 110px of an edge the bar
   shows an empty glass placeholder at that edge (no icons, no bar copy); in the
-  middle there is no preview at all. Hovering a side **already reserves its
-  lane** (`padding-left: 82px` measured before release), so the space is clear
-  before you drop — and dropping lands on the same 82px, no jump.
-- **Settings is never a pop-up on a wide screen.** ≥980px it docks beside the
-  content — the **top** edge pulls the card to the **left**, the **bottom**
-  edge to the **right** (side edges keep their side) — reserves its lane and the
-  page reflows to its own width (`@container page`). Phones keep the sheet.
+  middle there is no preview at all. A side lane is already reserved, so the
+  space never jumps on drop.
+- **Wide card = push + pop-up.** ≥860px the settings/contents card keeps a
+  lane beside the content and the page reflows around it, while the card stays
+  a floating rounded pop-up. The **top** edge pulls the card to the **left**,
+  the **bottom** edge to the **right** (side edges keep their side). Below 860
+  it is an overlay pop-up; phones keep the sheet.
 - **Default edge by device.** With no saved choice: computers (≥1024px) get
   the **top**, phones (≤640px) the **bottom**, landscape tablets (wide but not
   wide enough) the **side**. Resizing/rotating re-applies the default until you
   drag the bar yourself.
 - **The rail is slim** (54px: 40px items + 5px padding).
-- **Too many items → the strip scrolls.** Instead of shrinking icons to
-  nothing, the bar caps at the viewport and its item strip scrolls (hidden
-  scrollbars, edge fades). Scrolling the page keeps the active item in view;
-  holding a dragged bar near an edge auto-scrolls the strip.
-- **Grab the highlight.** The active pill is a handle: drag it along the dock
-  and the page scrubs to each section live; release to settle there (tap still
-  navigates).
+- **Too many items → collapse, never scroll.** The bar reserves the
+  subheading row, then hides subheadings into the contents card, then hides the
+  headings too, leaving the contents button and gear (see the ladder above).
+- **Tap to navigate.** Tapping a section scrolls to it. The active item is a
+  normal tap target — dragging anywhere on the bar only moves the dock.
 - **Live drop preview.** While dragging, a translucent copy of the bar (with
   the highlight on your current section) previews the target edge; it follows
   the page as you scroll.
@@ -415,9 +409,11 @@ It is a movable floating bar modelled on the front door's dock:
   measures its labelled row against the viewport and drops to icon-only the
   moment it wouldn't fit, then shrinks the icons (46 → 30px) until the row
   fits. A vertical rail shrinks its icons until it fits the height.
-- **Settings docks beside the page** on wide screens (≥980px): the card becomes
-  a side panel, reserves a gutter and the content reflows into the smaller
-  container (grids drop columns, heads stack). Narrow screens keep the sheet.
+- **Settings docks beside the page** on wide screens (≥860px): the card
+  reserves a gutter and the content reflows into the smaller container (grids
+  drop columns, heads stack), while the card stays a floating pop-up. Narrow
+  screens overlay it; phones keep the sheet. The card's glass is a fixed-size
+  layer clipped by the animating shell, so it stays frosted through the move.
 - **One section, no bar.** If auto-nav would only produce a single item the
   dock hides itself and gives the page its space back.
 - **Scrolling never moves the bar.** It is anchored to the visible viewport
