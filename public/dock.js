@@ -132,7 +132,7 @@
       </div>
       <div class="dock-subs" id="lrdl-subs" aria-label="Subsections"></div>
       <section class="dock-card dock-settings" id="lrdl-settings" aria-label="${esc(cfg.settingsTitle)}" hidden>
-        <div class="settings-head"><h2>${esc(cfg.settingsTitle)}</h2><button class="sheet-close" type="button" aria-label="Close settings">×</button></div>
+        <div class="settings-head"><div class="card-titles"><span class="card-kicker">Make it yours</span><h2>${esc(cfg.settingsTitle)}</h2></div><button class="sheet-close" type="button" aria-label="Close settings">×</button></div>
         <fieldset class="set-group"><legend>Theme</legend>
           <div class="segset" data-pref="theme"><button type="button" data-theme-choice="auto">Auto</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button></div>
         </fieldset>
