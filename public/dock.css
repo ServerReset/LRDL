@@ -33,9 +33,6 @@
   box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.55), var(--shadow);
   transition: transform 0.2s var(--spring), box-shadow 0.2s var(--ease);
 }
-.dock.is-floating.is-floating-wide {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(1);
-}
 .dock.is-moving { will-change: transform; }
 .dock.is-morphing { overflow: hidden; }
 
@@ -103,8 +100,7 @@
 }
 .dock.is-ready .dock-highlight { opacity: 1; }
 /* the active pill is the handle: grab it and drag along the dock */
-.dock-link[aria-current="page"] { cursor: grab; }
-.dock.is-hl-dragging .dock-link[aria-current="page"] { cursor: grabbing; }
+.dock-link[aria-current="page"] { cursor: pointer; }
 
 /* drop-zone ghost shown while dragging */
 .dock-zone {

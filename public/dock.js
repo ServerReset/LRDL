@@ -63,7 +63,6 @@
     };
     let pos = { x: 0, y: 0, w: 0, h: 0 };
     let drag = null;           // bar drag
-    let hl = null;             // highlight drag
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
     let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
@@ -682,9 +681,11 @@
       if (animate) P.set("edge", edge);
       reflect();
       const from = nav.getBoundingClientRect();
+      const startRadius = getComputedStyle(nav).borderTopLeftRadius;
       const wasV = nav.classList.contains("is-vertical");
       const targetV = isVertical(edge);
       fit();
+      const endRadius = getComputedStyle(nav).borderTopLeftRadius;
       const w = nav.offsetWidth, h = nav.offsetHeight;
       const t = targetFor(edge, w, h);
       pos = { x: t.x, y: t.y, w, h };
@@ -709,8 +710,8 @@
         faded.forEach((el) => { el.style.opacity = "0"; });
         nav.classList.add("is-morphing");
         snapAnim = nav.animate([
-          { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)`, borderRadius: "22px" },
-          { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: targetV ? "30px" : "22px" },
+          { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)`, borderRadius: startRadius },
+          { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },
         ], { duration: 280, easing: "cubic-bezier(0.3, 1.12, 0.4, 1)", fill: "both" });
         snapAnim.onfinish = () => {
           try { snapAnim.cancel(); } catch (_) {}
@@ -1023,25 +1024,14 @@
           ], { duration: 240, easing: "cubic-bezier(0.3, 1.2, 0.4, 1)" });
         }
       }
-      nav.classList.toggle("is-floating-wide", nav.offsetWidth > viewport().w * 0.55);
     }
     function floatOff() {
       state.floating = false;
-      nav.classList.remove("is-floating", "is-floating-wide");
+      nav.classList.remove("is-floating");
       resetDodge();
     }
 
     /* ── gestures ──────────────────────────────────────────────────── */
-    function nearestLink(x, y) {
-      let best = null, bestD = Infinity;
-      itemsEl.querySelectorAll(".dock-link").forEach((a) => {
-        const r = a.getBoundingClientRect();
-        const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-        const d = inside ? 0 : Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
-        if (d < bestD) { bestD = d; best = a; }
-      });
-      return best;
-    }
     function chooseEdge(x, y) {
       const s = insets();
       const { w: vw, h: vh } = viewport();
@@ -1092,55 +1082,15 @@
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || state.expanded) return;
       if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
-      const active = e.target.closest && e.target.closest('.dock-link[aria-current="page"]');
-      const touch = e.pointerType === "touch";
-      if (active && highlight) {
-        hl = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, moved: false, touch, link: null };
-        try { nav.setPointerCapture(e.pointerId); } catch (_) {}
-        return;
-      }
       const r = nav.getBoundingClientRect();
-      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, x: e.clientX, y: e.clientY, moved: false, touch, vx: 0, vy: 0, t: performance.now() };
+      drag = {
+        id: e.pointerId, sx: e.clientX, sy: e.clientY,
+        ox: r.left, oy: r.top, x: e.clientX, y: e.clientY,
+        moved: false, touch: e.pointerType === "touch", vx: 0, vy: 0, t: performance.now(),
+      };
     });
 
     document.addEventListener("pointermove", (e) => {
-      if (hl && e.pointerId === hl.id) {
-        hl.x = e.clientX; hl.y = e.clientY;
-        if (!hl.moved) {
-          const dx = e.clientX - hl.sx, dy = e.clientY - hl.sy;
-          if (Math.hypot(dx, dy) > (hl.touch ? 12 : 6)) {
-            hl.moved = true;
-            nav.classList.add("is-hl-dragging");
-            highlight.style.transition = "none";
-          }
-        }
-        if (hl.moved) {
-          const br = bar.getBoundingClientRect();
-          const out = isVertical()
-            ? Math.max(br.left - e.clientX, e.clientX - br.right, 0)
-            : Math.max(br.top - e.clientY, e.clientY - br.bottom, 0);
-          const band = (isVertical() ? br.width : br.height) * 1.4 + 12;
-          if (out > band) {
-            const { id, sx, sy, touch } = hl;
-            hl = null;
-            nav.classList.remove("is-hl-dragging");
-            if (highlight) highlight.style.transition = "";
-            drag = { id, sx, sy, ox: 0, oy: 0, x: e.clientX, y: e.clientY, moved: false, touch, vx: 0, vy: 0, t: performance.now() };
-            beginDrag(e);
-            dragMove(e);
-            return;
-          }
-          const link = nearestLink(e.clientX, e.clientY);
-          if (link && link !== hl.link) {
-            hl.link = link;
-            moveHighlight(link, true);
-            const id = (link.getAttribute("href") || "").slice(1);
-            const sec = id ? document.getElementById(id) : null;
-            if (sec) sec.scrollIntoView({ behavior: "auto", block: "start" });
-          }
-        }
-        return;
-      }
       if (!drag || e.pointerId !== drag.id) return;
       if (!drag.moved) {
         const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
@@ -1151,25 +1101,6 @@
     });
 
     document.addEventListener("pointerup", (e) => {
-      if (hl && e.pointerId === hl.id) {
-        const d = hl; hl = null;
-        nav.classList.remove("is-hl-dragging");
-        if (highlight) highlight.style.transition = "";
-        try { nav.releasePointerCapture(e.pointerId); } catch (_) {}
-        if (d.moved && d.link) {
-          suppress = true;
-          setTimeout(() => { suppress = false; }, 220);
-          const item = state.tree.find((r) => "#" + r.id === d.link.getAttribute("href"));
-          const target = item || (d.link.getAttribute("href") || "").slice(1);
-          if (item) goTo(item); else {
-            const el = document.getElementById(target);
-            if (el) el.scrollIntoView({ behavior: DS.motionOff() ? "auto" : "smooth", block: "start" });
-          }
-          spyLocked = performance.now() + 900;
-          setActive(d.link, true);
-        }
-        return;
-      }
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved;
       drag = null;
@@ -1185,9 +1116,9 @@
     });
 
     document.addEventListener("pointercancel", () => {
-      drag = null; hl = null;
+      drag = null;
       state.dragging = false;
-      nav.classList.remove("is-dragging", "is-hl-dragging", "no-anim");
+      nav.classList.remove("is-dragging", "no-anim");
       floatOff();
       preview(null);
     });
