@@ -60,7 +60,10 @@ listed.
 30. While dragging, a live drop preview appears — a generic placeholder, shown
     only near an edge, never in the middle.
 31. On a page with only one section, the bar is hidden.
-32. Toasts sit clear of the bar on every edge.
+32. Toasts live in the content area and are offset by it: beside a side lane
+    or an open card, above a bottom bar, below a top bar, clear of the safe
+    areas. They size to their message (wrapping on a phone) instead of using a
+    fixed width, and they animate in and collapse out with the stack.
 33. It works down to 320px.
 34. The bar and its card use frosted glass, and the card keeps that glass
     through its open and close transition.

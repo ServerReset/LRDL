@@ -342,6 +342,14 @@ dock.audit();         // { visible, boxes } — components still under the bar
 `audit()` is the regression check: at every scroll position with the rail on a
 side, `visible` must be `0` (the reserved lane keeps content out of the rail).
 
+Toasts (`DS.toast`) are a content-area overlay, not a viewport-centred box:
+`applyBody` publishes `--toast-l/r/t/b` from the rail or card lane, the bar's
+edge and the safe insets, and the host spans exactly that space. Toasts are
+content-sized (180–520px, wrapping on a phone), centred in what is left, and
+the host slides (0.28s) when the bar or card moves. Each toast grows from zero
+height with a spring fade, and dismissing collapses its height so the stack
+closes instead of jumping.
+
 Navigation is **tap-only**: tapping a section scrolls to it and updates the
 highlight. There is no scrub gesture. Dragging the bar — including from the
 active item or the contents/gear buttons — only moves the dock, so a drag
