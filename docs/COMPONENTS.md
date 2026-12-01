@@ -261,6 +261,19 @@ UI.dock({
 });
 ```
 
+The returned handle is the live element plus a small API:
+
+```js
+const dock = UI.dock({ ... });
+dock.place("left");   // move it (same path as a drop)
+dock.open(); dock.close(); dock.toggle();
+dock.refresh();       // re-read sections after a DOM change
+dock.audit();         // { visible, boxes } — components still under the bar
+```
+
+`audit()` is the regression check: at every scroll position with the rail on a
+side, `visible` must be `0` (the wrap-around keeps content out of the lane).
+
 It is a movable floating bar modelled on the front door's dock:
 
 - **Drag to any edge.** Pick it up and release — it snaps to the nearest edge
