@@ -66,7 +66,7 @@
     let hl = null;             // highlight drag
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
-    let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, trap = null;
+    let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
     function viewport() {
@@ -152,7 +152,21 @@
         <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>
       </section>
       <section class="dock-card dock-outline" id="lrdl-outline" aria-label="${esc(cfg.contentsTitle)}" hidden>
-        <div class="settings-head"><h2>${esc(cfg.contentsTitle)}</h2><button class="sheet-close" type="button" aria-label="Close contents">×</button></div>
+        <div class="outline-top">
+          <div class="outline-head">
+            <div class="outline-titles">
+              <span class="outline-kicker">On this page</span>
+              <h2>${esc(cfg.contentsTitle)}</h2>
+            </div>
+            <button class="sheet-close" type="button" aria-label="Close contents">×</button>
+          </div>
+          <div class="outline-now" aria-live="polite">
+            <span class="outline-now-no" id="lrdl-now-no">01</span>
+            <span class="outline-now-title" id="lrdl-now-title">Top</span>
+            <span class="outline-now-meta" id="lrdl-now-meta">1 / 1</span>
+          </div>
+          <div class="outline-progress" aria-hidden="true"><span id="lrdl-progress"></span></div>
+        </div>
         <div class="outline-list" id="lrdl-outline-list"></div>
       </section>`;
     document.body.appendChild(nav);
@@ -166,6 +180,11 @@
     const settingsPanel = nav.querySelector(".dock-settings");
     const outlinePanel = nav.querySelector(".dock-outline");
     const outlineList = nav.querySelector(".outline-list");
+    const nowNo = nav.querySelector("#lrdl-now-no");
+    const nowTitle = nav.querySelector("#lrdl-now-title");
+    const nowMeta = nav.querySelector("#lrdl-now-meta");
+    const progressBar = nav.querySelector("#lrdl-progress");
+    const outlineTop = nav.querySelector(".outline-top");
     const closeBtns = [...nav.querySelectorAll(".sheet-close")];
 
     const zone = document.createElement("div");
@@ -249,16 +268,23 @@
       root.children.forEach((child) => subsEl.appendChild(makeLink(child, "dock-sub")));
     }
 
-    function outlineRow(item, level) {
-      return `<a class="outline-row lv${level}" href="#${esc(idOf(item))}" data-id="${esc(idOf(item))}"><span class="outline-dot" aria-hidden="true"></span><span>${esc(item.label)}</span></a>`;
+    const pad2 = (n) => String(n).padStart(2, "0");
+    function outlineRow(item, level, no, count) {
+      return `<a class="outline-row lv${level}" href="#${esc(idOf(item))}" data-id="${esc(idOf(item))}">` +
+        `<span class="outline-no" aria-hidden="true">${esc(no)}</span>` +
+        `<span class="outline-label">${esc(item.label)}</span>` +
+        (count != null ? `<span class="outline-count">${count}</span>` : "") +
+        `</a>`;
     }
     function renderOutline() {
       const rows = [];
-      state.tree.forEach((l1) => {
-        rows.push(outlineRow(l1, 1));
-        l1.children.forEach((l2) => {
-          rows.push(outlineRow(l2, 2));
-          l2.children.forEach((l3) => rows.push(outlineRow(l3, 3)));
+      state.tree.forEach((l1, i1) => {
+        const n2 = l1.children.length;
+        const n3 = l1.children.reduce((n, l2) => n + l2.children.length, 0);
+        rows.push(outlineRow(l1, 1, pad2(i1 + 1), n2 || n3 ? n2 + n3 : null));
+        l1.children.forEach((l2, i2) => {
+          rows.push(outlineRow(l2, 2, `${pad2(i1 + 1)}.${pad2(i2 + 1)}`, null));
+          l2.children.forEach((l3) => rows.push(outlineRow(l3, 3, "", null)));
         });
       });
       outlineList.innerHTML = rows.join("");
@@ -388,6 +414,17 @@
         a.classList.toggle("is-current", on);
         if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
       });
+      if (root) {
+        const idx = state.tree.indexOf(root) + 1;
+        if (nowNo) nowNo.textContent = pad2(idx);
+        if (nowTitle) nowTitle.textContent = root.label;
+        if (nowMeta) nowMeta.textContent = `${idx} / ${state.tree.length}`;
+      }
+      if (progressBar) {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const p = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
+        progressBar.style.transform = `scaleX(${p.toFixed(4)})`;
+      }
     }
     function spy() {
       spyRaf = 0;
@@ -479,6 +516,10 @@
       body.style.setProperty("--dock-clear-y", v ? "0px" : h + 14 + (state.edge === "top" ? s.t : s.b) + "px");
       body.style.setProperty("--dock-clear-top", state.edge === "top" ? h + 14 + s.t + "px" : "0px");
       body.style.setProperty("--dock-clear-bottom", state.edge === "bottom" ? h + 14 + s.b + "px" : "0px");
+      // anchors land below an overlay bar instead of under it
+      const barH = state.expanded ? 0 : h;
+      document.documentElement.style.scrollPaddingTop = state.edge === "top" ? (barH + 14 + s.t) + "px" : "0px";
+      document.documentElement.style.scrollPaddingBottom = state.edge === "bottom" ? (barH + 14 + s.b) + "px" : "0px";
       if (state.expanded && state.cardSide) {
         body.dataset.lrdlLane = state.cardSide;
         body.style.setProperty("--lrdl-lane", w + "px");
@@ -765,6 +806,7 @@
       if (cardMove) { try { cardMove.cancel(); } catch (_) {} cardMove = null; }
       clearTimeout(settledTimer);
       clearTimeout(closeTimer);
+      clearTimeout(outlineTimer);
     }
     function openCard(mode) {
       if (state.expanded) {
@@ -790,7 +832,13 @@
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
       trap.activate();
       DS.haptic(6);
-      if (DS.motionOff()) { nav.classList.add("is-settled"); moveHighlight(activeNow(), true); return; }
+      if (DS.motionOff()) {
+        nav.classList.add("is-settled");
+        markCurrent();
+        if (mode === "outline") revealOutlineCurrent();
+        moveHighlight(activeNow(), true);
+        return;
+      }
       cancelCardMotion();
       nav.classList.add("is-animating");
       cardAnim = nav.animate([
@@ -802,6 +850,11 @@
         { transform: `translate(${card.x}px, ${card.y}px)` },
       ], { duration: 380, easing: "cubic-bezier(0.34, 1.52, 0.5, 1)", fill: "both" });
       settledTimer = setTimeout(() => nav.classList.add("is-settled"), 70);
+      // the lane reflow moves the page headings; wait for it before deciding
+      // which row is current and scrolling the list to it
+      if (mode === "outline") {
+        outlineTimer = setTimeout(() => { markCurrent(); revealOutlineCurrent(); }, 340);
+      }
       cardAnim.onfinish = () => {
         try { cardAnim.cancel(); } catch (_) {}
         try { cardMove.cancel(); } catch (_) {}
@@ -810,6 +863,15 @@
         nav.classList.add("is-settled");
         applyBody();
       };
+    }
+    function revealOutlineCurrent() {
+      requestAnimationFrame(() => {
+        const cur = outlineList.querySelector(".outline-row.is-current");
+        if (!cur) return;
+        const head = outlineTop ? outlineTop.offsetHeight : 0;
+        const top = cur.offsetTop - head - 14;
+        outlinePanel.scrollTo({ top: Math.max(0, top), behavior: DS.motionOff() ? "auto" : "smooth" });
+      });
     }
     function switchCard(mode) {
       if (!state.expanded || state.mode === mode) return;

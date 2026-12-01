@@ -905,3 +905,109 @@ body.toasts-hidden .lrdl-toasts { opacity: 0; pointer-events: none; }
 
 /* ── spacer ───────────────────────────────────────────────────────────── */
 .spacer { display: block; height: var(--s4); }
+
+
+/* ── the app's clothes, turned up ─────────────────────────────────────────
+   The same paper / ink / sun language: offset shadows, strong borders and
+   editorial type. These rules refine the shared components; nothing here
+   changes their markup or behaviour. */
+
+/* paper bands give the long page a rhythm */
+.section:nth-of-type(even) { background: color-mix(in srgb, var(--ink) 3.4%, transparent); }
+
+/* buttons: a real edge, and a lift on hover */
+.btn { box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 22%, transparent); }
+.btn:hover { box-shadow: 4px 4px 0 var(--ink); }
+.btn-ghost, .btn-plain { box-shadow: none; }
+.btn-ghost:hover, .btn-plain:hover { box-shadow: 3px 3px 0 var(--ink); }
+.btn:active { box-shadow: 1px 1px 0 var(--ink); }
+
+/* chips and tags */
+.chip { border-width: 2px; }
+.chip.is-on { box-shadow: 2px 2px 0 var(--sun); }
+.tag { border-width: 2px; }
+
+/* surfaces lift when you touch them */
+.panel { transition: transform 0.18s var(--spring), box-shadow 0.18s var(--ease); }
+.panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover, var(--shadow-l)); }
+.block { transition: transform 0.18s var(--spring), box-shadow 0.18s var(--ease); }
+.block:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover, var(--shadow-l)); }
+
+/* badges read as little stamps */
+.badge { border: 2px solid var(--ink); padding: 3px 9px; font-weight: 800; letter-spacing: 0.02em; }
+
+/* alerts: a thick coloured spine */
+.alert { border-left-width: 8px; }
+
+/* progress: a fatter, warmer bar */
+.progress { height: 12px; }
+.progress > span { background: linear-gradient(90deg, var(--mint), var(--sun) 58%, var(--rust)); }
+
+/* table: an ink header over a paper grid */
+.table th {
+  background: var(--ink); color: var(--paper);
+  border-bottom: 0; padding: 12px 14px; letter-spacing: 0.12em;
+}
+.table td { padding: 12px 14px; font-variant-numeric: tabular-nums; }
+.table tbody tr:hover { background: color-mix(in srgb, var(--sun) 32%, transparent); }
+
+/* tabs: the active one is a real sticker */
+.tab[aria-selected="true"] { box-shadow: 2px 2px 0 var(--sun); }
+.tablist { box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 18%, transparent); }
+
+/* quote: an oversized mark, then the words */
+.quote {
+  position: relative; padding: 30px 0 0 0; border-left: 0;
+}
+.quote::before {
+  content: "\201C"; position: absolute; left: -8px; top: -30px;
+  font-family: var(--serif); font-weight: 700; font-size: 110px; line-height: 1;
+  color: var(--rust); opacity: 0.9; pointer-events: none;
+}
+.quote p { font-size: clamp(22px, 2.6vw, 32px); line-height: 1.24; max-width: 32ch; }
+.quote figcaption { margin-top: 4px; padding-top: 10px; border-top: 2px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+
+/* steps: a connected run of numbered stones */
+.steps { position: relative; }
+.steps::before {
+  content: ""; position: absolute; left: 17px; top: 26px; bottom: 26px;
+  width: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.step { z-index: 1; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; padding: 14px 0; }
+.step + .step { border-top: 0; }
+.step-num {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--sun); color: var(--on-bright);
+  font: 800 12px/1 var(--sans); box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* CTA: a sun sticker you could peel off the page */
+.cta {
+  border-width: 3px;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--ink) 4%, transparent) 14px 15px),
+    linear-gradient(135deg, var(--sun-1), var(--sun) 58%, var(--sun-3));
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.cta b { color: var(--on-bright); }
+
+/* empty states: a place-holder with presence */
+.empty-state {
+  border: 2px dashed color-mix(in srgb, var(--ink) 32%, transparent);
+  border-radius: var(--r4);
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+}
+.empty-state .empty-icon {
+  width: 54px; height: 54px; display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--sun); color: var(--on-bright);
+  font-size: 24px; box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* fields: a firm focus */
+.field input:not([type="hidden"]):focus,
+.field select:focus,
+.inline-form input:focus {
+  box-shadow: 3px 3px 0 var(--sun), var(--focus-ring);
+}

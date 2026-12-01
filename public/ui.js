@@ -122,22 +122,22 @@
   // A group is one subheading inside a section; a demo is one component under
   // that subheading. Together with the section's h2 they form the page's
   // heading → subheading → sub-subheading tree that the dock navigates.
-  UI.group = ({ id = "", title = "", lead = "", body = "", cls = "" }) => `
+  UI.group = ({ id = "", title = "", lead = "", meta = "", body = "", cls = "" }) => `
     <section class="group ${cls}"${id ? ` aria-labelledby="${esc(id)}"` : ""}>
-      ${title ? `<h3 class="h3 group-head"${id ? ` id="${esc(id)}"` : ""}>${title}</h3>` : ""}
+      ${title ? `<header class="group-head"><span class="group-no" aria-hidden="true"></span><h3 class="h3 group-title"${id ? ` id="${esc(id)}"` : ""}>${title}</h3><span class="group-rule" aria-hidden="true"></span>${meta ? `<span class="group-meta">${esc(meta)}</span>` : ""}</header>` : ""}
       ${lead ? `<p class="group-lead">${lead}</p>` : ""}
       ${body}
     </section>`;
 
   UI.demo = ({ id = "", title = "", body = "", cls = "" }) => `
     <div class="demo ${cls}">
-      ${title ? `<h4 class="h4 demo-head"${id ? ` id="${esc(id)}"` : ""}>${title}</h4>` : ""}
+      ${title ? `<div class="demo-head"><span class="demo-no" aria-hidden="true"></span><h4 class="h4 demo-title"${id ? ` id="${esc(id)}"` : ""}>${title}</h4></div>` : ""}
       ${body}
     </div>`;
 
-  UI.section = ({ id = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true, nav = "", icon = "" }) => {
+  UI.section = ({ id = "", index = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true, nav = "", icon = "" }) => {
     const headHTML = head && (kicker || title || note || action)
-      ? UI.sectionHead({ kicker, title, lead, note, action })
+      ? UI.sectionHead({ index, kicker, title, lead, note, action })
       : "";
     const label = nav || (title ? String(title).replace(/<[^>]+>/g, "").trim() : "");
     const attrs = `${id ? ` id="${id}"` : ""}${label ? ` data-nav="${esc(label)}"` : ""}${icon ? ` data-icon="${esc(icon)}"` : ""}`;
@@ -842,8 +842,8 @@
     `<div class="hero-actions ${cls}" data-lrdl>${Array.isArray(items) ? items.join("") : items}</div>`;
 
   // UI.sectionHead — kicker / title / lead / note / action, used by UI.section.
-  UI.sectionHead = ({ kicker = "", title = "", lead = "", note = "", action = "" } = {}) =>
-    `<div class="section-head"><div>${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<h2 class="h2 rise">${title}</h2>` : ""}${lead ? `<p class="section-lead rise">${lead}</p>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`;
+  UI.sectionHead = ({ index = "", kicker = "", title = "", lead = "", note = "", action = "" } = {}) =>
+    `<div class="section-head">${index ? `<span class="section-no rise" aria-hidden="true">${esc(index)}</span>` : ""}<div class="section-main">${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<h2 class="h2 rise">${title}</h2>` : ""}${lead ? `<p class="section-lead rise">${lead}</p>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`;
 
   // UI.text — one typographic component: display | title | lead | body | meta | eyebrow
   UI.text = ({ as = "", size = "body", text = "", lines = [], cls = "" } = {}) => {

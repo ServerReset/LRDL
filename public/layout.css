@@ -5,16 +5,52 @@
 .section { padding: clamp(56px, 7vw, 104px) 0 0; }
 .section > .wrap { position: relative; }
 
-.section-head { display: grid; gap: clamp(14px, 2vw, 22px); align-items: end; margin-bottom: clamp(24px, 3vw, 40px); }
-.section-head .btn { justify-self: start; }
-/* reflow by the content's own width (container), not the viewport — so a docked
-   side panel makes the page reflow instead of squeezing the wide layout */
+/* A section opens like a chapter: a rule, a huge index, the title and the lead.
+   The index is per-section (passed in), not a counter, so the hero can stay
+   unnumbered without shifting everything. */
+.section { counter-reset: grp; }
+.section-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(18px, 2.6vw, 34px);
+  row-gap: 8px;
+  align-items: start;
+  padding: clamp(16px, 2vw, 22px) 0 clamp(22px, 3vw, 34px);
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: clamp(30px, 4vw, 50px);
+}
+.section-no {
+  grid-row: 1 / span 3;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(58px, 7.6vw, 104px);
+  line-height: 0.74;
+  letter-spacing: -0.06em;
+  color: var(--rust);
+  font-variant-numeric: lining-nums;
+  padding-top: 4px;
+}
+.section-main { min-width: 0; display: grid; justify-items: start; }
+.section-head .kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0; background: none; color: var(--rust);
+  font: 800 9.5px/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase;
+}
+.section-head .kicker::before { content: ""; width: 26px; height: 2px; background: var(--rust); }
+.section-head .h2 { font-size: clamp(40px, 5.4vw, 74px); margin-top: 8px; }
+.section-lead { margin: 12px 0 0; max-width: 48ch; color: var(--ink-soft); font-size: clamp(16px, 1.5vw, 19px); line-height: 1.45; }
+.section-note { grid-column: 2; margin: 0; max-width: 38ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+.section-head .btn { grid-column: 2; justify-self: start; }
 @container page (min-width: 900px) {
-  .section-head { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(28px, 4vw, 56px); }
+  .section-note { justify-self: end; text-align: right; align-self: end; }
   .section-head .btn { justify-self: end; }
 }
-.section-note { margin: 0 0 4px; max-width: 38ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
-.section-lead { margin: 12px 0 0; max-width: 52ch; color: var(--ink-soft); font-size: clamp(16px, 1.7vw, 20px); line-height: 1.45; }
+@media (max-width: 620px) {
+  .section-head { grid-template-columns: minmax(0, 1fr); }
+  .section-no { grid-row: auto; font-size: clamp(44px, 13vw, 64px); padding-top: 0; }
+  .section-note, .section-head .btn { grid-column: 1; }
+}
 
 /* ── grids + stacks + clusters — fill the row on large screens ────────── */
 .auto-grid { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 260px)), 1fr)); }
@@ -110,9 +146,39 @@
 .final .btn:hover { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 
 /* ── heading hierarchy: section → group → component ───────────────────── */
-.group { margin-top: clamp(30px, 3.6vw, 46px); }
+.group { margin-top: clamp(30px, 3.4vw, 44px); counter-reset: demo; }
 .group:first-child { margin-top: 0; }
-.group-head { margin-bottom: 12px; }
-.group-lead { margin: -6px 0 16px; max-width: 62ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
-.demo { min-width: 0; }
-.demo-head { margin-bottom: 8px; }
+.group { counter-increment: grp; }
+.group-head {
+  display: flex; align-items: baseline; gap: 12px;
+  margin: 0 0 6px; padding-top: 2px;
+}
+.group-no {
+  font: 800 9.5px/1 var(--sans); letter-spacing: 0.12em;
+  color: var(--rust); font-variant-numeric: tabular-nums;
+  min-width: 22px; padding-top: 2px;
+}
+.group-no::before { content: counter(grp, decimal-leading-zero); }
+.group-title { margin: 0; font-size: clamp(23px, 2.3vw, 28px); }
+.group-rule { flex: 1 1 auto; height: 2px; background: color-mix(in srgb, var(--ink) 15%, transparent); align-self: center; }
+.group-meta {
+  font: 800 8.5px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-soft); white-space: nowrap; padding-top: 2px;
+}
+.group-lead { margin: 0 0 18px 34px; max-width: 60ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+
+/* every component gets a numbered specimen label above it */
+.demo { min-width: 0; counter-increment: demo; }
+.demo-head {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 10px; padding-bottom: 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.demo-no {
+  display: grid; place-items: center; width: 19px; height: 19px; flex: none;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  border-radius: 4px;
+  font: 800 8px/1 var(--sans); letter-spacing: 0.04em; color: var(--ink-soft);
+}
+.demo-no::before { content: counter(demo, decimal-leading-zero); }
+.demo-title { margin: 0; color: var(--ink-soft); }
