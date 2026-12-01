@@ -207,8 +207,19 @@ A deliberately **small** set — fewer, higher-quality components, not a kitchen
 sink:
 
 ```js
-UI.section({ id, kicker, title, lead, note, action, body, cls, head })
-// <section> + .section-head (kicker / h2 / optional .section-lead) + note/action.
+UI.section({ id, index, kicker, title, lead, note, action, body, cls, head })
+// <section> + a chapter-opener .section-head. `index` ("01") is the huge rust
+// numeral; `kicker` is the small ruled label above the title; `lead` is the
+// sentence under it. The head is framed by two full-width rules.
+
+UI.group({ id, title, lead, meta, body })
+// One subheading inside a section: an automatically numbered group head
+// (01, 02 … per section) with a rule and an optional count ("3 components"),
+// the lead, then the components.
+
+UI.demo({ id, title, body })
+// One component under a group: a numbered specimen label (01, 02 … per group)
+// with a hairline, then the component itself.
 
 UI.card({ variant, ... })
 // One card, three variants:
@@ -217,6 +228,10 @@ UI.card({ variant, ... })
 //   variant:"sun"               → a sun callout    (body)
 
 UI.marquee(words)   // the scrolling sun band
+
+// The page hierarchy the dock reads: h2 (section) → h3[id] (group) →
+// h4[id] (component). Sections are numbered with `index`; groups and demos get
+// their numbers from CSS counters, so adding one renumbers the rest.
 ```
 
 Everything else is the primitives + controls + the dock. The CSS classes
@@ -293,6 +308,20 @@ chronological list of every heading, subheading and sub-subheading. Tapping a
 row scrolls there and closes the card; the current item is marked. Settings and
 contents share the same expanding element and card geometry. The cards may
 scroll vertically when their list is long; only the bar itself never scrolls.
+
+The outline is dressed like a printed table of contents:
+
+- a **sticky header** ("On this page" / Contents) that stays while the list
+  scrolls;
+- a sun **now sticker** with the current chapter's number, its title and
+  `4 / 9`;
+- a thin **scroll-progress rule** under it, filled with rust → sun → mint;
+- chapters numbered `01`, `02` … in serif with count badges (`8` entries);
+- groups numbered `04.01` etc.; components indented with a bullet;
+- the current **chapter is an ink sticker**, the current **group a sun one**,
+  the current **component mint** — all with hard offset shadows.
+
+See [`media/outline.mp4`](media/outline.mp4) for the interaction.
 
 The returned handle is the live element plus a small API:
 
