@@ -685,7 +685,7 @@
     const set = (k, v) => { const o = all(); o[k] = v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) {} apply(); };
     const reset = () => { try { localStorage.removeItem(KEY); } catch (_) {} apply(); };
     apply();
-    return { get: (k) => all()[k], all, set, apply, reset, KEY, DEFAULTS };
+    return { get: (k) => all()[k], stored: (k) => read()[k], all, set, apply, reset, KEY, DEFAULTS };
   })();
 
   /* ── haptics on every interactive component (guarded; no-op on desktop) ── */

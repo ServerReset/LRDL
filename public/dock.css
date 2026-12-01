@@ -66,17 +66,23 @@
 /* drop-zone ghost shown while dragging */
 .dock-zone {
   position: fixed; z-index: 59; pointer-events: none;
+  display: flex; align-items: center; gap: 3px; padding: 7px;
   border: 2px dashed var(--ink); border-radius: var(--pill);
-  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: 0 0 0 8px color-mix(in srgb, var(--sun) 18%, transparent);
-  opacity: 0;
+  opacity: 0; overflow: hidden;
   transition: opacity var(--dur) var(--ease), left var(--dur) var(--ease), top var(--dur) var(--ease),
     width var(--dur) var(--ease), height var(--dur) var(--ease);
 }
+.dock-zone[data-edge="left"], .dock-zone[data-edge="right"] { flex-direction: column; }
+.dock-zone .dock-link, .dock-zone .dock-gear { pointer-events: none; opacity: 0.65; }
+.dock-zone .dock-highlight { display: block; opacity: 1; transition: none; }
 .dock-zone[hidden] { display: none; }
 .dock-zone.show { opacity: 0.9; }
 
-/* vertical rail: icon-only, no decorative ring — only the active gets the circle */
+/* vertical rail: icon-only, slim (no decorative ring — only the active gets the circle) */
+.dock.is-vertical { --dock-pad: 5px; --dock-item: 40px; }
 .dock.is-vertical .dock-text { display: none; }
 .dock.is-vertical .dock-link, .dock.is-vertical .dock-gear {
   width: var(--dock-item, 46px); height: var(--dock-item, 46px);
@@ -93,6 +99,15 @@
   padding: 0; border-radius: 50%; background: transparent;
 }
 .dock.is-condensed .dock-icon { width: 21px; height: 21px; }
+
+/* more items than fit: the strip scrolls instead of shrinking to nothing */
+.dock.is-overflow { overflow: hidden; }
+.dock.is-overflow .dock-bar { min-width: 0; scrollbar-width: none; overscroll-behavior: contain; }
+.dock.is-overflow .dock-bar::-webkit-scrollbar { display: none; }
+.dock.is-overflow:not(.is-vertical) { width: calc(100% - 16px); }
+.dock.is-overflow:not(.is-vertical) .dock-bar { flex: 1 1 auto; overflow-x: auto; overflow-y: hidden; }
+.dock.is-vertical.is-overflow { max-height: calc(100% - 28px); }
+.dock.is-vertical.is-overflow .dock-bar { overflow-y: auto; overflow-x: hidden; }
 
 
 /* ── expanded: the same element becomes a frosted-glass settings card ─── */

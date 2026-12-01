@@ -40,7 +40,15 @@
       onSettingsChange = () => {},
     } = config;
     const P = DS.prefs;
-    let edge = P.get("edge") || defaultEdge;
+    // Default edge by device shape: phones get the bottom, computers the top,
+    // and a landscape tablet the side. A dragged/stored edge always wins.
+    function defaultEdgeForViewport() {
+      const w = innerWidth, h = innerHeight;
+      if (w >= 1024) return "top";          // computer
+      if (w <= 640) return "bottom";        // phone
+      return w > h ? "right" : "bottom";    // landscape tablet → side
+    }
+    let edge = P.stored("edge") || defaultEdgeForViewport();
     if (!["top", "bottom", "left", "right"].includes(edge)) edge = "bottom";
     let vertical = edge === "left" || edge === "right";
 
@@ -163,7 +171,17 @@
           ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg><span class="dock-text">${esc(it.label)}</span>`
           : `<span class="dock-text">${esc(it.label)}</span>`;
         bar.insertBefore(a, gear);
-        a.addEventListener("click", () => { spyLocked = performance.now() + 900; setActive(a, true); });
+        a.addEventListener("click", (ev) => {
+          const id = (it.href || "").replace(/^#/, "");
+          const target = id ? document.getElementById(id) : null;
+          if (target) {
+            ev.preventDefault();
+            target.scrollIntoView({ behavior: DS.motionOff() ? "auto" : "smooth", block: "start" });
+            try { history.replaceState(null, "", it.href); } catch (_) {}
+          }
+          spyLocked = performance.now() + 900;
+          setActive(a, true);
+        });
       });
       itemEls = [...bar.querySelectorAll(".dock-link")];
       spyEls = list.map((it) => document.querySelector(it.href)).filter(Boolean);
@@ -195,6 +213,7 @@
     }
 
     function dockDims(v) {
+      if (nav.classList.contains("is-overflow")) return { w: nav.offsetWidth, h: nav.offsetHeight };
       const its = [...nav.querySelectorAll(".dock-link, .dock-gear")];
       if (!its.length) return { w: nav.offsetWidth, h: nav.offsetHeight };
       const cs = getComputedStyle(nav);
@@ -403,25 +422,16 @@
       const vw = innerWidth;
       const vh = vv && Math.abs((vv.scale || 1) - 1) < 0.01 ? vv.height : innerHeight;
       nav.classList.remove("is-condensed");
+      nav.classList.remove("is-overflow");
       if (vertical) {
-        let size = 46;
-        nav.style.setProperty("--dock-item", size + "px");
-        let guard = 0;
-        while (nav.scrollHeight > vh - 24 && size > 26 && guard++ < 12) {
-          size -= 2;
-          nav.style.setProperty("--dock-item", size + "px");
-        }
+        nav.style.setProperty("--dock-item", "40px");
+        if (nav.querySelector(".dock-bar").scrollHeight > vh - 32) nav.classList.add("is-overflow");
         return;
       }
+      nav.style.setProperty("--dock-item", "46px");
       if (nav.scrollWidth <= vw - 16) return;      // labels fit
       nav.classList.add("is-condensed");
-      let size = 46;
-      nav.style.setProperty("--dock-item", size + "px");
-      let guard = 0;
-      while (nav.scrollWidth > vw - 16 && size > 26 && guard++ < 12) {
-        size -= 2;
-        nav.style.setProperty("--dock-item", size + "px");
-      }
+      if (nav.scrollWidth > vw - 16) nav.classList.add("is-overflow");
     }
 
     /* ── place: move to an edge, reorienting if needed ────────────────── */
@@ -453,7 +463,7 @@
       nav.dataset.edge = e;
       const targetV = e === "left" || e === "right";
       const wasV = vertical;
-      P.set("edge", e);
+      if (animate) P.set("edge", e);
       reflect();
       if (!animate || DS.motionOff()) {
         vertical = targetV;
@@ -608,10 +618,25 @@
       if (instant) { void highlight.offsetWidth; highlight.style.transition = ""; }
     }
     function activeNow() { return nav.querySelector('.dock-link[aria-current="page"]'); }
+    function revealActiveItem(link) {
+      const barEl = nav.querySelector(".dock-bar");
+      if (!barEl || !link || !nav.classList.contains("is-overflow")) return;
+      const smooth = DS.motionOff() ? "auto" : "smooth";
+      if (nav.classList.contains("is-vertical")) {
+        const top = link.offsetTop, h = link.offsetHeight;
+        if (top < barEl.scrollTop) barEl.scrollTo({ top, behavior: smooth });
+        else if (top + h > barEl.scrollTop + barEl.clientHeight) barEl.scrollTo({ top: top + h - barEl.clientHeight, behavior: smooth });
+      } else {
+        const left = link.offsetLeft, w = link.offsetWidth;
+        if (left < barEl.scrollLeft) barEl.scrollTo({ left, behavior: smooth });
+        else if (left + w > barEl.scrollLeft + barEl.clientWidth) barEl.scrollTo({ left: left + w - barEl.clientWidth, behavior: smooth });
+      }
+    }
     function setActive(link, animate) {
       if (!link) return;
       nav.querySelectorAll(".dock-link").forEach((a) => { if (a === link) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
       moveHighlight(link, !animate);
+      revealActiveItem(link);
     }
     let spyRaf = 0;
     function spy() {
@@ -631,6 +656,7 @@
       const cur = spyEls[idx];
       const link = [...nav.querySelectorAll(".dock-link")].find((a) => a.getAttribute("href") === "#" + cur.id);
       if (link && link.getAttribute("aria-current") !== "page") setActive(link, true);
+      if (drag && zone && !zone.hidden) paintZone();
     }
     function queueSpy() { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }
     document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
@@ -645,17 +671,45 @@
       if (speed > 0.35) { if (Math.abs(vx) > Math.abs(vy)) return vx > 0 ? "right" : "left"; return vy > 0 ? "bottom" : "top"; }
       return nearest;
     }
+    // paint the live preview: a translucent copy of the bar in its target spot,
+    // with the highlight on the section you're currently on
+    function paintZone() {
+      if (!zone || zone.hidden) return;
+      const v = zone.dataset.edge === "left" || zone.dataset.edge === "right";
+      const copy = [...nav.querySelectorAll(".dock-link, .dock-gear")]
+        .map((el) => el.cloneNode(true))
+        .map((el) => { el.removeAttribute("id"); el.removeAttribute("aria-current"); el.removeAttribute("tabindex"); return el.outerHTML; })
+        .join("");
+      const active = activeNow();
+      const activeIdx = active ? [...nav.querySelectorAll(".dock-link")].indexOf(active) : 0;
+      zone.innerHTML = `<span class="dock-highlight"></span>` + copy;
+      if (v) zone.classList.add("is-vertical"); else zone.classList.remove("is-vertical");
+      const hz = zone.querySelector(".dock-highlight");
+      const target = zone.querySelectorAll(".dock-link")[activeIdx];
+      if (hz && target) {
+        hz.style.width = target.offsetWidth + "px";
+        hz.style.height = target.offsetHeight + "px";
+        hz.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
+        hz.style.opacity = "1";
+      }
+    }
     function showZone(e) {
-      if (!zone || (zone.dataset.edge === e && !zone.hidden)) return;
-      zone.dataset.edge = e;
-      const v = e === "left" || e === "right";
-      const dims = dockDims(v);
-      const t = targetFor(e, dims.w, dims.h);
-      zone.style.left = t.x + "px"; zone.style.top = t.y + "px";
-      zone.style.width = dims.w + "px"; zone.style.height = dims.h + "px";
-      zone.hidden = false;
-      requestAnimationFrame(() => zone.classList.add("show"));
-      DS.haptic(6);
+      if (!zone) return;
+      if (zone.dataset.edge !== e) {
+        zone.dataset.edge = e;
+        const v = e === "left" || e === "right";
+        const dims = dockDims(v);
+        const t = targetFor(e, dims.w, dims.h);
+        zone.style.left = t.x + "px"; zone.style.top = t.y + "px";
+        zone.style.width = dims.w + "px"; zone.style.height = dims.h + "px";
+        zone.style.setProperty("--dock-item", v ? "40px" : "46px");
+        DS.haptic(6);
+      }
+      paintZone();
+      if (zone.hidden) {
+        zone.hidden = false;
+        requestAnimationFrame(() => zone.classList.add("show"));
+      }
     }
     function hideZone() { if (!zone) return; zone.classList.remove("show"); setTimeout(() => { if (!zone.classList.contains("show")) zone.hidden = true; }, 160); }
     // Floating = picked up: release the reserved lane immediately (the page
@@ -723,6 +777,25 @@
       drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false, touch: e.pointerType === "touch" };
       lastX = e.clientX; lastY = e.clientY; lastT = performance.now(); vx = 0; vy = 0;
     });
+    let stripRaf = 0;
+    function stripAutoScroll() {
+      stripRaf = 0;
+      if (!drag || !drag.moved) return;
+      const barEl = nav.querySelector(".dock-bar");
+      if (barEl && nav.classList.contains("is-overflow")) {
+        const r = barEl.getBoundingClientRect();
+        const v = nav.classList.contains("is-vertical");
+        const pos = v ? lastY : lastX;
+        const lo = v ? r.top : r.left;
+        const hi = v ? r.bottom : r.right;
+        const edge = 48;
+        let d = 0;
+        if (pos < lo + edge) d = -Math.ceil((lo + edge - pos) / 5);
+        else if (pos > hi - edge) d = Math.ceil((pos - (hi - edge)) / 5);
+        if (d) { if (v) barEl.scrollTop += d; else barEl.scrollLeft += d; }
+      }
+      stripRaf = requestAnimationFrame(stripAutoScroll);
+    }
     document.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
@@ -730,6 +803,7 @@
         drag.moved = true;
         nav.classList.add("is-dragging");
         floatOn();
+        if (!stripRaf) stripRaf = requestAnimationFrame(stripAutoScroll);
         try { nav.setPointerCapture(e.pointerId); } catch (_) {}
         DS.haptic([10, 20, 10]);
       }
@@ -747,6 +821,7 @@
     document.addEventListener("pointerup", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved; drag = null;
+      if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; }
       nav.classList.remove("is-dragging", "no-anim");
       floatOff();
       try { nav.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -756,7 +831,7 @@
       place(chooseEdge(), true);
       DS.haptic([12, 24, 8]);
     });
-    document.addEventListener("pointercancel", () => { drag = null; nav.classList.remove("is-dragging", "no-anim"); floatOff(); hideZone(); });
+    document.addEventListener("pointercancel", () => { drag = null; if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; } nav.classList.remove("is-dragging", "no-anim"); floatOff(); hideZone(); });
     nav.addEventListener("click", (e) => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; } }, true);
 
     /* ── settings: the same element expands ───────────────────────────── */
@@ -917,6 +992,10 @@
 
     function refit() {
       if (expanded) { const t = cardTarget(); settleCard(t); dockLane(t.side || edge, t.w); return; }
+      if (!P.stored("edge")) {
+        const want = defaultEdgeForViewport();
+        if (want !== edge) { place(want, false); return; }
+      }
       fitDock();
       const dims = dockDims(vertical);
       const t = targetFor(edge, dims.w, dims.h);
