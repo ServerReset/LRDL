@@ -439,11 +439,16 @@
     if (!el || el._gone) return;
     el._gone = true;
     clearTimeout(el._t);
+    clearTimeout(el._grow);
     el._t = null;
     if (DS.motionOff()) { el.remove(); return; }
+    // freeze the current height, then collapse it so the stack closes smoothly
+    el.style.height = el.offsetHeight + "px";
+    void el.offsetHeight;
     el.classList.remove("in");
-    el.classList.add("out");
-    setTimeout(() => el.remove(), 260);
+    el.classList.add("out", "collapsing");
+    el.style.height = "0px";
+    setTimeout(() => el.remove(), 360);
   }
   DS.dismissToasts = () => document.querySelectorAll(".lrdl-toast").forEach(dismissToast);
 
@@ -503,8 +508,28 @@
     if (DS.motionOff()) {
       el.classList.add("in", "no-anim");
     } else {
-      void el.offsetHeight; // commit the start frame, then animate in
+      // grow from zero + fade/spring in, then let the natural height take over
+      const full = el.offsetHeight;
+      el.style.height = "0px";
+      el.style.marginTop = "0px";
+      el.style.paddingTop = "0px";
+      el.style.paddingBottom = "0px";
+      el.style.borderTopWidth = "0px";
+      el.style.borderBottomWidth = "0px";
+      void el.offsetHeight;
       el.classList.add("in");
+      el.style.height = full + "px";
+      el.style.marginTop = "8px";
+      el.style.removeProperty("padding-top");
+      el.style.removeProperty("padding-bottom");
+      el.style.removeProperty("border-top-width");
+      el.style.removeProperty("border-bottom-width");
+      el._grow = setTimeout(() => {
+        if (el._gone) return;
+        el.style.removeProperty("height");
+        el.style.removeProperty("margin-top");
+        el._grow = null;
+      }, 340);
     }
     if (life > 0) {
       el.style.setProperty("--toast-life", life + "ms");

@@ -519,6 +519,21 @@
       body.style.setProperty("--dock-clear-bottom", state.edge === "bottom" ? h + 14 + s.b + "px" : "0px");
       if (v) body.style.setProperty("--rail-lane", cfg.railWidth + 10 + border() + "px");
       else body.style.removeProperty("--rail-lane");
+
+      // toasts live in the content area: the lane of a side rail or an open
+      // card, the height of a top/bottom bar, and the safe insets
+      const railW = cfg.railWidth + 10 + border();
+      const cardSide = state.expanded ? state.cardSide : null;
+      const leftLane = cardSide === "left" ? pos.w + 28
+        : (state.edge === "left" ? (state.expanded ? railW : w) + 28 : 0);
+      const rightLane = cardSide === "right" ? pos.w + 28
+        : (state.edge === "right" ? (state.expanded ? railW : w) + 28 : 0);
+      const topBar = state.edge === "top" && !state.expanded ? h + 14 : 0;
+      const bottomBar = state.edge === "bottom" && !state.expanded ? h + 14 : 0;
+      body.style.setProperty("--toast-l", (leftLane + s.l) + "px");
+      body.style.setProperty("--toast-r", (rightLane + s.r) + "px");
+      body.style.setProperty("--toast-t", (topBar + s.t) + "px");
+      body.style.setProperty("--toast-b", (bottomBar + s.b) + "px");
       // anchors land below an overlay bar instead of under it
       const barH = state.expanded ? 0 : h;
       document.documentElement.style.scrollPaddingTop = state.edge === "top" ? (barH + 14 + s.t) + "px" : "0px";
