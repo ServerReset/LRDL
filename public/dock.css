@@ -106,6 +106,19 @@
 /* the active pill is the handle: grab it and drag along the dock */
 .dock-link[aria-current="page"] { cursor: pointer; }
 
+/* the pop-up's scrim: the card is an overlay (phone / below the panel width),
+   never a slide over the page; the bar's reserved lane stays put underneath */
+.dock-scrim {
+  position: fixed; inset: 0; z-index: 70;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity var(--dur) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.dock-scrim.show { opacity: 1; }
+.dock-scrim[hidden] { display: none; }
+.dock.no-anim + .dock-scrim, .dock-scrim.no-anim { transition: none; }
+
 /* drop-zone ghost shown while dragging */
 .dock-zone {
   position: fixed; z-index: 59; pointer-events: none;

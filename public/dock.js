@@ -61,6 +61,7 @@
       tier: "full",            // full | subs-hidden | bare
       tree: [],
       barH: 0,                 // collapsed bar height: the reserved edge band
+      barBox: null,            // the bar's footprint while a pop-up covers it
     };
     let pos = { x: 0, y: 0, w: 0, h: 0 };
     let drag = null;           // bar drag
@@ -192,6 +193,30 @@
     zone.className = "dock-zone";
     zone.hidden = true;
     document.body.appendChild(zone);
+
+    // pop-ups (phone / below the panel width) get a scrim and pop in place;
+    // the wide side panel is docked and never uses it
+    const scrim = document.createElement("div");
+    scrim.className = "dock-scrim";
+    scrim.hidden = true;
+    scrim.setAttribute("aria-hidden", "true");
+    document.body.appendChild(scrim);
+    scrim.addEventListener("click", () => closeCard());
+    let scrimTimer = 0;
+    function showScrim() {
+      clearTimeout(scrimTimer);
+      if (!scrim.hidden) return;
+      scrim.hidden = false;
+      if (DS.motionOff()) scrim.classList.add("no-anim");
+      requestAnimationFrame(() => scrim.classList.add("show"));
+    }
+    function hideScrim() {
+      scrim.classList.remove("show");
+      clearTimeout(scrimTimer);
+      scrimTimer = setTimeout(() => {
+        if (!scrim.classList.contains("show")) { scrim.hidden = true; scrim.classList.remove("no-anim"); }
+      }, 320);
+    }
 
     const panelFor = (mode) => (mode === "outline" ? outlinePanel : settingsPanel);
 
@@ -665,9 +690,10 @@
       if (!force && performance.now() < dodgeAnimUntil) { dodgePending = true; return; }
       if (!componentEls.length) return;
       const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
-      const side = previewSide || (state.expanded ? state.cardSide : (isVertical() ? state.edge : null));
-      // floating with no side preview, or an expanded sheet: nothing to dodge
-      if (!cfg.dodge || (state.floating && !previewSide) || (state.expanded && !side)) {
+      const popup = state.expanded && !state.cardSide;
+      const side = previewSide || state.cardSide || (isVertical() ? state.edge : null);
+      // floating with no side preview, or a top/bottom pop-up: nothing to dodge
+      if (!cfg.dodge || (state.floating && !previewSide) || (popup && !side)) {
         clearAllDodges();
         return;
       }
@@ -700,7 +726,10 @@
       // cross the rail/panel shift and shrink around it
       const pad = 24;
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
-      const d = previewSide ? dodgeBox(side) : nav.getBoundingClientRect();
+      const d = previewSide ? dodgeBox(side)
+        : (popup && state.barBox
+          ? { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h }
+          : nav.getBoundingClientRect());
       let changed = false;
       componentEls.forEach((el) => {
         if (nav.contains(el)) return;
@@ -932,6 +961,9 @@
       const from = nav.getBoundingClientRect();
       const startRadius = getComputedStyle(nav).borderTopLeftRadius;
       const card = cardTarget(mode);
+      // a pop-up must keep the bar's reserved lane: remember the bar before
+      // the shell turns into the card, so the page never shifts on open/close
+      state.barBox = state.cardSide ? state.barBox : { x: pos.x, y: pos.y, w: pos.w, h: pos.h };
       state.cardSide = card.side;
       pos = { x: card.x, y: card.y, w: card.w, h: card.h };
       swapPanels(mode);
@@ -942,6 +974,7 @@
       setBox(card.x, card.y);
       applyBody();
       animateDodge();
+      if (!card.side) showScrim();
       reflect();
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
       trap.activate();
@@ -955,6 +988,27 @@
       }
       cancelCardMotion();
       nav.classList.add("is-animating");
+      if (!card.side) {
+        // a pop-up appears in place over the scrim; it does not travel over
+        // the page from the bar, and the page keeps the bar's reserved lane
+        cardAnim = nav.animate([
+          { transform: `translate(${card.x}px, ${card.y}px) scale(0.94)`, opacity: 0.35 },
+          { transform: `translate(${card.x}px, ${card.y}px) scale(1)`, opacity: 1 },
+        ], { duration: 240, easing: "cubic-bezier(0.3, 1.2, 0.4, 1)", fill: "both" });
+        cardMove = null;
+        settledTimer = setTimeout(() => nav.classList.add("is-settled"), 80);
+        if (mode === "outline") {
+          outlineTimer = setTimeout(() => { markCurrent(); revealOutlineCurrent(); }, 340);
+        }
+        cardAnim.onfinish = () => {
+          try { cardAnim.cancel(); } catch (_) {}
+          cardAnim = null;
+          nav.classList.remove("is-animating");
+          nav.classList.add("is-settled");
+          applyBody();
+        };
+        return;
+      }
       cardAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", borderRadius: startRadius },
         { width: card.w + "px", height: card.h + "px", borderRadius: "22px" },
@@ -1043,6 +1097,7 @@
       moveHighlight(activeNow(), true);
       const done = () => {
         cancelCardMotion();
+        hideScrim();
         nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-closing");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
@@ -1060,6 +1115,15 @@
       reflect();
       if (DS.motionOff()) { done(); return; }
       cancelCardMotion();
+      if (!state.cardSide) {
+        hideScrim();
+        cardAnim = nav.animate([
+          { transform: `translate(${card.x}px, ${card.y}px) scale(1)`, opacity: 1 },
+          { transform: `translate(${card.x}px, ${card.y}px) scale(0.96)`, opacity: 0 },
+        ], { duration: 200, easing: "cubic-bezier(0.3, 1, 0.4, 1)", fill: "both" });
+        cardAnim.onfinish = done;
+        return;
+      }
       closeTimer = setTimeout(() => nav.classList.add("is-closing"), 140);
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
