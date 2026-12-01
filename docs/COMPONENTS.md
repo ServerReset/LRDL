@@ -257,14 +257,16 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   order**, taking each section's `data-nav` / `data-icon` (which `UI.section`
   emits). Move or add a section and the bar follows automatically via a
   `MutationObserver` — no bar config to touch.
-- **It reflows the page per component.** On top/bottom the body takes a
-  padding (content moves below/above it). On left/right it shifts **each** box
-  named by `components` out of its vertical band (`--lane` + `.beside-left/right`)
-  — one component at a time as it enters the band, not whole sections. Exclude
-  background layers (marquees, washes) from `components`: they stay full-width
-  and pass *behind* the dock.
-- While dragging, a dashed **drop-zone ghost** previews the target edge; release
-  snaps there.
+- **Horizontal bars float, vertical rails reserve.** A top/bottom bar is an
+  overlay — content scrolls behind it. A left/right rail reserves its column
+  (body lane = rail width + 28px) and the content column fills the lane-free
+  width with a 16px gutter, so grids and heads reflow around it via
+  `@container page` (e.g. 1200px: wrap 1145/4 cols → 1071/3 cols beside the rail).
+- **Generic drop preview, near edges only.** Within 110px of an edge the bar
+  shows an empty glass placeholder at that edge (no icons, no bar copy); in the
+  middle there is no preview at all. Hovering a side **already reserves its
+  lane** (`padding-left: 82px` measured before release), so the space is clear
+  before you drop — and dropping lands on the same 82px, no jump.
 - **Docked side panel (wide screens):** expanding the settings at a left/right
   edge reserves a gutter and the page **reflows to its own width** via
   `@container page` (section heads stack, grids drop columns) — it is a real

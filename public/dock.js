@@ -610,13 +610,35 @@
       const cur = spyEls[idx];
       const link = [...nav.querySelectorAll(".dock-link")].find((a) => a.getAttribute("href") === "#" + cur.id);
       if (link && link.getAttribute("aria-current") !== "page") setActive(link, true);
-      if (drag && zone && !zone.hidden) paintZone();
     }
     function queueSpy() { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }
     document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
     addEventListener("resize", queueSpy, { passive: true });
 
     /* ── drag + choose edge ───────────────────────────────────────────── */
+    // within this distance of an edge, the bar previews that edge
+    function edgeAt(x, y) {
+      const m = 110;
+      if (x < m) return "left";
+      if (x > innerWidth - m) return "right";
+      if (y < m) return "top";
+      if (y > innerHeight - m) return "bottom";
+      return null;
+    }
+    // hovering a side preview already makes room for it
+    function previewLane(e) {
+      if (expanded) return;
+      if (e === "left" || e === "right") {
+        // reserve the *docked* rail width (40px items + 5px padding + border),
+        // not the floating (expanded) bar
+        const border = (parseFloat(getComputedStyle(nav).borderLeftWidth) || 0) * 2;
+        document.body.style.setProperty("--lrdl-lane", (40 + 10 + border) + "px");
+        document.body.dataset.lrdlLane = e;
+      } else {
+        document.body.style.removeProperty("--lrdl-lane");
+        delete document.body.dataset.lrdlLane;
+      }
+    }
     function chooseEdge() {
       const gaps = { top: pos.y, bottom: innerHeight - pos.y - pos.h, left: pos.x, right: innerWidth - pos.x - pos.w };
       const nearest = Object.keys(gaps).sort((a, b) => gaps[a] - gaps[b])[0];
@@ -625,28 +647,7 @@
       if (speed > 0.35) { if (Math.abs(vx) > Math.abs(vy)) return vx > 0 ? "right" : "left"; return vy > 0 ? "bottom" : "top"; }
       return nearest;
     }
-    // paint the live preview: a translucent copy of the bar in its target spot,
-    // with the highlight on the section you're currently on
-    function paintZone() {
-      if (!zone || zone.hidden) return;
-      const v = zone.dataset.edge === "left" || zone.dataset.edge === "right";
-      const copy = [...nav.querySelectorAll(".dock-link, .dock-gear")]
-        .map((el) => el.cloneNode(true))
-        .map((el) => { el.removeAttribute("id"); el.removeAttribute("aria-current"); el.removeAttribute("tabindex"); return el.outerHTML; })
-        .join("");
-      const active = activeNow();
-      const activeIdx = active ? [...nav.querySelectorAll(".dock-link")].indexOf(active) : 0;
-      zone.innerHTML = `<span class="dock-highlight"></span>` + copy;
-      if (v) zone.classList.add("is-vertical"); else zone.classList.remove("is-vertical");
-      const hz = zone.querySelector(".dock-highlight");
-      const target = zone.querySelectorAll(".dock-link")[activeIdx];
-      if (hz && target) {
-        hz.style.width = target.offsetWidth + "px";
-        hz.style.height = target.offsetHeight + "px";
-        hz.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
-        hz.style.opacity = "1";
-      }
-    }
+    // generic drop placeholder: an empty glass pill at the target edge (no bar copy)
     function showZone(e) {
       if (!zone) return;
       if (zone.dataset.edge !== e) {
@@ -656,10 +657,9 @@
         const t = targetFor(e, dims.w, dims.h);
         zone.style.left = t.x + "px"; zone.style.top = t.y + "px";
         zone.style.width = dims.w + "px"; zone.style.height = dims.h + "px";
-        zone.style.setProperty("--dock-item", v ? "40px" : "46px");
+        if (v) zone.classList.add("is-vertical"); else zone.classList.remove("is-vertical");
         DS.haptic(6);
       }
-      paintZone();
       if (zone.hidden) {
         zone.hidden = false;
         requestAnimationFrame(() => zone.classList.add("show"));
@@ -820,7 +820,9 @@
       if (dt > 0) { vx = (e.clientX - lastX) / dt; vy = (e.clientY - lastY) / dt; }
       lastX = e.clientX; lastY = e.clientY; lastT = now;
       pos.x = x; pos.y = y;
-      showZone(chooseEdge());
+      const hoverEdge = edgeAt(e.clientX, e.clientY);
+      if (hoverEdge) { showZone(hoverEdge); previewLane(hoverEdge); }
+      else { hideZone(); previewLane(null); }
     });
     document.addEventListener("pointerup", (e) => {
       if (hlDrag && e.pointerId === hlDrag.id) {

@@ -151,8 +151,10 @@ body.has-dock[data-edge="top"], body.has-dock[data-edge="bottom"] { padding-top:
    page reflows beside it — the .wrap container query then re-lays-out the grids */
 body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px) + 28px); padding-right: 0; padding-bottom: 0; }
 body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px); padding-left: 0; padding-bottom: 0; }
-/* picked up: release every reserved band so the page reclaims the space */
-body.is-floating-dock { padding: 0 !important; }
+/* the content column fills the lane-free width and reflows around the rail */
+body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
+/* picked up: the lane is released by the drag itself (previewLane), not forced */
+body.is-floating-dock { }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 
