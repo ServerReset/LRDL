@@ -387,6 +387,10 @@
     // the main row anchored (the sub row appears on its inner side)
     function settleBar() {
       if (state.expanded || state.single || !pos.w) return;
+      // never measure while the shell is animating: the animated width/height
+      // would be mistaken for the settled size and pin the bar at a bad spot
+      if (state.dragging || snapAnim || nav.classList.contains("is-morphing") ||
+          nav.classList.contains("is-animating") || nav.classList.contains("is-closing")) return;
       const w = nav.offsetWidth, h = nav.offsetHeight;
       if (w === pos.w && h === pos.h) return;
       const t = targetFor(state.edge, w, h);
