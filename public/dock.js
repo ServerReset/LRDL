@@ -749,9 +749,9 @@
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || expanded) return;
       if (morphEnd) { clearTimeout(morphTimer); morphTimer = 0; const f = morphEnd; morphEnd = null; f(); }
-      if (e.target.closest && e.target.closest(".dock-highlight") && highlight) {
-        e.preventDefault();
-        e.stopPropagation();
+      const activeLink = e.target.closest && e.target.closest('.dock-link[aria-current="page"]');
+      if (activeLink && highlight) {
+        // grab the highlight (the active pill) and drag it along the bar
         hlDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, moved: false, link: null };
         try { nav.setPointerCapture(e.pointerId); } catch (_) {}
         return;
@@ -828,7 +828,11 @@
         nav.classList.remove("is-hl-dragging");
         if (highlight) highlight.style.transition = "";
         try { nav.releasePointerCapture(e.pointerId); } catch (_) {}
-        if (d.moved && d.link) activateLink(d.link, true);
+        if (d.moved && d.link) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 220);
+          activateLink(d.link, true);
+        }
         return;
       }
       if (!drag || e.pointerId !== drag.id) return;

@@ -278,6 +278,9 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   nothing, the bar caps at the viewport and its item strip scrolls (hidden
   scrollbars, edge fades). Scrolling the page keeps the active item in view;
   holding a dragged bar near an edge auto-scrolls the strip.
+- **Grab the highlight.** The active pill is a handle: drag it along the dock
+  and the page scrubs to each section live; release to settle there (tap still
+  navigates).
 - **Live drop preview.** While dragging, a translucent copy of the bar (with
   the highlight on your current section) previews the target edge; it follows
   the page as you scroll.
@@ -319,24 +322,12 @@ behaviour follows automatically:
   column: body padding = bar width + 28px, so the page reflows and nothing can
   sit under it. On a wide screen the settings card reserves its own (larger)
   lane instead.
-- **Reserved band (hard shell).** A top/bottom bar owns a band the page cannot
-  enter: `html.lrdl-shell body` becomes the scroller (`position: fixed`, inset
-  by the bar band), so content is clipped at the band edge at every scroll
-  position — not covered, not masked. The scrollport's edge is **flush with the
-  bar's edge** (`scrollport.bottom === bar.top`, no slack), and the band is
-  released with the same real-time transition when the bar is picked up.
-  `window.__dock.audit()` reports the invariant (`reserved`), plus visible and
-  raw-box counts, so it can be checked live.
-- **The page wraps the dock.** With a side lane the content column fills the
-  lane-free width with a 16px gutter (left `108…1329` against a rail at `78`),
-  instead of shrinking into a centred column. A top/bottom bar also tightens
-  the first/last section padding, so there's no hero-sized gap under the bar
-  (measured 24px).
-- **Orientation changes morph the container, not a blob.** The bar animates its
-  box from the old rect straight to the final rect (rounded rect, never a
-  circle/squash), its items fade out and back in, and the final geometry is
-  computed once — verified the animated box lands exactly on the settled rect
-  (`1138×66@111,677`) for every drop permutation.
+- **Horizontal bars float over the page.** A top/bottom bar is an overlay: the
+  page scrolls behind it (no reserved band, no clipping shell). Its items are
+  still read as a surface because the bar is glass.
+- **Vertical rails reserve their lane.** A left/right rail keeps its column
+  (body padding = rail width + 28px) and the content wraps around it with a
+  16px gutter.
 - **Picked up = space released.** The moment a drag starts, the reserved band
   is dropped (`body.is-floating-dock { padding: 0 }`, 0.36s transition) and the
   page reclaims the width in real time. The bar also lifts, scales and expands

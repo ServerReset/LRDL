@@ -58,10 +58,13 @@
 /* the moving highlight behind the active item (ink, like the front door) */
 .dock-highlight {
   position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: var(--pill);
-  background: var(--ink); z-index: 0; opacity: 0; pointer-events: auto; cursor: grab;
+  background: var(--ink); z-index: 0; opacity: 0; pointer-events: none;
   transition: transform var(--dur-slow) var(--spring), width var(--dur-slow) var(--spring), height var(--dur-slow) var(--spring), opacity var(--dur);
 }
 .dock.is-ready .dock-highlight { opacity: 1; }
+/* the active pill is the handle: grab it and drag along the dock */
+.dock-link[aria-current="page"] { cursor: grab; }
+.dock.is-hl-dragging .dock-link[aria-current="page"] { cursor: grabbing; }
 
 /* drop-zone ghost shown while dragging */
 .dock-zone {
