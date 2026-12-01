@@ -292,6 +292,13 @@
       };
     }
 
+    function instantLane(fn) {
+      document.body.classList.add("lane-instant");
+      fn();
+      void document.body.offsetWidth;
+      requestAnimationFrame(() => document.body.classList.remove("lane-instant"));
+    }
+
     function setBox(x, y) {
       nav.style.setProperty("--dx", x + "px");
       nav.style.setProperty("--dy", y + "px");
@@ -323,48 +330,62 @@
 
     /* ── morph (reorient horizontal <-> vertical) ─────────────────────── */
     function morph(targetVertical) {
-      // One springy move: the box travels to the new edge *while* it reshapes,
-      // instead of travelling first and morphing afterwards (that felt slow).
-      const EASE = "cubic-bezier(0.3, 1.32, 0.45, 1)", DUR = 380;
+      // One scale-FLIP straight to the final box. The element is resized and
+      // repositioned instantly to where it will live, then scaled from the old
+      // visual rect — so it never passes through a square/circle blob and never
+      // snaps at the end (no re-place, the final geometry is computed once).
+      const EASE = "cubic-bezier(0.3, 1.25, 0.4, 1)", DUR = 360;
+      const first = nav.getBoundingClientRect();
       const its = [...nav.querySelectorAll(".dock-link, .dock-gear")];
-      const firstDock = { w: nav.offsetWidth, h: nav.offsetHeight };
-      const firstItems = its.map((e) => e.getBoundingClientRect());
-      let fromX = pos.x, fromY = pos.y;
+
+      vertical = targetVertical;
       nav.classList.toggle("is-vertical", targetVertical);
       nav.dataset.edge = edge;
-      const lastDock = { w: nav.offsetWidth, h: nav.offsetHeight };
-      const lastItems = its.map((e) => e.getBoundingClientRect());
-      const dest = targetFor(edge, lastDock.w, lastDock.h);
-      nav.classList.add("is-morphing");
-      if (morphAnims) morphAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+      fitDock();
+      const w = nav.offsetWidth;
+      const h = nav.offsetHeight;
+      const dest = targetFor(edge, w, h);
+
+      // final geometry, applied before the animation starts
+      nav.classList.add("no-anim");
+      setBox(dest.x, dest.y);
+      void nav.offsetWidth;
+      nav.classList.remove("no-anim");
+      pos = { x: dest.x, y: dest.y, w, h };
+
+      const sx = w ? first.width / w : 1;
+      const sy = h ? first.height / h : 1;
+      const dx = first.left - dest.x;
+      const dy = first.top - dest.y;
+
+      nav.classList.add("is-morphing", "is-unfolding");
+      nav.style.transformOrigin = "top left";
+      if (morphAnims) { morphAnims.forEach((a) => { try { a.cancel(); } catch (_) {} }); morphAnims = null; }
       if (morphAnim) { try { morphAnim.cancel(); } catch (_) {} }
-      morphAnims = its.map((el, i) => el.animate([
-        { transform: `translate(${firstItems[i].left - lastItems[i].left}px, ${firstItems[i].top - lastItems[i].top}px)` },
-        { transform: "none" },
-      ], { duration: DUR, easing: EASE, fill: "both" }));
-      morphAnim = nav.animate([
-        { width: firstDock.w + "px", height: firstDock.h + "px", transform: `translate3d(${fromX}px, ${fromY}px, 0)` },
-        { width: lastDock.w + "px", height: lastDock.h + "px", transform: `translate3d(${dest.x}px, ${dest.y}px, 0)` },
-      ], { duration: DUR, easing: EASE, fill: "both" });
-      pos = { x: dest.x, y: dest.y, w: lastDock.w, h: lastDock.h };
       const active = activeNow();
       if (active) { active.style.transition = "none"; active.style.background = "var(--ink)"; }
       if (highlight) highlight.style.opacity = "0";
+      morphAnim = nav.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+        { transform: "none" },
+      ], { duration: DUR, easing: EASE, fill: "both" });
+
       morphEnd = () => {
-        setBox(dest.x, dest.y);
         if (morphAnim) { try { morphAnim.cancel(); } catch (_) {} morphAnim = null; }
-        if (morphAnims) { morphAnims.forEach((a) => { try { a.cancel(); } catch (_) {} }); morphAnims = null; }
-        nav.classList.remove("is-morphing");
+        nav.classList.remove("is-morphing", "is-unfolding");
+        nav.style.transformOrigin = "";
         its.forEach((el) => { el.style.transition = ""; el.style.transform = ""; });
         if (active) active.style.background = "";
         if (highlight) highlight.style.opacity = "";
-        if (!targetVertical) lastH = { w: lastDock.w, h: lastDock.h };
-        place(edge, false);
-        moveHighlight(activeNow(), true);
+        if (!targetVertical) lastH = { w, h };
+        // finalize without re-measuring: reserve the lane, then paint the active state
+        applyBodyEdge();
+        resetDodge();
         layoutAlong();
+        moveHighlight(activeNow(), true);
       };
       morphTimer = setTimeout(() => { morphTimer = 0; const f = morphEnd; morphEnd = null; if (f) f(); }, DUR + 20);
-      return { w: lastDock.w, h: lastDock.h };
+      return { w, h };
     }
 
     // Dynamic sizing — no breakpoints. A horizontal bar shows labels only while
@@ -401,6 +422,14 @@
     /* ── place: move to an edge, reorienting if needed ────────────────── */
     function place(e, animate) {
       if (!nav) return;
+      // never re-place mid-morph: finish the animation, then act on the result
+      if (morphEnd) {
+        clearTimeout(morphTimer);
+        morphTimer = 0;
+        const f = morphEnd;
+        morphEnd = null;
+        f();
+      }
       // While the card is open the bar isn't there: move the card instead of
       // collapsing it. (The auto-nav observer calls place() on every DOM change —
       // a toast appearing must not shrink the settings panel back to a bar.)
@@ -442,25 +471,29 @@
       }
       if (targetV !== wasV) {
         // reserve the destination lane *before* the bar travels, so the page
-        // makes room first and the bar then slides into its spot
-        if (targetV) {
-          const laneW = dockDims(true).w;
-          document.body.style.setProperty("--lrdl-lane", laneW + "px");
-          document.body.dataset.lrdlLane = e;
-        } else {
-          document.body.style.removeProperty("--lrdl-lane");
-          delete document.body.dataset.lrdlLane;
-        }
+        // makes room first and the bar then slides into its spot. Instant: a
+        // slow padding transition would leave content under the bar while it
+        // arrives.
+        instantLane(() => {
+          if (targetV) {
+            const laneW = dockDims(true).w;
+            document.body.style.setProperty("--lrdl-lane", laneW + "px");
+            document.body.dataset.lrdlLane = e;
+          } else {
+            document.body.style.removeProperty("--lrdl-lane");
+            delete document.body.dataset.lrdlLane;
+          }
+        });
         vertical = targetV;
         DS.haptic([10, 16, 10]);
         morph(targetV);
         return;
       }
-      // same shape: snap
+      // same shape: reserve the lane instantly, then snap into place
       const dims = dockDims(vertical);
       const t = targetFor(e, dims.w, dims.h);
       pos = { x: t.x, y: t.y, w: dims.w, h: dims.h };
-      applyBodyEdge();
+      instantLane(() => applyBodyEdge());
       snap(t.x, t.y, () => layoutAlong());
     }
 

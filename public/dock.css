@@ -138,6 +138,16 @@ html.lrdl-shell body.has-dock[data-edge="bottom"] { padding-top: 0; padding-bott
 /* picked up: hand the band back in real time as well */
 body.is-floating-dock { --shell-top: 0px !important; --shell-bottom: 0px !important; }
 
+/* reserving the lane on drop is instant: the space is made before the bar lands */
+body.lane-instant { transition: none !important; }
+/* the content wraps the dock instead of sitting in a narrow centred column:
+   fill the lane-free width with a small gutter on both sides */
+html.lrdl-shell body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
+/* a top bar shouldn't leave a second hero-sized gap under itself */
+html.lrdl-shell body[data-edge="top"] .section:first-of-type { padding-top: var(--s5); }
+/* same at the end of the page against a bottom bar */
+html.lrdl-shell body[data-edge="bottom"] .section:last-of-type { padding-bottom: var(--s5); }
+
 /* ── reflow: page content moves out of the dock's lane ────────────────── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); }
 body.has-dock[data-edge="top"] { padding-top: calc(var(--dock-clear-top, 0px) + 26px); }
