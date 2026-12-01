@@ -67,7 +67,10 @@
     function viewport() {
       const vv = window.visualViewport;
       const zoomed = vv && Math.abs((vv.scale || 1) - 1) > 0.01;
-      return { w: innerWidth, h: vv && !zoomed ? vv.height : innerHeight };
+      // clientWidth excludes a classic scrollbar, so the bar is centred inside
+      // the area the page can actually paint in
+      const w = document.documentElement.clientWidth || innerWidth;
+      return { w, h: vv && !zoomed ? vv.height : innerHeight };
     }
     function defaultEdge() {
       if (cfg.defaultEdge && cfg.defaultEdge !== "auto") return cfg.defaultEdge;
@@ -241,12 +244,16 @@
         const a = document.createElement("a");
         a.className = "dock-link";
         a.href = it.href;
+        // the rail hides .dock-text, so the name has to live on the link itself
+        a.setAttribute("aria-label", it.label);
         a.innerHTML = it.icon
           ? `<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${it.icon}</svg><span class="dock-text">${esc(it.label)}</span>`
           : `<span class="dock-text">${esc(it.label)}</span>`;
         bar.insertBefore(a, gear);
         a.addEventListener("click", (ev) => {
           if (suppress) { ev.preventDefault(); suppress = false; return; }
+          // leave modified clicks alone: they mean new tab / new window
+          if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
           const id = (it.href || "").replace(/^#/, "");
           const target = id ? document.getElementById(id) : null;
           if (target) {
@@ -563,8 +570,8 @@
         side = cfg.cardSides[state.edge] || "right";
         x = side === "left" ? 12 : vw - w - 12;
         y = Math.round((vh - h) / 2);
-      } else if (state.edge === "bottom") { x = phone ? 12 : (vw - w) / 2; y = vh - h - 12; }
-      else if (state.edge === "top") { x = phone ? 12 : (vw - w) / 2; y = 12; }
+      } else if (state.edge === "bottom") { x = phone ? Math.round((vw - w) / 2) : (vw - w) / 2; y = vh - h - 12; }
+      else if (state.edge === "top") { x = phone ? Math.round((vw - w) / 2) : (vw - w) / 2; y = 12; }
       else if (state.edge === "left") { x = 12; y = (vh - h) / 2; }
       else { x = vw - w - 12; y = (vh - h) / 2; }
       return { x: clamp(x, 6, Math.max(6, vw - w - 6)), y: clamp(y, 6, Math.max(6, vh - h - 6)), w, h, side };
@@ -917,6 +924,13 @@
         if (card.side) {
           document.body.dataset.lrdlLane = card.side;
           document.body.style.setProperty("--lrdl-lane", card.w + "px");
+          delete document.body.dataset.lrdlSide;
+        } else {
+          // narrow again: the card is a sheet, so the lane has to go
+          document.body.style.removeProperty("--lrdl-lane");
+          delete document.body.dataset.lrdlLane;
+          if (isVertical()) document.body.dataset.lrdlSide = state.edge;
+          else delete document.body.dataset.lrdlSide;
         }
         return;
       }
