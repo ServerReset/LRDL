@@ -1002,6 +1002,9 @@ body.toasts-hidden .lrdl-toasts { opacity: 0; pointer-events: none; }
    optional glass panel. Lines can be serif (default), "wide" (stretched sans,
    uppercase) or "mid"; `em` italicises one word in rust. */
 .hero, .header { display: grid; gap: clamp(28px, 4vw, 56px); align-items: start; }
+/* when the dock holds a side panel open, the free width is too small for the
+   hero's side column: stack it instead of crushing the column under the panel */
+body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns: minmax(0, 1fr); }
 .hero-eyebrow {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   margin: 0 0 clamp(18px, 2.4vw, 30px);
