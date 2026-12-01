@@ -518,10 +518,6 @@
       nav.style.setProperty("--dy", y + "px");
     }
     function applyBody() {
-      // remember the page column before a lane/side change so the shared
-      // animation can widen it in step with the dodge
-      const wrapEl = document.querySelector(".wrap");
-      if (wrapEl) wrapAnimFrom = wrapEl.getBoundingClientRect().width;
       const body = document.body;
       const { w, h } = pos;
       const v = isVertical();
@@ -556,14 +552,22 @@
       const barH = state.barH || h;
       document.documentElement.style.scrollPaddingTop = state.edge === "top" ? (barH + 14 + s.t) + "px" : "0px";
       document.documentElement.style.scrollPaddingBottom = state.edge === "bottom" ? (barH + 14 + s.b) + "px" : "0px";
-      if (state.expanded && state.cardSide) {
-        body.dataset.lrdlLane = state.cardSide;
+      const nextLane = state.expanded && state.cardSide ? state.cardSide : null;
+      const nextSide = !nextLane && v ? state.edge : null;
+      const wrapEl = document.querySelector(".wrap");
+      if (wrapEl && ((body.dataset.lrdlLane || null) !== nextLane || (body.dataset.lrdlSide || null) !== nextSide)) {
+        // remember the page column before a lane/side change so the shared
+        // animation can widen it in step with the dodge
+        wrapAnimFrom = wrapEl.getBoundingClientRect().width;
+      }
+      if (nextLane) {
+        body.dataset.lrdlLane = nextLane;
         body.style.setProperty("--lrdl-lane", w + "px");
         delete body.dataset.lrdlSide;
       } else {
         body.style.removeProperty("--lrdl-lane");
         delete body.dataset.lrdlLane;
-        if (v) body.dataset.lrdlSide = state.edge;
+        if (nextSide) body.dataset.lrdlSide = nextSide;
         else delete body.dataset.lrdlSide;
       }
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
@@ -1137,14 +1141,12 @@
       state.floating = true;
       // keep the side lane while the bar is in your hand: the content must not
       // expand under the floating bar only to snap back on drop
-      const w = document.querySelector(".wrap");
-      if (w) wrapAnimFrom = w.getBoundingClientRect().width;
       document.body.style.removeProperty("--lrdl-lane");
       delete document.body.dataset.lrdlLane;
-      delete document.body.dataset.lrdlSide;
+      // keep the settled side dodge while the bar is in your hand: the page
+      // must not expand and snap back the moment you pick the rail up. The
+      // preview edge takes over as soon as you move toward another edge.
       resetDodge();
-      // animate the release (the page re-centres and the dodge eases out)
-      animateDodge();
       const from = nav.getBoundingClientRect();
       const wasV = isVertical();
       nav.classList.add("is-floating");
