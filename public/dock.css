@@ -1,10 +1,14 @@
-/* LRDL dock — movable floating bar. Horizontal text bar on top/bottom;
-   vertical icon rail on left/right; reflows page content out of its lane. */
+/* LRDL dock — a movable, hierarchical bar. Horizontal text bar on top/bottom;
+   vertical icon rail on left/right; reflows page content out of its lane.
+
+   There is no scrolling in the bar: when space runs out the subheadings move
+   into the outline card, then the headings do too, leaving the contents button
+   and the gear. See docs/DOCK.md. */
 
 .dock {
   position: fixed; left: 0; top: 0; z-index: 60;
   transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
-  display: flex; flex-direction: row; align-items: center; gap: 3px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px;
   padding: var(--dock-pad, 7px); border-radius: var(--pill); width: max-content;
   max-width: calc(100% - 16px);
   background: color-mix(in srgb, var(--paper) 76%, transparent);
@@ -14,7 +18,7 @@
   box-shadow: var(--drop-1);
   opacity: 0; transition: opacity var(--dur) var(--ease);
   cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
-  --dock-pad: 7px; --dock-item: 50px;
+  --dock-pad: 7px; --dock-item: 46px;
   will-change: transform;
 }
 .dock.is-ready { opacity: 1; }
@@ -32,16 +36,32 @@
 .dock.is-floating.is-floating-wide {
   transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(1);
 }
-/* frozen copy of the previous shape while an orientation change crossfades */
-.dock-ghost { opacity: 1; pointer-events: none; }
 .dock.is-moving { will-change: transform; }
 .dock.is-morphing { overflow: hidden; }
-.dock.is-vertical { flex-direction: column; }
 
-.dock-bar { position: relative; display: flex; flex-direction: row; align-items: center; gap: 3px; transition: opacity var(--dur) var(--ease); }
-.dock.is-vertical .dock-bar { flex-direction: column; }
+/* ── the bar: one row of headings, one row of the active heading's children ── */
+.dock-bar {
+  position: relative; display: flex; flex-direction: row; align-items: center;
+  gap: 3px; transition: opacity var(--dur) var(--ease);
+}
+.dock-items { display: flex; flex-direction: row; align-items: center; gap: 3px; min-width: 0; }
 
-.dock-link, .dock-gear {
+/* subheadings: a quieter second row, never scrolled, hidden before headings */
+.dock-subs {
+  display: flex; flex-direction: row; align-items: center; gap: 3px;
+  padding: 3px 2px 0;
+}
+.dock.no-subs .dock-subs, .dock.is-vertical .dock-subs, .dock-subs:empty { display: none; }
+/* a bottom bar grows inward: its main row stays put and the subheadings
+   appear above it, never pushing the bar off the screen edge */
+.dock[data-edge="bottom"]:not(.is-vertical) { flex-direction: column-reverse; }
+.dock.is-vertical .dock-bar { flex-direction: column; align-items: center; }
+.dock.is-vertical .dock-items { flex-direction: column; gap: 3px; }
+
+/* no room for the headings either: only the contents button and the gear */
+.dock.is-bare .dock-items { display: none; }
+
+.dock-link, .dock-gear, .dock-contents {
   position: relative; z-index: 1;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 12px 18px; min-height: 48px; border-radius: var(--pill);
@@ -49,17 +69,24 @@
   font: 700 15px/1.2 var(--sans); white-space: nowrap; cursor: pointer;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--spring);
 }
-.dock-link:hover, .dock-gear:hover { background: var(--sun); color: var(--on-bright); }
-.dock-link:active, .dock-gear:active { transform: scale(var(--press)); }
+.dock-link:hover, .dock-gear:hover, .dock-contents:hover { background: var(--sun); color: var(--on-bright); }
+.dock-link:active, .dock-gear:active, .dock-contents:active { transform: scale(var(--press)); }
 .dock-link[aria-current="page"] { color: var(--paper); }
 .dock-icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dock-gear { min-width: 48px; padding: 12px; }
+.dock-gear, .dock-contents { min-width: 48px; padding: 12px; flex: none; }
 
-/* the bar is the scroll container, so it must opt out of native panning itself:
-   otherwise a touch on an item starts a strip scroll and cancels the drag */
-.dock-bar, .dock-link, .dock-gear { touch-action: none; }
+/* subheadings are smaller and get no moving pill */
+.dock-sub {
+  min-height: 32px; padding: 6px 12px; font-size: 13px; font-weight: 700;
+  color: var(--ink-soft); border-radius: var(--pill);
+}
+.dock-sub[aria-current] { background: var(--sun); color: var(--on-bright); }
+.dock-sub:hover { background: color-mix(in srgb, var(--sun) 55%, transparent); color: var(--ink); }
 
-/* the moving highlight behind the active item (ink, like the front door) */
+/* the bar never scrolls — opt out of native panning as well */
+.dock-bar, .dock-items, .dock-subs, .dock-link, .dock-gear, .dock-contents { touch-action: none; }
+
+/* the moving highlight behind the active heading */
 .dock-highlight {
   position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: var(--pill);
   background: var(--ink); z-index: 0; opacity: 0; pointer-events: none;
@@ -83,7 +110,7 @@
     width var(--dur) var(--ease), height var(--dur) var(--ease);
 }
 .dock-zone[data-edge="left"], .dock-zone[data-edge="right"] { flex-direction: column; }
-.dock-zone .dock-link, .dock-zone .dock-gear { pointer-events: none; opacity: 0.65; }
+.dock-zone .dock-link, .dock-zone .dock-gear, .dock-zone .dock-contents { pointer-events: none; opacity: 0.65; }
 .dock-zone .dock-highlight { display: block; opacity: 1; transition: none; }
 .dock-zone[hidden] { display: none; }
 .dock-zone.show { opacity: 0.9; }
@@ -91,35 +118,25 @@
 /* vertical rail: icon-only, slim (no decorative ring — only the active gets the circle) */
 .dock.is-vertical { --dock-pad: 5px; --dock-item: 40px; }
 .dock.is-vertical .dock-text { display: none; }
-.dock.is-vertical .dock-link, .dock.is-vertical .dock-gear {
-  width: var(--dock-item, 46px); height: var(--dock-item, 46px);
-  min-width: var(--dock-item, 46px); min-height: var(--dock-item, 46px);
+.dock.is-vertical .dock-link, .dock.is-vertical .dock-gear,
+.dock.is-vertical .dock-contents {
+  width: var(--dock-item, 40px); height: var(--dock-item, 40px);
+  min-width: var(--dock-item, 40px); min-height: var(--dock-item, 40px);
   padding: 0; border-radius: 50%; background: transparent;
 }
 
-/* too many sections for a labelled row: drop to icon-only, same as a phone */
+/* labels only when they fit: drop to icons, same as a phone */
 .dock.is-condensed .dock-text { display: none; }
 .dock.is-condensed .dock-link,
-.dock.is-condensed .dock-gear {
-  width: var(--dock-item, 46px); height: var(--dock-item, 46px);
-  min-width: var(--dock-item, 46px); min-height: var(--dock-item, 46px);
+.dock.is-condensed .dock-gear,
+.dock.is-condensed .dock-contents {
+  width: var(--dock-item, 40px); height: var(--dock-item, 40px);
+  min-width: var(--dock-item, 40px); min-height: var(--dock-item, 40px);
   padding: 0; border-radius: 50%; background: transparent;
 }
 .dock.is-condensed .dock-icon { width: 21px; height: 21px; }
 
-/* more items than fit: the strip scrolls instead of shrinking to nothing */
-.dock.is-overflow { overflow: hidden; }
-.dock.is-overflow .dock-bar { min-width: 0; scrollbar-width: none; overscroll-behavior: contain; }
-.dock.is-overflow .dock-bar::-webkit-scrollbar { display: none; }
-.dock.is-overflow:not(.is-vertical) { width: calc(100% - 16px); }
-.dock.is-overflow:not(.is-vertical) .dock-bar {
-  flex: 1 1 auto; overflow-x: auto; overflow-y: hidden;
-}
-.dock.is-vertical.is-overflow { max-height: calc(100% - 28px); }
-.dock.is-vertical.is-overflow .dock-bar { overflow-y: auto; overflow-x: hidden; }
-
-
-/* ── expanded: the same element becomes a frosted-glass settings card ─── */
+/* ── expanded: the same element becomes a frosted-glass card ──────────── */
 .dock.is-expanded {
   display: block; padding: 0; gap: 0; overflow: hidden; cursor: default;
   border-radius: var(--r4);
@@ -132,36 +149,65 @@
   position: absolute; left: 7px; top: 7px; width: max-content;
   opacity: 0; pointer-events: none;
 }
-.dock-settings {
-  display: none; height: 100%; overflow: auto; overscroll-behavior: contain;
-  padding: 18px 18px 16px; opacity: 0; transform: translateY(6px) scale(0.985);
-  transition: opacity var(--dur) var(--ease), transform var(--dur-slow) var(--spring);
+.dock.is-expanded .dock-subs { display: none; }
+
+/* The card is laid out once at its final size and clipped by the animating
+   shell. Nothing inside it reflows while the shell grows or shrinks, which is
+   what made the old open/close feel janky. */
+.dock-card {
+  position: absolute; left: 0; top: 0;
+  width: var(--card-w, 360px); height: var(--card-h, 480px);
+  display: none; overflow: auto; overscroll-behavior: contain;
+  padding: 18px 18px 16px;
+  opacity: 0; transition: opacity 0.16s var(--ease);
+  -webkit-overflow-scrolling: touch;
 }
-.dock.is-expanded .dock-settings { display: block; }
-.dock.is-expanded.is-settled .dock-settings { opacity: 1; transform: none; }
+.dock-card[hidden] { display: none !important; }
+.dock.is-expanded .dock-card:not([hidden]) { display: block; }
+.dock.is-expanded.is-settled .dock-card { opacity: 1; }
+
 .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .settings-head h2 { margin: 0; font-family: var(--serif); font-size: 26px; letter-spacing: -0.02em; }
-.sheet-close { width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.sheet-close { width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; flex: none; }
 .sheet-close:hover { background: var(--sun); color: var(--on-bright); }
 .set-group { border: 0; padding: 0; margin: 14px 0; min-width: 0; }
 .set-group legend { padding: 0; margin-bottom: 4px; font: 800 9.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
-.dock-settings .fine { margin: 12px 0 0; font-size: 11.5px; }
+.dock-card .fine { margin: 12px 0 0; font-size: 11.5px; }
+
+/* ── the outline: every heading, subheading and sub-subheading in order ── */
+.outline-list { display: flex; flex-direction: column; gap: 1px; margin: 10px 0 2px; }
+.outline-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; min-height: 38px; border-radius: var(--r2);
+  color: var(--ink); text-decoration: none; font: 700 14px/1.2 var(--sans);
+  border: 2px solid transparent;
+}
+.outline-row:hover { background: color-mix(in srgb, var(--sun) 45%, transparent); }
+.outline-row .outline-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  opacity: 0.18; flex: none;
+}
+.outline-row.lv1 { font-size: 15px; }
+.outline-row.lv2 { margin-left: 14px; font-size: 13.5px; color: var(--ink-soft); }
+.outline-row.lv3 { margin-left: 28px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+.outline-row.is-current { border-color: var(--ink); }
+.outline-row.is-current .outline-dot { opacity: 1; background: var(--ink); }
+.outline-row.is-current.lv2, .outline-row.is-current.lv3 { color: var(--ink); }
 
 /* ── reflow: page content moves out of the dock's lane ────────────────── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); }
 /* horizontal bars float over the page — content flows behind them */
 body.has-dock[data-edge="top"], body.has-dock[data-edge="bottom"] { padding-top: 0; padding-bottom: 0; }
-/* docked settings side panel (wide, left/right): reserve a matching gutter so the
-   page reflows beside it — the .wrap container query then re-lays-out the grids */
-body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px) + 28px); padding-right: 0; padding-bottom: 0; }
-body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px); padding-left: 0; padding-bottom: 0; }
+/* docked card side panel (wide, left/right): reserve a matching gutter so the
+   page reflows beside it — the .wrap container query then re-lays-out the grids.
+   The gutter includes the safe-area inset so a notch is never covered. */
+body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-left, 0px)); padding-right: 0; padding-bottom: 0; }
+body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-right, 0px)); padding-left: 0; padding-bottom: 0; }
 /* the content column fills the lane-free width and reflows around the rail */
 body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
 /* with a side rail the page uses the full width and the components it crosses
    wrap around it (shrink + shift) instead of the whole column being padded */
 body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
-/* picked up: the lane is released by the drag itself (previewLane), not forced */
-body.is-floating-dock { }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 
@@ -175,4 +221,3 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 .beside-right { margin-right: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
 .beside-top { margin-top: var(--lane-y, 0px) !important; }
 .beside-bottom { margin-bottom: var(--lane-y, 0px) !important; }
-

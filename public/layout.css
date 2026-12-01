@@ -108,3 +108,11 @@
 .final .btn { border-color: var(--on-accent); background: var(--on-accent); color: var(--rust); }
 .final .btn-ghost { background: transparent; color: var(--on-accent); }
 .final .btn:hover { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+
+/* ── heading hierarchy: section → group → component ───────────────────── */
+.group { margin-top: clamp(30px, 3.6vw, 46px); }
+.group:first-child { margin-top: 0; }
+.group-head { margin-bottom: 12px; }
+.group-lead { margin: -6px 0 16px; max-width: 62ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+.demo { min-width: 0; }
+.demo-head { margin-bottom: 8px; }

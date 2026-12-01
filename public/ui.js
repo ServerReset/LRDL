@@ -119,6 +119,22 @@
     `<${tag} class="${cls}" data-lrdl${attrs ? " " + attrs : ""}>${html}</${tag}>`;
 
   /* ── layout + page sections (place these on a page) ─────────────────── */
+  // A group is one subheading inside a section; a demo is one component under
+  // that subheading. Together with the section's h2 they form the page's
+  // heading → subheading → sub-subheading tree that the dock navigates.
+  UI.group = ({ id = "", title = "", lead = "", body = "", cls = "" }) => `
+    <section class="group ${cls}"${id ? ` aria-labelledby="${esc(id)}"` : ""}>
+      ${title ? `<h3 class="h3 group-head"${id ? ` id="${esc(id)}"` : ""}>${title}</h3>` : ""}
+      ${lead ? `<p class="group-lead">${lead}</p>` : ""}
+      ${body}
+    </section>`;
+
+  UI.demo = ({ id = "", title = "", body = "", cls = "" }) => `
+    <div class="demo ${cls}">
+      ${title ? `<h4 class="h4 demo-head"${id ? ` id="${esc(id)}"` : ""}>${title}</h4>` : ""}
+      ${body}
+    </div>`;
+
   UI.section = ({ id = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true, nav = "", icon = "" }) => {
     const headHTML = head && (kicker || title || note || action)
       ? UI.sectionHead({ kicker, title, lead, note, action })
@@ -222,6 +238,7 @@
   document.addEventListener("pointercancel", () => { dragging = null; });
 
   document.addEventListener("keydown", (ev) => {
+    if (!ev.target || typeof ev.target.closest !== "function") return;
     const track = ev.target.closest("[data-slider-track]");
     if (!track) return;
     const el = track.closest("[data-slider]");
@@ -293,6 +310,7 @@
     if (b) chooseSeg(b);
   });
   document.addEventListener("keydown", (ev) => {
+    if (!ev.target || typeof ev.target.closest !== "function") return;
     const b = ev.target.closest(".seg .seg-btn");
     if (!b) return;
     const k = ev.key;
