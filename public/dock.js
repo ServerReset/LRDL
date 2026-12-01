@@ -753,7 +753,7 @@
       cardMove = nav.animate([
         { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 280, easing: "cubic-bezier(0.3, 1.08, 0.36, 1)", fill: "both" });
+      ], { duration: 300, easing: "cubic-bezier(0.34, 1.52, 0.5, 1)", fill: "both" });
       cardMove.onfinish = () => {
         try { cardMove.cancel(); } catch (_) {}
         cardMove = null;
@@ -773,6 +773,7 @@
       state.expanded = true;
       state.mode = mode;
       const from = nav.getBoundingClientRect();
+      const startRadius = getComputedStyle(nav).borderTopLeftRadius;
       const card = cardTarget(mode);
       state.cardSide = card.side;
       pos = { x: card.x, y: card.y, w: card.w, h: card.h };
@@ -792,13 +793,13 @@
       cancelCardMotion();
       nav.classList.add("is-animating");
       cardAnim = nav.animate([
-        { width: from.width + "px", height: from.height + "px", borderRadius: "34px" },
+        { width: from.width + "px", height: from.height + "px", borderRadius: startRadius },
         { width: card.w + "px", height: card.h + "px", borderRadius: "22px" },
       ], { duration: 300, easing: "cubic-bezier(0.22, 0.9, 0.24, 1)", fill: "both" });
       cardMove = nav.animate([
         { transform: `translate(${from.left}px, ${from.top}px)` },
         { transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 380, easing: "cubic-bezier(0.3, 1.12, 0.4, 1)", fill: "both" });
+      ], { duration: 380, easing: "cubic-bezier(0.34, 1.52, 0.5, 1)", fill: "both" });
       settledTimer = setTimeout(() => nav.classList.add("is-settled"), 70);
       cardAnim.onfinish = () => {
         try { cardAnim.cancel(); } catch (_) {}
@@ -852,6 +853,7 @@
       const size = fit();
       const w = size.w, h = size.h;
       const t = targetFor(state.edge, w, h);
+      const endRadius = getComputedStyle(nav).borderTopLeftRadius;
       nav.classList.add("is-expanded");
       state.expanded = false;
       state.mode = null;
@@ -880,7 +882,7 @@
       cancelCardMotion();
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
-        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: isVertical() ? "30px" : "34px" },
+        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },
       ], { duration: 300, easing: "cubic-bezier(0.3, 1.05, 0.3, 1)", fill: "both" });
       cardAnim.onfinish = done;
     }
@@ -1024,7 +1026,6 @@
 
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || state.expanded) return;
-      if (e.target.closest && e.target.closest("button")) return;
       if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
       const active = e.target.closest && e.target.closest('.dock-link[aria-current="page"]');
       const touch = e.pointerType === "touch";

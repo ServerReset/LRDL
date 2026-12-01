@@ -249,25 +249,60 @@ so a gesture can't leave it half-applied. Every part is configurable:
 
 ```js
 UI.dock({
-  labels: "auto",        // auto | always | never
-  railWidth: 40,         // vertical rail item size
+  label: "LRDL",
+  contentsTitle: "Contents",   // the outline card's title
+  labels: "auto",              // auto | always | never
+  railWidth: 40,               // vertical rail item size
   gap: 3,
-  dodge: true,           // wrap-around reflow on side rails
-  sheetBelow: 640,       // phones get a sheet card
-  cardAbove: 980,        // wide screens get a side-panel card
+  dodge: true,                 // wrap-around reflow on side rails
+  sheetBelow: 640,             // phones get a sheet card
+  cardAbove: 980,              // wide screens get a side-panel card
   cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
   spy: true,
-  defaultEdge: "auto",   // auto = device default
+  defaultEdge: "auto",         // auto = device default
+  // the nav reads the page's heading tree: section → group → component
+  navSelector: "#app section[id]",
+  levels: ["h3", "h4"],
 });
 ```
+
+The tree comes from real headings: each section's `h2` label (or `data-nav`),
+its `h3[id]` groups, and the `h4[id]` components inside each group. `UI.group`
+and `UI.demo` render that structure:
+
+```js
+UI.section({ id: "cards", title: "Cards", body: `
+  ${UI.group({ id: "grp-cards-surfaces", title: "Surfaces", body: `
+    ${UI.demo({ id: "demo-card", title: "Card", body: UI.card({ ... }) })}
+  ` })}
+` });
+```
+
+The bar shows the section headings; the active section's subheadings appear in
+a quieter second row on the inner side of the bar. Sub-subheadings only appear
+in the contents card.
+
+**There is no scrolling in the bar.** When space runs out it collapses in
+order, measured after every change:
+
+1. subheadings → hidden, the contents button is the way in;
+2. headings → hidden, leaving the contents button and the gear.
+
+The contents button expands the same element into the outline card — a
+chronological list of every heading, subheading and sub-subheading. Tapping a
+row scrolls there and closes the card; the current item is marked. Settings and
+contents share the same expanding element and card geometry.
 
 The returned handle is the live element plus a small API:
 
 ```js
 const dock = UI.dock({ ... });
 dock.place("left");   // move it (same path as a drop)
-dock.open(); dock.close(); dock.toggle();
-dock.refresh();       // re-read sections after a DOM change
+dock.open();          // settings
+dock.openOutline();   // contents
+dock.close(); dock.toggle();
+dock.refresh();       // re-read the heading tree after a DOM change
+dock.state();         // { edge, tier, mode, expanded }
 dock.audit();         // { visible, boxes } — components still under the bar
 ```
 
@@ -276,12 +311,18 @@ side, `visible` must be `0` (the wrap-around keeps content out of the lane).
 
 The active pill is both the current-section marker and a handle:
 
-- drag it **along** the strip (staying inside the bar) → the page scrubs live,
+- drag it **along the bar** (staying inside the strip) → the page scrubs live,
   release settles on that section;
 - pull it **clear of the bar** (past ~1.4× the bar's thickness) → the gesture
   becomes a normal dock drag, so you can still relocate the bar by grabbing
   wherever the pill happens to be. A drag that starts anywhere else on the bar
-  moves the dock immediately.
+  — including the contents and gear buttons — moves the dock.
+
+Safe areas are part of the geometry, not a CSS afterthought: `targetFor`,
+`cardTarget`, the lane padding and the drag clamp all read
+`--safe-top/right/bottom/left` (from `env(safe-area-inset-*)`), so a rail or a
+card never sits under a notch and the open/close path stays inside the safe
+area.
 
 It is a movable floating bar modelled on the front door's dock:
 

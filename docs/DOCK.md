@@ -22,7 +22,8 @@ listed.
 10. Card placement on large screens: top edge → left, bottom edge → right,
     left/right edges keep their side. Never a centred pop-up.
 11. On a phone the settings card is a sheet/pop-up.
-12. Expanding/collapsing uses the universal overshoot (bounce).
+12. Expanding/collapsing uses the universal overshoot (bounce) on its
+    position; the content never reflows while the shell moves.
 13. Dodging is standard on every component — built into the component base.
 14. With the bar on the side, content wraps around it and the components it
     crosses change width to fit around it.
@@ -34,25 +35,31 @@ listed.
 19. On a phone the bar never pushes content aside — it is always a pop-up.
 20. Fixed/sticky elements dodge a horizontal bar.
 21. The drop shadow counts as part of the component's footprint when dodging.
-22. The nav is auto-generated from the page's sections in document order,
-    updating automatically.
+22. The nav is built from the page's heading hierarchy in document order — a
+    heading per section, its subheadings, and its sub-subheadings — and updates
+    automatically when the page changes.
 23. Labels show only when they fit, icons only when they don't — all measured
     dynamically, with no screen-size-specific coding.
 24. Only the current section gets the circle/pill; no decorative rings.
 25. The vertical rail is slim.
 26. Scroll-spy has hysteresis so the highlight doesn't flip back and forth near
     a section boundary.
-27. When there are more items than fit, the strip scrolls: page scroll keeps
-    the active item in view, and holding near an edge auto-scrolls it.
+27. **The bar never scrolls.** When space runs out the subheadings collapse
+    into the contents card first, then the headings do too, leaving only the
+    contents button and the gear.
 28. Tapping a link animates the page between sections.
 29. The highlight can be picked up and dragged along the dock — the page scrubs
     live and releasing settles on that section.
 30. While dragging, a live drop preview appears — a generic placeholder, shown
     only near an edge, never in the middle.
 31. On a page with only one section, the bar is hidden.
-32. Toasts sit above the bar on every edge.
+32. Toasts sit clear of the bar on every edge.
 33. It works down to 320px.
 34. The bar and its card use frosted glass.
 35. Dock interactions have haptics.
 36. There is one shared drop-shadow language across the bar and components.
-37. There is no fade on the scrolling strip's edges.
+37. Safe areas are respected on every edge — notch, rounded corners and home
+    indicator — for the bar, the cards and their open/close paths.
+38. The contents button expands the same element into a chronological outline
+    of every heading, subheading and sub-subheading; tapping a row navigates
+    and closes it, and the current item is marked.
