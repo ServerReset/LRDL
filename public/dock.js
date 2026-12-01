@@ -686,8 +686,9 @@
     function layoutAlong(force) {
       alongRaf = 0;
       // while the shared dodge animation runs, measuring the painted box would
-      // read a half-finished margin; wait for it and settle once at the end
-      if (!force && performance.now() < dodgeAnimUntil) { dodgePending = true; return; }
+      // read a half-finished margin; wait for it and settle once at the end.
+      // The same applies while the card shell itself is animating open/closed.
+      if (!force && (performance.now() < dodgeAnimUntil || cardAnim)) { dodgePending = true; return; }
       if (!componentEls.length) return;
       const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
       const popup = state.expanded && !state.cardSide;
@@ -730,7 +731,6 @@
         : (popup && state.barBox
           ? { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h }
           : nav.getBoundingClientRect());
-      (window.__dd2 = window.__dd2 || []).push({ side, popup, preview: state.previewEdge, edge: state.edge, d, nav: nav.getBoundingClientRect(), ts: Math.round(performance.now()) });
       let changed = false;
       componentEls.forEach((el) => {
         if (nav.contains(el)) return;
@@ -743,7 +743,6 @@
         const top = r.top;
         const bottom = r.bottom + shadow;
         const inBand = bottom > d.top - pad && top < d.bottom + pad;
-        if (el.classList && el.classList.contains("hero-title")) (window.__dl2 = window.__dl2 || []).push({ side, inBand, left, right, top, bottom, curX, need: side === "left" ? Math.max(0, Math.ceil(d.right + pad - left)) : null, ts: Math.round(performance.now()) });
         if (!inBand) {
           if (clearDodge(el)) changed = true;
           el.__need = null;
@@ -762,7 +761,7 @@
         el.classList.toggle("beside-left", want > 0 && side === "left");
         el.classList.toggle("beside-right", want > 0 && side === "right");
       });
-      if (changed && alongPasses < 3) { alongPasses += 1; alongRaf = requestAnimationFrame(layoutAlong); }
+      if (changed && alongPasses < 3) { alongPasses += 1; alongRaf = requestAnimationFrame(() => layoutAlong()); }
       else alongPasses = 0;
     }
     // the one shared dodge animation: every component gets the same eased
@@ -800,7 +799,7 @@
       clearTimeout(dodgeSettleTimer);
       dodgeSettleTimer = setTimeout(() => layoutAlong(true), ms + 220);
     }
-    const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(layoutAlong); };
+    const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(() => layoutAlong()); };
 
     /* ── placement ─────────────────────────────────────────────────── */
     function applyTarget(edge, animate) {
@@ -1076,6 +1075,7 @@
     }
     function closeCard() {
       if (!state.expanded) return;
+      const wasPanel = !!state.cardSide;
       const from = nav.getBoundingClientRect();
       const card = { w: pos.w, h: pos.h, x: pos.x, y: pos.y };
       if (trap) { trap.deactivate(); trap = null; }
@@ -1117,7 +1117,7 @@
       reflect();
       if (DS.motionOff()) { done(); return; }
       cancelCardMotion();
-      if (!state.cardSide) {
+      if (!wasPanel) {
         hideScrim();
         cardAnim = nav.animate([
           { transform: `translate(${card.x}px, ${card.y}px) scale(1)`, opacity: 1 },
