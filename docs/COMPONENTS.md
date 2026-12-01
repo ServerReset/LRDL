@@ -274,6 +274,15 @@ dock.audit();         // { visible, boxes } — components still under the bar
 `audit()` is the regression check: at every scroll position with the rail on a
 side, `visible` must be `0` (the wrap-around keeps content out of the lane).
 
+The active pill is both the current-section marker and a handle:
+
+- drag it **along** the strip (staying inside the bar) → the page scrubs live,
+  release settles on that section;
+- pull it **clear of the bar** (past ~1.4× the bar's thickness) → the gesture
+  becomes a normal dock drag, so you can still relocate the bar by grabbing
+  wherever the pill happens to be. A drag that starts anywhere else on the bar
+  moves the dock immediately.
+
 It is a movable floating bar modelled on the front door's dock:
 
 - **Drag to any edge.** Pick it up and release — it snaps to the nearest edge
