@@ -181,6 +181,11 @@
 .dock-card[hidden] { display: none !important; }
 .dock.is-expanded .dock-card:not([hidden]) { display: block; }
 .dock.is-expanded.is-settled .dock-card { opacity: 1; }
+/* the cards may scroll when their outline is long; the bar never does */
+.dock-card { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent; }
+.dock-card::-webkit-scrollbar { width: 8px; }
+.dock-card::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 26%, transparent); border-radius: 999px; }
+.dock-card::-webkit-scrollbar-track { background: transparent; }
 
 .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .settings-head h2 { margin: 0; font-family: var(--serif); font-size: 26px; letter-spacing: -0.02em; }

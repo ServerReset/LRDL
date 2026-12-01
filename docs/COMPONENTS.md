@@ -291,7 +291,8 @@ order, measured after every change:
 The contents button expands the same element into the outline card — a
 chronological list of every heading, subheading and sub-subheading. Tapping a
 row scrolls there and closes the card; the current item is marked. Settings and
-contents share the same expanding element and card geometry.
+contents share the same expanding element and card geometry. The cards may
+scroll vertically when their list is long; only the bar itself never scrolls.
 
 The returned handle is the live element plus a small API:
 
