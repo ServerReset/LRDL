@@ -14,8 +14,10 @@ listed.
 5. Dropping it in the middle never animates it into a circle.
 6. Default edge by device: phone → bottom, computer → top, wider-than-tall
    (tablet) → side. A dragged edge is remembered.
-7. It is never jumpy on scroll — it doesn't hide, slide or drift; it stays
-   anchored to the visible viewport.
+7. It is never jumpy on scroll — it doesn't hide, slide, drift or change size;
+   it stays anchored to the visible viewport. The subheading row keeps its
+   height even for a section without subheadings, so the bar's end caps never
+   change shape.
 8. Settings is the same element expanding into a card, not a separate popover.
 9. On large screens the settings card sits beside the content and the page
    reflows around it.
@@ -26,13 +28,14 @@ listed.
     position; the content never reflows while the shell moves.
 13. Dodging is standard on every component — built into the component base.
 14. With the bar on the side, content wraps around it and the components it
-    crosses change width to fit around it.
+    crosses change width to fit around it — at every width, phones included.
 15. With the bar on the top or bottom, content flows behind it — it is an
     overlay, not a reserved band.
 16. The space is released the instant the bar is picked up.
 17. The space is reserved on drop, before the bar lands.
 18. Hovering a side drop zone clears the space for it immediately.
-19. On a phone the bar never pushes content aside — it is always a pop-up.
+19. On a phone the settings/contents card is a pop-up (a sheet), never a
+    reserved lane; a side rail still wraps the content around itself.
 20. Fixed/sticky elements dodge a horizontal bar.
 21. The drop shadow counts as part of the component's footprint when dodging.
 22. The nav is built from the page's heading hierarchy in document order — a
@@ -44,9 +47,9 @@ listed.
 25. The vertical rail is slim.
 26. Scroll-spy has hysteresis so the highlight doesn't flip back and forth near
     a section boundary.
-27. **The bar never scrolls.** When space runs out the subheadings collapse
-    into the contents card first, then the headings do too, leaving only the
-    contents button and the gear.
+27. **The bar never scrolls and never changes size while scrolling.** When
+    space runs out the subheadings collapse into the contents card first, then
+    the headings do too, leaving only the contents button and the gear.
 28. Tapping a link animates the page between sections.
 29. The highlight can be picked up and dragged along the dock — the page scrubs
     live and releasing settles on that section.

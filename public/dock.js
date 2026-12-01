@@ -549,7 +549,7 @@
 
     /* ── wrap-around reflow ────────────────────────────────────────── */
     let componentEls = [];
-    const DODGE = "[data-lrdl], .section-head, .section-no, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .cluster, .btns, .tags, .field-row";
+    const DODGE = "[data-lrdl], .section-head, .section-no, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row";
     function refreshComponents() {
       componentEls = [...new Set([...document.querySelectorAll(DODGE)])];
       componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));

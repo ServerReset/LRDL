@@ -297,8 +297,11 @@ The bar shows the section headings; the active section's subheadings appear in
 a quieter second row on the inner side of the bar. Sub-subheadings only appear
 in the contents card.
 
-**There is no scrolling in the bar.** When space runs out it collapses in
-order, measured after every change:
+**There is no scrolling in the bar, and the bar never changes size while you
+scroll.** The subheading row keeps its 43px height even when the current
+section has no subheadings (an empty row shows a hairline), so the bar's
+position and end caps stay put between sections. When space runs out it
+collapses in order, measured after every change:
 
 1. subheadings → hidden, the contents button is the way in;
 2. headings → hidden, leaving the contents button and the gear.
@@ -347,6 +350,10 @@ The active pill is both the current-section marker and a handle:
   becomes a normal dock drag, so you can still relocate the bar by grabbing
   wherever the pill happens to be. A drag that starts anywhere else on the bar
   — including the contents and gear buttons — moves the dock.
+
+A side rail wraps the page at **every** width, phones included: the phone-only
+"pop-up" rule is for the settings/contents card, not for the rail. Components
+the rail crosses shift and shrink; the whole page is audited for it.
 
 Safe areas are part of the geometry, not a CSS afterthought: `targetFor`,
 `cardTarget`, the lane padding and the drag clamp all read
