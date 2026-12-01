@@ -6,24 +6,6 @@
 (() => {
   "use strict";
 
-  // The shell makes <body> the scroller; keep programmatic page scrolling
-  // working for pages (and scripts) that call window.scrollTo/scrollBy.
-  if (!window.__lrdlScrollShim) {
-    window.__lrdlScrollShim = true;
-    const nativeTo = window.scrollTo.bind(window);
-    const nativeBy = window.scrollBy.bind(window);
-    const shelled = () => document.documentElement.classList.contains("lrdl-shell");
-    window.scrollTo = function (x, y) {
-      if (!shelled()) return nativeTo(x, y);
-      const b = document.body;
-      if (x && typeof x === "object") b.scrollTo(x); else b.scrollTo(x, y);
-    };
-    window.scrollBy = function (x, y) {
-      if (!shelled()) return nativeBy(x, y);
-      const b = document.body;
-      if (x && typeof x === "object") b.scrollBy(x); else b.scrollBy(x, y);
-    };
-  }
   const DS = window.DS;
   if (!DS || !window.UI) return;
   const UI = window.UI;
@@ -256,35 +238,20 @@
           delete document.body.dataset.lrdlLane;
         }
       }
-      shellSync();
       // a brand bar above the dock changes the toast lane
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
     }
 
-    // HARD SHELL: top/bottom bars get a reserved band the page cannot enter.
-    // The body becomes a viewport-sized scroller inset above/below the bar, so
-    // scrolling content physically cannot render behind it (not a mask, not a
-    // fixed overlay covering content). Side edges need no vertical inset.
-    let shellOn = false;
-    function shellSync() {
-      const root = document.documentElement;
-      const body = document.body;
-      if (!shellOn) {
-        root.classList.add("lrdl-shell");
-        shellOn = true;
-      }
-      // flush: the scrollport's edge *is* the bar's edge (no slack gap)
-      const top = edge === "top" ? (pos.h + 14) : 0;
-      const bottom = edge === "bottom" ? (pos.h + 14) : 0;
-      if (body.style.getPropertyValue("--shell-top") !== top + "px") body.style.setProperty("--shell-top", top + "px");
-      if (body.style.getPropertyValue("--shell-bottom") !== bottom + "px") body.style.setProperty("--shell-bottom", bottom + "px");
+    function instantLane(fn) {
+      document.body.classList.add("lane-instant");
+      fn();
+      void document.body.offsetWidth;
+      requestAnimationFrame(() => document.body.classList.remove("lane-instant"));
     }
 
-    // Audit the reservation: the scrollport must never enter the bar's band.
+    // quick geometry audit for the console: overlap counts + lane state
     function shellAudit() {
-      const b = document.body.getBoundingClientRect();
       const d = nav.getBoundingClientRect();
-      const port = { left: Math.max(0, b.left), right: Math.min(innerWidth, b.right), top: Math.max(0, b.top), bottom: Math.min(innerHeight, b.bottom) };
       let visible = 0, boxes = 0;
       componentEls.forEach((el) => {
         if (el.closest(".dock")) return;
@@ -293,29 +260,16 @@
         const hit = r.left < d.right - 1 && r.right > d.left + 1 && r.bottom > d.top + 1 && r.top < d.bottom - 1;
         if (!hit) return;
         boxes += 1;
-        const l = Math.max(r.left, port.left), rr = Math.min(r.right, port.right);
-        const t = Math.max(r.top, port.top), bb = Math.min(r.bottom, port.bottom);
+        const l = Math.max(r.left, 0), rr = Math.min(r.right, innerWidth);
+        const t = Math.max(r.top, 0), bb = Math.min(r.bottom, innerHeight);
         if (rr > l && bb > t && l < d.right - 1 && rr > d.left + 1 && bb > d.top + 1 && t < d.bottom - 1) visible += 1;
       });
       return {
         edge,
-        scrollport: { top: Math.round(port.top), bottom: Math.round(port.bottom), left: Math.round(port.left), right: Math.round(port.right) },
+        lane: document.body.dataset.lrdlLane || null,
         bar: { top: Math.round(d.top), bottom: Math.round(d.bottom), left: Math.round(d.left), right: Math.round(d.right) },
-        // sides reserve via the lane padding; top/bottom via the shell inset
-        reserved: edge === "left"
-          ? parseFloat(getComputedStyle(document.body).paddingLeft) >= Math.round(pos.w)
-          : edge === "right"
-            ? parseFloat(getComputedStyle(document.body).paddingRight) >= Math.round(pos.w)
-            : (port.top >= d.bottom - 1 || port.bottom <= d.top + 1),
         visible, boxes,
       };
-    }
-
-    function instantLane(fn) {
-      document.body.classList.add("lane-instant");
-      fn();
-      void document.body.offsetWidth;
-      requestAnimationFrame(() => document.body.classList.remove("lane-instant"));
     }
 
     function setBox(x, y) {
@@ -770,9 +724,38 @@
       document.body.classList.remove("is-floating-dock");
     }
 
+    // ── drag the highlight itself along the dock ────────────────────────
+    let hlDrag = null;
+    function linkAt(x, y) {
+      let best = null, bestD = Infinity;
+      nav.querySelectorAll(".dock-link").forEach((a) => {
+        const r = a.getBoundingClientRect();
+        const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+        const d = inside ? 0 : Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+        if (d < bestD) { bestD = d; best = a; }
+      });
+      return best;
+    }
+    function activateLink(link, smooth) {
+      if (!link) return;
+      spyLocked = performance.now() + 900;
+      setActive(link, true);
+      const id = (link.getAttribute("href") || "").replace(/^#/, "");
+      const sec = id ? document.getElementById(id) : null;
+      if (sec) sec.scrollIntoView({ behavior: smooth && !DS.motionOff() ? "smooth" : "auto", block: "start" });
+      try { if (link.getAttribute("href")) history.replaceState(null, "", link.getAttribute("href")); } catch (_) {}
+    }
+
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || expanded) return;
       if (morphEnd) { clearTimeout(morphTimer); morphTimer = 0; const f = morphEnd; morphEnd = null; f(); }
+      if (e.target.closest && e.target.closest(".dock-highlight") && highlight) {
+        e.preventDefault();
+        e.stopPropagation();
+        hlDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, moved: false, link: null };
+        try { nav.setPointerCapture(e.pointerId); } catch (_) {}
+        return;
+      }
       const r = nav.getBoundingClientRect();
       drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false, touch: e.pointerType === "touch" };
       lastX = e.clientX; lastY = e.clientY; lastT = performance.now(); vx = 0; vy = 0;
@@ -780,12 +763,13 @@
     let stripRaf = 0;
     function stripAutoScroll() {
       stripRaf = 0;
-      if (!drag || !drag.moved) return;
+      const active = hlDrag && hlDrag.moved ? hlDrag : (drag && drag.moved ? { x: lastX, y: lastY } : null);
+      if (!active) return;
       const barEl = nav.querySelector(".dock-bar");
       if (barEl && nav.classList.contains("is-overflow")) {
         const r = barEl.getBoundingClientRect();
         const v = nav.classList.contains("is-vertical");
-        const pos = v ? lastY : lastX;
+        const pos = v ? active.y : active.x;
         const lo = v ? r.top : r.left;
         const hi = v ? r.bottom : r.right;
         const edge = 48;
@@ -797,6 +781,26 @@
       stripRaf = requestAnimationFrame(stripAutoScroll);
     }
     document.addEventListener("pointermove", (e) => {
+      if (hlDrag && e.pointerId === hlDrag.id) {
+        hlDrag.x = e.clientX; hlDrag.y = e.clientY;
+        if (!hlDrag.moved && Math.hypot(e.clientX - hlDrag.sx, e.clientY - hlDrag.sy) > 4) {
+          hlDrag.moved = true;
+          nav.classList.add("is-hl-dragging");
+          highlight.style.transition = "none";
+          if (!stripRaf) stripRaf = requestAnimationFrame(stripAutoScroll);
+        }
+        if (hlDrag.moved) {
+          const link = linkAt(e.clientX, e.clientY);
+          if (link && link !== hlDrag.link) {
+            hlDrag.link = link;
+            moveHighlight(link, true);
+            const id = (link.getAttribute("href") || "").replace(/^#/, "");
+            const sec = id ? document.getElementById(id) : null;
+            if (sec) sec.scrollIntoView({ behavior: "auto", block: "start" });   // live scrub
+          }
+        }
+        return;
+      }
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (!drag.moved && Math.hypot(dx, dy) > (drag.touch ? 12 : 6)) {
@@ -819,6 +823,14 @@
       showZone(chooseEdge());
     });
     document.addEventListener("pointerup", (e) => {
+      if (hlDrag && e.pointerId === hlDrag.id) {
+        const d = hlDrag; hlDrag = null;
+        nav.classList.remove("is-hl-dragging");
+        if (highlight) highlight.style.transition = "";
+        try { nav.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (d.moved && d.link) activateLink(d.link, true);
+        return;
+      }
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved; drag = null;
       if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; }
@@ -831,7 +843,7 @@
       place(chooseEdge(), true);
       DS.haptic([12, 24, 8]);
     });
-    document.addEventListener("pointercancel", () => { drag = null; if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; } nav.classList.remove("is-dragging", "no-anim"); floatOff(); hideZone(); });
+    document.addEventListener("pointercancel", () => { drag = null; hlDrag = null; if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; } nav.classList.remove("is-dragging", "is-hl-dragging", "no-anim"); floatOff(); hideZone(); });
     nav.addEventListener("click", (e) => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; } }, true);
 
     /* ── settings: the same element expands ───────────────────────────── */

@@ -58,7 +58,7 @@
 /* the moving highlight behind the active item (ink, like the front door) */
 .dock-highlight {
   position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: var(--pill);
-  background: var(--ink); z-index: 0; opacity: 0; pointer-events: none;
+  background: var(--ink); z-index: 0; opacity: 0; pointer-events: auto; cursor: grab;
   transition: transform var(--dur-slow) var(--spring), width var(--dur-slow) var(--spring), height var(--dur-slow) var(--spring), opacity var(--dur);
 }
 .dock.is-ready .dock-highlight { opacity: 1; }
@@ -107,8 +107,6 @@
 .dock.is-overflow:not(.is-vertical) { width: calc(100% - 16px); }
 .dock.is-overflow:not(.is-vertical) .dock-bar {
   flex: 1 1 auto; overflow-x: auto; overflow-y: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
 }
 .dock.is-vertical.is-overflow { max-height: calc(100% - 28px); }
 .dock.is-vertical.is-overflow .dock-bar { overflow-y: auto; overflow-x: hidden; }
@@ -142,45 +140,18 @@
 .set-group legend { padding: 0; margin-bottom: 4px; font: 800 9.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
 .dock-settings .fine { margin: 12px 0 0; font-size: 11.5px; }
 
-/* ── hard shell: top/bottom bars own a band the page cannot enter ─────── */
-/* The body becomes the scroller, inset above/below the bar. Content is
-   clipped to the scrollport, so nothing can render behind the bar at any
-   scroll position — a real reservation, not an overlay mask. */
-html.lrdl-shell { height: 100%; overflow: hidden; background: var(--paper); }
-html.lrdl-shell body {
-  position: fixed; left: 0; right: 0;
-  top: var(--shell-top, 0px); bottom: var(--shell-bottom, 0px);
-  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
-  padding-top: 0; padding-bottom: 0;
-  transition: top 0.36s var(--ease), bottom 0.36s var(--ease), padding 0.36s var(--ease);
-}
-html.lrdl-shell body.has-dock[data-edge="top"],
-html.lrdl-shell body.has-dock[data-edge="bottom"] { padding-top: 0; padding-bottom: 0; }
-/* picked up: hand the band back in real time as well */
-body.is-floating-dock { --shell-top: 0px !important; --shell-bottom: 0px !important; }
-
-/* reserving the lane on drop is instant: the space is made before the bar lands */
-body.lane-instant { transition: none !important; }
-/* the content wraps the dock instead of sitting in a narrow centred column:
-   fill the lane-free width with a small gutter on both sides */
-html.lrdl-shell body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
-/* a top bar shouldn't leave a second hero-sized gap under itself */
-html.lrdl-shell body[data-edge="top"] .section:first-of-type { padding-top: var(--s5); }
-/* same at the end of the page against a bottom bar */
-html.lrdl-shell body[data-edge="bottom"] .section:last-of-type { padding-bottom: var(--s5); }
-
 /* ── reflow: page content moves out of the dock's lane ────────────────── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); }
-body.has-dock[data-edge="top"] { padding-top: calc(var(--dock-clear-top, 0px) + 26px); }
-body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--dock-clear-bottom, 0px) + 26px + var(--brandbar-pad, 0px)); }
+/* horizontal bars float over the page — content flows behind them */
+body.has-dock[data-edge="top"], body.has-dock[data-edge="bottom"] { padding-top: 0; padding-bottom: 0; }
 /* docked settings side panel (wide, left/right): reserve a matching gutter so the
    page reflows beside it — the .wrap container query then re-lays-out the grids */
 body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px) + 28px); padding-right: 0; padding-bottom: 0; }
 body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px); padding-left: 0; padding-bottom: 0; }
 /* picked up: release every reserved band so the page reclaims the space */
 body.is-floating-dock { padding: 0 !important; }
-html.has-dock[data-edge="top"] { scroll-padding-top: calc(var(--dock-clear-top, 0px) + 26px); }
-html.has-dock[data-edge="bottom"] { scroll-padding-bottom: calc(var(--dock-clear-bottom, 0px) + 26px); }
+html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
+html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 
 /* Universal dodge: the bar (any edge) pushes the components it overlaps out
    of its lane by exactly the overlap. Margin (not max-width) so a block
