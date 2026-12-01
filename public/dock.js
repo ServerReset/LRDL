@@ -580,7 +580,9 @@
     let componentEls = [];
     const DODGE = "[data-lrdl], .section-head, .section-no, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row";
     function refreshComponents() {
-      componentEls = [...new Set([...document.querySelectorAll(DODGE)])];
+      // never dodge the dock's own content: the settings card lives inside the
+      // same element that is the dodge target, so its rows must stay full width
+      componentEls = [...new Set([...document.querySelectorAll(DODGE)])].filter((el) => !nav.contains(el));
       componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));
       dodgeEpoch += 1;
       componentEls.forEach((el) => { el.__need = null; });
@@ -668,6 +670,7 @@
       const d = previewSide ? dodgeBox(side) : nav.getBoundingClientRect();
       let changed = false;
       componentEls.forEach((el) => {
+        if (nav.contains(el)) return;
         if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
         const r = el.getBoundingClientRect();
         const curX = el.__insetX || 0;
@@ -836,6 +839,10 @@
       cardMove.onfinish = () => {
         try { cardMove.cancel(); } catch (_) {}
         cardMove = null;
+        // the dodge was measured with the shell at its destination; re-run it
+        // once the painted position agrees, or an edge change leaves the page
+        // shifted against the previous side
+        layoutAlong();
         moveHighlight(activeNow(), true);
       };
     }
@@ -900,6 +907,7 @@
         nav.classList.remove("is-animating");
         nav.classList.add("is-settled");
         applyBody();
+        layoutAlong();
       };
     }
     function revealOutlineCurrent() {
