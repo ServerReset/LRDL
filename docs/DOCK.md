@@ -20,7 +20,8 @@ listed.
    change shape.
 8. Settings is the same element expanding into a card, not a separate popover.
 9. On wide screens (≥720px) the settings/contents card becomes a tall, docked
-   side panel — full height, on the side — and the page reflows around it.
+   side panel — full height, on the side — while the page stays full width and
+   its components dodge around the panel.
 10. Card placement on large screens: top edge → left, bottom edge → right,
     left/right edges keep their side. Never a centred pop-up.
 11. On a phone the settings card is a sheet/pop-up.
@@ -28,19 +29,21 @@ listed.
     position; the content never reflows while the shell moves, and the card
     keeps its glass for the whole transition.
 13. Dodging is standard on every component — built into the component base.
-14. With the bar on the side, a lane is reserved for it at every width,
-    phones included, and the content sits beside it.
+14. The page is always full width. With the bar on a side, the components that
+    cross the rail shift and shrink around it (the dodge), instead of the whole
+    page being permanently narrowed.
 15. With the bar on the top or bottom, the page adds the bar's height plus a
     gap at that page edge (top or bottom, whichever the bar is on), so the
     first/last content is never covered. There is no lane or second row in the
-    bar.
-16. A side lane stays reserved while the bar is in your hand, so the content
-    never expands under the floating bar and then snaps back.
-17. Dropping at a side keeps the lane; dropping at the top/bottom releases it.
-18. There is no hover-only reservation: the lane is simply always there on a
-    side.
-19. On a phone the settings/contents card is a sheet, never a lane; the rail's
-    lane stays reserved underneath it.
+    bar, and the first section loses its own opener so the reserve stays small.
+16. The dodge is live: components in the rail's band shift, components leaving
+    the band return to full width, at every scroll position.
+17. While the bar is in your hand the previewed edge drives the same dodge, so
+    nothing expands under the floating bar and snaps back on drop.
+18. Dropping at a side re-dodges against that side; dropping at the top/bottom
+    releases the side dodge and the bar takes page space at that edge instead.
+19. On a phone the settings/contents card is a sheet; the rail's dodge still
+    applies to the components under it.
 20. Fixed/sticky elements dodge a horizontal bar.
 21. The drop shadow counts as part of the component's footprint when dodging.
 22. The nav is built from the page's heading hierarchy in document order — a
@@ -63,12 +66,12 @@ listed.
 30. While dragging, a live drop preview appears — a generic placeholder, shown
     only near an edge, never in the middle.
 31. On a page with only one section, the bar is hidden.
-32. Toasts live in the content area and are offset by it: beside a side lane
+32. Toasts live in the content area and are offset by it: beside a side rail
     or an open card, above a bottom bar, below a top bar, clear of the safe
     areas. They size to their message (wrapping on a phone) instead of using a
     fixed width, and they animate in and collapse out with the stack.
 33. It works down to 320px.
-34. The bar and its card use the same frosted glass (80% paper, blur 30) and
+34. The bar and its card use the same frosted glass (60% paper, blur 40) and
     keep it through every motion: drag, edge morph, open and close.
 35. Dock interactions have haptics.
 36. There is one shared drop-shadow language across the bar and components.

@@ -269,7 +269,7 @@ UI.dock({
   labels: "auto",              // auto | always | never
   railWidth: 40,               // vertical rail item size
   gap: 3,
-  dodge: true,                 // fixed/sticky dodge on horizontal bars
+  dodge: true,                 // per-component dodge around the bar/panel
   sheetBelow: 640,             // phones get a sheet card
   cardAbove: 720,              // wide screens get a full-height side panel
   cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
@@ -302,8 +302,9 @@ contents button plus the gear.
 **There is no scrolling in the bar, and the bar never changes size while you
 scroll.** With a horizontal bar the page gets extra space at the top or bottom
 (the bar's height + a gap) so the first/last content is never covered; the bar
-itself never reserves a lane or a second row. With a vertical rail the lane is
-reserved all the time. Measured after every change:
+itself never reserves a lane or a second row. With a vertical rail the page
+stays full width and the components that cross it dodge. Measured after every
+change:
 
 1. labels don't fit → icons (36 / 34px);
 2. icons don't fit → the labelled contents button + gear (the bar is still a
@@ -342,11 +343,11 @@ dock.state();         // { edge, tier, mode, expanded }
 dock.audit();         // { visible, boxes } — components still under the bar
 ```
 
-`audit()` is the regression check: at every scroll position with the rail on a
-side, `visible` must be `0` (the reserved lane keeps content out of the rail).
+`audit()` is the regression check: at every scroll position with the rail or
+panel on a side, `visible` must be `0` (the dodge keeps content out of it).
 
 Toasts (`DS.toast`) are a content-area overlay, not a viewport-centred box:
-`applyBody` publishes `--toast-l/r/t/b` from the rail or card lane, the bar's
+`applyBody` publishes `--toast-l/r/t/b` from the rail/panel width, the bar's
 edge and the safe insets, and the host spans exactly that space. Toasts are
 content-sized (180–520px, wrapping on a phone), centred in what is left, and
 the host slides (0.28s) when the bar or card moves. Each toast grows from zero
@@ -358,13 +359,14 @@ highlight. There is no scrub gesture. Dragging the bar — including from the
 active item or the contents/gear buttons — only moves the dock, so a drag
 never changes the page position.
 
-A side rail reserves a **lane** at every width, phones included: the body gets
-a gutter for the rail, and the content sits beside it. While the bar is in your
-hand the lane stays reserved; dropping at a side keeps it, dropping at the
-top/bottom releases it. The phone settings/contents card is still a sheet.
+A side rail does **not** narrow the page: the content keeps its full width and
+the components that cross the rail shift/shrink around it. While the bar is in
+your hand the previewed edge drives the same dodge, so nothing expands under it
+and snaps back; dropping at a side re-dodges, dropping at the top/bottom
+releases it. The phone settings/contents card is still a sheet.
 
 Safe areas are part of the geometry, not a CSS afterthought: `targetFor`,
-`cardTarget`, the lane padding and the drag clamp all read
+`cardTarget`, the dodge pads and the drag clamp all read
 `--safe-top/right/bottom/left` (from `env(safe-area-inset-*)`), so a rail or a
 card never sits under a notch and the open/close path stays inside the safe
 area.
@@ -383,26 +385,27 @@ It is a movable floating bar modelled on the front door's dock:
   order**, taking each section's `data-nav` / `data-icon` (which `UI.section`
   emits). Move or add a section and the bar follows automatically via a
   `MutationObserver` — no bar config to touch.
-- **Phone card = sheet; rail = lane.** On a phone (≤640px) the settings card
-  is a sheet. The rail itself still reserves its 82px lane (`padding-left: 82px`
-  at 390), so content never sits under it.
-- **Side rail = one reserved lane.** A left/right rail puts the content in a
-  gutter for as long as it is on that edge — no per-component shifts, and no
-  full-width flash when a card closes. The lane is 54px + 28px gap (+ safe
-  area).
+- **Phone card = sheet; rail = dodge.** On a phone (≤640px) the settings card
+  is a sheet. The rail still dodges the components under it, so content never
+  sits inside the 54px rail.
+- **Side rail = per-component dodge.** A left/right rail leaves the page full
+  width and shifts/shrinks only the components that cross it (54px rail + 24px
+  pad + shadow), returning them when they leave the band. There is no permanent
+  gutter and no full-width flash when a card closes.
 - **Horizontal bars own page space, not a lane.** A top/bottom bar adds its
   height plus a gap to that page edge, so the first/last content is never under
   it. The bar is a single row; mid-page content still scrolls behind it.
 - **Generic drop preview, near edges only.** Within 110px of an edge the bar
   shows an empty glass placeholder at that edge (no icons, no bar copy); in the
-  middle there is no preview at all. A side lane is already reserved, so the
-  space never jumps on drop.
+  middle there is no preview at all. A side dodge is already previewed, so the
+  components don't jump on drop.
 - **Wide card = a tall side panel.** ≥720px the settings/contents card is a
-  full-height panel docked to the side (420px at 1360, 300px at 900/760) with
-  a lane; the content reflows around it (`wrap 865` at 1360, `525` at 900,
-  `385` at 760). The **top** edge pulls it to the **left**, the **bottom** edge
-  to the **right** (side edges keep their side). Below 720 it is an overlay
-  pop-up; phones keep the sheet.
+  full-height panel docked to the side (420px at 1360, 300px at 900/760). The
+  page stays **full width** (`wrap 1313` at 1360, `853` at 900, `713` at 760)
+  and each component shifts/shrinks around the panel (the `beside-left` /
+  `beside-right` dodge). The **top** edge pulls it to the **left**, the
+  **bottom** edge to the **right** (side edges keep their side). Below 720 it
+  is an overlay pop-up; phones keep the sheet.
 - **Default edge by device.** With no saved choice: computers (≥1024px) get
   the **top**, phones (≤640px) the **bottom**, landscape tablets (wide but not
   wide enough) the **side**. Resizing/rotating re-applies the default until you
@@ -422,12 +425,13 @@ It is a movable floating bar modelled on the front door's dock:
   moment it wouldn't fit, then shrinks the icons (40 → 36 → 34px). A vertical
   rail keeps 40px icons and collapses to the contents control if the height
   doesn't fit.
-- **Settings docks beside the page** on wide screens (≥720px): the card is a
-  full-height side panel, reserves a gutter and the content reflows into the
-  smaller container (grids drop columns, heads stack). Narrow screens overlay
-  it; phones keep the sheet. The bar and the panel share the same 80%-paper /
-  blur-30 glass; the panel's glass is a fixed-size layer clipped by the
-  animating shell, so there is never an unglassed frame.
+- **Settings dodges the page** on wide screens (≥720px): the card is a
+  full-height side panel, the content keeps its full width and the components
+  that cross the panel shift and shrink around it (nothing is permanently
+  narrowed). Narrow screens overlay it; phones keep the sheet. The bar and the
+  panel share the same 60%-paper / blur-40 glass; the panel's glass is a
+  fixed-size layer clipped by the animating shell, so there is never an
+  unglassed frame.
 - **One section, no bar.** If auto-nav would only produce a single item the
   dock hides itself and gives the page its space back.
 - **Scrolling never moves the bar.** It is anchored to the visible viewport
@@ -439,8 +443,8 @@ It is a movable floating bar modelled on the front door's dock:
   labelled contents button + gear (172px at 390, tested down to 320); the
   contents card carries the full nav.
 - Pressing the gear expands **the bar itself** — the same element — into a
-  **frosted-glass** settings card (`backdrop-filter: blur(30px)` on an ~80% paper
-  tint); the content fades/scales in *as* the bar grows, and on close it fades
+  **frosted-glass** settings card (`backdrop-filter: blur(40px) saturate(1.8)`
+  on a 60% paper tint); the content fades/scales in *as* the bar grows, and on close it fades
   out before the glass collapses back onto the bar. It holds every accessibility
   setting plus one app slot (`appSettings`).
 - **Scroll-spy:** the ink highlight follows the section in view in real time
@@ -454,29 +458,30 @@ It is a movable floating bar modelled on the front door's dock:
 Every factory emits a root with **`data-lrdl`**. From that one marker, the standard
 behaviour follows automatically:
 
-- **Reserved space (hard lane).** A side-docked bar always reserves its own
-  column: body padding = bar width + 28px, so the page reflows and nothing can
-  sit under it. On a wide screen the settings card reserves its own (larger)
-  lane instead.
+- **Full-width page (soft dodge).** The page is never permanently narrowed.
+  A side rail or an open side panel shifts/shrinks only the components that
+  cross it (bar/panel width + 24px pad + shadow), and they return to full width
+  when they leave the band.
 - **Horizontal bars float over the page.** A top/bottom bar is an overlay: the
-  page scrolls behind it (no reserved band, no clipping shell). Its items are
-  still read as a surface because the bar is glass.
-- **Vertical rails reserve their lane.** A left/right rail keeps its column
-  (body padding = rail width + 28px) and the content wraps around it with a
-  16px gutter.
-- **Picked up = space released.** The moment a drag starts, the reserved band
-  is dropped (`body.is-floating-dock { padding: 0 }`, 0.36s transition) and the
-  page reclaims the width in real time. The bar also lifts, scales and expands
-  from an icon rail into a labelled bar while it floats; on drop the destination
-  lane is reserved *first* and the bar then slides/morphs into its spot.
+  page scrolls behind it (no reserved band, no clipping shell), and the page
+  gets the bar's height + 22px at that edge. Its items are still read as a
+  surface because the bar is glass.
+- **Vertical rails dodge, not reserve.** A left/right rail keeps the content
+  full width; components that enter its band get `--lane-x`, those that leave
+  drop it.
+- **Picked up = preview dodge.** The moment a drag starts the bar floats and
+  the previewed edge drives the dodge, so the page never expands under the
+  floating bar only to snap back. On drop the destination dodge is applied
+  first and the bar then slides/morphs into its spot.
 - **Dodge** — universal and edge-independent: whichever edge the bar is on,
-  every `[data-lrdl]` block it actually overlaps moves out of its lane by
+  every `[data-lrdl]` block it actually overlaps moves out of its band by
   exactly the overlap (no fixed 96px cap). Nested components don't compound —
-  the outermost one carries the shift. On a left/right rail in-flow content is
-  shifted horizontally (`--lane-x`); on a top/bottom bar the body padding
-  already keeps flow content clear, so only positioned (sticky/fixed) elements
-  are shifted (`--lane-y`). Insets are measured once on entry and cached, so
-  scrolling doesn't twitch; the cache resets on an edge or viewport change.
+  the outermost one carries the shift. On a left/right rail every in-flow
+  component that crosses the band is shifted horizontally (`--lane-x`) while
+  the page keeps its full width; on a top/bottom bar the body padding keeps
+  flow content clear, so only positioned (sticky/fixed) elements are shifted
+  (`--lane-y`). Insets are re-measured each pass with a short cache, so
+  scrolling and resizing stay tight.
 - **Haptics** — a delegated `click`/`change` handler buzzes interactive
   components; the slider buzzes per step.
 - **A11y & motion** — focus rings, forced-colours, reduced-motion and the ARIA on
@@ -540,7 +545,7 @@ so messages accumulate instead of overwriting each other:
 - **Avoids the bar on every edge** — the dock publishes its real clearance
   (`--dock-clear-x` / `--dock-clear-y`), so toasts sit above a bottom bar,
   below a top bar, and centred in the remaining space beside a left/right rail
-  (and inside the lane when the settings panel is docked open).
+  (and beside the rail or docked panel when one is open).
 
 ```js
 DS.toast("Saved.");
