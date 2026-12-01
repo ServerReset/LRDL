@@ -271,7 +271,7 @@ UI.dock({
   gap: 3,
   dodge: true,                 // fixed/sticky dodge on horizontal bars
   sheetBelow: 640,             // phones get a sheet card
-  cardAbove: 860,              // wide screens get a side-panel card
+  cardAbove: 720,              // wide screens get a full-height side panel
   cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
   spy: true,
   defaultEdge: "auto",         // auto = device default
@@ -397,11 +397,12 @@ It is a movable floating bar modelled on the front door's dock:
   shows an empty glass placeholder at that edge (no icons, no bar copy); in the
   middle there is no preview at all. A side lane is already reserved, so the
   space never jumps on drop.
-- **Wide card = push + pop-up.** ≥860px the settings/contents card keeps a
-  lane beside the content and the page reflows around it, while the card stays
-  a floating rounded pop-up. The **top** edge pulls the card to the **left**,
-  the **bottom** edge to the **right** (side edges keep their side). Below 860
-  it is an overlay pop-up; phones keep the sheet.
+- **Wide card = a tall side panel.** ≥720px the settings/contents card is a
+  full-height panel docked to the side (420px at 1360, 300px at 900/760) with
+  a lane; the content reflows around it (`wrap 865` at 1360, `525` at 900,
+  `385` at 760). The **top** edge pulls it to the **left**, the **bottom** edge
+  to the **right** (side edges keep their side). Below 720 it is an overlay
+  pop-up; phones keep the sheet.
 - **Default edge by device.** With no saved choice: computers (≥1024px) get
   the **top**, phones (≤640px) the **bottom**, landscape tablets (wide but not
   wide enough) the **side**. Resizing/rotating re-applies the default until you
@@ -421,11 +422,12 @@ It is a movable floating bar modelled on the front door's dock:
   moment it wouldn't fit, then shrinks the icons (40 → 36 → 34px). A vertical
   rail keeps 40px icons and collapses to the contents control if the height
   doesn't fit.
-- **Settings docks beside the page** on wide screens (≥860px): the card
-  reserves a gutter and the content reflows into the smaller container (grids
-  drop columns, heads stack), while the card stays a floating pop-up. Narrow
-  screens overlay it; phones keep the sheet. The card's glass is a fixed-size
-  layer clipped by the animating shell, so it stays frosted through the move.
+- **Settings docks beside the page** on wide screens (≥720px): the card is a
+  full-height side panel, reserves a gutter and the content reflows into the
+  smaller container (grids drop columns, heads stack). Narrow screens overlay
+  it; phones keep the sheet. The bar and the panel share the same 80%-paper /
+  blur-30 glass; the panel's glass is a fixed-size layer clipped by the
+  animating shell, so there is never an unglassed frame.
 - **One section, no bar.** If auto-nav would only produce a single item the
   dock hides itself and gives the page its space back.
 - **Scrolling never moves the bar.** It is anchored to the visible viewport

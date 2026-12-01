@@ -19,8 +19,8 @@ listed.
    height even for a section without subheadings, so the bar's end caps never
    change shape.
 8. Settings is the same element expanding into a card, not a separate popover.
-9. On wide screens (≥860px) the settings/contents card keeps a lane beside the
-   content, the page reflows around it, and the card stays a floating pop-up.
+9. On wide screens (≥720px) the settings/contents card becomes a tall, docked
+   side panel — full height, on the side — and the page reflows around it.
 10. Card placement on large screens: top edge → left, bottom edge → right,
     left/right edges keep their side. Never a centred pop-up.
 11. On a phone the settings card is a sheet/pop-up.
@@ -68,8 +68,8 @@ listed.
     areas. They size to their message (wrapping on a phone) instead of using a
     fixed width, and they animate in and collapse out with the stack.
 33. It works down to 320px.
-34. The bar and its card use frosted glass, and the card keeps that glass
-    through its open and close transition.
+34. The bar and its card use the same frosted glass (80% paper, blur 30) and
+    keep it through every motion: drag, edge morph, open and close.
 35. Dock interactions have haptics.
 36. There is one shared drop-shadow language across the bar and components.
 37. Safe areas are respected on every edge — notch, rounded corners and home
