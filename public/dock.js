@@ -39,7 +39,7 @@
       gap: 3,
       dodge: true,             // wrap-around reflow on side rails
       sheetBelow: 640,         // phones: card is a sheet
-      cardAbove: 720,          // wide: card is a side panel
+      cardAbove: 1024,         // wide enough for a docked side panel
       cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
       spy: true,
       levels: ["h3", "h4"],    // subheading, sub-subheading (by id, in order)
