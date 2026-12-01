@@ -356,7 +356,13 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
    shrinks naturally instead of feeding back into the measurement. */
 /* no margin transition: the dodge is measured from the painted box, so a
    half-finished margin would feed a wrong inset back into the next pass */
+/* The lane is a registered length, so one shared transition on this variable
+   animates the shift *and* the width for every component at once. (A normal
+   transition on the !important margin would be overridden by the cascade; a
+   transition on the variable is not.) */
+@property --lane-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .lrdl-lane-target { transition: none; }
+html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease); }
 .beside-left { margin-left: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
 .beside-right { margin-right: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
 .beside-top { margin-top: var(--lane-y, 0px) !important; }

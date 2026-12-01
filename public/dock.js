@@ -66,6 +66,7 @@
     let drag = null;           // bar drag
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
+    let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgePending = false;
     let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
@@ -597,7 +598,7 @@
         el.__insetX = 0;
         el.__insetY = 0;
         el.__need = null;
-        el.style.removeProperty("--lane-x");
+        if (!el.__clearDodge) el.style.removeProperty("--lane-x");
         el.style.removeProperty("--lane-y");
       });
     }
@@ -609,15 +610,36 @@
       }
       if (el.__insetX) {
         el.__insetX = 0;
-        el.style.removeProperty("--lane-x");
-        el.classList.remove("beside-left", "beside-right");
+        if (performance.now() < dodgeAnimUntil) {
+          // keep the class until the shared transition lands: the width has a
+          // concrete `calc(100% - 0px)` end instead of jumping to `none`
+          el.style.setProperty("--lane-x", "0px");
+          el.__clearDodge = true;
+        } else {
+          el.style.removeProperty("--lane-x");
+          el.classList.remove("beside-left", "beside-right");
+        }
         return true;
       }
       if (el.classList.contains("beside-left") || el.classList.contains("beside-right")) {
-        el.classList.remove("beside-left", "beside-right");
+        if (performance.now() < dodgeAnimUntil) {
+          el.style.setProperty("--lane-x", "0px");
+          el.__clearDodge = true;
+        } else {
+          el.classList.remove("beside-left", "beside-right");
+        }
         return true;
       }
       return false;
+    }
+    function settleDodgeClasses() {
+      componentEls.forEach((el) => {
+        if (!el.__clearDodge) return;
+        delete el.__clearDodge;
+        if (el.__insetX) return;
+        el.style.removeProperty("--lane-x");
+        el.classList.remove("beside-left", "beside-right");
+      });
     }
     function dodgeBox(e) {
       if (!state.previewEdge) {
@@ -628,8 +650,11 @@
       const t = targetFor(e, railW, Math.min(viewport().h - 28, 520));
       return { left: t.x, right: t.x + railW, top: 0, bottom: viewport().h };
     }
-    function layoutAlong() {
+    function layoutAlong(force) {
       alongRaf = 0;
+      // while the shared dodge animation runs, measuring the painted box would
+      // read a half-finished margin; wait for it and settle once at the end
+      if (!force && performance.now() < dodgeAnimUntil) { dodgePending = true; return; }
       if (!componentEls.length) return;
       const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
       const side = previewSide || (state.expanded ? state.cardSide : (isVertical() ? state.edge : null));
@@ -700,6 +725,152 @@
       if (changed && alongPasses < 3) { alongPasses += 1; alongRaf = requestAnimationFrame(layoutAlong); }
       else alongPasses = 0;
     }
+    // the one shared dodge animation: every component gets the same eased
+    // margin/max-width transition (see .lrdl-dodge-anim in dock.css)
+    function animateDodge(ms = 380) {
+      if (!cfg.dodge || DS.motionOff()) { layoutAlong(true); return; }
+      const root = document.documentElement;
+      clearTimeout(dodgeAnimTimer);
+      dodgeAnimUntil = performance.now() + ms;
+      dodgePending = false;
+      alongPasses = 0;
+      root.classList.add("lrdl-dodge-anim");
+      layoutAlong(true);
+      dodgeAnimTimer = setTimeout(() => {
+        root.classList.remove("lrdl-dodge-anim");
+        dodgeAnimUntil = 0;
+        settleDodgeClasses();
+        layoutAlong(true);
+        if (dodgePending) { dodgePending = false; layoutAlong(true); }
+      }, ms + 40);
+    }
+    function dodgeBox(e) {
+      if (!state.previewEdge) {
+        const r = nav.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      }
+      const railW = cfg.railWidth + 10 + border();
+      const t = targetFor(e, railW, Math.min(viewport().h - 28, 520));
+      return { left: t.x, right: t.x + railW, top: 0, bottom: viewport().h };
+    }
+    function layoutAlong(force) {
+      alongRaf = 0;
+      // while the shared dodge animation runs, measuring the painted box would
+      // read a half-finished margin; wait for it and settle once at the end
+      if (!force && performance.now() < dodgeAnimUntil) { dodgePending = true; return; }
+      if (!componentEls.length) return;
+      const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
+      const side = previewSide || (state.expanded ? state.cardSide : (isVertical() ? state.edge : null));
+      // floating with no side preview, or an expanded sheet: nothing to dodge
+      if (!cfg.dodge || (state.floating && !previewSide) || (state.expanded && !side)) {
+        clearAllDodges();
+        return;
+      }
+      if (!side) {
+        // horizontal bar: only fixed/sticky elements move; the page keeps its
+        // edge space instead of a band
+        const d = nav.getBoundingClientRect();
+        const pad = 10;
+        componentEls.forEach((el) => {
+          if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
+          const cs = el.__pos || (el.__pos = getComputedStyle(el).position);
+          if (cs !== "fixed" && cs !== "sticky") { clearDodge(el); return; }
+          const r = el.getBoundingClientRect();
+          const curY = el.__insetY || 0;
+          const top = r.top - curY, bottom = r.bottom + curY;
+          let want = 0;
+          if (bottom > d.top - pad && top < d.bottom + pad) {
+            want = state.edge === "top" ? Math.max(0, Math.ceil(d.bottom + pad - top)) : Math.max(0, Math.ceil(bottom - (d.top - pad)));
+          }
+          if (want !== curY) {
+            el.__insetY = want;
+            if (want) el.style.setProperty("--lane-y", want + "px"); else el.style.removeProperty("--lane-y");
+          }
+          el.classList.toggle("beside-top", want > 0 && state.edge === "top");
+          el.classList.toggle("beside-bottom", want > 0 && state.edge === "bottom");
+        });
+        return;
+      }
+      // vertical sidebar: the page stays full width and the components that
+      // cross the rail/panel shift and shrink around it
+      const pad = 24;
+      const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
+      const d = previewSide ? dodgeBox(side) : nav.getBoundingClientRect();
+      let changed = false;
+      componentEls.forEach((el) => {
+        if (nav.contains(el)) return;
+        if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
+        const r = el.getBoundingClientRect();
+        const curX = el.__insetX || 0;
+        const left = r.left - curX;
+        const right = r.right + curX + shadow;
+        const top = r.top;
+        const bottom = r.bottom + shadow;
+        const inBand = bottom > d.top - pad && top < d.bottom + pad;
+        if (!inBand) {
+          if (clearDodge(el)) changed = true;
+          el.__need = null;
+          return;
+        }
+        el.__need = side === "left"
+          ? Math.max(0, Math.ceil(d.right + pad - left))
+          : Math.max(0, Math.ceil(right - (d.left - pad)));
+        const want = el.__need || 0;
+        if (want !== curX) {
+          el.__insetX = want;
+          if (want) el.style.setProperty("--lane-x", want + "px");
+          else el.style.removeProperty("--lane-x");
+          changed = true;
+        }
+        el.classList.toggle("beside-left", want > 0 && side === "left");
+        el.classList.toggle("beside-right", want > 0 && side === "right");
+      });
+      if (changed && alongPasses < 3) { alongPasses += 1; alongRaf = requestAnimationFrame(layoutAlong); }
+      else alongPasses = 0;
+    }
+    // the one shared dodge animation: every component gets the same eased
+    // margin/max-width transition (see .lrdl-dodge-anim in dock.css)
+    function animateDodge(ms = 380) {
+      if (!cfg.dodge || DS.motionOff()) { layoutAlong(true); return; }
+      // capture the painted geometry before the layout changes: every
+      // component animates from exactly where it was, with one shared easing
+      const rows = componentEls.filter((el) => !nav.contains(el)).map((el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if (el.__dodgeAnim) { try { el.__dodgeAnim.cancel(); } catch (_) {} el.__dodgeAnim = null; }
+        return { el, ml: cs.marginLeft, mr: cs.marginRight, mt: cs.marginTop, mb: cs.marginBottom, w: r.width };
+      });
+      clearTimeout(dodgeAnimTimer);
+      dodgeAnimUntil = performance.now() + ms;
+      dodgePending = false;
+      alongPasses = 0;
+      layoutAlong(true);
+      rows.forEach((row) => {
+        const cs = getComputedStyle(row.el);
+        const r = row.el.getBoundingClientRect();
+        const from = {}, to = {};
+        let any = false;
+        for (const [k, old, now] of [["marginLeft", row.ml, cs.marginLeft], ["marginRight", row.mr, cs.marginRight],
+          ["marginTop", row.mt, cs.marginTop], ["marginBottom", row.mb, cs.marginBottom]]) {
+          const a = parseFloat(old), b = parseFloat(now);
+          if (!isFinite(a) || !isFinite(b) || Math.abs(a - b) <= 0.5) continue;
+          from[k] = old; to[k] = now; any = true;
+        }
+        if (Math.abs(r.width - row.w) > 0.5) { from.maxWidth = row.w + "px"; to.maxWidth = r.width + "px"; any = true; }
+        if (!any) return;
+        const anim = row.el.animate([from, to], { duration: ms, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+        row.el.__dodgeAnim = anim;
+        anim.onfinish = () => { if (row.el.__dodgeAnim === anim) row.el.__dodgeAnim = null; };
+      });
+      dodgeAnimTimer = setTimeout(() => {
+        dodgeAnimUntil = 0;
+        rows.forEach((row) => {
+          if (row.el.__dodgeAnim) { try { row.el.__dodgeAnim.cancel(); } catch (_) {} row.el.__dodgeAnim = null; }
+        });
+        layoutAlong(true);
+        if (dodgePending) { dodgePending = false; layoutAlong(true); }
+      }, ms + 30);
+    }
     const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(layoutAlong); };
 
     /* ── placement ─────────────────────────────────────────────────── */
@@ -735,7 +906,7 @@
       nav.classList.remove("no-anim");
       applyBody();
       resetDodge();
-      layoutAlong();
+      animateDodge();
       queueSpy();
 
       if (!animate || DS.motionOff()) {
@@ -828,7 +999,7 @@
       nav.style.height = card.h + "px";
       setBox(card.x, card.y);
       applyBody();
-      layoutAlong();
+      animateDodge();
       if (!animate || DS.motionOff()) { moveHighlight(activeNow(), true); return; }
       cancelCardMotion();
       if (cardMove) { try { cardMove.cancel(); } catch (_) {} }
@@ -872,7 +1043,7 @@
       nav.style.height = card.h + "px";
       setBox(card.x, card.y);
       applyBody();
-      layoutAlong();
+      animateDodge();
       reflect();
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
       trap.activate();
@@ -933,7 +1104,7 @@
       nav.style.height = card.h + "px";
       setBox(card.x, card.y);
       applyBody();
-      layoutAlong();
+      animateDodge();
       reflect();
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
       trap.activate();
@@ -970,7 +1141,7 @@
       state.cardSide = null;
       pos = { x: t.x, y: t.y, w, h };
       applyBody();
-      layoutAlong();
+      animateDodge();
       moveHighlight(activeNow(), true);
       const done = () => {
         cancelCardMotion();
@@ -1009,17 +1180,35 @@
       if (y > vh - s.b - m) return "bottom";
       return null;
     }
+    // measure the bar as it will be at `edge` (orientation + collapse tier),
+    // then put the live bar back exactly as it was — no paint happens in between
+    function measureBarFor(edge) {
+      const savedEdge = state.edge, savedTier = state.tier;
+      const savedCls = nav.className;
+      const savedItem = nav.style.getPropertyValue("--dock-item");
+      const savedDataset = nav.dataset.edge;
+      nav.getAnimations().forEach((a) => { try { a.finish(); } catch (_) {} });
+      state.edge = edge;
+      nav.dataset.edge = edge;
+      nav.classList.remove("is-expanded", "is-floating", "is-dragging", "is-morphing", "is-animating", "is-settled", "is-closing");
+      const size = fit();
+      nav.className = savedCls;
+      if (savedDataset == null) delete nav.dataset.edge; else nav.dataset.edge = savedDataset;
+      if (savedItem) nav.style.setProperty("--dock-item", savedItem); else nav.style.removeProperty("--dock-item");
+      state.edge = savedEdge;
+      state.tier = savedTier;
+      return size;
+    }
     function showZone(e) {
       if (!zone) return;
       if (zone.dataset.edge !== e) {
         zone.dataset.edge = e;
         const v = isVertical(e);
-        const railW = cfg.railWidth + 10 + border();
-        const items = itemsEl.hidden || nav.classList.contains("is-bare") ? 0 : itemsEl.querySelectorAll(".dock-link").length;
-        const subsH = 0; // the bar is a single row; subheadings live in the card
-        const dims = v
-          ? { w: railW, h: Math.min(viewport().h - 28, Math.max(120, (items + 2) * cfg.railWidth + (items + 1) * cfg.gap + 10 + border())) }
-          : { w: Math.min(viewport().w - 32, bar.offsetWidth + 14), h: bar.offsetHeight + 14 + subsH };
+        const size = measureBarFor(e);
+        const dims = {
+          w: Math.min(viewport().w - 32, size.w),
+          h: Math.min(viewport().h - 28, size.h),
+        };
         const t = targetFor(e, dims.w, dims.h);
         zone.style.left = t.x + "px";
         zone.style.top = t.y + "px";
@@ -1043,7 +1232,7 @@
       state.previewEdge = e;
       if (e) showZone(e); else hideZone();
       resetDodge();
-      layoutAlong();
+      animateDodge();
     }
 
     /* ── floating (pick-up) ────────────────────────────────────────── */
