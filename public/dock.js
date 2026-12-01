@@ -66,7 +66,7 @@
     let hl = null;             // highlight drag
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
-    let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, trap = null;
+    let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, trap = null;
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
     function viewport() {
@@ -764,6 +764,7 @@
       if (cardAnim) { try { cardAnim.cancel(); } catch (_) {} cardAnim = null; }
       if (cardMove) { try { cardMove.cancel(); } catch (_) {} cardMove = null; }
       clearTimeout(settledTimer);
+      clearTimeout(closeTimer);
     }
     function openCard(mode) {
       if (state.expanded) {
@@ -846,6 +847,7 @@
       const card = { w: pos.w, h: pos.h, x: pos.x, y: pos.y };
       if (trap) { trap.deactivate(); trap = null; }
       nav.classList.remove("is-settled");
+      nav.classList.add("is-animating");
       // measure the collapsed bar, not the card
       nav.classList.remove("is-expanded");
       nav.style.width = "";
@@ -864,7 +866,7 @@
       moveHighlight(activeNow(), true);
       const done = () => {
         cancelCardMotion();
-        nav.classList.remove("is-expanded", "is-animating", "is-settled");
+        nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-closing");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
         outlinePanel.hidden = true;
@@ -880,6 +882,7 @@
       reflect();
       if (DS.motionOff()) { done(); return; }
       cancelCardMotion();
+      closeTimer = setTimeout(() => nav.classList.add("is-closing"), 140);
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
         { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },

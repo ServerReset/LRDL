@@ -137,6 +137,15 @@
 .dock.is-condensed .dock-icon { width: 21px; height: 21px; }
 
 /* ── expanded: the same element becomes a frosted-glass card ──────────── */
+/* while the shell is growing/shrinking, a live backdrop-filter has to
+   re-filter the page behind every frame (measured ~29ms/frame vs ~17ms);
+   swap it for a more opaque fill for those 300ms and restore the glass on
+   settle — the card is 80% paper, so the change is barely visible */
+.dock.is-animating {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+}
 .dock.is-expanded {
   display: block; padding: 0; gap: 0; overflow: hidden; cursor: default;
   border-radius: var(--r4);
@@ -150,6 +159,13 @@
   opacity: 0; pointer-events: none;
 }
 .dock.is-expanded .dock-subs { display: none; }
+
+/* late in the close the shell is already bar-shaped: fade the real bar back in
+   so the last frame is never an empty glass pill */
+.dock.is-expanded.is-closing .dock-bar {
+  opacity: 1; pointer-events: none;
+  transition: opacity 0.12s linear;
+}
 
 /* The card is laid out once at its final size and clipped by the animating
    shell. Nothing inside it reflows while the shell grows or shrinks, which is
