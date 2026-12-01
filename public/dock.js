@@ -730,6 +730,7 @@
         : (popup && state.barBox
           ? { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h }
           : nav.getBoundingClientRect());
+      (window.__dd2 = window.__dd2 || []).push({ side, popup, preview: state.previewEdge, edge: state.edge, d, nav: nav.getBoundingClientRect(), ts: Math.round(performance.now()) });
       let changed = false;
       componentEls.forEach((el) => {
         if (nav.contains(el)) return;
@@ -742,6 +743,7 @@
         const top = r.top;
         const bottom = r.bottom + shadow;
         const inBand = bottom > d.top - pad && top < d.bottom + pad;
+        if (el.classList && el.classList.contains("hero-title")) (window.__dl2 = window.__dl2 || []).push({ side, inBand, left, right, top, bottom, curX, need: side === "left" ? Math.max(0, Math.ceil(d.right + pad - left)) : null, ts: Math.round(performance.now()) });
         if (!inBand) {
           if (clearDodge(el)) changed = true;
           el.__need = null;
