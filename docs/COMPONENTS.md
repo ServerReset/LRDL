@@ -269,7 +269,7 @@ UI.dock({
   labels: "auto",              // auto | always | never
   railWidth: 40,               // vertical rail item size
   gap: 3,
-  dodge: true,                 // wrap-around reflow on side rails
+  dodge: true,                 // fixed/sticky dodge on horizontal bars
   sheetBelow: 640,             // phones get a sheet card
   cardAbove: 860,              // wide screens get a side-panel card
   cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
@@ -340,7 +340,7 @@ dock.audit();         // { visible, boxes } — components still under the bar
 ```
 
 `audit()` is the regression check: at every scroll position with the rail on a
-side, `visible` must be `0` (the wrap-around keeps content out of the lane).
+side, `visible` must be `0` (the reserved lane keeps content out of the rail).
 
 Navigation is **tap-only**: tapping a section scrolls to it and updates the
 highlight. There is no scrub gesture. Dragging the bar — including from the
