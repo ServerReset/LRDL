@@ -473,6 +473,9 @@ behaviour follows automatically:
   the previewed edge drives the dodge, so the page never expands under the
   floating bar only to snap back. On drop the destination dodge is applied
   first and the bar then slides/morphs into its spot.
+- **The dock is never its own dodge target.** `componentEls` excludes anything
+  inside the nav, so the settings card's rows keep their full width when it is
+  open beside the page.
 - **Dodge** — universal and edge-independent: whichever edge the bar is on,
   every `[data-lrdl]` block it actually overlaps moves out of its band by
   exactly the overlap (no fixed 96px cap). Nested components don't compound —

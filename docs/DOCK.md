@@ -37,7 +37,8 @@ listed.
     first/last content is never covered. There is no lane or second row in the
     bar, and the first section loses its own opener so the reserve stays small.
 16. The dodge is live: components in the rail's band shift, components leaving
-    the band return to full width, at every scroll position.
+    the band return to full width, at every scroll position. The dock's own
+    card content is never dodged against itself.
 17. While the bar is in your hand the previewed edge drives the same dodge, so
     nothing expands under the floating bar and snaps back on drop.
 18. Dropping at a side re-dodges against that side; dropping at the top/bottom
