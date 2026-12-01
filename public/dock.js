@@ -439,12 +439,12 @@
           el.__epoch = epoch;
           return;
         }
-        if (el.__epoch !== epoch || el.__need == null) {
-          el.__epoch = epoch;
-          el.__need = e === "left"
-            ? Math.max(0, Math.ceil(d.right + pad - left))
-            : Math.max(0, Math.ceil(right - (d.left - pad)));
-        }
+        // always recompute from the current box: content above can reflow,
+        // fonts can land, reveals can finish — a cached inset goes stale
+        el.__epoch = epoch;
+        el.__need = e === "left"
+          ? Math.max(0, Math.ceil(d.right + pad - left))
+          : Math.max(0, Math.ceil(right - (d.left - pad)));
         const want = el.__need || 0;
         if (want !== curX) {
           el.__insetX = want;
@@ -967,6 +967,21 @@
       close,
       toggle,
       refresh: () => { renderLinks(); applyTarget(state.edge, false); },
+      _auditDetail: () => {
+        const d = nav.getBoundingClientRect();
+        const out = [];
+        componentEls.forEach((el) => {
+          if (el.closest(".dock")) return;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const l = Math.max(r.left, 0), rr = Math.min(r.right, innerWidth);
+          const t = Math.max(r.top, 0), bb = Math.min(r.bottom, innerHeight);
+          if (rr > l && bb > t && l < d.right - 1 && rr > d.left + 1 && bb > d.top + 1 && t < d.bottom - 1) {
+            out.push({ tag: el.tagName, cls: String(el.className).slice(0, 50), l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), op: getComputedStyle(el).opacity, vis: getComputedStyle(el).visibility });
+          }
+        });
+        return { dock: { l: d.left, r: d.right, t: d.top, b: d.bottom }, out: out.slice(0, 8) };
+      },
       _dbg: () => ({ components: componentEls.length, floating: state.floating, preview: state.previewEdge, edge: state.edge, side: document.body.dataset.lrdlSide || null, beside: document.querySelectorAll(".beside-left, .beside-right").length }),
       audit: () => {
         const d = nav.getBoundingClientRect();

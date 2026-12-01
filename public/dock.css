@@ -55,6 +55,10 @@
 .dock-icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dock-gear { min-width: 48px; padding: 12px; }
 
+/* the bar is the scroll container, so it must opt out of native panning itself:
+   otherwise a touch on an item starts a strip scroll and cancels the drag */
+.dock-bar, .dock-link, .dock-gear { touch-action: none; }
+
 /* the moving highlight behind the active item (ink, like the front door) */
 .dock-highlight {
   position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: var(--pill);
@@ -164,7 +168,9 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 /* Universal dodge: the bar (any edge) pushes the components it overlaps out
    of its lane by exactly the overlap. Margin (not max-width) so a block
    shrinks naturally instead of feeding back into the measurement. */
-.lrdl-lane-target { transition: margin 0.26s var(--ease); }
+/* no margin transition: the dodge is measured from the painted box, so a
+   half-finished margin would feed a wrong inset back into the next pass */
+.lrdl-lane-target { transition: none; }
 .beside-left { margin-left: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
 .beside-right { margin-right: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
 .beside-top { margin-top: var(--lane-y, 0px) !important; }
