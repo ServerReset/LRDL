@@ -1034,8 +1034,8 @@
       state.mode = null;
       state.cardSide = null;
       pos = { x: t.x, y: t.y, w, h };
-      applyBody();
-      animateDodge();
+      // keep the panel's lane/dodge until the shell has finished closing, then
+      // ease the page back in one piece (no un-dodge snap mid-animation)
       moveHighlight(activeNow(), true);
       const done = () => {
         cancelCardMotion();
@@ -1049,6 +1049,7 @@
         nav.style.height = "";
         setBox(t.x, t.y);
         applyBody();
+        animateDodge();
         moveHighlight(activeNow(), true);
         reflect();
       };
