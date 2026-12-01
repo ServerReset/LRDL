@@ -11,9 +11,9 @@
   display: flex; flex-direction: column; align-items: stretch; gap: 3px;
   padding: var(--dock-pad, 7px); border-radius: var(--pill); width: max-content;
   max-width: calc(100% - 16px);
-  background: color-mix(in srgb, var(--paper) 80%, transparent);
-  -webkit-backdrop-filter: blur(30px) saturate(1.7);
-  backdrop-filter: blur(30px) saturate(1.7);
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  backdrop-filter: blur(40px) saturate(1.8);
   border: 2px solid var(--ink);
   box-shadow: var(--drop-1);
   opacity: 0; transition: opacity var(--dur) var(--ease);
@@ -165,9 +165,9 @@
   content: ""; position: absolute; left: 0; top: 0; z-index: 0;
   width: var(--card-w, 360px); height: var(--card-h, 480px);
   border-radius: var(--r4);
-  background: color-mix(in srgb, var(--paper) 80%, transparent);
-  -webkit-backdrop-filter: blur(30px) saturate(1.7);
-  backdrop-filter: blur(30px) saturate(1.7);
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  backdrop-filter: blur(40px) saturate(1.8);
   pointer-events: none;
 }
 .dock.is-expanded .dock-bar {
@@ -216,7 +216,9 @@
 .outline-top {
   position: sticky; top: 0; z-index: 3;
   padding: 16px 18px 10px;
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .outline-list { padding: 10px 18px 16px; }
@@ -336,28 +338,13 @@
 }
 .outline-row.is-current.lv3 .outline-label::before { opacity: 1; background: var(--on-bright); }
 
-/* ── reflow: page content moves out of the dock's lane ────────────────── */
-body.has-dock { transition: padding var(--dur-slow) var(--ease); }
-/* horizontal bars float over the page — content flows behind them */
-/* horizontal bars reserve their band too: content sits below/above them,
-   never behind — this is the dodge the bar always had */
-body.has-dock[data-edge="top"] { padding-top: calc(var(--bar-h, 66px) + 28px + var(--safe-top, 0px)); padding-bottom: 0; }
+/* ── reflow: the page is full width; the sidebar dodges the components ── */
+body.has-dock { transition: padding var(--dur-slow) var(--ease); padding-bottom: 26px; }
+/* horizontal bars add page space at their edge (no lane, no band in the bar) */
+body.has-dock[data-edge="top"] { padding-top: calc(var(--bar-h, 66px) + 28px + var(--safe-top, 0px)); }
 body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--bar-h, 66px) + 28px + var(--safe-bottom, 0px)); padding-top: 0; }
-/* docked card side panel (wide, left/right): reserve a matching gutter so the
-   page reflows beside it — the .wrap container query then re-lays-out the grids.
-   The gutter includes the safe-area inset so a notch is never covered. */
-body.has-dock[data-lrdl-lane="left"] { --bleed-left: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-left, 0px)); padding-left: var(--bleed-left); padding-right: 0; padding-bottom: 0; }
-body.has-dock[data-lrdl-lane="right"] { --bleed-right: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-right, 0px)); padding-right: var(--bleed-right); padding-left: 0; padding-bottom: 0; }
-/* the content column fills the lane-free width and reflows around the rail */
-body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
-/* a side rail owns its lane for as long as it is on that edge: opening and
-   closing the card only changes the lane's width (rail → card → rail), so the
-   content never flashes full-width before the bar comes back */
-body.has-dock[data-lrdl-side="left"] { --bleed-left: calc(var(--rail-lane, 54px) + 28px + var(--safe-left, 0px)); padding-left: var(--bleed-left); padding-right: 0; padding-bottom: 0; }
-body.has-dock[data-lrdl-side="right"] { --bleed-right: calc(var(--rail-lane, 54px) + 28px + var(--safe-right, 0px)); padding-right: var(--bleed-right); padding-left: 0; padding-bottom: 0; }
-/* the content column fills the lane-free width */
-body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
-body[data-edge="top"], body[data-edge="bottom"] { --bleed-left: 0px; --bleed-right: 0px; }
+/* the content column is always full width — the rail/panel no longer narrows it */
+body[data-lrdl-lane] .wrap, body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 

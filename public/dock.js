@@ -625,13 +625,16 @@
     function layoutAlong() {
       alongRaf = 0;
       if (!componentEls.length) return;
-      const e = state.previewEdge || state.edge;
-      const vertical = isVertical(e);
-      if (!cfg.dodge || state.expanded || (state.floating && !state.previewEdge)) {
+      const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
+      const side = previewSide || (state.expanded ? state.cardSide : (isVertical() ? state.edge : null));
+      // floating with no side preview, or an expanded sheet: nothing to dodge
+      if (!cfg.dodge || (state.floating && !previewSide) || (state.expanded && !side)) {
         clearAllDodges();
         return;
       }
-      if (!vertical) {
+      if (!side) {
+        // horizontal bar: only fixed/sticky elements move; the page keeps its
+        // edge space instead of a band
         const d = nav.getBoundingClientRect();
         const pad = 10;
         componentEls.forEach((el) => {
@@ -654,10 +657,41 @@
         });
         return;
       }
-      // a side rail wraps the content at every width — the phone-only rule is
-      // for the settings/contents card (a sheet), not for the rail itself
-      // the rail's lane is reserved by the body padding in CSS
-      clearAllDodges();
+      // vertical sidebar: the page stays full width and the components that
+      // cross the rail/panel shift and shrink around it
+      const pad = 24;
+      const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
+      const d = previewSide ? dodgeBox(side) : nav.getBoundingClientRect();
+      let changed = false;
+      componentEls.forEach((el) => {
+        if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
+        const r = el.getBoundingClientRect();
+        const curX = el.__insetX || 0;
+        const left = r.left - curX;
+        const right = r.right + curX + shadow;
+        const top = r.top;
+        const bottom = r.bottom + shadow;
+        const inBand = bottom > d.top - pad && top < d.bottom + pad;
+        if (!inBand) {
+          if (clearDodge(el)) changed = true;
+          el.__need = null;
+          return;
+        }
+        el.__need = side === "left"
+          ? Math.max(0, Math.ceil(d.right + pad - left))
+          : Math.max(0, Math.ceil(right - (d.left - pad)));
+        const want = el.__need || 0;
+        if (want !== curX) {
+          el.__insetX = want;
+          if (want) el.style.setProperty("--lane-x", want + "px");
+          else el.style.removeProperty("--lane-x");
+          changed = true;
+        }
+        el.classList.toggle("beside-left", want > 0 && side === "left");
+        el.classList.toggle("beside-right", want > 0 && side === "right");
+      });
+      if (changed && alongPasses < 3) { alongPasses += 1; alongRaf = requestAnimationFrame(layoutAlong); }
+      else alongPasses = 0;
     }
     const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(layoutAlong); };
 
