@@ -269,6 +269,20 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   edge reserves a gutter and the page **reflows to its own width** via
   `@container page` (section heads stack, grids drop columns) — it is a real
   reflow beside the panel, not an overlay and not a squeezed wide layout.
+- **Default edge by device.** With no saved choice: computers (≥1024px) get
+  the **top**, phones (≤640px) the **bottom**, landscape tablets (wide but not
+  wide enough) the **side**. Resizing/rotating re-applies the default until you
+  drag the bar yourself.
+- **The rail is slim** (54px: 40px items + 5px padding).
+- **Too many items → the strip scrolls.** Instead of shrinking icons to
+  nothing, the bar caps at the viewport and its item strip scrolls (hidden
+  scrollbars, edge fades). Scrolling the page keeps the active item in view;
+  holding a dragged bar near an edge auto-scrolls the strip.
+- **Live drop preview.** While dragging, a translucent copy of the bar (with
+  the highlight on your current section) previews the target edge; it follows
+  the page as you scroll.
+- **Tapping a link animates the page** to that section (smooth scroll) and
+  updates the highlight.
 - **Labels only when they fit.** There are no width breakpoints: the bar
   measures its labelled row against the viewport and drops to icon-only the
   moment it wouldn't fit, then shrinks the icons (46 → 30px) until the row

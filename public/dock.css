@@ -105,7 +105,11 @@
 .dock.is-overflow .dock-bar { min-width: 0; scrollbar-width: none; overscroll-behavior: contain; }
 .dock.is-overflow .dock-bar::-webkit-scrollbar { display: none; }
 .dock.is-overflow:not(.is-vertical) { width: calc(100% - 16px); }
-.dock.is-overflow:not(.is-vertical) .dock-bar { flex: 1 1 auto; overflow-x: auto; overflow-y: hidden; }
+.dock.is-overflow:not(.is-vertical) .dock-bar {
+  flex: 1 1 auto; overflow-x: auto; overflow-y: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
 .dock.is-vertical.is-overflow { max-height: calc(100% - 28px); }
 .dock.is-vertical.is-overflow .dock-bar { overflow-y: auto; overflow-x: hidden; }
 
