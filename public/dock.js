@@ -625,10 +625,8 @@
         });
         return;
       }
-      if (isPhone()) {
-        clearAllDodges();
-        return;
-      }
+      // a side rail wraps the content at every width — the phone-only rule is
+      // for the settings/contents card (a sheet), not for the rail itself
       const pad = 24;
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
       const d = dodgeBox(e);

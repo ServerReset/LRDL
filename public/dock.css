@@ -51,7 +51,16 @@
   display: flex; flex-direction: row; align-items: center; gap: 3px;
   padding: 3px 2px 0;
 }
-.dock.no-subs .dock-subs, .dock.is-vertical .dock-subs, .dock-subs:empty { display: none; }
+.dock.no-subs .dock-subs, .dock.is-vertical .dock-subs { display: none; }
+/* When the page has subheadings the row keeps its height even for a section
+   without any, so scrolling never resizes (or re-centres) the bar. A hairline
+   holds the empty space so it reads as a divider, not a gap. */
+.dock.has-subs .dock-subs { min-height: 43px; }
+.dock-subs:empty { align-items: center; }
+.dock-subs:empty::before {
+  content: ""; flex: 1; height: 1px; margin: 0 10px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
 /* a bottom bar grows inward: its main row stays put and the subheadings
    appear above it, never pushing the bar off the screen edge */
 .dock[data-edge="bottom"]:not(.is-vertical) { flex-direction: column-reverse; }
