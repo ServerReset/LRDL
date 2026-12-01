@@ -42,7 +42,9 @@ listed.
     one shared eased animation (0.38s) whenever the rail/panel/edge changes,
     via the registered `--lane-x` length.
 17. While the bar is in your hand the previewed edge drives the same dodge, so
-    nothing expands under the floating bar and snaps back on drop.
+    nothing expands under the floating bar and snaps back on drop. Picking up a
+    side rail keeps its settled dodge until you move toward another edge, and a
+    side preview makes the page full width while it eases in.
 18. Dropping at a side re-dodges against that side; dropping at the top/bottom
     releases the side dodge and the bar takes page space at that edge instead.
 19. On a phone the settings/contents card is a sheet; the rail's dodge still

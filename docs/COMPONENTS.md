@@ -473,10 +473,13 @@ behaviour follows automatically:
 - **Vertical rails dodge, not reserve.** A left/right rail keeps the content
   full width; components that enter its band get `--lane-x`, those that leave
   drop it.
-- **Picked up = preview dodge.** The moment a drag starts the bar floats and
-  the previewed edge drives the dodge, so the page never expands under the
-  floating bar only to snap back. On drop the destination dodge is applied
-  first and the bar then slides/morphs into its spot.
+- **Picked up = preview dodge.** The moment a drag starts the bar floats. A
+  side rail keeps its settled dodge while you hold it; the previewed edge takes
+  over when you move toward another edge. A side preview puts the page at full
+  width and eases the dodge in *with* the page column (the `.wrap` width
+  animates from 1160→1313 while the margin goes 0→76), so the title stays at
+  92–93px instead of popping on drop. On drop the destination dodge is already
+  applied and the bar slides/morphs into its spot.
 - **The dock is never its own dodge target.** `componentEls` excludes anything
   inside the nav, so the settings card's rows keep their full width when it is
   open beside the page.
