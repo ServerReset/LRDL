@@ -230,9 +230,13 @@
       });
     }
     let spyEls = [];
+    let renderedHrefs = [];
     function renderLinks() {
+      const prev = activeNow();
+      const prevHref = prev ? prev.getAttribute("href") : null;
       bar.querySelectorAll(".dock-link").forEach((a) => a.remove());
       const list = collectItems();
+      renderedHrefs = list.map((it) => it.href);
       list.forEach((it) => {
         const a = document.createElement("a");
         a.className = "dock-link";
@@ -256,10 +260,9 @@
       });
       spyEls = list.map((it) => document.querySelector(it.href)).filter(Boolean);
       refreshComponents();
-      if (!activeNow()) {
-        const first = bar.querySelector(".dock-link");
-        if (first) setActive(first, false);
-      }
+      const links = [...bar.querySelectorAll(".dock-link")];
+      const keep = prevHref ? links.find((a) => a.getAttribute("href") === prevHref) : null;
+      setActive(keep || links[0], false);
       hideSingleSection(list.length <= 1 && !!cfg.autoNav);
     }
 
@@ -459,6 +462,28 @@
 
     /* ── placement ─────────────────────────────────────────────────── */
     function applyTarget(edge, animate) {
+      if (state.dragging) return;
+      if (state.expanded) {
+        state.edge = edge;
+        nav.dataset.edge = edge;
+        if (animate) P.set("edge", edge);
+        reflect();
+        const card = cardTarget();
+        state.cardSide = card.side;
+        pos = { x: card.x, y: card.y, w: card.w, h: card.h };
+        nav.style.width = card.w + "px";
+        nav.style.height = card.h + "px";
+        setBox(card.x, card.y);
+        document.body.dataset.edge = edge;
+        document.documentElement.dataset.edge = edge;
+        if (card.side) {
+          document.body.dataset.lrdlLane = card.side;
+          document.body.style.setProperty("--lrdl-lane", card.w + "px");
+          delete document.body.dataset.lrdlSide;
+        }
+        layoutAlong();
+        return;
+      }
       state.edge = edge;
       nav.dataset.edge = edge;
       if (animate) P.set("edge", edge);
@@ -590,33 +615,33 @@
     function close() {
       if (!state.expanded) return;
       const from = nav.getBoundingClientRect();
-      nav.classList.remove("is-settled");
       if (trap) { trap.deactivate(); trap = null; }
-      const targetV = isVertical(state.edge);
+      // measure the *collapsed* bar, not the card, before animating
+      nav.classList.remove("is-settled", "is-expanded");
+      nav.style.width = "";
+      nav.style.height = "";
+      panel.hidden = true;
+      state.expanded = false;
+      state.cardSide = null;
       applyMode();
       const w = nav.offsetWidth, h = nav.offsetHeight;
       const t = targetFor(state.edge, w, h);
-      state.expanded = false;
-      state.cardSide = null;
       pos = { x: t.x, y: t.y, w, h };
-      nav.style.width = "";
-      nav.style.height = "";
       setBox(t.x, t.y);
       gear.setAttribute("aria-expanded", "false");
       instant(applyBody);
       layoutAlong();
       moveHighlight(activeNow(), true);
-      if (DS.motionOff()) { nav.classList.remove("is-expanded", "is-animating"); panel.hidden = true; return; }
+      if (DS.motionOff()) { nav.classList.remove("is-animating"); return; }
       if (cardAnim) { try { cardAnim.cancel(); } catch (_) {} }
       cardAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)`, borderRadius: "22px" },
-        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: targetV ? "30px" : "34px" },
+        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: isVertical() ? "30px" : "34px" },
       ], { duration: 300, easing: "cubic-bezier(0.3, 1.1, 0.4, 1)", fill: "both" });
       cardAnim.onfinish = () => {
         try { cardAnim.cancel(); } catch (_) {}
         cardAnim = null;
-        nav.classList.remove("is-expanded", "is-animating");
-        panel.hidden = true;
+        nav.classList.remove("is-animating");
         applyBody();
         moveHighlight(activeNow(), true);
       };
@@ -793,6 +818,7 @@
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (!drag.moved && Math.hypot(dx, dy) > (drag.touch ? 12 : 6)) {
         drag.moved = true;
+        state.dragging = true;
         nav.classList.add("is-dragging");
         floatOn();
         if (!stripRaf) stripRaf = requestAnimationFrame(stripAutoScroll);
@@ -830,6 +856,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved;
       drag = null;
+      state.dragging = false;
       nav.classList.remove("is-dragging", "no-anim");
       floatOff();
       preview(null);
@@ -843,6 +870,7 @@
 
     document.addEventListener("pointercancel", () => {
       drag = null; hl = null;
+      state.dragging = false;
       if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; }
       nav.classList.remove("is-dragging", "is-hl-dragging", "no-anim");
       floatOff();
@@ -923,9 +951,11 @@
     const mo = new MutationObserver(() => {
       clearTimeout(mo._t);
       mo._t = setTimeout(() => {
-        renderLinks();
-        applyMode();
-        applyTarget(state.edge, false);
+        const list = collectItems();
+        const next = list.map((it) => it.href);
+        const changed = next.length !== renderedHrefs.length || next.some((h, i) => h !== renderedHrefs[i]);
+        if (changed) { renderLinks(); applyMode(); applyTarget(state.edge, false); }
+        else { refreshComponents(); layoutAlong(); }
       }, 140);
     });
     mo.observe(document.body, { childList: true, subtree: true });
