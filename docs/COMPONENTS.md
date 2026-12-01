@@ -257,20 +257,25 @@ The dock lives in its own module, **`dock.js`** (loaded after `ui.js`), with
   order**, taking each section's `data-nav` / `data-icon` (which `UI.section`
   emits). Move or add a section and the bar follows automatically via a
   `MutationObserver` — no bar config to touch.
-- **Horizontal bars float, vertical rails reserve.** A top/bottom bar is an
-  overlay — content scrolls behind it. A left/right rail reserves its column
-  (body lane = rail width + 28px) and the content column fills the lane-free
-  width with a 16px gutter, so grids and heads reflow around it via
-  `@container page` (e.g. 1200px: wrap 1145/4 cols → 1071/3 cols beside the rail).
+- **Phone = pop-up.** On a phone (≤640px) the bar never pushes the page: no
+  lane, no dodging — it floats over the content at any edge (measured
+  `padding-left: 0`, `dodged: 0` with the rail at the left).
+- **Side rail = wrap-around.** On larger screens a left/right rail lets the
+  content use the full width, and each component it crosses **shrinks and
+  shifts** around it (margin + max-width: a card at the rail measured 347px vs
+  423px for its neighbours). Hovering a side during a drag previews that wrap
+  live (6 components dodged before release).
+- **Horizontal bars float.** A top/bottom bar is an overlay — content scrolls
+  behind it.
 - **Generic drop preview, near edges only.** Within 110px of an edge the bar
   shows an empty glass placeholder at that edge (no icons, no bar copy); in the
   middle there is no preview at all. Hovering a side **already reserves its
   lane** (`padding-left: 82px` measured before release), so the space is clear
   before you drop — and dropping lands on the same 82px, no jump.
-- **Docked side panel (wide screens):** expanding the settings at a left/right
-  edge reserves a gutter and the page **reflows to its own width** via
-  `@container page` (section heads stack, grids drop columns) — it is a real
-  reflow beside the panel, not an overlay and not a squeezed wide layout.
+- **Settings is never a pop-up on a wide screen.** ≥980px it docks beside the
+  content — the **top** edge pulls the card to the **left**, the **bottom**
+  edge to the **right** (side edges keep their side) — reserves its lane and the
+  page reflows to its own width (`@container page`). Phones keep the sheet.
 - **Default edge by device.** With no saved choice: computers (≥1024px) get
   the **top**, phones (≤640px) the **bottom**, landscape tablets (wide but not
   wide enough) the **side**. Resizing/rotating re-applies the default until you

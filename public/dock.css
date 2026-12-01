@@ -153,6 +153,9 @@ body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px
 body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px); padding-left: 0; padding-bottom: 0; }
 /* the content column fills the lane-free width and reflows around the rail */
 body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
+/* with a side rail the page uses the full width and the components it crosses
+   wrap around it (shrink + shift) instead of the whole column being padded */
+body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
 /* picked up: the lane is released by the drag itself (previewLane), not forced */
 body.is-floating-dock { }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
@@ -162,8 +165,8 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
    of its lane by exactly the overlap. Margin (not max-width) so a block
    shrinks naturally instead of feeding back into the measurement. */
 .lrdl-lane-target { transition: margin 0.26s var(--ease); }
-.beside-left { margin-left: var(--lane-x, 0px) !important; }
-.beside-right { margin-right: var(--lane-x, 0px) !important; }
+.beside-left { margin-left: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
+.beside-right { margin-right: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
 .beside-top { margin-top: var(--lane-y, 0px) !important; }
 .beside-bottom { margin-bottom: var(--lane-y, 0px) !important; }
 

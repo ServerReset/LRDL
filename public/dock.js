@@ -226,17 +226,16 @@
       document.body.style.setProperty("--dock-clear-y", horizontal ? "0px" : pos.h + 14 + "px");
       document.body.style.setProperty("--dock-clear-bottom", edge === "bottom" ? pos.h + 14 + "px" : "0px");
       document.body.style.setProperty("--dock-clear-top", edge === "top" ? pos.h + 14 + "px" : "0px");
-      // HARD LANE: a docked side bar reserves its column, always. The page
-      // reflows around it, so nothing can ever overlap it. The expanded card
-      // overrides this with its own width via dockLane().
+      // The collapsed bar never reserves a body lane: a side dock reshapes the
+      // individual components around it, and on a phone nothing moves at all.
+      // Only the expanded settings card reserves its lane (dockLane()).
       if (!expanded) {
-        if (horizontal) {
-          document.body.style.setProperty("--lrdl-lane", pos.w + "px");
-          document.body.dataset.lrdlLane = edge;
-        } else {
-          document.body.style.removeProperty("--lrdl-lane");
-          delete document.body.dataset.lrdlLane;
-        }
+        document.body.style.removeProperty("--lrdl-lane");
+        delete document.body.dataset.lrdlLane;
+        // a docked side rail lets the content use the full width; the components
+        // it crosses shrink around it (wrap-around reflow)
+        if (horizontal) document.body.dataset.lrdlSide = edge;
+        else delete document.body.dataset.lrdlSide;
       }
       // a brand bar above the dock changes the toast lane
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
@@ -490,21 +489,37 @@
       componentEls.forEach((el) => { el.__need = null; });
     }
 
+    // Wrap-around reflow: each top-level component that the side rail crosses
+    // shrinks and shifts to fit around it (margin + max-width), like a float.
+    // A phone is a pop-up: nothing moves. A horizontal bar is an overlay, so
+    // only fixed/sticky things dodge it.
+    function dodgeBox(forEdge) {
+      if (!previewEdge) {
+        const r = nav.getBoundingClientRect();
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      }
+      const border = (parseFloat(getComputedStyle(nav).borderLeftWidth) || 0) * 2;
+      const railW = 40 + 10 + border;
+      const t = targetFor(forEdge, railW, Math.min(innerHeight - 28, 520));
+      const v = forEdge === "left" || forEdge === "right";
+      return v
+        ? { left: t.x, top: 0, right: t.x + railW, bottom: innerHeight }
+        : { left: 0, top: t.y, right: innerWidth, bottom: t.y + 66 };
+    }
+
     function layoutAlong() {
       alongRaf = 0;
       if (!componentEls.length) return;
-      // Side docks reserve space with the body lane; shifting elements too
-      // would double up during the padding transition. Only a top/bottom bar
-      // needs element dodging, and only for fixed/sticky things.
-      if (expanded || edge === "left" || edge === "right") {
+      const e = previewEdge || edge;
+      const vertical = e === "left" || e === "right";
+      // phone = pop-up bar, never reflow the page; the open card uses body padding
+      if (expanded || !vertical || innerWidth <= 640) {
         componentEls.forEach((el) => { clearDodge(el); el.__need = null; });
         return;
       }
       const pad = 24;
-      // the hard drop shadow is part of the component's footprint
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
-      const d = nav.getBoundingClientRect();
-      const horizontal = edge === "left" || edge === "right";
+      const d = dodgeBox(e);
       const epoch = dodgeEpoch;
       let changed = false;
       componentEls.forEach((el) => {
@@ -516,9 +531,7 @@
         const right = r.right + curX + shadow;
         const top = r.top - curY;
         const bottom = r.bottom + curY + shadow;
-        const inBand = horizontal
-          ? bottom > d.top - pad && top < d.bottom + pad
-          : right > d.left - pad && left < d.right + pad;
+        const inBand = bottom > d.top - pad && top < d.bottom + pad;
         if (!inBand) {
           if (clearDodge(el)) changed = true;
           el.__need = null;
@@ -527,36 +540,19 @@
         }
         if (el.__epoch !== epoch || el.__need == null) {
           el.__epoch = epoch;
-          if (horizontal) {
-            el.__need = edge === "left"
-              ? Math.max(0, Math.ceil(d.right + pad - left))
-              : Math.max(0, Math.ceil(right - (d.left - pad)));
-          } else {
-            // in-flow content is already clear of a top/bottom bar (body
-            // padding); only sticky/fixed elements can really sit under it
-            const positioned = el.__pos || (el.__pos = getComputedStyle(el).position);
-            const floats = positioned === "fixed" || positioned === "sticky";
-            el.__need = !floats
-              ? 0
-              : (edge === "top"
-                ? Math.max(0, Math.ceil(d.bottom + pad - top))
-                : Math.max(0, Math.ceil(bottom - (d.top - pad))));
-          }
+          el.__need = e === "left"
+            ? Math.max(0, Math.ceil(d.right + pad - left))
+            : Math.max(0, Math.ceil(right - (d.left - pad)));
         }
         const want = el.__need || 0;
-        const wantX = horizontal ? want : 0;
-        const wantY = horizontal ? 0 : want;
-        if (wantX !== curX || wantY !== curY) {
-          el.__insetX = wantX;
-          el.__insetY = wantY;
-          if (wantX) el.style.setProperty("--lane-x", wantX + "px"); else el.style.removeProperty("--lane-x");
-          if (wantY) el.style.setProperty("--lane-y", wantY + "px"); else el.style.removeProperty("--lane-y");
+        if (want !== curX) {
+          el.__insetX = want;
+          el.__insetY = 0;
+          if (want) el.style.setProperty("--lane-x", want + "px"); else el.style.removeProperty("--lane-x");
           changed = true;
         }
-        el.classList.toggle("beside-left", wantX > 0 && edge === "left");
-        el.classList.toggle("beside-right", wantX > 0 && edge === "right");
-        el.classList.toggle("beside-top", wantY > 0 && edge === "top");
-        el.classList.toggle("beside-bottom", wantY > 0 && edge === "bottom");
+        el.classList.toggle("beside-left", want > 0 && e === "left");
+        el.classList.toggle("beside-right", want > 0 && e === "right");
       });
       if (changed && alongPasses < 3) { alongPasses += 1; queueAlong(); } else { alongPasses = 0; }
     }
@@ -625,19 +621,13 @@
       if (y > innerHeight - m) return "bottom";
       return null;
     }
-    // hovering a side preview already makes room for it
-    function previewLane(e) {
+    // hovering an edge previews the reflow without reserving a body lane
+    let previewEdge = null;
+    function previewDodge(e) {
       if (expanded) return;
-      if (e === "left" || e === "right") {
-        // reserve the *docked* rail width (40px items + 5px padding + border),
-        // not the floating (expanded) bar
-        const border = (parseFloat(getComputedStyle(nav).borderLeftWidth) || 0) * 2;
-        document.body.style.setProperty("--lrdl-lane", (40 + 10 + border) + "px");
-        document.body.dataset.lrdlLane = e;
-      } else {
-        document.body.style.removeProperty("--lrdl-lane");
-        delete document.body.dataset.lrdlLane;
-      }
+      if (previewEdge === e) return;
+      previewEdge = e;
+      layoutAlong();
     }
     function chooseEdge() {
       const gaps = { top: pos.y, bottom: innerHeight - pos.y - pos.h, left: pos.x, right: innerWidth - pos.x - pos.w };
@@ -821,8 +811,8 @@
       lastX = e.clientX; lastY = e.clientY; lastT = now;
       pos.x = x; pos.y = y;
       const hoverEdge = edgeAt(e.clientX, e.clientY);
-      if (hoverEdge) { showZone(hoverEdge); previewLane(hoverEdge); }
-      else { hideZone(); previewLane(null); }
+      if (hoverEdge) { showZone(hoverEdge); previewDodge(hoverEdge); }
+      else { hideZone(); previewDodge(null); }
     });
     document.addEventListener("pointerup", (e) => {
       if (hlDrag && e.pointerId === hlDrag.id) {
@@ -839,6 +829,7 @@
       }
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved; drag = null;
+      previewEdge = null;
       if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; }
       nav.classList.remove("is-dragging", "no-anim");
       floatOff();
@@ -870,7 +861,7 @@
       let x, y, side = null;
       if (wide) {
         // large screens: the card becomes a side panel and the page reflows
-        side = edge === "left" ? "left" : "right";
+        side = edge === "left" ? "left" : edge === "top" ? "left" : "right";
         x = side === "left" ? m : vw - w - m;
         y = Math.round((vh - h) / 2);
       } else if (edge === "bottom") { x = narrow ? m : (vw - w) / 2; y = vh - h - m; }
