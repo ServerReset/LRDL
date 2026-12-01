@@ -270,7 +270,7 @@ UI.dock({
   railWidth: 40,               // vertical rail item size
   gap: 3,
   dodge: true,                 // per-component dodge around the bar/panel
-  sheetBelow: 640,             // phones get a sheet card
+  sheetBelow: 640,             // phones get a scrimmed pop-up card
   cardAbove: 720,              // wide screens get a full-height side panel
   cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
   spy: true,
@@ -363,7 +363,7 @@ A side rail does **not** narrow the page: the content keeps its full width and
 the components that cross the rail shift/shrink around it. While the bar is in
 your hand the previewed edge drives the same dodge, so nothing expands under it
 and snaps back; dropping at a side re-dodges, dropping at the top/bottom
-releases it. The phone settings/contents card is still a sheet.
+releases it. The phone settings/contents card is a scrimmed pop-up that pops in place.
 
 Safe areas are part of the geometry, not a CSS afterthought: `targetFor`,
 `cardTarget`, the dodge pads and the drag clamp all read
@@ -385,9 +385,11 @@ It is a movable floating bar modelled on the front door's dock:
   order**, taking each section's `data-nav` / `data-icon` (which `UI.section`
   emits). Move or add a section and the bar follows automatically via a
   `MutationObserver` — no bar config to touch.
-- **Phone card = sheet; rail = dodge.** On a phone (≤640px) the settings card
-  is a sheet. The rail still dodges the components under it, so content never
-  sits inside the 54px rail.
+- **Phone card = scrimmed pop-up; rail = dodge.** On a phone (≤640px) the
+  settings card pops in place over a `--scrim` veil (scale 0.94→1, fade), not
+  as a sheet sliding over the page. It never takes the rail's lane: the bar's
+  dodge stays underneath, so the content does not shift on open or on collapse.
+  The rail still keeps content out of its 54px.
 - **Side rail = per-component dodge.** A left/right rail leaves the page full
   width and shifts/shrinks only the components that cross it (54px rail + 24px
   pad + shadow), returning them when they leave the band. There is no permanent
@@ -402,13 +404,17 @@ It is a movable floating bar modelled on the front door's dock:
   state — so it is the exact footprint of the drop (a vertical rail dragged to
   the top previews the 1189×66 top bar, and vice versa). A side dodge is
   already previewed, so the components don't jump on drop.
+- **Pop-ups pop, they don't slide.** Below the panel width the card is an
+  overlay with a scrim. It opens in place (scale 0.94→1 + fade, 240ms), closes
+  with a 200ms fade-out, and the scrim closes it on tap; Escape and focus
+  return are unchanged. The bar's lane/reserve is held throughout.
 - **Wide card = a tall side panel.** ≥720px the settings/contents card is a
   full-height panel docked to the side (420px at 1360, 300px at 900/760). The
   page stays **full width** (`wrap 1313` at 1360, `853` at 900, `713` at 760)
   and each component shifts/shrinks around the panel (the `beside-left` /
   `beside-right` dodge). The **top** edge pulls it to the **left**, the
   **bottom** edge to the **right** (side edges keep their side). Below 720 it
-  is an overlay pop-up; phones keep the sheet.
+  is an overlay pop-up over a scrim; phones too.
 - **Default edge by device.** With no saved choice: computers (≥1024px) get
   the **top**, phones (≤640px) the **bottom**, landscape tablets (wide but not
   wide enough) the **side**. Resizing/rotating re-applies the default until you
@@ -432,8 +438,9 @@ It is a movable floating bar modelled on the front door's dock:
 - **Settings dodges the page** on wide screens (≥720px): the card is a
   full-height side panel, the content keeps its full width and the components
   that cross the panel shift and shrink around it (nothing is permanently
-  narrowed). Narrow screens overlay it; phones keep the sheet. The bar and the
-  panel share the same 60%-paper / blur-40 glass; the panel's glass is a
+  narrowed). Narrow screens pop it up over a scrim; phones too. A pop-up keeps
+  the bar's reserved space, so the page never shifts when it opens or closes.
+  The bar and the panel share the same 60%-paper / blur-40 glass; the panel's glass is a
   fixed-size layer clipped by the animating shell, so there is never an
   unglassed frame.
 - **One section, no bar.** If auto-nav would only produce a single item the
@@ -453,7 +460,8 @@ It is a movable floating bar modelled on the front door's dock:
   setting plus one app slot (`appSettings`).
 - **Scroll-spy:** the ink highlight follows the section in view in real time
   (with `autoNav` the spy list is the sections themselves).
-- **Big on phones:** the expanded card fills most of the screen.
+- **Big on phones:** the pop-up fills most of the screen over a scrim; the page
+  behind stays exactly where it was (bar reserve kept).
 - Fully accessible: labelled `<nav>`, `aria-expanded`/`aria-controls`, focus trap,
   Escape, focus return, reduced-motion. Preferences persist through `DS.prefs`.
 

@@ -18,13 +18,16 @@ listed.
    it stays anchored to the visible viewport. The subheading row keeps its
    height even for a section without subheadings, so the bar's end caps never
    change shape.
-8. Settings is the same element expanding into a card, not a separate popover.
+8. Settings is the same element expanding into a card — a docked side panel on
+   wide screens, a scrimmed pop-up on phones — not a separate dialog tree.
 9. On wide screens (≥720px) the settings/contents card becomes a tall, docked
    side panel — full height, on the side — while the page stays full width and
    its components dodge around the panel.
 10. Card placement on large screens: top edge → left, bottom edge → right,
     left/right edges keep their side. Never a centred pop-up.
-11. On a phone the settings card is a sheet/pop-up.
+11. On a phone the settings card is a pop-up: it appears in place over a scrim
+    (scale/fade), not as a sheet sliding over the page, and the page keeps the
+    bar's reserved space underneath, so opening/closing never shifts content.
 12. Expanding/collapsing uses the universal overshoot (bounce) on its
     position; the content never reflows while the shell moves, and the card
     keeps its glass for the whole transition.
@@ -45,6 +48,9 @@ listed.
     nothing expands under the floating bar and snaps back on drop. Picking up a
     side rail keeps its settled dodge until you move toward another edge, and a
     side preview makes the page full width while it eases in.
+17a. A pop-up never takes over the bar's lane: the bar's page space (side lane
+    or top/bottom reserve) stays exactly as it was while the pop-up is open, so
+    content does not shift on open or collapse back on close.
 18. Dropping at a side re-dodges against that side; dropping at the top/bottom
     releases the side dodge and the bar takes page space at that edge instead.
 19. On a phone the settings/contents card is a sheet; the rail's dodge still
