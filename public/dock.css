@@ -11,9 +11,9 @@
   display: flex; flex-direction: column; align-items: stretch; gap: 3px;
   padding: var(--dock-pad, 7px); border-radius: var(--pill); width: max-content;
   max-width: calc(100% - 16px);
-  background: color-mix(in srgb, var(--paper) 76%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(1.7);
-  backdrop-filter: blur(22px) saturate(1.7);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  backdrop-filter: blur(30px) saturate(1.7);
   border: 2px solid var(--ink);
   box-shadow: var(--drop-1);
   opacity: 0; transition: opacity var(--dur) var(--ease);

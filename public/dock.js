@@ -39,7 +39,7 @@
       gap: 3,
       dodge: true,             // wrap-around reflow on side rails
       sheetBelow: 640,         // phones: card is a sheet
-      cardAbove: 860,          // wide: card is a side panel
+      cardAbove: 720,          // wide: card is a side panel
       cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
       spy: true,
       levels: ["h3", "h4"],    // subheading, sub-subheading (by id, in order)
@@ -751,12 +751,14 @@
       p.style.display = "";
       p.hidden = wasHidden;
       const maxH = vh - s.t - s.b - 24;
-      const h = Math.round(Math.min(maxH, phone ? Math.max(natural, (vh - s.t - s.b) * 0.82) : natural + 2));
+      // wide screens get a tall, docked side panel — not a small floating card
+      const h = wide ? Math.round(vh - s.t - s.b - 20)
+        : Math.round(Math.min(maxH, phone ? Math.max(natural, (vh - s.t - s.b) * 0.82) : natural + 2));
       let x, y, side = null;
       if (wide) {
         side = cfg.cardSides[state.edge] || "right";
-        x = side === "left" ? s.l + 12 : vw - s.r - w - 12;
-        y = s.t + (vh - s.t - s.b - h) / 2;
+        x = side === "left" ? s.l + 10 : vw - s.r - w - 10;
+        y = s.t + 10;
       } else if (state.edge === "bottom") { x = (vw - s.l - s.r - w) / 2 + s.l; y = vh - s.b - h - 12; }
       else if (state.edge === "top") { x = (vw - s.l - s.r - w) / 2 + s.l; y = s.t + 12; }
       else if (state.edge === "left") { x = s.l + 12; y = s.t + (vh - s.t - s.b - h) / 2; }
