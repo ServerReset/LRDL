@@ -365,9 +365,11 @@
     function moveHighlight(link, instantMove) {
       if (!link || !highlight) return;
       if (instantMove) highlight.style.transition = "none";
-      highlight.style.width = link.offsetWidth + "px";
-      highlight.style.height = link.offsetHeight + "px";
-      highlight.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+      // a small inset keeps the ink pill from merging with the bar's end cap
+      const inset = 3;
+      highlight.style.width = Math.max(0, link.offsetWidth - inset * 2) + "px";
+      highlight.style.height = Math.max(0, link.offsetHeight - inset * 2) + "px";
+      highlight.style.transform = `translate(${link.offsetLeft + inset}px, ${link.offsetTop + inset}px)`;
       if (instantMove) { void highlight.offsetWidth; highlight.style.transition = ""; }
     }
     function setActive(link, animate) {
