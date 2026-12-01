@@ -395,10 +395,13 @@ It is a movable floating bar modelled on the front door's dock:
 - **Horizontal bars own page space, not a lane.** A top/bottom bar adds its
   height plus a gap to that page edge, so the first/last content is never under
   it. The bar is a single row; mid-page content still scrolls behind it.
-- **Generic drop preview, near edges only.** Within 110px of an edge the bar
+- **Measured drop preview, near edges only.** Within 110px of an edge the bar
   shows an empty glass placeholder at that edge (no icons, no bar copy); in the
-  middle there is no preview at all. A side dodge is already previewed, so the
-  components don't jump on drop.
+  middle there is no preview at all. The placeholder is measured by laying the
+  bar out for the target edge — orientation, label/icon tier and collapse
+  state — so it is the exact footprint of the drop (a vertical rail dragged to
+  the top previews the 1189×66 top bar, and vice versa). A side dodge is
+  already previewed, so the components don't jump on drop.
 - **Wide card = a tall side panel.** ≥720px the settings/contents card is a
   full-height panel docked to the side (420px at 1360, 300px at 900/760). The
   page stays **full width** (`wrap 1313` at 1360, `853` at 900, `713` at 760)
@@ -417,7 +420,8 @@ It is a movable floating bar modelled on the front door's dock:
 - **Tap to navigate.** Tapping a section scrolls to it. The active item is a
   normal tap target — dragging anywhere on the bar only moves the dock.
 - **Live drop preview.** While dragging, an empty glass placeholder previews
-  the target edge — no icons, no bar copy, and only near an edge.
+  the target edge — no icons, no bar copy, only near an edge — at the bar's
+  measured size for that edge (not the shape it has in your hand).
 - **Tapping a link animates the page** to that section (smooth scroll) and
   updates the highlight.
 - **Labels only when they fit.** There are no width breakpoints: the bar
@@ -476,6 +480,12 @@ behaviour follows automatically:
 - **The dock is never its own dodge target.** `componentEls` excludes anything
   inside the nav, so the settings card's rows keep their full width when it is
   open beside the page.
+- **One shared dodge animation.** `animateDodge()` captures the painted
+  geometry, applies the new dodge, and lets the registered `--lane-x` length
+  transition for every `lrdl-lane-target` together (0.38s, cubic-bezier). It
+  runs on panel open/close, edge changes and the drag preview; scroll updates
+  stay instant. Reduced-motion skips it. No component opts in or implements
+  its own version.
 - **Dodge** — universal and edge-independent: whichever edge the bar is on,
   every `[data-lrdl]` block it actually overlaps moves out of its band by
   exactly the overlap (no fixed 96px cap). Nested components don't compound —

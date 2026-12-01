@@ -38,7 +38,9 @@ listed.
     bar, and the first section loses its own opener so the reserve stays small.
 16. The dodge is live: components in the rail's band shift, components leaving
     the band return to full width, at every scroll position. The dock's own
-    card content is never dodged against itself.
+    card content is never dodged against itself. Shifts and width changes use
+    one shared eased animation (0.38s) whenever the rail/panel/edge changes,
+    via the registered `--lane-x` length.
 17. While the bar is in your hand the previewed edge drives the same dodge, so
     nothing expands under the floating bar and snaps back on drop.
 18. Dropping at a side re-dodges against that side; dropping at the top/bottom
@@ -64,8 +66,10 @@ listed.
 29. Navigation is tap-only: tapping a section goes to it. Dragging the bar —
     including by its active item — only moves the bar; it never scrubs or
     slides the page.
-30. While dragging, a live drop preview appears — a generic placeholder, shown
-    only near an edge, never in the middle.
+30. While dragging, a live drop preview appears only near an edge, never in
+    the middle. It is measured as the bar really will be at that edge —
+    orientation, label/icon tier and collapse state included — so a vertical
+    rail dragged to the top previews the wide horizontal bar, not a rail.
 31. On a page with only one section, the bar is hidden.
 32. Toasts live in the content area and are offset by it: beside a side rail
     or an open card, above a bottom bar, below a top bar, clear of the safe
