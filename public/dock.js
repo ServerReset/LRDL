@@ -787,29 +787,79 @@
       try { if (link.getAttribute("href")) history.replaceState(null, "", link.getAttribute("href")); } catch (_) {}
     }
 
+    function beginDrag(e) {
+      const r = nav.getBoundingClientRect();
+      drag.moved = true;
+      drag.ox = r.left;
+      drag.oy = r.top;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      drag.t = performance.now();
+      state.dragging = true;
+      nav.classList.add("is-dragging");
+      floatOn();
+      if (!stripRaf) stripRaf = requestAnimationFrame(stripAutoScroll);
+      DS.haptic([10, 20, 10]);
+      try { nav.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    function dragMove(e) {
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      const now = performance.now();
+      const dt = now - drag.t;
+      if (dt > 0) { drag.vx = (e.clientX - drag.x) / dt; drag.vy = (e.clientY - drag.y) / dt; }
+      drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+      const x = clamp(drag.ox + dx, 6, viewport().w - pos.w - 6);
+      const y = clamp(drag.oy + dy, 6, viewport().h - pos.h - 6);
+      nav.classList.add("no-anim");
+      setBox(x, y);
+      pos.x = x; pos.y = y;
+      preview(edgeNear(e.clientX, e.clientY));
+    }
+
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || state.expanded) return;
       if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
       const active = e.target.closest && e.target.closest('.dock-link[aria-current="page"]');
+      const touch = e.pointerType === "touch";
       if (active && highlight) {
-        hl = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, moved: false, link: null };
+        hl = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, moved: false, touch, link: null };
         try { nav.setPointerCapture(e.pointerId); } catch (_) {}
         return;
       }
       const r = nav.getBoundingClientRect();
-      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, x: e.clientX, y: e.clientY, moved: false, touch: e.pointerType === "touch", vx: 0, vy: 0, t: performance.now() };
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, x: e.clientX, y: e.clientY, moved: false, touch, vx: 0, vy: 0, t: performance.now() };
     });
 
     document.addEventListener("pointermove", (e) => {
       if (hl && e.pointerId === hl.id) {
         hl.x = e.clientX; hl.y = e.clientY;
-        if (!hl.moved && Math.hypot(e.clientX - hl.sx, e.clientY - hl.sy) > 4) {
-          hl.moved = true;
-          nav.classList.add("is-hl-dragging");
-          highlight.style.transition = "none";
-          if (!stripRaf) stripRaf = requestAnimationFrame(stripAutoScroll);
+        if (!hl.moved) {
+          const dx = e.clientX - hl.sx, dy = e.clientY - hl.sy;
+          if (Math.hypot(dx, dy) > (hl.touch ? 12 : 6)) {
+            hl.moved = true;
+            nav.classList.add("is-hl-dragging");
+            highlight.style.transition = "none";
+            if (!stripRaf) stripRaf = requestAnimationFrame(stripAutoScroll);
+          }
         }
         if (hl.moved) {
+          // inside the strip's band = scrub the page; pulled clear of the
+          // bar = you meant to move the dock
+          const br = bar.getBoundingClientRect();
+          const out = isVertical()
+            ? Math.max(br.left - e.clientX, e.clientX - br.right, 0)
+            : Math.max(br.top - e.clientY, e.clientY - br.bottom, 0);
+          const band = (isVertical() ? br.width : br.height) * 1.4 + 12;
+          if (out > band) {
+            const { id, sx, sy, touch } = hl;
+            hl = null;
+            nav.classList.remove("is-hl-dragging");
+            if (highlight) highlight.style.transition = "";
+            drag = { id, sx, sy, ox: 0, oy: 0, x: e.clientX, y: e.clientY, moved: false, touch, vx: 0, vy: 0, t: performance.now() };
+            beginDrag(e);
+            dragMove(e);
+            return;
+          }
           const link = nearestLink(e.clientX, e.clientY);
           if (link && link !== hl.link) {
             hl.link = link;
@@ -822,28 +872,12 @@
         return;
       }
       if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-      if (!drag.moved && Math.hypot(dx, dy) > (drag.touch ? 12 : 6)) {
-        drag.moved = true;
-        state.dragging = true;
-        nav.classList.add("is-dragging");
-        floatOn();
-        if (!stripRaf) stripRaf = requestAnimationFrame(stripAutoScroll);
-        DS.haptic([10, 20, 10]);
-        try { nav.setPointerCapture(e.pointerId); } catch (_) {}
+      if (!drag.moved) {
+        const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+        if (Math.hypot(dx, dy) <= (drag.touch ? 12 : 6)) return;
+        beginDrag(e);
       }
-      if (!drag.moved) return;
-      const now = performance.now();
-      const dt = now - drag.t;
-      if (dt > 0) { drag.vx = (e.clientX - drag.x) / dt; drag.vy = (e.clientY - drag.y) / dt; }
-      drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
-      const x = clamp(drag.ox + dx, 6, viewport().w - pos.w - 6);
-      const y = clamp(drag.oy + dy, 6, viewport().h - pos.h - 6);
-      nav.classList.add("no-anim");
-      setBox(x, y);
-      pos.x = x; pos.y = y;
-      const hover = edgeNear(e.clientX, e.clientY);
-      preview(hover);
+      dragMove(e);
     });
 
     document.addEventListener("pointerup", (e) => {
