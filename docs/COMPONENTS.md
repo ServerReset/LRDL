@@ -293,18 +293,21 @@ UI.section({ id: "cards", title: "Cards", body: `
 ` });
 ```
 
-The bar shows the section headings; the active section's subheadings appear in
-a quieter second row on the inner side of the bar. Sub-subheadings only appear
-in the contents card.
+The bar is **one row** of section headings; subheadings and sub-subheadings
+live in the contents card. A second row would be a reserved band, and a band
+belongs only on a vertical rail. When the labels don't fit they condense to
+icons (40 → 36 → 34px) before the bar gives up and becomes the labelled
+contents button plus the gear.
 
 **There is no scrolling in the bar, and the bar never changes size while you
-scroll.** The subheading row keeps its 43px height even when the current
-section has no subheadings (an empty row shows a hairline), so the bar's
-position and end caps stay put between sections. When space runs out it
-collapses in order, measured after every change:
+scroll.** With a horizontal bar the page gets extra space at the top or bottom
+(the bar's height + a gap) so the first/last content is never covered; the bar
+itself never reserves a lane or a second row. With a vertical rail the lane is
+reserved all the time. Measured after every change:
 
-1. subheadings → hidden, the contents button is the way in;
-2. headings → hidden, leaving the contents button and the gear.
+1. labels don't fit → icons (36 / 34px);
+2. icons don't fit → the labelled contents button + gear (the bar is still a
+   bar, never a two-circle pill).
 
 The contents button expands the same element into the outline card — a
 chronological list of every heading, subheading and sub-subheading. Tapping a
@@ -387,8 +390,9 @@ It is a movable floating bar modelled on the front door's dock:
   gutter for as long as it is on that edge — no per-component shifts, and no
   full-width flash when a card closes. The lane is 54px + 28px gap (+ safe
   area).
-- **Horizontal bars float.** A top/bottom bar is an overlay — content scrolls
-  behind it.
+- **Horizontal bars own page space, not a lane.** A top/bottom bar adds its
+  height plus a gap to that page edge, so the first/last content is never under
+  it. The bar is a single row; mid-page content still scrolls behind it.
 - **Generic drop preview, near edges only.** Within 110px of an edge the bar
   shows an empty glass placeholder at that edge (no icons, no bar copy); in the
   middle there is no preview at all. A side lane is already reserved, so the
@@ -403,20 +407,20 @@ It is a movable floating bar modelled on the front door's dock:
   wide enough) the **side**. Resizing/rotating re-applies the default until you
   drag the bar yourself.
 - **The rail is slim** (54px: 40px items + 5px padding).
-- **Too many items → collapse, never scroll.** The bar reserves the
-  subheading row, then hides subheadings into the contents card, then hides the
-  headings too, leaving the contents button and gear (see the ladder above).
+- **Too many items → collapse, never scroll.** Labels condense to icons
+  (40 → 36 → 34px); if those still don't fit, the bar becomes the labelled
+  contents button and the gear — still a bar, never a two-circle pill.
 - **Tap to navigate.** Tapping a section scrolls to it. The active item is a
   normal tap target — dragging anywhere on the bar only moves the dock.
-- **Live drop preview.** While dragging, a translucent copy of the bar (with
-  the highlight on your current section) previews the target edge; it follows
-  the page as you scroll.
+- **Live drop preview.** While dragging, an empty glass placeholder previews
+  the target edge — no icons, no bar copy, and only near an edge.
 - **Tapping a link animates the page** to that section (smooth scroll) and
   updates the highlight.
 - **Labels only when they fit.** There are no width breakpoints: the bar
   measures its labelled row against the viewport and drops to icon-only the
-  moment it wouldn't fit, then shrinks the icons (46 → 30px) until the row
-  fits. A vertical rail shrinks its icons until it fits the height.
+  moment it wouldn't fit, then shrinks the icons (40 → 36 → 34px). A vertical
+  rail keeps 40px icons and collapses to the contents control if the height
+  doesn't fit.
 - **Settings docks beside the page** on wide screens (≥860px): the card
   reserves a gutter and the content reflows into the smaller container (grids
   drop columns, heads stack), while the card stays a floating pop-up. Narrow
@@ -429,8 +433,9 @@ It is a movable floating bar modelled on the front door's dock:
   changes size, so it reads as glued to the edge instead of sliding.
 - **The section highlight has hysteresis** (28px deadband): jiggling the scroll
   around a section boundary doesn't flip it back and forth.
-- **Small screens:** the bar's items shrink (46 → 40px ≤420px) so a full bar
-  still fits one row at 320px; callbacks and controls tested down to 320.
+- **Small screens:** the icons shrink to 34px before the bar becomes the
+  labelled contents button + gear (172px at 390, tested down to 320); the
+  contents card carries the full nav.
 - Pressing the gear expands **the bar itself** — the same element — into a
   **frosted-glass** settings card (`backdrop-filter: blur(30px)` on an ~80% paper
   tint); the content fades/scales in *as* the bar grows, and on close it fades

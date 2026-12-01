@@ -30,8 +30,10 @@ listed.
 13. Dodging is standard on every component — built into the component base.
 14. With the bar on the side, a lane is reserved for it at every width,
     phones included, and the content sits beside it.
-15. With the bar on the top or bottom, content flows behind it — it is an
-    overlay, not a reserved band.
+15. With the bar on the top or bottom, the page adds the bar's height plus a
+    gap at that page edge (top or bottom, whichever the bar is on), so the
+    first/last content is never covered. There is no lane or second row in the
+    bar.
 16. A side lane stays reserved while the bar is in your hand, so the content
     never expands under the floating bar and then snaps back.
 17. Dropping at a side keeps the lane; dropping at the top/bottom releases it.
@@ -42,17 +44,18 @@ listed.
 20. Fixed/sticky elements dodge a horizontal bar.
 21. The drop shadow counts as part of the component's footprint when dodging.
 22. The nav is built from the page's heading hierarchy in document order — a
-    heading per section, its subheadings, and its sub-subheadings — and updates
-    automatically when the page changes.
+    heading per section on the bar, its subheadings and sub-subheadings in the
+    contents card — and updates automatically when the page changes.
 23. Labels show only when they fit, icons only when they don't — all measured
     dynamically, with no screen-size-specific coding.
 24. Only the current section gets the circle/pill; no decorative rings.
 25. The vertical rail is slim.
 26. Scroll-spy has hysteresis so the highlight doesn't flip back and forth near
     a section boundary.
-27. **The bar never scrolls and never changes size while scrolling.** When
-    space runs out the subheadings collapse into the contents card first, then
-    the headings do too, leaving only the contents button and the gear.
+27. **The bar never scrolls, never changes size and is always one row.**
+    Subheadings live in the contents card. When the labels don't fit they
+    condense to icons (40 → 36 → 34px); if even those don't fit, the bar becomes
+    a labelled contents button and the gear (never a two-circle pill).
 28. Tapping a link animates the page between sections.
 29. Navigation is tap-only: tapping a section goes to it. Dragging the bar —
     including by its active item — only moves the bar; it never scrubs or
