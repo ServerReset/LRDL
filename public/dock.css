@@ -146,18 +146,25 @@
    re-filter the page behind every frame (measured ~29ms/frame vs ~17ms);
    swap it for a more opaque fill for those 300ms and restore the glass on
    settle — the card is 80% paper, so the change is barely visible */
-.dock.is-animating {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-}
 .dock.is-expanded {
   display: block; padding: 0; gap: 0; overflow: hidden; cursor: default;
+  border-radius: var(--r4);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--drop-3);
+}
+/* The glass is a fixed-size layer at the card's final box, so the shell can
+   grow/shrink without the blur vanishing — and the filter's area never
+   changes size during the move. */
+.dock.is-expanded::before {
+  content: ""; position: absolute; left: 0; top: 0; z-index: 0;
+  width: var(--card-w, 360px); height: var(--card-h, 480px);
   border-radius: var(--r4);
   background: color-mix(in srgb, var(--paper) 80%, transparent);
   -webkit-backdrop-filter: blur(30px) saturate(1.7);
   backdrop-filter: blur(30px) saturate(1.7);
-  box-shadow: var(--drop-3);
+  pointer-events: none;
 }
 .dock.is-expanded .dock-bar {
   position: absolute; left: 7px; top: 7px; width: max-content;
@@ -176,7 +183,7 @@
    shell. Nothing inside it reflows while the shell grows or shrinks, which is
    what made the old open/close feel janky. */
 .dock-card {
-  position: absolute; left: 0; top: 0;
+  position: absolute; left: 0; top: 0; z-index: 1;
   width: var(--card-w, 360px); height: var(--card-h, 480px);
   display: none; overflow: auto; overscroll-behavior: contain;
   padding: 18px 18px 16px;
@@ -336,8 +343,12 @@ body.has-dock[data-lrdl-lane="left"] { padding-left: calc(var(--lrdl-lane, 420px
 body.has-dock[data-lrdl-lane="right"] { padding-right: calc(var(--lrdl-lane, 420px) + 28px + var(--safe-right, 0px)); padding-left: 0; padding-bottom: 0; }
 /* the content column fills the lane-free width and reflows around the rail */
 body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
-/* with a side rail the page uses the full width and the components it crosses
-   wrap around it (shrink + shift) instead of the whole column being padded */
+/* a side rail owns its lane for as long as it is on that edge: opening and
+   closing the card only changes the lane's width (rail → card → rail), so the
+   content never flashes full-width before the bar comes back */
+body.has-dock[data-lrdl-side="left"] { padding-left: calc(var(--rail-lane, 54px) + 28px + var(--safe-left, 0px)); padding-right: 0; padding-bottom: 0; }
+body.has-dock[data-lrdl-side="right"] { padding-right: calc(var(--rail-lane, 54px) + 28px + var(--safe-right, 0px)); padding-left: 0; padding-bottom: 0; }
+/* the content column fills the lane-free width */
 body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }

@@ -39,7 +39,7 @@
       gap: 3,
       dodge: true,             // wrap-around reflow on side rails
       sheetBelow: 640,         // phones: card is a sheet
-      cardAbove: 980,          // wide: card is a side panel
+      cardAbove: 860,          // wide: card is a side panel
       cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
       spy: true,
       levels: ["h3", "h4"],    // subheading, sub-subheading (by id, in order)
@@ -517,6 +517,8 @@
       body.style.setProperty("--dock-clear-y", v ? "0px" : h + 14 + (state.edge === "top" ? s.t : s.b) + "px");
       body.style.setProperty("--dock-clear-top", state.edge === "top" ? h + 14 + s.t + "px" : "0px");
       body.style.setProperty("--dock-clear-bottom", state.edge === "bottom" ? h + 14 + s.b + "px" : "0px");
+      if (v) body.style.setProperty("--rail-lane", cfg.railWidth + 10 + border() + "px");
+      else body.style.removeProperty("--rail-lane");
       // anchors land below an overlay bar instead of under it
       const barH = state.expanded ? 0 : h;
       document.documentElement.style.scrollPaddingTop = state.edge === "top" ? (barH + 14 + s.t) + "px" : "0px";
@@ -560,11 +562,13 @@
       componentEls.forEach((el) => { el.__need = null; });
     }
     function clearAllDodges() {
-      document.querySelectorAll(".beside-left, .beside-right").forEach(clearDodge);
+      document.querySelectorAll(".beside-left, .beside-right, .beside-top, .beside-bottom").forEach(clearDodge);
       componentEls.forEach((el) => {
         el.__insetX = 0;
+        el.__insetY = 0;
         el.__need = null;
         el.style.removeProperty("--lane-x");
+        el.style.removeProperty("--lane-y");
       });
     }
     function clearDodge(el) {
@@ -628,40 +632,8 @@
       }
       // a side rail wraps the content at every width — the phone-only rule is
       // for the settings/contents card (a sheet), not for the rail itself
-      const pad = 24;
-      const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
-      const d = dodgeBox(e);
-      let changed = false;
-      componentEls.forEach((el) => {
-        if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
-        const r = el.getBoundingClientRect();
-        const curX = el.__insetX || 0;
-        const left = r.left - curX;
-        const right = r.right + curX + shadow;
-        const top = r.top;
-        const bottom = r.bottom + shadow;
-        const inBand = bottom > d.top - pad && top < d.bottom + pad;
-        if (!inBand) {
-          if (clearDodge(el)) changed = true;
-          el.__need = null;
-          return;
-        }
-        // always recompute from the current box: a cached inset goes stale
-        el.__need = e === "left"
-          ? Math.max(0, Math.ceil(d.right + pad - left))
-          : Math.max(0, Math.ceil(right - (d.left - pad)));
-        const want = el.__need || 0;
-        if (want !== curX) {
-          el.__insetX = want;
-          if (want) el.style.setProperty("--lane-x", want + "px");
-          else el.style.removeProperty("--lane-x");
-          changed = true;
-        }
-        el.classList.toggle("beside-left", want > 0 && e === "left");
-        el.classList.toggle("beside-right", want > 0 && e === "right");
-      });
-      if (changed && alongPasses < 3) { alongPasses += 1; alongRaf = requestAnimationFrame(layoutAlong); }
-      else alongPasses = 0;
+      // the rail's lane is reserved by the body padding in CSS
+      clearAllDodges();
     }
     const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(layoutAlong); };
 
@@ -822,8 +794,8 @@
       state.cardSide = card.side;
       pos = { x: card.x, y: card.y, w: card.w, h: card.h };
       swapPanels(mode);
-      nav.classList.add("is-expanded");
       setCardVars(card);
+      nav.classList.add("is-expanded");
       nav.style.width = card.w + "px";
       nav.style.height = card.h + "px";
       setBox(card.x, card.y);
@@ -1004,9 +976,10 @@
     /* ── floating (pick-up) ────────────────────────────────────────── */
     function floatOn() {
       state.floating = true;
+      // keep the side lane while the bar is in your hand: the content must not
+      // expand under the floating bar only to snap back on drop
       document.body.style.removeProperty("--lrdl-lane");
       delete document.body.dataset.lrdlLane;
-      delete document.body.dataset.lrdlSide;
       clearAllDodges();
       resetDodge();
       const from = nav.getBoundingClientRect();
