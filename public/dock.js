@@ -69,7 +69,7 @@
     let drag = null;           // bar drag
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
-    let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgeSettleTimer = 0, dodgePending = false, wrapAnimFrom = 0;
+    let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgeSettleTimer = 0, dodgePending = false, wrapAnimFrom = 0, laneOffTimer = 0;
     let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
@@ -739,12 +739,22 @@
         wrapAnimFrom = wrapEl.getBoundingClientRect().width;
       }
       if (nextLane) {
+        clearTimeout(laneOffTimer);
         body.dataset.lrdlLane = nextLane;
-        body.style.setProperty("--lrdl-lane", w + "px");
+        body.style.setProperty("--lrdl-lane", (w + 28) + "px");
         delete body.dataset.lrdlSide;
       } else {
-        body.style.removeProperty("--lrdl-lane");
-        delete body.dataset.lrdlLane;
+        // keep the lane attribute for one transition so the column can ease
+        // back to full width instead of snapping when the panel closes
+        if (body.dataset.lrdlLane) {
+          body.style.setProperty("--lrdl-lane", "0px");
+          clearTimeout(laneOffTimer);
+          laneOffTimer = setTimeout(() => {
+            if (body.dataset.lrdlLane || state.cardSide) return;
+            body.style.removeProperty("--lrdl-lane");
+          }, 440);
+          setTimeout(() => { if (!state.cardSide) delete body.dataset.lrdlLane; }, 440);
+        }
         if (nextSide) body.dataset.lrdlSide = nextSide;
         else delete body.dataset.lrdlSide;
       }
@@ -1196,9 +1206,44 @@
         moveHighlight(activeNow(), true);
       };
     }
+    let laneTrackRaf = 0;
+    // While the card collapses, the page column has to give the space back as
+    // the panel gives it up — not after it is gone. Drive the lane from the
+    // animation's own progress so the padding follows the shell frame by frame.
+    function followLane(anim, fromLane, toLane) {
+      const wrap = document.querySelector(".wrap");
+      cancelAnimationFrame(laneTrackRaf);
+      laneTrackRaf = 0;
+      if (wrap) wrap.style.transition = "none";
+      const step = () => {
+        let p = 1;
+        try { p = anim.effect.getComputedTiming().progress; } catch (_) {}
+        if (p == null) p = 1;
+        const lane = fromLane + (toLane - fromLane) * p;
+        // never reserve more room than the shell actually occupies: when the
+        // panel shrinks in place its painted width is the true edge
+        const painted = nav.getBoundingClientRect().width + 28;
+        const want = Math.max(0, Math.min(lane, painted));
+        document.body.style.setProperty("--lrdl-lane", want.toFixed(2) + "px");
+        if (p < 1 && anim.playState !== "idle" && anim.playState !== "finished") {
+          laneTrackRaf = requestAnimationFrame(step);
+        } else {
+          laneTrackRaf = 0;
+          if (wrap) wrap.style.transition = "";
+        }
+      };
+      laneTrackRaf = requestAnimationFrame(step);
+    }
+    function stopLaneTracking() {
+      cancelAnimationFrame(laneTrackRaf);
+      laneTrackRaf = 0;
+      const wrap = document.querySelector(".wrap");
+      if (wrap) wrap.style.transition = "";
+    }
     function cancelCardMotion() {
       if (cardAnim) { try { cardAnim.cancel(); } catch (_) {} cardAnim = null; }
       if (cardMove) { try { cardMove.cancel(); } catch (_) {} cardMove = null; }
+      stopLaneTracking();
       clearTimeout(settledTimer);
       clearTimeout(closeTimer);
       clearTimeout(outlineTimer);
@@ -1360,13 +1405,16 @@
       reflect();
       if (DS.motionOff()) { done(); return; }
       cancelCardMotion();
+      stopLaneTracking();
       hideScrim();
       closeTimer = setTimeout(() => nav.classList.add("is-closing"), 140);
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
         { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },
       ], { duration: 300, easing: "cubic-bezier(0.3, 1.05, 0.3, 1)", fill: "both" });
-      cardAnim.onfinish = done;
+      // the page expands in step with the collapsing shell
+      if (document.body.dataset.lrdlLane) followLane(cardAnim, card.w + 28, 0);
+      cardAnim.onfinish = () => { stopLaneTracking(); done(); };
     }
 
     /* ── drop preview ──────────────────────────────────────────────── */

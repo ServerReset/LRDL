@@ -369,10 +369,10 @@ body.has-dock[data-edge="top"] #app > .section:first-child { padding-top: 0; }
 body[data-lrdl-lane] .wrap, body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
 body[data-lrdl-lane] .wrap {
   padding-left: 0; padding-right: 0;
-  transition: padding-left 0.38s var(--ease), padding-right 0.38s var(--ease);
+  transition: padding-left 0.38s cubic-bezier(0.34, 1.32, 0.48, 1), padding-right 0.38s cubic-bezier(0.34, 1.32, 0.48, 1);
 }
-body[data-lrdl-lane="left"] .wrap { padding-left: calc(var(--lrdl-lane, 0px) + 28px); }
-body[data-lrdl-lane="right"] .wrap { padding-right: calc(var(--lrdl-lane, 0px) + 28px); }
+body[data-lrdl-lane="left"] .wrap { padding-left: var(--lrdl-lane, 0px); }
+body[data-lrdl-lane="right"] .wrap { padding-right: var(--lrdl-lane, 0px); }
 html.no-motion body[data-lrdl-lane] .wrap { transition: none; }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
