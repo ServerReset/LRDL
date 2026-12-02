@@ -77,7 +77,10 @@
       const vv = window.visualViewport;
       const zoomed = vv && Math.abs((vv.scale || 1) - 1) > 0.01;
       const w = document.documentElement.clientWidth || innerWidth;
-      return { w, h: vv && !zoomed ? vv.height : innerHeight };
+      // during an emulator/OS resize the visual viewport can be a frame behind
+      // the layout viewport; never claim a box taller than the page actually has
+      const h = vv && !zoomed ? Math.min(vv.height, document.documentElement.clientHeight || vv.height) : innerHeight;
+      return { w, h };
     }
     function insets() {
       const cs = getComputedStyle(document.documentElement);
@@ -93,6 +96,9 @@
     }
     const isVertical = (e = state.edge) => e === "left" || e === "right";
     const isPhone = () => viewport().w <= cfg.sheetBelow;
+    // media queries measure the viewport *with* the scrollbar, which is what a
+    // 720px breakpoint means to a designer — and they update in the same frame
+    const isWide = () => !isPhone() && matchMedia(`(min-width: ${cfg.cardAbove}px)`).matches;
 
     function border() {
       const cs = getComputedStyle(nav);
@@ -378,7 +384,7 @@
       });
     }
     function renderOutline(dualOverride) {
-      const dual = dualOverride == null ? (!!state.cardSide && viewport().w >= cfg.cardAbove) : !!dualOverride;
+      const dual = dualOverride == null ? (!!state.cardSide && isWide()) : !!dualOverride;
       outlinePanel.classList.toggle("is-dual", dual);
       const root = activeItem();
       if (!state.outlineChapter || !state.tree.some((r) => r.id === state.outlineChapter)) {
@@ -1000,12 +1006,12 @@
     function cardTarget(mode) {
       const { w: vw, h: vh } = viewport();
       const s = insets();
-      const iw = innerWidth;
+      const iw = vw;
       const phone = vw <= cfg.sheetBelow;
       const maxW = vw - s.l - s.r - 24;
       // tablet portrait and up pushes the page aside; phones pop up. The ToC
       // gets a wider panel than the settings so its two columns fit.
-      const wide = !phone && vw >= cfg.cardAbove;
+      const wide = !phone && isWide();
       const panelW = Math.round(Math.min(maxW, mode === "outline" ? clamp(vw * 0.42, 340, 560) : clamp(vw * 0.32, 300, 420)));
       const w = Math.round(Math.min(maxW, phone ? maxW : wide ? panelW : clamp(vw * 0.44, 212, 420)));
       const p = panelFor(mode);
@@ -1490,14 +1496,23 @@
     /* ── scroll + resize ───────────────────────────────────────────── */
     document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
     document.addEventListener("scroll", queueAlong, { passive: true, capture: true });
+    function reflowCard() {
+      if (!state.expanded) return;
+      const card = cardTarget(state.mode);
+      if (card.side) hideScrim(); else showScrim();
+      if (card.w !== pos.w || card.h !== pos.h || card.x !== pos.x || card.y !== pos.y) moveCard(card, true);
+      if (state.mode === "outline") renderOutline();
+    }
+    let reflowTimer = 0;
+    function queueReflow() {
+      reflowCard();
+      // a phone's URL bar / an emulator's resize can report a stale viewport
+      // for the first frame: settle once more shortly after
+      clearTimeout(reflowTimer);
+      reflowTimer = setTimeout(reflowCard, 220);
+    }
     addEventListener("resize", () => {
-      if (state.expanded) {
-        const card = cardTarget(state.mode);
-        if (card.side) hideScrim(); else showScrim();
-        moveCard(card, true);
-        if (state.mode === "outline") renderOutline();
-        return;
-      }
+      if (state.expanded) { queueReflow(); return; }
       if (!P.stored("edge")) {
         const want = defaultEdge();
         if (want !== state.edge) { applyTarget(want, false); return; }
@@ -1505,7 +1520,8 @@
       applyTarget(state.edge, false);
     });
     if (window.visualViewport) visualViewport.addEventListener("resize", () => {
-      if (!state.expanded) applyTarget(state.edge, false);
+      if (state.expanded) queueReflow();
+      else applyTarget(state.edge, false);
     }, { passive: true });
 
     /* ── init ──────────────────────────────────────────────────────── */
@@ -1553,7 +1569,6 @@
       place: (e) => applyTarget(e, true),
       open: () => openCard("settings"),
       openOutline: () => openCard("outline"),
-      _card: (m) => cardTarget(m || "outline"),
       close: closeCard,
       toggle: () => (state.mode ? closeCard() : openCard("settings")),
       refresh: () => { renderNav(activeItem() ? activeItem().id : null); fit(); applyTarget(state.edge, false); },
