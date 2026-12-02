@@ -1014,27 +1014,6 @@
       }
       cancelCardMotion();
       nav.classList.add("is-animating");
-      if (!card.side) {
-        // a pop-up appears in place over the scrim; it does not travel over
-        // the page from the bar, and the page keeps the bar's reserved lane
-        cardAnim = nav.animate([
-          { transform: `translate(${card.x}px, ${card.y}px) scale(0.94)`, opacity: 0.35 },
-          { transform: `translate(${card.x}px, ${card.y}px) scale(1)`, opacity: 1 },
-        ], { duration: 240, easing: "cubic-bezier(0.3, 1.2, 0.4, 1)", fill: "both" });
-        cardMove = null;
-        settledTimer = setTimeout(() => nav.classList.add("is-settled"), 80);
-        if (mode === "outline") {
-          outlineTimer = setTimeout(() => { markCurrent(); revealOutlineCurrent(); }, 340);
-        }
-        cardAnim.onfinish = () => {
-          try { cardAnim.cancel(); } catch (_) {}
-          cardAnim = null;
-          nav.classList.remove("is-animating");
-          nav.classList.add("is-settled");
-          applyBody();
-        };
-        return;
-      }
       cardAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", borderRadius: startRadius },
         { width: card.w + "px", height: card.h + "px", borderRadius: "22px" },
@@ -1100,7 +1079,6 @@
     }
     function closeCard() {
       if (!state.expanded) return;
-      const wasPanel = !!state.cardSide;
       const from = nav.getBoundingClientRect();
       const card = { w: pos.w, h: pos.h, x: pos.x, y: pos.y };
       if (trap) { trap.deactivate(); trap = null; }
@@ -1142,15 +1120,7 @@
       reflect();
       if (DS.motionOff()) { done(); return; }
       cancelCardMotion();
-      if (!wasPanel) {
-        hideScrim();
-        cardAnim = nav.animate([
-          { transform: `translate(${card.x}px, ${card.y}px) scale(1)`, opacity: 1 },
-          { transform: `translate(${card.x}px, ${card.y}px) scale(0.96)`, opacity: 0 },
-        ], { duration: 200, easing: "cubic-bezier(0.3, 1, 0.4, 1)", fill: "both" });
-        cardAnim.onfinish = done;
-        return;
-      }
+      hideScrim();
       closeTimer = setTimeout(() => nav.classList.add("is-closing"), 140);
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },

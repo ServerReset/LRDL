@@ -442,7 +442,7 @@ It is a movable floating bar modelled on the front door's dock:
   that cross the panel shift and shrink around it (nothing is permanently
   narrowed). Narrow screens pop it up over a scrim; phones too. A pop-up keeps
   the bar's reserved space, so the page never shifts when it opens or closes.
-  The bar and the panel share the same 60%-paper / blur-40 glass; the panel's glass is a
+  The bar and the panel share the same 40%-paper / blur-40 glass; the panel's glass is a
   fixed-size layer clipped by the animating shell, so there is never an
   unglassed frame.
 - **One section, no bar.** If auto-nav would only produce a single item the
@@ -457,7 +457,7 @@ It is a movable floating bar modelled on the front door's dock:
   contents card carries the full nav.
 - Pressing the gear expands **the bar itself** — the same element — into a
   **frosted-glass** settings card (`backdrop-filter: blur(40px) saturate(1.8)`
-  on a 60% paper tint); the content fades/scales in *as* the bar grows, and on close it fades
+  on a 40% paper tint); the content fades/scales in *as* the bar grows, and on close it fades
   out before the glass collapses back onto the bar. It holds every accessibility
   setting plus one app slot (`appSettings`).
 - **Scroll-spy:** the ink highlight follows the section in view in real time

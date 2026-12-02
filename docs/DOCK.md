@@ -88,7 +88,7 @@ listed.
     areas. They size to their message (wrapping on a phone) instead of using a
     fixed width, and they animate in and collapse out with the stack.
 33. It works down to 320px.
-34. The bar and its card use the same frosted glass (60% paper, blur 40) and
+34. The bar and its card use the same frosted glass (40% paper, blur 40) and
     keep it through every motion: drag, edge morph, open and close.
 35. Dock interactions have haptics.
 36. There is one shared drop-shadow language across the bar and components.
