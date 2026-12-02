@@ -40,6 +40,7 @@
       dodge: true,             // wrap-around reflow on side rails
       sheetBelow: 640,         // phones: card is a sheet
       cardAbove: 1024,         // wide enough for a docked side panel
+      cardFree: 720,           // ...and at least this much column beside it
       cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
       spy: true,
       levels: ["h3", "h4"],    // subheading, sub-subheading (by id, in order)
@@ -898,10 +899,14 @@
     function cardTarget(mode) {
       const { w: vw, h: vh } = viewport();
       const s = insets();
-      const wide = vw >= cfg.cardAbove;
+      const iw = innerWidth;
       const phone = vw <= cfg.sheetBelow;
       const maxW = vw - s.l - s.r - 24;
-      const w = Math.round(Math.min(maxW, phone ? maxW : wide ? clamp(vw * 0.32, 300, 420) : clamp(vw * 0.44, 212, 420)));
+      // one rule everywhere: dock only when the viewport is wide enough AND a
+      // comfortable column is left beside the panel; otherwise pop up
+      const panelW = Math.round(Math.min(maxW, clamp(iw * 0.32, 300, 420)));
+      const wide = iw >= cfg.cardAbove && iw - panelW - 28 >= cfg.cardFree;
+      const w = Math.round(Math.min(maxW, phone ? maxW : wide ? panelW : clamp(iw * 0.44, 212, 420)));
       const p = panelFor(mode);
       const wasHidden = p.hidden;
       nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
