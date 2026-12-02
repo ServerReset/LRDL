@@ -1369,7 +1369,7 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
    same --glass/--glass-blur/--glass-sheen tokens, so the material is one
    recipe instead of a different paper/gradient per component. */
 .panel, .disc, .select-menu, .modal, .empty-state, .steps, .callout,
-.brandbar, .table-wrap {
+.brandbar, .table-wrap, .metrics {
   background-color: var(--glass) !important;
   background-image: var(--glass-sheen) !important;
   -webkit-backdrop-filter: var(--glass-blur) !important;
