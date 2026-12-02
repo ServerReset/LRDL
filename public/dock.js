@@ -1520,14 +1520,16 @@
       }
       return true;
     }
-    function preview(e) {
+    function preview(e, keepShape) {
       if (state.previewEdge === e) {
         if (e) orientTo(e, true);
         return;
       }
       state.previewEdge = e;
-      if (state.dragging) orientTo(e, true);
-      else nav.dataset.edge = state.edge;
+      // on drop the shape is already the target's: don't flip back to the
+      // floating bar for the frame between release and the snap
+      if (state.dragging && !keepShape) orientTo(e, true);
+      else if (!keepShape) nav.dataset.edge = state.edge;
       if (e) showZone(e); else hideZone();
       // the page must already be full width for a side preview, exactly as it
       // will be after the drop, or the rail sits in the page margin and there
@@ -1649,7 +1651,7 @@
       state.dragging = false;
       nav.classList.remove("is-dragging", "no-anim");
       floatOff();
-      preview(null);
+      preview(null, moved);
       if (!moved) return;
       suppress = true;
       setTimeout(() => { suppress = false; }, 200);
