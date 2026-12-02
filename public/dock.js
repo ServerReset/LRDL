@@ -1060,6 +1060,7 @@
       const startRadius = getComputedStyle(nav).borderTopLeftRadius;
       const wasV = nav.classList.contains("is-vertical");
       const targetV = isVertical(edge);
+      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
       fit();
       const endRadius = getComputedStyle(nav).borderTopLeftRadius;
       const w = nav.offsetWidth, h = nav.offsetHeight;
@@ -1709,6 +1710,8 @@
       if (state.dragging) return;
       if (state.expanded) { queueReflow(); return; }
       const from = nav.getBoundingClientRect();
+      // measure the intrinsic layout, not last resize's half-finished width
+      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
       fit();
       const w = nav.offsetWidth, h = nav.offsetHeight;
       state.barH = h;
