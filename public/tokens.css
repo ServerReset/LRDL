@@ -69,7 +69,7 @@
   --sky-3: color-mix(in srgb, var(--sky) 80%, var(--ink));
 
   /* glass + depth */
-  --glass: color-mix(in srgb, var(--white) 48%, transparent);
+  --glass: color-mix(in srgb, var(--white) 46%, color-mix(in srgb, var(--ink) 5%, transparent));
   --glass-strong: color-mix(in srgb, var(--paper) 88%, transparent);
   --glass-blur: blur(40px) saturate(1.8);
   --glass-sheen: linear-gradient(180deg, color-mix(in srgb, #fff 22%, transparent), transparent 46%);
