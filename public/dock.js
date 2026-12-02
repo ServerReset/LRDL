@@ -178,7 +178,10 @@
           <div class="outline-progress" aria-hidden="true"><span id="lrdl-progress"></span></div>
         </div>
         <div class="outline-body">
-          <nav class="outline-chapters" aria-label="Chapters"></nav>
+          <nav class="outline-chapters" aria-label="Chapters">
+            <span class="outline-chapter-pip" aria-hidden="true"></span>
+            <div class="outline-chapter-list"></div>
+          </nav>
           <div class="outline-detail" id="lrdl-outline-list"></div>
         </div>
       </section>`;
@@ -193,6 +196,8 @@
     const settingsPanel = nav.querySelector(".dock-settings");
     const outlinePanel = nav.querySelector(".dock-outline");
     const outlineChapters = nav.querySelector(".outline-chapters");
+    const outlineChapterList = nav.querySelector(".outline-chapter-list");
+    const outlinePip = nav.querySelector(".outline-chapter-pip");
     const outlineDetail = nav.querySelector(".outline-detail");
     const outlineList = outlineDetail;
     const nowNo = nav.querySelector("#lrdl-now-no");
@@ -308,8 +313,8 @@
     }
 
     const pad2 = (n) => String(n).padStart(2, "0");
-    function outlineRow(item, level, no, count) {
-      return `<a class="outline-row lv${level}" href="#${esc(idOf(item))}" data-id="${esc(idOf(item))}">` +
+    function outlineRow(item, level, no, count, i) {
+      return `<a class="outline-row lv${level}" href="#${esc(idOf(item))}" data-id="${esc(idOf(item))}"${i != null ? ` style="--i:${i}"` : ""}>` +
         `<span class="outline-no" aria-hidden="true">${esc(no)}</span>` +
         `<span class="outline-label">${esc(item.label)}</span>` +
         (count != null ? `<span class="outline-count">${count}</span>` : "") +
@@ -331,9 +336,10 @@
       const meta = count ? `${count} ${count === 1 ? "item" : "items"}` : "Jump to section";
       let html = `<div class="outline-detail-head"><span class="outline-detail-no">${pad2(i1 + 1)}</span>` +
         `<div><b>${esc(l1.label)}</b><small>${esc(meta)}</small></div></div>`;
+      let n = 0;
       l1.children.forEach((l2, i2) => {
-        html += outlineRow(l2, 2, `${pad2(i1 + 1)}.${pad2(i2 + 1)}`, null);
-        l2.children.forEach((l3) => { html += outlineRow(l3, 3, "", null); });
+        html += outlineRow(l2, 2, `${pad2(i1 + 1)}.${pad2(i2 + 1)}`, null, n++);
+        l2.children.forEach((l3) => { html += outlineRow(l3, 3, "", null, n++); });
       });
       // a chapter with no subsections is still a destination: give it a row
       if (!l1.children.length) {
@@ -365,6 +371,41 @@
       });
       return rows.join("");
     }
+    function placeChapterPip(first) {
+      if (!outlinePip) return;
+      const gen = (outlinePip.__gen = (outlinePip.__gen || 0) + 1);
+      if (!outlineChapterList.querySelector(".outline-chapter.is-selected")) {
+        outlinePip.classList.remove("is-on");
+        return;
+      }
+      let tries = 0;
+      const put = () => {
+        if (outlinePip.__gen !== gen) return;          // a newer render won
+        // re-query each try: a re-render replaces the buttons mid-flight
+        const btn = outlineChapterList.querySelector(".outline-chapter.is-selected");
+        const hh = btn ? btn.offsetHeight : 0;
+        // the first call happens while the panel is still display:none, so the
+        // button has no box yet — try again next frame until it does
+        if (!hh && tries++ < 20) { requestAnimationFrame(put); return; }
+        if (!btn || !hh) return;
+        outlinePip.style.height = hh + "px";
+        outlinePip.style.transform = `translateY(${btn.offsetTop}px)`;
+        if (first) {
+          first = false;
+          void outlinePip.offsetHeight;
+          outlinePip.style.transition = "";
+          requestAnimationFrame(() => {
+            if (outlinePip.__gen === gen) outlinePip.classList.add("is-on");
+          });
+        }
+      };
+      if (first) {
+        outlinePip.style.transition = "none";
+        outlinePip.classList.remove("is-on");
+      }
+      put();
+      if (!first) outlinePip.classList.add("is-on");
+    }
     function bindOutlineRows() {
       outlineList.querySelectorAll(".outline-row").forEach((a) => {
         a.addEventListener("click", (ev) => {
@@ -395,19 +436,15 @@
         const selected = state.outlineChapter === l1.id;
         l1.__outlineBtn = null;
       });
-      outlineChapters.innerHTML = state.tree.map(outlineChapterRow).join("");
-      outlineChapters.querySelectorAll(".outline-chapter").forEach((btn) => {
+      const hadPip = outlinePip.classList.contains("is-on");
+      outlineChapterList.innerHTML = state.tree.map(outlineChapterRow).join("");
+      outlineChapterList.querySelectorAll(".outline-chapter").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.outlineChapter = btn.dataset.chapter;
           state.outlineManual = true;
           renderOutline();
+          outlineList.scrollTop = 0;
           markCurrent();
-          // a different chapter is a different amount of content: re-fit the
-          // panel height without moving it around
-          if (state.expanded && state.cardSide) {
-            const card = cardTarget("outline");
-            if (card.h !== pos.h) moveCard({ ...card, x: pos.x, y: pos.y }, true);
-          }
         });
       });
       if (dual) {
@@ -418,6 +455,16 @@
         outlineList.innerHTML = outlineFlatHtml();
       }
       bindOutlineRows();
+      if (dual) {
+        placeChapterPip(!hadPip);
+        const selBtn = outlineChapterList.querySelector(".outline-chapter.is-selected");
+        if (selBtn && outlineChapters.scrollHeight > outlineChapters.clientHeight + 2) {
+          const top = selBtn.offsetTop;
+          if (top < outlineChapters.scrollTop || top + selBtn.offsetHeight > outlineChapters.scrollTop + outlineChapters.clientHeight) {
+            outlineChapters.scrollTop = Math.max(0, top - (outlineChapters.clientHeight - selBtn.offsetHeight) / 2);
+          }
+        }
+      } else outlinePip.classList.remove("is-on");
       markCurrent();
     }
     function findItem(id) {
@@ -529,7 +576,7 @@
         else a.removeAttribute("aria-current");
       });
       const current = subsub || sub || root;
-      outlineChapters.querySelectorAll(".outline-chapter").forEach((b) => {
+      outlineChapterList.querySelectorAll(".outline-chapter").forEach((b) => {
         const on = !!root && b.dataset.chapter === root.id;
         b.classList.toggle("is-current", on);
       });
@@ -545,7 +592,16 @@
       });
       if (root) {
         const idx = state.tree.indexOf(root) + 1;
-        if (nowNo) nowNo.textContent = pad2(idx);
+        if (nowNo) {
+          const txt = pad2(idx);
+          if (nowNo.textContent !== txt && !DS.motionOff() && nowNo.parentElement) {
+            nowNo.parentElement.animate(
+              [{ transform: "translateY(-3px)", opacity: 0.4 }, { transform: "none", opacity: 1 }],
+              { duration: 240, easing: "cubic-bezier(0.22, 0.9, 0.3, 1)" }
+            );
+          }
+          nowNo.textContent = txt;
+        }
         if (nowTitle) nowTitle.textContent = root.label;
         if (nowMeta) nowMeta.textContent = `${idx} / ${state.tree.length}`;
       }
@@ -1018,21 +1074,26 @@
       // the ToC is a different list in its wide form (chapters + detail) than
       // in its phone form (one flat column), so lay the right one out first
       if (mode === "outline") renderOutline(wide);
-      const wasHidden = p.hidden;
-      nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
-      p.hidden = false;
-      p.style.display = "block";        // measure it even while the dock is a bar
-      // the panel normally carries the previous card's fixed height, so its
-      // scrollHeight can never shrink; measure with height:auto to get content
-      p.style.height = "auto";
-      const natural = p.scrollHeight + border();
-      p.style.height = "";
-      p.style.display = "";
-      p.hidden = wasHidden;
-      const maxH = vh - s.t - s.b - 24;
-      // a side panel fits its content instead of leaving a tall empty column;
-      // a long outline still fills the height and scrolls
-      const h = Math.round(Math.min(maxH, natural + 2));
+      // A docked panel is a full-height column: its box never depends on what
+      // is inside, so switching cards or chapters can't reflow the page. A
+      // pop-up still fits its content.
+      let h;
+      if (wide) {
+        h = Math.round(vh - s.t - s.b - 20);
+      } else {
+        const wasHidden = p.hidden;
+        nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
+        p.hidden = false;
+        p.style.display = "block";      // measure it even while the dock is a bar
+        // the panel carries the previous card's height, so measure with height:auto
+        p.style.height = "auto";
+        const natural = p.scrollHeight + border();
+        p.style.height = "";
+        p.style.display = "";
+        p.hidden = wasHidden;
+        const maxH = vh - s.t - s.b - 24;
+        h = Math.round(Math.min(maxH, natural + 2));
+      }
       let x, y, side = null;
       if (wide) {
         side = cfg.cardSides[state.edge] || "right";

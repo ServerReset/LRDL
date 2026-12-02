@@ -410,6 +410,16 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease);
   padding: 2px 6px 9px; margin-bottom: 3px;
   border-bottom: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
 }
+/* the chapter title stays put while its items scroll under it */
+.dock-outline.is-dual .outline-detail-head {
+  position: sticky; top: 0; z-index: 2;
+  margin: -2px 0 3px;
+  background: color-mix(in srgb, var(--paper) 97%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  padding-top: 4px;
+}
+
 .outline-detail-no {
   font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 0.9;
   letter-spacing: -0.04em; color: var(--rust);
@@ -424,24 +434,55 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease);
 }
 .outline-empty { margin: 10px 6px; color: var(--ink-soft); font-size: 12.5px; }
 
+/* the chapter body eases in, one row at a time */
+.outline-detail > * {
+  animation: outline-row-in 0.26s cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 9) * 20ms);
+}
+@keyframes outline-row-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+html.no-motion .outline-detail > * { animation: none; }
+html.no-motion .outline-chapter-pip { transition: none; }
+html.no-motion .outline-chapter { transition: none; }
+
+/* A docked contents is a full-height column split in two: the chapter rail and
+   the chapter body scroll on their own, so a long chapter never pushes the
+   header or the page around. */
+.dock.is-expanded .dock-outline.is-dual {
+  display: flex; flex-direction: column; overflow: hidden;
+}
 .dock-outline.is-dual .outline-body {
   display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px;
-  padding: 10px 14px 16px; align-items: start;
+  padding: 10px 14px 16px; align-items: stretch;
+  flex: 1 1 auto; min-height: 0;
 }
 .dock-outline.is-dual .outline-chapters {
   display: flex; flex-direction: column; gap: 3px;
-  position: sticky; top: 0; align-self: start;
-  max-height: calc(var(--card-h, 620px) - 154px); overflow: auto;
+  position: relative; min-height: 0; overflow: auto;
   padding: 2px 0 6px; scrollbar-width: thin;
 }
+.dock-outline.is-dual .outline-detail { min-height: 0; overflow: auto; padding-right: 2px; }
+.outline-chapter-list { display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 1; }
+.outline-chapter-pip {
+  position: absolute; left: 0; right: 0; top: 0; height: 34px;
+  border-radius: var(--r2); background: var(--ink);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--sun) 80%, transparent);
+  opacity: 0; z-index: 0; pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1.1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1.1, 0.36, 1), opacity 0.18s linear;
+}
+.outline-chapter-pip.is-on { opacity: 1; }
 .outline-chapter {
   display: grid; grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center; gap: 6px;
   padding: 8px 7px; border: 2px solid transparent; border-radius: var(--r2);
   background: none; color: var(--ink); text-align: left; cursor: pointer;
   font: 700 12px/1.2 var(--sans);
-  transition: background 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease);
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.14s var(--ease);
 }
+.outline-chapter:active { transform: scale(0.985); }
+.outline-chapter:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .outline-chapter:hover { background: color-mix(in srgb, var(--sun) 34%, transparent); }
 .outline-chapter-no { font: 800 9.5px/1 var(--sans); letter-spacing: 0.05em; color: var(--rust); }
 .outline-chapter-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -451,7 +492,7 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease);
   font: 800 8.5px/1 var(--sans); color: var(--ink-soft);
 }
 .outline-chapter.is-current:not(.is-selected) { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
-.outline-chapter.is-selected { background: var(--ink); color: var(--paper); }
+.outline-chapter.is-selected { background: none; color: var(--paper); }
 .outline-chapter.is-selected .outline-chapter-no { color: var(--sun); }
 .outline-chapter.is-selected .outline-chapter-count { border-color: color-mix(in srgb, var(--paper) 40%, transparent); color: color-mix(in srgb, var(--paper) 70%, transparent); }
 
