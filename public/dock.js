@@ -1710,8 +1710,18 @@
       if (state.dragging) return;
       if (state.expanded) { queueReflow(); return; }
       const from = nav.getBoundingClientRect();
-      // measure the intrinsic layout, not last resize's half-finished width
-      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
+      // measure the intrinsic layout, not last resize's half-finished width —
+      // but keep the painted position so cancelling the previous spring does
+      // not make the bar jump
+      if (snapAnim) {
+        try { snapAnim.cancel(); } catch (_) {}
+        snapAnim = null;
+        nav.classList.add("no-anim");
+        setBox(from.left, from.top);
+        pos = { x: from.left, y: from.top, w: from.width, h: from.height };
+        void nav.offsetWidth;
+        nav.classList.remove("no-anim");
+      }
       fit();
       const w = nav.offsetWidth, h = nav.offsetHeight;
       state.barH = h;
