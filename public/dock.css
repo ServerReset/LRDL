@@ -457,6 +457,15 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease);
 
 @media (max-width: 719px) {
   .outline-body { padding: 8px 16px 16px; }
+  .outline-detail { gap: 0; }
+  .outline-row.lv1 { font-size: 17px; padding: 9px 9px 8px; }
+  .outline-row.lv2 { min-height: 30px; }
+  /* a hairline ties a group's components back to their chapter */
+  .outline-row.lv3 { min-height: 26px; position: relative; padding-left: 32px; }
+  .outline-row.lv3::before {
+    content: ""; position: absolute; left: 26px; top: -1px; bottom: -1px; width: 1px;
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
 }
 
 /* a leaf chapter: the detail pane still gives you a way in */
