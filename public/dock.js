@@ -636,6 +636,19 @@
         el.style.removeProperty("--lane-y");
       });
     }
+    function releaseDodge(el) {
+      el.__insetX = 0;
+      el.style.setProperty("--lane-x", "0px");
+      el.__clearDodge = true;
+      clearTimeout(el.__clearTimer);
+      el.__clearTimer = setTimeout(() => {
+        if ((el.__insetX || 0) === 0) {
+          el.style.removeProperty("--lane-x");
+          el.classList.remove("beside-left", "beside-right");
+          el.__clearDodge = false;
+        }
+      }, 240);
+    }
     function clearDodge(el) {
       if (el.__insetY) {
         el.__insetY = 0;
@@ -643,17 +656,7 @@
         el.classList.remove("beside-top", "beside-bottom");
       }
       if (el.__insetX) {
-        el.__insetX = 0;
-        el.style.setProperty("--lane-x", "0px");
-        el.__clearDodge = true;
-        clearTimeout(el.__clearTimer);
-        el.__clearTimer = setTimeout(() => {
-          if ((el.__insetX || 0) === 0) {
-            el.style.removeProperty("--lane-x");
-            el.classList.remove("beside-left", "beside-right");
-            el.__clearDodge = false;
-          }
-        }, 240);
+        releaseDodge(el);
         return true;
       }
       if (el.classList.contains("beside-left") || el.classList.contains("beside-right")) {
@@ -780,11 +783,15 @@
             clearTimeout(el.__clearTimer);
             el.__clearDodge = false;
             el.style.setProperty("--lane-x", want + "px");
-          } else el.style.removeProperty("--lane-x");
+          } else {
+            releaseDodge(el);
+          }
           changed = true;
         }
-        el.classList.toggle("beside-left", want > 0 && side === "left");
-        el.classList.toggle("beside-right", want > 0 && side === "right");
+        if (want > 0) {
+          el.classList.toggle("beside-left", side === "left");
+          el.classList.toggle("beside-right", side === "right");
+        }
       });
       if (changed && alongPasses < 3) { alongPasses += 1; alongRaf = requestAnimationFrame(() => layoutAlong()); }
       else alongPasses = 0;
