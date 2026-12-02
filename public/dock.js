@@ -1475,9 +1475,59 @@
       zone.classList.remove("show");
       setTimeout(() => { if (!zone.classList.contains("show")) zone.hidden = true; }, 160);
     }
+    // While the bar is in your hand, holding it over an edge shows that edge's
+    // shape: a left/right slot grows the rail, a top/bottom slot lays the bar
+    // back out. The drop then only has to place it, not restyle it.
+    function orientTo(edge, animate) {
+      const vertical = !!edge && isVertical(edge);
+      // compare against the shape on screen, not state.edge: the preview edge
+      // is not committed until the drop, but the class already changes
+      if (nav.classList.contains("is-vertical") === vertical) {
+        nav.dataset.edge = edge || state.edge;
+        return false;
+      }
+      const before = nav.getBoundingClientRect();
+      const savedEdge = state.edge;
+      // fit() reads state.edge for the shape, so measure with the preview edge
+      // (or a horizontal edge when the bar is in neutral open space)
+      const measureEdge = edge || (isVertical(savedEdge) ? "bottom" : savedEdge);
+      const wasVertical = nav.classList.contains("is-vertical");
+      state.edge = measureEdge;
+      nav.dataset.edge = edge || savedEdge;
+      fit();
+      state.edge = savedEdge;
+      if (!edge) nav.dataset.edge = savedEdge;
+      const w = nav.offsetWidth, h = nav.offsetHeight;
+      pos.w = w; pos.h = h;
+      const s = insets();
+      let nx = Math.round(before.left + before.width / 2 - w / 2);
+      let ny = Math.round(before.top + before.height / 2 - h / 2);
+      nx = clamp(nx, 6 + s.l, Math.max(6 + s.l, viewport().w - w - 6 - s.r));
+      ny = clamp(ny, 6 + s.t, Math.max(6 + s.t, viewport().h - h - 6 - s.b));
+      nav.classList.add("no-anim");
+      setBox(nx, ny);
+      pos.x = nx; pos.y = ny;
+      if (animate && !DS.motionOff()) {
+        nav.animate([
+          { width: before.width + "px", height: before.height + "px" },
+          { width: w + "px", height: h + "px" },
+        ], { duration: 220, easing: "cubic-bezier(0.3, 1.12, 0.4, 1)" });
+      }
+      // keep the drag math continuous: the bar's new origin is the reference
+      if (drag) {
+        drag.ox = nx - (drag.x - drag.sx);
+        drag.oy = ny - (drag.y - drag.sy);
+      }
+      return true;
+    }
     function preview(e) {
-      if (state.previewEdge === e) return;
+      if (state.previewEdge === e) {
+        if (e) orientTo(e, true);
+        return;
+      }
       state.previewEdge = e;
+      if (state.dragging) orientTo(e, true);
+      else nav.dataset.edge = state.edge;
       if (e) showZone(e); else hideZone();
       // the page must already be full width for a side preview, exactly as it
       // will be after the drop, or the rail sits in the page margin and there
