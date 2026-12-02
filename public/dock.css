@@ -11,9 +11,10 @@
   display: flex; flex-direction: column; align-items: stretch; gap: 3px;
   padding: var(--dock-pad, 7px); border-radius: var(--pill); width: max-content;
   max-width: calc(100% - 16px);
-  background: color-mix(in srgb, var(--paper) 40%, transparent);
-  -webkit-backdrop-filter: blur(40px) saturate(1.8);
-  backdrop-filter: blur(40px) saturate(1.8);
+  background: var(--glass);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 2px solid var(--ink);
   box-shadow: var(--drop-1);
   opacity: 0; transition: opacity var(--dur) var(--ease);
@@ -178,9 +179,10 @@
   content: ""; position: absolute; left: 0; top: 0; z-index: 0;
   width: var(--card-w, 360px); height: var(--card-h, 480px);
   border-radius: var(--r4);
-  background: color-mix(in srgb, var(--paper) 40%, transparent);
-  -webkit-backdrop-filter: blur(40px) saturate(1.8);
-  backdrop-filter: blur(40px) saturate(1.8);
+  background: var(--glass);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   pointer-events: none;
 }
 .dock.is-expanded .dock-bar {
