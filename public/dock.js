@@ -39,8 +39,7 @@
       gap: 3,
       dodge: true,             // wrap-around reflow on side rails
       sheetBelow: 640,         // phones: card is a sheet
-      cardAbove: 1024,         // wide enough for a docked side panel
-      cardFree: 720,           // ...and at least this much column beside it
+      cardAbove: 720,           // tablet portrait and up: docked panel
       cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
       spy: true,
       levels: ["h3", "h4"],    // subheading, sub-subheading (by id, in order)
@@ -62,6 +61,8 @@
       tier: "full",            // full | subs-hidden | bare
       tree: [],
       barH: 0,                 // collapsed bar height: the reserved edge band
+      outlineChapter: null,    // dual-pane ToC: selected chapter
+      outlineManual: false,
       barBox: null,            // the bar's footprint while a pop-up covers it
     };
     let pos = { x: 0, y: 0, w: 0, h: 0 };
@@ -170,7 +171,10 @@
           </div>
           <div class="outline-progress" aria-hidden="true"><span id="lrdl-progress"></span></div>
         </div>
-        <div class="outline-list" id="lrdl-outline-list"></div>
+        <div class="outline-body">
+          <nav class="outline-chapters" aria-label="Chapters"></nav>
+          <div class="outline-detail" id="lrdl-outline-list"></div>
+        </div>
       </section>`;
     document.body.appendChild(nav);
 
@@ -182,7 +186,9 @@
     const contentsBtn = nav.querySelector(".dock-contents");
     const settingsPanel = nav.querySelector(".dock-settings");
     const outlinePanel = nav.querySelector(".dock-outline");
-    const outlineList = nav.querySelector(".outline-list");
+    const outlineChapters = nav.querySelector(".outline-chapters");
+    const outlineDetail = nav.querySelector(".outline-detail");
+    const outlineList = outlineDetail;
     const nowNo = nav.querySelector("#lrdl-now-no");
     const nowTitle = nav.querySelector("#lrdl-now-title");
     const nowMeta = nav.querySelector("#lrdl-now-meta");
@@ -303,7 +309,44 @@
         (count != null ? `<span class="outline-count">${count}</span>` : "") +
         `</a>`;
     }
-    function renderOutline() {
+    function outlineChapterRow(l1, i1) {
+      const count = l1.children.length + l1.children.reduce((n, c) => n + c.children.length, 0);
+      const selected = state.outlineChapter === l1.id;
+      return `<button type="button" class="outline-chapter${selected ? " is-selected" : ""}" data-chapter="${esc(idOf(l1))}" aria-pressed="${selected}">` +
+        `<span class="outline-chapter-no">${pad2(i1 + 1)}</span>` +
+        `<span class="outline-chapter-label">${esc(l1.label)}</span>` +
+        `<span class="outline-chapter-count">${count || ""}</span></button>`;
+    }
+    function outlineDetailHtml() {
+      const l1 = state.tree.find((r) => r.id === state.outlineChapter) || state.tree[0];
+      if (!l1) return "";
+      const i1 = state.tree.indexOf(l1);
+      const count = l1.children.length + l1.children.reduce((n, c) => n + c.children.length, 0);
+      const meta = count ? `${count} ${count === 1 ? "item" : "items"}` : "Jump to section";
+      let html = `<div class="outline-detail-head"><span class="outline-detail-no">${pad2(i1 + 1)}</span>` +
+        `<div><b>${esc(l1.label)}</b><small>${esc(meta)}</small></div></div>`;
+      l1.children.forEach((l2, i2) => {
+        html += outlineRow(l2, 2, `${pad2(i1 + 1)}.${pad2(i2 + 1)}`, null);
+        l2.children.forEach((l3) => { html += outlineRow(l3, 3, "", null); });
+      });
+      // a chapter with no subsections is still a destination: give it a row
+      if (!l1.children.length) {
+        html += `<a class="outline-row lv2 outline-jump" href="#${esc(idOf(l1))}" data-id="${esc(idOf(l1))}">` +
+          `<span class="outline-no" aria-hidden="true">\u2192</span>` +
+          `<span class="outline-label">Go to ${esc(l1.label)}</span></a>`;
+        html += `<p class="outline-empty">This chapter has no subsections of its own.</p>`;
+      }
+      return html;
+    }
+    // the dual pane needs a chapter that actually has rows to show; the page
+    // can sit on a leaf chapter (e.g. Overview) with nothing under it
+    function defaultChapter() {
+      const cur = activeItem();
+      if (cur && cur.children.length) return cur.id;
+      const first = state.tree.find((r) => r.children.length);
+      return (first && first.id) || (cur && cur.id) || (state.tree[0] && state.tree[0].id) || null;
+    }
+    function outlineFlatHtml() {
       const rows = [];
       state.tree.forEach((l1, i1) => {
         const n2 = l1.children.length;
@@ -314,7 +357,9 @@
           l2.children.forEach((l3) => rows.push(outlineRow(l3, 3, "", null)));
         });
       });
-      outlineList.innerHTML = rows.join("");
+      return rows.join("");
+    }
+    function bindOutlineRows() {
       outlineList.querySelectorAll(".outline-row").forEach((a) => {
         a.addEventListener("click", (ev) => {
           ev.preventDefault();
@@ -331,6 +376,36 @@
           } else goTo(item);
         });
       });
+    }
+    function renderOutline() {
+      const dual = !!state.cardSide;
+      outlinePanel.classList.toggle("is-dual", dual);
+      const root = activeItem();
+      if (!state.outlineChapter || !state.tree.some((r) => r.id === state.outlineChapter)) {
+        state.outlineChapter = (root && root.children.length ? root.id : defaultChapter());
+        state.outlineManual = false;
+      }
+      state.tree.forEach((l1, i1) => {
+        const selected = state.outlineChapter === l1.id;
+        l1.__outlineBtn = null;
+      });
+      outlineChapters.innerHTML = state.tree.map(outlineChapterRow).join("");
+      outlineChapters.querySelectorAll(".outline-chapter").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.outlineChapter = btn.dataset.chapter;
+          state.outlineManual = true;
+          renderOutline();
+          markCurrent();
+        });
+      });
+      if (dual) {
+        outlineChapters.hidden = false;
+        outlineList.innerHTML = outlineDetailHtml();
+      } else {
+        outlineChapters.hidden = true;
+        outlineList.innerHTML = outlineFlatHtml();
+      }
+      bindOutlineRows();
       markCurrent();
     }
     function findItem(id) {
@@ -442,6 +517,15 @@
         else a.removeAttribute("aria-current");
       });
       const current = subsub || sub || root;
+      outlineChapters.querySelectorAll(".outline-chapter").forEach((b) => {
+        const on = !!root && b.dataset.chapter === root.id;
+        b.classList.toggle("is-current", on);
+      });
+      if (state.cardSide && !state.outlineManual && root && root.children.length && state.outlineChapter !== root.id) {
+        state.outlineChapter = root.id;
+        renderOutline();
+        return;
+      }
       outlineList.querySelectorAll(".outline-row").forEach((a) => {
         const on = !!current && a.dataset.id === idOf(current);
         a.classList.toggle("is-current", on);
@@ -913,17 +997,21 @@
       const iw = innerWidth;
       const phone = vw <= cfg.sheetBelow;
       const maxW = vw - s.l - s.r - 24;
-      // one rule everywhere: dock only when the viewport is wide enough AND a
-      // comfortable column is left beside the panel; otherwise pop up
-      const panelW = Math.round(Math.min(maxW, clamp(iw * 0.32, 300, 420)));
-      const wide = iw >= cfg.cardAbove && iw - panelW - 28 >= cfg.cardFree;
+      // tablet portrait and up pushes the page aside; phones pop up. The ToC
+      // gets a wider panel than the settings so its two columns fit.
+      const wide = iw >= cfg.cardAbove;
+      const panelW = Math.round(Math.min(maxW, mode === "outline" ? clamp(iw * 0.42, 340, 560) : clamp(iw * 0.32, 300, 420)));
       const w = Math.round(Math.min(maxW, phone ? maxW : wide ? panelW : clamp(iw * 0.44, 212, 420)));
       const p = panelFor(mode);
       const wasHidden = p.hidden;
       nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
       p.hidden = false;
       p.style.display = "block";        // measure it even while the dock is a bar
+      // the panel normally carries the previous card's fixed height, so its
+      // scrollHeight can never shrink; measure with height:auto to get content
+      p.style.height = "auto";
       const natural = p.scrollHeight + border();
+      p.style.height = "";
       p.style.display = "";
       p.hidden = wasHidden;
       const maxH = vh - s.t - s.b - 24;
@@ -1009,6 +1097,13 @@
       state.cardSide = card.side;
       pos = { x: card.x, y: card.y, w: card.w, h: card.h };
       swapPanels(mode);
+      if (mode === "outline") {
+        if (!state.outlineManual) {
+          const cur = activeItem();
+          state.outlineChapter = (cur && cur.children.length) ? cur.id : defaultChapter();
+        }
+        renderOutline();
+      }
       setCardVars(card);
       nav.classList.add("is-expanded");
       nav.style.width = card.w + "px";
@@ -1078,6 +1173,13 @@
       setBox(card.x, card.y);
       applyBody();
       animateDodge();
+      if (mode === "outline") {
+        if (!state.outlineManual) {
+          const cur = activeItem();
+          state.outlineChapter = (cur && cur.children.length) ? cur.id : defaultChapter();
+        }
+        renderOutline();
+      }
       reflect();
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
       trap.activate();
@@ -1380,7 +1482,13 @@
     document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
     document.addEventListener("scroll", queueAlong, { passive: true, capture: true });
     addEventListener("resize", () => {
-      if (state.expanded) { moveCard(cardTarget(state.mode), false); return; }
+      if (state.expanded) {
+        const card = cardTarget(state.mode);
+        if (card.side) hideScrim(); else showScrim();
+        moveCard(card, true);
+        if (state.mode === "outline") renderOutline();
+        return;
+      }
       if (!P.stored("edge")) {
         const want = defaultEdge();
         if (want !== state.edge) { applyTarget(want, false); return; }
