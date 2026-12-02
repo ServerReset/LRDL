@@ -52,7 +52,7 @@
   --tint: color-mix(in srgb, var(--ink) 5%, transparent);
   --tint-strong: color-mix(in srgb, var(--ink) 12%, transparent);
   --muted: color-mix(in srgb, var(--ink) 62%, transparent);
-  --scrim: color-mix(in srgb, var(--ink) 38%, transparent);
+  --scrim: color-mix(in srgb, var(--ink) 18%, transparent);
   --code-line: color-mix(in srgb, var(--code-ink) 20%, transparent);
   --code-muted: color-mix(in srgb, var(--code-ink) 64%, transparent);
   --sheen: rgba(255, 255, 255, 0.5);
@@ -69,10 +69,10 @@
   --sky-3: color-mix(in srgb, var(--sky) 80%, var(--ink));
 
   /* glass + depth */
-  --glass: color-mix(in srgb, var(--white) 46%, color-mix(in srgb, var(--ink) 5%, transparent));
+  --glass: color-mix(in srgb, var(--white) 72%, transparent);
   --glass-strong: color-mix(in srgb, var(--paper) 88%, transparent);
   --glass-blur: blur(40px) saturate(1.8);
-  --glass-sheen: linear-gradient(180deg, color-mix(in srgb, #fff 22%, transparent), transparent 46%);
+  --glass-sheen: none;
   --blur-bar: blur(22px) saturate(1.7);
   --drop-1: 0 10px 34px -14px rgba(0, 0, 0, 0.45);
   --drop-2: 0 16px 40px -16px rgba(0, 0, 0, 0.6);

@@ -92,8 +92,6 @@
     }
     const isVertical = (e = state.edge) => e === "left" || e === "right";
     const isPhone = () => viewport().w <= cfg.sheetBelow;
-    // a phone has no room for a side rail: a side edge snaps to the bottom bar
-    const noSideOnPhone = (edge) => (isPhone() && isVertical(edge) ? "bottom" : edge);
 
     function border() {
       const cs = getComputedStyle(nav);
@@ -552,7 +550,6 @@
       const s = insets();
       body.dataset.edge = state.edge;
       document.documentElement.dataset.edge = state.edge;
-      if (isPhone()) body.dataset.lrdlPhone = "1"; else delete body.dataset.lrdlPhone;
       body.style.setProperty("--dock-w", w + "px");
       body.style.setProperty("--dock-h", h + "px");
       body.style.setProperty("--dock-clear-x", v ? w + 14 + (state.edge === "left" ? s.l : s.r) + "px" : "0px");
@@ -647,15 +644,16 @@
       }
       if (el.__insetX) {
         el.__insetX = 0;
-        if (performance.now() < dodgeAnimUntil) {
-          // keep the class until the shared transition lands: the width has a
-          // concrete `calc(100% - 0px)` end instead of jumping to `none`
-          el.style.setProperty("--lane-x", "0px");
-          el.__clearDodge = true;
-        } else {
-          el.style.removeProperty("--lane-x");
-          el.classList.remove("beside-left", "beside-right");
-        }
+        el.style.setProperty("--lane-x", "0px");
+        el.__clearDodge = true;
+        clearTimeout(el.__clearTimer);
+        el.__clearTimer = setTimeout(() => {
+          if ((el.__insetX || 0) === 0) {
+            el.style.removeProperty("--lane-x");
+            el.classList.remove("beside-left", "beside-right");
+            el.__clearDodge = false;
+          }
+        }, 240);
         return true;
       }
       if (el.classList.contains("beside-left") || el.classList.contains("beside-right")) {
@@ -778,8 +776,11 @@
         const want = el.__need || 0;
         if (want !== curX) {
           el.__insetX = want;
-          if (want) el.style.setProperty("--lane-x", want + "px");
-          else el.style.removeProperty("--lane-x");
+          if (want) {
+            clearTimeout(el.__clearTimer);
+            el.__clearDodge = false;
+            el.style.setProperty("--lane-x", want + "px");
+          } else el.style.removeProperty("--lane-x");
           changed = true;
         }
         el.classList.toggle("beside-left", want > 0 && side === "left");
@@ -828,7 +829,6 @@
     /* ── placement ─────────────────────────────────────────────────── */
     function applyTarget(edge, animate) {
       if (state.dragging) return;
-      edge = noSideOnPhone(edge);
       if (state.expanded) {
         state.edge = edge;
         nav.dataset.edge = edge;
@@ -920,9 +920,9 @@
       p.style.display = "";
       p.hidden = wasHidden;
       const maxH = vh - s.t - s.b - 24;
-      // wide screens get a tall, docked side panel — not a small floating card
-      const h = wide ? Math.round(vh - s.t - s.b - 20)
-        : Math.round(Math.min(maxH, phone ? Math.max(natural, (vh - s.t - s.b) * 0.82) : natural + 2));
+      // a side panel fits its content instead of leaving a tall empty column;
+      // a long outline still fills the height and scrolls
+      const h = Math.round(Math.min(maxH, natural + 2));
       let x, y, side = null;
       if (wide) {
         side = cfg.cardSides[state.edge] || "right";
@@ -1197,7 +1197,6 @@
       setTimeout(() => { if (!zone.classList.contains("show")) zone.hidden = true; }, 160);
     }
     function preview(e) {
-      if (e && isPhone() && isVertical(e)) e = null;
       if (state.previewEdge === e) return;
       state.previewEdge = e;
       if (e) showZone(e); else hideZone();
@@ -1387,7 +1386,6 @@
 
     /* ── init ──────────────────────────────────────────────────────── */
     state.edge = P.stored("edge") || defaultEdge();
-    if (isPhone() && isVertical(state.edge)) state.edge = "bottom";
     nav.dataset.edge = state.edge;
     document.body.classList.add("has-dock");
     document.documentElement.classList.add("has-dock");

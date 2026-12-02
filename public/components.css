@@ -1441,3 +1441,18 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .step:first-child .step-num { background: color-mix(in srgb, var(--mint) 36%, var(--glass)); }
 .step b { display: block; font-size: 14.5px; line-height: 1.35; }
 .step p { margin: 3px 0 0; color: var(--ink-soft); font-size: 13.5px; line-height: 1.45; }
+
+/* Steps: horizontal timeline on wide screens, vertical rail on phones. */
+@media (min-width: 641px) {
+  .steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0; padding: 22px 22px 16px;
+  }
+  .steps::before {
+    left: 22px; right: 22px; top: 40px; bottom: auto;
+    width: auto; height: 2px;
+  }
+  .step { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 0 10px; }
+  .step + .step { border-top: 0; }
+  .step b { margin-top: 2px; }
+}

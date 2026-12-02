@@ -376,7 +376,7 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
    transition on the !important margin would be overridden by the cascade; a
    transition on the variable is not.) */
 @property --lane-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-.lrdl-lane-target { transition: none; }
+.lrdl-lane-target { transition: --lane-x 0.22s var(--ease); }
 html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease); }
 .beside-left {
   margin-left: calc(var(--base-ml, 0px) + var(--lane-x, 0px)) !important;
@@ -388,8 +388,3 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease);
 }
 .beside-top { margin-top: var(--lane-y, 0px) !important; }
 .beside-bottom { margin-bottom: var(--lane-y, 0px) !important; }
-
-/* A phone has no side rail: only Top/Bottom are offered, and a stored side
-   edge is coerced to the bottom bar so the page is never squeezed beside it. */
-body[data-lrdl-phone] .dock-settings [data-edge-choice="left"],
-body[data-lrdl-phone] .dock-settings [data-edge-choice="right"] { display: none; }
