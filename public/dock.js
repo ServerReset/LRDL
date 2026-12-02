@@ -1703,6 +1703,38 @@
     /* ── scroll + resize ───────────────────────────────────────────── */
     document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
     document.addEventListener("scroll", queueAlong, { passive: true, capture: true });
+    // the viewport changed size (URL bar, window, rotation): move the bar to
+    // its new place right away and let it spring there
+    function recenterBar(animate) {
+      if (state.dragging) return;
+      if (state.expanded) { queueReflow(); return; }
+      const from = nav.getBoundingClientRect();
+      fit();
+      const w = nav.offsetWidth, h = nav.offsetHeight;
+      state.barH = h;
+      const t = targetFor(state.edge, w, h);
+      const moved = Math.abs(t.x - pos.x) >= 1 || Math.abs(t.y - pos.y) >= 1 || w !== pos.w || h !== pos.h;
+      pos = { x: t.x, y: t.y, w, h };
+      nav.classList.add("no-anim");
+      setBox(t.x, t.y);
+      void nav.offsetWidth;
+      nav.classList.remove("no-anim");
+      applyBody();
+      if (!moved) return;
+      layoutAlong(true);
+      if (!animate || DS.motionOff()) { moveHighlight(activeNow(), true); return; }
+      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
+      snapAnim = nav.animate([
+        { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
+        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)` },
+      ], { duration: 260, easing: "cubic-bezier(0.3, 1.14, 0.4, 1)", fill: "both" });
+      snapAnim.onfinish = () => {
+        try { snapAnim.cancel(); } catch (_) {}
+        snapAnim = null;
+        moveHighlight(activeNow(), true);
+        layoutAlong();
+      };
+    }
     function reflowCard() {
       if (!state.expanded) return;
       const card = cardTarget(state.mode);
@@ -1722,13 +1754,14 @@
       if (state.expanded) { queueReflow(); return; }
       if (!P.stored("edge")) {
         const want = defaultEdge();
-        if (want !== state.edge) { applyTarget(want, false); return; }
+        if (want !== state.edge) { applyTarget(want, true); return; }
       }
-      applyTarget(state.edge, false);
+      recenterBar(true);
     });
     if (window.visualViewport) visualViewport.addEventListener("resize", () => {
-      if (state.expanded) queueReflow();
-      else applyTarget(state.edge, false);
+      // fires the moment the phone's chrome starts moving, so the bar springs
+      // to the new edge immediately instead of waiting for the scroll to settle
+      recenterBar(true);
     }, { passive: true });
 
     /* ── init ──────────────────────────────────────────────────────── */
