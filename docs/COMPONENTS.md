@@ -271,7 +271,7 @@ UI.dock({
   gap: 3,
   dodge: true,                 // per-component dodge around the bar/panel
   sheetBelow: 640,             // phones get a scrimmed pop-up card
-  cardAbove: 720,              // wide screens get a full-height side panel
+  cardAbove: 1024,             // enough room for a full-height side panel
   cardSides: { top: "left", bottom: "right", left: "left", right: "right" },
   spy: true,
   defaultEdge: "auto",         // auto = device default
@@ -408,13 +408,15 @@ It is a movable floating bar modelled on the front door's dock:
   overlay with a scrim. It opens in place (scale 0.94→1 + fade, 240ms), closes
   with a 200ms fade-out, and the scrim closes it on tap; Escape and focus
   return are unchanged. The bar's lane/reserve is held throughout.
-- **Wide card = a tall side panel.** ≥720px the settings/contents card is a
+- **Wide card = a tall side panel.** ≥1024px the settings/contents card is a
   full-height panel docked to the side (420px at 1360, 300px at 900/760). The
   page stays **full width** (`wrap 1313` at 1360, `853` at 900, `713` at 760)
   and each component shifts/shrinks around the panel (the `beside-left` /
   `beside-right` dodge). The **top** edge pulls it to the **left**, the
-  **bottom** edge to the **right** (side edges keep their side). Below 720 it
-  is an overlay pop-up over a scrim; phones too.
+  **bottom** edge to the **right** (side edges keep their side). Below 1024 it
+  is always a centred pop-up over a scrim — never a side-by-side column that
+  squeezes the page. Side bars centre the pop-up; top/bottom bars keep a sheet
+  at that edge.
 - **Default edge by device.** With no saved choice: computers (≥1024px) get
   the **top**, phones (≤640px) the **bottom**, landscape tablets (wide but not
   wide enough) the **side**. Resizing/rotating re-applies the default until you
@@ -435,7 +437,7 @@ It is a movable floating bar modelled on the front door's dock:
   moment it wouldn't fit, then shrinks the icons (40 → 36 → 34px). A vertical
   rail keeps 40px icons and collapses to the contents control if the height
   doesn't fit.
-- **Settings dodges the page** on wide screens (≥720px): the card is a
+- **Settings dodges the page** on wide screens (≥1024px): the card is a
   full-height side panel, the content keeps its full width and the components
   that cross the panel shift and shrink around it (nothing is permanently
   narrowed). Narrow screens pop it up over a scrim; phones too. A pop-up keeps

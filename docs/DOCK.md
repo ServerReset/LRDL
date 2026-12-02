@@ -20,14 +20,18 @@ listed.
    change shape.
 8. Settings is the same element expanding into a card — a docked side panel on
    wide screens, a scrimmed pop-up on phones — not a separate dialog tree.
-9. On wide screens (≥720px) the settings/contents card becomes a tall, docked
+9. On wide screens (≥1024px, where the page keeps a comfortable column) the
+   settings/contents card becomes a tall, docked
    side panel — full height, on the side — while the page stays full width and
    its components dodge around the panel.
 10. Card placement on large screens: top edge → left, bottom edge → right,
     left/right edges keep their side. Never a centred pop-up.
-11. On a phone the settings card is a pop-up: it appears in place over a scrim
-    (scale/fade), not as a sheet sliding over the page, and the page keeps the
-    bar's reserved space underneath, so opening/closing never shifts content.
+11. On a phone or small tablet (below the panel width) the settings card is a
+    pop-up: it appears in place over a scrim (scale/fade), not as a sheet
+    sliding over the page and never as a side-by-side column that squeezes the
+    content. The page keeps the bar's reserved space underneath, so
+    opening/closing never shifts content. Side bars centre it; top/bottom keep
+    a sheet at that edge.
 12. Expanding/collapsing uses the universal overshoot (bounce) on its
     position; the content never reflows while the shell moves, and the card
     keeps its glass for the whole transition.

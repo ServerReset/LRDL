@@ -899,10 +899,15 @@
         side = cfg.cardSides[state.edge] || "right";
         x = side === "left" ? s.l + 10 : vw - s.r - w - 10;
         y = s.t + 10;
-      } else if (state.edge === "bottom") { x = (vw - s.l - s.r - w) / 2 + s.l; y = vh - s.b - h - 12; }
-      else if (state.edge === "top") { x = (vw - s.l - s.r - w) / 2 + s.l; y = s.t + 12; }
-      else if (state.edge === "left") { x = s.l + 12; y = s.t + (vh - s.t - s.b - h) / 2; }
-      else { x = vw - s.r - w - 12; y = s.t + (vh - s.t - s.b - h) / 2; }
+      } else {
+        // below the panel width this is a pop-up, never a side-by-side card:
+        // centre it over the scrim so it does not read as a shrunk column. A
+        // bottom/top bar keeps a sheet at that edge; side bars get a dialog.
+        x = s.l + (vw - s.l - s.r - w) / 2;
+        if (state.edge === "bottom") y = vh - s.b - h - 12;
+        else if (state.edge === "top") y = s.t + 12;
+        else y = s.t + (vh - s.t - s.b - h) / 2;
+      }
       return {
         x: clamp(x, s.l + 8, Math.max(s.l + 8, vw - s.r - w - 8)),
         y: clamp(y, s.t + 8, Math.max(s.t + 8, vh - s.b - h - 8)),
