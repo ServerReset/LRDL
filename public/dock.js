@@ -798,6 +798,16 @@
         }
         return true;
       });
+      const keep = new Set(componentEls);
+      // drop the marker from anything that is no longer a carrier: a stale
+      // class makes the dodge pass think a live target is nested under it
+      document.querySelectorAll(".lrdl-lane-target").forEach((el) => {
+        if (keep.has(el)) return;
+        el.classList.remove("lrdl-lane-target", "beside-left", "beside-right");
+        el.style.removeProperty("--lane-x");
+        el.__insetX = 0;
+        el.__need = null;
+      });
       componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));
       dodgeEpoch += 1;
       componentEls.forEach((el) => { el.__need = null; });
@@ -878,6 +888,13 @@
       const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
       const popup = state.expanded && !state.cardSide;
       const side = previewSide || state.cardSide || (isVertical() ? state.edge : null);
+      // a docked panel reflows the whole content column (CSS inset), so no
+      // component needs its own lane — and a per-component margin would break
+      // grids whose tracks are already narrower
+      if (state.expanded && state.cardSide) {
+        clearAllDodges();
+        return;
+      }
       // floating with no side preview, or a top/bottom pop-up: nothing to dodge
       if (!cfg.dodge || (state.floating && !previewSide) || (popup && !side)) {
         clearAllDodges();
@@ -919,7 +936,8 @@
       let changed = false;
       componentEls.forEach((el) => {
         if (nav.contains(el)) return;
-        if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
+        // componentEls holds outermost carriers only, so nothing here is nested
+        // inside another target (see refreshComponents)
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) { clearDodge(el); el.__need = null; return; }
         const cs = getComputedStyle(el);

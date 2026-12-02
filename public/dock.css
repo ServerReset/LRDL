@@ -361,8 +361,19 @@ body.has-dock[data-edge="bottom"] { padding-bottom: calc(var(--bar-h, 66px) + 22
 /* the first section's own 95px opener is too much under a top bar: the page
    band already clears the bar, so the hero starts right below it */
 body.has-dock[data-edge="top"] #app > .section:first-child { padding-top: 0; }
-/* the content column is always full width — the rail/panel no longer narrows it */
+/* the content column is always full width — a side rail only dodges what it
+   overlaps. An open side *panel* is different: it takes its room out of the
+   column, so the page reflows like a narrower screen instead of every
+   component dodging on its own (a margin inside a grid track moves a card out
+   of its own track and onto its neighbour). */
 body[data-lrdl-lane] .wrap, body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
+body[data-lrdl-lane] .wrap {
+  padding-left: 0; padding-right: 0;
+  transition: padding-left 0.38s var(--ease), padding-right 0.38s var(--ease);
+}
+body[data-lrdl-lane="left"] .wrap { padding-left: calc(var(--lrdl-lane, 0px) + 28px); }
+body[data-lrdl-lane="right"] .wrap { padding-right: calc(var(--lrdl-lane, 0px) + 28px); }
+html.no-motion body[data-lrdl-lane] .wrap { transition: none; }
 html.has-dock[data-edge="top"] { scroll-padding-top: 0; }
 html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 
