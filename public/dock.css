@@ -388,3 +388,8 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease);
 }
 .beside-top { margin-top: var(--lane-y, 0px) !important; }
 .beside-bottom { margin-bottom: var(--lane-y, 0px) !important; }
+
+/* A phone has no side rail: only Top/Bottom are offered, and a stored side
+   edge is coerced to the bottom bar so the page is never squeezed beside it. */
+body[data-lrdl-phone] .dock-settings [data-edge-choice="left"],
+body[data-lrdl-phone] .dock-settings [data-edge-choice="right"] { display: none; }

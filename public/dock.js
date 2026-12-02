@@ -92,6 +92,8 @@
     }
     const isVertical = (e = state.edge) => e === "left" || e === "right";
     const isPhone = () => viewport().w <= cfg.sheetBelow;
+    // a phone has no room for a side rail: a side edge snaps to the bottom bar
+    const noSideOnPhone = (edge) => (isPhone() && isVertical(edge) ? "bottom" : edge);
 
     function border() {
       const cs = getComputedStyle(nav);
@@ -550,6 +552,7 @@
       const s = insets();
       body.dataset.edge = state.edge;
       document.documentElement.dataset.edge = state.edge;
+      if (isPhone()) body.dataset.lrdlPhone = "1"; else delete body.dataset.lrdlPhone;
       body.style.setProperty("--dock-w", w + "px");
       body.style.setProperty("--dock-h", h + "px");
       body.style.setProperty("--dock-clear-x", v ? w + 14 + (state.edge === "left" ? s.l : s.r) + "px" : "0px");
@@ -825,6 +828,7 @@
     /* ── placement ─────────────────────────────────────────────────── */
     function applyTarget(edge, animate) {
       if (state.dragging) return;
+      edge = noSideOnPhone(edge);
       if (state.expanded) {
         state.edge = edge;
         nav.dataset.edge = edge;
@@ -1193,6 +1197,7 @@
       setTimeout(() => { if (!zone.classList.contains("show")) zone.hidden = true; }, 160);
     }
     function preview(e) {
+      if (e && isPhone() && isVertical(e)) e = null;
       if (state.previewEdge === e) return;
       state.previewEdge = e;
       if (e) showZone(e); else hideZone();
@@ -1382,6 +1387,7 @@
 
     /* ── init ──────────────────────────────────────────────────────── */
     state.edge = P.stored("edge") || defaultEdge();
+    if (isPhone() && isVertical(state.edge)) state.edge = "bottom";
     nav.dataset.edge = state.edge;
     document.body.classList.add("has-dock");
     document.documentElement.classList.add("has-dock");
