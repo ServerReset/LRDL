@@ -315,7 +315,7 @@
       return `<button type="button" class="outline-chapter${selected ? " is-selected" : ""}" data-chapter="${esc(idOf(l1))}" aria-pressed="${selected}">` +
         `<span class="outline-chapter-no">${pad2(i1 + 1)}</span>` +
         `<span class="outline-chapter-label">${esc(l1.label)}</span>` +
-        `<span class="outline-chapter-count">${count || ""}</span></button>`;
+        (count ? `<span class="outline-chapter-count">${count}</span>` : "") + `</button>`;
     }
     function outlineDetailHtml() {
       const l1 = state.tree.find((r) => r.id === state.outlineChapter) || state.tree[0];
@@ -377,8 +377,8 @@
         });
       });
     }
-    function renderOutline() {
-      const dual = !!state.cardSide;
+    function renderOutline(dualOverride) {
+      const dual = dualOverride == null ? (!!state.cardSide && viewport().w >= cfg.cardAbove) : !!dualOverride;
       outlinePanel.classList.toggle("is-dual", dual);
       const root = activeItem();
       if (!state.outlineChapter || !state.tree.some((r) => r.id === state.outlineChapter)) {
@@ -396,6 +396,12 @@
           state.outlineManual = true;
           renderOutline();
           markCurrent();
+          // a different chapter is a different amount of content: re-fit the
+          // panel height without moving it around
+          if (state.expanded && state.cardSide) {
+            const card = cardTarget("outline");
+            if (card.h !== pos.h) moveCard({ ...card, x: pos.x, y: pos.y }, true);
+          }
         });
       });
       if (dual) {
@@ -999,10 +1005,13 @@
       const maxW = vw - s.l - s.r - 24;
       // tablet portrait and up pushes the page aside; phones pop up. The ToC
       // gets a wider panel than the settings so its two columns fit.
-      const wide = iw >= cfg.cardAbove;
-      const panelW = Math.round(Math.min(maxW, mode === "outline" ? clamp(iw * 0.42, 340, 560) : clamp(iw * 0.32, 300, 420)));
-      const w = Math.round(Math.min(maxW, phone ? maxW : wide ? panelW : clamp(iw * 0.44, 212, 420)));
+      const wide = !phone && vw >= cfg.cardAbove;
+      const panelW = Math.round(Math.min(maxW, mode === "outline" ? clamp(vw * 0.42, 340, 560) : clamp(vw * 0.32, 300, 420)));
+      const w = Math.round(Math.min(maxW, phone ? maxW : wide ? panelW : clamp(vw * 0.44, 212, 420)));
       const p = panelFor(mode);
+      // the ToC is a different list in its wide form (chapters + detail) than
+      // in its phone form (one flat column), so lay the right one out first
+      if (mode === "outline") renderOutline(wide);
       const wasHidden = p.hidden;
       nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
       p.hidden = false;
@@ -1544,6 +1553,7 @@
       place: (e) => applyTarget(e, true),
       open: () => openCard("settings"),
       openOutline: () => openCard("outline"),
+      _card: (m) => cardTarget(m || "outline"),
       close: closeCard,
       toggle: () => (state.mode ? closeCard() : openCard("settings")),
       refresh: () => { renderNav(activeItem() ? activeItem().id : null); fit(); applyTarget(state.edge, false); },
