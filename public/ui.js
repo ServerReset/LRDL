@@ -404,7 +404,9 @@
   /* ── shared runtime ─────────────────────────────────────────────────── */
   const DS = { esc, clamp, UI, reduce };
 
-  DS.motionOff = () => reduce || document.documentElement.classList.contains("no-motion");
+  // the app's own Reduce motion switch is the control; an OS preference alone
+  // must not silently kill the dock/card animations the user is asking for
+  DS.motionOff = () => document.documentElement.classList.contains("no-motion");
 
   let hapticsOn = !!navigator.vibrate;
   DS.haptic = (pattern) => {
