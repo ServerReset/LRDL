@@ -737,9 +737,29 @@
         if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) { clearDodge(el); el.__need = null; return; }
+        const cs = getComputedStyle(el);
+        const beside = el.classList.contains("beside-left") || el.classList.contains("beside-right");
+        // capture the un-dodged margin/max-width once: the dodge must add to
+        // the component's own margin and only shrink its own width, never
+        // replace either (the old rule made indented blocks over-shrink)
+        if (!beside) {
+          el.__baseML = parseFloat(cs.marginLeft) || 0;
+          el.__baseMR = parseFloat(cs.marginRight) || 0;
+          el.__baseMax = cs.maxWidth === "none" ? "100%" : cs.maxWidth;
+          el.style.setProperty("--base-ml", el.__baseML + "px");
+          el.style.setProperty("--base-mr", el.__baseMR + "px");
+          el.style.setProperty("--base-max", el.__baseMax);
+        }
         const curX = el.__insetX || 0;
-        const left = r.left - curX;
-        const right = r.right + curX + shadow;
+        // measure from the painted margin, not the target: a pass that lands
+        // mid-transition must not over- or under-shoot the lane
+        const ml = parseFloat(cs.marginLeft) || 0;
+        const mr = parseFloat(cs.marginRight) || 0;
+        const paintedX = side === "left"
+          ? Math.max(0, ml - (el.__baseML || 0))
+          : Math.max(0, mr - (el.__baseMR || 0));
+        const left = r.left - (side === "left" ? paintedX : 0);
+        const right = r.right + (side === "right" ? paintedX : 0) + shadow;
         const top = r.top;
         const bottom = r.bottom + shadow;
         const inBand = bottom > d.top - pad && top < d.bottom + pad;

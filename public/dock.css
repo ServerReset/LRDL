@@ -376,7 +376,13 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 @property --lane-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .lrdl-lane-target { transition: none; }
 html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease); }
-.beside-left { margin-left: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
-.beside-right { margin-right: var(--lane-x, 0px) !important; max-width: calc(100% - var(--lane-x, 0px)) !important; }
+.beside-left {
+  margin-left: calc(var(--base-ml, 0px) + var(--lane-x, 0px)) !important;
+  max-width: min(var(--base-max, 100%), calc(100% - var(--lane-x, 0px))) !important;
+}
+.beside-right {
+  margin-right: calc(var(--base-mr, 0px) + var(--lane-x, 0px)) !important;
+  max-width: min(var(--base-max, 100%), calc(100% - var(--lane-x, 0px))) !important;
+}
 .beside-top { margin-top: var(--lane-y, 0px) !important; }
 .beside-bottom { margin-bottom: var(--lane-y, 0px) !important; }
