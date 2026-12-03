@@ -71,6 +71,7 @@
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
     let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgeSettleTimer = 0, dodgePending = false, wrapAnimFrom = 0, laneOffTimer = 0;
     let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
+    const sizeCache = {};   // { vertical: {w,h}, horizontal: {w,h} }
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
     function viewport() {
@@ -1066,6 +1067,7 @@
       const endRadius = getComputedStyle(nav).borderTopLeftRadius;
       const w = nav.offsetWidth, h = nav.offsetHeight;
       state.barH = h;
+      sizeCache[targetV] = { w, h };
       const t = targetFor(edge, w, h);
       pos = { x: t.x, y: t.y, w, h };
       const shapeChange = wasV !== targetV;
@@ -1433,11 +1435,13 @@
     // measure the bar as it will be at `edge` (orientation + collapse tier),
     // then put the live bar back exactly as it was — no paint happens in between
     function measureBarFor(edge) {
+      const cached = sizeCache[isVertical(edge)];
+      if (cached) return cached;
       const savedEdge = state.edge, savedTier = state.tier;
       const savedCls = nav.className;
       const savedItem = nav.style.getPropertyValue("--dock-item");
       const savedDataset = nav.dataset.edge;
-      nav.getAnimations().forEach((a) => { try { a.finish(); } catch (_) {} });
+      nav.getAnimations().forEach((a) => { if (a.__orient) return; try { a.finish(); } catch (_) {} });
       state.edge = edge;
       nav.dataset.edge = edge;
       nav.classList.remove("is-expanded", "is-floating", "is-dragging", "is-morphing", "is-animating", "is-settled", "is-closing");
@@ -1452,7 +1456,8 @@
     function showZone(e) {
       if (!zone) return;
       if (zone.dataset.edge !== e) {
-        const from = zone.hidden ? null : zone.getBoundingClientRect();
+        const wasHidden = zone.hidden;
+        const from = wasHidden ? zone.__rect : zone.getBoundingClientRect();
         zone.dataset.edge = e;
         const v = isVertical(e);
         const size = measureBarFor(e);
@@ -1461,23 +1466,28 @@
           h: Math.min(viewport().h - 28, size.h),
         };
         const t = targetFor(e, dims.w, dims.h);
+        // when the preview was faded out, paint where it was first so the CSS
+        // transition has a shape to come from — the state change always morphs
+        if (wasHidden && from && !DS.motionOff()) {
+          zone.style.transition = "none";
+          zone.style.left = Math.round(from.left) + "px";
+          zone.style.top = Math.round(from.top) + "px";
+          zone.style.width = Math.round(from.width) + "px";
+          zone.style.height = Math.round(from.height) + "px";
+          zone.hidden = false;
+          void zone.offsetWidth;
+          zone.style.transition = "";
+        }
         zone.style.left = t.x + "px";
         zone.style.top = t.y + "px";
         zone.style.width = dims.w + "px";
         zone.style.height = dims.h + "px";
         zone.classList.toggle("is-vertical", v);
-        // the preview morphs between the horizontal and vertical slots, so it
-        // shows the shape you would get instead of jumping to it
-        if (from && !DS.motionOff()) {
-          zone.animate([
-            { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" },
-            { left: t.x + "px", top: t.y + "px", width: dims.w + "px", height: dims.h + "px" },
-          ], { duration: 220, easing: "cubic-bezier(0.3, 1.1, 0.4, 1)" });
-        }
+        zone.__rect = { left: t.x, top: t.y, width: dims.w, height: dims.h };
         DS.haptic(6);
       }
-      if (zone.hidden) {
-        zone.hidden = false;
+      zone.hidden = false;
+      if (!zone.classList.contains("show")) {
         requestAnimationFrame(() => zone.classList.add("show"));
       }
     }
@@ -1509,6 +1519,7 @@
       state.edge = savedEdge;
       if (!edge) nav.dataset.edge = savedEdge;
       const w = nav.offsetWidth, h = nav.offsetHeight;
+      sizeCache[vertical] = { w, h };
       pos.w = w; pos.h = h;
       const s = insets();
       let nx = Math.round(before.left + before.width / 2 - w / 2);
@@ -1519,10 +1530,13 @@
       setBox(nx, ny);
       pos.x = nx; pos.y = ny;
       if (animate && !DS.motionOff()) {
-        nav.animate([
-          { width: before.width + "px", height: before.height + "px" },
-          { width: w + "px", height: h + "px" },
+        const a = nav.animate([
+          { width: before.width + "px", height: before.height + "px", transform: `translate(${nx}px, ${ny}px)` },
+          { width: w + "px", height: h + "px", transform: `translate(${nx}px, ${ny}px)` },
         ], { duration: 220, easing: "cubic-bezier(0.3, 1.12, 0.4, 1)" });
+        // the zone measurement finishes every animation on the dock to read a
+        // clean layout; this one is the flip itself, so leave it alone
+        a.__orient = true;
       }
       // keep the drag math continuous: the bar's new origin is the reference
       if (drag) {
@@ -1741,6 +1755,7 @@
       fit();
       const w = nav.offsetWidth, h = nav.offsetHeight;
       state.barH = h;
+      sizeCache[isVertical()] = { w, h };
       const t = targetFor(state.edge, w, h);
       const moved = Math.abs(t.x - pos.x) >= 1 || Math.abs(t.y - pos.y) >= 1 || w !== pos.w || h !== pos.h;
       pos = { x: t.x, y: t.y, w, h };
@@ -1803,6 +1818,8 @@
 
     renderNav();
     fit();
+    sizeCache[isVertical()] = { w: nav.offsetWidth, h: nav.offsetHeight };
+    sizeCache[!isVertical()] = measureBarFor(isVertical() ? "top" : "left");
     const start = targetFor(state.edge, nav.offsetWidth, nav.offsetHeight);
     pos = { x: start.x, y: start.y, w: nav.offsetWidth, h: nav.offsetHeight };
     state.barH = pos.h;
