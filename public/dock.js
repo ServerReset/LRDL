@@ -150,7 +150,9 @@
       </div>
       <div class="dock-subs" id="lrdl-subs" aria-label="Subsections"></div>
       <section class="dock-card dock-settings" id="lrdl-settings" aria-label="${esc(cfg.settingsTitle)}" hidden>
-        <div class="settings-head"><div class="card-titles"><span class="card-kicker">Make it yours</span><h2>${esc(cfg.settingsTitle)}</h2></div><button class="sheet-close" type="button" aria-label="Close settings">×</button></div>
+        <button class="sheet-close outline-close settings-close" type="button" aria-label="Close settings">×</button>
+        <div class="settings-scroll">
+        <div class="settings-head"><div class="card-titles"><span class="card-kicker">Make it yours</span><h2>${esc(cfg.settingsTitle)}</h2></div></div>
         <fieldset class="set-group"><legend>Theme</legend>
           <div class="segset" data-pref="theme"><button type="button" data-theme-choice="auto">Auto</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button></div>
         </fieldset>
@@ -168,6 +170,9 @@
         </fieldset>
         ${appHTML}
         <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>
+        </div>
+        <span class="edge-fade is-top" aria-hidden="true"></span>
+        <span class="edge-fade is-bottom" aria-hidden="true"></span>
       </section>
       <section class="dock-card dock-outline" id="lrdl-outline" aria-label="${esc(cfg.contentsTitle)}" hidden>
         <button class="sheet-close outline-close" type="button" aria-label="Close contents">×</button>
@@ -190,6 +195,8 @@
           <div class="outline-list" id="lrdl-outline-list"></div>
         </div>
         </div>
+        <span class="edge-fade is-top" aria-hidden="true"></span>
+        <span class="edge-fade is-bottom" aria-hidden="true"></span>
       </section>`;
     document.body.appendChild(nav);
 
@@ -208,6 +215,25 @@
     const progressBar = nav.querySelector("#lrdl-progress");
     const outlineTop = nav.querySelector(".outline-top");
     const outlineScroll = nav.querySelector(".outline-scroll");
+    const settingsScroll = nav.querySelector(".settings-scroll");
+    const fades = [...nav.querySelectorAll(".dock-card")].map((card) => ({
+      scroll: card.querySelector(".settings-scroll, .outline-scroll"),
+      top: card.querySelector(".edge-fade.is-top"),
+      bottom: card.querySelector(".edge-fade.is-bottom"),
+    }));
+    // the blur band only shows when there is more content in that direction,
+    // so the first/last row is never sitting under it
+    function updateEdgeFades() {
+      fades.forEach(({ scroll, top, bottom }) => {
+        if (!scroll) return;
+        const y = scroll.scrollTop;
+        const max = scroll.scrollHeight - scroll.clientHeight;
+        if (top) top.classList.toggle("is-on", y > 2);
+        if (bottom) bottom.classList.toggle("is-on", max - y > 2);
+      });
+    }
+    if (outlineScroll) outlineScroll.addEventListener("scroll", updateEdgeFades, { passive: true });
+    if (settingsScroll) settingsScroll.addEventListener("scroll", updateEdgeFades, { passive: true });
     const closeBtns = [...nav.querySelectorAll(".sheet-close")];
 
     // The drop preview is a ghost of the bar in its target shape. It is one
@@ -374,6 +400,7 @@
       outlineList.innerHTML = state.tree.map((l1, i1) => outlineChapterBlock(l1, i1)).join("");
       bindOutlineRows();
       markCurrent();
+      requestAnimationFrame(updateEdgeFades);
     }
     function findItem(id) {
       for (const r of state.tree) {
@@ -1251,7 +1278,7 @@
       // the lane reflow moves the page headings; wait for it before deciding
       // which row is current and scrolling the list to it
       if (mode === "outline") {
-        outlineTimer = setTimeout(() => { markCurrent(); }, 340);
+        outlineTimer = setTimeout(() => { markCurrent(); updateEdgeFades(); }, 340);
       }
       cardAnim.onfinish = () => {
         try { cardAnim.cancel(); } catch (_) {}
