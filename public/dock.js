@@ -149,10 +149,10 @@
         <button class="dock-gear" type="button" aria-label="${esc(cfg.settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button>
       </div>
       <div class="dock-subs" id="lrdl-subs" aria-label="Subsections"></div>
-      <section class="dock-card dock-settings" id="lrdl-settings" aria-label="${esc(cfg.settingsTitle)}" hidden>
-        <button class="sheet-close outline-close settings-close" type="button" aria-label="Close settings">×</button>
-        <div class="settings-scroll">
-        <div class="settings-head"><div class="card-titles"><span class="card-kicker">Make it yours</span><h2>${esc(cfg.settingsTitle)}</h2></div></div>
+      <section class="dock-card dock-pane dock-settings" id="lrdl-settings" aria-label="${esc(cfg.settingsTitle)}" hidden>
+        <button class="sheet-close pane-close settings-close" type="button" aria-label="Close settings">×</button>
+        <div class="pane-scroll settings-scroll">
+        <div class="pane-head settings-head"><div class="card-titles"><span class="card-kicker">Make it yours</span><h2>${esc(cfg.settingsTitle)}</h2></div></div>
         <fieldset class="set-group"><legend>Theme</legend>
           <div class="segset" data-pref="theme"><button type="button" data-theme-choice="auto">Auto</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button></div>
         </fieldset>
@@ -174,9 +174,9 @@
         <span class="edge-fade is-top" aria-hidden="true"></span>
         <span class="edge-fade is-bottom" aria-hidden="true"></span>
       </section>
-      <section class="dock-card dock-outline" id="lrdl-outline" aria-label="${esc(cfg.contentsTitle)}" hidden>
-        <button class="sheet-close outline-close" type="button" aria-label="Close contents">×</button>
-        <div class="outline-scroll">
+      <section class="dock-card dock-pane dock-outline" id="lrdl-outline" aria-label="${esc(cfg.contentsTitle)}" hidden>
+        <button class="sheet-close pane-close outline-close" type="button" aria-label="Close contents">×</button>
+        <div class="pane-scroll outline-scroll">
         <div class="outline-top">
           <div class="outline-head">
             <div class="outline-titles">
@@ -216,8 +216,8 @@
     const outlineTop = nav.querySelector(".outline-top");
     const outlineScroll = nav.querySelector(".outline-scroll");
     const settingsScroll = nav.querySelector(".settings-scroll");
-    const fades = [...nav.querySelectorAll(".dock-card")].map((card) => ({
-      scroll: card.querySelector(".settings-scroll, .outline-scroll"),
+    const fades = [...nav.querySelectorAll(".dock-pane")].map((card) => ({
+      scroll: card.querySelector(".pane-scroll"),
       top: card.querySelector(".edge-fade.is-top"),
       bottom: card.querySelector(".edge-fade.is-bottom"),
     }));
@@ -244,7 +244,7 @@
     zone.className = "dock-zone";
     zone.hidden = true;
     document.body.appendChild(zone);
-    let zoneAnim = null, zoneRect = null, zoneEdge = null, zoneHideTimer = 0;
+    let zoneEdge = null, zoneHideTimer = 0;
 
     // pop-ups (phone / below the panel width) get a scrim and pop in place;
     // the wide side panel is docked and never uses it
@@ -1435,30 +1435,17 @@
     }
     function showZone(edge) {
       const t = zoneTarget(edge);
-      const shown = !zone.hidden && zone.classList.contains("show");
-      const from = shown ? zone.getBoundingClientRect() : (zoneRect || { left: t.x, top: t.y, width: t.w, height: t.h });
       const changed = zoneEdge !== edge;
       zoneEdge = edge;
       zone.dataset.edge = edge;
       if (changed) zoneContent(t.vertical);
       zone.hidden = false;
       clearTimeout(zoneHideTimer);
-      // the resting values are the target; the animation is only the journey
+      // no travelling: the frame lands on the slot it describes, at once
       zone.style.left = Math.round(t.x) + "px";
       zone.style.top = Math.round(t.y) + "px";
       zone.style.width = Math.round(t.w) + "px";
       zone.style.height = Math.round(t.h) + "px";
-      if (zoneAnim) { try { zoneAnim.cancel(); } catch (_) {} zoneAnim = null; }
-      if (!DS.motionOff() && (Math.abs(from.width - t.w) > 0.5 || Math.abs(from.height - t.h) > 0.5 ||
-          Math.abs(from.left - t.x) > 0.5 || Math.abs(from.top - t.y) > 0.5)) {
-        zoneAnim = zone.animate([
-          { left: Math.round(from.left) + "px", top: Math.round(from.top) + "px", width: Math.round(from.width) + "px", height: Math.round(from.height) + "px" },
-          { left: Math.round(t.x) + "px", top: Math.round(t.y) + "px", width: Math.round(t.w) + "px", height: Math.round(t.h) + "px" },
-        ], { duration: 300, easing: "cubic-bezier(0.32, 1.16, 0.36, 1)", fill: "both" });
-        const a = zoneAnim;
-        a.onfinish = () => { if (zoneAnim === a) { try { a.cancel(); } catch (_) {} zoneAnim = null; } };
-      }
-      zoneRect = { left: t.x, top: t.y, width: t.w, height: t.h };
       requestAnimationFrame(() => zone.classList.add("show"));
       if (changed) DS.haptic(6);
     }
