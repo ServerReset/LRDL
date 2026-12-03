@@ -656,14 +656,15 @@
   };
 
   // ── scroll reveal ──────────────────────────────────────────────────
-  // Components fade/rise in as they enter the viewport and ease back out when
-  // they leave it, in the direction they left. Call it once after the markup
-  // exists (and in the same task, so nothing paints hidden first).
+  // Components rise/fade in as they enter the viewport and ease back out when
+  // they leave, in the direction they left. The motion is a Web Animation, not
+  // a CSS transition: the same element can be a .lrdl-lane-target, and a
+  // transition shorthand would overwrite the lane's own transition.
   DS.revealOnScroll = (root = document, opts = {}) => {
     const doc = root.documentElement || root;
     const reduce = DS.motionOff() ||
       (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    if (reduce || !("IntersectionObserver" in window)) {
+    if (reduce || !("IntersectionObserver" in window) || !Element.prototype.animate) {
       doc.classList.remove("reveal-on");
       return;
     }
@@ -687,34 +688,70 @@
       return true;
     });
     if (!list.length) return;
-    list.forEach((el) => el.setAttribute("data-reveal", ""));
 
-    const show = (el, delay) => {
-      if (delay) el.style.setProperty("--rev-delay", delay + "ms");
-      el.classList.remove("is-out");
-      el.classList.add("is-in");
-      clearTimeout(el._revTimer);
-      el._revTimer = setTimeout(() => el.style.removeProperty("--rev-delay"), 1400);
+    const hidden = (el, y) => {
+      el.style.opacity = "0";
+      el.style.translate = `0 ${y}px`;
     };
+    const current = (el) => {
+      const cs = getComputedStyle(el);
+      const tr = cs.translate && cs.translate !== "none" ? cs.translate : "0px 0px";
+      return { opacity: parseFloat(cs.opacity), translate: tr };
+    };
+    const last = new WeakMap();
+    const show = (el, delay) => {
+      const from = current(el);
+      const prev = last.get(el);
+      if (prev) { try { prev.cancel(); } catch (_) {} }
+      const a = el.animate([
+        from,
+        { opacity: 1, translate: "0px 0px", easing: "cubic-bezier(0.25, 1.12, 0.35, 1)" },
+      ], { duration: 520, delay: delay || 0, easing: "ease-out", fill: "both" });
+      last.set(el, a);
+      a.onfinish = () => {
+        el.style.opacity = "1";
+        el.style.translate = "none";
+        try { a.cancel(); } catch (_) {}
+        if (last.get(el) === a) last.delete(el);
+      };
+      el.classList.add("is-in");
+      el.classList.remove("is-out");
+    };
+    const hide = (el, dir) => {
+      const from = current(el);
+      const prev = last.get(el);
+      if (prev) { try { prev.cancel(); } catch (_) {} }
+      const a = el.animate([
+        from,
+        { opacity: 0, translate: `0 ${dir}px` },
+      ], { duration: 420, easing: "cubic-bezier(0.4, 0, 0.7, 0.4)", fill: "both" });
+      last.set(el, a);
+      a.onfinish = () => {
+        hidden(el, dir);
+        try { a.cancel(); } catch (_) {}
+        if (last.get(el) === a) last.delete(el);
+      };
+      el.classList.remove("is-in");
+      el.classList.add("is-out");
+    };
+    list.forEach((el) => { el.setAttribute("data-reveal", ""); hidden(el, 18); });
+
     const io = new IntersectionObserver((entries) => {
       let k = 0;
       entries.forEach((e) => {
         const el = e.target;
         if (e.isIntersecting) {
-          show(el, Math.min(k++, 5) * 45);
+          if (!el.classList.contains("is-in")) show(el, Math.min(k++, 5) * 45);
         } else if (el.classList.contains("is-in")) {
           // leave the way it went: up through the top, down under the fold
-          const r = el.getBoundingClientRect();
-          el.style.setProperty("--rev-out", (r.bottom <= 0 ? -16 : 18) + "px");
-          el.classList.remove("is-in");
-          el.classList.add("is-out");
+          hide(el, el.getBoundingClientRect().bottom <= 0 ? -16 : 18);
         }
       });
     }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     list.forEach((el) => io.observe(el));
     doc.classList.add("reveal-on");
-    // safety net: anything above the fold that the observer somehow missed
-    // (deep hash landing, bfcache restore) is shown, never left invisible
+    // safety net: anything above the fold the observer somehow missed (deep
+    // hash landing, bfcache restore) is shown, never left invisible
     const sweep = () => {
       list.forEach((el) => {
         if (el.classList.contains("is-in")) return;
