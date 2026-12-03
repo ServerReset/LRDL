@@ -1462,6 +1462,10 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
   .step b { margin-top: 2px; }
 }
 
+/* the media cards measure their own box, so a rail or a narrow column changes
+   their layout even when the window is wide */
+.demo, .stack { container-type: inline-size; }
+
 /* ── media: photos, carousel, players, file viewers ─────────────────────
    Material-3-expressive geometry (large radii, tonal fills, soft lift) in
    LRDL's palette and type. */
@@ -1482,7 +1486,7 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .photo-tile figcaption b { font: 700 15px/1.2 var(--sans); letter-spacing: -0.01em; }
 .photo-tile figcaption span { font: 600 11px/1.2 var(--sans); opacity: 0.78; }
 
-.carousel { position: relative; }
+.carousel { position: relative; min-width: 0; max-width: 100%; container-type: inline-size; }
 .carousel-track {
   display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; padding: 4px 2px 12px;
@@ -1490,8 +1494,9 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 }
 .carousel-track::-webkit-scrollbar { display: none; }
 .carousel-slide {
-  flex: 0 0 44%; margin: 0; position: relative; overflow: hidden;
-  aspect-ratio: 16 / 10; max-height: 360px; border-radius: 26px;
+  flex: 0 0 min(44%, 620px); margin: 0; position: relative; overflow: hidden;
+  /* no max-height: it would break the aspect ratio and leave a wide, short box */
+  aspect-ratio: 16 / 10; border-radius: 26px;
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
   scroll-snap-align: center;
   box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.4);
@@ -1517,12 +1522,15 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .carousel-nav.next { right: 8px; }
 .carousel-nav:not(:disabled):hover { transform: translateY(-50%) scale(1.06); box-shadow: 4px 4px 0 var(--ink); }
 .carousel-nav:disabled { opacity: 0.3; box-shadow: none; cursor: default; }
-@media (max-width: 1100px) { .carousel-slide { flex-basis: 58%; } }
-@media (max-width: 760px) { .carousel-slide { flex-basis: 78%; max-height: none; } }
-@media (max-width: 640px) { .carousel-slide { flex-basis: 84%; } }
+/* the slide fraction follows the carousel's own width, not the window: with a
+   side rail the card is much narrower than the viewport */
+@container (max-width: 900px) { .carousel-slide { flex-basis: 58%; } }
+@container (max-width: 620px) { .carousel-slide { flex-basis: 78%; } }
+@container (max-width: 420px) { .carousel-slide { flex-basis: 84%; } }
 
 .media-player {
   display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px;
+  min-width: 0; max-width: 100%; container-type: inline-size;
   align-items: center; padding: 14px; border: 2px solid var(--ink); border-radius: 28px;
   background: color-mix(in srgb, var(--mint) 18%, var(--paper));
   box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 10%, transparent);
@@ -1545,6 +1553,13 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .mp-btn[aria-pressed="true"] .i-play { display: none; }
 .mp-btn[aria-pressed="true"] .i-pause { display: block; }
 html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; }
+@container (max-width: 560px) {
+  .media-player { grid-template-columns: 64px minmax(0, 1fr); gap: 10px 12px; }
+  .mp-art { width: 64px; height: 64px; border-radius: 18px; }
+  .mp-title { font-size: 16px; }
+  .mp-kicker { font-size: 8.5px; letter-spacing: 0.12em; }
+  .mp-actions { grid-column: 1 / -1; justify-content: center; }
+}
 @media (max-width: 640px) {
   .media-player { grid-template-columns: 64px minmax(0, 1fr); gap: 10px 12px; }
   .mp-art { width: 64px; height: 64px; border-radius: 18px; }
@@ -1555,28 +1570,40 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 
 .audio-player {
   display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center;
+  min-width: 0; max-width: 100%; container-type: inline-size;
   padding: 12px 14px; border: 2px solid var(--ink); border-radius: 24px; background: var(--paper);
 }
-.ap-art { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; display: block; }
+.ap-art { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; display: block; align-self: center; }
 .ap-art.is-empty { display: grid; place-items: center; background: color-mix(in srgb, var(--sun) 30%, var(--paper)); }
 .ap-art svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ap-body { display: grid; gap: 4px; min-width: 0; }
 .ap-title { font: 700 15px/1.1 var(--sans); }
 .ap-artist { font: 600 11px/1.2 var(--sans); color: var(--ink-soft); }
-.audio-player audio { width: 100%; height: 34px; accent-color: var(--ink); }
+.audio-player audio { width: 100%; min-width: 0; height: 34px; accent-color: var(--ink); }
+/* the native transport needs the full width once the card is this narrow:
+   art and title share the first row, the transport spans the card */
+@container (max-width: 400px) {
+  .audio-player { grid-template-columns: 44px minmax(0, 1fr); gap: 6px 10px; }
+  .ap-art { width: 44px; height: 44px; border-radius: 13px; align-self: center; }
+  .ap-body { display: contents; }
+  .ap-title { grid-column: 2; align-self: end; }
+  .ap-artist { grid-column: 2; align-self: start; }
+  .audio-player audio { grid-column: 1 / -1; }
+}
 
-.file-viewer { border: 2px solid var(--ink); border-radius: 24px; overflow: hidden; background: var(--paper); }
+.file-viewer { min-width: 0; max-width: 100%; container-type: inline-size; border: 2px solid var(--ink); border-radius: 24px; overflow: hidden; background: var(--paper); }
 .fv-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
 .fv-kind { font: 800 8.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rust); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 7px; }
 .fv-name { font: 700 13px/1.2 var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fv-size { font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
 .fv-open { font: 800 10px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); }
 .fv-body img {
-  width: 100%; height: auto; max-height: 340px; object-fit: contain; display: block;
-  background: color-mix(in srgb, var(--ink) 5%, var(--paper)); box-sizing: border-box; padding: 8px;
+  width: 100%; height: auto; max-height: 300px; object-fit: contain; display: block;
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
 }
 .fv-body audio { width: 100%; display: block; padding: 10px 14px; box-sizing: border-box; accent-color: var(--ink); }
-.fv-body iframe { width: 100%; height: 190px; border: 0; display: block; background: var(--paper); }
+.fv-body iframe { width: 100%; height: 220px; border: 0; display: block; background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
+@container (max-width: 480px) { .fv-size { display: none; } }
 .fv-blank { display: flex; align-items: center; gap: 10px; padding: 18px 14px; color: var(--ink-soft); }
 .fv-blank svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fv-note { margin: 0; padding: 8px 14px 10px; font: 600 11px/1.35 var(--sans); color: var(--ink-soft); border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }

@@ -1140,7 +1140,13 @@
       const prev = car.querySelector("[data-carousel-prev]");
       const next = car.querySelector("[data-carousel-next]");
       if (!track) return;
-      const step = () => Math.max(220, Math.round(track.clientWidth * 0.8));
+      // one slide at a time: measure the real slide, not a guess
+      const step = () => {
+        const slide = track.querySelector(".carousel-slide");
+        const gap = 12;
+        return slide ? Math.round(slide.getBoundingClientRect().width + gap)
+                     : Math.max(220, Math.round(track.clientWidth * 0.8));
+      };
       const sync = () => {
         const max = track.scrollWidth - track.clientWidth - 2;
         if (prev) prev.disabled = track.scrollLeft <= 2;
@@ -1149,6 +1155,16 @@
       if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
       if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
       track.addEventListener("scroll", sync, { passive: true });
+      // a resize (or a rail changing the card's width) can change what "the
+      // end" means; keep the arrows honest without needing a scroll
+      if ("ResizeObserver" in window) {
+        try { new ResizeObserver(sync).observe(track); } catch (_) {}
+      }
+      addEventListener("resize", sync, { passive: true });
+      track.querySelectorAll("img").forEach((img) => {
+        if (!img.complete) img.addEventListener("load", sync, { once: true });
+      });
+      requestAnimationFrame(sync);
       sync();
     });
     document.querySelectorAll("[data-media-player] [data-mp-toggle]").forEach((btn) => {
