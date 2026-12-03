@@ -61,8 +61,6 @@
       tier: "full",            // full | subs-hidden | bare
       tree: [],
       barH: 0,                 // collapsed bar height: the reserved edge band
-      outlineChapter: null,    // dual-pane ToC: selected chapter
-      outlineManual: false,
       barBox: null,            // the bar's footprint while a pop-up covers it
     };
     let pos = { x: 0, y: 0, w: 0, h: 0 };
@@ -179,11 +177,7 @@
           <div class="outline-progress" aria-hidden="true"><span id="lrdl-progress"></span></div>
         </div>
         <div class="outline-body">
-          <nav class="outline-chapters" aria-label="Chapters">
-            <span class="outline-chapter-pip" aria-hidden="true"></span>
-            <div class="outline-chapter-list"></div>
-          </nav>
-          <div class="outline-detail" id="lrdl-outline-list"></div>
+          <div class="outline-list" id="lrdl-outline-list"></div>
         </div>
       </section>`;
     document.body.appendChild(nav);
@@ -196,11 +190,7 @@
     const contentsBtn = nav.querySelector(".dock-contents");
     const settingsPanel = nav.querySelector(".dock-settings");
     const outlinePanel = nav.querySelector(".dock-outline");
-    const outlineChapters = nav.querySelector(".outline-chapters");
-    const outlineChapterList = nav.querySelector(".outline-chapter-list");
-    const outlinePip = nav.querySelector(".outline-chapter-pip");
-    const outlineDetail = nav.querySelector(".outline-detail");
-    const outlineList = outlineDetail;
+    const outlineList = nav.querySelector("#lrdl-outline-list");
     const nowNo = nav.querySelector("#lrdl-now-no");
     const nowTitle = nav.querySelector("#lrdl-now-title");
     const nowMeta = nav.querySelector("#lrdl-now-meta");
@@ -326,81 +316,32 @@
         (count != null ? `<span class="outline-count">${count}</span>` : "") +
         `</a>`;
     }
-    function outlineChapterRow(l1, i1) {
+    // one chapter block: a serif title, its own progress bar, then its items
+    function outlineChapterBlock(l1, i1) {
       const count = l1.children.length + l1.children.reduce((n, c) => n + c.children.length, 0);
-      const selected = state.outlineChapter === l1.id;
-      return `<button type="button" class="outline-chapter${selected ? " is-selected" : ""}" data-chapter="${esc(idOf(l1))}" aria-pressed="${selected}">` +
-        `<span class="outline-chapter-no">${pad2(i1 + 1)}</span>` +
-        `<span class="outline-chapter-label">${esc(l1.label)}</span>` +
-        (count ? `<span class="outline-chapter-count">${count}</span>` : "") + `</button>`;
-    }
-    function outlineDetailHtml() {
-      const l1 = state.tree.find((r) => r.id === state.outlineChapter) || state.tree[0];
-      if (!l1) return "";
-      const i1 = state.tree.indexOf(l1);
-      const count = l1.children.length + l1.children.reduce((n, c) => n + c.children.length, 0);
-      const meta = count ? `${count} ${count === 1 ? "item" : "items"}` : "Jump to section";
-      let html = `<div class="outline-detail-head"><span class="outline-detail-no">${pad2(i1 + 1)}</span>` +
-        `<div><b>${esc(l1.label)}</b><small>${esc(meta)}</small></div></div>`;
-      let n = 0;
+      const meta = count ? `${count} ${count === 1 ? "item" : "items"}` : "";
+      let html = `<section class="outline-block" data-chapter="${esc(idOf(l1))}" style="--i:${i1}">` +
+        `<a class="outline-chapter-head" href="#${esc(idOf(l1))}" data-id="${esc(idOf(l1))}">` +
+          `<span class="outline-chapter-no" aria-hidden="true">${pad2(i1 + 1)}</span>` +
+          `<span class="outline-chapter-label">${esc(l1.label)}</span>` +
+          `<span class="outline-chapter-meta">${esc(meta)}</span>` +
+          `<span class="outline-chapter-mark" aria-hidden="true">→</span>` +
+        `</a>` +
+        `<span class="outline-chapter-bar" aria-hidden="true"><i data-bar="${esc(idOf(l1))}"></i></span>` +
+        `<div class="outline-items">`;
       l1.children.forEach((l2, i2) => {
-        html += outlineRow(l2, 2, `${pad2(i1 + 1)}.${pad2(i2 + 1)}`, null, n++);
-        l2.children.forEach((l3) => { html += outlineRow(l3, 3, "", null, n++); });
+        html += outlineRow(l2, 2, `${pad2(i1 + 1)}.${pad2(i2 + 1)}`, null);
+        l2.children.forEach((l3) => { html += outlineRow(l3, 3, "", null); });
       });
-      // a chapter with no subsections is still a destination: give it a row
       if (!l1.children.length) {
         html += `<a class="outline-row lv2 outline-jump" href="#${esc(idOf(l1))}" data-id="${esc(idOf(l1))}">` +
-          `<span class="outline-no" aria-hidden="true">\u2192</span>` +
+          `<span class="outline-no" aria-hidden="true">→</span>` +
           `<span class="outline-label">Go to ${esc(l1.label)}</span></a>`;
-        html += `<p class="outline-empty">This chapter has no subsections of its own.</p>`;
       }
-      return html;
-    }
-    // the dual pane needs a chapter that actually has rows to show; the page
-    // can sit on a leaf chapter (e.g. Overview) with nothing under it
-    function defaultChapter() {
-      const cur = activeItem();
-      if (cur && cur.children.length) return cur.id;
-      const first = state.tree.find((r) => r.children.length);
-      return (first && first.id) || (cur && cur.id) || (state.tree[0] && state.tree[0].id) || null;
-    }
-    function placeChapterPip(first) {
-      if (!outlinePip) return;
-      const gen = (outlinePip.__gen = (outlinePip.__gen || 0) + 1);
-      if (!outlineChapterList.querySelector(".outline-chapter.is-selected")) {
-        outlinePip.classList.remove("is-on");
-        return;
-      }
-      let tries = 0;
-      const put = () => {
-        if (outlinePip.__gen !== gen) return;          // a newer render won
-        // re-query each try: a re-render replaces the buttons mid-flight
-        const btn = outlineChapterList.querySelector(".outline-chapter.is-selected");
-        const hh = btn ? btn.offsetHeight : 0;
-        // the first call happens while the panel is still display:none, so the
-        // button has no box yet — try again next frame until it does
-        if (!hh && tries++ < 20) { requestAnimationFrame(put); return; }
-        if (!btn || !hh) return;
-        outlinePip.style.height = hh + "px";
-        outlinePip.style.transform = `translateY(${btn.offsetTop}px)`;
-        if (first) {
-          first = false;
-          void outlinePip.offsetHeight;
-          outlinePip.style.transition = "";
-          requestAnimationFrame(() => {
-            if (outlinePip.__gen === gen) outlinePip.classList.add("is-on");
-          });
-        }
-      };
-      if (first) {
-        outlinePip.style.transition = "none";
-        outlinePip.classList.remove("is-on");
-      }
-      put();
-      if (!first) outlinePip.classList.add("is-on");
+      return html + `</div></section>`;
     }
     function bindOutlineRows() {
-      outlineList.querySelectorAll(".outline-row").forEach((a) => {
+      outlineList.querySelectorAll(".outline-row, .outline-chapter-head").forEach((a) => {
         a.addEventListener("click", (ev) => {
           ev.preventDefault();
           const item = findItem(a.dataset.id);
@@ -418,40 +359,8 @@
       });
     }
     function renderOutline() {
-      // one shape everywhere: chapters on the left, that chapter's body on the
-      // right — a pop-up on a phone gets the same two panes, not a flat list
-      outlinePanel.classList.add("is-dual");
-      const root = activeItem();
-      if (!state.outlineChapter || !state.tree.some((r) => r.id === state.outlineChapter)) {
-        state.outlineChapter = (root && root.children.length ? root.id : defaultChapter());
-        state.outlineManual = false;
-      }
-      state.tree.forEach((l1, i1) => {
-        const selected = state.outlineChapter === l1.id;
-        l1.__outlineBtn = null;
-      });
-      const hadPip = outlinePip.classList.contains("is-on");
-      outlineChapterList.innerHTML = state.tree.map(outlineChapterRow).join("");
-      outlineChapterList.querySelectorAll(".outline-chapter").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.outlineChapter = btn.dataset.chapter;
-          state.outlineManual = true;
-          renderOutline();
-          outlineList.scrollTop = 0;
-          markCurrent();
-        });
-      });
-      outlineChapters.hidden = false;
-      outlineList.innerHTML = outlineDetailHtml();
+      outlineList.innerHTML = state.tree.map((l1, i1) => outlineChapterBlock(l1, i1)).join("");
       bindOutlineRows();
-      placeChapterPip(!hadPip);
-      const selBtn = outlineChapterList.querySelector(".outline-chapter.is-selected");
-      if (selBtn && outlineChapters.scrollHeight > outlineChapters.clientHeight + 2) {
-        const top = selBtn.offsetTop;
-        if (top < outlineChapters.scrollTop || top + selBtn.offsetHeight > outlineChapters.scrollTop + outlineChapters.clientHeight) {
-          outlineChapters.scrollTop = Math.max(0, top - (outlineChapters.clientHeight - selBtn.offsetHeight) / 2);
-        }
-      }
       markCurrent();
     }
     function findItem(id) {
@@ -569,17 +478,24 @@
         else a.removeAttribute("aria-current");
       });
       const current = subsub || sub || root;
-      outlineChapterList.querySelectorAll(".outline-chapter").forEach((b) => {
-        const on = !!root && b.dataset.chapter === root.id;
-        b.classList.toggle("is-current", on);
+      // each chapter block: read how much of it sits above the reading line,
+      // fill its bar, and flag the one the page is in
+      outlineList.querySelectorAll(".outline-block").forEach((block) => {
+        const ch = state.tree.find((r) => r.id === block.dataset.chapter);
+        if (!ch || !ch.el) return;
+        const r = ch.el.getBoundingClientRect();
+        const p = clamp((marker - r.top) / Math.max(1, r.height), 0, 1);
+        const bar = block.querySelector(".outline-chapter-bar i");
+        if (bar) bar.style.transform = `scaleX(${p.toFixed(3)})`;
+        block.classList.toggle("is-current", !!root && ch.id === root.id);
       });
-      if (state.cardSide && !state.outlineManual && root && root.children.length && state.outlineChapter !== root.id) {
-        state.outlineChapter = root.id;
-        renderOutline();
-        return;
-      }
       outlineList.querySelectorAll(".outline-row").forEach((a) => {
         const on = !!current && a.dataset.id === idOf(current);
+        a.classList.toggle("is-current", on);
+        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+      outlineList.querySelectorAll(".outline-chapter-head").forEach((a) => {
+        const on = !!(root && current === root && a.dataset.id === root.id);
         a.classList.toggle("is-current", on);
         if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
       });
@@ -1285,13 +1201,7 @@
       state.cardSide = card.side;
       pos = { x: card.x, y: card.y, w: card.w, h: card.h };
       swapPanels(mode);
-      if (mode === "outline") {
-        if (!state.outlineManual) {
-          const cur = activeItem();
-          state.outlineChapter = (cur && cur.children.length) ? cur.id : defaultChapter();
-        }
-        renderOutline();
-      }
+      if (mode === "outline") renderOutline();
       setCardVars(card);
       nav.classList.add("is-expanded");
       nav.style.width = card.w + "px";
@@ -1325,7 +1235,7 @@
       // the lane reflow moves the page headings; wait for it before deciding
       // which row is current and scrolling the list to it
       if (mode === "outline") {
-        outlineTimer = setTimeout(() => { markCurrent(); revealOutlineCurrent(); }, 340);
+        outlineTimer = setTimeout(() => { markCurrent(); }, 340);
       }
       cardAnim.onfinish = () => {
         try { cardAnim.cancel(); } catch (_) {}
@@ -1341,8 +1251,7 @@
       requestAnimationFrame(() => {
         const cur = outlineList.querySelector(".outline-row.is-current");
         if (!cur) return;
-        const head = outlineTop ? outlineTop.offsetHeight : 0;
-        const top = cur.offsetTop - head - 14;
+        const top = cur.getBoundingClientRect().top - outlinePanel.getBoundingClientRect().top + outlinePanel.scrollTop - 24;
         outlinePanel.scrollTo({ top: Math.max(0, top), behavior: DS.motionOff() ? "auto" : "smooth" });
       });
     }
@@ -1361,13 +1270,7 @@
       setBox(card.x, card.y);
       applyBody();
       animateDodge();
-      if (mode === "outline") {
-        if (!state.outlineManual) {
-          const cur = activeItem();
-          state.outlineChapter = (cur && cur.children.length) ? cur.id : defaultChapter();
-        }
-        renderOutline();
-      }
+      if (mode === "outline") renderOutline();
       reflect();
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
       trap.activate();

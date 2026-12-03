@@ -210,9 +210,7 @@
   background: color-mix(in srgb, var(--paper) 95%, transparent);
   background-image: none;
 }
-.dock.is-expanded[data-mode="outline"] .outline-top {
-  background: color-mix(in srgb, var(--paper) 96%, transparent);
-}
+
 .dock.is-expanded[data-mode="outline"] .outline-now { background: var(--paper); }
 .dock.is-expanded .dock-bar {
   position: absolute; left: 7px; top: 7px; width: max-content;
@@ -258,12 +256,9 @@
 /* ── the outline: a printed table of contents with the app's clothes ───── */
 .dock-outline { padding: 0; }
 .outline-top {
-  position: sticky; top: 0; z-index: 3;
-  padding: 16px 18px 10px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  position: static; z-index: 3;
+  padding: 18px 18px 6px;
+  background: transparent;
 }
 .outline-list { padding: 10px 18px 16px; }
 .outline-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -430,118 +425,72 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease),
 .beside-top { margin-top: var(--lane-y, 0px) !important; }
 .beside-bottom { margin-bottom: var(--lane-y, 0px) !important; }
 
-/* ── contents: one inline column on phones, dual-pane on tablets/desktop ─ */
-.outline-top {
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-}
-.outline-now {
-  background: var(--glass); color: var(--ink);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 18%, transparent);
-}
-.outline-now-no { color: var(--rust); }
-.outline-now-meta { color: var(--ink-soft); opacity: 1; }
+/* ── contents: one vertical list, chapters as delineated blocks ───────── */
+.outline-head h2 { font-size: 32px; }
+.outline-now { margin-top: 14px; }
+.outline-body { padding: 0 0 20px; }
+.outline-list { display: flex; flex-direction: column; margin: 0; padding: 0; gap: 0; }
 
-.outline-body { padding: 10px 18px 16px; }
-.outline-detail { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.outline-chapters { display: none; }
-.outline-detail-head {
-  display: flex; align-items: baseline; gap: 10px;
-  padding: 2px 6px 9px; margin-bottom: 3px;
-  border-bottom: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+.outline-block { padding: 0 16px 10px; }
+.outline-block + .outline-block {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
 }
-/* the chapter title stays put while its items scroll under it */
-.dock-outline.is-dual .outline-detail-head {
-  position: sticky; top: 0; z-index: 2;
-  margin: -2px 0 3px;
-  background: color-mix(in srgb, var(--paper) 97%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  padding-top: 4px;
+.outline-chapter-head {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 16px;
+  align-items: baseline; gap: 10px;
+  margin: 0 -6px; padding: 14px 6px 8px;
+  border-radius: var(--r2);
+  color: var(--ink); text-decoration: none;
+  transition: background 0.16s var(--ease);
 }
+.outline-chapter-head:hover { background: color-mix(in srgb, var(--sun) 22%, transparent); }
+.outline-chapter-no {
+  font: 800 10px/1 var(--sans); letter-spacing: 0.12em; color: var(--rust);
+}
+.outline-chapter-label {
+  font-family: var(--serif); font-weight: 700; font-size: 21px; line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+.outline-chapter-meta {
+  font: 800 8.5px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-soft); white-space: nowrap;
+}
+.outline-chapter-mark { font-size: 12px; line-height: 1; color: var(--ink-soft); text-align: right; }
+.outline-chapter-bar {
+  display: block; height: 3px; margin: 0 0 10px;
+  border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.outline-chapter-bar i {
+  display: block; height: 100%; width: 100%;
+  transform: scaleX(0); transform-origin: left center;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  transition: transform 0.14s linear, background 0.2s var(--ease);
+}
+.outline-block.is-current .outline-chapter-bar i {
+  background: linear-gradient(90deg, var(--rust), var(--sun) 55%, var(--mint));
+}
+.outline-block.is-current .outline-chapter-no { color: var(--rust); }
 
-.outline-detail-no {
-  font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 0.9;
-  letter-spacing: -0.04em; color: var(--rust);
+.outline-items {
+  display: flex; flex-direction: column; gap: 1px;
+  margin-left: 12px; padding-left: 10px;
+  border-left: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
-.outline-detail-head div { display: grid; gap: 2px; min-width: 0; }
-.outline-detail-head b {
-  font-family: var(--serif); font-size: 17px; line-height: 1.05; letter-spacing: -0.02em;
+.outline-row {
+  grid-template-columns: 54px minmax(0, 1fr);
+  padding: 7px 8px; min-height: 34px;
+  border-radius: var(--r2);
 }
-.outline-detail-head small {
-  font: 800 9px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.outline-empty { margin: 10px 6px; color: var(--ink-soft); font-size: 12.5px; }
+.outline-row.lv2 { font: 700 13px/1.3 var(--sans); color: var(--ink); }
+.outline-row.lv3 { font: 600 12.5px/1.3 var(--sans); color: var(--ink-soft); padding-left: 26px; }
+.outline-row.lv3 .outline-no { visibility: visible; color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.outline-row.lv3 .outline-label::before { display: none; }
+.outline-row.is-current.lv2 { background: var(--sun); color: var(--on-bright); border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.outline-row.is-current.lv3 { background: color-mix(in srgb, var(--mint) 55%, var(--paper)); color: var(--on-bright); border-color: var(--ink); }
 
-/* the chapter body eases in, one row at a time */
-.outline-detail > * {
-  animation: outline-row-in 0.26s cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
-  animation-delay: calc(min(var(--i, 0), 9) * 20ms);
-}
-@keyframes outline-row-in {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: none; }
-}
-html.no-motion .outline-detail > * { animation: none; }
-html.no-motion .outline-chapter-pip { transition: none; }
-html.no-motion .outline-chapter { transition: none; }
-
-/* A docked contents is a full-height column split in two: the chapter rail and
-   the chapter body scroll on their own, so a long chapter never pushes the
-   header or the page around. */
-.dock.is-expanded .dock-outline.is-dual {
-  display: flex; flex-direction: column; overflow: hidden;
-}
-.dock-outline.is-dual .outline-body {
-  display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px;
-  padding: 10px 14px 16px; align-items: stretch;
-  flex: 1 1 auto; min-height: 0;
-}
-.dock-outline.is-dual .outline-chapters {
-  display: flex; flex-direction: column; gap: 3px;
-  position: relative; min-height: 0; overflow-y: auto; overflow-x: hidden;
-  padding: 2px 1px 6px; scrollbar-width: thin;
-}
-.dock-outline.is-dual .outline-detail { min-height: 0; overflow: auto; padding-right: 2px; }
-.outline-chapter-list { display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 1; }
-.outline-chapter-pip {
-  position: absolute; left: 0; right: 0; top: 0; height: 34px;
-  border-radius: var(--r2); background: var(--ink);
-  box-shadow: 2px 2px 0 color-mix(in srgb, var(--sun) 80%, transparent);
-  opacity: 0; z-index: 0; pointer-events: none;
-  transition: transform 0.3s cubic-bezier(0.22, 1.1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1.1, 0.36, 1), opacity 0.18s linear;
-}
-.outline-chapter-pip.is-on { opacity: 1; }
-.outline-chapter {
-  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto;
-  align-items: center; gap: 6px;
-  padding: 8px 7px; border: 2px solid transparent; border-radius: var(--r2);
-  background: none; color: var(--ink); text-align: left; cursor: pointer;
-  font: 700 12px/1.2 var(--sans);
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.14s var(--ease);
-}
-.outline-chapter:active { transform: scale(0.985); }
-.outline-chapter:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-.outline-chapter:hover { background: color-mix(in srgb, var(--sun) 34%, transparent); }
-.outline-chapter-no { font: 800 9.5px/1 var(--sans); letter-spacing: 0.05em; color: var(--rust); }
-.outline-chapter-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.outline-chapter-count {
-  display: grid; place-items: center; min-width: 20px; height: 19px; padding: 0 5px;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 26%, transparent); border-radius: 999px;
-  font: 800 8.5px/1 var(--sans); color: var(--ink-soft);
-}
-.outline-chapter.is-current:not(.is-selected) { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
-.outline-chapter.is-selected { background: none; color: var(--paper); }
-.outline-chapter.is-selected .outline-chapter-no { color: var(--sun); }
-.outline-chapter.is-selected .outline-chapter-count { border-color: color-mix(in srgb, var(--paper) 40%, transparent); color: color-mix(in srgb, var(--paper) 70%, transparent); }
-
-
-
-/* a leaf chapter: the detail pane still gives you a way in */
 .outline-jump {
-  margin-top: 4px;
+  margin-top: 6px;
   border: 2px solid var(--ink);
   border-radius: var(--r2);
   background: color-mix(in srgb, var(--sun) 26%, transparent);
@@ -549,27 +498,14 @@ html.no-motion .outline-chapter { transition: none; }
 .outline-jump .outline-no { color: var(--ink); font-weight: 800; }
 .outline-jump:hover { background: var(--sun); }
 
-@media (max-width: 900px) {
-  .dock-outline.is-dual .outline-body { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
-  .outline-chapter { grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px; padding: 7px 4px; font-size: 11px; letter-spacing: -0.01em; }
-  .outline-chapter-count { min-width: 18px; height: 17px; padding: 0 4px; font-size: 8px; }
-}
-
-/* the phone pop-up keeps the two panes: rail left, chapter body right */
 @media (max-width: 719px) {
-  /* the same two panes on a phone: a narrow chapter rail beside the body */
-  .dock-outline.is-dual .outline-body {
-    grid-template-columns: 96px minmax(0, 1fr); gap: 8px;
-    padding: 8px 10px 12px;
-  }
-  .outline-chapter { grid-template-columns: 15px minmax(0, 1fr); gap: 4px; padding: 7px 4px; font-size: 10.5px; }
-  .outline-chapter-count { display: none; }
-  .outline-chapter-no { font-size: 8.5px; }
-  .outline-detail { gap: 0; }
-  .outline-detail-head { padding: 2px 4px 7px; }
-  .outline-detail-no { font-size: 22px; }
-  .outline-detail-head b { font-size: 15px; }
-  .outline-detail-head small { font-size: 8px; letter-spacing: 0.1em; }
-  .outline-row.lv2 { grid-template-columns: 40px minmax(0, 1fr); padding-left: 8px; min-height: 28px; }
-  .outline-row.lv3 { grid-template-columns: 40px minmax(0, 1fr); padding-left: 24px; min-height: 24px; }
+  .outline-top { padding: 16px 16px 4px; }
+  .outline-head h2 { font-size: 28px; }
+  .outline-block { padding: 0 12px 8px; }
+  .outline-chapter-head { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 13px 4px 7px; }
+  .outline-chapter-label { font-size: 19px; }
+  .outline-chapter-mark { display: none; }
+  .outline-items { margin-left: 8px; padding-left: 8px; }
+  .outline-row { grid-template-columns: 46px minmax(0, 1fr); padding: 6px 6px; min-height: 32px; }
+  .outline-row.lv3 { padding-left: 22px; }
 }
