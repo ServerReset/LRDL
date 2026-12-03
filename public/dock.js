@@ -1446,7 +1446,7 @@
     // Shape flips are a rAF morph, not a keyframe: each frame resizes the
     // shell and re-centres it on the pointer, so the bar stays under the finger
     // and its centre never jumps when the box starts at the other size.
-    let shapeAnim = null;
+    let shapeAnim = null, shapeQueue;
     function cancelShapeAnim() {
       if (!shapeAnim) return;
       const a = shapeAnim;
@@ -1490,12 +1490,19 @@
             drag.ox = r.left - (drag.x - drag.sx);
             drag.oy = r.top - (drag.y - drag.sy);
           }
+          if (shapeQueue !== undefined) {
+            const q = shapeQueue;
+            shapeQueue = undefined;
+            orientTo(q, true);
+          }
         }
       };
       shapeAnim.raf = requestAnimationFrame(tick);
     }
     function orientTo(edge, animate) {
       const vertical = !!edge && isVertical(edge);
+      // one morph at a time; a newer target waits for the current one to land
+      if (shapeAnim) { shapeQueue = edge; return false; }
       // compare against the shape on screen, not state.edge: the preview edge
       // is not committed until the drop, but the class already changes
       if (nav.classList.contains("is-vertical") === vertical) {
