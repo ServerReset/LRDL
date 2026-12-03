@@ -170,13 +170,14 @@
         <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>
       </section>
       <section class="dock-card dock-outline" id="lrdl-outline" aria-label="${esc(cfg.contentsTitle)}" hidden>
+        <button class="sheet-close outline-close" type="button" aria-label="Close contents">×</button>
+        <div class="outline-scroll">
         <div class="outline-top">
           <div class="outline-head">
             <div class="outline-titles">
               <span class="outline-kicker">On this page</span>
               <h2>${esc(cfg.contentsTitle)}</h2>
             </div>
-            <button class="sheet-close" type="button" aria-label="Close contents">×</button>
           </div>
           <div class="outline-now" aria-live="polite">
             <span class="outline-now-no" id="lrdl-now-no">01</span>
@@ -187,6 +188,7 @@
         </div>
         <div class="outline-body">
           <div class="outline-list" id="lrdl-outline-list"></div>
+        </div>
         </div>
       </section>`;
     document.body.appendChild(nav);
@@ -205,6 +207,7 @@
     const nowMeta = nav.querySelector("#lrdl-now-meta");
     const progressBar = nav.querySelector("#lrdl-progress");
     const outlineTop = nav.querySelector(".outline-top");
+    const outlineScroll = nav.querySelector(".outline-scroll");
     const closeBtns = [...nav.querySelectorAll(".sheet-close")];
 
     // The drop preview is a ghost of the bar in its target shape. It is one
@@ -1261,8 +1264,9 @@
       requestAnimationFrame(() => {
         const cur = outlineList.querySelector(".outline-row.is-current");
         if (!cur) return;
-        const top = cur.getBoundingClientRect().top - outlinePanel.getBoundingClientRect().top + outlinePanel.scrollTop - 24;
-        outlinePanel.scrollTo({ top: Math.max(0, top), behavior: DS.motionOff() ? "auto" : "smooth" });
+        const box = outlineScroll || outlinePanel;
+        const top = cur.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 24;
+        box.scrollTo({ top: Math.max(0, top), behavior: DS.motionOff() ? "auto" : "smooth" });
       });
     }
     function switchCard(mode) {
