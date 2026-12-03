@@ -72,6 +72,15 @@
     const sizeCache = {};   // { vertical: {w,h}, horizontal: {w,h} }
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
+    // The bar is pinned to the *visual* viewport: a phone's URL/tab bar hides
+    // as you scroll and the visible height grows, and the bar has to follow that
+    // immediately. (Cards keep the safer clamped box below.)
+    function visualBox() {
+      const vv = window.visualViewport;
+      const zoomed = vv && Math.abs((vv.scale || 1) - 1) > 0.01;
+      if (vv && !zoomed) return { w: vv.width || document.documentElement.clientWidth || innerWidth, h: vv.height };
+      return { w: document.documentElement.clientWidth || innerWidth, h: innerHeight };
+    }
     function viewport() {
       const vv = window.visualViewport;
       const zoomed = vv && Math.abs((vv.scale || 1) - 1) > 0.01;
@@ -105,7 +114,7 @@
     }
     function targetFor(edge, w, h) {
       const m = 14;
-      const { w: vw, h: vh } = viewport();
+      const { w: vw, h: vh } = visualBox();
       const s = insets();
       let x, y;
       if (edge === "top") { x = s.l + (vw - s.l - s.r - w) / 2; y = s.t + m; }
@@ -1852,6 +1861,7 @@
       fit();
       const w = nav.offsetWidth, h = nav.offsetHeight;
       state.barH = h;
+      lastVisualH = visualBox().h;
       sizeCache[isVertical()] = { w, h };
       const t = targetFor(state.edge, w, h);
       const sizeChanged = Math.abs(w - pos.w) >= 1 || Math.abs(h - pos.h) >= 1;
@@ -1872,6 +1882,25 @@
         return;
       }
       followTo(t.x, t.y);
+    }
+    // the URL/tab bar can animate while scrolling without a resize event: keep
+    // the bar glued to the visible bottom whenever the visual height changes
+    let vpSyncRaf = 0, lastVisualH = 0;
+    function syncBarEdge() {
+      if (vpSyncRaf) return;
+      vpSyncRaf = requestAnimationFrame(() => {
+        vpSyncRaf = 0;
+        if (state.dragging || state.expanded) return;
+        const h = visualBox().h;
+        if (Math.abs(h - lastVisualH) < 1) return;
+        lastVisualH = h;
+        const t = targetFor(state.edge, pos.w, pos.h);
+        followTo(t.x, t.y);
+      });
+    }
+    addEventListener("scroll", syncBarEdge, { passive: true });
+    if (window.visualViewport) {
+      visualViewport.addEventListener("scroll", syncBarEdge, { passive: true });
     }
     function reflowCard() {
       if (!state.expanded) return;
