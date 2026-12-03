@@ -1547,8 +1547,12 @@
       sizeCache[vertical] = { w, h };
       pos.w = w; pos.h = h;
       const s = insets();
-      let nx = Math.round(before.left + before.width / 2 - w / 2);
-      let ny = Math.round(before.top + before.height / 2 - h / 2);
+      // keep the bar under the finger: flipping shape re-centres on the pointer,
+      // not on the old box, or the bar drifts away from the drag
+      const px = drag ? drag.x : before.left + before.width / 2;
+      const py = drag ? drag.y : before.top + before.height / 2;
+      let nx = Math.round(px - w / 2);
+      let ny = Math.round(py - h / 2);
       nx = clamp(nx, 6 + s.l, Math.max(6 + s.l, viewport().w - w - 6 - s.r));
       ny = clamp(ny, 6 + s.t, Math.max(6 + s.t, viewport().h - h - 6 - s.b));
       nav.classList.add("no-anim");
