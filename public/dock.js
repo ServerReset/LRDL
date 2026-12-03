@@ -977,6 +977,7 @@
     /* ── placement ─────────────────────────────────────────────────── */
     function applyTarget(edge, animate) {
       if (state.dragging) return;
+      cancelShapeAnim();
       stopFollow();
       if (state.expanded) {
         state.edge = edge;
@@ -1442,6 +1443,57 @@
     // While the bar is in your hand, holding it over an edge shows that edge's
     // shape: a left/right slot grows the rail, a top/bottom slot lays the bar
     // back out. The drop then only has to place it, not restyle it.
+    // Shape flips are a rAF morph, not a keyframe: each frame resizes the
+    // shell and re-centres it on the pointer, so the bar stays under the finger
+    // and its centre never jumps when the box starts at the other size.
+    let shapeAnim = null;
+    function cancelShapeAnim() {
+      if (!shapeAnim) return;
+      const a = shapeAnim;
+      shapeAnim = null;
+      if (a.raf) cancelAnimationFrame(a.raf);
+      nav.style.removeProperty("width");
+      nav.style.removeProperty("height");
+      nav.classList.remove("is-shape-morphing");
+    }
+    function beginShapeAnim(fromW, fromH, toW, toH, fromCx, fromCy) {
+      cancelShapeAnim();
+      nav.classList.add("is-shape-morphing");
+      shapeAnim = { t0: performance.now(), dur: 260, fromW, fromH, toW, toH, fromCx, fromCy };
+      const tick = () => {
+        const a = shapeAnim;
+        if (!a) return;
+        const p = Math.min(1, (performance.now() - a.t0) / a.dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        const w = Math.round(a.fromW + (a.toW - a.fromW) * e);
+        const h = Math.round(a.fromH + (a.toH - a.fromH) * e);
+        const targetX = drag ? drag.x : a.fromCx;
+        const targetY = drag ? drag.y : a.fromCy;
+        const cx = a.fromCx + (targetX - a.fromCx) * e;
+        const cy = a.fromCy + (targetY - a.fromCy) * e;
+        const s = insets();
+        const x = clamp(Math.round(cx - w / 2), 6 + s.l, Math.max(6 + s.l, viewport().w - w - 6 - s.r));
+        const y = clamp(Math.round(cy - h / 2), 6 + s.t, Math.max(6 + s.t, viewport().h - h - 6 - s.b));
+        nav.style.width = w + "px";
+        nav.style.height = h + "px";
+        nav.classList.add("no-anim");
+        setBox(x, y);
+        pos.x = x; pos.y = y; pos.w = w; pos.h = h;
+        if (p < 1) a.raf = requestAnimationFrame(tick);
+        else {
+          shapeAnim = null;
+          nav.style.removeProperty("width");
+          nav.style.removeProperty("height");
+          nav.classList.remove("is-shape-morphing");
+          if (drag) {
+            const r = nav.getBoundingClientRect();
+            drag.ox = r.left - (drag.x - drag.sx);
+            drag.oy = r.top - (drag.y - drag.sy);
+          }
+        }
+      };
+      shapeAnim.raf = requestAnimationFrame(tick);
+    }
     function orientTo(edge, animate) {
       const vertical = !!edge && isVertical(edge);
       // compare against the shape on screen, not state.edge: the preview edge
@@ -1478,13 +1530,12 @@
       pos.x = nx; pos.y = ny;
       moveHighlight(activeNow(), true);
       if (animate && !DS.motionOff()) {
-        const a = nav.animate([
-          { width: before.width + "px", height: before.height + "px", transform: `translate(${nx}px, ${ny}px)` },
-          { width: w + "px", height: h + "px", transform: `translate(${nx}px, ${ny}px)` },
-        ], { duration: 220, easing: "cubic-bezier(0.3, 1.12, 0.4, 1)" });
-        // the zone measurement finishes every animation on the dock to read a
-        // clean layout; this one is the flip itself, so leave it alone
-        a.__orient = true;
+        // the contents re-lay themselves out at the new flex direction now;
+        // a short fade masks the swap while the shell morphs around the finger
+        const barEl = nav.querySelector(".dock-bar");
+        if (barEl) barEl.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+        beginShapeAnim(before.width, before.height, w, h,
+          before.left + before.width / 2, before.top + before.height / 2);
       }
       // keep the drag math continuous: the bar's new origin is the reference
       if (drag) {
@@ -1580,6 +1631,7 @@
       drag.y = e.clientY;
       drag.t = performance.now();
       state.dragging = true;
+      cancelShapeAnim();
       nav.classList.add("is-dragging");
       zoneClones = null;   // rebuild the ghost once for this drag
       floatOn();
@@ -1595,9 +1647,11 @@
       const s = insets();
       const x = clamp(drag.ox + dx, 6 + s.l, viewport().w - pos.w - 6 - s.r);
       const y = clamp(drag.oy + dy, 6 + s.t, viewport().h - pos.h - 6 - s.b);
-      nav.classList.add("no-anim");
-      setBox(x, y);
-      pos.x = x; pos.y = y;
+      if (!shapeAnim) {
+        nav.classList.add("no-anim");
+        setBox(x, y);
+        pos.x = x; pos.y = y;
+      }
       preview(edgeUnder(e.clientX, e.clientY));
       // the floating bar no longer owns a lane unless it is over a slot, so
       // re-check on every move: the page must widen (eased) as it leaves

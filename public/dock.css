@@ -35,6 +35,7 @@
   transition: box-shadow 0.2s var(--ease);
 }
 .dock.is-moving { will-change: transform; }
+.dock.is-shape-morphing { overflow: hidden; }
 /* in hand: the bar moves every frame, so a live blur over the page is the most
    expensive thing on screen — swap it for a solid paper fill while dragging */
 .dock.is-dragging, .dock.is-floating {
