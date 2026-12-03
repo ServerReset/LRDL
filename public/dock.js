@@ -1278,7 +1278,6 @@
         { transform: `translate(${from.left}px, ${from.top}px)` },
         { transform: `translate(${card.x}px, ${card.y}px)` },
       ], { duration: 380, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "both" });
-      DS.overshoot(nav);
       settledTimer = setTimeout(() => nav.classList.add("is-settled"), 70);
       // the lane reflow moves the page headings; wait for it before deciding
       // which row is current and scrolling the list to it
