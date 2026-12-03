@@ -393,7 +393,9 @@ body.has-dock[data-edge="top"] #app > .section:first-child { padding-top: 0; }
 body[data-lrdl-lane] .wrap, body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
 body[data-lrdl-lane] .wrap {
   padding-left: 0; padding-right: 0;
-  transition: padding-left 0.38s cubic-bezier(0.34, 1.32, 0.48, 1), padding-right 0.38s cubic-bezier(0.34, 1.32, 0.48, 1);
+  /* a layout lane shrink/grow must not overshoot: the column would reflow
+     past its final width and back, which reads as a stutter in the text */
+  transition: padding-left 0.34s cubic-bezier(0.3, 0.95, 0.32, 1), padding-right 0.34s cubic-bezier(0.3, 0.95, 0.32, 1);
 }
 body[data-lrdl-lane="left"] .wrap { padding-left: var(--lrdl-lane, 0px); }
 body[data-lrdl-lane="right"] .wrap { padding-right: var(--lrdl-lane, 0px); }
@@ -413,6 +415,9 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 @property --lane-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --lane-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .lrdl-lane-target { transition: --lane-x 0.22s var(--ease), --lane-y 0.22s var(--ease); }
+/* while a panel is collapsing, the lane is tracked frame by frame and must not
+   ease on top of that (it would overshoot the final column) */
+body.lane-tracking .lrdl-lane-target { transition: none !important; }
 html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease), --lane-y 0.38s var(--ease); }
 .beside-left {
   margin-left: calc(var(--base-ml, 0px) + var(--lane-x, 0px)) !important;

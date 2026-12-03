@@ -1199,11 +1199,15 @@
         let p = 1;
         try { p = anim.effect.getComputedTiming().progress; } catch (_) {}
         if (p == null) p = 1;
-        const lane = fromLane + (toLane - fromLane) * p;
+        // the spring overshoots past 1; never collapse below the lane the bar
+        // itself will need, or the column goes wider than its resting width
+        const lane = Math.max(toLane, fromLane + (toLane - fromLane) * p);
         // never reserve more room than the shell actually occupies: when the
         // panel shrinks in place its painted width is the true edge
         const painted = nav.getBoundingClientRect().width + 28;
-        const want = Math.max(0, Math.min(lane, painted));
+        // the bar's own spring can dip under its settled width for a frame;
+        // never take the lane below what the bar will actually need
+        const want = Math.max(toLane, Math.min(lane, painted));
         document.body.style.setProperty("--lrdl-lane", want.toFixed(2) + "px");
         if (p < 1 && anim.playState !== "idle" && anim.playState !== "finished") {
           laneTrackRaf = requestAnimationFrame(step);
@@ -1219,6 +1223,7 @@
       laneTrackRaf = 0;
       const wrap = document.querySelector(".wrap");
       if (wrap) wrap.style.transition = "";
+      document.body.classList.remove("lane-tracking");
     }
     function cancelCardMotion() {
       if (cardAnim) { try { cardAnim.cancel(); } catch (_) {} cardAnim = null; }
@@ -1243,6 +1248,17 @@
       // the shell turns into the card, so the page never shifts on open/close
       state.barBox = state.cardSide ? state.barBox : { x: pos.x, y: pos.y, w: pos.w, h: pos.h };
       state.cardSide = card.side;
+      // opening from a side rail: start the page's lane at the clearance the
+      // rail already had, so the column grows from where it is instead of
+      // snapping left for one frame when the rail's dodge is cleared
+      const wrapAtOpen = document.querySelector(".wrap");
+      if (card.side && isVertical() && wrapAtOpen && !document.body.dataset.lrdlLane) {
+        const rail = nav.getBoundingClientRect();
+        const clear = Math.max(0, Math.round(rail.right + 24 - wrapAtOpen.getBoundingClientRect().left));
+        document.body.dataset.lrdlLane = card.side;
+        document.body.style.setProperty("--lrdl-lane", clear + "px");
+        void wrapAtOpen.offsetWidth;   // flush, so this is the transition's start
+      }
       pos = { x: card.x, y: card.y, w: card.w, h: card.h };
       swapPanels(mode);
       if (mode === "outline") renderOutline();
@@ -1362,6 +1378,11 @@
       const done = () => {
         cancelCardMotion();
         hideScrim();
+        // the lane hands over to the rail's own dodge here: snap both so the
+        // column does not ease from one reservation to the other
+        const wrapEl = document.querySelector(".wrap");
+        if (wrapEl) wrapEl.style.transition = "none";
+        document.body.classList.add("lane-tracking");
         nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-closing");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
@@ -1375,6 +1396,11 @@
         animateDodge();
         moveHighlight(activeNow(), true);
         reflect();
+        requestAnimationFrame(() => {
+          const w = document.querySelector(".wrap");
+          if (w) w.style.transition = "";
+          document.body.classList.remove("lane-tracking");
+        });
         // the bar lands with the same little bounce it uses on an edge change
         DS.overshoot(nav);
       };
@@ -1389,7 +1415,18 @@
         { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },
       ], { duration: 340, easing: "cubic-bezier(0.34, 1.45, 0.64, 1)", fill: "both" });
       // the page expands in step with the collapsing shell
-      if (document.body.dataset.lrdlLane) followLane(cardAnim, card.w + 28, 0);
+      if (document.body.dataset.lrdlLane) {
+        // closing onto a side rail keeps that rail's clearance reserved for the
+        // whole collapse, so the page never flashes full width; a top/bottom
+        // bar reserves nothing, so the column goes to zero
+        let laneTo = 0;
+        if (isVertical(state.edge)) {
+          const wrapEl = document.querySelector(".wrap");
+          const wrapLeft = wrapEl ? wrapEl.getBoundingClientRect().left : 0;
+          laneTo = Math.max(0, Math.round(t.x + w + border() + 24 - wrapLeft));
+        }
+        followLane(cardAnim, card.w + 28, laneTo);
+      }
       cardAnim.onfinish = () => { stopLaneTracking(); done(); };
     }
 
