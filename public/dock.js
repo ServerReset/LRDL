@@ -1767,7 +1767,9 @@
       // animation or a cancelled gesture left it away from its slot
       if (!state.dragging && !state.expanded) requestAnimationFrame(() => recenterBar(false));
     });
-    nav.addEventListener("lostpointercapture", () => { if (drag) cancelDrag(); });
+    // only when the dock itself loses the capture: a child link handing capture
+    // up (the implicit touch capture) must not read as a cancelled drag
+    nav.addEventListener("lostpointercapture", (e) => { if (e.target === nav && drag) cancelDrag(); });
 
     nav.addEventListener("click", (e) => {
       if (suppress) { e.preventDefault(); e.stopPropagation(); }
@@ -1873,6 +1875,8 @@
     let lastBarW = viewport().w;
     function recenterBar(animate) {
       if (state.dragging) return;
+      // never leave a drop preview behind a bar that is not being dragged
+      if (!zone.hidden) { hideZone(); zone.hidden = true; }
       if (state.expanded) { queueReflow(); return; }
       // a different width can change the tier of the *other* shape too
       if (Math.abs(viewport().w - lastBarW) > 2) {
