@@ -35,6 +35,13 @@
   transition: box-shadow 0.2s var(--ease);
 }
 .dock.is-moving { will-change: transform; }
+/* in hand: the bar moves every frame, so a live blur over the page is the most
+   expensive thing on screen — swap it for a solid paper fill while dragging */
+.dock.is-dragging, .dock.is-floating {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  background-image: none;
+}
 .dock.is-morphing { overflow: hidden; }
 
 /* ── the bar: one row of headings, one row of the active heading's children ── */
@@ -125,9 +132,10 @@
   position: fixed; z-index: 59; pointer-events: none;
   display: block; padding: 0;
   border: 2px dashed var(--ink); border-radius: var(--pill);
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  box-shadow: 0 0 0 8px color-mix(in srgb, var(--sun) 18%, transparent);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  /* no backdrop-filter: the ghost moves every frame while dragging, and a live
+     blur on a 500px box is what made the drag stutter */
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--sun) 18%, transparent), 0 6px 18px -8px rgba(0,0,0,0.25);
   opacity: 0; overflow: hidden;
   transition: opacity var(--dur) var(--ease), left var(--dur) var(--ease), top var(--dur) var(--ease),
     width var(--dur) var(--ease), height var(--dur) var(--ease);

@@ -216,7 +216,7 @@
     zone.className = "dock-zone";
     zone.hidden = true;
     document.body.appendChild(zone);
-    let zoneAnim = null, zoneRect = null, zoneEdge = null, zoneHideTimer = 0;
+    let zoneAnim = null, zoneRect = null, zoneEdge = null, zoneHideTimer = 0, zoneClones = null;
 
     // pop-ups (phone / below the panel width) get a scrim and pop in place;
     // the wide side panel is docked and never uses it
@@ -762,6 +762,7 @@
 
     /* ── wrap-around reflow ────────────────────────────────────────── */
     let componentEls = [];
+    let dodgeActive = false;
     const DODGE = "[data-lrdl], .section-head, .section-no, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row";
     function refreshComponents() {
       // never dodge the dock's own content: the settings card lives inside the
@@ -815,6 +816,7 @@
       componentEls.forEach((el) => { el.__need = null; });
     }
     function clearAllDodges() {
+      dodgeActive = false;
       // ease every lane back to zero: clearing a dodge is still a move, and a
       // snap here is what made the page widen instantly when the bar floated
       // or a preview ended
@@ -914,7 +916,7 @@
       }
       // floating with no side preview, or a top/bottom pop-up: nothing to dodge
       if (!cfg.dodge || (state.floating && !previewSide) || (popup && !side)) {
-        clearAllDodges();
+        if (dodgeActive) clearAllDodges();
         return;
       }
       if (!side) {
@@ -933,6 +935,7 @@
           if (bottom > d.top - pad && top < d.bottom + pad) {
             want = state.edge === "top" ? Math.max(0, Math.ceil(d.bottom + pad - top)) : Math.max(0, Math.ceil(bottom - (d.top - pad)));
           }
+          if (want > 0) dodgeActive = true;
           if (want !== curY) {
             el.__insetY = want;
             if (want) el.style.setProperty("--lane-y", want + "px"); else el.style.removeProperty("--lane-y");
@@ -992,6 +995,7 @@
           ? Math.max(0, Math.ceil(d.right + pad - left))
           : Math.max(0, Math.ceil(right - (d.left - pad)));
         const want = el.__need || 0;
+        if (want > 0) dodgeActive = true;
         if (want !== curX) {
           el.__insetX = want;
           if (want) {
@@ -1430,15 +1434,15 @@
     }
 
     /* ── drop preview ──────────────────────────────────────────────── */
-    function edgeNear(x, y) {
-      const m = 110;
+    // Which edge would this point drop on? One rule for the preview and the
+    // drop, so the ghost can never show a different slot from the one you get.
+    function edgeUnder(x, y, m = 110) {
       const s = insets();
       const { w: vw, h: vh } = viewport();
-      if (x < s.l + m) return "left";
-      if (x > vw - s.r - m) return "right";
-      if (y < s.t + m) return "top";
-      if (y > vh - s.b - m) return "bottom";
-      return null;
+      const gaps = { top: y - s.t, bottom: vh - s.b - y, left: x - s.l, right: vw - s.r - x };
+      const nearest = Object.keys(gaps).sort((a, b) => gaps[a] - gaps[b])[0];
+      if (gaps[nearest] > m + (s.t + s.b + s.l + s.r) / 4) return null;
+      return nearest;
     }
     // measure the bar as it will be at `edge` (orientation + collapse tier),
     // then put the live bar back exactly as it was — no paint happens in between
@@ -1471,17 +1475,21 @@
       return { x: t.x, y: t.y, w: dims.w, h: dims.h, vertical: isVertical(edge) };
     }
     function zoneContent(vertical) {
-      // a live copy of the bar itself, so the ghost shows the shape and the
-      // actual buttons you are about to drop
-      const bar = nav.querySelector(".dock-bar");
-      if (!bar) return;
-      zone.innerHTML = "";
-      const copy = bar.cloneNode(true);
-      copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
-      copy.querySelectorAll("[aria-controls],[aria-expanded],[tabindex]").forEach((n) => {
-        n.removeAttribute("aria-controls"); n.removeAttribute("aria-expanded"); n.removeAttribute("tabindex");
-      });
-      zone.appendChild(copy);
+      // a copy of the bar itself, built once per drag and re-shaped by CSS —
+      // no DOM churn while the pointer moves between slots
+      if (!zoneClones) {
+        const bar = nav.querySelector(".dock-bar");
+        if (!bar) return;
+        const copy = bar.cloneNode(true);
+        copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+        copy.querySelectorAll("[aria-controls],[aria-expanded],[tabindex]").forEach((n) => {
+          n.removeAttribute("aria-controls"); n.removeAttribute("aria-expanded"); n.removeAttribute("tabindex");
+        });
+        zoneClones = copy;
+        zone.replaceChildren(copy);
+      } else if (zone.firstElementChild !== zoneClones) {
+        zone.replaceChildren(zoneClones);
+      }
       zone.classList.toggle("is-vertical", vertical);
     }
     function showZone(edge) {
@@ -1558,6 +1566,7 @@
       nav.classList.add("no-anim");
       setBox(nx, ny);
       pos.x = nx; pos.y = ny;
+      moveHighlight(activeNow(), true);
       if (animate && !DS.motionOff()) {
         const a = nav.animate([
           { width: before.width + "px", height: before.height + "px", transform: `translate(${nx}px, ${ny}px)` },
@@ -1618,6 +1627,7 @@
         fit();
         const w = nav.offsetWidth, h = nav.offsetHeight;
         pos.w = w; pos.h = h;
+        moveHighlight(activeNow(), true);
         if (!DS.motionOff()) {
           nav.animate([
             { width: from.width + "px", height: from.height + "px" },
@@ -1661,6 +1671,7 @@
       drag.t = performance.now();
       state.dragging = true;
       nav.classList.add("is-dragging");
+      zoneClones = null;   // rebuild the ghost once for this drag
       floatOn();
       DS.haptic([10, 20, 10]);
       try { nav.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1677,7 +1688,7 @@
       nav.classList.add("no-anim");
       setBox(x, y);
       pos.x = x; pos.y = y;
-      preview(edgeNear(e.clientX, e.clientY));
+      preview(edgeUnder(e.clientX, e.clientY));
       // the floating bar no longer owns a lane unless it is over a slot, so
       // re-check on every move: the page must widen (eased) as it leaves
       queueAlong();
@@ -1708,6 +1719,7 @@
     document.addEventListener("pointerup", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved;
+      const chosen = state.previewEdge || chooseEdge(e.clientX, e.clientY);
       drag = null;
       state.dragging = false;
       nav.classList.remove("is-dragging", "no-anim");
@@ -1716,7 +1728,7 @@
       if (!moved) return;
       suppress = true;
       setTimeout(() => { suppress = false; }, 200);
-      applyTarget(chooseEdge(e.clientX, e.clientY), true);
+      applyTarget(chosen, true);
       DS.haptic([12, 24, 8]);
     });
 
