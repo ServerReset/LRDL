@@ -1744,13 +1744,30 @@
       DS.haptic([12, 24, 8]);
     });
 
-    document.addEventListener("pointercancel", () => {
+    // A cancelled gesture (the OS took the touch — back-swipe, notification
+    // shade, app switch) used to leave the bar stranded wherever the finger
+    // was: wide, mid-page, no edge. Cancel means undo: put it back on the edge
+    // it came from.
+    function cancelDrag() {
+      if (!drag) return;
+      const moved = drag.moved;
       drag = null;
       state.dragging = false;
+      cancelShapeAnim();
       nav.classList.remove("is-dragging", "no-anim");
       floatOff();
-      preview(null);
+      preview(null, moved);
+      if (moved) applyTarget(state.edge, true);
+      else queueSpy();
+    }
+    document.addEventListener("pointercancel", cancelDrag);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { cancelDrag(); return; }
+      // coming back from the background: re-place the bar if a paused
+      // animation or a cancelled gesture left it away from its slot
+      if (!state.dragging && !state.expanded) requestAnimationFrame(() => recenterBar(false));
     });
+    nav.addEventListener("lostpointercapture", () => { if (drag) cancelDrag(); });
 
     nav.addEventListener("click", (e) => {
       if (suppress) { e.preventDefault(); e.stopPropagation(); }
