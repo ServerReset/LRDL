@@ -185,6 +185,16 @@
   backdrop-filter: var(--glass-blur);
   pointer-events: none;
 }
+/* the contents is a dense list: a near-opaque paper surface, so the page's
+   own headings can't ghost through the chapter rail and read as clipped text */
+.dock.is-expanded[data-mode="outline"]::before {
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
+  background-image: none;
+}
+.dock.is-expanded[data-mode="outline"] .outline-top {
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+}
+.dock.is-expanded[data-mode="outline"] .outline-now { background: var(--paper); }
 .dock.is-expanded .dock-bar {
   position: absolute; left: 7px; top: 7px; width: max-content;
   opacity: 0; pointer-events: none;
@@ -472,8 +482,8 @@ html.no-motion .outline-chapter { transition: none; }
 }
 .dock-outline.is-dual .outline-chapters {
   display: flex; flex-direction: column; gap: 3px;
-  position: relative; min-height: 0; overflow: auto;
-  padding: 2px 0 6px; scrollbar-width: thin;
+  position: relative; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 2px 1px 6px; scrollbar-width: thin;
 }
 .dock-outline.is-dual .outline-detail { min-height: 0; overflow: auto; padding-right: 2px; }
 .outline-chapter-list { display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 1; }

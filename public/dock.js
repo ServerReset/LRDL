@@ -1452,6 +1452,7 @@
     function showZone(e) {
       if (!zone) return;
       if (zone.dataset.edge !== e) {
+        const from = zone.hidden ? null : zone.getBoundingClientRect();
         zone.dataset.edge = e;
         const v = isVertical(e);
         const size = measureBarFor(e);
@@ -1465,6 +1466,14 @@
         zone.style.width = dims.w + "px";
         zone.style.height = dims.h + "px";
         zone.classList.toggle("is-vertical", v);
+        // the preview morphs between the horizontal and vertical slots, so it
+        // shows the shape you would get instead of jumping to it
+        if (from && !DS.motionOff()) {
+          zone.animate([
+            { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" },
+            { left: t.x + "px", top: t.y + "px", width: dims.w + "px", height: dims.h + "px" },
+          ], { duration: 220, easing: "cubic-bezier(0.3, 1.1, 0.4, 1)" });
+        }
         DS.haptic(6);
       }
       if (zone.hidden) {
