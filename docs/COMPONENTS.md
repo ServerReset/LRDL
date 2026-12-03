@@ -564,6 +564,30 @@ UI.component("div", { cls: "panel thing", html: "…" }); // data-lrdl included
 // or a factory returning markup that uses the standard classes + data-lrdl
 ```
 
+## Floating windows (panes, pop-ups, dialogs)
+
+Every floating window — the contents card, the settings card/popover, a modal —
+shares three rules:
+
+- **One spring.** Opening and closing animate width, height and travel with the
+  bar's own spring (`cubic-bezier(0.34, 1.5, 0.64, 1)` and the overshoot
+  `1.56` on travel), and the bar lands with the same `DS.overshoot` bounce it
+  uses on an edge change. There is no separate "pop-up" motion language.
+- **One history entry.** `DS.overlay.push(id, close)` records a history entry;
+  Back closes the newest window instead of leaving the page. Closing by hand
+  gives the entry back (`DS.overlay.drop`), so one Back press = one window.
+  `DS.overlay.setHash("#id")` lets a chapter click write the hash without
+  losing it to the closing entry.
+- **One blur ramp.** The edge bands are progressive: a light `blur(2px)` across
+  the band, `blur(7px)` through the middle, `blur(16px)` only at the edge —
+  each masked with its own gradient — so the fade never ends in a hard line.
+
+```js
+DS.overlay.push("panel:1", () => close());   // open
+DS.overlay.drop("panel:1");                  // close by hand (gives the entry back)
+DS.overlay.open("panel:1");                  // is it open?
+```
+
 ## Interaction (one language, every control)
 
 | state | what happens |
