@@ -417,7 +417,8 @@
       if (!el) return;
       spyLocked = performance.now() + 900;
       el.scrollIntoView({ behavior: DS.motionOff() ? "auto" : "smooth", block: "start" });
-      try { history.replaceState(null, "", "#" + idOf(item)); } catch (_) {}
+      if (DS.overlay) DS.overlay.setHash("#" + idOf(item));
+      else { try { history.replaceState(null, "", "#" + idOf(item)); } catch (_) {} }
       // after the smooth scroll lands, re-read the hierarchy so the clicked
       // subheading is the one that ends up marked
       clearTimeout(goTo._t);
@@ -1257,6 +1258,7 @@
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
       trap.activate();
       DS.haptic(6);
+      if (DS.overlay) DS.overlay.push("dock", () => closeCard(true));
       if (DS.motionOff()) {
         nav.classList.add("is-settled");
         markCurrent();
@@ -1266,14 +1268,17 @@
       }
       cancelCardMotion();
       nav.classList.add("is-animating");
+      // the same spring the bar rides when it changes edge: it overshoots
+      // the slot, then settles — no separate "pop-up" motion language
       cardAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", borderRadius: startRadius },
         { width: card.w + "px", height: card.h + "px", borderRadius: "22px" },
-      ], { duration: 300, easing: "cubic-bezier(0.22, 0.9, 0.24, 1)", fill: "both" });
+      ], { duration: 340, easing: "cubic-bezier(0.34, 1.5, 0.64, 1)", fill: "both" });
       cardMove = nav.animate([
         { transform: `translate(${from.left}px, ${from.top}px)` },
         { transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 380, easing: "cubic-bezier(0.34, 1.52, 0.5, 1)", fill: "both" });
+      ], { duration: 380, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "both" });
+      DS.overshoot(nav);
       settledTimer = setTimeout(() => nav.classList.add("is-settled"), 70);
       // the lane reflow moves the page headings; wait for it before deciding
       // which row is current and scrolling the list to it
@@ -1323,15 +1328,16 @@
       cardAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 260, easing: "cubic-bezier(0.3, 1.05, 0.36, 1)", fill: "both" });
+      ], { duration: 300, easing: "cubic-bezier(0.34, 1.5, 0.64, 1)", fill: "both" });
       cardAnim.onfinish = () => {
         try { cardAnim.cancel(); } catch (_) {}
         cardAnim = null;
         applyBody();
       };
     }
-    function closeCard() {
+    function closeCard(fromHistory) {
       if (!state.expanded) return;
+      if (!fromHistory && DS.overlay) DS.overlay.drop("dock");
       stopFollow();
       const from = nav.getBoundingClientRect();
       const card = { w: pos.w, h: pos.h, x: pos.x, y: pos.y };
@@ -1370,6 +1376,8 @@
         animateDodge();
         moveHighlight(activeNow(), true);
         reflect();
+        // the bar lands with the same little bounce it uses on an edge change
+        DS.overshoot(nav);
       };
       reflect();
       if (DS.motionOff()) { done(); return; }
@@ -1380,7 +1388,7 @@
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
         { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },
-      ], { duration: 300, easing: "cubic-bezier(0.3, 1.05, 0.3, 1)", fill: "both" });
+      ], { duration: 340, easing: "cubic-bezier(0.34, 1.45, 0.64, 1)", fill: "both" });
       // the page expands in step with the collapsing shell
       if (document.body.dataset.lrdlLane) followLane(cardAnim, card.w + 28, 0);
       cardAnim.onfinish = () => { stopLaneTracking(); done(); };

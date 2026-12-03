@@ -544,6 +544,52 @@
   // Universal overshoot: every expand/collapse ends with the same tiny bounce.
   // A WAAPI animation on the independent `scale` property, so it composes with
   // any transform/animation the component already has.
+  // ── overlay history ────────────────────────────────────────────────
+  // Every floating window owns exactly one history entry: Back closes the
+  // window instead of leaving the page, and closing by hand hands that entry
+  // back. The stack keeps nested windows ordered, so one Back closes the
+  // newest one only.
+  const layers = [];
+  let swallowPop = 0, keepHash = "";
+  function flushHash() {
+    if (!keepHash) return;
+    try { history.replaceState(history.state, "", keepHash); } catch (_) {}
+    keepHash = "";
+  }
+  const overlay = {
+    push(id, close) {
+      if (layers.some((l) => l.id === id)) return;
+      layers.push({ id, close });
+      try { history.pushState({ lrdlLayer: id }, ""); } catch (_) {}
+    },
+    drop(id) {
+      const i = layers.findIndex((l) => l.id === id);
+      if (i < 0 || i !== layers.length - 1) return false;
+      layers.pop();
+      swallowPop++;
+      try { history.back(); } catch (_) { swallowPop--; flushHash(); }
+      return true;
+    },
+    setHash(hash) {
+      if (swallowPop > 0) { keepHash = hash || ""; return; }
+      try { history.replaceState(history.state, "", hash || ""); } catch (_) {}
+    },
+    open(id) { return layers.some((l) => l.id === id); },
+  };
+  window.addEventListener("popstate", () => {
+    if (swallowPop > 0) { swallowPop--; flushHash(); return; }
+    const top = layers.pop();
+    if (top) top.close();
+  });
+  // a reload restores our entry: drop the marker, never a layer we can't see
+  window.addEventListener("load", () => {
+    try {
+      if (history.state && history.state.lrdlLayer) history.replaceState(null, "", location.href);
+    } catch (_) {}
+  });
+  DS.overlay = overlay;
+  UI.overlay = overlay;
+
   DS.overshoot = (el) => {
     if (!el || DS.motionOff() || typeof el.animate !== "function") return;
     if (el._ov) { try { el._ov.cancel(); } catch (_) {} }
@@ -1125,14 +1171,16 @@
     const dlg = m.querySelector(".modal");
     m._trap = DS.a11y.focusTrap(dlg, { onEscape: () => closeModal(id), returnTo: document.activeElement });
     m._trap.activate(); DS.haptic(6); DS.overshoot(dlg);
+    overlay.push("modal:" + id, () => closeModal(id, true));
   }
-  function closeModal(id) {
+  function closeModal(id, fromHistory) {
     const m = document.getElementById(id); if (!m || m.hidden) return;
+    if (!fromHistory) overlay.drop("modal:" + id);
     if (m._trap) { m._trap.deactivate(); m._trap = null; }
     if (DS.motionOff()) { m.hidden = true; m.classList.remove("closing"); return; }
     m.classList.add("closing");
     clearTimeout(m._closeT);
-    m._closeT = setTimeout(() => { m.hidden = true; m.classList.remove("closing"); }, 160);
+    m._closeT = setTimeout(() => { m.hidden = true; m.classList.remove("closing"); }, 300);
   }
   UI.openModal = openModal;
   UI.closeModal = closeModal;

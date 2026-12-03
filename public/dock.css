@@ -438,30 +438,50 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease),
   background: color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 999px;
 }
 .outline-scroll { padding: 6px 0 18px; }
-/* edge blur: a soft band that appears only while there is content to scroll
-   toward, with padding under it so nothing rests inside the blur */
+/* the soft band that shows while there is more to scroll toward.
+   The blur is progressive, not one flat pane: three stacked backdrop layers —
+   the strongest only at the edge, a medium one through the middle, a light one
+   that carries the band onto the content, so it never ends in a hard line. */
 .edge-fade {
-  position: absolute; left: 0; right: 0; height: 44px; z-index: 5;
+  position: absolute; left: 0; right: 0; height: 60px; z-index: 5;
   pointer-events: none; opacity: 0;
-  transition: opacity 0.2s var(--ease);
-  -webkit-backdrop-filter: blur(9px) saturate(1.3);
-  backdrop-filter: blur(9px) saturate(1.3);
+  transition: opacity 0.22s var(--ease);
+  --edge-paper: color-mix(in srgb, var(--paper) 92%, transparent);
+  --edge-mid: color-mix(in srgb, var(--paper) 26%, transparent);
+  -webkit-backdrop-filter: blur(2px) saturate(1.15);
+  backdrop-filter: blur(2px) saturate(1.15);
 }
+.edge-fade::before,
+.edge-fade::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+}
+/* the middle of the ramp: a heavier blur than the base, fading before the end */
+.edge-fade::before { -webkit-backdrop-filter: blur(7px) saturate(1.35); backdrop-filter: blur(7px) saturate(1.35); }
+/* the edge itself: the full blur, gone by the time the band reaches content */
+.edge-fade::after { -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
 .edge-fade.is-top {
   top: 0;
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--paper) 92%, transparent),
-    color-mix(in srgb, var(--paper) 30%, transparent) 65%, transparent);
-  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
-  mask-image: linear-gradient(180deg, #000 55%, transparent);
+  background: linear-gradient(180deg, var(--edge-paper), var(--edge-mid) 58%, transparent);
+}
+.edge-fade.is-top::before {
+  -webkit-mask-image: linear-gradient(180deg, #000 0 30%, transparent 76%);
+  mask-image: linear-gradient(180deg, #000 0 30%, transparent 76%);
+}
+.edge-fade.is-top::after {
+  -webkit-mask-image: linear-gradient(180deg, #000 0 9%, transparent 42%);
+  mask-image: linear-gradient(180deg, #000 0 9%, transparent 42%);
 }
 .edge-fade.is-bottom {
   bottom: 0;
-  background: linear-gradient(0deg,
-    color-mix(in srgb, var(--paper) 92%, transparent),
-    color-mix(in srgb, var(--paper) 30%, transparent) 65%, transparent);
-  -webkit-mask-image: linear-gradient(0deg, #000 55%, transparent);
-  mask-image: linear-gradient(0deg, #000 55%, transparent);
+  background: linear-gradient(0deg, var(--edge-paper), var(--edge-mid) 58%, transparent);
+}
+.edge-fade.is-bottom::before {
+  -webkit-mask-image: linear-gradient(0deg, #000 0 30%, transparent 76%);
+  mask-image: linear-gradient(0deg, #000 0 30%, transparent 76%);
+}
+.edge-fade.is-bottom::after {
+  -webkit-mask-image: linear-gradient(0deg, #000 0 9%, transparent 42%);
+  mask-image: linear-gradient(0deg, #000 0 9%, transparent 42%);
 }
 .edge-fade.is-on { opacity: 1; }
 
