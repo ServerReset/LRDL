@@ -1459,6 +1459,10 @@
     function beginShapeAnim(fromW, fromH, toW, toH, fromCx, fromCy) {
       cancelShapeAnim();
       nav.classList.add("is-shape-morphing");
+      const maxW = Math.max(120, viewport().w - 12);
+      const maxH = Math.max(80, viewport().h - 12);
+      toW = Math.min(toW, maxW);
+      toH = Math.min(toH, maxH);
       shapeAnim = { t0: performance.now(), dur: 260, fromW, fromH, toW, toH, fromCx, fromCy };
       const tick = () => {
         const a = shapeAnim;
@@ -1520,7 +1524,20 @@
       fit();
       state.edge = savedEdge;
       if (!edge) nav.dataset.edge = savedEdge;
-      const w = nav.offsetWidth, h = nav.offsetHeight;
+      let w = nav.offsetWidth, h = nav.offsetHeight;
+      const availW = Math.max(160, viewport().w - 16);
+      const availH = Math.max(120, viewport().h - 16);
+      if (w > availW || h > availH) {
+        // the cached size was measured in a wider/taller viewport: re-fit this
+        // shape here (this is what condensed the bar on a phone)
+        state.edge = measureEdge;
+        nav.dataset.edge = edge || savedEdge;
+        void nav.offsetWidth;
+        fit();
+        state.edge = savedEdge;
+        if (!edge) nav.dataset.edge = savedEdge;
+        w = nav.offsetWidth; h = nav.offsetHeight;
+      }
       sizeCache[vertical] = { w, h };
       pos.w = w; pos.h = h;
       const s = insets();
@@ -1592,6 +1609,7 @@
       layoutAlong(true);
       if (wasV) {
         nav.classList.remove("is-vertical");
+        void nav.offsetWidth;      // apply the horizontal layout before measuring
         fit();
         const w = nav.offsetWidth, h = nav.offsetHeight;
         pos.w = w; pos.h = h;
@@ -1812,9 +1830,15 @@
       follow.raf = requestAnimationFrame(tick);
     }
     // the viewport changed size: re-measure, retarget, and let the spring run
+    let lastBarW = viewport().w;
     function recenterBar(animate) {
       if (state.dragging) return;
       if (state.expanded) { queueReflow(); return; }
+      // a different width can change the tier of the *other* shape too
+      if (Math.abs(viewport().w - lastBarW) > 2) {
+        lastBarW = viewport().w;
+        sizeCache[!isVertical()] = null;
+      }
       const from = nav.getBoundingClientRect();
       if (snapAnim) {
         try { snapAnim.cancel(); } catch (_) {}
