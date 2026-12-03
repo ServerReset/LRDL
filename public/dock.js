@@ -813,10 +813,11 @@
       // class makes the dodge pass think a live target is nested under it
       document.querySelectorAll(".lrdl-lane-target").forEach((el) => {
         if (keep.has(el)) return;
-        el.classList.remove("lrdl-lane-target", "beside-left", "beside-right");
-        el.style.removeProperty("--lane-x");
-        el.__insetX = 0;
+        el.classList.remove("lrdl-lane-target");
         el.__need = null;
+        if (el.__insetX) releaseDodge(el);
+        else { el.classList.remove("beside-left", "beside-right"); el.style.removeProperty("--lane-x"); }
+        if (el.__insetY) releaseDodgeY(el);
       });
       componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));
       dodgeEpoch += 1;
@@ -827,14 +828,32 @@
       componentEls.forEach((el) => { el.__need = null; });
     }
     function clearAllDodges() {
+      // ease every lane back to zero: clearing a dodge is still a move, and a
+      // snap here is what made the page widen instantly when the bar floated
+      // or a preview ended
       document.querySelectorAll(".beside-left, .beside-right, .beside-top, .beside-bottom").forEach(clearDodge);
       componentEls.forEach((el) => {
-        el.__insetX = 0;
-        el.__insetY = 0;
         el.__need = null;
-        if (!el.__clearDodge) el.style.removeProperty("--lane-x");
-        el.style.removeProperty("--lane-y");
+        if (el.__insetX) { releaseDodge(el); return; }
+        if (el.__insetY) { releaseDodgeY(el); return; }
+        if (!el.__clearDodge && !el.__clearDodgeY) {
+          el.style.removeProperty("--lane-x");
+          el.style.removeProperty("--lane-y");
+        }
       });
+    }
+    function releaseDodgeY(el) {
+      el.__insetY = 0;
+      el.style.setProperty("--lane-y", "0px");
+      el.__clearDodgeY = true;
+      clearTimeout(el.__clearTimerY);
+      el.__clearTimerY = setTimeout(() => {
+        if ((el.__insetY || 0) === 0) {
+          el.style.removeProperty("--lane-y");
+          el.classList.remove("beside-top", "beside-bottom");
+          el.__clearDodgeY = false;
+        }
+      }, 240);
     }
     function releaseDodge(el) {
       el.__insetX = 0;
@@ -860,7 +879,8 @@
         return true;
       }
       if (el.classList.contains("beside-left") || el.classList.contains("beside-right")) {
-        if (performance.now() < dodgeAnimUntil) {
+        // a release already in flight keeps the class until its lane reaches 0
+        if (el.__clearDodge || performance.now() < dodgeAnimUntil) {
           el.style.setProperty("--lane-x", "0px");
           el.__clearDodge = true;
         } else {
@@ -1557,6 +1577,9 @@
       const from = nav.getBoundingClientRect();
       const wasV = isVertical();
       nav.classList.add("is-floating");
+      // the bar is off its edge now: let the page widen as it leaves, instead
+      // of staying compressed until the drop
+      layoutAlong(true);
       if (wasV) {
         nav.classList.remove("is-vertical");
         fit();
@@ -1622,6 +1645,9 @@
       setBox(x, y);
       pos.x = x; pos.y = y;
       preview(edgeNear(e.clientX, e.clientY));
+      // the floating bar no longer owns a lane unless it is over a slot, so
+      // re-check on every move: the page must widen (eased) as it leaves
+      queueAlong();
     }
 
     nav.addEventListener("pointerdown", (e) => {

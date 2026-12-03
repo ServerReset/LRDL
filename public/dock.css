@@ -387,8 +387,9 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
    transition on the !important margin would be overridden by the cascade; a
    transition on the variable is not.) */
 @property --lane-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-.lrdl-lane-target { transition: --lane-x 0.22s var(--ease); }
-html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease); }
+@property --lane-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.lrdl-lane-target { transition: --lane-x 0.22s var(--ease), --lane-y 0.22s var(--ease); }
+html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease), --lane-y 0.38s var(--ease); }
 .beside-left {
   margin-left: calc(var(--base-ml, 0px) + var(--lane-x, 0px)) !important;
   max-width: min(var(--base-max, 100%), calc(100% - var(--lane-x, 0px))) !important;
