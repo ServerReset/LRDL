@@ -520,6 +520,12 @@
       highlight.style.transform = `translate(${link.offsetLeft + inset}px, ${link.offsetTop + inset}px)`;
       if (instantMove) { void highlight.offsetWidth; highlight.style.transition = ""; }
     }
+    // the ink pill belongs to the item: whenever the bar re-lays itself out
+    // (shape flip, tier change, resize), re-pin it to the active link
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => { const a = activeNow(); if (a) moveHighlight(a, true); });
+      ro.observe(bar);
+    }
     function setActive(link, animate) {
       if (!link) return;
       itemsEl.querySelectorAll(".dock-link").forEach((a) => {
@@ -1481,6 +1487,7 @@
         const bar = nav.querySelector(".dock-bar");
         if (!bar) return;
         const copy = bar.cloneNode(true);
+        copy.querySelectorAll(".dock-highlight").forEach((n) => n.remove());
         copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
         copy.querySelectorAll("[aria-controls],[aria-expanded],[tabindex]").forEach((n) => {
           n.removeAttribute("aria-controls"); n.removeAttribute("aria-expanded"); n.removeAttribute("tabindex");
