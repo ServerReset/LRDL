@@ -907,8 +907,8 @@
   // ── media: photos, carousel, players, inline file viewers ──────────
   // The shape language is Material-3-expressive (large radii, tonal fills,
   // soft elevation) wearing LRDL's palette and type.
-  UI.photoTile = ({ src = "", alt = "", label = "", meta = "", tone = "", cls = "" } = {}) =>
-    `<figure class="photo-tile ${tone} ${cls}" data-lrdl>
+  UI.photoTile = ({ src = "", alt = "", label = "", meta = "", cls = "" } = {}) =>
+    `<figure class="photo-tile ${cls}" data-lrdl>
       <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">
       ${label || meta ? `<figcaption><b>${esc(label)}</b>${meta ? `<span>${esc(meta)}</span>` : ""}</figcaption>` : ""}
     </figure>`;

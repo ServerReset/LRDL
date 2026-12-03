@@ -201,6 +201,46 @@ UI.hero({
 It reflows to a single column by the container's own width, so a docked side
 panel stacks it instead of squeezing it.
 
+## Media
+
+Photos, players and local files, in the same palette and type. Geometry follows
+Material 3 expressive — large radii, tonal fills, a soft lift — but every colour
+is a token.
+
+```js
+UI.photoTile({ src, alt, label, meta, cls })
+// 4:3 by default (add cls: "is-wide" for 16:9), gradient caption band
+
+UI.photoCarousel({ id, items, label })
+// items: [{ src, alt, label, meta }] — snap scroll; arrows page it and
+// disable at the ends. Slides are 44% wide on desktop, 58/78/84% as it narrows.
+
+UI.mediaPlayer({ title, artist, art, time, total, cls })
+// now-playing card; the centre button toggles .is-playing and animates the fill
+
+UI.audioPlayer({ src, title, artist, art, cls })
+// art + native <audio controls>; no art gives the note glyph
+
+UI.fileViewer({ src, name, kind, size, note, cls })
+// kind: image | audio | text | pdf | other
+// image → contained preview (max 340px), audio → native controls,
+// text/pdf → inline iframe, other → blank state. Header always carries the
+// kind badge, the name, the size and an Open link.
+```
+
+Players and carousels are inert markup until `UI.wireMedia()` runs; it delegates
+the arrow clicks and play toggles and is idempotent (safe to call again after
+injecting more markup). `app.js` calls it once the sections exist.
+
+```js
+UI.wireMedia();          // arrows, play/pause, scroll-state
+window.dispatchEvent(new Event("lrdl:media"));   // re-wire after new markup
+```
+
+Everything is same-origin and local — no uploads, no third-party embeds. The
+page supplies files; the components never fetch on their own beyond the lazy
+images and the media elements themselves.
+
 ## Layout & page sections
 
 A deliberately **small** set — fewer, higher-quality components, not a kitchen
