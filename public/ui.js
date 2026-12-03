@@ -655,6 +655,78 @@
     }
   };
 
+  // ── scroll reveal ──────────────────────────────────────────────────
+  // Components fade/rise in as they enter the viewport and ease back out when
+  // they leave it, in the direction they left. Call it once after the markup
+  // exists (and in the same task, so nothing paints hidden first).
+  DS.revealOnScroll = (root = document, opts = {}) => {
+    const doc = root.documentElement || root;
+    const reduce = DS.motionOff() ||
+      (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (reduce || !("IntersectionObserver" in window)) {
+      doc.classList.remove("reveal-on");
+      return;
+    }
+    const SEL = opts.selector || [
+      "[data-lrdl]",
+      ".section-head", ".section-lead", ".section-note", ".section-no",
+      ".group-head", ".group-lead", ".demo-head",
+      ".masthead", ".lede", ".actions", ".hero-foot",
+    ].join(", ");
+    const skip = ".dock, .modal-backdrop, .toast, .brandbar, .skip, [hidden]";
+    const all = [...root.querySelectorAll(SEL)].filter((el) => {
+      if (el.closest(skip)) return false;
+      const cs = getComputedStyle(el);
+      return cs.position !== "fixed" && cs.position !== "sticky" && cs.display !== "none";
+    });
+    // animate the outermost component only: a button inside a revealed card
+    // must not start its own separate entrance
+    const set = new Set(all);
+    const list = all.filter((el) => {
+      for (let p = el.parentElement; p; p = p.parentElement) if (set.has(p)) return false;
+      return true;
+    });
+    if (!list.length) return;
+    list.forEach((el) => el.setAttribute("data-reveal", ""));
+
+    const show = (el, delay) => {
+      if (delay) el.style.setProperty("--rev-delay", delay + "ms");
+      el.classList.remove("is-out");
+      el.classList.add("is-in");
+      clearTimeout(el._revTimer);
+      el._revTimer = setTimeout(() => el.style.removeProperty("--rev-delay"), 1400);
+    };
+    const io = new IntersectionObserver((entries) => {
+      let k = 0;
+      entries.forEach((e) => {
+        const el = e.target;
+        if (e.isIntersecting) {
+          show(el, Math.min(k++, 5) * 45);
+        } else if (el.classList.contains("is-in")) {
+          // leave the way it went: up through the top, down under the fold
+          const r = el.getBoundingClientRect();
+          el.style.setProperty("--rev-out", (r.bottom <= 0 ? -16 : 18) + "px");
+          el.classList.remove("is-in");
+          el.classList.add("is-out");
+        }
+      });
+    }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
+    list.forEach((el) => io.observe(el));
+    doc.classList.add("reveal-on");
+    // safety net: anything above the fold that the observer somehow missed
+    // (deep hash landing, bfcache restore) is shown, never left invisible
+    const sweep = () => {
+      list.forEach((el) => {
+        if (el.classList.contains("is-in")) return;
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight * 0.94) show(el, 0);
+      });
+    };
+    addEventListener("scroll", () => { clearTimeout(doc._revT); doc._revT = setTimeout(sweep, 260); }, { passive: true });
+    addEventListener("resize", sweep, { passive: true });
+    setTimeout(sweep, 900);
+  };
+
   DS.countUp = (el, to, dur = 700) => {
     if (DS.motionOff() || !Number.isFinite(to) || to <= 0) { if (el) el.textContent = to; return; }
     const t0 = performance.now();
