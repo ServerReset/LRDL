@@ -218,7 +218,7 @@
     zone.className = "dock-zone";
     zone.hidden = true;
     document.body.appendChild(zone);
-    let zoneAnim = null, zoneRect = null, zoneEdge = null, zoneHideTimer = 0, zoneClones = null;
+    let zoneAnim = null, zoneRect = null, zoneEdge = null, zoneHideTimer = 0;
 
     // pop-ups (phone / below the panel width) get a scrim and pop in place;
     // the wide side panel is docked and never uses it
@@ -1398,22 +1398,9 @@
       return { x: t.x, y: t.y, w: dims.w, h: dims.h, vertical: isVertical(edge) };
     }
     function zoneContent(vertical) {
-      // a copy of the bar itself, built once per drag and re-shaped by CSS —
-      // no DOM churn while the pointer moves between slots
-      if (!zoneClones) {
-        const bar = nav.querySelector(".dock-bar");
-        if (!bar) return;
-        const copy = bar.cloneNode(true);
-        copy.querySelectorAll(".dock-highlight").forEach((n) => n.remove());
-        copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
-        copy.querySelectorAll("[aria-controls],[aria-expanded],[tabindex]").forEach((n) => {
-          n.removeAttribute("aria-controls"); n.removeAttribute("aria-expanded"); n.removeAttribute("tabindex");
-        });
-        zoneClones = copy;
-        zone.replaceChildren(copy);
-      } else if (zone.firstElementChild !== zoneClones) {
-        zone.replaceChildren(zoneClones);
-      }
+      // the preview is an empty frame: it shows the shape and the exact slot,
+      // not a copy of the bar (icons in a drop zone read as a second bar)
+      if (zone.firstElementChild) zone.replaceChildren();
       zone.classList.toggle("is-vertical", vertical);
     }
     function showZone(edge) {
@@ -1671,7 +1658,6 @@
       state.dragging = true;
       cancelShapeAnim();
       nav.classList.add("is-dragging");
-      zoneClones = null;   // rebuild the ghost once for this drag
       floatOn();
       DS.haptic([10, 20, 10]);
       try { nav.setPointerCapture(e.pointerId); } catch (_) {}
