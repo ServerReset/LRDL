@@ -715,6 +715,9 @@
       all.forEach((el) => {
         let carrier = el;
         for (let p = el.parentElement; p && p !== document.body && p !== wrapEl; p = p.parentElement) {
+          // the hero is a composition, not one dodge target: lift to its inner
+          // blocks so the masthead can stay at the margin while the copy dodges
+          if (p.classList && (p.classList.contains("header") || p.classList.contains("hero"))) break;
           if (!isLayoutBox(p)) break;
           carrier = p;
         }
