@@ -208,10 +208,15 @@
     const outlineTop = nav.querySelector(".outline-top");
     const closeBtns = [...nav.querySelectorAll(".sheet-close")];
 
+    // The drop preview is a ghost of the bar in its target shape. It is one
+    // element, animated as a box (position + size) from wherever it last was,
+    // so every state change (bar <-> rail, slot <-> slot, hidden <-> shown)
+    // is a morph rather than a jump.
     const zone = document.createElement("div");
     zone.className = "dock-zone";
     zone.hidden = true;
     document.body.appendChild(zone);
+    let zoneAnim = null, zoneRect = null, zoneEdge = null, zoneHideTimer = 0;
 
     // pop-ups (phone / below the panel width) get a scrim and pop in place;
     // the wide side panel is docked and never uses it
@@ -1046,6 +1051,7 @@
     /* ── placement ─────────────────────────────────────────────────── */
     function applyTarget(edge, animate) {
       if (state.dragging) return;
+      stopFollow();
       if (state.expanded) {
         state.edge = edge;
         nav.dataset.edge = edge;
@@ -1253,6 +1259,7 @@
       clearTimeout(outlineTimer);
     }
     function openCard(mode) {
+      stopFollow();
       if (state.expanded) {
         if (state.mode !== mode) switchCard(mode);
         return;
@@ -1368,6 +1375,7 @@
     }
     function closeCard() {
       if (!state.expanded) return;
+      stopFollow();
       const from = nav.getBoundingClientRect();
       const card = { w: pos.w, h: pos.h, x: pos.x, y: pos.y };
       if (trap) { trap.deactivate(); trap = null; }
@@ -1453,49 +1461,66 @@
       state.tier = savedTier;
       return size;
     }
-    function showZone(e) {
-      if (!zone) return;
-      if (zone.dataset.edge !== e) {
-        const wasHidden = zone.hidden;
-        const from = wasHidden ? zone.__rect : zone.getBoundingClientRect();
-        zone.dataset.edge = e;
-        const v = isVertical(e);
-        const size = measureBarFor(e);
-        const dims = {
-          w: Math.min(viewport().w - 32, size.w),
-          h: Math.min(viewport().h - 28, size.h),
-        };
-        const t = targetFor(e, dims.w, dims.h);
-        // when the preview was faded out, paint where it was first so the CSS
-        // transition has a shape to come from — the state change always morphs
-        if (wasHidden && from && !DS.motionOff()) {
-          zone.style.transition = "none";
-          zone.style.left = Math.round(from.left) + "px";
-          zone.style.top = Math.round(from.top) + "px";
-          zone.style.width = Math.round(from.width) + "px";
-          zone.style.height = Math.round(from.height) + "px";
-          zone.hidden = false;
-          void zone.offsetWidth;
-          zone.style.transition = "";
-        }
-        zone.style.left = t.x + "px";
-        zone.style.top = t.y + "px";
-        zone.style.width = dims.w + "px";
-        zone.style.height = dims.h + "px";
-        zone.classList.toggle("is-vertical", v);
-        zone.__rect = { left: t.x, top: t.y, width: dims.w, height: dims.h };
-        DS.haptic(6);
-      }
+    function zoneTarget(edge) {
+      const size = measureBarFor(edge);
+      const dims = {
+        w: Math.min(viewport().w - 32, size.w),
+        h: Math.min(viewport().h - 28, size.h),
+      };
+      const t = targetFor(edge, dims.w, dims.h);
+      return { x: t.x, y: t.y, w: dims.w, h: dims.h, vertical: isVertical(edge) };
+    }
+    function zoneContent(vertical) {
+      // a live copy of the bar itself, so the ghost shows the shape and the
+      // actual buttons you are about to drop
+      const bar = nav.querySelector(".dock-bar");
+      if (!bar) return;
+      zone.innerHTML = "";
+      const copy = bar.cloneNode(true);
+      copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+      copy.querySelectorAll("[aria-controls],[aria-expanded],[tabindex]").forEach((n) => {
+        n.removeAttribute("aria-controls"); n.removeAttribute("aria-expanded"); n.removeAttribute("tabindex");
+      });
+      zone.appendChild(copy);
+      zone.classList.toggle("is-vertical", vertical);
+    }
+    function showZone(edge) {
+      const t = zoneTarget(edge);
+      const shown = !zone.hidden && zone.classList.contains("show");
+      const from = shown ? zone.getBoundingClientRect() : (zoneRect || { left: t.x, top: t.y, width: t.w, height: t.h });
+      const changed = zoneEdge !== edge;
+      zoneEdge = edge;
+      zone.dataset.edge = edge;
+      if (changed) zoneContent(t.vertical);
       zone.hidden = false;
-      if (!zone.classList.contains("show")) {
-        requestAnimationFrame(() => zone.classList.add("show"));
+      clearTimeout(zoneHideTimer);
+      // the resting values are the target; the animation is only the journey
+      zone.style.left = Math.round(t.x) + "px";
+      zone.style.top = Math.round(t.y) + "px";
+      zone.style.width = Math.round(t.w) + "px";
+      zone.style.height = Math.round(t.h) + "px";
+      if (zoneAnim) { try { zoneAnim.cancel(); } catch (_) {} zoneAnim = null; }
+      if (!DS.motionOff() && (Math.abs(from.width - t.w) > 0.5 || Math.abs(from.height - t.h) > 0.5 ||
+          Math.abs(from.left - t.x) > 0.5 || Math.abs(from.top - t.y) > 0.5)) {
+        zoneAnim = zone.animate([
+          { left: Math.round(from.left) + "px", top: Math.round(from.top) + "px", width: Math.round(from.width) + "px", height: Math.round(from.height) + "px" },
+          { left: Math.round(t.x) + "px", top: Math.round(t.y) + "px", width: Math.round(t.w) + "px", height: Math.round(t.h) + "px" },
+        ], { duration: 300, easing: "cubic-bezier(0.32, 1.16, 0.36, 1)", fill: "both" });
+        const a = zoneAnim;
+        a.onfinish = () => { if (zoneAnim === a) { try { a.cancel(); } catch (_) {} zoneAnim = null; } };
       }
+      zoneRect = { left: t.x, top: t.y, width: t.w, height: t.h };
+      requestAnimationFrame(() => zone.classList.add("show"));
+      if (changed) DS.haptic(6);
     }
     function hideZone() {
-      if (!zone) return;
       zone.classList.remove("show");
-      setTimeout(() => { if (!zone.classList.contains("show")) zone.hidden = true; }, 160);
+      clearTimeout(zoneHideTimer);
+      zoneHideTimer = setTimeout(() => {
+        if (!zone.classList.contains("show")) zone.hidden = true;
+      }, 220);
     }
+
     // While the bar is in your hand, holding it over an edge shows that edge's
     // shape: a left/right slot grows the rail, a top/bottom slot lays the bar
     // back out. The drop then only has to place it, not restyle it.
@@ -1656,6 +1681,7 @@
 
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || state.expanded) return;
+      stopFollow();
       if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
       const r = nav.getBoundingClientRect();
       drag = {
@@ -1736,13 +1762,73 @@
     document.addEventListener("scroll", queueAlong, { passive: true, capture: true });
     // the viewport changed size (URL bar, window, rotation): move the bar to
     // its new place right away and let it spring there
+    // ── realtime adaptive placement ─────────────────────────────────
+    // The bar follows its edge with a small spring. Every resize / visual
+    // viewport change retargets it immediately; the spring chases the newest
+    // target frame by frame, so a moving URL bar is tracked, not waited out.
+    const follow = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, raf: 0, on: false };
+    function stopFollow() {
+      if (follow.raf) cancelAnimationFrame(follow.raf);
+      follow.raf = 0;
+      follow.on = false;
+      nav.classList.remove("no-anim");
+    }
+    function followTo(tx, ty) {
+      follow.tx = tx;
+      follow.ty = ty;
+      if (DS.motionOff()) {
+        stopFollow();
+        nav.classList.add("no-anim");
+        setBox(tx, ty);
+        pos.x = tx; pos.y = ty;
+        void nav.offsetWidth;
+        nav.classList.remove("no-anim");
+        return;
+      }
+      const cur = nav.getBoundingClientRect();
+      if (!follow.on) {
+        follow.x = cur.left; follow.y = cur.top;
+        follow.vx = 0; follow.vy = 0;
+        follow.on = true;
+        nav.classList.add("no-anim");
+        // a visible first step in the same frame: the bar starts moving the
+        // instant the new size is known, the spring does the rest
+        follow.x += (tx - follow.x) * 0.2;
+        follow.y += (ty - follow.y) * 0.2;
+        setBox(follow.x, follow.y);
+        pos.x = follow.x; pos.y = follow.y;
+      }
+      if (follow.raf) return;
+      let last = performance.now();
+      const tick = (now) => {
+        const dt = Math.min(2.5, Math.max(0.3, (now - last) / 16.6667));
+        last = now;
+        const k = 0.19, damp = 0.74;
+        follow.vx = (follow.vx + (follow.tx - follow.x) * k) * Math.pow(damp, dt);
+        follow.vy = (follow.vy + (follow.ty - follow.y) * k) * Math.pow(damp, dt);
+        follow.x += follow.vx * dt;
+        follow.y += follow.vy * dt;
+        const done = Math.abs(follow.tx - follow.x) < 0.35 && Math.abs(follow.ty - follow.y) < 0.35 &&
+          Math.abs(follow.vx) < 0.35 && Math.abs(follow.vy) < 0.35;
+        if (done) {
+          setBox(follow.tx, follow.ty);
+          pos.x = follow.tx; pos.y = follow.ty;
+          stopFollow();
+          moveHighlight(activeNow(), true);
+          layoutAlong();
+          return;
+        }
+        setBox(follow.x, follow.y);
+        pos.x = follow.x; pos.y = follow.y;
+        follow.raf = requestAnimationFrame(tick);
+      };
+      follow.raf = requestAnimationFrame(tick);
+    }
+    // the viewport changed size: re-measure, retarget, and let the spring run
     function recenterBar(animate) {
       if (state.dragging) return;
       if (state.expanded) { queueReflow(); return; }
       const from = nav.getBoundingClientRect();
-      // measure the intrinsic layout, not last resize's half-finished width —
-      // but keep the painted position so cancelling the previous spring does
-      // not make the bar jump
       if (snapAnim) {
         try { snapAnim.cancel(); } catch (_) {}
         snapAnim = null;
@@ -1757,27 +1843,24 @@
       state.barH = h;
       sizeCache[isVertical()] = { w, h };
       const t = targetFor(state.edge, w, h);
-      const moved = Math.abs(t.x - pos.x) >= 1 || Math.abs(t.y - pos.y) >= 1 || w !== pos.w || h !== pos.h;
-      pos = { x: t.x, y: t.y, w, h };
-      nav.classList.add("no-anim");
-      setBox(t.x, t.y);
-      void nav.offsetWidth;
-      nav.classList.remove("no-anim");
+      const sizeChanged = Math.abs(w - pos.w) >= 1 || Math.abs(h - pos.h) >= 1;
+      if (sizeChanged && animate && !DS.motionOff()) {
+        if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} }
+        snapAnim = nav.animate([
+          { width: from.width + "px", height: from.height + "px" },
+          { width: w + "px", height: h + "px" },
+        ], { duration: 170, easing: "cubic-bezier(0.3, 1.1, 0.4, 1)" });
+        snapAnim.onfinish = () => { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; };
+      }
+      pos.w = w; pos.h = h;
+      pos.x = t.x; pos.y = t.y;
       applyBody();
-      if (!moved) return;
       layoutAlong(true);
-      if (!animate || DS.motionOff()) { moveHighlight(activeNow(), true); return; }
-      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
-      snapAnim = nav.animate([
-        { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
-        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)` },
-      ], { duration: 260, easing: "cubic-bezier(0.3, 1.14, 0.4, 1)", fill: "both" });
-      snapAnim.onfinish = () => {
-        try { snapAnim.cancel(); } catch (_) {}
-        snapAnim = null;
+      if (Math.abs(t.x - follow.x) < 0.5 && Math.abs(t.y - follow.y) < 0.5 && !sizeChanged) {
         moveHighlight(activeNow(), true);
-        layoutAlong();
-      };
+        return;
+      }
+      followTo(t.x, t.y);
     }
     function reflowCard() {
       if (!state.expanded) return;
