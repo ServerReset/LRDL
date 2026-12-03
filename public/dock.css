@@ -508,13 +508,7 @@ html.no-motion .outline-chapter { transition: none; }
 .outline-chapter.is-selected .outline-chapter-no { color: var(--sun); }
 .outline-chapter.is-selected .outline-chapter-count { border-color: color-mix(in srgb, var(--paper) 40%, transparent); color: color-mix(in srgb, var(--paper) 70%, transparent); }
 
-@media (max-width: 719px) {
-  .outline-body { padding: 8px 16px 16px; }
-  .outline-detail { gap: 0; }
-  .outline-row.lv1 { font-size: 17px; padding: 9px 9px 8px; }
-  .outline-row.lv2 { min-height: 30px; }
-  .outline-row.lv3 { min-height: 24px; }
-}
+
 
 /* a leaf chapter: the detail pane still gives you a way in */
 .outline-jump {
@@ -530,4 +524,23 @@ html.no-motion .outline-chapter { transition: none; }
   .dock-outline.is-dual .outline-body { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
   .outline-chapter { grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px; padding: 7px 4px; font-size: 11px; letter-spacing: -0.01em; }
   .outline-chapter-count { min-width: 18px; height: 17px; padding: 0 4px; font-size: 8px; }
+}
+
+/* the phone pop-up keeps the two panes: rail left, chapter body right */
+@media (max-width: 719px) {
+  /* the same two panes on a phone: a narrow chapter rail beside the body */
+  .dock-outline.is-dual .outline-body {
+    grid-template-columns: 96px minmax(0, 1fr); gap: 8px;
+    padding: 8px 10px 12px;
+  }
+  .outline-chapter { grid-template-columns: 15px minmax(0, 1fr); gap: 4px; padding: 7px 4px; font-size: 10.5px; }
+  .outline-chapter-count { display: none; }
+  .outline-chapter-no { font-size: 8.5px; }
+  .outline-detail { gap: 0; }
+  .outline-detail-head { padding: 2px 4px 7px; }
+  .outline-detail-no { font-size: 22px; }
+  .outline-detail-head b { font-size: 15px; }
+  .outline-detail-head small { font-size: 8px; letter-spacing: 0.1em; }
+  .outline-row.lv2 { grid-template-columns: 40px minmax(0, 1fr); padding-left: 8px; min-height: 28px; }
+  .outline-row.lv3 { grid-template-columns: 40px minmax(0, 1fr); padding-left: 24px; min-height: 24px; }
 }

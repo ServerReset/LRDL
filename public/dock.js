@@ -358,19 +358,6 @@
       const first = state.tree.find((r) => r.children.length);
       return (first && first.id) || (cur && cur.id) || (state.tree[0] && state.tree[0].id) || null;
     }
-    function outlineFlatHtml() {
-      const rows = [];
-      state.tree.forEach((l1, i1) => {
-        const n2 = l1.children.length;
-        const n3 = l1.children.reduce((n, l2) => n + l2.children.length, 0);
-        rows.push(outlineRow(l1, 1, pad2(i1 + 1), n2 || n3 ? n2 + n3 : null));
-        l1.children.forEach((l2, i2) => {
-          rows.push(outlineRow(l2, 2, `${pad2(i1 + 1)}.${pad2(i2 + 1)}`, null));
-          l2.children.forEach((l3) => rows.push(outlineRow(l3, 3, "", null)));
-        });
-      });
-      return rows.join("");
-    }
     function placeChapterPip(first) {
       if (!outlinePip) return;
       const gen = (outlinePip.__gen = (outlinePip.__gen || 0) + 1);
@@ -424,9 +411,10 @@
         });
       });
     }
-    function renderOutline(dualOverride) {
-      const dual = dualOverride == null ? (!!state.cardSide && isWide()) : !!dualOverride;
-      outlinePanel.classList.toggle("is-dual", dual);
+    function renderOutline() {
+      // one shape everywhere: chapters on the left, that chapter's body on the
+      // right — a pop-up on a phone gets the same two panes, not a flat list
+      outlinePanel.classList.add("is-dual");
       const root = activeItem();
       if (!state.outlineChapter || !state.tree.some((r) => r.id === state.outlineChapter)) {
         state.outlineChapter = (root && root.children.length ? root.id : defaultChapter());
@@ -447,24 +435,17 @@
           markCurrent();
         });
       });
-      if (dual) {
-        outlineChapters.hidden = false;
-        outlineList.innerHTML = outlineDetailHtml();
-      } else {
-        outlineChapters.hidden = true;
-        outlineList.innerHTML = outlineFlatHtml();
-      }
+      outlineChapters.hidden = false;
+      outlineList.innerHTML = outlineDetailHtml();
       bindOutlineRows();
-      if (dual) {
-        placeChapterPip(!hadPip);
-        const selBtn = outlineChapterList.querySelector(".outline-chapter.is-selected");
-        if (selBtn && outlineChapters.scrollHeight > outlineChapters.clientHeight + 2) {
-          const top = selBtn.offsetTop;
-          if (top < outlineChapters.scrollTop || top + selBtn.offsetHeight > outlineChapters.scrollTop + outlineChapters.clientHeight) {
-            outlineChapters.scrollTop = Math.max(0, top - (outlineChapters.clientHeight - selBtn.offsetHeight) / 2);
-          }
+      placeChapterPip(!hadPip);
+      const selBtn = outlineChapterList.querySelector(".outline-chapter.is-selected");
+      if (selBtn && outlineChapters.scrollHeight > outlineChapters.clientHeight + 2) {
+        const top = selBtn.offsetTop;
+        if (top < outlineChapters.scrollTop || top + selBtn.offsetHeight > outlineChapters.scrollTop + outlineChapters.clientHeight) {
+          outlineChapters.scrollTop = Math.max(0, top - (outlineChapters.clientHeight - selBtn.offsetHeight) / 2);
         }
-      } else outlinePip.classList.remove("is-on");
+      }
       markCurrent();
     }
     function findItem(id) {
@@ -1150,7 +1131,7 @@
       const p = panelFor(mode);
       // the ToC is a different list in its wide form (chapters + detail) than
       // in its phone form (one flat column), so lay the right one out first
-      if (mode === "outline") renderOutline(wide);
+      if (mode === "outline") renderOutline();
       // A docked panel is a full-height column: its box never depends on what
       // is inside, so switching cards or chapters can't reflow the page. A
       // pop-up still fits its content.
