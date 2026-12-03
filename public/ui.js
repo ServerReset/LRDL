@@ -706,7 +706,7 @@
       const a = el.animate([
         from,
         { opacity: 1, translate: "0px 0px", easing: "cubic-bezier(0.25, 1.12, 0.35, 1)" },
-      ], { duration: 520, delay: delay || 0, easing: "ease-out", fill: "both" });
+      ], { duration: 480, delay: delay || 0, easing: "ease-out", fill: "both" });
       last.set(el, a);
       a.onfinish = () => {
         el.style.opacity = "1";
@@ -724,7 +724,7 @@
       const a = el.animate([
         from,
         { opacity: 0, translate: `0 ${dir}px` },
-      ], { duration: 420, easing: "cubic-bezier(0.4, 0, 0.7, 0.4)", fill: "both" });
+      ], { duration: 400, easing: "cubic-bezier(0.4, 0, 0.7, 0.4)", fill: "both" });
       last.set(el, a);
       a.onfinish = () => {
         hidden(el, dir);
@@ -741,7 +741,7 @@
       entries.forEach((e) => {
         const el = e.target;
         if (e.isIntersecting) {
-          if (!el.classList.contains("is-in")) show(el, Math.min(k++, 5) * 45);
+          if (!el.classList.contains("is-in")) show(el, Math.min(k++, 4) * 40);
         } else if (el.classList.contains("is-in")) {
           // leave the way it went: up through the top, down under the fold
           hide(el, el.getBoundingClientRect().bottom <= 0 ? -16 : 18);

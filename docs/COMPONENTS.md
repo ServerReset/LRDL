@@ -588,6 +588,28 @@ DS.overlay.drop("panel:1");                  // close by hand (gives the entry b
 DS.overlay.open("panel:1");                  // is it open?
 ```
 
+## Scroll reveal
+
+Call it once after the markup exists. Components enter with a short rise and
+leave in the direction they went; both are Web Animations, so a component that
+is also a `.lrdl-lane-target` keeps its lane transition.
+
+```js
+DS.revealOnScroll();                    // the whole page
+DS.revealOnScroll(rootEl, { selector }); // or one container / a custom set
+```
+
+- Targets the outermost `[data-lrdl]` plus the structural heads and leads
+  (`.section-head`, `.group-head`, `.demo-head`, `.masthead`, `.lede`,
+  `.actions`, `.hero-foot`). A button inside a revealed card doesn't animate on
+  its own.
+- Never touches `.dock`, its panes, modals, toasts or anything fixed/sticky.
+- Entries stagger by 40ms (capped at four), exits don't.
+- Motion off (`DS.motionOff()` or `prefers-reduced-motion`) skips the whole
+  thing, and CSS forces anything marked visible — the page can't be left blank.
+- Call it in the same task as the markup injection, so nothing paints visible
+  and then disappears.
+
 ## Interaction (one language, every control)
 
 | state | what happens |
