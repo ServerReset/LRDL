@@ -904,6 +904,115 @@
       ${caption ? `<figcaption class="media-cap">${esc(caption)}</figcaption>` : ""}
     </figure>`;
 
+  // ── media: photos, carousel, players, inline file viewers ──────────
+  // The shape language is Material-3-expressive (large radii, tonal fills,
+  // soft elevation) wearing LRDL's palette and type.
+  UI.photoTile = ({ src = "", alt = "", label = "", meta = "", tone = "", cls = "" } = {}) =>
+    `<figure class="photo-tile ${tone} ${cls}" data-lrdl>
+      <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">
+      ${label || meta ? `<figcaption><b>${esc(label)}</b>${meta ? `<span>${esc(meta)}</span>` : ""}</figcaption>` : ""}
+    </figure>`;
+
+  UI.photoCarousel = ({ id = "", items = [], label = "Photos" } = {}) => {
+    const slides = items.map((it, i) =>
+      `<figure class="carousel-slide${i === 0 ? " is-first" : ""}">
+        <img src="${esc(it.src)}" alt="${esc(it.alt || it.label || "")}" loading="lazy" decoding="async">
+        ${it.label || it.meta ? `<figcaption><b>${esc(it.label || "")}</b>${it.meta ? `<span>${esc(it.meta)}</span>` : ""}</figcaption>` : ""}
+      </figure>`).join("");
+    return `<div class="carousel"${id ? ` id="${esc(id)}"` : ""} data-carousel data-lrdl>
+      <div class="carousel-track" role="region" aria-label="${esc(label)}" tabindex="0">${slides}</div>
+      <button class="carousel-nav prev" type="button" data-carousel-prev aria-label="Previous photos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+      <button class="carousel-nav next" type="button" data-carousel-next aria-label="Next photos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>`;
+  };
+
+  UI.mediaPlayer = ({ title = "", artist = "", art = "", time = "0:00", total = "3:00", cls = "" } = {}) =>
+    `<div class="media-player ${cls}" data-media-player data-lrdl>
+      ${art ? `<img class="mp-art" src="${esc(art)}" alt="" loading="lazy">` : ""}
+      <div class="mp-body">
+        <span class="mp-kicker">Now playing</span>
+        <b class="mp-title">${esc(title)}</b>
+        <span class="mp-artist">${esc(artist)}</span>
+        <span class="mp-bar" aria-hidden="true"><i class="mp-fill"></i></span>
+        <span class="mp-times"><span class="mp-now">${esc(time)}</span><span>${esc(total)}</span></span>
+      </div>
+      <div class="mp-actions">
+        <button class="mp-btn" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
+        <button class="mp-btn is-play" type="button" data-mp-toggle aria-pressed="false" aria-label="Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>
+        <button class="mp-btn" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+      </div>
+    </div>`;
+
+  UI.audioPlayer = ({ src = "", title = "", artist = "", art = "", cls = "" } = {}) =>
+    `<div class="audio-player ${cls}" data-lrdl>
+      ${art ? `<img class="ap-art" src="${esc(art)}" alt="" loading="lazy">` : `<span class="ap-art is-empty" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>`}
+      <div class="ap-body">
+        <b class="ap-title">${esc(title)}</b>
+        <span class="ap-artist">${esc(artist)}</span>
+        <audio controls preload="metadata" src="${esc(src)}"></audio>
+      </div>
+    </div>`;
+
+  const FILE_KIND = { image: "Image", audio: "Audio", text: "Text", pdf: "PDF", other: "File" };
+  UI.fileViewer = ({ src = "", name = "", kind = "other", size = "", note = "", cls = "" } = {}) => {
+    const k = FILE_KIND[kind] ? kind : "other";
+    let body = "";
+    if (k === "image") body = `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async">`;
+    else if (k === "audio") body = `<audio controls preload="metadata" src="${esc(src)}"></audio>`;
+    else if (k === "text" || k === "pdf") body = `<iframe src="${esc(src)}" title="${esc(name)}" loading="lazy"></iframe>`;
+    else body = `<span class="fv-blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><b>${esc(name)}</b></span>`;
+    return `<div class="file-viewer is-${k} ${cls}" data-lrdl>
+      <div class="fv-head">
+        <span class="fv-kind">${esc(FILE_KIND[k])}</span>
+        <b class="fv-name">${esc(name)}</b>
+        ${size ? `<span class="fv-size">${esc(size)}</span>` : ""}
+        <a class="fv-open" href="${esc(src)}" target="_blank" rel="noopener">Open</a>
+      </div>
+      <div class="fv-body">${body}</div>
+      ${note ? `<p class="fv-note">${esc(note)}</p>` : ""}
+    </div>`;
+  };
+
+  // tiny delegation for the demo controls (carousel arrows, now-playing toggle)
+  function wireMedia() {
+    document.querySelectorAll("[data-carousel]").forEach((car) => {
+      if (car.__wired) return;
+      car.__wired = true;
+      const track = car.querySelector(".carousel-track");
+      const prev = car.querySelector("[data-carousel-prev]");
+      const next = car.querySelector("[data-carousel-next]");
+      if (!track) return;
+      const step = () => Math.max(220, Math.round(track.clientWidth * 0.8));
+      const sync = () => {
+        const max = track.scrollWidth - track.clientWidth - 2;
+        if (prev) prev.disabled = track.scrollLeft <= 2;
+        if (next) next.disabled = track.scrollLeft >= max;
+      };
+      if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+      if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+      track.addEventListener("scroll", sync, { passive: true });
+      sync();
+    });
+    document.querySelectorAll("[data-media-player] [data-mp-toggle]").forEach((btn) => {
+      if (btn.__wired) return;
+      btn.__wired = true;
+      btn.addEventListener("click", () => {
+        const card = btn.closest("[data-media-player]");
+        const on = !card.classList.contains("is-playing");
+        card.classList.toggle("is-playing", on);
+        btn.setAttribute("aria-pressed", String(on));
+        btn.setAttribute("aria-label", on ? "Pause" : "Play");
+      });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireMedia);
+  else setTimeout(wireMedia, 0);
+  window.addEventListener("lrdl:media", wireMedia);
+  UI.wireMedia = wireMedia;
+
   // UI.meta — the small dot-separated line
   UI.meta = ({ items = [], cls = "" } = {}) =>
     `<p class="meta ${cls}" data-lrdl>${items.map((i) => `<span>${typeof i === "string" ? esc(i) : i}</span>`).join("")}</p>`;
