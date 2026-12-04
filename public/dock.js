@@ -953,6 +953,16 @@
         // inside another target (see refreshComponents)
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) { clearDodge(el); el.__need = null; return; }
+        // cheap band test first: most carriers are nowhere near the rail, and a
+        // computed-style read for every one of them on every scroll frame is
+        // what made the page stutter while scrolling past a corner
+        const dodged = (el.__insetX || 0) > 0;
+        const slack = dodged ? pad + 48 : pad;   // hysteresis: sticky once on
+        if (!(r.bottom + shadow > d.top - slack && r.top < d.bottom + slack)) {
+          if (clearDodge(el)) changed = true;
+          el.__need = null;
+          return;
+        }
         const cs = getComputedStyle(el);
         const beside = el.classList.contains("beside-left") || el.classList.contains("beside-right");
         // capture the un-dodged margin/max-width once: the dodge must add to
@@ -976,14 +986,7 @@
           : Math.max(0, mr - (el.__baseMR || 0));
         const left = r.left - (side === "left" ? paintedX : 0);
         const right = r.right + (side === "right" ? paintedX : 0) + shadow;
-        const top = r.top;
-        const bottom = r.bottom + shadow;
-        const inBand = bottom > d.top - pad && top < d.bottom + pad;
-        if (!inBand) {
-          if (clearDodge(el)) changed = true;
-          el.__need = null;
-          return;
-        }
+        // the band test already ran above (with hysteresis)
         el.__need = side === "left"
           ? Math.max(0, Math.ceil(d.right + pad - left))
           : Math.max(0, Math.ceil(right - (d.left - pad)));
