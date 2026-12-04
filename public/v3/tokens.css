@@ -32,6 +32,10 @@
     color-mix(in srgb, var(--ink) 3%, transparent));
   --lift: 0 26px 60px -40px rgba(23, 20, 15, 0.45), 0 2px 0 color-mix(in srgb, #fff 60%, transparent) inset;
   --lift-hover: 0 34px 70px -40px rgba(23, 20, 15, 0.55);
+  /* the shared floating bar's material follows the same paper */
+  --glass: color-mix(in srgb, var(--card) 84%, transparent);
+  --glass-blur: blur(18px) saturate(1.25);
+  --glass-sheen: none;
 
   /* ── shape ───────────────────────────────────────────────────────────── */
   --r-xs: 10px;

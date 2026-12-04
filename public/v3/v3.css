@@ -34,7 +34,7 @@ body.v3 ::selection { background: var(--sun); color: #17140f; }
   translate: 0 -200%; padding: 10px 16px; border-radius: var(--r-pill);
   background: var(--ink); color: var(--paper); font: 700 var(--small)/1 var(--font-sans);
 }
-.v3-skip:focus-visible { translate: 0 0; }
+.v3-skip:focus { translate: 0 0; outline: 2px solid var(--rust); outline-offset: 3px; }
 
 /* ── type ─────────────────────────────────────────────────────────────── */
 .v3 h1, .v3 h2, .v3 h3, .v3 h4 { font-family: var(--font-serif); letter-spacing: -0.03em; line-height: 1.02; margin: 0; }
