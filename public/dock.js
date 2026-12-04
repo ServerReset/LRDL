@@ -1565,7 +1565,9 @@
       shapeAnim.raf = requestAnimationFrame(tick);
     }
     function orientTo(edge, animate) {
-      const vertical = !!edge && isVertical(edge);
+      // open space has no shape: keep whatever you picked up
+      if (!edge) { nav.dataset.edge = state.edge; return false; }
+      const vertical = isVertical(edge);
       // one morph at a time; a newer target waits for the current one to land
       if (shapeAnim) { shapeQueue = edge; return false; }
       // compare against the shape on screen, not state.edge: the preview edge
@@ -1578,7 +1580,7 @@
       const savedEdge = state.edge;
       // fit() reads state.edge for the shape, so measure with the preview edge
       // (or a horizontal edge when the bar is in neutral open space)
-      const measureEdge = edge || (isVertical(savedEdge) ? "bottom" : savedEdge);
+      const measureEdge = edge;
       const wasVertical = nav.classList.contains("is-vertical");
       state.edge = measureEdge;
       nav.dataset.edge = edge || savedEdge;
@@ -1662,26 +1664,15 @@
       // must not expand and snap back the moment you pick the rail up. The
       // preview edge takes over as soon as you move toward another edge.
       resetDodge();
-      const from = nav.getBoundingClientRect();
-      const wasV = isVertical();
       nav.classList.add("is-floating");
       // the bar is off its edge now: let the page widen as it leaves, instead
       // of staying compressed until the drop
       layoutAlong(true);
-      if (wasV) {
-        nav.classList.remove("is-vertical");
-        void nav.offsetWidth;      // apply the horizontal layout before measuring
-        fit();
-        const w = nav.offsetWidth, h = nav.offsetHeight;
-        pos.w = w; pos.h = h;
-        moveHighlight(activeNow(), true);
-        if (!DS.motionOff()) {
-          nav.animate([
-            { width: from.width + "px", height: from.height + "px" },
-            { width: w + "px", height: h + "px" },
-          ], { duration: 240, easing: "cubic-bezier(0.3, 1.2, 0.4, 1)" });
-        }
-      }
+      // a rail stays a rail in your hand. It used to flip to the wide
+      // horizontal bar the moment you picked it up, which on a phone is wider
+      // than the screen and just got clipped — the shape only changes when you
+      // actually preview an edge, never in open space.
+      DS.overshoot(nav);
     }
     function floatOff() {
       state.floating = false;
