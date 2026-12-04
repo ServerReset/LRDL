@@ -105,11 +105,16 @@
         `</header>`,
     };
   };
+  // custom-built controls: buttons with ARIA, no native widgets
   const checkRow = (a, type) => {
-    const id = uid(type === "radio" ? "r" : "c");
-    return `<label class="v3-check" for="${id}">` +
-      `<input id="${id}" type="${type}" name="${esc(a.name || a.group || "")}"${a.checked === "1" ? " checked" : ""}${a.value ? ` value="${esc(a.value)}"` : ""}>` +
-      `<span>${esc(a.label || "")}${a.hint ? `<small>${esc(a.hint)}</small>` : ""}</span></label>`;
+    const radio = type === "radio";
+    const on = a.checked === "1";
+    return `<button class="v3-check${on ? " is-on" : ""}" type="button" role="${radio ? "radio" : "checkbox"}"` +
+      ` aria-checked="${on}"${a.value ? ` data-value="${esc(a.value)}"` : ""}` +
+      `${radio ? ` data-radio="${esc(a.name || a.group || "g")}"` : ""} data-check>` +
+      `<span class="v3-check-box" aria-hidden="true"></span>` +
+      `<span class="v3-check-text"><b>${esc(a.label || "")}</b>` +
+      (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</span></button>`;
   };
   const media = (a, kind, bleed) => {
     const ar = a.ratio ? ` style="--ar:${esc(a.ratio)}"` : "";
@@ -245,12 +250,19 @@
         (a.error ? `<small class="v3-field-error" id="${err}" role="alert">${esc(a.error)}</small>` : "") + `</label>`;
     },
     "switch"(a) {
-      const id = uid("s");
-      return `<div class="v3-switch"><label for="${id}">${esc(a.label || "")}${a.hint ? `<small>${esc(a.hint)}</small>` : ""}</label>` +
-        `<input id="${id}" type="checkbox" role="switch"${a.checked === "1" ? " checked" : ""}></div>`;
+      const on = a.checked === "1";
+      return `<button class="v3-switch${on ? " is-on" : ""}" type="button" role="switch" aria-checked="${on}" data-switch>` +
+        `<span class="v3-switch-track" aria-hidden="true"><i></i></span>` +
+        `<span class="v3-switch-text"><b>${esc(a.label || "")}</b>` +
+        (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</span></button>`;
     },
     fold(a, kids) {
-      return `<details class="v3-fold"${a.open === "1" ? " open" : ""}><summary>${esc(a.title || a.text || "")}</summary><div class="v3-fold-body">${kids}</div></details>`;
+      const id = uid("d");
+      const open = a.open === "1";
+      return `<div class="v3-fold${open ? " is-open" : ""}" data-fold>` +
+        `<button class="v3-fold-btn" type="button" aria-expanded="${open}" aria-controls="${id}">` +
+        `<span>${esc(a.title || a.text || "")}</span><span class="v3-fold-icon" aria-hidden="true"></span></button>` +
+        `<div class="v3-fold-body" id="${id}"${open ? "" : " inert"}><div class="v3-fold-inner">${kids}</div></div></div>`;
     },
     tabs(a, kids) { return `<div class="v3-tabs" data-tabs>${kids}</div>`; },
     tablist(a, kids) { return `<div class="v3-tablist" role="tablist" aria-label="${esc(a.label || "Tabs")}">${kids}</div>`; },
@@ -261,25 +273,35 @@
     },
     tabpanel(a, kids) { return `<div class="v3-tabpanel" role="tabpanel" id="${esc(a.id || "")}" tabindex="0" hidden>${kids}</div>`; },
     select(a) {
-      const id = uid("f");
-      const opts = (a.options || "").split("|").filter(Boolean).map((o) => {
+      const id = uid("s");
+      const pairs = (a.options || "").split("|").filter(Boolean).map((o) => {
         const cut = o.indexOf(":");
-        const val = cut > -1 ? o.slice(0, cut).trim() : o.trim();
-        const label = cut > -1 ? o.slice(cut + 1).trim() : o.trim();
-        return `<option value="${esc(val)}"${String(a.value) === val ? " selected" : ""}>${esc(label)}</option>`;
-      }).join("");
-      return `<label class="v3-field" for="${id}"><span>${esc(a.label || "")}</span>` +
-        `<span class="v3-select"><select id="${id}" name="${esc(a.name || "")}">${opts}</select></span>` +
-        (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</label>`;
+        return cut > -1
+          ? { v: o.slice(0, cut).trim(), t: o.slice(cut + 1).trim() }
+          : { v: o.trim(), t: o.trim() };
+      });
+      const current = pairs.find((x) => x.v === String(a.value)) || pairs[0] || { v: "", t: "" };
+      const opts = pairs.map((x) =>
+        `<li class="v3-select-opt" role="option" data-value="${esc(x.v)}" aria-selected="${x.v === current.v}">${esc(x.t)}</li>`).join("");
+      return `<label class="v3-field"><span id="${id}-l">${esc(a.label || "")}</span>` +
+        `<span class="v3-select" data-select>` +
+        `<button class="v3-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="${id}-l" aria-controls="${id}">` +
+        `<span data-select-value>${esc(current.t)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>` +
+        `<ul class="v3-select-menu" id="${id}" role="listbox" hidden>${opts}</ul>` +
+        `<input type="hidden" name="${esc(a.name || "")}" value="${esc(current.v)}">` +
+        `</span>` + (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</label>`;
     },
-    checks(a, kids) { return `<div class="v3-checks">${kids}</div>`; },
+    checks(a, kids) {
+      const radios = /role="radio"/.test(kids || "");
+      return `<div class="v3-checks" role="${radios ? "radiogroup" : "group"}"${radios && a.label ? ` aria-label="${esc(a.label)}"` : ""}>${kids}</div>`;
+    },
     check(a) { return checkRow(a, "checkbox"); },
     radio(a) { return checkRow(a, "radio"); },
     progress(a) {
       const v = Math.max(0, Math.min(100, Number(a.value) || 0));
-      return `<div class="${cls("v3-progress", tone(a))}"${toneAttr(a)}>` +
+      return `<div class="${cls("v3-progress", tone(a))}"${toneAttr(a)} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${esc(a.label || "Progress")}">` +
         (a.label ? `<div class="v3-progress-head"><span>${esc(a.label)}</span><span>${v}%</span></div>` : "") +
-        `<progress max="100" value="${v}" aria-label="${esc(a.label || "Progress")}"></progress></div>`;
+        `<div class="v3-progress-track"><span class="v3-progress-fill" style="--v:${v}%"></span></div></div>`;
     },
     steps(a, kids) { return `<ol class="v3-steps">${kids}</ol>`; },
     step(a) {
@@ -306,6 +328,69 @@
         `<div class="v3-modal-head"><h2 id="${esc(id)}-t">${esc(a.title || "")}</h2>` +
         `<button class="v3-modal-close" type="button" data-close aria-label="Close">×</button></div>` +
         (a.text ? `<p class="v3-text">${esc(a.text)}</p>` : "") + (kids || "") + `</div></div>`;
+    },
+    tag(a) { return `<span class="${cls("v3-tag", tone(a))}"${toneAttr(a)}>${esc(a.text || a.label || "")}</span>`; },
+    chip(a) {
+      const on = a.on === "1";
+      return `<button class="v3-chip${on ? " is-on" : ""}" type="button" aria-pressed="${on}" data-chip>${esc(a.text || a.label || "")}</button>`;
+    },
+    segmented(a, kids) {
+      return `<div class="v3-seg" role="radiogroup" aria-label="${esc(a.label || "Options")}" data-seg>${kids}</div>`;
+    },
+    seg(a) {
+      const on = a.on === "1";
+      return `<button class="v3-seg-btn" type="button" role="radio" aria-checked="${on}" data-segbtn${on ? ' tabindex="0"' : ' tabindex="-1"'}>${esc(a.text || a.label || "")}</button>`;
+    },
+    slider(a) {
+      const v = Math.max(0, Math.min(100, Number(a.value) || 0));
+      return `<div class="v3-slider" data-slider role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${esc(a.label || "Value")}">` +
+        `<div class="v3-slider-head"><span>${esc(a.label || "")}</span><b data-slider-out>${v}</b></div>` +
+        `<div class="v3-slider-track"><span class="v3-slider-fill" style="--v:${v}%"><i class="v3-slider-thumb" aria-hidden="true"></i></span></div>` +
+        (a.hint ? `<small class="v3-slider-hint">${esc(a.hint)}</small>` : "") + `</div>`;
+    },
+    stat(a) {
+      return `<div class="${cls("v3-stat", tone(a))}"${toneAttr(a)}><b>${esc(a.value || "")}</b><span>${esc(a.label || "")}</span></div>`;
+    },
+    skeleton(a) {
+      const lines = Number(a.lines) || 3;
+      return `<div class="v3-skeleton" aria-hidden="true">` +
+        (a.media === "1" ? `<span class="v3-skeleton-media"></span>` : "") +
+        Array.from({ length: lines }, (_, i) => `<span class="v3-skeleton-line"${i === lines - 1 ? ' style="width:62%"' : ""}></span>`).join("") + `</div>`;
+    },
+    empty(a, kids) {
+      return `<div class="v3-empty"><span class="v3-empty-icon" aria-hidden="true">${esc(a.icon || "∅")}</span>` +
+        `<b>${esc(a.title || "")}</b>${a.text ? `<p>${esc(a.text)}</p>` : ""}${kids || ""}</div>`;
+    },
+    kbd(a) { return `<kbd class="v3-kbd">${esc(a.text || "")}</kbd>`; },
+    photo(a) {
+      return `<figure class="v3-photo"><img src="${esc(a.src)}" alt="${esc(a.alt || a.label || "")}" loading="lazy" decoding="async">` +
+        `<figcaption>${a.tag ? `<span class="v3-tag">${esc(a.tag)}</span>` : ""}<b>${esc(a.label || "")}</b>` +
+        (a.meta ? `<span>${esc(a.meta)}</span>` : "") + `</figcaption></figure>`;
+    },
+    timeline(a, kids) { return `<ol class="v3-timeline" aria-label="${esc(a.label || "Timeline")}">${kids}</ol>`; },
+    trow(a) {
+      return `<li class="v3-trow"><i class="v3-trow-dot${a.tone ? " tone-" + esc(a.tone) : ""}" aria-hidden="true"></i>` +
+        `<span class="v3-trow-label">${esc(a.label || "")}</span>` +
+        `<b class="v3-trow-value">${esc(a.value || "")}</b>` +
+        `<span class="v3-trow-trail">${esc(a.trail || "")}</span></li>`;
+    },
+    facts(a, kids) { return `<div class="v3-facts">${kids}</div>`; },
+    fact(a) {
+      return `<div class="v3-fact"><span>${esc(a.label || "")}</span><b>${esc(a.value || "")}</b></div>`;
+    },
+    services(a, kids) { return `<div class="v3-rows" aria-label="${esc(a.label || "Services")}">${kids}</div>`; },
+    svc(a) {
+      return `<a class="v3-svc" href="${esc(a.href || "#")}">` +
+        `<span class="v3-svc-glyph" aria-hidden="true">${esc(a.icon || "•")}</span>` +
+        `<span class="v3-svc-name"><b>${esc(a.name || "")}</b>${a.meta ? `<small>${esc(a.meta)}</small>` : ""}</span>` +
+        `<span class="v3-svc-trail">${esc(a.trail || "↗")}</span></a>`;
+    },
+    footer(a, kids) {
+      return `<footer class="v3-footer"><div class="v3-footer-brand">` +
+        `<span class="v3-brand-dot" aria-hidden="true"></span><b>${esc(a.brand || "")}</b>` +
+        (a.tag ? `<span>${esc(a.tag)}</span>` : "") + `</div>` +
+        `<div class="v3-footer-links">${kids}</div>` +
+        (a.note ? `<p class="v3-footer-note">${esc(a.note)}</p>` : "") + `</footer>`;
     },
     cta(a, kids) {
       const ink = a.kind === "ink" ? " is-ink" : "";
@@ -456,6 +541,168 @@
         new IntersectionObserver(([e]) => g.classList.toggle("is-near", e.isIntersecting), { threshold: 0.12 }).observe(g);
       }
     });
+
+    // ── custom controls ─────────────────────────────────────────────────
+    root.querySelectorAll("[data-switch]").forEach((b) => {
+      if (b.__wired) return;
+      b.__wired = true;
+      const flip = () => b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true");
+      b.addEventListener("click", flip);
+      b.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
+    });
+
+    root.querySelectorAll("[data-check]").forEach((b) => {
+      if (b.__wired) return;
+      b.__wired = true;
+      const flip = () => {
+        const radio = b.getAttribute("role") === "radio";
+        if (radio) {
+          if (b.getAttribute("aria-checked") === "true") return;
+          const group = b.getAttribute("data-radio");
+          root.querySelectorAll('[data-radio="' + group + '"]').forEach((o) => o.setAttribute("aria-checked", "false"));
+          b.setAttribute("aria-checked", "true");
+        } else {
+          b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true");
+        }
+      };
+      b.addEventListener("click", flip);
+      b.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
+    });
+
+    root.querySelectorAll("[data-select]").forEach((sel) => {
+      if (sel.__wired) return;
+      sel.__wired = true;
+      const btn = sel.querySelector(".v3-select-btn");
+      const menu = sel.querySelector(".v3-select-menu");
+      const out = sel.querySelector("[data-select-value]");
+      const input = sel.querySelector("input");
+      const opts = [...menu.querySelectorAll('[role="option"]')];
+      let active = Math.max(0, opts.findIndex((o) => o.getAttribute("aria-selected") === "true"));
+      const isOpen = () => !menu.hidden;
+      const setActive = (i) => {
+        active = (i + opts.length) % opts.length;
+        opts.forEach((o, k) => o.classList.toggle("is-active", k === active));
+        if (opts[active]) opts[active].scrollIntoView({ block: "nearest" });
+      };
+      const close = () => { sel.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); menu.hidden = true; btn.focus(); };
+      const open = () => { sel.classList.add("is-open"); btn.setAttribute("aria-expanded", "true"); menu.hidden = false; setActive(active); };
+      const pick = (o) => {
+        const i = opts.indexOf(o);
+        opts.forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+        out.textContent = o.textContent;
+        input.value = o.dataset.value;
+        active = i;
+        close();
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      btn.addEventListener("click", () => (isOpen() ? close() : open()));
+      btn.addEventListener("keydown", (e) => {
+        if (!isOpen() && (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); return; }
+        if (!isOpen()) return;
+        if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+        if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+        if (e.key === "Home") { e.preventDefault(); setActive(0); }
+        if (e.key === "End") { e.preventDefault(); setActive(opts.length - 1); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (opts[active]) pick(opts[active]); }
+        if (e.key === "Escape") { e.preventDefault(); close(); }
+      });
+      menu.addEventListener("click", (e) => { const o = e.target.closest('[role="option"]'); if (o) pick(o); });
+      menu.addEventListener("mousemove", (e) => { const o = e.target.closest('[role="option"]'); if (o) setActive(opts.indexOf(o)); });
+      document.addEventListener("click", (e) => { if (isOpen() && !sel.contains(e.target)) { sel.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); menu.hidden = true; } });
+    });
+
+    root.querySelectorAll("[data-seg]").forEach((g) => {
+      if (g.__wired) return;
+      g.__wired = true;
+      const btns = [...g.querySelectorAll("[data-segbtn]")];
+      const pick = (i) => btns.forEach((b, k) => { b.setAttribute("aria-checked", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+      btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+      g.addEventListener("keydown", (e) => {
+        const i = btns.indexOf(document.activeElement);
+        if (i < 0) return;
+        const next = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : -1;
+        if (next < 0) return;
+        e.preventDefault();
+        const j = (next + btns.length) % btns.length;
+        pick(j); btns[j].focus();
+      });
+    });
+
+    root.querySelectorAll("[data-slider]").forEach((sl) => {
+      if (sl.__wired) return;
+      sl.__wired = true;
+      const fill = sl.querySelector(".v3-slider-fill");
+      const out = sl.querySelector("[data-slider-out]");
+      const track = sl.querySelector(".v3-slider-track");
+      const set = (v) => {
+        v = Math.max(0, Math.min(100, Math.round(v)));
+        sl.setAttribute("aria-valuenow", v);
+        fill.style.setProperty("--v", v + "%");
+        if (out) out.textContent = v;
+      };
+      const fromX = (x) => { const r = track.getBoundingClientRect(); set(((x - r.left) / r.width) * 100); };
+      let drag = false;
+      sl.addEventListener("pointerdown", (e) => { drag = true; fromX(e.clientX); if (sl.setPointerCapture) sl.setPointerCapture(e.pointerId); });
+      sl.addEventListener("pointermove", (e) => { if (drag) fromX(e.clientX); });
+      sl.addEventListener("pointerup", () => { drag = false; });
+      sl.addEventListener("keydown", (e) => {
+        const v = Number(sl.getAttribute("aria-valuenow")) || 0;
+        const map = { ArrowRight: v + 1, ArrowUp: v + 1, ArrowLeft: v - 1, ArrowDown: v - 1, Home: 0, End: 100, PageUp: v + 10, PageDown: v - 10 };
+        if (e.key in map) { e.preventDefault(); set(map[e.key]); }
+      });
+    });
+
+    root.querySelectorAll("[data-chip]").forEach((c) => {
+      if (c.__wired) return;
+      c.__wired = true;
+      c.addEventListener("click", () => c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true"));
+    });
+
+    root.querySelectorAll("[data-fold]").forEach((f) => {
+      if (f.__wired) return;
+      f.__wired = true;
+      const btn = f.querySelector(".v3-fold-btn");
+      const body = f.querySelector(".v3-fold-body");
+      btn.addEventListener("click", () => {
+        const open = f.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(open));
+        if (open) body.removeAttribute("inert"); else body.setAttribute("inert", "");
+      });
+    });
+
+    // ── reveal + counters ───────────────────────────────────────────────
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px" });
+      root.querySelectorAll(".v3-section-head, .v3-card, .v3-cta, .v3-metrics, .v3-photo, .v3-facts, .v3-rows, .v3-stat")
+        .forEach((el) => { if (el.__rise) return; el.__rise = true; el.classList.add("v3-rise"); io.observe(el); });
+    }
+    if (!reduce && "IntersectionObserver" in window) {
+      const co = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const b = e.target;
+          co.unobserve(b);
+          const target = parseInt(String(b.textContent).replace(/[^0-9]/g, ""), 10);
+          if (!target) return;
+          const suffix = String(b.textContent).replace(/[0-9]/g, "");
+          const t0 = performance.now();
+          const step = (t) => {
+            const k = Math.min(1, (t - t0) / 700);
+            b.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))) + suffix;
+            if (k < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      }, { threshold: 0.6 });
+      root.querySelectorAll(".v3-metric b").forEach((b) => { if (b.__count) return; b.__count = true; co.observe(b); });
+    }
 
     // overlays: in-page dialog, focus trapped by hand, no browser popup
     const openModal = (d) => {
