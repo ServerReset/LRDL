@@ -65,3 +65,9 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 }
 .field + .field { margin-top: 6px; }
 .v4-head-nav a, .v4-head-nav .v4-link { text-decoration: none; }
+.auto-grid .quote blockquote, .auto-grid .quote p { font-size: clamp(17px, 1.7vw, 22px); line-height: 1.35; }
+.auto-grid .quote::before { font-size: 64px; top: -18px; }
+.auto-grid .stat { align-self: start; }
+.media-player .mp-kicker { color: var(--rust-ink, #b23a14); }
+.file-viewer .fv-kind { color: var(--rust-ink, #b23a14); }
+.simple .seg, .seg .seg-btn.on, .seg .seg-btn.on b { color: #17140f; }
