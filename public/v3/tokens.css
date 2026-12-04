@@ -30,6 +30,8 @@
     color-mix(in srgb, #fff 26%, transparent),
     transparent 44%,
     color-mix(in srgb, var(--ink) 3%, transparent));
+  --code-bg: #17140f;
+  --code-ink: #f4efe4;
   --lift: 0 26px 60px -40px rgba(23, 20, 15, 0.45), 0 2px 0 color-mix(in srgb, #fff 60%, transparent) inset;
   --lift-hover: 0 34px 70px -40px rgba(23, 20, 15, 0.55);
   /* the shared floating bar's material follows the same paper */
@@ -101,6 +103,7 @@
     --ink-soft: #b6a893;
     --ink-faint: #b6a893;
     --rust-ink: #ff8a66;
+    --code-bg: #0b0906;
     --line: color-mix(in srgb, var(--ink) 15%, transparent);
     --line-strong: color-mix(in srgb, var(--ink) 28%, transparent);
     --surface: color-mix(in srgb, #1b1712 78%, transparent);
@@ -120,6 +123,7 @@
   --ink-soft: #b6a893;
   --ink-faint: #b6a893;
   --rust-ink: #ff8a66;
+  --code-bg: #0b0906;
   --line: color-mix(in srgb, var(--ink) 15%, transparent);
   --line-strong: color-mix(in srgb, var(--ink) 28%, transparent);
   --surface: color-mix(in srgb, #1b1712 78%, transparent);

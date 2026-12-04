@@ -195,7 +195,7 @@ button.row:hover .row-sub { color: var(--on-bright); }
   font-style: italic; font-weight: 500; font-size: clamp(24px, 3.3vw, 38px);
   padding: 9px 20px; white-space: nowrap; color: var(--on-bright);
 }
-.marquee-track span:nth-child(even) { font-style: normal; font-weight: 800; color: var(--rust-ink); }
+.marquee-track span:nth-child(even) { font-style: normal; font-weight: 800; color: #8a2c10; }
 @keyframes ds-marquee { to { transform: translateX(-50%); } }
 
 /* ── field + inputs ───────────────────────────────────────────────────── */
@@ -552,7 +552,7 @@ button.row:hover .row-sub { color: var(--on-bright); }
   font-style: italic; font-weight: 500; font-size: clamp(24px, 3.3vw, 38px);
   padding: 9px 20px; white-space: nowrap; color: var(--on-bright);
 }
-.marquee-track span:nth-child(even) { font-style: normal; font-weight: 800; color: var(--rust-ink); }
+.marquee-track span:nth-child(even) { font-style: normal; font-weight: 800; color: #8a2c10; }
 @keyframes ds-marquee { to { transform: translateX(-50%); } }
 
 /* ── field + inputs ───────────────────────────────────────────────────── */
