@@ -416,8 +416,13 @@
   };
   DS.setHaptics = (on) => { hapticsOn = on; };
 
-  /* ── toasts: stacked, animated, and dock-aware ───────────────────────── */
+  /* ── toasts ─────────────────────────────────────────────────────────
+     One card per message: a tone badge, a title + line, an optional action, a
+     close, and a life bar. The stack is bottom-anchored by the bar and follows
+     the dock's insets; enter and exit are a grid-row unfold, so the stack
+     closes the gap instead of jumping. Swipe a card sideways to throw it away. */
   const MAX_TOASTS = 4;
+  const TONE_GLYPH = { ok: "✓", warn: "!", bad: "×", info: "i" };
   let toastSeq = 0;
 
   function toastHost() {
@@ -437,107 +442,133 @@
     return host;
   }
 
-  function dismissToast(el) {
+  function dismissToast(el, dir) {
     if (!el || el._gone) return;
     el._gone = true;
     clearTimeout(el._t);
-    clearTimeout(el._grow);
     el._t = null;
     if (DS.motionOff()) { el.remove(); return; }
-    // freeze the current height, then collapse it so the stack closes smoothly
-    el.style.height = el.offsetHeight + "px";
-    void el.offsetHeight;
-    el.classList.remove("in");
-    el.classList.add("out", "collapsing");
-    el.style.height = "0px";
-    setTimeout(() => el.remove(), 360);
+    const inner = el.firstElementChild;
+    if (inner && dir) inner.style.setProperty("--toast-exit-x", (dir * 56) + "px");
+    el.classList.add("is-out");
+    // let the card lean out, then close the row
+    setTimeout(() => el.classList.add("collapsing"), 110);
+    setTimeout(() => el.remove(), 480);
   }
-  DS.dismissToasts = () => document.querySelectorAll(".lrdl-toast").forEach(dismissToast);
+  DS.dismissToasts = () => document.querySelectorAll(".lrdl-toast").forEach((t) => dismissToast(t));
 
   function armToast(el, life) {
     el._life = life;
     el._left = life;
     el._start = Date.now();
+    clearTimeout(el._t);
     el._t = setTimeout(() => dismissToast(el), life);
   }
   function pauseToast(el) {
-    if (!el._t || el._gone) return;
+    if (!el || el._gone) return;
+    el.classList.add("paused");
+    if (!el._t) return;
     clearTimeout(el._t);
     el._t = null;
     el._left = Math.max(0, el._left - (Date.now() - el._start));
-    el.classList.add("paused");
   }
   function resumeToast(el) {
-    if (el._t || el._gone) return;
-    el._start = Date.now();
+    if (!el || el._gone) return;
     el.classList.remove("paused");
-    el._t = setTimeout(() => dismissToast(el), Math.max(400, el._left));
+    if (el._t || !el._life) return;
+    el._start = Date.now();
+    el._t = setTimeout(() => dismissToast(el), Math.max(500, el._left));
   }
 
-  // DS.toast("Saved.") · DS.toast("Saved.", 3000) · DS.toast({ text, tone, icon, ms })
+  // DS.toast("Saved.") · DS.toast("Saved.", 3000)
+  // DS.toast({ text, title, tone, icon, ms, action: { label, onClick } })
   DS.toast = (msg, ms) => {
     const o = msg && typeof msg === "object" ? msg : { text: msg };
-    const life = o.ms != null ? o.ms : (ms != null ? ms : 2600);
+    const life = o.ms != null ? o.ms : (ms != null ? ms : 3000);
     const host = toastHost();
 
-    const live = [...host.querySelectorAll(".lrdl-toast")].filter((t) => !t.classList.contains("out"));
+    const live = [...host.querySelectorAll(".lrdl-toast")].filter((t) => !t._gone);
     if (live.length >= MAX_TOASTS) dismissToast(live[0]);
 
+    const tone = o.tone && TONE_GLYPH[o.tone] ? o.tone : "";
     const el = document.createElement("div");
-    el.className = "lrdl-toast" + (o.tone ? " " + o.tone : "");
+    el.className = "lrdl-toast" + (tone ? " tone-" + tone : "");
     el.id = "lrdl-toast-" + (++toastSeq);
-    el.setAttribute("role", "status");
-    if (o.icon) {
-      const icon = document.createElement("span");
-      icon.className = "lrdl-toast-icon";
-      icon.setAttribute("aria-hidden", "true");
-      icon.textContent = o.icon;
-      el.appendChild(icon);
-    }
-    const text = document.createElement("span");
-    text.className = "lrdl-toast-text";
-    text.textContent = o.text != null ? String(o.text) : "";
-    el.appendChild(text);
-    el.title = "Dismiss";
-    el.addEventListener("click", () => dismissToast(el), { once: true });
-    // reading time shouldn't run out under the pointer
-    el.addEventListener("mouseenter", () => pauseToast(el));
-    el.addEventListener("mouseleave", () => resumeToast(el));
+
+    const inner = document.createElement("div");
+    inner.className = "toast-inner";
+    inner.innerHTML =
+      `<span class="toast-badge" aria-hidden="true">${esc(o.icon || TONE_GLYPH[tone] || "•")}</span>` +
+      `<div class="toast-body">` +
+        (o.title ? `<b class="toast-title">${esc(o.title)}</b>` : "") +
+        `<span class="toast-text">${esc(o.text != null ? String(o.text) : "")}</span>` +
+      `</div>` +
+      (o.action ? `<button class="toast-act" type="button">${esc(o.action.label || "Undo")}</button>` : "") +
+      `<button class="toast-close" type="button" aria-label="Dismiss">×</button>` +
+      (life > 0 ? `<span class="toast-life" aria-hidden="true"></span>` : "");
+    el.appendChild(inner);
+
+    const act = inner.querySelector(".toast-act");
+    if (act) act.addEventListener("click", (e) => {
+      e.stopPropagation();
+      try { o.action.onClick && o.action.onClick(el); } catch (_) {}
+      dismissToast(el);
+    });
+    inner.querySelector(".toast-close").addEventListener("click", (e) => {
+      e.stopPropagation();
+      dismissToast(el);
+    });
+
+    // reading time shouldn't run out while it is being read or dragged
+    el.addEventListener("pointerenter", () => pauseToast(el));
+    el.addEventListener("pointerleave", () => { if (!el._drag) resumeToast(el); });
     el.addEventListener("focusin", () => pauseToast(el));
-    el.addEventListener("focusout", () => resumeToast(el));
+    el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) resumeToast(el); });
+
+    // swipe sideways to throw it away
+    let sx = 0, dx = 0;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest("button, a")) return;
+      el._drag = true;
+      sx = e.clientX;
+      dx = 0;
+      inner.classList.add("swiping");
+      pauseToast(el);
+      try { inner.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    const move = (e) => {
+      if (!el._drag) return;
+      dx = e.clientX - sx;
+      inner.style.transform = `translateX(${dx}px)`;
+      inner.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 240));
+    };
+    const release = () => {
+      if (!el._drag) return;
+      el._drag = false;
+      inner.classList.remove("swiping");
+      inner.style.removeProperty("transform");
+      inner.style.removeProperty("opacity");
+      if (Math.abs(dx) > 64) dismissToast(el, dx > 0 ? 1 : -1);
+      else resumeToast(el);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointercancel", release);
+
+    if (life > 0) el.style.setProperty("--toast-life", life + "ms");
 
     host.appendChild(el);
     if (DS.motionOff()) {
-      el.classList.add("in", "no-anim");
+      el.classList.add("no-anim");
     } else {
-      // grow from zero + fade/spring in, then let the natural height take over
-      const full = el.offsetHeight;
-      el.style.height = "0px";
-      el.style.marginTop = "0px";
-      el.style.paddingTop = "0px";
-      el.style.paddingBottom = "0px";
-      el.style.borderTopWidth = "0px";
-      el.style.borderBottomWidth = "0px";
+      // start folded, then unfold on the next frame (no height measurement)
+      el.classList.add("collapsing", "is-out");
       void el.offsetHeight;
-      el.classList.add("in");
-      el.style.height = full + "px";
-      el.style.marginTop = "8px";
-      el.style.removeProperty("padding-top");
-      el.style.removeProperty("padding-bottom");
-      el.style.removeProperty("border-top-width");
-      el.style.removeProperty("border-bottom-width");
-      el._grow = setTimeout(() => {
-        if (el._gone) return;
-        el.style.removeProperty("height");
-        el.style.removeProperty("margin-top");
-        el._grow = null;
-      }, 340);
+      requestAnimationFrame(() => {
+        el.classList.remove("collapsing", "is-out");
+      });
     }
-    if (life > 0) {
-      el.style.setProperty("--toast-life", life + "ms");
-      el.classList.add("has-life");
-      armToast(el, life);
-    }
+    if (life > 0) armToast(el, life);
     return el;
   };
 
