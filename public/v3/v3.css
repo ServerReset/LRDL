@@ -111,6 +111,7 @@ body.v3 ::selection { background: var(--sun); color: #17140f; }
 
 .v3-card { overflow: hidden; display: grid; align-content: start; position: relative; }
 .v3-card[class*="tone-"] { background: color-mix(in srgb, var(--tone) 26%, var(--card)); }
+.v3-card[class*="tone-"] .v3-meta { color: var(--ink); }
 .v3-card-num {
   display: inline-grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; border: var(--border) solid var(--ink);
@@ -555,3 +556,13 @@ body.v3 .v3-wrap { transition: padding 0.38s var(--ease); }
   .v3-gallery-item figcaption { background: Canvas; color: CanvasText; border-top: 1px solid CanvasText; }
   .v3-badge, .v3-eyebrow::before { border: 1px solid CanvasText; }
 }
+
+/* tinted cards: keep AA in dark, where a 26% tint lifts the surface */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .v3-card[class*="tone-"] { background: color-mix(in srgb, var(--tone) 14%, var(--card)); }
+  :root:not([data-theme="light"]) .v3-card[class*="tone-"] .v3-text,
+  :root:not([data-theme="light"]) .v3-card[class*="tone-"] .v3-meta { color: var(--ink); }
+}
+:root[data-theme="dark"] .v3-card[class*="tone-"] { background: color-mix(in srgb, var(--tone) 14%, var(--card)); }
+:root[data-theme="dark"] .v3-card[class*="tone-"] .v3-text,
+:root[data-theme="dark"] .v3-card[class*="tone-"] .v3-meta { color: var(--ink); }
