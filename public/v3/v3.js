@@ -283,13 +283,13 @@
       const current = pairs.find((x) => x.v === String(a.value)) || pairs[0] || { v: "", t: "" };
       const opts = pairs.map((x) =>
         `<li class="v3-select-opt" role="option" data-value="${esc(x.v)}" aria-selected="${x.v === current.v}">${esc(x.t)}</li>`).join("");
-      return `<label class="v3-field"><span id="${id}-l">${esc(a.label || "")}</span>` +
+      return `<div class="v3-field"><span id="${id}-l">${esc(a.label || "")}</span>` +
         `<span class="v3-select" data-select>` +
         `<button class="v3-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="${id}-l" aria-controls="${id}">` +
         `<span data-select-value>${esc(current.t)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>` +
         `<ul class="v3-select-menu" id="${id}" role="listbox" hidden>${opts}</ul>` +
         `<input type="hidden" tabindex="-1" name="${esc(a.name || "")}" value="${esc(current.v)}">` +
-        `</span>` + (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</label>`;
+        `</span>` + (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</div>`;
     },
     checks(a, kids) {
       const radios = /role="radio"/.test(kids || "");
