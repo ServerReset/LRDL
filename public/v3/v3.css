@@ -179,14 +179,20 @@ body.v3 { counter-reset: v3sec; }
 .v3-callout p { color: var(--ink); font-size: var(--small); margin-top: 2px; }
 
 .v3-sticker {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 12px; border-radius: var(--r-pill);
-  border: var(--border) solid color-mix(in srgb, var(--ink) 26%, transparent);
-  background: var(--tone); color: var(--tone-ink);
-  font: 800 var(--tiny)/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase;
-  rotate: var(--tilt, -2deg);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: clamp(18px, 1.8vw, 24px);
+  border: 3px solid var(--ink); border-radius: 28px;
+  background: var(--paper); color: var(--ink);
+  font: 400 16px/1.45 var(--font-sans);
+  rotate: var(--tilt, 0deg);
+  box-shadow: var(--lift);
+  transition: rotate var(--dur-slow) var(--spring), translate var(--dur-slow) var(--spring), box-shadow var(--dur-slow) var(--spring);
 }
+.v3-sticker:nth-child(3n + 1) { background: var(--sky); }
+.v3-sticker:nth-child(3n + 2) { background: var(--mint); }
+.v3-sticker:nth-child(3n) { background: var(--sun); }
+.v3-sticker[class*="tone-"] { background: var(--tone); }
+.v3-sticker:hover { rotate: -2.5deg; translate: 0 -6px; box-shadow: 14px 14px 0 var(--ink); }
 
 /* ── media ────────────────────────────────────────────────────────────── */
 .v3-media {
@@ -386,6 +392,7 @@ body.v3 { counter-reset: v3sec; }
   transition: background 0.4s var(--ease);
 }
 .v3-fold.is-open { background: var(--sun); }
+.v3-fold.is-open .v3-fold-btn, .v3-fold.is-open .v3-fold-inner { color: #17140f; }
 .v3-spec .v3-fold { border: 0; border-radius: 0; background: transparent; }
 .v3-fold-btn {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
@@ -908,8 +915,6 @@ html.v3-modal-open, html.v3-modal-open body { overflow: hidden; }
 /* ── motion: reveal, tilt, shadows that answer ───────────────────────── */
 .v3-rise { opacity: 0; translate: 0 18px; transition: opacity 0.6s var(--ease), translate 0.6s var(--ease); }
 .v3-rise.is-in { opacity: 1; translate: 0 0; }
-.v3-sticker { transition: rotate var(--dur-slow) var(--spring), translate var(--dur-slow) var(--spring), box-shadow var(--dur) var(--ease); }
-.v3-sticker:hover { rotate: 0deg; translate: 0 -2px; box-shadow: var(--shadow-s); }
 .v3-tag, .v3-kbd, .v3-chip { transition: translate var(--dur) var(--spring), box-shadow var(--dur) var(--ease); }
 .v3-tag:hover, .v3-kbd:hover { translate: 0 -1px; box-shadow: var(--shadow-s); }
 .v3-field input, .v3-field textarea { box-shadow: var(--shadow-xs); }
@@ -1006,7 +1011,7 @@ html.v3-modal-open, html.v3-modal-open body { overflow: hidden; }
   --tilt: -10deg;
   display: inline-grid; place-items: center; width: 150px; height: 150px;
   border-radius: 50%; background: var(--sun); color: var(--ink);
-  text-align: center; font: 700 20px/1.05 var(--font-serif);
+  text-align: center; font: 700 20px/1.05 var(--font-serif); color: #17140f;
   rotate: var(--tilt); box-shadow: var(--shadow-s);
   animation: v3-spin 22s linear infinite;
 }
@@ -1029,7 +1034,7 @@ html.v3-modal-open, html.v3-modal-open body { overflow: hidden; }
   content: "\\201C"; position: absolute; inset-block-start: -60px; inset-inline-end: 10px;
   font: 700 320px/1 var(--font-serif); color: rgba(255, 200, 61, 0.16); pointer-events: none;
 }
-.v3-aside .v3-eyebrow { background: var(--sun); color: var(--ink); margin-bottom: 18px; }
+.v3-aside .v3-eyebrow { background: var(--sun); color: #2a1f00; margin-bottom: 18px; }
 
 /* the step list becomes Bloo's trail: huge italic numbers, rules */
 .v3-steps { counter-reset: s; }
@@ -1059,7 +1064,15 @@ html.v3-modal-open, html.v3-modal-open body { overflow: hidden; }
 /* links inside cards and the aside's buttons */
 .v3-card[href], .v3-card[href] * { text-decoration: none; }
 .v3-card[href]:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.v3-aside .v3-btn { --bg: #fff; --fg: var(--rust); --bd: #fff; }
+.v3-aside .v3-btn { --bg: #fff; --fg: #b23a14; --bd: #fff; }
 .v3-aside .v3-btn:hover { --bg: var(--sun); --fg: var(--ink); --bd: var(--sun); }
 .v3-aside .v3-btn.is-ghost { --bg: transparent; --fg: #fff; --bd: #fff; }
-.v3-aside .v3-btn.is-ghost:hover { --bg: #fff; --fg: var(--rust); }
+.v3-aside .v3-btn.is-ghost:hover { --bg: #fff; --fg: #b23a14; }
+.v3-fold.is-open .v3-fold-inner .v3-text,
+.v3-fold.is-open .v3-fold-inner .v3-lead,
+.v3-fold.is-open .v3-fold-inner .v3-meta,
+.v3-fold.is-open .v3-fold-inner .v3-list li { color: #17140f; }
+.v3-sticker { min-height: 150px; justify-content: flex-start; }
+.v3-sticker-num { font: italic 500 20px/1 var(--font-serif); }
+.v3-sticker-title { font: 650 24px/1.05 var(--font-serif); letter-spacing: -0.02em; }
+.v3-sticker p { margin: 0; font-size: 16px; color: var(--ink); }

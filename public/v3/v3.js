@@ -187,7 +187,11 @@
         `<div>${a.title ? `<b>${esc(a.title)}</b>` : ""}${a.text ? `<p>${esc(a.text)}</p>` : ""}</div></div>`;
     },
     sticker(a) {
-      return `<span class="${cls("v3-sticker", tone(a))}"${toneAttr(a)}${a.tilt ? ` style="--tilt:${esc(a.tilt)}deg"` : ""}>${esc(a.text || a.title || "")}</span>`;
+      const tilt = a.tilt ? ` style="--tilt:${esc(a.tilt)}deg"` : "";
+      return `<div class="${cls("v3-sticker", tone(a))}"${toneAttr(a)}${tilt}>` +
+        (a.num ? `<span class="v3-sticker-num">${esc(a.num)}</span>` : "") +
+        (a.title ? `<b class="v3-sticker-title">${esc(a.title)}</b>` : "") +
+        (a.text ? `<p>${rich(a.text)}</p>` : "") + `</div>`;
     },
     eyebrow(a) { return `<span class="v3-eyebrow">${esc(a.text || "")}</span>`; },
     title(a) { return `<h2 class="v3-title">${rich(a.text || "")}</h2>`; },
