@@ -1171,6 +1171,43 @@
       const prev = car.querySelector("[data-carousel-prev]");
       const next = car.querySelector("[data-carousel-next]");
       if (!track) return;
+
+      // every photo gets its own width: read the file's real ratio and box the
+      // slide to it (a portrait stays narrow, a panorama stays wide)
+      const slides = [...track.querySelectorAll(".carousel-slide")];
+      const measureSlide = (slide) => {
+        const img = slide.querySelector("img");
+        if (!img) return;
+        const set = () => {
+          if (!img.naturalWidth || !img.naturalHeight) return;
+          slide.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
+        };
+        if (img.complete) set();
+        else img.addEventListener("load", set, { once: true });
+      };
+      slides.forEach(measureSlide);
+
+      // the strip runs edge to edge (under a side rail); the controls stay in
+      // the page's content area. The bleed is measured from the page column,
+      // not from the carousel, so an open panel doesn't poison the numbers.
+      const wrap = car.closest(".wrap") || car.parentElement || document.body;
+      const bleed = () => {
+        const vw = document.documentElement.clientWidth || innerWidth;
+        const wr = wrap.getBoundingClientRect();
+        car.style.setProperty("--bl", Math.max(0, Math.round(wr.left)) + "px");
+        car.style.setProperty("--br", Math.max(0, Math.round(vw - wr.right)) + "px");
+        car.classList.add("is-bleed");
+      };
+      car.setAttribute("data-bleed", "");
+      // if the dock already dodged it before this ran, drop that stale shift
+      car.classList.remove("beside-left", "beside-right", "lrdl-lane-target");
+      car.style.removeProperty("--lane-x");
+      bleed();
+      try { window.dispatchEvent(new Event("scroll")); } catch (_) {}
+      if ("ResizeObserver" in window) {
+        try { new ResizeObserver(bleed).observe(wrap); } catch (_) {}
+      }
+      addEventListener("resize", bleed, { passive: true });
       // one slide at a time: measure the real slide, not a guess
       const step = () => {
         const slide = track.querySelector(".carousel-slide");

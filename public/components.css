@@ -1532,15 +1532,23 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 
 .carousel { position: relative; min-width: 0; max-width: 100%; container-type: inline-size; }
 .carousel-track {
-  display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+  display: flex; align-items: stretch; gap: 12px; overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; padding: 4px 2px 12px;
   scrollbar-width: none;
 }
 .carousel-track::-webkit-scrollbar { display: none; }
+/* each slide is boxed to its photo's own ratio at one shared height: portraits
+   stay narrow, panoramas stay wide, and nothing is cropped to a fixed frame */
 .carousel-slide {
-  flex: 0 0 min(44%, 620px); margin: 0; position: relative; overflow: hidden;
-  /* no max-height: it would break the aspect ratio and leave a wide, short box */
-  aspect-ratio: 16 / 10; border-radius: 26px;
+  --h: var(--car-h, clamp(210px, 34vh, 400px));
+  flex: 0 0 auto;
+  width: calc(var(--h) * var(--ar, 1.6));
+  min-width: 120px;
+  max-width: min(86vw, 820px);
+  height: var(--h);
+  margin: 0; position: relative; overflow: hidden;
+  border-radius: 26px;
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
   scroll-snap-align: center;
   box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.4);
@@ -1566,11 +1574,30 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .carousel-nav.next { right: 8px; }
 .carousel-nav:not(:disabled):hover { transform: translateY(-50%) scale(1.06); box-shadow: 4px 4px 0 var(--ink); }
 .carousel-nav:disabled { opacity: 0.3; box-shadow: none; cursor: default; }
-/* the slide fraction follows the carousel's own width, not the window: with a
-   side rail the card is much narrower than the viewport */
-@container (max-width: 900px) { .carousel-slide { flex-basis: 58%; } }
-@container (max-width: 620px) { .carousel-slide { flex-basis: 78%; } }
-@container (max-width: 420px) { .carousel-slide { flex-basis: 84%; } }
+@container (max-width: 700px) { .carousel { --car-h: clamp(180px, 30vh, 300px); } }
+
+/* ── the strip is full-bleed; the controls stay in the content area ─────
+   The carousel box stretches to the visible viewport (under a side rail), the
+   first/last photo still start at the page margin, and the arrows sit at the
+   free edge the dock publishes (--toast-l/r) so a rail never covers them. */
+body:not([data-lrdl-lane]) .carousel.is-bleed {
+  margin-left: calc(-1 * var(--bl, 0px));
+  margin-right: calc(-1 * var(--br, 0px));
+  max-width: none;
+}
+body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
+  padding-left: max(var(--bl, 0px), 14px);
+  padding-right: max(var(--br, 0px), 14px);
+  scroll-padding-inline: max(var(--bl, 0px), 14px) max(var(--br, 0px), 14px);
+}
+/* the arrows sit at the page column's edge, pushed further in if the dock
+   clears more than the column does (a rail) */
+body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-nav.prev {
+  left: calc(max(var(--bl, 0px), var(--toast-l, 0px), 16px) + 8px);
+}
+body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-nav.next {
+  right: calc(max(var(--br, 0px), var(--toast-r, 0px), 16px) + 8px);
+}
 
 .media-player {
   display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px;
