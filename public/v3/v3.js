@@ -414,7 +414,7 @@
         const all = items();
         const max = track.scrollWidth - track.clientWidth;
         if (max > 2 && track.scrollLeft >= max - 2) return all.length - 1;
-        if (track.scrollLeft <= 2) return 0;
+        if (track.scrollLeft <= startPad() + 2) return 0;
         let best = 0, bd = Infinity;
         all.forEach((el, i) => { const d = Math.abs(pos(el) - track.scrollLeft); if (d < bd) { bd = d; best = i; } });
         return best;
@@ -428,7 +428,7 @@
       const sync = () => {
         if (!prev || !next) return;
         const max = track.scrollWidth - track.clientWidth - 2;
-        prev.disabled = track.scrollLeft <= 2;
+        prev.disabled = track.scrollLeft <= startPad() + 2;
         next.disabled = track.scrollLeft >= max;
       };
       if (prev) prev.addEventListener("click", () => go(-1));
