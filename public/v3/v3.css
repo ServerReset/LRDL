@@ -112,7 +112,7 @@ body.v3 { counter-reset: v3sec; }
 @container page (max-width: 620px) { .v3-grid { grid-template-columns: 1fr; } }
 
 /* ── surfaces ─────────────────────────────────────────────────────────── */
-.v3-box, .v3-card, .v3-callout, .v3-quote, .v3-table-wrap, .v3-fold, .v3-tabs, .v3-hero-panel {
+.v3-box, .v3-card, .v3-callout, .v3-quote, .v3-table-wrap, .v3-tabs, .v3-hero-panel {
   position: relative;
   border: var(--frame);
   border-radius: var(--r-lg);
@@ -372,7 +372,11 @@ body.v3 { counter-reset: v3sec; }
 
 
 /* ── fold (custom button, animated height) ────────────────────────────── */
-.v3-fold { padding: 0; overflow: hidden; }
+.v3-fold {
+  padding: 0; overflow: hidden;
+  background: var(--card); border: 2px solid var(--line-strong); border-radius: var(--r-md);
+}
+.v3-spec .v3-fold { border: 0; border-radius: 0; background: transparent; }
 .v3-fold-btn {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
   width: 100%; padding: var(--s-4) var(--s-5); border: 0; background: none;
@@ -943,3 +947,47 @@ html.v3-modal-open, html.v3-modal-open body { overflow: hidden; }
 .v3-spec-source .v3-fold-icon { width: 20px; height: 20px; box-shadow: none; }
 .v3-spec-source .v3-fold-inner { padding: 0 2px; }
 .v3-spec-source.is-open .v3-fold-inner { padding-bottom: 8px; }
+
+/* inline specimens stay their own size, not stretched by the stage grid */
+.v3-spec-stage .v3-kbd,
+.v3-spec-stage .v3-tag,
+.v3-spec-stage .v3-chip,
+.v3-spec-stage .v3-seg,
+.v3-spec-stage .v3-avatar,
+.v3-spec-stage .v3-btn,
+.v3-spec-stage .v3-sticker { justify-self: start; }
+.v3-spec-stage { outline-style: solid; outline-color: color-mix(in srgb, var(--ink) 14%, transparent); }
+
+/* the catalogue is a specimen sheet: equal cards, compact sample type */
+#catalogue .v3-grid { align-items: stretch; }
+.v3-spec { display: flex; flex-direction: column; height: 100%; }
+.v3-spec-stage { flex: 1 1 auto; align-content: center; justify-content: stretch; }
+.v3-spec-source { margin-top: 0; }
+.v3-spec-stage .v3-display { font-size: 24px; text-wrap: balance; }
+.v3-spec-stage .v3-title { font-size: 22px; }
+.v3-spec-stage .v3-h3 { font-size: 16px; }
+.v3-spec-stage .v3-lead, .v3-spec-stage .v3-text { font-size: 13.5px; }
+.v3-spec-stage .v3-quote blockquote { font-size: 16px; line-height: 1.3; }
+.v3-spec-stage .v3-metric b { font-size: 22px; }
+.v3-spec-stage .v3-metric span, .v3-spec-stage .v3-meta { font-size: 10px; }
+.v3-spec-stage .v3-metrics { grid-auto-flow: row; }
+.v3-spec-stage .v3-step-num { width: 30px; height: 30px; }
+.v3-spec-stage .v3-step { grid-template-columns: 32px minmax(0, 1fr); padding-bottom: 14px; }
+.v3-spec-stage .v3-btn, .v3-spec-stage .v3-chip, .v3-spec-stage .v3-tag { font-size: 12px; }
+.v3-spec-stage .v3-table th, .v3-spec-stage .v3-table td { padding: 8px 10px; font-size: 12px; }
+
+/* keep specimens compact: no sample may dominate the row */
+.v3-spec-stage .v3-media img,
+.v3-spec-stage .v3-media video,
+.v3-spec-stage .v3-photo img { height: 150px; aspect-ratio: auto; object-fit: cover; }
+.v3-spec-stage .v3-media { max-height: 170px; }
+.v3-spec-stage { min-height: 96px; }
+
+/* three roomy columns, not four cramped ones */
+#catalogue .v3-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+
+/* the catalogue packs naturally instead of stretching rows */
+#catalogue .v3-grid { display: block; columns: 3 300px; column-gap: 18px; }
+#catalogue .v3-spec { break-inside: avoid; margin: 0 0 18px; height: auto; }
+#catalogue .v3-spec-stage { flex: none; min-height: 0; }
+@media (max-width: 700px) { #catalogue .v3-grid { columns: 1; } }
