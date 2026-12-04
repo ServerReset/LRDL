@@ -1101,7 +1101,7 @@
 
   UI.photoCarousel = ({ id = "", items = [], label = "Photos" } = {}) => {
     const slides = items.map((it, i) =>
-      `<figure class="carousel-slide${i === 0 ? " is-first" : ""}">
+      `<figure class="carousel-slide${i === 0 ? " is-first" : ""}"${it.ratio ? ` style="--ar:${Number(it.ratio).toFixed(4)}"` : ""}>
         <img src="${esc(it.src)}" alt="${esc(it.alt || it.label || "")}" loading="lazy" decoding="async">
         ${it.label || it.meta ? `<figcaption><b>${esc(it.label || "")}</b>${it.meta ? `<span>${esc(it.meta)}</span>` : ""}</figcaption>` : ""}
       </figure>`).join("");
