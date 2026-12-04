@@ -392,6 +392,15 @@
         `<div class="v3-footer-links">${kids}</div>` +
         (a.note ? `<p class="v3-footer-note">${esc(a.note)}</p>` : "") + `</footer>`;
     },
+    seal(a) {
+      return `<div class="v3-seal${a.tilt ? "" : ""}" style="--tilt:${esc(a.tilt || "-10")}deg" aria-hidden="true">${rich(a.text || "")}</div>`;
+    },
+    aside(a, kids) {
+      return `<section class="${cls("v3-aside", tone(a))}"${toneAttr(a)}>` +
+        (a.kicker ? `<span class="v3-eyebrow">${esc(a.kicker)}</span>` : "") +
+        `<p class="v3-aside-quote">${rich(a.quote || a.text || "")}</p>` +
+        (a.body ? `<p class="v3-aside-body">${rich(a.body)}</p>` : "") + (kids || "") + `</section>`;
+    },
     cta(a, kids) {
       const ink = a.kind === "ink" ? " is-ink" : "";
       return `<section class="${cls("v3-cta" + ink, tone(a))}"${toneAttr(a)}>` +

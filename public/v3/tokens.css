@@ -36,8 +36,8 @@
   --shadow-s: 3px 3px 0 var(--ink);
   --shadow: 6px 6px 0 var(--ink);
   --shadow-l: 8px 8px 0 var(--ink);
-  --lift: 6px 6px 0 var(--ink);
-  --lift-hover: 4px 4px 0 var(--ink);
+  --lift: 8px 8px 0 var(--ink);
+  --lift-hover: 12px 12px 0 var(--ink);
   /* the shared floating bar's material follows the same paper */
   --glass: color-mix(in srgb, var(--card) 84%, transparent);
   --glass-blur: blur(18px) saturate(1.25);
@@ -48,7 +48,7 @@
   --r-sm: 14px;
   --r-md: 20px;
   --r-lg: 28px;
-  --r-xl: 36px;
+  --r-xl: 48px;
   --r-pill: 999px;
   --border: 2.5px;
   --frame: 3px solid var(--ink);
@@ -71,13 +71,13 @@
   --font-sans: "Roboto Flex", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
-  --display: clamp(32px, 5.6vw, 76px);
-  --title: clamp(28px, 3.8vw, 48px);
-  --h3: clamp(19px, 2vw, 24px);
-  --lead: clamp(16px, 1.45vw, 19px);
-  --body: 15.5px;
-  --small: 13px;
-  --tiny: 11px;
+  --display: clamp(52px, 10.5vw, 150px);
+  --title: clamp(38px, 6vw, 84px);
+  --h3: clamp(22px, 2.6vw, 30px);
+  --lead: clamp(19px, 2.1vw, 24px);
+  --body: 17px;
+  --small: 15px;
+  --tiny: 12px;
 
   /* ── motion ──────────────────────────────────────────────────────────── */
   --ease: cubic-bezier(0.32, 0.72, 0.24, 1);
