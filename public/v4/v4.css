@@ -71,3 +71,13 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 .media-player .mp-kicker { color: var(--rust-ink, #b23a14); }
 .file-viewer .fv-kind { color: var(--rust-ink, #b23a14); }
 .simple .seg, .seg .seg-btn.on, .seg .seg-btn.on b { color: #17140f; }
+/* a side bar gets its own lane; the whole column moves, not each card */
+body[data-lrdl-side="left"] #app .wrap { padding-left: max(var(--lrdl-lane, 0px), 92px); }
+body[data-lrdl-side="right"] #app .wrap { padding-right: max(var(--lrdl-lane, 0px), 92px); }
+body[data-lrdl-side] #app .wrap { transition: padding 0.3s var(--ease); }
+/* vertical rhythm: the hero sits close to its marquee, the close gets air */
+#app .marquee { margin-top: clamp(28px, 4.5vw, 56px); }
+#app .cta { margin-top: clamp(24px, 4vw, 48px); }
+.v4-hero .hero-foot { margin-top: 24px; }
+#app .slider-ticks button { color: var(--ink); }
+#app .slider-ticks button.on { color: var(--rust-ink, #b23a14); }

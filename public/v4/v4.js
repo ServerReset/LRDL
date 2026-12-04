@@ -19,6 +19,16 @@
   const uid = (p) => p + "-" + (++seq);
 
   let secNo = 0;
+  // a small line icon per section so the dock can present a side rail
+  const ICONS = [
+    '<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
+    '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    '<path d="M4 7h16M4 12h10M4 17h7"/>',
+    '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/>',
+    '<path d="M4 18V9M10 18V5M16 18v-6M22 18V7"/>',
+    '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+    '<circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/>'
+  ];
   const flag = (a, ...names) => names.some((n) => a[n] === "1" || a[n] === true);
   const toneClass = (a) => (a.tone ? " tone-" + a.tone : "");
   const toneAttr = (a) => (a.tone ? ` data-tone="${esc(a.tone)}"` : "");
@@ -125,7 +135,7 @@
       const id = a.id ? ` id="${esc(a.id)}"` : "";
       const eyebrow = a.eyebrow ? `<p class="masthead"><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>` : "";
       const actions = a.actions === "0" ? "" : "";
-      return `<div class="hero v4-hero"${id}><div class="wrap">${eyebrow}`
+      return `<div class="hero v4-hero"${id} data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">${eyebrow}`
         + `<h1 class="display hero-title">${rich(a.display || a.title || "")}</h1>`
         + (a.lead ? `<p class="lede">${rich(a.lead)}</p>` : "")
         + `<div class="hero-foot">${kids || ""}</div></div></div>`;
@@ -135,7 +145,7 @@
       return UI.section({
         id: a.id || "", index, kicker: a.eyebrow || "",
         title: a.title || "", lead: a.lead || "", body: kids || "",
-        nav: a.nav || "", icon: a.icon || "",
+        nav: a.nav || "", icon: a.icon || ICONS[secNo % ICONS.length],
       });
     },
     stack(a, kids) { return `<div class="stack${flag(a, "tight") ? " tight" : ""}">${kids}</div>`; },
@@ -191,9 +201,10 @@
     },
     progress(a) { return UI.progress({ value: Number(a.value) || 0, label: a.label || "", id: a.id || uid("pr") }); },
     slider(a) {
-      const steps = (a.steps || "1|2|3|4|5").split("|").map((s, i) => ({ value: i + 1, label: s.trim(), hint: "" }));
-      return UI.slider({ id: a.id || uid("sl"), inputId: uid("slv"), name: a.name || "", min: 1, max: steps.length,
-        value: Number(a.value) || 1, label: a.label || "", steps });
+      const labels = (a.steps || "0|25|50|75|100").split("|").map((s) => s.trim());
+      const steps = labels.map((label, i) => ({ value: Math.round((i / (labels.length - 1)) * 100), label, hint: "" }));
+      return UI.slider({ id: a.id || uid("sl"), inputId: uid("slv"), name: a.name || "", min: 0, max: 100,
+        value: Math.max(0, Math.min(100, Number(a.value) || 0)), label: a.label || "", steps });
     },
     fold(a, kids) { return UI.fold({ id: a.id || uid("d"), title: a.title || a.text || "", body: kids || "", open: a.open === "1" }); },
     tabs(a, kids, n) {
@@ -299,6 +310,8 @@
       el.innerHTML = `<div class="callout"><b>The page did not compile</b><p>${esc(String(err && err.message || err))}</p></div>`;
       return el;
     }
+    // every component is its own dodge target (the bar moves it individually)
+    el.querySelectorAll("[data-lrdl]").forEach((n) => n.setAttribute("data-dodge-self", ""));
     // the site runtime: reveal the .rise elements and wire carousel/video controls
     if (window.DS && DS.revealRise) requestAnimationFrame(() => DS.revealRise());
     if (window.UI && UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -336,6 +349,8 @@
     const b = document.body;
     if (b && b.hasAttribute("data-dock") && window.UI && UI.dock && !window.__dock) {
       window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id], .hero[id]" });
+      // side rails pad the page column; individual margins inside grids caused overlaps
+      try { window.__dock.dodge(false); } catch (_) {}
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoboot);
