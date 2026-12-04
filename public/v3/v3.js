@@ -185,7 +185,10 @@
       const label = esc(a.text || a.label || "");
       const cl = cls("v3-btn", [kind, tone(a)].filter(Boolean).join(" "));
       const extra = (a.tip ? ` data-tip="${esc(a.tip)}"` : "") +
-        (a.opens ? ` data-open-modal="${esc(a.opens)}"` : "") + (a.closes === "1" ? ` data-close` : "");
+        (a.opens ? ` data-open-modal="${esc(a.opens)}"` : "") +
+        (a.closes === "1" ? ` data-close` : "") +
+        (a.toast ? ` data-toast="${esc(a.toast)}"` : "") +
+        (a.tone ? ` data-tone="${esc(a.tone)}"` : "");
       const attrs = `${toneAttr(a)}${a.href ? ` href="${esc(a.href)}"` : ` type="button"`}${extra}`;
       const tag = a.href ? "a" : "button";
       return `<${tag} class="${cl}"${attrs}>${label}</${tag}>`;
@@ -398,6 +401,11 @@
     });
     root.querySelectorAll("dialog.v3-modal").forEach((d) => {
       d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    });
+    root.querySelectorAll("[data-toast]").forEach((b) => {
+      if (b.__wired) return;
+      b.__wired = true;
+      b.addEventListener("click", () => toast({ text: b.dataset.toast, tone: b.dataset.tone || "", icon: b.dataset.tone === "bad" ? "×" : b.dataset.tone === "warn" ? "!" : "✓" }));
     });
     root.querySelectorAll("[data-copy]").forEach((b) => {
       if (b.__wired) return;
