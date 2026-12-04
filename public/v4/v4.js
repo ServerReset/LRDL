@@ -232,18 +232,38 @@
     },
     audio(a) { return UI.audioPlayer({ src: a.src || a.text || "", title: a.title || "", artist: a.artist || "" }); },
     gallery(a, kids, n) {
-      const items = (n.children || []).filter((c) => c.kind === "gitem").map((c) => ({
-        src: c.args.img || c.args.src || "",
-        poster: c.args.poster || "",
-        ratio: Number(c.args.ratio) || 1.6,
-        label: c.args.label || "",
-        meta: c.args.meta || "",
-      }));
+      const items = (n.children || []).filter((c) => c.kind === "gitem").map((c) => {
+        const video = c.args.video || "";
+        const audio = c.args.audio || "";
+        return {
+          src: video || audio || c.args.img || c.args.src || "",
+          type: video ? "video" : audio ? "audio" : undefined,
+          poster: c.args.poster || "",
+          ratio: Number(c.args.ratio) || 1.6,
+          label: c.args.label || "",
+          meta: c.args.meta || "",
+        };
+      });
       return UI.photoCarousel({ items, label: a.label || "Media" });
     },
     gitem(a) {
       return `<figure class="carousel-slide"><img src="${esc(a.img || a.src || "")}" alt="${esc(a.alt || a.label || "")}" loading="lazy" decoding="async">`
         + `<figcaption><b>${esc(a.label || "")}</b><span>${esc(a.meta || "")}</span></figcaption></figure>`;
+    },
+    photo(a) { return UI.photoTile({ src: a.src || a.text || "", alt: a.alt || a.label || "", label: a.label || "", meta: a.meta || "", cls: a.cls || "" }); },
+    player(a) { return UI.mediaPlayer({ title: a.title || "", artist: a.artist || "", art: a.art || "", time: a.time || "0:00", total: a.total || "3:00" }); },
+    file(a) { return UI.fileViewer({ src: a.src || a.text || "", name: a.name || a.label || "", kind: a.kind || "other", size: a.size || "", note: a.note || "" }); },
+    avatars(a) { return UI.avatarGroup(String(a.names || a.text || "").split("|").filter(Boolean), Number(a.max) || 4); },
+    segmented(a, kids) {
+      const options = String(a.options || "").split("|").filter(Boolean).map((o) => {
+        const c = o.indexOf(":");
+        return c > -1 ? { id: o.slice(0, c).trim(), label: o.slice(c + 1).trim() } : { id: o.trim(), label: o.trim() };
+      });
+      return UI.segmented({ kind: a.kind || "seg", options, value: a.value || (options[0] && options[0].id) });
+    },
+    empty(a, kids) { return UI.empty({ icon: a.icon || "", title: a.title || "", body: a.text || "", action: kids || "" }); },
+    bottombar(a, kids) {
+      return UI.bottombar({ name: a.brand || a.text || "", accent: a.accent || "", href: a.href || "", actions: kids || "", label: a.label || "" });
     },
     cta(a, kids) { return `<div class="cta"><div class="cta-copy"><b>${rich(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}</div><div class="cta-actions">${kids || ""}</div></div>`; },
     divider() { return `<hr class="divider">`; },
@@ -307,6 +327,12 @@
       const target = sel ? document.querySelector(sel) : el.previousElementSibling;
       if (target) mount(target, el.textContent || "");
     });
+    // a hash link into an SPA page has to wait for the sections to exist
+    if (location.hash) {
+      setTimeout(() => {
+        try { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); } catch (_) {}
+      }, 30);
+    }
     const b = document.body;
     if (b && b.hasAttribute("data-dock") && window.UI && UI.dock && !window.__dock) {
       window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id], .hero[id]" });

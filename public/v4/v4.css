@@ -64,3 +64,4 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
   color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
 .field + .field { margin-top: 6px; }
+.v4-head-nav a, .v4-head-nav .v4-link { text-decoration: none; }
