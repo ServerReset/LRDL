@@ -389,10 +389,8 @@
             const rootLink = [...itemsEl.querySelectorAll(".dock-link")].find((l) => l.getAttribute("href") === "#" + root.id);
             if (rootLink) setActive(rootLink, true);
           }
-          if (state.expanded) {
-            closeCard();
-            requestAnimationFrame(() => goTo(item));
-          } else goTo(item);
+          if (state.expanded) closeCard(false, () => goTo(item));
+          else goTo(item);
         });
       });
     }
@@ -430,10 +428,8 @@
         const rootLink = [...itemsEl.querySelectorAll(".dock-link")].find((l) => l.getAttribute("href") === "#" + root.id);
         if (rootLink) setActive(rootLink, true);
       }
-      if (state.expanded) {
-        closeCard();
-        requestAnimationFrame(() => goTo(item));
-      } else goTo(item);
+      if (state.expanded) closeCard(false, () => goTo(item));
+      else goTo(item);
     }
 
     function hideSingleSection(hide) {
@@ -1362,8 +1358,8 @@
         applyBody();
       };
     }
-    function closeCard(fromHistory) {
-      if (!state.expanded) return;
+    function closeCard(fromHistory, then) {
+      if (!state.expanded) { if (typeof then === "function") then(); return; }
       if (!fromHistory && DS.overlay) DS.overlay.drop("dock");
       stopFollow();
       const from = nav.getBoundingClientRect();
@@ -1415,6 +1411,9 @@
         });
         // the bar lands with the same little bounce it uses on an edge change
         DS.overshoot(nav);
+        // the page has reflowed to its final width here; anything that measures
+        // a position (a chapter jump) must wait for this, not the first frame
+        if (typeof then === "function") then();
       };
       reflect();
       if (DS.motionOff()) { done(); return; }
