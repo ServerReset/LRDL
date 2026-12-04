@@ -907,3 +907,39 @@ html.v3-modal-open, html.v3-modal-open body { overflow: hidden; }
 .v3-table-wrap { box-shadow: var(--shadow); }
 .v3-audio { box-shadow: var(--shadow-s); }
 @media (prefers-reduced-motion: reduce) { .v3-rise { opacity: 1; translate: none; transition: none; } }
+
+/* ── catalogue specimen: a flat stage, not a box inside a box ─────────── */
+.v3-spec {
+  display: grid; gap: 10px; min-width: 0;
+  padding: 18px 18px 12px;
+  border: 2px solid var(--line-strong); border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+.v3-spec-head { display: grid; gap: 2px; }
+.v3-spec-head h3 { font: 800 15px/1.1 var(--font-sans); letter-spacing: -0.01em; }
+.v3-spec-head span {
+  font: 700 9.5px/1.3 var(--font-sans); letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+.v3-spec-stage {
+  display: grid; gap: 8px; min-width: 0;
+  padding: 14px 4px; border-radius: var(--r-sm);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px) 0 0 / 18px 18px,
+    color-mix(in srgb, var(--paper) 55%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+  outline-offset: -1px;
+}
+.v3-spec-stage > * { min-width: 0; max-width: 100%; }
+.v3-spec-stage .v3-media.is-bleed, .v3-spec-stage .v3-gallery.is-bleed {
+  width: 100%; max-width: 100%; margin-inline: 0;
+  border: 2px solid var(--ink); border-radius: var(--r-sm);
+}
+.v3-spec-stage .v3-marquee { margin: 0; border-radius: var(--r-sm); }
+.v3-spec-stage .v3-hero, .v3-spec-stage .v3-cta { margin: 0; }
+.v3-spec-source { border-top: 2px solid var(--line); }
+.v3-spec-source .v3-fold-btn { padding: 10px 2px; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.v3-spec-source .v3-fold-icon { width: 20px; height: 20px; box-shadow: none; }
+.v3-spec-source .v3-fold-inner { padding: 0 2px; }
+.v3-spec-source.is-open .v3-fold-inner { padding-bottom: 8px; }
