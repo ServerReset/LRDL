@@ -100,6 +100,12 @@
         `</header>`,
     };
   };
+  const checkRow = (a, type) => {
+    const id = uid(type === "radio" ? "r" : "c");
+    return `<label class="v3-check" for="${id}">` +
+      `<input id="${id}" type="${type}" name="${esc(a.name || a.group || "")}"${a.checked === "1" ? " checked" : ""}${a.value ? ` value="${esc(a.value)}"` : ""}>` +
+      `<span>${esc(a.label || "")}${a.hint ? `<small>${esc(a.hint)}</small>` : ""}</span></label>`;
+  };
   const media = (a, kind) => {
     const ar = a.ratio ? ` style="--ar:${esc(a.ratio)}"` : "";
     if (kind === "video") {
@@ -178,11 +184,13 @@
       const kind = [a.kind === "ghost" && "is-ghost", a.kind === "tone" && "is-tone", a.size === "sm" && "is-sm", a.block === "1" && "is-block"].filter(Boolean).join(" ");
       const label = esc(a.text || a.label || "");
       const cl = cls("v3-btn", [kind, tone(a)].filter(Boolean).join(" "));
-      const attrs = `${toneAttr(a)}${a.href ? ` href="${esc(a.href)}"` : ` type="button"`}`;
+      const extra = (a.tip ? ` data-tip="${esc(a.tip)}"` : "") +
+        (a.opens ? ` data-open-modal="${esc(a.opens)}"` : "") + (a.closes === "1" ? ` data-close` : "");
+      const attrs = `${toneAttr(a)}${a.href ? ` href="${esc(a.href)}"` : ` type="button"`}${extra}`;
       const tag = a.href ? "a" : "button";
       return `<${tag} class="${cl}"${attrs}>${label}</${tag}>`;
     },
-    link(a) { return `<a class="v3-link" href="${esc(a.href || "#")}">${esc(a.text || "")}</a>`; },
+    link(a) { return `<a class="v3-link" href="${esc(a.href || "#")}"${a.tip ? ` data-tip="${esc(a.tip)}"` : ""}>${esc(a.text || "")}</a>`; },
     badge(a) { return `<span class="${cls("v3-badge", tone(a))}"${toneAttr(a)}>${a.dot === "1" ? `<i class="dot" aria-hidden="true"></i>` : ""}${esc(a.text || "")}</span>`; },
     quote(a) { return `<figure class="${cls("v3-quote", tone(a))}"${toneAttr(a)}><blockquote>${esc(a.text || "")}</blockquote>${a.cite ? `<cite>${esc(a.cite)}</cite>` : ""}</figure>`; },
     metrics(a, kids) { return `<div class="v3-metrics">${kids}</div>`; },
@@ -222,6 +230,50 @@
       return `<button class="v3-tab" type="button" role="tab" id="${id}" aria-selected="false" aria-controls="${esc(panel)}" tabindex="-1" data-panel="${esc(panel)}">${esc(a.title || a.text || "")}</button>`;
     },
     tabpanel(a, kids) { return `<div class="v3-tabpanel" role="tabpanel" id="${esc(a.id || "")}" tabindex="0" hidden>${kids}</div>`; },
+    select(a) {
+      const id = uid("f");
+      const opts = (a.options || "").split("|").filter(Boolean).map((o) => {
+        const cut = o.indexOf(":");
+        const val = cut > -1 ? o.slice(0, cut).trim() : o.trim();
+        const label = cut > -1 ? o.slice(cut + 1).trim() : o.trim();
+        return `<option value="${esc(val)}"${String(a.value) === val ? " selected" : ""}>${esc(label)}</option>`;
+      }).join("");
+      return `<label class="v3-field" for="${id}"><span>${esc(a.label || "")}</span>` +
+        `<span class="v3-select"><select id="${id}" name="${esc(a.name || "")}">${opts}</select></span>` +
+        (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</label>`;
+    },
+    checks(a, kids) { return `<div class="v3-checks">${kids}</div>`; },
+    check(a) { return checkRow(a, "checkbox"); },
+    radio(a) { return checkRow(a, "radio"); },
+    progress(a) {
+      const v = Math.max(0, Math.min(100, Number(a.value) || 0));
+      return `<div class="${cls("v3-progress", tone(a))}"${toneAttr(a)}>` +
+        (a.label ? `<div class="v3-progress-head"><span>${esc(a.label)}</span><span>${v}%</span></div>` : "") +
+        `<progress max="100" value="${v}" aria-label="${esc(a.label || "Progress")}"></progress></div>`;
+    },
+    steps(a, kids) { return `<ol class="v3-steps">${kids}</ol>`; },
+    step(a) {
+      return `<li class="v3-step"><span class="v3-step-num" aria-hidden="true"></span>` +
+        `<div><b>${esc(a.title || a.text || "")}</b>${a.body ? `<p>${esc(a.body)}</p>` : ""}</div></li>`;
+    },
+    code(a) {
+      return `<div class="v3-code"><div class="v3-code-head"><span>${esc(a.lang || "code")}</span>` +
+        `<button type="button" data-copy>Copy</button></div>` +
+        `<pre><code>${esc(a.text || "")}</code></pre></div>`;
+    },
+    avatar(a) {
+      const initials = String(a.name || a.text || "?").trim().split(/\s+/).map((w) => w[0] || "").slice(0, 2).join("").toUpperCase();
+      const cls2 = [a.size === "sm" && "is-sm", a.size === "lg" && "is-lg"].filter(Boolean).join(" ");
+      return `<span class="${cls("v3-avatar", cls2)}"${a.name ? ` title="${esc(a.name)}"` : ""}>` +
+        (a.src ? `<img src="${esc(a.src)}" alt="${esc(a.name || "")}" loading="lazy" decoding="async">` : esc(initials)) + `</span>`;
+    },
+    modal(a, kids) {
+      const id = a.id || uid("m");
+      return `<dialog class="v3-modal" id="${esc(id)}" aria-labelledby="${esc(id)}-t"><div class="v3-modal-card">` +
+        `<div class="v3-modal-head"><h2 id="${esc(id)}-t">${esc(a.title || "")}</h2>` +
+        `<button class="v3-modal-close" type="button" data-close aria-label="Close">×</button></div>` +
+        (a.text ? `<p class="v3-text">${esc(a.text)}</p>` : "") + (kids || "") + `</div></dialog>`;
+    },
     cta(a, kids) {
       return `<section class="${cls("v3-cta", tone(a))}"${toneAttr(a)}>` +
         (a.title ? `<h2 class="v3-title">${esc(a.title)}</h2>` : "") +
@@ -325,6 +377,37 @@
       });
       if ("ResizeObserver" in window) { try { new ResizeObserver(sync).observe(track); } catch (_) {} }
       sync();
+    });
+
+    // dialogs: native <dialog>, so Escape and the backdrop are handled for us
+    root.querySelectorAll("[data-open-modal]").forEach((b) => {
+      if (b.__wired) return;
+      b.__wired = true;
+      b.addEventListener("click", () => {
+        const d = document.getElementById(b.dataset.openModal);
+        if (d && typeof d.showModal === "function") d.showModal();
+      });
+    });
+    root.querySelectorAll("[data-close]").forEach((b) => {
+      if (b.__wired) return;
+      b.__wired = true;
+      b.addEventListener("click", () => {
+        const d = b.closest("dialog");
+        if (d) d.close();
+      });
+    });
+    root.querySelectorAll("dialog.v3-modal").forEach((d) => {
+      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    });
+    root.querySelectorAll("[data-copy]").forEach((b) => {
+      if (b.__wired) return;
+      b.__wired = true;
+      b.addEventListener("click", async () => {
+        const box = b.closest(".v3-code");
+        const text = box ? box.querySelector("code").textContent : "";
+        try { await navigator.clipboard.writeText(text); toast({ text: "Copied", tone: "mint", icon: "✓" }); }
+        catch (_) { toast({ text: "Select and copy", tone: "sun", icon: "!" }); }
+      });
     });
   }
 
