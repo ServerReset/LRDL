@@ -12,8 +12,9 @@
   --card: color-mix(in srgb, #fffdf8 88%, var(--paper));
   --ink: #17140f;
   --ink-soft: #6d6354;
-  --ink-faint: #9a8f7d;
+  --ink-faint: #7a6f60;
   --rust: #e2552b;
+  --rust-ink: #b23c18;
   --sun: #ffc83d;
   --mint: #8fe3b1;
   --sky: #6fc3ff;
@@ -94,7 +95,8 @@
     --card: color-mix(in srgb, #241f18 82%, var(--paper));
     --ink: #f7f0e3;
     --ink-soft: #b6a893;
-    --ink-faint: #857a68;
+    --ink-faint: #b6a893;
+    --rust-ink: #ff8a66;
     --line: color-mix(in srgb, var(--ink) 15%, transparent);
     --line-strong: color-mix(in srgb, var(--ink) 28%, transparent);
     --surface: color-mix(in srgb, #1b1712 78%, transparent);
@@ -112,7 +114,8 @@
   --card: color-mix(in srgb, #241f18 82%, var(--paper));
   --ink: #f7f0e3;
   --ink-soft: #b6a893;
-  --ink-faint: #857a68;
+  --ink-faint: #b6a893;
+  --rust-ink: #ff8a66;
   --line: color-mix(in srgb, var(--ink) 15%, transparent);
   --line-strong: color-mix(in srgb, var(--ink) 28%, transparent);
   --surface: color-mix(in srgb, #1b1712 78%, transparent);

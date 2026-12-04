@@ -84,6 +84,8 @@
   /* ── small helpers ──────────────────────────────────────────────────── */
   const cls = (base, extra) => base + (extra ? " " + extra : "");
   const flag = (a, ...names) => names.some((n) => a[n] === "1" || a[n] === true);
+  // the floating bar reads these for its chapter rail
+  const metaAttrs = (a) => (a.nav ? ` data-nav="${esc(a.nav)}"` : "") + (a.icon ? ` data-icon="${esc(a.icon)}"` : "");
   const tone = (a) => (a.tone ? "tone-" + a.tone : "");
   const toneAttr = (a) => (a.tone ? ` data-tone="${esc(a.tone)}"` : "");
   const sectionHead = (a, level) => {
@@ -114,13 +116,15 @@
   const K = {
     hero(a, kids) {
       const head = sectionHead({ eyebrow: a.eyebrow, title: a.display || a.title, lead: a.lead }, 1);
-      return `<header class="v3-hero" aria-labelledby="${head.id}"><div class="v3-hero-copy">${head.html}${kids}</div></header>`;
+      const meta = metaAttrs(a);
+      return `<section class="v3-hero"${a.id ? ` id="${esc(a.id)}"` : ""}${meta} aria-labelledby="${head.id}"><div class="v3-hero-copy">${head.html}${kids}</div></section>`;
     },
     section(a, kids) {
       const id = a.id ? ` id="${esc(a.id)}"` : "";
-      if (!a.title && !a.eyebrow && !a.lead) return `<section class="v3-section"${id}>${kids}</section>`;
+      const meta = metaAttrs(a);
+      if (!a.title && !a.eyebrow && !a.lead) return `<section class="v3-section"${id}${meta}>${kids}</section>`;
       const head = sectionHead(a, 2);
-      return `<section class="v3-section"${id} aria-labelledby="${head.id}">${head.html}${kids ? `<div class="v3-section-body">${kids}</div>` : ""}</section>`;
+      return `<section class="v3-section"${id}${meta} aria-labelledby="${head.id}">${head.html}${kids ? `<div class="v3-section-body">${kids}</div>` : ""}</section>`;
     },
     stack(a, kids) { return `<div class="${cls("v3-stack", [flag(a, "tight", "is-tight") && "is-tight", flag(a, "loose", "is-loose") && "is-loose"].filter(Boolean).join(" "))}">${kids}</div>`; },
     row(a, kids) { return `<div class="${cls("v3-row", flag(a, "between", "is-between") ? "is-between" : "")}">${kids}</div>`; },
@@ -214,7 +218,8 @@
     tablist(a, kids) { return `<div class="v3-tablist" role="tablist" aria-label="${esc(a.label || "Tabs")}">${kids}</div>`; },
     tab(a) {
       const id = uid("t");
-      return `<button class="v3-tab" type="button" role="tab" id="${id}" aria-selected="false" aria-controls="${id}-p" tabindex="-1" data-panel="${id}-p">${esc(a.title || a.text || "")}</button>`;
+      const panel = a.panel || a.id || "";
+      return `<button class="v3-tab" type="button" role="tab" id="${id}" aria-selected="false" aria-controls="${esc(panel)}" tabindex="-1" data-panel="${esc(panel)}">${esc(a.title || a.text || "")}</button>`;
     },
     tabpanel(a, kids) { return `<div class="v3-tabpanel" role="tabpanel" id="${esc(a.id || "")}" tabindex="0" hidden>${kids}</div>`; },
     cta(a, kids) {
@@ -232,10 +237,11 @@
         `</div>`;
     },
     gitem(a) {
+      const ar = a.ratio ? ` style="--ar:${esc(a.ratio)}"` : "";
       const pic = a.video
         ? `<video src="${esc(a.video)}"${a.poster ? ` poster="${esc(a.poster)}"` : ""} controls preload="metadata" playsinline></video>`
-        : `<img src="${esc(a.img || a.src)}" alt="${esc(a.alt ?? a.label ?? "")}" loading="lazy" decoding="async"${a.ratio ? ` style="--ar:${esc(a.ratio)}"` : ""}>`;
-      return `<figure class="v3-gallery-item">${pic}` +
+        : `<img src="${esc(a.img || a.src)}" alt="${esc(a.alt ?? a.label ?? "")}" loading="lazy" decoding="async">`;
+      return `<figure class="v3-gallery-item"${ar}>${pic}` +
         (a.label || a.meta ? `<figcaption>${a.label ? `<b>${esc(a.label)}</b>` : ""}${a.meta ? `<span>${esc(a.meta)}</span>` : ""}</figcaption>` : "") +
         `</figure>`;
     },
@@ -271,8 +277,9 @@
         });
       };
       tabEls.forEach((t, i) => {
-        t.setAttribute("aria-controls", t.dataset.panel);
         if (panels[i] && !panels[i].id) panels[i].id = t.dataset.panel;
+        if (!t.dataset.panel && panels[i]) t.dataset.panel = panels[i].id;
+        t.setAttribute("aria-controls", t.dataset.panel);
         t.addEventListener("click", () => select(i));
         t.addEventListener("keydown", (e) => {
           const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "Home" ? -i : e.key === "End" ? tabEls.length - 1 - i : 0;
