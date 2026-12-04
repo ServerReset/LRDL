@@ -568,12 +568,21 @@
 
   window.V3 = { mount, render, parse, check, toast, wire, parts: () => Object.keys(K).sort(), version: "3.3" };
 
-  // expose the scrollbar width so full-bleed media is exactly the viewport
-  function measureScrollbar() {
-    try {
-      document.documentElement.style.setProperty("--v3-sbw", (window.innerWidth - document.documentElement.clientWidth) + "px");
-    } catch (_) {}
+  // full-bleed media: measure the gutters from the page wrap, not 100vw
+  function layoutBleed() {
+    document.querySelectorAll(".is-bleed").forEach((el) => {
+      const wrap = el.closest(".v3-wrap") || el.parentElement;
+      if (!wrap) return;
+      const wr = wrap.getBoundingClientRect();
+      const cs = getComputedStyle(wrap);
+      const left = Math.max(0, wr.left + (parseFloat(cs.paddingLeft) || 0));
+      const vw = document.documentElement.clientWidth;
+      const right = Math.max(0, vw - (wr.right - (parseFloat(cs.paddingRight) || 0)));
+      el.style.setProperty("--bl", Math.round(left) + "px");
+      el.style.setProperty("--br", Math.round(right) + "px");
+    });
   }
+  const measureScrollbar = layoutBleed;
   measureScrollbar();
   if ("ResizeObserver" in window) {
     try { new ResizeObserver(measureScrollbar).observe(document.documentElement); } catch (_) {}
@@ -581,6 +590,8 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", measureScrollbar);
   else setTimeout(measureScrollbar, 0);
   window.addEventListener("load", measureScrollbar);
+  setTimeout(layoutBleed, 60);
+  setTimeout(layoutBleed, 400);
   window.addEventListener("resize", measureScrollbar, { passive: true });
 
   // zero-JS pages: a <script type="text/v3" data-target="#app">…</script> mounts

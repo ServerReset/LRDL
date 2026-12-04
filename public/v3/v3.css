@@ -501,11 +501,14 @@ body.v3 { counter-reset: v3sec; }
 }
 
 /* ── edge-to-edge media ──────────────────────────────────────────────── */
-body.v3 { overflow-x: clip; }
+html, body.v3 { overflow-x: hidden; }
 .v3-media.is-bleed, .v3-gallery.is-bleed {
-  --bleed-w: calc(100vw - var(--v3-sbw, 0px));
-  width: var(--bleed-w); max-width: var(--bleed-w);
-  margin-inline: calc((100% - var(--bleed-w)) / 2);
+  /* JS measures the gutters so the strip is exactly edge to edge, with no
+     100vw/scrollbar rounding overflow */
+  width: calc(100% + var(--bl, 0px) + var(--br, 0px));
+  max-width: none;
+  margin-left: calc(var(--bl, 0px) * -1);
+  margin-right: calc(var(--br, 0px) * -1);
   border-radius: 0; border-inline: 0;
 }
 .v3-media.is-bleed img, .v3-media.is-bleed video { max-height: min(82vh, 760px); }
