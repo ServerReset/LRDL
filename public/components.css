@@ -1575,7 +1575,97 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .carousel-nav.next { right: 8px; }
 .carousel-nav:not(:disabled):hover { transform: translateY(-50%) scale(1.06); box-shadow: 4px 4px 0 var(--ink); }
 .carousel-nav:disabled { opacity: 0.3; box-shadow: none; cursor: default; }
-@container (max-width: 700px) { .carousel { --car-h: clamp(180px, 30vh, 300px); } }
+@container (max-width: 700px) { .carousel { --car-h: clamp(180px, 30vh, 300px); } }@container (max-width: 700px) { .carousel { --car-h: clamp(180px, 30vh, 300px); } }
+
+/* ── slides can be video or audio, and both have to look composed ─────── */
+.carousel-slide video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  background: var(--ink);
+}
+.carousel-slide .slide-tag {
+  position: absolute; top: 12px; left: 12px; z-index: 2;
+  display: inline-grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid var(--ink); background: color-mix(in srgb, var(--paper) 92%, transparent);
+  color: var(--ink); font: 800 11px/1 var(--sans);
+}
+.carousel-slide .slide-toggle {
+  position: absolute; right: 12px; bottom: 12px; z-index: 3;
+  width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--paper); color: var(--ink); cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease);
+}
+.carousel-slide .slide-toggle:hover { transform: scale(1.06); box-shadow: 4px 4px 0 var(--ink); }
+.carousel-slide .slide-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+.carousel-slide .slide-toggle .i-pause { display: none; }
+.carousel-slide.is-playing .slide-toggle .i-play { display: none; }
+.carousel-slide.is-playing .slide-toggle .i-pause { display: block; }
+/* a duplicate slide is the same picture, never a second player */
+.carousel-slide[data-clone] video,
+.carousel-slide[data-clone] audio { pointer-events: none; }
+.carousel-slide[data-clone] .slide-toggle { display: none; }
+
+/* an audio slide is a small record sleeve: tone, title, transport */
+.carousel-slide.is-audio {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--sun) 62%, var(--paper)),
+    color-mix(in srgb, var(--mint) 48%, var(--paper)) 58%,
+    color-mix(in srgb, var(--sky) 36%, var(--paper)));
+}
+.slide-audio {
+  height: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+  gap: 4px; padding: 18px;
+}
+.slide-audio-icon {
+  width: 58px; height: 58px; margin-bottom: auto;
+  display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--paper); color: var(--ink);
+  font: 700 26px/1 var(--serif);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.slide-audio b { font: 800 18px/1.1 var(--serif); letter-spacing: -0.02em; }
+.slide-audio span { font: 600 11px/1.2 var(--sans); color: color-mix(in srgb, var(--ink) 72%, transparent); }
+/* the sleeve's transport is ours, so it matches the card instead of the OS */
+.slide-transport { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.slide-audio-toggle {
+  flex: 0 0 auto; width: 38px; height: 38px; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease);
+}
+.slide-audio-toggle:hover { transform: scale(1.06); box-shadow: 4px 4px 0 var(--ink); }
+.slide-audio-toggle svg { width: 16px; height: 16px; fill: currentColor; }
+.slide-audio-toggle .i-pause { display: none; }
+.carousel-slide.is-playing .slide-audio-toggle .i-play { display: none; }
+.carousel-slide.is-playing .slide-audio-toggle .i-pause { display: block; }
+.slide-seek {
+  --p: 0%;
+  -webkit-appearance: none; appearance: none;
+  flex: 1 1 auto; min-width: 0; height: 4px; margin: 0;
+  border-radius: 999px; cursor: pointer;
+  background: linear-gradient(to right, var(--ink) var(--p),
+    color-mix(in srgb, var(--ink) 18%, transparent) var(--p));
+}
+.slide-seek::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ink); border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.slide-seek::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ink); border: 2px solid var(--paper);
+}
+.slide-seek:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.slide-time {
+  flex: 0 0 auto; font: 700 10px/1 var(--sans); color: var(--ink-soft);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.carousel-slide[data-clone] .slide-transport { pointer-events: none; }
 
 /* ── the strip is full-bleed; the controls stay in the content area ─────
    The carousel box stretches to the visible viewport (under a side rail), the

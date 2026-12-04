@@ -1099,17 +1099,59 @@
       ${label || meta ? `<figcaption><b>${esc(label)}</b>${meta ? `<span>${esc(meta)}</span>` : ""}</figcaption>` : ""}
     </figure>`;
 
-  UI.photoCarousel = ({ id = "", items = [], label = "Photos" } = {}) => {
-    const slides = items.map((it, i) =>
-      `<figure class="carousel-slide${i === 0 ? " is-first" : ""}"${it.ratio ? ` style="--ar:${Number(it.ratio).toFixed(4)}"` : ""}>
-        <img src="${esc(it.src)}" alt="${esc(it.alt || it.label || "")}" loading="lazy" decoding="async">
-        ${it.label || it.meta ? `<figcaption><b>${esc(it.label || "")}</b>${it.meta ? `<span>${esc(it.meta)}</span>` : ""}</figcaption>` : ""}
-      </figure>`).join("");
+  // A slide can be a photo, a video, an audio track, or your own markup. The
+  // kind is inferred from the file, so a plain list of paths just works.
+  const MEDIA_KIND = (src = "") =>
+    /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(src) ? "video"
+    : /\.(mp3|wav|ogg|oga|m4a|aac|flac)(\?|#|$)/i.test(src) ? "audio"
+    : "image";
+
+  UI.photoCarousel = ({ id = "", items = [], label = "Media" } = {}) => {
+    const slides = items.map((it, i) => {
+      const kind = it.type || (it.html ? "custom" : MEDIA_KIND(it.src));
+      const ratio = it.ratio ? ` style="--ar:${Number(it.ratio).toFixed(4)}"` : "";
+      const cap = it.label || it.meta
+        ? `<figcaption><b>${esc(it.label || "")}</b>${it.meta ? `<span>${esc(it.meta)}</span>` : ""}</figcaption>`
+        : "";
+      let body;
+      if (kind === "video") {
+        body =
+          `<video src="${esc(it.src)}"${it.poster ? ` poster="${esc(it.poster)}"` : ""}` +
+          ` muted loop playsinline preload="metadata" tabindex="-1"></video>` +
+          `<span class="slide-tag" aria-hidden="true">▶</span>` +
+          `<button class="slide-toggle" type="button" data-video-toggle aria-label="Pause">` +
+            `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/>` +
+            `<path class="i-play" d="M8 5v14l11-7z"/></svg></button>`;
+      } else if (kind === "audio") {
+        body =
+          `<div class="slide-audio">` +
+            `<span class="slide-audio-icon" aria-hidden="true">♪</span>` +
+            `<b>${esc(it.label || "Audio")}</b>` +
+            `<span>${esc(it.meta || "")}</span>` +
+            `<div class="slide-transport">` +
+              `<button class="slide-audio-toggle" type="button" data-audio-toggle aria-label="Play">` +
+                `<svg viewBox="0 0 24 24" aria-hidden="true">` +
+                  `<path class="i-play" d="M8 5v14l11-7z"/>` +
+                  `<path class="i-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/>` +
+                `</svg></button>` +
+              `<input class="slide-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">` +
+              `<span class="slide-time">0:00</span>` +
+            `</div>` +
+            `<audio preload="metadata" hidden src="${esc(it.src)}"></audio>` +
+          `</div>`;
+      } else if (kind === "custom" || it.html) {
+        body = it.html || "";
+      } else {
+        body = `<img src="${esc(it.src)}" alt="${esc(it.alt || it.label || "")}" loading="lazy" decoding="async">`;
+      }
+      const data = kind === "audio" ? ' style="--ar:1"' : ratio;
+      return `<figure class="carousel-slide is-${kind}${i === 0 ? " is-first" : ""}"${data}>${body}${kind === "audio" ? "" : cap}</figure>`;
+    }).join("");
     return `<div class="carousel"${id ? ` id="${esc(id)}"` : ""} data-carousel data-lrdl>
       <div class="carousel-track" role="region" aria-label="${esc(label)}" tabindex="0">${slides}</div>
-      <button class="carousel-nav prev" type="button" data-carousel-prev aria-label="Previous photos">
+      <button class="carousel-nav prev" type="button" data-carousel-prev aria-label="Previous">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
-      <button class="carousel-nav next" type="button" data-carousel-next aria-label="Next photos">
+      <button class="carousel-nav next" type="button" data-carousel-next aria-label="Next">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>`;
   };
@@ -1218,10 +1260,17 @@
       const count = originals.length;
       const looping = count > 1;
       if (looping) {
-        const clone = (s) => {
+          const clone = (s) => {
           const c = s.cloneNode(true);
           c.setAttribute("data-clone", "");
           c.setAttribute("aria-hidden", "true");
+          // a duplicate must not become a second player
+          c.querySelectorAll("video, audio").forEach((m) => {
+            m.setAttribute("tabindex", "-1");
+            try { m.pause(); } catch (_) {}
+            m.removeAttribute("autoplay");
+          });
+          c.querySelectorAll("[data-video-toggle]").forEach((b) => b.setAttribute("tabindex", "-1"));
           return c;
         };
         const pre = document.createDocumentFragment();
@@ -1262,6 +1311,121 @@
       };
       if (looping) requestAnimationFrame(() => place(false));
 
+      // ── videos: box to the real frame, and only the one in view plays ──
+      const primeVideo = (slide) => {
+        const v = slide.querySelector("video");
+        if (!v) return;
+        const set = () => {
+          if (!v.videoWidth || !v.videoHeight) return;
+          if (!slide.style.getPropertyValue("--ar")) {
+            slide.style.setProperty("--ar", (v.videoWidth / v.videoHeight).toFixed(4));
+          }
+        };
+        if (v.readyState >= 1) set();
+        else v.addEventListener("loadedmetadata", set, { once: true });
+      };
+      [...track.querySelectorAll(".carousel-slide.is-video")].forEach(primeVideo);
+
+      const syncVideo = () => {
+        const all = nodes();
+        const safeL = parseFloat(car.style.getPropertyValue("--safe-l")) || 0;
+        let best = null, bestD = Infinity;
+        all.forEach((s) => {
+          if (!s.querySelector("video")) return;
+          const d = Math.abs(s.offsetLeft - track.scrollLeft - safeL);
+          if (d < bestD) { bestD = d; best = s; }
+        });
+        all.forEach((s) => {
+          const v = s.querySelector("video");
+          if (v) {
+            if (s === best) {
+              if (v.paused) v.play().catch(() => {});
+              s.classList.add("is-playing");
+            } else {
+              if (!v.paused) v.pause();
+              s.classList.remove("is-playing");
+            }
+          }
+          // an audio sleeve left behind keeps nothing playing out of sight
+          if (s !== best) {
+            const a = s.querySelector("audio");
+            if (a && !a.paused) a.pause();
+          }
+        });
+      };
+
+      track.addEventListener("click", (e) => {
+        if (e.target.closest("audio")) return;
+        const btn = e.target.closest("[data-video-toggle]");
+        const slide = (btn ? btn.closest(".carousel-slide") : e.target.closest(".carousel-slide.is-video"));
+        if (!slide) return;
+        const v = slide.querySelector("video");
+        if (!v) return;
+        // a click on the button toggles; a click on the video itself also does
+        if (!v.paused) { v.pause(); slide.classList.remove("is-playing"); }
+        else { v.play().catch(() => {}); slide.classList.add("is-playing"); }
+      });
+      // ── audio slides: one custom transport per sleeve ──────────────────
+      const fmt = (t) => {
+        if (!Number.isFinite(t)) return "0:00";
+        const m = Math.floor(t / 60), sec = Math.floor(t % 60);
+        return m + ":" + String(sec).padStart(2, "0");
+      };
+      const paintAudio = (slide) => {
+        const a = slide.querySelector("audio");
+        if (!a) return;
+        const range = slide.querySelector(".slide-seek");
+        const time = slide.querySelector(".slide-time");
+        const d = a.duration || 0;
+        const p = d ? (a.currentTime / d) * 100 : 0;
+        if (range && document.activeElement !== range) range.value = Math.round(p * 10);
+        if (range) range.style.setProperty("--p", p.toFixed(2) + "%");
+        if (time) time.textContent = fmt(a.currentTime) + " / " + fmt(d);
+        slide.classList.toggle("is-playing", !a.paused);
+        const b = slide.querySelector("[data-audio-toggle]");
+        if (b) b.setAttribute("aria-label", a.paused ? "Play" : "Pause");
+      };
+      const audioSlides = () => [...track.querySelectorAll(".carousel-slide.is-audio")];
+      audioSlides().forEach((slide) => {
+        const a = slide.querySelector("audio");
+        if (!a) return;
+        a.addEventListener("timeupdate", () => paintAudio(slide));
+        a.addEventListener("loadedmetadata", () => paintAudio(slide));
+        a.addEventListener("play", () => {
+          audioSlides().forEach((other) => {
+            if (other === slide) return;
+            const oa = other.querySelector("audio");
+            if (oa && !oa.paused) oa.pause();
+          });
+          paintAudio(slide);
+        });
+        a.addEventListener("pause", () => paintAudio(slide));
+        const range = slide.querySelector(".slide-seek");
+        if (range) {
+          range.addEventListener("input", () => {
+            const d = a.duration || 0;
+            if (d) a.currentTime = (Number(range.value) / 1000) * d;
+            paintAudio(slide);
+          });
+        }
+        paintAudio(slide);
+      });
+      track.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-audio-toggle]");
+        if (!b) return;
+        const slide = b.closest(".carousel-slide");
+        const a = slide && slide.querySelector("audio");
+        if (!a) return;
+        if (a.paused) a.play().catch(() => {});
+        else a.pause();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) return;
+        track.querySelectorAll("video, audio").forEach((m) => { try { m.pause(); } catch (_) {} });
+      });
+      requestAnimationFrame(syncVideo);
+      syncVideo();
+
       // one slide at a time: measure the real slide, not a guess
       const step = () => {
         const all = nodes();
@@ -1281,8 +1445,13 @@
       let hopRaf = 0;
       track.addEventListener("scroll", () => {
         sync();
-        if (!looping || hopRaf) return;
-        hopRaf = requestAnimationFrame(() => { hopRaf = 0; hop(); });
+        if (syncVideo._raf) return;
+        syncVideo._raf = requestAnimationFrame(() => {
+          syncVideo._raf = 0;
+          syncVideo();
+          if (!looping) return;
+          hop();
+        });
       }, { passive: true });
       // a resize (or a rail changing the card's width) moves the safe column:
       // carry the strip with it, so the photo in view stays in the safe area
@@ -1307,6 +1476,7 @@
         }
         lastSafeL = nowL;
         sync();
+        if (typeof syncVideo === "function") requestAnimationFrame(syncVideo);
       };
       relayout();
       if ("ResizeObserver" in window) {
