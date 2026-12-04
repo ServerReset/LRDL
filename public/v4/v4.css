@@ -1,0 +1,53 @@
+/* ══ LRDL v4 — page glue only ═════════════════════════════════════════════
+   The components are components.css / layout.css. This file adds the page
+   shell (a head bar, the hero rhythm, card bodies) and nothing that changes
+   how a component looks. */
+
+.v4-head {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+.v4-head-in {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 12px 0;
+}
+.v4-head .masthead { margin: 0; text-decoration: none; }
+.v4-head-nav { gap: 18px; }
+.v4-head-nav .v4-link { font-weight: 700; text-decoration: none; }
+.v4-head-nav .v4-link::after {
+  content: ""; display: block; height: 3px; background: var(--rust);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.45s var(--spring);
+}
+.v4-head-nav .v4-link:hover::after { transform: scaleX(1); }
+
+.v4-hero { padding: clamp(28px, 5vw, 64px) 0 0; overflow: hidden; }
+.v4-hero .display { max-width: 16ch; }
+.v4-hero .lede { margin-top: 18px; }
+.v4-hero .hero-foot { margin-top: 32px; }
+.v4-hero .hero-foot .metrics { margin-top: 0; }
+
+.v4-link { text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+.v4-card { display: grid; align-content: start; overflow: hidden; padding: 0; }
+.v4-card .media { border: 0; border-radius: 0; }
+.v4-card-body { display: grid; gap: 6px; padding: 18px 20px 22px; }
+.v4-card-body p { margin: 0; color: var(--ink-soft); }
+.v4-card-body .meta { margin-top: 4px; }
+
+.v4-checks { display: grid; gap: 2px; }
+.v4-callout p { margin: 6px 0 0; }
+
+.v4-video video { width: 100%; height: 100%; object-fit: cover; }
+
+/* numbered steps when components.css leaves the number to the page */
+.steps { counter-reset: v4step; }
+.step-num { counter-increment: v4step; }
+.step-num::before { content: counter(v4step, decimal-leading-zero); }
+
+@media (max-width: 700px) {
+  .v4-head-in { flex-wrap: wrap; }
+  .v4-head-nav { width: 100%; gap: 14px; }
+  .v4-hero .display { max-width: none; }
+}

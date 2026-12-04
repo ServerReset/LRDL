@@ -1,0 +1,316 @@
+/* ══ LRDL v4 — a page language over the real components ═══════════════════
+   Every part here is the component the sites already use: `.btn`, `.sticker`,
+   `.panel`, `.field`, `.select`, `.disc`, `.tabs`, `.table`, `.carousel` and
+   `UI.*` behind them. v4 adds no look of its own; it adds a terse page DSL.
+
+   box text'Hi'                 → UI.panel
+   sticker num'01' title'Bloo'  → the work sticker the homepage uses
+   grid[ card … ]               → .auto-grid
+   section title'Work' [ … ]    → UI.section with the numbered head
+*/
+(() => {
+  "use strict";
+  const UI = window.UI;
+  if (!UI) throw new Error("v4 needs ui.js");
+
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rich = (v) => esc(v).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  let seq = 0;
+  const uid = (p) => p + "-" + (++seq);
+
+  let secNo = 0;
+  const flag = (a, ...names) => names.some((n) => a[n] === "1" || a[n] === true);
+  const toneClass = (a) => (a.tone ? " tone-" + a.tone : "");
+  const toneAttr = (a) => (a.tone ? ` data-tone="${esc(a.tone)}"` : "");
+  const hrefOf = (a) => a.href || a.link || "";
+
+  /* ── DSL parser ───────────────────────────────────────────────────── */
+  function parse(src) {
+    let text = "", q = false;
+    for (let k = 0; k < src.length; k++) {
+      const ch = src[k];
+      if (ch === "\\" && q) { text += ch + (src[k + 1] || ""); k++; continue; }
+      if (ch === "'") { q = !q; text += ch; continue; }
+      text += q ? ch : (ch === "\n" || ch === "\r" ? "," : ch);
+    }
+    let i = 0;
+    const lineAt = (k) => 1 + src.slice(0, k).split("\n").length - 1;
+    const space = () => { while (i < text.length && /[ \t]/.test(text[i])) i++; };
+    const gap = () => { while (i < text.length && /[ \t,]/.test(text[i])) i++; };
+    const quoted = () => {
+      i++;
+      let out = "";
+      while (i < text.length) {
+        if (text[i] === "\\") { out += text[i + 1] || ""; i += 2; continue; }
+        if (text[i] === "'") { i++; return out; }
+        out += text[i++];
+      }
+      throw new Error(`v4: line ${lineAt(i)} — unclosed '`);
+    };
+    const IDENT = /^[A-Za-z][\w-]*/;
+    function node() {
+      space();
+      const m = IDENT.exec(text.slice(i));
+      if (!m) throw new Error(`v4: line ${lineAt(i)} — expected a component near '${text.slice(i, i + 24)}'`);
+      const kind = m[0]; i += kind.length;
+      if (text[i] === ":") i++;
+      const args = {}; let primary = null;
+      for (;;) {
+        space();
+        if (i >= text.length || text[i] === "]" || text[i] === ",") break;
+        const nm = IDENT.exec(text.slice(i));
+        if (nm && text[i + nm[0].length] === "'") { i += nm[0].length; args[nm[0]] = quoted(); continue; }
+        if (nm) { args[nm[0]] = "1"; i += nm[0].length; continue; }
+        if (text[i] === "'") { primary = quoted(); continue; }
+        break;
+      }
+      const children = [];
+      space();
+      if (text[i] === "[") {
+        i++;
+        for (;;) {
+          gap();
+          if (i >= text.length) break;
+          if (text[i] === "]") { i++; break; }
+          children.push(node());
+          gap();
+        }
+      }
+      return { kind, args, children, text: primary };
+    }
+    const out = [];
+    while (i < text.length) {
+      gap();
+      if (i >= text.length) break;
+      out.push(node());
+      gap();
+    }
+    return out;
+  }
+
+  /* ── helpers ───────────────────────────────────────────────────────── */
+  const btn = (a, label) => {
+    const cls = ["btn", a.kind === "ghost" && "btn-ghost", a.kind === "sun" && "btn-sun",
+      a.kind === "mint" && "btn-mint", a.kind === "rust" && "btn-rust", a.size === "sm" && "btn-sm",
+      a.size === "lg" && "btn-lg", a.cls || ""].filter(Boolean).join(" ");
+    const extra = (a.opens ? ` data-open-modal="${esc(a.opens)}"` : "") + (a.toast ? ` data-toast="${esc(a.toast)}"` : "");
+    return hrefOf(a)
+      ? `<a class="${cls}" href="${esc(hrefOf(a))}"${extra}>${rich(label)}</a>`
+      : `<button class="${cls}" type="button"${extra}>${rich(label)}</button>`;
+  };
+
+  const panel = (a, kids) => UI.panel({
+    id: a.id || "", kicker: a.eyebrow || "", title: a.title || "",
+    body: (a.text ? `<p>${rich(a.text)}</p>` : "") + (kids || ""),
+    cls: a.cls || "",
+  });
+
+  const displayOf = (s) => {
+    const parts = String(s || "").split("|").map((x) => x.trim()).filter(Boolean);
+    return parts.length > 1
+      ? UI.display({ lines: parts.map((p) => ({ text: p.replace(/\*/g, ""), em: (p.match(/\*([^*]+)\*/) || [])[1] })) })
+      : UI.display({ title: String(s || "").replace(/\*/g, ""), em: (String(s || "").match(/\*([^*]+)\*/) || [])[1] });
+  };
+
+  /* ── components ────────────────────────────────────────────────────── */
+  const K = {
+    header(a, kids) {
+      const brand = a.brand || a.title || "";
+      return `<header class="v4-head"${a.id ? ` id="${esc(a.id)}"` : ""}><div class="wrap v4-head-in">`
+        + `<a class="masthead" href="${esc(a.href || "#")}"><span class="masthead-dot" aria-hidden="true"></span><b>${esc(brand)}</b>`
+        + (a.tag ? `<span class="masthead-tag">${esc(a.tag)}</span>` : "") + `</a>`
+        + `<div class="cluster v4-head-nav">${kids || ""}</div></div></header>`;
+    },
+    hero(a, kids) {
+      const id = a.id ? ` id="${esc(a.id)}"` : "";
+      const eyebrow = a.eyebrow ? `<p class="masthead"><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>` : "";
+      const actions = a.actions === "0" ? "" : "";
+      return `<div class="hero v4-hero"${id}><div class="wrap">${eyebrow}`
+        + `<h1 class="display hero-title">${rich(a.display || a.title || "")}</h1>`
+        + (a.lead ? `<p class="lede">${rich(a.lead)}</p>` : "")
+        + `<div class="hero-foot">${kids || ""}</div></div></div>`;
+    },
+    section(a, kids) {
+      const index = a.num || a.index || String(++secNo).padStart(2, "0");
+      return UI.section({
+        id: a.id || "", index, kicker: a.eyebrow || "",
+        title: a.title || "", lead: a.lead || "", body: kids || "",
+      });
+    },
+    stack(a, kids) { return `<div class="stack${flag(a, "tight") ? " tight" : ""}">${kids}</div>`; },
+    row(a, kids) { return `<div class="cluster">${kids}</div>`; },
+    grid(a, kids) { return `<div class="auto-grid">${kids}</div>`; },
+    box(a, kids) { return panel(a, kids); },
+    panel(a, kids) { return panel(a, kids); },
+    card(a, kids) {
+      if (a.img) {
+        return `<article class="panel v4-card">${UI.media({ src: a.img, alt: a.alt || a.title || "", ratio: a.ratio || "4 / 3" })}`
+          + `<div class="v4-card-body">${a.title ? `<h3 class="h3">${esc(a.title)}</h3>` : ""}`
+          + (a.text ? `<p>${rich(a.text)}</p>` : "") + (a.meta ? `<span class="meta">${esc(a.meta)}</span>` : "") + (kids || "") + `</div></article>`;
+      }
+      return UI.card({ variant: "work", num: a.num || "", title: a.title || "", body: a.text || "", links: a.href ? [{ href: a.href, label: a.link || "Open" }] : [] });
+    },
+    sticker(a, kids) { return UI.card({ variant: "work", num: a.num || "", title: a.title || a.text || "", body: a.body || "", links: a.href ? [{ href: a.href, label: a.link || "Open" }] : [], cls: "sticker" }); },
+    callout(a, kids) { return `<div class="callout v4-callout"><b>${esc(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div>`; },
+    alert(a) { return UI.alert({ tone: a.tone || "info", title: a.title || "", body: a.text || "" }); },
+    btn(a) { return btn(a, a.text || a.label || ""); },
+    link(a) { return `<a class="v4-link" href="${esc(a.href || "#")}">${esc(a.text || a.label || "")}</a>`; },
+    tag(a) { return UI.tag(a.text || a.label || "", a.tone ? "tag-" + a.tone : ""); },
+    badge(a) { return UI.badge({ text: a.text || a.label || "", tone: a.tone || "neutral", dot: a.dot === "1" }); },
+    avatar(a) { return UI.avatar(a.name || a.text || "?", a.size === "lg" ? "lg" : a.size === "sm" ? "sm" : ""); },
+    kbd(a) { return UI.kbd(a.text || ""); },
+    meta(a) { return `<p class="meta">${esc(a.text || "")}</p>`; },
+    lede(a) { return `<p class="lede">${rich(a.text || "")}</p>`; },
+    text(a) { return `<p>${rich(a.text || "")}</p>`; },
+    h3(a) { return `<h3 class="h3">${rich(a.text || a.title || "")}</h3>`; },
+    title(a) { return `<h2 class="h2">${rich(a.text || "")}</h2>`; },
+    eyebrow(a) { return `<span class="kicker">${esc(a.text || "")}</span>`; },
+
+    field(a) {
+      return UI.field({ id: a.id || "", label: a.label || "", name: a.name || "", type: a.type || "text",
+        value: a.value || "", placeholder: a.placeholder || "", hint: a.hint || "", required: a.required === "1" });
+    },
+    select(a) {
+      const options = String(a.options || "").split("|").filter(Boolean).map((o) => {
+        const c = o.indexOf(":");
+        return c > -1 ? { id: o.slice(0, c).trim(), label: o.slice(c + 1).trim() } : { id: o.trim(), label: o.trim() };
+      });
+      const id = uid("sel");
+      return `<div class="field"><span class="field-label">${esc(a.label || "")}</span>`
+        + UI.select({ id, inputId: id + "-v", name: a.name || "", options, value: a.value || (options[0] && options[0].id) })
+        + (a.hint ? `<p class="field-hint">${esc(a.hint)}</p>` : "") + `</div>`;
+    },
+    switch(a) { return UI.switch({ id: a.id || uid("sw"), name: a.name || "", label: a.label || "", hint: a.hint || "", checked: a.checked === "1" }); },
+    checks(a, kids) { return `<div class="v4-checks">${kids}</div>`; },
+    check(a) { return UI.checkbox({ label: a.label || "", hint: a.hint || "", checked: a.checked === "1" }); },
+    radio(a) {
+      return `<label class="check"><input type="radio" name="${esc(a.name || "r")}"${a.checked === "1" ? " checked" : ""}>`
+        + `<span class="check-box" aria-hidden="true"></span><span class="check-text"><b>${esc(a.label || "")}</b>`
+        + (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</span></label>`;
+    },
+    progress(a) { return UI.progress({ value: Number(a.value) || 0, label: a.label || "", id: a.id || uid("pr") }); },
+    slider(a) {
+      const steps = (a.steps || "1|2|3|4|5").split("|").map((s, i) => ({ value: i + 1, label: s.trim(), hint: "" }));
+      return UI.slider({ id: a.id || uid("sl"), inputId: uid("slv"), name: a.name || "", min: 1, max: steps.length,
+        value: Number(a.value) || 1, label: a.label || "", steps });
+    },
+    fold(a, kids) { return UI.fold({ id: a.id || uid("d"), title: a.title || a.text || "", body: kids || "", open: a.open === "1" }); },
+    tabs(a, kids, n) {
+      const list = (n.children || []).find((c) => c.kind === "tablist");
+      const panels = (n.children || []).filter((c) => c.kind === "tabpanel");
+      const tabs = ((list && list.children) || []).map((t) => {
+        const id = t.args.id || uid("t");
+        const panel = panels.find((p) => p.args.id === id);
+        return { id, label: t.args.title || t.args.text || "", body: panel ? render(panel.children) : "" };
+      });
+      return UI.tabs({ id: a.id || uid("tabs"), tabs });
+    },
+    tablist(a, kids) { this._tabs = kids; return ""; },
+    tab(a) { return ""; },
+    tabpanel(a, kids) { return ""; },
+    table(a) {
+      const head = String(a.head || "").split("|").map((h) => h.trim()).filter(Boolean);
+      const rows = String(a.rows || "").split(";").filter(Boolean).map((r) => r.split("|").map((c) => c.trim()));
+      return UI.table({ head, rows });
+    },
+    quote(a) { return UI.quote({ text: a.text || "", cite: a.cite || "" }); },
+    metrics(a, kids) { return `<div class="metrics">${kids}</div>`; },
+    metric(a) { return `<div class="metric"><b>${esc(a.value || "")}</b><span>${esc(a.label || "")}</span></div>`; },
+    stat(a) { return UI.stat({ label: a.label || "", value: a.value || 0, tone: a.tone || "mint" }); },
+    steps(a, kids) { return `<ol class="steps">${kids}</ol>`; },
+    step(a) { return `<li class="step"><span class="step-num" aria-hidden="true"></span><div><b>${esc(a.title || a.text || "")}</b>${a.body ? `<p>${esc(a.body)}</p>` : ""}</div></li>`; },
+    code(a) { return UI.code({ code: a.text || "", lang: a.lang || "", copy: a.copy !== "0" }); },
+    list(a, kids) { return `<ul class="list">${kids || ""}</ul>`; },
+    item(a) { return `<li>${rich(a.text || "")}</li>`; },
+    marquee(a) { return UI.marquee(String(a.text || "").split("|").filter(Boolean)); },
+    image(a) { return UI.media({ src: a.src || a.text || "", alt: a.alt || a.caption || "", ratio: a.ratio || "16 / 9", caption: a.caption || "" }); },
+    video(a) {
+      return `<figure class="media v4-video" style="aspect-ratio:${esc(a.ratio || "16 / 9")}"><div class="media-frame">`
+        + `<video src="${esc(a.src || a.text || "")}"${a.poster ? ` poster="${esc(a.poster)}"` : ""} controls preload="metadata" playsinline></video></div>`
+        + (a.caption ? `<figcaption class="media-cap">${esc(a.caption)}</figcaption>` : "") + `</figure>`;
+    },
+    audio(a) { return UI.audioPlayer({ src: a.src || a.text || "", title: a.title || "", artist: a.artist || "" }); },
+    gallery(a, kids, n) {
+      const items = (n.children || []).filter((c) => c.kind === "gitem").map((c) => ({
+        src: c.args.img || c.args.src || "",
+        poster: c.args.poster || "",
+        ratio: Number(c.args.ratio) || 1.6,
+        label: c.args.label || "",
+        meta: c.args.meta || "",
+      }));
+      return UI.photoCarousel({ items, label: a.label || "Media" });
+    },
+    gitem(a) {
+      return `<figure class="carousel-slide"><img src="${esc(a.img || a.src || "")}" alt="${esc(a.alt || a.label || "")}" loading="lazy" decoding="async">`
+        + `<figcaption><b>${esc(a.label || "")}</b><span>${esc(a.meta || "")}</span></figcaption></figure>`;
+    },
+    cta(a, kids) { return `<div class="cta"><div class="cta-copy"><b>${rich(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}</div><div class="cta-actions">${kids || ""}</div></div>`; },
+    divider() { return `<hr class="divider">`; },
+    modal(a, kids) {
+      const id = a.id || uid("m");
+      return `<div class="modal-backdrop" id="${esc(id)}" data-modal hidden><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(a.title || "")}">`
+        + `<div class="modal-head"><h2>${esc(a.title || "")}</h2><button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button></div>`
+        + `<div class="modal-body">${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div></div></div>`;
+    },
+    spacer(a) { return `<div style="height:${esc(a.h || "24")}px"></div>`; },
+  };
+
+  const ALIAS = { div: "box", p: "text", txt: "text", a: "link", button: "btn", img: "image", pic: "image", hr: "divider" };
+
+  function render(nodes) {
+    return nodes.map((n) => {
+      const kind = ALIAS[n.kind] || n.kind;
+      const kids = n.children.length ? render(n.children) : "";
+      const fn = K[kind];
+      if (!fn) return `<p class="callout"><b>Unknown component</b> ${esc(n.kind)}</p>`;
+      return fn({ ...n.args, ...(n.text != null && n.text !== "" ? { text: n.text } : {}) }, kids, n);
+    }).join("");
+  }
+
+  function mount(target, src) {
+    const el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) throw new Error("v4: no mount target " + target);
+    secNo = 0;
+    try {
+      el.innerHTML = render(parse(src));
+    } catch (err) {
+      console.error(err);
+      el.innerHTML = `<div class="callout"><b>The page did not compile</b><p>${esc(String(err && err.message || err))}</p></div>`;
+      return el;
+    }
+    // numbered steps and section indices are CSS counters; nothing to wire here
+    return el;
+  }
+
+  function check(src) {
+    try { return { ok: true, nodes: parse(src).length }; }
+    catch (err) { return { ok: false, error: String(err && err.message || err) }; }
+  }
+
+  /* ── the bits UI does not wire for us ──────────────────────────────── */
+  document.addEventListener("click", (e) => {
+    const open = e.target.closest("[data-open-modal]");
+    if (open && window.UI && UI.openModal) UI.openModal(open.getAttribute("data-open-modal"));
+    const toast = e.target.closest("[data-toast]");
+    if (toast && window.DS && DS.toast) DS.toast({ text: toast.getAttribute("data-toast"), tone: toast.getAttribute("data-tone") || "" });
+  });
+
+  /* zero-JS pages: <script type="text/v4" data-target="#app">… */
+  function autoboot() {
+    document.querySelectorAll('script[type="text/v4"]').forEach((el) => {
+      if (el.__mounted) return;
+      el.__mounted = true;
+      const sel = el.getAttribute("data-target");
+      const target = sel ? document.querySelector(sel) : el.previousElementSibling;
+      if (target) mount(target, el.textContent || "");
+    });
+    const b = document.body;
+    if (b && b.hasAttribute("data-dock") && window.UI && UI.dock && !window.__dock) {
+      window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id], .hero[id]" });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoboot);
+  else setTimeout(autoboot, 0);
+
+  window.V4 = { mount, parse, render, check, version: "4.0" };
+})();
