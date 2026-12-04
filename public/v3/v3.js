@@ -111,14 +111,15 @@
       `<input id="${id}" type="${type}" name="${esc(a.name || a.group || "")}"${a.checked === "1" ? " checked" : ""}${a.value ? ` value="${esc(a.value)}"` : ""}>` +
       `<span>${esc(a.label || "")}${a.hint ? `<small>${esc(a.hint)}</small>` : ""}</span></label>`;
   };
-  const media = (a, kind) => {
+  const media = (a, kind, bleed) => {
     const ar = a.ratio ? ` style="--ar:${esc(a.ratio)}"` : "";
+    const mcls = "v3-media" + (a.plain === "1" ? " is-plain" : "") + (bleed ? " is-bleed" : "");
     if (kind === "video") {
-      return `<figure class="v3-media${a.plain === "1" ? " is-plain" : ""}">` +
+      return `<figure class="${mcls}">` +
         `<video src="${esc(a.src)}"${a.poster ? ` poster="${esc(a.poster)}"` : ""} controls preload="metadata" playsinline${ar}></video>` +
         (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`;
     }
-    return `<figure class="v3-media${a.plain === "1" ? " is-plain" : ""}">` +
+    return `<figure class="${mcls}">` +
       `<img src="${esc(a.src)}" alt="${esc(a.alt ?? a.caption ?? "")}" loading="lazy" decoding="async"${ar}>` +
       (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`;
   };
@@ -182,8 +183,8 @@
     text(a) { return `<p class="${cls("v3-text", a.strong === "1" ? "v3-strong" : "")}">${rich(a.text || "")}</p>`; },
     lead(a) { return `<p class="v3-lead">${rich(a.text || "")}</p>`; },
     meta(a) { return `<span class="v3-meta">${esc(a.text || "")}</span>`; },
-    image(a) { return media(a, "image"); },
-    video(a) { return media(a, "video"); },
+    image(a) { return media(a, "image", true); },
+    video(a) { return media(a, "video", true); },
     audio(a) {
       return `<div class="${cls("v3-audio", tone(a))}"${toneAttr(a)}>` +
         `<span class="v3-audio-badge" aria-hidden="true">♪</span>` +
@@ -291,10 +292,13 @@
     },
     modal(a, kids) {
       const id = a.id || uid("m");
-      return `<dialog class="v3-modal" id="${esc(id)}" aria-labelledby="${esc(id)}-t"><div class="v3-modal-card">` +
+      // an in-page overlay, not a browser dialog: no system popup is involved
+      return `<div class="v3-modal" id="${esc(id)}" role="dialog" aria-modal="true" aria-labelledby="${esc(id)}-t" hidden>` +
+        `<div class="v3-modal-scrim" data-close></div>` +
+        `<div class="v3-modal-card" role="document">` +
         `<div class="v3-modal-head"><h2 id="${esc(id)}-t">${esc(a.title || "")}</h2>` +
         `<button class="v3-modal-close" type="button" data-close aria-label="Close">×</button></div>` +
-        (a.text ? `<p class="v3-text">${esc(a.text)}</p>` : "") + (kids || "") + `</div></dialog>`;
+        (a.text ? `<p class="v3-text">${esc(a.text)}</p>` : "") + (kids || "") + `</div></div>`;
     },
     cta(a, kids) {
       return `<section class="${cls("v3-cta", tone(a))}"${toneAttr(a)}>` +
@@ -304,7 +308,7 @@
     },
     gallery(a, kids) {
       const id = uid("g");
-      return `<div class="v3-gallery" data-gallery aria-roledescription="carousel" aria-label="${esc(a.label || "Gallery")}">` +
+      return `<div class="v3-gallery is-bleed" data-gallery aria-roledescription="carousel" aria-label="${esc(a.label || "Gallery")}">` +
         `<div class="v3-gallery-track" id="${id}" tabindex="0">${kids}</div>` +
         `<button class="v3-gallery-nav prev" type="button" data-gallery-prev aria-label="Previous" aria-controls="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>` +
         `<button class="v3-gallery-nav next" type="button" data-gallery-next aria-label="Next" aria-controls="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>` +
@@ -438,27 +442,52 @@
       let settle;
       track.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(say, 220); }, { passive: true });
       say();
+      // the floating arrows only appear while this strip is on screen
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => g.classList.toggle("is-near", e.isIntersecting), { threshold: 0.12 }).observe(g);
+      }
     });
 
-    // dialogs: native <dialog>, so Escape and the backdrop are handled for us
+    // overlays: in-page dialog, focus trapped by hand, no browser popup
+    const openModal = (d) => {
+      if (!d || !d.hidden) return;
+      d.__return = document.activeElement;
+      d.hidden = false;
+      d.classList.add("is-open");
+      document.documentElement.classList.add("v3-modal-open");
+      const first = d.querySelector("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      if (first) first.focus();
+    };
+    const closeModal = (d) => {
+      if (!d || d.hidden) return;
+      d.hidden = true;
+      d.classList.remove("is-open");
+      document.documentElement.classList.remove("v3-modal-open");
+      if (d.__return && d.__return.focus) d.__return.focus();
+    };
     root.querySelectorAll("[data-open-modal]").forEach((b) => {
       if (b.__wired) return;
       b.__wired = true;
-      b.addEventListener("click", () => {
-        const d = document.getElementById(b.dataset.openModal);
-        if (d && typeof d.showModal === "function") d.showModal();
-      });
+      b.addEventListener("click", () => openModal(document.getElementById(b.dataset.openModal)));
     });
     root.querySelectorAll("[data-close]").forEach((b) => {
       if (b.__wired) return;
       b.__wired = true;
-      b.addEventListener("click", () => {
-        const d = b.closest("dialog");
-        if (d) d.close();
-      });
+      b.addEventListener("click", () => closeModal(b.closest(".v3-modal")));
     });
-    root.querySelectorAll("dialog.v3-modal").forEach((d) => {
-      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    root.querySelectorAll(".v3-modal").forEach((d) => {
+      if (d.__wiredModal) return;
+      d.__wiredModal = true;
+      d.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { e.preventDefault(); closeModal(d); return; }
+        if (e.key !== "Tab") return;
+        const focusable = [...d.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+          .filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
     });
     root.querySelectorAll("[data-toast]").forEach((b) => {
       if (b.__wired) return;
