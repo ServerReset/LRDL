@@ -26,6 +26,9 @@
       text += q ? ch : (ch === "\n" || ch === "\r" ? "," : ch);
     }
     let i = 0;
+    // the transformed string is the same length as the source, so an index
+    // still maps to a line number for error messages
+    const lineAt = (k) => 1 + src.slice(0, k).split("\n").length - 1;
     // spaces separate args; commas separate nodes
     const space = () => { while (i < text.length && /[ \t]/.test(text[i])) i++; };
     const gap = () => { while (i < text.length && /[ \t,]/.test(text[i])) i++; };
@@ -37,13 +40,13 @@
         if (text[i] === "'") { i++; return out; }
         out += text[i++];
       }
-      throw new Error("v3: unclosed ' at " + i);
+      throw new Error(`v3: line ${lineAt(i)} — unclosed ' at column ${i}`);
     };
     const IDENT = /^[A-Za-z][\w-]*/;
     function node() {
       space();
       const m = IDENT.exec(text.slice(i));
-      if (!m) throw new Error("v3: expected a component near '" + text.slice(i, i + 24) + "'");
+      if (!m) throw new Error(`v3: line ${lineAt(i)} — expected a component near '${text.slice(i, i + 24)}'`);
       const kind = m[0]; i += kind.length;
       if (text[i] === ":") i++;
       const args = {}; let primary = null;
@@ -454,7 +457,15 @@
   function mount(target, src) {
     const el = typeof target === "string" ? document.querySelector(target) : target;
     if (!el) throw new Error("v3: no mount target " + target);
-    el.innerHTML = render(parse(src));
+    try {
+      el.innerHTML = render(parse(src));
+    } catch (err) {
+      // a typo should show where it is, not leave a blank page
+      console.error(err);
+      const msg = String((err && err.message) || err);
+      el.innerHTML = `<div class="v3-callout tone-rust" role="alert"><span class="v3-callout-icon" aria-hidden="true">!</span><div><b>The page did not compile</b><p>${esc(msg)}</p></div></div>`;
+      return el;
+    }
     // every component is its own dodge target: one shift per component, not a
     // group shift. `data-dodge-self` stops the dock lifting to a layout box.
     el.querySelectorAll(".v3-hero, .v3-section-head, .v3-title, .v3-lead, .v3-box, .v3-card, .v3-callout, .v3-media, .v3-audio, .v3-quote, .v3-metric, .v3-table-wrap, .v3-fold, .v3-tabs, .v3-cta, .v3-gallery, .v3-btn, .v3-field, .v3-switch")
@@ -463,5 +474,11 @@
     return el;
   }
 
-  window.V3 = { mount, render, parse, toast, wire, version: "3.0" };
+  // compile-check without touching the DOM (handy in CI)
+  function check(src) {
+    try { return { ok: true, nodes: parse(src).length }; }
+    catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
+  }
+
+  window.V3 = { mount, render, parse, check, toast, wire, version: "3.1" };
 })();
