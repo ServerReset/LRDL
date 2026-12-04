@@ -523,5 +523,28 @@
     catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
   }
 
-  window.V3 = { mount, render, parse, check, toast, wire, parts: () => Object.keys(K).sort(), version: "3.2" };
+  window.V3 = { mount, render, parse, check, toast, wire, parts: () => Object.keys(K).sort(), version: "3.3" };
+
+  // zero-JS pages: a <script type="text/v3" data-target="#app">…</script> mounts
+  // itself, so a page is markup + the DSL and nothing else
+  function autoboot() {
+    document.querySelectorAll('script[type="text/v3"]').forEach((el) => {
+      if (el.__mounted) return;
+      el.__mounted = true;
+      const sel = el.getAttribute("data-target");
+      const target = sel ? document.querySelector(sel) : (el.previousElementSibling || el.parentElement);
+      if (target) mount(target, el.textContent || "");
+    });
+    // opt-in dock: <body data-dock="LRDL" data-dock-nav="…"> builds the shared bar
+    const b = document.body;
+    if (b && b.hasAttribute("data-dock") && window.UI && typeof UI.dock === "function" && !window.__dock) {
+      window.__dock = UI.dock({
+        label: b.getAttribute("data-dock") || document.title,
+        autoNav: !b.hasAttribute("data-dock-no-nav"),
+        navSelector: b.getAttribute("data-dock-nav") || ".v3-main section[id], .v3-hero[id]"
+      });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoboot);
+  else setTimeout(autoboot, 0);
 })();
