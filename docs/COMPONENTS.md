@@ -212,9 +212,14 @@ UI.photoTile({ src, alt, label, meta, cls })
 // 4:3 by default (add cls: "is-wide" for 16:9), gradient caption band
 
 UI.photoCarousel({ id, items, label })
-// items: [{ src, alt, label, meta, ratio }] — snap scroll; arrows page it and
-// disable at the ends. `ratio` (w/h) keeps the layout stable before the image
-// loads; otherwise the file's own ratio is read on load.
+// items: [{ type, src, poster, alt, label, meta, ratio, html }]
+// type: image | video | audio (inferred from the file, or an explicit type);
+// `html` makes a custom slide. `ratio` (w/h) keeps the layout stable before
+// the file loads; images and videos otherwise measure themselves on load.
+// video: muted + loop + playsinline, poster, and only the one in view plays
+//        (tap the card or its corner button to pause); a ▶ tag marks it.
+// audio: a tone sleeve with a big ♪, the title/meta, and a custom transport
+//        (play/pause, seek, time) — no native control strip.
 
 UI.mediaPlayer({ title, artist, art, time, total, cls })
 // now-playing card; the centre button toggles .is-playing and animates the fill
@@ -228,6 +233,12 @@ UI.fileViewer({ src, name, kind, size, note, cls })
 // text/pdf → inline iframe, other → blank state. Header always carries the
 // kind badge, the name, the size and an Open link.
 ```
+
+A slide can be **anything**: photos (boxed to their own ratio), videos (muted
+autoplay while centred, a poster before they load, a pause button), audio (a
+small record sleeve with its own transport) or your own HTML. Only the slide at
+the safe edge plays; leaving a video or audio slide pauses it, and duplicate
+slides in the loop are inert.
 
 The carousel is **adaptive to the photos**: each slide is boxed to its own
 ratio at one shared strip height, capped to the safe column so nothing is
