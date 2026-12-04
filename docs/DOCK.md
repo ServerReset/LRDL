@@ -43,6 +43,11 @@ listed.
     gap at that page edge (top or bottom, whichever the bar is on), so the
     first/last content is never covered. There is no lane or second row in the
     bar, and the first section loses its own opener so the reserve stays small.
+15b. **The dodge can be turned off.** Settings → Content → *Dodge content*
+    (`DS.prefs` key `dodge`, `"0"` = off) clears every shift immediately and
+    keeps the page full width; the bar then floats over the content. The choice
+    is remembered per browser and is also exposed as `dock.dodge(on)`. With it
+    off, `html.no-dodge` is set.
 16. The dodge is live: components in the rail's band shift, components leaving
     the band return to full width, at every scroll position. The band test is
     **hysteretic** (24px to enter, 32px to leave) so a corner hovering on the

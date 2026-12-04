@@ -899,7 +899,7 @@
   /* ── shared preferences: theme + accessibility + bar edge ───────────── */
   DS.prefs = (() => {
     const KEY = "lrdl";
-    const DEFAULTS = { theme: "auto", palette: "default", motion: reduce ? "1" : "0", contrast: "0", invert: "0", haptics: "1", edge: "bottom" };
+    const DEFAULTS = { theme: "auto", palette: "default", motion: reduce ? "1" : "0", contrast: "0", invert: "0", haptics: "1", edge: "bottom", dodge: "1" };
     const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } };
     const all = () => ({ ...DEFAULTS, ...read() });
     const apply = () => {
@@ -910,6 +910,7 @@
       root.classList.toggle("no-motion", p.motion === "1");
       root.classList.toggle("high-contrast", p.contrast === "1");
       root.classList.toggle("invert-colors", p.invert === "1");
+      root.classList.toggle("no-dodge", p.dodge === "0");
       DS.setHaptics(p.haptics !== "0");
       return p;
     };

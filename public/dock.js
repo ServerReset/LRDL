@@ -165,6 +165,9 @@
           ${UI.switch({ id: "lrdl-invert", label: "Invert colours", hint: "Full-page colour inversion" })}
           ${UI.switch({ id: "lrdl-haptics", label: "Haptics", hint: "Vibration on taps and snaps" })}
         </fieldset>
+        <fieldset class="set-group"><legend>Content</legend>
+          ${UI.switch({ id: "lrdl-dodge", label: "Dodge content", hint: "Move text around the bar" })}
+        </fieldset>
         <fieldset class="set-group"><legend>Bar edge</legend>
           <div class="segset" data-pref="edge"><button type="button" data-edge-choice="bottom">Bottom</button><button type="button" data-edge-choice="top">Top</button><button type="button" data-edge-choice="left">Left</button><button type="button" data-edge-choice="right">Right</button></div>
         </fieldset>
@@ -737,6 +740,7 @@
       const c = settingsPanel.querySelector("#lrdl-contrast"); if (c) c.checked = p.contrast === "1";
       const iv = settingsPanel.querySelector("#lrdl-invert"); if (iv) iv.checked = p.invert === "1";
       const hh = settingsPanel.querySelector("#lrdl-haptics"); if (hh) hh.checked = p.haptics !== "0";
+      const dd = settingsPanel.querySelector("#lrdl-dodge"); if (dd) dd.checked = p.dodge !== "0";
       gear.setAttribute("aria-expanded", String(state.mode === "settings"));
       contentsBtn.setAttribute("aria-expanded", String(state.mode === "outline"));
     }
@@ -902,7 +906,7 @@
         return;
       }
       // floating with no side preview, or a top/bottom pop-up: nothing to dodge
-      if (!cfg.dodge || (state.floating && !previewSide) || (popup && !side)) {
+      if (!dodgeOn() || (state.floating && !previewSide) || (popup && !side)) {
         if (dodgeActive) clearAllDodges();
         return;
       }
@@ -1857,9 +1861,25 @@
       const d = e.target.closest("[data-edge-choice]");
       if (d) { applyTarget(d.dataset.edgeChoice, true); cfg.onSettingsChange("edge"); }
     });
-    [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"], ["lrdl-haptics", "haptics"]].forEach(([id, key]) => {
+    function dodgeOn() { return !!cfg.dodge && P.get("dodge") !== "0"; }
+    function applyDodgePref() {
+      if (!dodgeOn()) {
+        clearAllDodges();
+        dodgeActive = false;
+        return;
+      }
+      refreshComponents();
+      layoutAlong(true);
+      animateDodge();
+    }
+    [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"],
+     ["lrdl-haptics", "haptics"], ["lrdl-dodge", "dodge"]].forEach(([id, key]) => {
       const el = settingsPanel.querySelector("#" + id);
-      if (el) el.addEventListener("change", (e) => { P.set(key, e.target.checked ? "1" : "0"); cfg.onSettingsChange(key); });
+      if (el) el.addEventListener("change", (e) => {
+        P.set(key, e.target.checked ? "1" : "0");
+        if (key === "dodge") applyDodgePref();
+        cfg.onSettingsChange(key);
+      });
     });
     cfg.appSettings.forEach((s) => {
       const el = settingsPanel.querySelector("#lrdl-app-" + CSS.escape(s.id));
@@ -2110,6 +2130,14 @@
         });
         return { dock: { l: d.left, r: d.right, t: d.top, b: d.bottom }, out: out.slice(0, 8) };
       },
+      // turn the wrap-around dodge on/off (the settings panel uses the same pref)
+      dodge: (on) => {
+        P.set("dodge", on ? "1" : "0");
+        reflect();
+        applyDodgePref();
+        return dodgeOn();
+      },
+      dodgeOn,
       _dbg: () => ({ components: componentEls.length, tier: state.tier, mode: state.mode, edge: state.edge, side: document.body.dataset.lrdlSide || null, beside: document.querySelectorAll(".beside-left, .beside-right").length }),
     };
   };
