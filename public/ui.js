@@ -1297,8 +1297,9 @@
         const safeL = parseFloat(car.style.getPropertyValue("--safe-l")) || 0;
         track.scrollTo({ left: Math.max(0, all[count].offsetLeft - safeL), behavior: smooth ? "smooth" : "auto" });
       };
+      let arrowLock = 0;
       const hop = () => {
-        if (!looping) return;
+        if (!looping || performance.now() < arrowLock) return;
         const w = setWidth();
         if (!w) return;
         const all = nodes();
@@ -1427,13 +1428,33 @@
       requestAnimationFrame(syncVideo);
       syncVideo();
 
-      // one slide at a time: measure the real slide, not a guess
-      const step = () => {
+      // the slide currently sitting at the safe edge
+      const slideAt = () => {
         const all = nodes();
-        const slide = all[looping ? count : 0] || all[0];
-        return slide ? Math.round(slide.getBoundingClientRect().width + 12)
-                     : Math.max(220, Math.round(track.clientWidth * 0.8));
+        const safeL = parseFloat(car.style.getPropertyValue("--safe-l")) || 0;
+        const x = track.scrollLeft;
+        let best = 0, bestD = Infinity;
+        all.forEach((sl, i) => {
+          const d = Math.abs(sl.offsetLeft - x - safeL);
+          if (d < bestD) { bestD = d; best = i; }
+        });
+        return { all, best, safeL };
       };
+      // arrows go to the next/previous slide's own snap position, so mixed
+      // widths page exactly one slide instead of a guessed distance
+      const go = (dir) => {
+        const { all, best, safeL } = slideAt();
+        const i = Math.max(0, Math.min(all.length - 1, best + dir));
+        if (i === best) return;
+        arrowLock = performance.now() + 900;
+        track.scrollTo({ left: Math.max(0, all[i].offsetLeft - safeL), behavior: "smooth" });
+      };
+      const settle = () => { arrowLock = 0; hop(); sync(); };
+      if ("onscrollend" in window) track.addEventListener("scrollend", settle);
+      else track.addEventListener("scroll", () => {
+        clearTimeout(track._settleT);
+        track._settleT = setTimeout(settle, 240);
+      }, { passive: true });
       const sync = () => {
         if (!prev || !next) return;
         if (looping) { prev.disabled = false; next.disabled = false; return; }
@@ -1441,8 +1462,8 @@
         prev.disabled = track.scrollLeft <= 2;
         next.disabled = track.scrollLeft >= max;
       };
-      if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
-      if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+      if (prev) prev.addEventListener("click", () => go(-1));
+      if (next) next.addEventListener("click", () => go(1));
       let hopRaf = 0;
       track.addEventListener("scroll", () => {
         sync();
