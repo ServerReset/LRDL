@@ -212,8 +212,9 @@ UI.photoTile({ src, alt, label, meta, cls })
 // 4:3 by default (add cls: "is-wide" for 16:9), gradient caption band
 
 UI.photoCarousel({ id, items, label })
-// items: [{ src, alt, label, meta }] — snap scroll; arrows page it and
-// disable at the ends. Slides are 44% wide on desktop, 58/78/84% as it narrows.
+// items: [{ src, alt, label, meta, ratio }] — snap scroll; arrows page it and
+// disable at the ends. `ratio` (w/h) keeps the layout stable before the image
+// loads; otherwise the file's own ratio is read on load.
 
 UI.mediaPlayer({ title, artist, art, time, total, cls })
 // now-playing card; the centre button toggles .is-playing and animates the fill
@@ -227,6 +228,14 @@ UI.fileViewer({ src, name, kind, size, note, cls })
 // text/pdf → inline iframe, other → blank state. Header always carries the
 // kind badge, the name, the size and an Open link.
 ```
+
+The carousel is **adaptive to the photos**: one shared strip height, each slide
+boxed to its own ratio, so a portrait stays narrow and a panorama stays wide
+(panoramas are capped at 86vw and crop, everything else shows in full). The
+strip itself is **full-bleed** — it runs to the visible viewport edges and goes
+under a side rail while you pan — but the arrows stay in the page column, or
+outside the rail when one is docked (`max(--bl, --toast-l)`). It is excluded
+from the dodge (`[data-bleed]`) and turns the bleed off while a panel is open.
 
 The media cards are **size containers**: their layout follows their own width,
 not the window's, so a 331px card inside a 440px window (or beside a side rail)
