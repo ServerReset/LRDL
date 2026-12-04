@@ -67,7 +67,7 @@
   --font-sans: "Roboto Flex", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
-  --display: clamp(32px, 6vw, 84px);
+  --display: clamp(32px, 5.6vw, 76px);
   --title: clamp(28px, 3.8vw, 48px);
   --h3: clamp(19px, 2vw, 24px);
   --lead: clamp(16px, 1.45vw, 19px);

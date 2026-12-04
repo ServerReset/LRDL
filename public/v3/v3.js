@@ -132,7 +132,7 @@
         ? `<figure class="v3-hero-art"><img src="${esc(a.img)}" alt="${esc(a.alt || "")}" loading="eager" decoding="async">` +
           (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`
         : "";
-      return `<section class="v3-hero"${a.id ? ` id="${esc(a.id)}"` : ""}${meta} aria-labelledby="${head.id}"><div class="v3-hero-copy">${head.html}${kids}</div>${art}</section>`;
+      return `<section class="v3-hero${art ? "" : " is-solo"}"${a.id ? ` id="${esc(a.id)}"` : ""}${meta} aria-labelledby="${head.id}"><div class="v3-hero-copy">${head.html}${kids}</div>${art}</section>`;
     },
     section(a, kids) {
       const id = a.id ? ` id="${esc(a.id)}"` : "";
