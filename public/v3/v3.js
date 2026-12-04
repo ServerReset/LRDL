@@ -1,0 +1,362 @@
+/* ══ LRDL v3 — components + the one-line page language ════════════════════
+   V3.mount("#app", `
+     hero eyebrow'Hello' display'One line.' lead'…'
+     section title'Parts' body[
+       grid[
+         card img'a.jpg' title'A' text'…',
+         box title'B' text'…'
+       ]
+     ]
+   `)
+   Everything renders semantic, labelled, focusable markup from tokens.css. */
+(function () {
+  "use strict";
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let seq = 0;
+  const uid = (p) => p + "-" + (++seq);
+
+  /* ── the parser ─────────────────────────────────────────────────────── */
+  function parse(src) {
+    // newlines outside quotes are separators, so a page can be written in lines
+    let text = "", q = false;
+    for (let k = 0; k < src.length; k++) {
+      const ch = src[k];
+      if (ch === "\\" && q) { text += ch + (src[k + 1] || ""); k++; continue; }
+      if (ch === "'") { q = !q; text += ch; continue; }
+      text += q ? ch : (ch === "\n" || ch === "\r" ? "," : ch);
+    }
+    let i = 0;
+    // spaces separate args; commas separate nodes
+    const space = () => { while (i < text.length && /[ \t]/.test(text[i])) i++; };
+    const gap = () => { while (i < text.length && /[ \t,]/.test(text[i])) i++; };
+    const quoted = () => {
+      i++; // '
+      let out = "";
+      while (i < text.length) {
+        if (text[i] === "\\") { out += text[i + 1] || ""; i += 2; continue; }
+        if (text[i] === "'") { i++; return out; }
+        out += text[i++];
+      }
+      throw new Error("v3: unclosed ' at " + i);
+    };
+    const IDENT = /^[A-Za-z][\w-]*/;
+    function node() {
+      space();
+      const m = IDENT.exec(text.slice(i));
+      if (!m) throw new Error("v3: expected a component near '" + text.slice(i, i + 24) + "'");
+      const kind = m[0]; i += kind.length;
+      if (text[i] === ":") i++;
+      const args = {}; let primary = null;
+      for (;;) {
+        const save = i;
+        space();
+        if (text[i] === "[" || text[i] === "]" || i >= text.length) { i = save; break; }
+        const nm = IDENT.exec(text.slice(i));
+        if (nm && text[i + nm[0].length] === "'") { i += nm[0].length; args[nm[0]] = quoted(); continue; }
+        if (nm) { args[nm[0]] = "1"; i += nm[0].length; continue; }   // bare flag
+        if (text[i] === "'") { primary = quoted(); continue; }
+        i = save; break;
+      }
+      const children = [];
+      space();
+      if (text[i] === "[") {
+        i++;
+        for (;;) {
+          gap();
+          if (i >= text.length) break;
+          if (text[i] === "]") { i++; break; }
+          children.push(node());
+          gap();
+        }
+      }
+      return { kind, args, children, text: primary };
+    }
+    const out = [];
+    while (i < text.length) {
+      gap();
+      if (i >= text.length) break;
+      out.push(node());
+      gap();
+    }
+    return out;
+  }
+
+  /* ── small helpers ──────────────────────────────────────────────────── */
+  const cls = (base, extra) => base + (extra ? " " + extra : "");
+  const flag = (a, ...names) => names.some((n) => a[n] === "1" || a[n] === true);
+  const tone = (a) => (a.tone ? "tone-" + a.tone : "");
+  const toneAttr = (a) => (a.tone ? ` data-tone="${esc(a.tone)}"` : "");
+  const sectionHead = (a, level) => {
+    const id = uid("h");
+    const h = level === 1 ? "h1" : "h2";
+    return {
+      id,
+      html: `<header class="v3-section-head">` +
+        (a.eyebrow ? `<span class="v3-eyebrow">${esc(a.eyebrow)}</span>` : "") +
+        `<${h} class="${level === 1 ? "v3-display" : "v3-title"}" id="${id}">${esc(a.title || a.text || "")}</${h}>` +
+        (a.lead ? `<p class="v3-lead">${esc(a.lead)}</p>` : "") +
+        `</header>`,
+    };
+  };
+  const media = (a, kind) => {
+    const ar = a.ratio ? ` style="--ar:${esc(a.ratio)}"` : "";
+    if (kind === "video") {
+      return `<figure class="v3-media${a.plain === "1" ? " is-plain" : ""}">` +
+        `<video src="${esc(a.src)}"${a.poster ? ` poster="${esc(a.poster)}"` : ""} controls preload="metadata" playsinline${ar}></video>` +
+        (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`;
+    }
+    return `<figure class="v3-media${a.plain === "1" ? " is-plain" : ""}">` +
+      `<img src="${esc(a.src)}" alt="${esc(a.alt ?? a.caption ?? "")}" loading="lazy" decoding="async"${ar}>` +
+      (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`;
+  };
+
+  /* ── components: kind → markup ──────────────────────────────────────── */
+  const K = {
+    hero(a, kids) {
+      const head = sectionHead({ eyebrow: a.eyebrow, title: a.display || a.title, lead: a.lead }, 1);
+      return `<header class="v3-hero" aria-labelledby="${head.id}"><div class="v3-hero-copy">${head.html}${kids}</div></header>`;
+    },
+    section(a, kids) {
+      const id = a.id ? ` id="${esc(a.id)}"` : "";
+      if (!a.title && !a.eyebrow && !a.lead) return `<section class="v3-section"${id}>${kids}</section>`;
+      const head = sectionHead(a, 2);
+      return `<section class="v3-section"${id} aria-labelledby="${head.id}">${head.html}${kids ? `<div class="v3-section-body">${kids}</div>` : ""}</section>`;
+    },
+    stack(a, kids) { return `<div class="${cls("v3-stack", [flag(a, "tight", "is-tight") && "is-tight", flag(a, "loose", "is-loose") && "is-loose"].filter(Boolean).join(" "))}">${kids}</div>`; },
+    row(a, kids) { return `<div class="${cls("v3-row", flag(a, "between", "is-between") ? "is-between" : "")}">${kids}</div>`; },
+    grid(a, kids) {
+      const extra = [flag(a, "cards", "is-cards") && "is-cards", flag(a, "wide", "is-wide") && "is-wide"].filter(Boolean).join(" ");
+      return `<div class="${cls("v3-grid", extra)}">${kids}</div>`;
+    },
+    box(a, kids) {
+      return `<div class="${cls("v3-box", [tone(a), a.flat === "1" && "is-flat"].filter(Boolean).join(" "))}"${toneAttr(a)}>` +
+        (a.title ? `<h3>${esc(a.title)}</h3>` : "") +
+        (a.text ? `<p class="v3-text">${esc(a.text)}</p>` : "") +
+        (kids || "") + `</div>`;
+    },
+    card(a, kids) {
+      const href = a.href || a.link;
+      const tag = href ? "a" : "article";
+      const linkAttr = href ? ` href="${esc(href)}"` : "";
+      const pic = a.img ? media({ src: a.img, alt: a.alt || a.title, ratio: a.ratio }) : a.video ? media({ src: a.video, poster: a.poster, ratio: a.ratio }, "video") : "";
+      return `<${tag} class="${cls("v3-card", tone(a))}"${linkAttr}${toneAttr(a)}>` +
+        pic +
+        `<div class="v3-card-body">` +
+          (a.title ? `<h3>${esc(a.title)}</h3>` : "") +
+          (a.text ? `<p class="v3-text">${esc(a.text)}</p>` : "") +
+          (a.meta ? `<span class="v3-meta">${esc(a.meta)}</span>` : "") +
+          (kids || "") +
+        `</div></${tag}>`;
+    },
+    callout(a) {
+      return `<div class="${cls("v3-callout", tone(a))}"${toneAttr(a)} role="note">` +
+        `<span class="v3-callout-icon" aria-hidden="true">${esc(a.icon || "i")}</span>` +
+        `<div>${a.title ? `<b>${esc(a.title)}</b>` : ""}${a.text ? `<p>${esc(a.text)}</p>` : ""}</div></div>`;
+    },
+    sticker(a) {
+      return `<span class="${cls("v3-sticker", tone(a))}"${toneAttr(a)}${a.tilt ? ` style="--tilt:${esc(a.tilt)}deg"` : ""}>${esc(a.text || a.title || "")}</span>`;
+    },
+    eyebrow(a) { return `<span class="v3-eyebrow">${esc(a.text || "")}</span>`; },
+    title(a) { return `<h2 class="v3-title">${esc(a.text || "")}</h2>`; },
+    h3(a) { return `<h3 class="v3-h3">${esc(a.text || "")}</h3>`; },
+    text(a) { return `<p class="${cls("v3-text", a.strong === "1" ? "v3-strong" : "")}">${esc(a.text || "")}</p>`; },
+    lead(a) { return `<p class="v3-lead">${esc(a.text || "")}</p>`; },
+    meta(a) { return `<span class="v3-meta">${esc(a.text || "")}</span>`; },
+    image(a) { return media(a, "image"); },
+    video(a) { return media(a, "video"); },
+    audio(a) {
+      return `<div class="${cls("v3-audio", tone(a))}"${toneAttr(a)}>` +
+        `<span class="v3-audio-badge" aria-hidden="true">♪</span>` +
+        `<div><b>${esc(a.title || "Audio")}</b>${a.meta ? `<span class="v3-meta">${esc(a.meta)}</span>` : ""}` +
+        `<audio controls preload="metadata" src="${esc(a.src)}"></audio></div></div>`;
+    },
+    btn(a) {
+      const kind = [a.kind === "ghost" && "is-ghost", a.kind === "tone" && "is-tone", a.size === "sm" && "is-sm", a.block === "1" && "is-block"].filter(Boolean).join(" ");
+      const label = esc(a.text || a.label || "");
+      const cl = cls("v3-btn", [kind, tone(a)].filter(Boolean).join(" "));
+      const attrs = `${toneAttr(a)}${a.href ? ` href="${esc(a.href)}"` : ` type="button"`}`;
+      const tag = a.href ? "a" : "button";
+      return `<${tag} class="${cl}"${attrs}>${label}</${tag}>`;
+    },
+    link(a) { return `<a class="v3-link" href="${esc(a.href || "#")}">${esc(a.text || "")}</a>`; },
+    badge(a) { return `<span class="${cls("v3-badge", tone(a))}"${toneAttr(a)}>${a.dot === "1" ? `<i class="dot" aria-hidden="true"></i>` : ""}${esc(a.text || "")}</span>`; },
+    quote(a) { return `<figure class="${cls("v3-quote", tone(a))}"${toneAttr(a)}><blockquote>${esc(a.text || "")}</blockquote>${a.cite ? `<cite>${esc(a.cite)}</cite>` : ""}</figure>`; },
+    metrics(a, kids) { return `<div class="v3-metrics">${kids}</div>`; },
+    metric(a) { return `<div class="v3-metric"><b>${esc(a.value || "")}</b><span>${esc(a.label || "")}</span></div>`; },
+    list(a, kids) {
+      const items = kids || (a.text ? a.text.split("|").map((t) => `<li>${esc(t.trim())}</li>`).join("") : "");
+      return `<ul class="${cls("v3-list", a.numbered === "1" ? "is-numbered" : "")}">${items}</ul>`;
+    },
+    item(a, kids) { return `<li>${esc(a.text || "")}${kids || ""}</li>`; },
+    table(a) {
+      const head = (a.head || "").split("|").map((h) => `<th scope="col">${esc(h.trim())}</th>`).join("");
+      const rows = (a.rows || "").split(";").filter(Boolean).map((r) =>
+        `<tr>${r.split("|").map((c) => `<td>${esc(c.trim())}</td>`).join("")}</tr>`).join("");
+      return `<div class="v3-table-wrap"><table class="v3-table">${head ? `<thead><tr>${head}</tr></thead>` : ""}<tbody>${rows}</tbody></table></div>`;
+    },
+    divider() { return `<hr class="v3-divider" style="border:0;border-top:var(--border) solid var(--line);margin:var(--s-5) 0">`; },
+    field(a) {
+      const id = uid("f");
+      const control = a.type === "textarea"
+        ? `<textarea id="${id}" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}">${esc(a.value || "")}</textarea>`
+        : `<input id="${id}" type="${esc(a.type || "text")}" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}" value="${esc(a.value || "")}"${a.required === "1" ? " required" : ""}>`;
+      return `<label class="v3-field" for="${id}"><span>${esc(a.label || "")}</span>${control}${a.hint ? `<small>${esc(a.hint)}</small>` : ""}</label>`;
+    },
+    "switch"(a) {
+      const id = uid("s");
+      return `<div class="v3-switch"><label for="${id}">${esc(a.label || "")}${a.hint ? `<small>${esc(a.hint)}</small>` : ""}</label>` +
+        `<input id="${id}" type="checkbox" role="switch"${a.checked === "1" ? " checked" : ""}></div>`;
+    },
+    fold(a, kids) {
+      return `<details class="v3-fold"${a.open === "1" ? " open" : ""}><summary>${esc(a.title || a.text || "")}</summary><div class="v3-fold-body">${kids}</div></details>`;
+    },
+    tabs(a, kids) { return `<div class="v3-tabs" data-tabs>${kids}</div>`; },
+    tablist(a, kids) { return `<div class="v3-tablist" role="tablist" aria-label="${esc(a.label || "Tabs")}">${kids}</div>`; },
+    tab(a) {
+      const id = uid("t");
+      return `<button class="v3-tab" type="button" role="tab" id="${id}" aria-selected="false" aria-controls="${id}-p" tabindex="-1" data-panel="${id}-p">${esc(a.title || a.text || "")}</button>`;
+    },
+    tabpanel(a, kids) { return `<div class="v3-tabpanel" role="tabpanel" id="${esc(a.id || "")}" tabindex="0" hidden>${kids}</div>`; },
+    cta(a, kids) {
+      return `<section class="${cls("v3-cta", tone(a))}"${toneAttr(a)}>` +
+        (a.title ? `<h2 class="v3-title">${esc(a.title)}</h2>` : "") +
+        (a.text ? `<p class="v3-lead">${esc(a.text)}</p>` : "") +
+        (kids || "") + `</section>`;
+    },
+    gallery(a, kids) {
+      const id = uid("g");
+      return `<div class="v3-gallery" data-gallery aria-roledescription="carousel" aria-label="${esc(a.label || "Gallery")}">` +
+        `<div class="v3-gallery-track" id="${id}" tabindex="0">${kids}</div>` +
+        `<button class="v3-gallery-nav prev" type="button" data-gallery-prev aria-label="Previous" aria-controls="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>` +
+        `<button class="v3-gallery-nav next" type="button" data-gallery-next aria-label="Next" aria-controls="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>` +
+        `</div>`;
+    },
+    gitem(a) {
+      const pic = a.video
+        ? `<video src="${esc(a.video)}"${a.poster ? ` poster="${esc(a.poster)}"` : ""} controls preload="metadata" playsinline></video>`
+        : `<img src="${esc(a.img || a.src)}" alt="${esc(a.alt ?? a.label ?? "")}" loading="lazy" decoding="async"${a.ratio ? ` style="--ar:${esc(a.ratio)}"` : ""}>`;
+      return `<figure class="v3-gallery-item">${pic}` +
+        (a.label || a.meta ? `<figcaption>${a.label ? `<b>${esc(a.label)}</b>` : ""}${a.meta ? `<span>${esc(a.meta)}</span>` : ""}</figcaption>` : "") +
+        `</figure>`;
+    },
+  };
+
+  /* ── render ─────────────────────────────────────────────────────────── */
+  function render(nodes) {
+    return nodes.map((n) => {
+      const kids = n.children.length ? render(n.children) : "";
+      const fn = K[n.kind];
+      if (!fn) {
+        return `<p class="v3-callout" role="note"><span class="v3-callout-icon" aria-hidden="true">?</span><div><b>Unknown component</b><p>${esc(n.kind)}</p></div></p>`;
+      }
+      return fn({ ...n.args, ...(n.text != null && n.text !== "" ? { text: n.text } : {}) }, kids, n);
+    }).join("");
+  }
+
+  /* ── wiring: tabs, galleries, toasts ────────────────────────────────── */
+  function wire(root) {
+    // tabs
+    root.querySelectorAll("[data-tabs]").forEach((tabs) => {
+      const list = tabs.querySelector(".v3-tablist");
+      const panels = [...tabs.querySelectorAll(".v3-tabpanel")];
+      const tabEls = [...tabs.querySelectorAll(".v3-tab")];
+      if (!list || !tabEls.length) return;
+      const select = (i) => {
+        tabEls.forEach((t, k) => {
+          const on = k === i;
+          t.setAttribute("aria-selected", String(on));
+          t.tabIndex = on ? 0 : -1;
+          const p = document.getElementById(t.dataset.panel);
+          if (p) p.hidden = !on;
+        });
+      };
+      tabEls.forEach((t, i) => {
+        t.setAttribute("aria-controls", t.dataset.panel);
+        if (panels[i] && !panels[i].id) panels[i].id = t.dataset.panel;
+        t.addEventListener("click", () => select(i));
+        t.addEventListener("keydown", (e) => {
+          const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "Home" ? -i : e.key === "End" ? tabEls.length - 1 - i : 0;
+          if (!dir) return;
+          e.preventDefault();
+          const next = (i + dir + tabEls.length) % tabEls.length;
+          tabEls[next].focus();
+          select(next);
+        });
+      });
+      select(Math.max(0, tabEls.findIndex((t) => t.getAttribute("aria-selected") === "true")));
+    });
+
+    // galleries: page one item, exact snap positions
+    root.querySelectorAll("[data-gallery]").forEach((g) => {
+      const track = g.querySelector(".v3-gallery-track");
+      const prev = g.querySelector("[data-gallery-prev]");
+      const next = g.querySelector("[data-gallery-next]");
+      if (!track) return;
+      const items = () => [...track.querySelectorAll(".v3-gallery-item")];
+      const at = () => {
+        let best = 0, bd = Infinity;
+        items().forEach((el, i) => { const d = Math.abs(el.offsetLeft - track.scrollLeft); if (d < bd) { bd = d; best = i; } });
+        return best;
+      };
+      const go = (dir) => {
+        const all = items();
+        const i = Math.max(0, Math.min(all.length - 1, at() + dir));
+        track.scrollTo({ left: all[i].offsetLeft, behavior: "smooth" });
+      };
+      const sync = () => {
+        if (!prev || !next) return;
+        const max = track.scrollWidth - track.clientWidth - 2;
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft >= max;
+      };
+      if (prev) prev.addEventListener("click", () => go(-1));
+      if (next) next.addEventListener("click", () => go(1));
+      track.addEventListener("scroll", sync, { passive: true });
+      track.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+      });
+      if ("ResizeObserver" in window) { try { new ResizeObserver(sync).observe(track); } catch (_) {} }
+      sync();
+    });
+  }
+
+  /* ── toast ──────────────────────────────────────────────────────────── */
+  let toastHost = null;
+  function toast(msgOrObj) {
+    const o = typeof msgOrObj === "string" ? { text: msgOrObj } : (msgOrObj || {});
+    if (!toastHost) {
+      toastHost = document.createElement("div");
+      toastHost.className = "v3-toasts";
+      toastHost.setAttribute("role", "region");
+      toastHost.setAttribute("aria-label", "Notifications");
+      toastHost.setAttribute("aria-live", "polite");
+      document.body.appendChild(toastHost);
+    }
+    const el = document.createElement("div");
+    el.className = "v3-toast" + (o.tone ? " tone-" + o.tone : "");
+    el.innerHTML = `<span class="v3-toast-icon" aria-hidden="true">${esc(o.icon || "✓")}</span>` +
+      `<div>${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${esc(o.text || "")}</p></div>` +
+      `<button type="button" aria-label="Dismiss">×</button>`;
+    const close = () => { el.classList.add("is-out"); setTimeout(() => el.remove(), 260); };
+    el.querySelector("button").addEventListener("click", close);
+    toastHost.appendChild(el);
+    setTimeout(close, o.ms || 3200);
+    return el;
+  }
+
+  /* ── public API ─────────────────────────────────────────────────────── */
+  function mount(target, src) {
+    const el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) throw new Error("v3: no mount target " + target);
+    el.innerHTML = render(parse(src));
+    // every component is its own dodge target: one shift per component, not a
+    // group shift. `data-dodge-self` stops the dock lifting to a layout box.
+    el.querySelectorAll(".v3-hero, .v3-section-head, .v3-title, .v3-lead, .v3-box, .v3-card, .v3-callout, .v3-media, .v3-audio, .v3-quote, .v3-metric, .v3-table-wrap, .v3-fold, .v3-tabs, .v3-cta, .v3-gallery, .v3-btn, .v3-field, .v3-switch")
+      .forEach((n) => { n.setAttribute("data-lrdl", ""); n.setAttribute("data-dodge-self", ""); });
+    wire(el);
+    return el;
+  }
+
+  window.V3 = { mount, render, parse, toast, wire, version: "3.0" };
+})();
