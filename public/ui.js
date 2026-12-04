@@ -1146,7 +1146,8 @@
         body = `<img src="${esc(it.src)}" alt="${esc(it.alt || it.label || "")}" loading="lazy" decoding="async">`;
       }
       const data = kind === "audio" ? ' style="--ar:1"' : ratio;
-      return `<figure class="carousel-slide is-${kind}${i === 0 ? " is-first" : ""}"${data}>${body}${kind === "audio" ? "" : cap}</figure>`;
+      const pano = kind !== "audio" && Number(it.ratio) > 1.9 ? " is-pano" : "";
+      return `<figure class="carousel-slide is-${kind}${i === 0 ? " is-first" : ""}${pano}"${data}>${body}${kind === "audio" ? "" : cap}</figure>`;
     }).join("");
     return `<div class="carousel"${id ? ` id="${esc(id)}"` : ""} data-carousel data-lrdl>
       <div class="carousel-track" role="region" aria-label="${esc(label)}" tabindex="0">${slides}</div>
@@ -1249,7 +1250,9 @@
         if (!img) return;
         const set = () => {
           if (!img.naturalWidth || !img.naturalHeight) return;
-          slide.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
+          const ar = img.naturalWidth / img.naturalHeight;
+          slide.style.setProperty("--ar", ar.toFixed(4));
+          slide.classList.toggle("is-pano", ar > 1.9);
         };
         if (img.complete) set();
         else img.addEventListener("load", set, { once: true });
@@ -1320,7 +1323,9 @@
         const set = () => {
           if (!v.videoWidth || !v.videoHeight) return;
           if (!slide.style.getPropertyValue("--ar")) {
-            slide.style.setProperty("--ar", (v.videoWidth / v.videoHeight).toFixed(4));
+            const ar = v.videoWidth / v.videoHeight;
+            slide.style.setProperty("--ar", ar.toFixed(4));
+            slide.classList.toggle("is-pano", ar > 1.9);
           }
         };
         if (v.readyState >= 1) set();

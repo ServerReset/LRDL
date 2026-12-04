@@ -1612,6 +1612,10 @@ body:has(.dock.is-dragging) .carousel-nav { opacity: 0; pointer-events: none; }
 .carousel-slide[data-clone] audio { pointer-events: none; }
 .carousel-slide[data-clone] .slide-toggle { display: none; }
 
+/* a very wide photo has little height: the caption gets out of its way */
+.carousel-slide.is-pano figcaption { padding: 22px 12px 10px; }
+.carousel-slide.is-pano figcaption b { font-size: 13px; }
+
 /* an audio slide is a small record sleeve: tone, title, transport */
 .carousel-slide.is-audio {
   background: linear-gradient(135deg,
