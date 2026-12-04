@@ -417,6 +417,14 @@
       el.scrollIntoView({ behavior: DS.motionOff() ? "auto" : "smooth", block: "start" });
       if (DS.overlay) DS.overlay.setHash("#" + idOf(item));
       else { try { history.replaceState(null, "", "#" + idOf(item)); } catch (_) {} }
+      // closing the card re-fits the bar, which can put the previous chapter
+      // back in the bar; the one you asked for owns it from here on
+      const root = rootOf(item);
+      if (root) {
+        const link = [...itemsEl.querySelectorAll(".dock-link")]
+          .find((l) => l.getAttribute("href") === "#" + root.id);
+        if (link) setActive(link, true);
+      }
       // after the smooth scroll lands, re-read the hierarchy so the clicked
       // subheading is the one that ends up marked
       clearTimeout(goTo._t);
