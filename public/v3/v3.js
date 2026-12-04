@@ -567,6 +567,18 @@
 
   window.V3 = { mount, render, parse, check, toast, wire, parts: () => Object.keys(K).sort(), version: "3.3" };
 
+  // expose the scrollbar width so full-bleed media is exactly the viewport
+  function measureScrollbar() {
+    try {
+      document.documentElement.style.setProperty("--v3-sbw", (window.innerWidth - document.documentElement.clientWidth) + "px");
+    } catch (_) {}
+  }
+  measureScrollbar();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", measureScrollbar);
+  else setTimeout(measureScrollbar, 0);
+  window.addEventListener("load", measureScrollbar);
+  window.addEventListener("resize", measureScrollbar, { passive: true });
+
   // zero-JS pages: a <script type="text/v3" data-target="#app">…</script> mounts
   // itself, so a page is markup + the DSL and nothing else
   function autoboot() {
