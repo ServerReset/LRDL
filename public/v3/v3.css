@@ -511,6 +511,9 @@ body.v3 { overflow-x: clip; }
 .v3-media.is-bleed img, .v3-media.is-bleed video { max-height: min(82vh, 760px); }
 /* inside a surface or a sample the media stays in its box */
 .v3-box .is-bleed, .v3-card .is-bleed, .v3-grid .is-bleed,
+.v3-tabs .is-bleed, .v3-fold .is-bleed, .v3-modal-card .is-bleed,
+.v3-box .v3-marquee, .v3-card .v3-marquee, .v3-fold .v3-marquee { margin-inline: 0; }
+.v3-box .v3-marquee { border-radius: var(--r-md); }
 .v3-tabs .is-bleed, .v3-fold .is-bleed, .v3-modal-card .is-bleed {
   width: auto; max-width: 100%; margin-inline: 0;
   border-radius: var(--r-md); border-inline: var(--border) solid var(--ink);

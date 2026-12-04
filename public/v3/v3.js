@@ -575,6 +575,9 @@
     } catch (_) {}
   }
   measureScrollbar();
+  if ("ResizeObserver" in window) {
+    try { new ResizeObserver(measureScrollbar).observe(document.documentElement); } catch (_) {}
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", measureScrollbar);
   else setTimeout(measureScrollbar, 0);
   window.addEventListener("load", measureScrollbar);
