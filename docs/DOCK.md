@@ -52,6 +52,11 @@ listed.
     nothing expands under the floating bar and snaps back on drop. Picking up a
     side rail keeps its settled dodge until you move toward another edge, and a
     side preview makes the page full width while it eases in.
+17b. **A rail stays a rail while you hold it.** It never flips to the wide
+    horizontal bar on pick-up — that shape is wider than a phone screen and just
+    gets clipped. The shape only changes when you actually preview a top/bottom
+    edge, and then it is measured against the current viewport (condensed or
+    bare if it has to be), so the preview always fits the screen.
 17a. A pop-up never takes over the bar's lane: the bar's page space (side lane
     or top/bottom reserve) stays exactly as it was while the pop-up is open, so
     content does not shift on open or collapse back on close.
