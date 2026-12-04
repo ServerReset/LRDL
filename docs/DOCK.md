@@ -44,7 +44,11 @@ listed.
     first/last content is never covered. There is no lane or second row in the
     bar, and the first section loses its own opener so the reserve stays small.
 16. The dodge is live: components in the rail's band shift, components leaving
-    the band return to full width, at every scroll position. The dock's own
+    the band return to full width, at every scroll position. The band test is
+    **hysteretic** (24px to enter, 32px to leave) so a corner hovering on the
+    boundary cannot flicker on/off, and it runs on the cheap rect before any
+    computed style is read — an element nowhere near the rail costs one
+    `getBoundingClientRect`, not a style recalc. The dock's own
     card content is never dodged against itself. Shifts and width changes use
     one shared eased animation (0.38s) whenever the rail/panel/edge changes,
     via the registered `--lane-x` length.

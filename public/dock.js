@@ -957,7 +957,7 @@
         // computed-style read for every one of them on every scroll frame is
         // what made the page stutter while scrolling past a corner
         const dodged = (el.__insetX || 0) > 0;
-        const slack = dodged ? pad + 48 : pad;   // hysteresis: sticky once on
+        const slack = dodged ? pad + 8 : pad;   // hysteresis: sticky once on
         if (!(r.bottom + shadow > d.top - slack && r.top < d.bottom + slack)) {
           if (clearDodge(el)) changed = true;
           el.__need = null;
