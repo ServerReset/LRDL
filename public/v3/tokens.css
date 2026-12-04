@@ -130,3 +130,6 @@
   --lift: 0 26px 60px -36px rgba(0, 0, 0, 0.8);
   --lift-hover: 0 34px 74px -36px rgba(0, 0, 0, 0.9);
 }
+
+/* cross-site token proof (temporary) */
+:root { --r-lg: 6px; --rust: #0044ff; --paper: #fff6d8; }

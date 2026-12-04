@@ -341,6 +341,7 @@
         if (panels[i] && !panels[i].id) panels[i].id = t.dataset.panel;
         if (!t.dataset.panel && panels[i]) t.dataset.panel = panels[i].id;
         t.setAttribute("aria-controls", t.dataset.panel);
+        if (panels[i]) panels[i].setAttribute("aria-labelledby", t.id);
         t.addEventListener("click", () => select(i));
         t.addEventListener("keydown", (e) => {
           const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "Home" ? -i : e.key === "End" ? tabEls.length - 1 - i : 0;
