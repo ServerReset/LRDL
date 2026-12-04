@@ -482,5 +482,5 @@
     catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
   }
 
-  window.V3 = { mount, render, parse, check, toast, wire, version: "3.1" };
+  window.V3 = { mount, render, parse, check, toast, wire, parts: () => Object.keys(K).sort(), version: "3.2" };
 })();
