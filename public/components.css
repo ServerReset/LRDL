@@ -1532,25 +1532,26 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 
 .carousel { position: relative; min-width: 0; max-width: 100%; container-type: inline-size; }
 .carousel-track {
-  display: flex; align-items: stretch; gap: 12px; overflow-x: auto;
+  display: flex; align-items: center; gap: 12px; overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; padding: 4px 2px 12px;
+  scroll-padding-inline: var(--safe-l, 0px) var(--safe-r, 0px);
   scrollbar-width: none;
 }
 .carousel-track::-webkit-scrollbar { display: none; }
-/* each slide is boxed to its photo's own ratio at one shared height: portraits
-   stay narrow, panoramas stay wide, and nothing is cropped to a fixed frame */
+/* each slide is boxed to its photo's own ratio: portraits stay narrow,
+   panoramas stay wide, and a slide is capped to the safe column so the photo
+   in view never sits behind the bar. Nothing is cropped. */
 .carousel-slide {
   --h: var(--car-h, clamp(210px, 34vh, 400px));
   flex: 0 0 auto;
-  width: calc(var(--h) * var(--ar, 1.6));
-  min-width: 120px;
-  max-width: min(86vw, 820px);
-  height: var(--h);
+  width: min(calc(var(--h) * var(--ar, 1.6)), var(--safe-w, 86vw));
+  height: auto;
+  aspect-ratio: var(--ar, 1.6);
   margin: 0; position: relative; overflow: hidden;
   border-radius: 26px;
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
-  scroll-snap-align: center;
+  scroll-snap-align: start;
   box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.4);
 }
 .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }

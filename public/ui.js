@@ -1172,9 +1172,35 @@
       const next = car.querySelector("[data-carousel-next]");
       if (!track) return;
 
+      // The strip reaches the visible viewport edges (and passes under a side
+      // rail), but the photo in view and the arrows stay in the safe column.
+      const wrap = car.closest(".wrap") || car.parentElement || document.body;
+      const bleed = () => {
+        const vw = document.documentElement.clientWidth || innerWidth;
+        const wr = wrap.getBoundingClientRect();
+        const bl = Math.max(0, Math.round(wr.left));
+        const br = Math.max(0, Math.round(vw - wr.right));
+        const bcs = getComputedStyle(document.body);
+        const tl = parseFloat(bcs.getPropertyValue("--toast-l")) || 0;
+        const tr = parseFloat(bcs.getPropertyValue("--toast-r")) || 0;
+        const sl = Math.max(bl, tl, 16);
+        const sr = Math.max(br, tr, 16);
+        car.style.setProperty("--bl", bl + "px");
+        car.style.setProperty("--br", br + "px");
+        car.style.setProperty("--safe-l", sl + "px");
+        car.style.setProperty("--safe-r", sr + "px");
+        car.style.setProperty("--safe-w", Math.max(140, vw - sl - sr) + "px");
+        car.classList.add("is-bleed");
+      };
+      car.setAttribute("data-bleed", "");
+      // if the dock already dodged it before this ran, drop that stale shift
+      car.classList.remove("beside-left", "beside-right", "lrdl-lane-target");
+      car.style.removeProperty("--lane-x");
+      bleed();
+      try { window.dispatchEvent(new Event("scroll")); } catch (_) {}
+
       // every photo gets its own width: read the file's real ratio and box the
       // slide to it (a portrait stays narrow, a panorama stays wide)
-      const slides = [...track.querySelectorAll(".carousel-slide")];
       const measureSlide = (slide) => {
         const img = slide.querySelector("img");
         if (!img) return;
@@ -1185,52 +1211,87 @@
         if (img.complete) set();
         else img.addEventListener("load", set, { once: true });
       };
-      slides.forEach(measureSlide);
+      [...track.querySelectorAll(".carousel-slide")].forEach(measureSlide);
 
-      // the strip runs edge to edge (under a side rail); the controls stay in
-      // the page's content area. The bleed is measured from the page column,
-      // not from the carousel, so an open panel doesn't poison the numbers.
-      const wrap = car.closest(".wrap") || car.parentElement || document.body;
-      const bleed = () => {
-        const vw = document.documentElement.clientWidth || innerWidth;
-        const wr = wrap.getBoundingClientRect();
-        car.style.setProperty("--bl", Math.max(0, Math.round(wr.left)) + "px");
-        car.style.setProperty("--br", Math.max(0, Math.round(vw - wr.right)) + "px");
-        car.classList.add("is-bleed");
-      };
-      car.setAttribute("data-bleed", "");
-      // if the dock already dodged it before this ran, drop that stale shift
-      car.classList.remove("beside-left", "beside-right", "lrdl-lane-target");
-      car.style.removeProperty("--lane-x");
-      bleed();
-      try { window.dispatchEvent(new Event("scroll")); } catch (_) {}
-      if ("ResizeObserver" in window) {
-        try { new ResizeObserver(bleed).observe(wrap); } catch (_) {}
+      // ── infinite: one clone set either side, hop by a set on overflow ────
+      const originals = [...track.querySelectorAll(".carousel-slide")];
+      const count = originals.length;
+      const looping = count > 1;
+      if (looping) {
+        const clone = (s) => {
+          const c = s.cloneNode(true);
+          c.setAttribute("data-clone", "");
+          c.setAttribute("aria-hidden", "true");
+          return c;
+        };
+        const pre = document.createDocumentFragment();
+        originals.forEach((s) => pre.appendChild(clone(s)));
+        track.insertBefore(pre, track.firstChild);
+        const post = document.createDocumentFragment();
+        originals.forEach((s) => post.appendChild(clone(s)));
+        track.appendChild(post);
+        car.setAttribute("data-loop", "on");
+        [...track.querySelectorAll(".carousel-slide")].forEach(measureSlide);
       }
-      addEventListener("resize", bleed, { passive: true });
+      const nodes = () => [...track.querySelectorAll(".carousel-slide")];
+      const setWidth = () => {
+        if (!looping) return 0;
+        const all = nodes();
+        if (all.length < count * 2 + 1) return 0;
+        return all[count * 2].offsetLeft - all[count].offsetLeft;
+      };
+      const place = (smooth) => {
+        if (!looping) return;
+        const all = nodes();
+        if (!all[count]) return;
+        const safeL = parseFloat(car.style.getPropertyValue("--safe-l")) || 0;
+        track.scrollTo({ left: Math.max(0, all[count].offsetLeft - safeL), behavior: smooth ? "smooth" : "auto" });
+      };
+      const hop = () => {
+        if (!looping) return;
+        const w = setWidth();
+        if (!w) return;
+        const all = nodes();
+        // the set's snap positions sit one safe inset to the left of its offsets
+        const safeL = parseFloat(car.style.getPropertyValue("--safe-l")) || 0;
+        const start = all[count].offsetLeft - safeL;
+        const end = all[count * 2].offsetLeft - safeL;
+        const x = track.scrollLeft;
+        if (x < start - 1) track.scrollLeft = x + w;
+        else if (x >= end - 1) track.scrollLeft = x - w;
+      };
+      if (looping) requestAnimationFrame(() => place(false));
+
       // one slide at a time: measure the real slide, not a guess
       const step = () => {
-        const slide = track.querySelector(".carousel-slide");
-        const gap = 12;
-        return slide ? Math.round(slide.getBoundingClientRect().width + gap)
+        const all = nodes();
+        const slide = all[looping ? count : 0] || all[0];
+        return slide ? Math.round(slide.getBoundingClientRect().width + 12)
                      : Math.max(220, Math.round(track.clientWidth * 0.8));
       };
       const sync = () => {
+        if (!prev || !next) return;
+        if (looping) { prev.disabled = false; next.disabled = false; return; }
         const max = track.scrollWidth - track.clientWidth - 2;
-        if (prev) prev.disabled = track.scrollLeft <= 2;
-        if (next) next.disabled = track.scrollLeft >= max;
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft >= max;
       };
       if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
       if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
-      track.addEventListener("scroll", sync, { passive: true });
-      // a resize (or a rail changing the card's width) can change what "the
-      // end" means; keep the arrows honest without needing a scroll
+      let hopRaf = 0;
+      track.addEventListener("scroll", () => {
+        sync();
+        if (!looping || hopRaf) return;
+        hopRaf = requestAnimationFrame(() => { hopRaf = 0; hop(); });
+      }, { passive: true });
+      // a resize (or a rail changing the card's width) moves the safe column
+      const relayout = () => { bleed(); sync(); };
       if ("ResizeObserver" in window) {
-        try { new ResizeObserver(sync).observe(track); } catch (_) {}
+        try { new ResizeObserver(relayout).observe(wrap); } catch (_) {}
       }
-      addEventListener("resize", sync, { passive: true });
+      addEventListener("resize", relayout, { passive: true });
       track.querySelectorAll("img").forEach((img) => {
-        if (!img.complete) img.addEventListener("load", sync, { once: true });
+        if (!img.complete) img.addEventListener("load", () => { sync(); }, { once: true });
       });
       requestAnimationFrame(sync);
       sync();
