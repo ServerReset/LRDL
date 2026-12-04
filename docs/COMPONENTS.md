@@ -653,26 +653,37 @@ DS.a11y.announce(msg)      // screen-reader live region
 ## Toasts
 
 `DS.toast` renders into one shared stack (`#lrdl-toasts`, `aria-live="polite"`),
-so messages accumulate instead of overwriting each other:
-
-- **Animated** — spring pop-in (translate + scale) and a quick fade/scale out;
-  no motion at all under reduced motion.
-- **Stacks** — newest nearest the dock, up to 4 live toasts; the oldest leaves
-  as a 5th arrives. Click any toast to dismiss it.
-- **Countdown line** — a hairline shows the time remaining; hovering or
-  focusing a toast pauses both the line and the timer, so it never vanishes
-  mid-read.
-- **Avoids the bar on every edge** — the dock publishes its real clearance
-  (`--dock-clear-x` / `--dock-clear-y`), so toasts sit above a bottom bar,
-  below a top bar, and centred in the remaining space beside a left/right rail
-  (and beside the rail or docked panel when one is open).
+so messages accumulate instead of overwriting each other.
 
 ```js
 DS.toast("Saved.");
-DS.toast("Saved.", 4000);                       // custom lifetime, 0 = sticky
-DS.toast({ text: "All green.", tone: "ok", icon: "✓" });
+DS.toast("Saved.", 4000);                                  // lifetime, 0 = sticky
+DS.toast({ text: "All green.", tone: "ok" });
+DS.toast({ title: "Deleted", text: "The draft is in the bin.", tone: "warn",
+           action: { label: "Undo", onClick: () => restore() } });
 DS.dismissToasts();
 ```
+
+Each toast is a **card**, not a pill:
+
+- a tone badge (`ok` mint ✓, `warn` sun !, `bad` rust ×, `info` sky i, or your
+  own `icon`), a bold title and a soft line, an optional action pill, a quiet
+  close, and a 2px life bar in the tone;
+- the surface is the tone at 9% over paper, 2px ink, 22px radius, with a small
+  offset shadow in the tone — it reads as a sticker on the page, not a dark
+  overlay;
+- enter and exit are a **grid-row unfold** plus the inner card's spring, so the
+  stack closes the gap instead of jumping; the card keeps its natural height,
+  nothing is measured in JS;
+- **swipe a card sideways** to throw it away (over 64px), the card follows the
+  finger and springs back otherwise;
+- hovering or focusing pauses the timer *and* the life bar, so it never
+  vanishes mid-read; clicking the action runs it and dismisses the toast;
+- up to 4 live; a 5th evicts the oldest. Newest sits nearest the dock.
+
+It stays out of the bar's way on every edge: the dock publishes
+`--dock-clear-x` / `--dock-clear-y`, so the stack sits above a bottom bar, below
+a top bar, and centred in the space left beside a rail or an open card.
 
 ## Haptics
 

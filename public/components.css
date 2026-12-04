@@ -711,7 +711,7 @@ button.row:hover .row-sub { color: var(--on-bright); }
   pointer-events: auto;
   display: grid; grid-template-rows: 1fr;
   width: min(400px, 100%);
-  margin-top: 10px;
+  margin-top: 12px;
   transition: grid-template-rows 0.34s var(--spring), margin-top 0.3s var(--ease);
 }
 .lrdl-toast.tone-ok { --tt: var(--mint); --tt-ink: var(--on-bright); }
@@ -723,14 +723,14 @@ button.row:hover .row-sub { color: var(--on-bright); }
 .toast-inner {
   position: relative;
   min-height: 0; overflow: hidden;
-  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; align-items: center;
   gap: 12px;
   padding: 13px 12px 16px 13px;
   border: 2px solid var(--ink); border-radius: 22px;
   background: color-mix(in srgb, var(--tt) 9%, var(--paper));
   color: var(--ink);
-  box-shadow: 0 18px 34px -22px rgba(0, 0, 0, 0.55),
-    4px 4px 0 color-mix(in srgb, var(--tt) 48%, transparent);
+  box-shadow: 0 20px 36px -24px rgba(0, 0, 0, 0.5),
+    3px 3px 0 color-mix(in srgb, var(--tt) 42%, transparent);
   transition: transform 0.32s var(--spring), opacity 0.2s var(--ease);
 }
 .lrdl-toast.is-out .toast-inner {
@@ -740,12 +740,13 @@ button.row:hover .row-sub { color: var(--on-bright); }
 .toast-inner.swiping { transition: none; }
 
 .toast-badge {
+  grid-column: 1; grid-row: 1;
   width: 36px; height: 36px; display: grid; place-items: center;
   border: 2px solid var(--ink); border-radius: 50%;
   background: var(--tt); color: var(--tt-ink);
   font: 800 15px/1 var(--sans);
 }
-.toast-body { display: grid; gap: 2px; min-width: 0; }
+.toast-body { grid-column: 2; grid-row: 1; display: grid; gap: 2px; min-width: 0; }
 .toast-title { font: 800 13.5px/1.2 var(--sans); letter-spacing: -0.01em; }
 .toast-text {
   font: 600 12.5px/1.35 var(--sans); color: var(--ink-soft);
@@ -758,13 +759,14 @@ button.row:hover .row-sub { color: var(--on-bright); }
   border: 2px solid var(--ink); border-radius: 999px;
   padding: 8px 12px; background: var(--paper); color: var(--ink); cursor: pointer;
   font: 800 10.5px/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase;
-  white-space: nowrap;
+  white-space: nowrap; grid-column: 3; grid-row: 1;
   transition: background var(--dur) var(--ease), transform var(--dur) var(--spring);
 }
 .toast-act:hover { background: var(--tt); }
 .toast-act:active { transform: scale(0.96); }
 .toast-close {
-  width: 26px; height: 26px; padding: 0; display: grid; place-items: center;
+  grid-column: 4; grid-row: 1;
+  width: 28px; height: 28px; padding: 0; display: grid; place-items: center;
   border: 0; border-radius: 50%; background: transparent; color: var(--ink);
   font: 400 19px/1 var(--serif); cursor: pointer; opacity: 0.42;
   transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease);
@@ -775,10 +777,11 @@ button.row:hover .row-sub { color: var(--on-bright); }
 
 /* how long is left, in the message's own tone */
 .toast-life {
-  position: absolute; left: 18px; right: 18px; bottom: 6px; height: 3px;
+  position: absolute; left: 16px; right: 16px; bottom: 7px; height: 2px;
   border-radius: 3px; overflow: hidden;
   background: color-mix(in srgb, var(--ink) 12%, transparent);
   transition: opacity 0.2s var(--ease);
+  opacity: 0.9;
 }
 .toast-life::after {
   content: ""; display: block; width: 100%; height: 100%;
@@ -797,7 +800,7 @@ button.row:hover .row-sub { color: var(--on-bright); }
 }
 @media (max-width: 420px) {
   .lrdl-toast { width: 100%; }
-  .toast-inner { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; padding: 12px 10px 15px 11px; }
+  .toast-inner { grid-template-columns: 32px minmax(0, 1fr) auto auto; gap: 10px; padding: 12px 10px 15px 11px; }
   .toast-badge { width: 32px; height: 32px; font-size: 14px; }
 }
 
