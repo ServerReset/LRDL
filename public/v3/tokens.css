@@ -32,8 +32,8 @@
     color-mix(in srgb, var(--ink) 3%, transparent));
   --code-bg: #17140f;
   --code-ink: #f4efe4;
-  --lift: 0 26px 60px -40px rgba(23, 20, 15, 0.45), 0 2px 0 color-mix(in srgb, #fff 60%, transparent) inset;
-  --lift-hover: 0 34px 70px -40px rgba(23, 20, 15, 0.55);
+  --lift: 6px 6px 0 var(--ink);
+  --lift-hover: 4px 4px 0 var(--ink);
   /* the shared floating bar's material follows the same paper */
   --glass: color-mix(in srgb, var(--card) 84%, transparent);
   --glass-blur: blur(18px) saturate(1.25);
@@ -46,8 +46,8 @@
   --r-lg: 28px;
   --r-xl: 36px;
   --r-pill: 999px;
-  --border: 1.5px;
-  --frame: var(--border) solid var(--line-strong);
+  --border: 2.5px;
+  --frame: 3px solid var(--ink);
 
   /* ── space ───────────────────────────────────────────────────────────── */
   --s-1: 4px;
@@ -64,13 +64,13 @@
   --page: 1180px;
 
   /* ── type ────────────────────────────────────────────────────────────── */
-  --font-sans: "Fraunces", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Roboto Flex", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
-  --display: clamp(38px, 7.2vw, 92px);
-  --title: clamp(26px, 3.4vw, 44px);
+  --display: clamp(32px, 6vw, 84px);
+  --title: clamp(28px, 3.8vw, 48px);
   --h3: clamp(19px, 2vw, 24px);
-  --lead: clamp(16px, 1.5vw, 20px);
+  --lead: clamp(16px, 1.45vw, 19px);
   --body: 15.5px;
   --small: 13px;
   --tiny: 11px;

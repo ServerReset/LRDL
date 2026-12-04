@@ -47,8 +47,22 @@ body.v3 ::selection { background: var(--sun); color: #17140f; }
   color: var(--rust-ink);
 }
 .v3-eyebrow::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
-.v3-display { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.94; }
-.v3-display em { font-style: italic; color: var(--rust); font-variation-settings: "SOFT" 60, "WONK" 1; }
+.v3 .v3-display {
+  font-family: var(--font-sans);
+  font-size: var(--display);
+  font-variation-settings: "wdth" 151, "wght" 900;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+.v3 .v3-display em {
+  font-family: var(--font-serif); font-style: italic; font-weight: 600;
+  color: var(--rust); text-transform: none; letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 120, "SOFT" 60, "WONK" 1;
+}
+.v3-hero .v3-display { max-width: 18ch; }
+
 .v3-title { font-size: var(--title); }
 .v3-h3 { font-size: var(--h3); letter-spacing: -0.02em; }
 .v3-lead { font-size: var(--lead); line-height: 1.45; color: var(--ink-soft); max-width: var(--measure); }
