@@ -272,6 +272,8 @@ body.v3 ::selection { background: var(--sun); color: #17140f; }
 .v3-field { display: grid; gap: 6px; }
 .v3-field > span { font: 700 12px/1.2 var(--font-sans); }
 .v3-field small { color: var(--ink-faint); font-size: 11.5px; }
+.v3-field.is-bad input, .v3-field.is-bad textarea, .v3-field.is-bad select { border-color: var(--rust-ink); background: color-mix(in srgb, var(--rust) 6%, var(--card)); }
+.v3-field-error { color: var(--rust-ink) !important; font-weight: 700; }
 .v3-field input, .v3-field select, .v3-field textarea {
   width: 100%; min-height: 44px; padding: 10px 14px;
   border: var(--border) solid var(--line-strong); border-radius: var(--r-sm);

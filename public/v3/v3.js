@@ -221,10 +221,15 @@
     divider() { return `<hr class="v3-divider" style="border:0;border-top:var(--border) solid var(--line);margin:var(--s-5) 0">`; },
     field(a) {
       const id = uid("f");
+      const err = a.error ? uid("e") : "";
+      const described = [a.hint ? `${id}-h` : "", err].filter(Boolean).join(" ");
+      const bad = a.error ? ` aria-invalid="true"${described ? ` aria-describedby="${described}"` : ""}` : (a.hint ? ` aria-describedby="${id}-h"` : "");
       const control = a.type === "textarea"
-        ? `<textarea id="${id}" dir="auto" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}">${esc(a.value || "")}</textarea>`
-        : `<input id="${id}" dir="auto" type="${esc(a.type || "text")}" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}" value="${esc(a.value || "")}"${a.required === "1" ? " required" : ""}>`;
-      return `<label class="v3-field" for="${id}"><span>${esc(a.label || "")}</span>${control}${a.hint ? `<small>${esc(a.hint)}</small>` : ""}</label>`;
+        ? `<textarea id="${id}" dir="auto" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}"${bad}>${esc(a.value || "")}</textarea>`
+        : `<input id="${id}" dir="auto" type="${esc(a.type || "text")}" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}" value="${esc(a.value || "")}"${a.required === "1" ? " required" : ""}${bad}>`;
+      return `<label class="v3-field${a.error ? " is-bad" : ""}" for="${id}"><span>${esc(a.label || "")}</span>${control}` +
+        (a.hint ? `<small id="${id}-h">${esc(a.hint)}</small>` : "") +
+        (a.error ? `<small class="v3-field-error" id="${err}" role="alert">${esc(a.error)}</small>` : "") + `</label>`;
     },
     "switch"(a) {
       const id = uid("s");
