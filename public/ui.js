@@ -1442,14 +1442,19 @@
       };
       // arrows go to the next/previous slide's own snap position, so mixed
       // widths page exactly one slide instead of a guessed distance
+      let arrowIndex = null;
       const go = (dir) => {
         const { all, best, safeL } = slideAt();
-        const i = Math.max(0, Math.min(all.length - 1, best + dir));
-        if (i === best) return;
-        arrowLock = performance.now() + 900;
+        // a click during the previous animation counts from where that one is
+        // heading, so two quick taps move two slides, not one
+        const base = arrowIndex != null && performance.now() < arrowLock ? arrowIndex : best;
+        const i = Math.max(0, Math.min(all.length - 1, base + dir));
+        if (i === base) return;
+        arrowIndex = i;
+        arrowLock = performance.now() + 1200;
         track.scrollTo({ left: Math.max(0, all[i].offsetLeft - safeL), behavior: "smooth" });
       };
-      const settle = () => { arrowLock = 0; hop(); sync(); };
+      const settle = () => { arrowLock = 0; arrowIndex = null; hop(); sync(); };
       if ("onscrollend" in window) track.addEventListener("scrollend", settle);
       else track.addEventListener("scroll", () => {
         clearTimeout(track._settleT);
