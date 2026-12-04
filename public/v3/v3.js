@@ -288,7 +288,7 @@
         `<button class="v3-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="${id}-l" aria-controls="${id}">` +
         `<span data-select-value>${esc(current.t)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>` +
         `<ul class="v3-select-menu" id="${id}" role="listbox" hidden>${opts}</ul>` +
-        `<input type="hidden" name="${esc(a.name || "")}" value="${esc(current.v)}">` +
+        `<input type="hidden" tabindex="-1" name="${esc(a.name || "")}" value="${esc(current.v)}">` +
         `</span>` + (a.hint ? `<small>${esc(a.hint)}</small>` : "") + `</label>`;
     },
     checks(a, kids) {

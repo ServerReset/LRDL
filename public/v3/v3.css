@@ -703,13 +703,13 @@ html.v3-modal-open, html.v3-modal-open body { overflow: hidden; }
 }
 @media (forced-colors: active) {
   .v3-btn, .v3-box, .v3-card, .v3-callout, .v3-sticker, .v3-gallery-item,
-  .v3-field input, .v3-field select, .v3-check input, .v3-fold, .v3-tabs,
+  .v3-field input, .v3-select-btn, .v3-check-box, .v3-switch-track, .v3-fold, .v3-tabs,
   .v3-code, .v3-toast, .v3-modal-card, .v3-avatar { border: 1px solid CanvasText; }
   .v3-btn { background: ButtonFace; color: ButtonText; }
   .v3-btn:focus-visible, .v3-check input:focus-visible { outline: 2px solid Highlight; }
-  .v3-check input:checked { background: Highlight; }
-  .v3-progress progress::-webkit-progress-value { background: Highlight; }
-  .v3-progress progress::-moz-progress-bar { background: Highlight; }
+  .v3-check[aria-checked="true"] .v3-check-box { background: Highlight; }
+  .v3-progress-fill { background: Highlight; }
+  
   .v3-gallery-item figcaption { background: Canvas; color: CanvasText; border-top: 1px solid CanvasText; }
   .v3-badge, .v3-eyebrow::before { border: 1px solid CanvasText; }
 }
