@@ -101,7 +101,7 @@
 
   const panel = (a, kids) => UI.panel({
     id: a.id || "", kicker: a.eyebrow || "", title: a.title || "",
-    body: (a.text ? `<p>${rich(a.text)}</p>` : "") + (kids || ""),
+    body: `<div class="stack tight">${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div>`,
     cls: a.cls || "",
   });
 
@@ -135,6 +135,7 @@
       return UI.section({
         id: a.id || "", index, kicker: a.eyebrow || "",
         title: a.title || "", lead: a.lead || "", body: kids || "",
+        nav: a.nav || "", icon: a.icon || "",
       });
     },
     stack(a, kids) { return `<div class="stack${flag(a, "tight") ? " tight" : ""}">${kids}</div>`; },
@@ -205,7 +206,7 @@
       });
       return UI.tabs({ id: a.id || uid("tabs"), tabs });
     },
-    tablist(a, kids) { this._tabs = kids; return ""; },
+    tablist() { return ""; },
     tab(a) { return ""; },
     tabpanel(a, kids) { return ""; },
     table(a) {
@@ -278,7 +279,9 @@
       el.innerHTML = `<div class="callout"><b>The page did not compile</b><p>${esc(String(err && err.message || err))}</p></div>`;
       return el;
     }
-    // numbered steps and section indices are CSS counters; nothing to wire here
+    // the site runtime: reveal the .rise elements and wire carousel/video controls
+    if (window.DS && DS.revealRise) requestAnimationFrame(() => DS.revealRise());
+    if (window.UI && UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
     return el;
   }
 
