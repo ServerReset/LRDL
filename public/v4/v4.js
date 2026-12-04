@@ -151,7 +151,7 @@
       }
       return UI.card({ variant: "work", num: a.num || "", title: a.title || "", body: a.text || "", links: a.href ? [{ href: a.href, label: a.link || "Open" }] : [] });
     },
-    sticker(a, kids) { return UI.card({ variant: "work", num: a.num || "", title: a.title || a.text || "", body: a.body || "", links: a.href ? [{ href: a.href, label: a.link || "Open" }] : [], cls: "sticker" }); },
+    sticker(a, kids) { return UI.card({ variant: "work", num: a.num || "", title: a.title || (a.body ? "" : a.text) || "", body: a.body || (a.title ? a.text : "") || "", links: a.href ? [{ href: a.href, label: a.link || "Open" }] : [], cls: "sticker" }); },
     callout(a, kids) { return `<div class="callout v4-callout"><b>${esc(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div>`; },
     alert(a) { return UI.alert({ tone: a.tone || "info", title: a.title || "", body: a.text || "" }); },
     btn(a) { return btn(a, a.text || a.label || ""); },
