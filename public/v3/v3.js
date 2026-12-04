@@ -303,10 +303,16 @@
   };
 
   /* ── render ─────────────────────────────────────────────────────────── */
+  // the names people actually type first
+  const ALIAS = { div: "box", box2: "box", img: "image", pic: "image", photo: "image",
+    txt: "text", p: "text", copy: "text", sec: "section", head: "title",
+    button: "btn", a: "link", hr: "divider", dialog: "modal", checkbox: "check",
+    select: "select", video: "video", embed: "video", mp4: "video", audio: "audio" };
   function render(nodes) {
     return nodes.map((n) => {
+      const kind = ALIAS[n.kind] || n.kind;
       const kids = n.children.length ? render(n.children) : "";
-      const fn = K[n.kind];
+      const fn = K[kind];
       if (!fn) {
         return `<p class="v3-callout" role="note"><span class="v3-callout-icon" aria-hidden="true">?</span><div><b>Unknown component</b><p>${esc(n.kind)}</p></div></p>`;
       }

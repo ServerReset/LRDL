@@ -38,7 +38,7 @@ body.v3 ::selection { background: var(--sun); color: #17140f; }
 
 /* ── type ─────────────────────────────────────────────────────────────── */
 .v3 h1, .v3 h2, .v3 h3, .v3 h4 { font-family: var(--font-serif); letter-spacing: -0.03em; line-height: 1.02; margin: 0; }
-.v3 p { margin: 0; }
+.v3 p[class] { margin: 0; }   /* v3 parts reset; plain site copy keeps its rhythm */
 .v3 figure, .v3 blockquote { margin: 0; }
 .v3-main a:not(.v3-btn):not(.v3-gallery-nav) { color: inherit; }
 .v3-eyebrow {
@@ -53,6 +53,7 @@ body.v3 ::selection { background: var(--sun); color: #17140f; }
 .v3-h3 { font-size: var(--h3); letter-spacing: -0.02em; }
 .v3-lead { font-size: var(--lead); line-height: 1.45; color: var(--ink-soft); max-width: var(--measure); }
 .v3-text { max-width: var(--measure); color: var(--ink-soft); }
+.v3-lead + .v3-lead, .v3-text + .v3-text { margin-top: 0.65em; }
 .v3-meta {
   font: 700 var(--tiny)/1.3 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--ink-faint);
