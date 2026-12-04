@@ -81,3 +81,4 @@ body[data-lrdl-side] #app .wrap { transition: padding 0.3s var(--ease); }
 .v4-hero .hero-foot { margin-top: 24px; }
 #app .slider-ticks button { color: var(--ink); }
 #app .slider-ticks button.on { color: var(--rust-ink, #b23a14); }
+#app .slider-ticks button { opacity: 1; }
