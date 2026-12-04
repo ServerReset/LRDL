@@ -407,21 +407,22 @@
         const cap = all[i] && all[i].querySelector("figcaption b");
         status.textContent = "Slide " + (i + 1) + " of " + all.length + (cap ? ": " + cap.textContent : "");
       };
+      // a bleeding strip has inline padding; positions are measured after it
+      const startPad = () => parseFloat(getComputedStyle(track).paddingInlineStart) || 0;
+      const pos = (el) => Math.max(0, el.offsetLeft - startPad());
       const at = () => {
         const all = items();
         const max = track.scrollWidth - track.clientWidth;
-        // at either end the last/first slide is fully in view even though its
-        // offsetLeft sits past the clamp, so name it rather than the neighbour
         if (max > 2 && track.scrollLeft >= max - 2) return all.length - 1;
         if (track.scrollLeft <= 2) return 0;
         let best = 0, bd = Infinity;
-        all.forEach((el, i) => { const d = Math.abs(el.offsetLeft - track.scrollLeft); if (d < bd) { bd = d; best = i; } });
+        all.forEach((el, i) => { const d = Math.abs(pos(el) - track.scrollLeft); if (d < bd) { bd = d; best = i; } });
         return best;
       };
       const go = (dir) => {
         const all = items();
         const i = Math.max(0, Math.min(all.length - 1, at() + dir));
-        track.scrollTo({ left: all[i].offsetLeft, behavior: "smooth" });
+        track.scrollTo({ left: pos(all[i]), behavior: "smooth" });
         setTimeout(say, 420);
       };
       const sync = () => {
@@ -440,7 +441,7 @@
           e.preventDefault();
           const all = items();
           const i = e.key === "Home" ? 0 : all.length - 1;
-          track.scrollTo({ left: all[i].offsetLeft, behavior: "smooth" });
+          track.scrollTo({ left: pos(all[i]), behavior: "smooth" });
           setTimeout(say, 420);
         }
       });
