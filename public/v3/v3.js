@@ -128,7 +128,11 @@
     hero(a, kids) {
       const head = sectionHead({ eyebrow: a.eyebrow, title: a.display || a.title, lead: a.lead }, 1);
       const meta = metaAttrs(a);
-      return `<section class="v3-hero"${a.id ? ` id="${esc(a.id)}"` : ""}${meta} aria-labelledby="${head.id}"><div class="v3-hero-copy">${head.html}${kids}</div></section>`;
+      const art = a.img
+        ? `<figure class="v3-hero-art"><img src="${esc(a.img)}" alt="${esc(a.alt || "")}" loading="eager" decoding="async">` +
+          (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`
+        : "";
+      return `<section class="v3-hero"${a.id ? ` id="${esc(a.id)}"` : ""}${meta} aria-labelledby="${head.id}"><div class="v3-hero-copy">${head.html}${kids}</div>${art}</section>`;
     },
     section(a, kids) {
       const id = a.id ? ` id="${esc(a.id)}"` : "";
@@ -218,8 +222,8 @@
     field(a) {
       const id = uid("f");
       const control = a.type === "textarea"
-        ? `<textarea id="${id}" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}">${esc(a.value || "")}</textarea>`
-        : `<input id="${id}" type="${esc(a.type || "text")}" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}" value="${esc(a.value || "")}"${a.required === "1" ? " required" : ""}>`;
+        ? `<textarea id="${id}" dir="auto" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}">${esc(a.value || "")}</textarea>`
+        : `<input id="${id}" dir="auto" type="${esc(a.type || "text")}" name="${esc(a.name || "")}" placeholder="${esc(a.placeholder || "")}" value="${esc(a.value || "")}"${a.required === "1" ? " required" : ""}>`;
       return `<label class="v3-field" for="${id}"><span>${esc(a.label || "")}</span>${control}${a.hint ? `<small>${esc(a.hint)}</small>` : ""}</label>`;
     },
     "switch"(a) {
