@@ -133,9 +133,11 @@ body.v3 { counter-reset: v3sec; }
 .v3-card[class*="tone-"] { background: color-mix(in srgb, var(--tone) 26%, var(--card)); }
 .v3-grid.is-cards { counter-reset: v3card; }
 .v3-grid.is-cards > .v3-card { counter-increment: v3card; }
-.v3-grid.is-cards > .v3-card:not([class*="tone-"]):nth-child(3n + 1) { background: color-mix(in srgb, var(--sky) 26%, var(--card)); }
-.v3-grid.is-cards > .v3-card:not([class*="tone-"]):nth-child(3n + 2) { background: color-mix(in srgb, var(--mint) 26%, var(--card)); }
-.v3-grid.is-cards > .v3-card:not([class*="tone-"]):nth-child(3n) { background: color-mix(in srgb, var(--sun) 26%, var(--card)); }
+.v3-grid.is-cards > .v3-card:not([class*="tone-"]):nth-child(3n + 1) { --tone: var(--sky); }
+.v3-grid.is-cards > .v3-card:not([class*="tone-"]):nth-child(3n + 2) { --tone: var(--mint); }
+.v3-grid.is-cards > .v3-card:not([class*="tone-"]):nth-child(3n) { --tone: var(--sun); }
+.v3-grid.is-cards > .v3-card:not([class*="tone-"]) { background: color-mix(in srgb, var(--tone) 26%, var(--card)); }
+.v3-grid.is-cards > .v3-card .v3-meta { color: var(--ink); }
 .v3-grid.is-cards > .v3-card .v3-card-body::before {
   content: counter(v3card, decimal-leading-zero);
   display: inline-grid; place-items: center; width: 30px; height: 30px; margin-bottom: 2px;
@@ -507,6 +509,12 @@ body.v3 { overflow-x: clip; }
   border-radius: 0; border-inline: 0;
 }
 .v3-media.is-bleed img, .v3-media.is-bleed video { max-height: min(82vh, 760px); }
+/* inside a surface or a sample the media stays in its box */
+.v3-box .is-bleed, .v3-card .is-bleed, .v3-grid .is-bleed,
+.v3-tabs .is-bleed, .v3-fold .is-bleed, .v3-modal-card .is-bleed {
+  width: auto; max-width: 100%; margin-inline: 0;
+  border-radius: var(--r-md); border-inline: var(--border) solid var(--ink);
+}
 .v3-gallery.is-bleed { padding-block: 4px; }
 .v3-gallery.is-bleed .v3-gallery-track { padding-inline: max(var(--pad), 20px); }
 .v3-gallery.is-bleed .v3-gallery-item { scroll-snap-align: start; }
@@ -658,3 +666,11 @@ html.v3-modal-open, html.v3-modal-open body { overflow: hidden; }
 :root[data-theme="dark"] .v3-card[class*="tone-"] { background: color-mix(in srgb, var(--tone) 14%, var(--card)); }
 :root[data-theme="dark"] .v3-card[class*="tone-"] .v3-text,
 :root[data-theme="dark"] .v3-card[class*="tone-"] .v3-meta { color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .v3-grid.is-cards > .v3-card:not([class*="tone-"]) { background: color-mix(in srgb, var(--tone) 14%, var(--card)); }
+  :root:not([data-theme="light"]) .v3-grid.is-cards > .v3-card .v3-text,
+  :root:not([data-theme="light"]) .v3-grid.is-cards > .v3-card .v3-meta { color: var(--ink); }
+}
+:root[data-theme="dark"] .v3-grid.is-cards > .v3-card:not([class*="tone-"]) { background: color-mix(in srgb, var(--tone) 14%, var(--card)); }
+:root[data-theme="dark"] .v3-grid.is-cards > .v3-card .v3-text,
+:root[data-theme="dark"] .v3-grid.is-cards > .v3-card .v3-meta { color: var(--ink); }
