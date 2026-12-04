@@ -420,7 +420,19 @@
       // after the smooth scroll lands, re-read the hierarchy so the clicked
       // subheading is the one that ends up marked
       clearTimeout(goTo._t);
-      goTo._t = setTimeout(() => { spyLocked = 0; markCurrent(); }, 1000);
+      goTo._t = setTimeout(() => {
+        spyLocked = 0;
+        // the pick can be undone by the card closing (the bar re-fits while the
+        // page is still at the old position); once the jump has landed, the
+        // chapter that was asked for owns the bar
+        const root = rootOf(item);
+        if (root) {
+          const link = [...itemsEl.querySelectorAll(".dock-link")]
+            .find((l) => l.getAttribute("href") === "#" + root.id);
+          if (link) setActive(link, true);
+        }
+        markCurrent();
+      }, 1000);
     }
     function pick(item) {
       const root = rootOf(item);
