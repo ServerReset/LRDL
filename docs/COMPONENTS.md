@@ -228,6 +228,14 @@ UI.fileViewer({ src, name, kind, size, note, cls })
 // kind badge, the name, the size and an Open link.
 ```
 
+The media cards are **size containers**: their layout follows their own width,
+not the window's, so a 331px card inside a 440px window (or beside a side rail)
+still stacks correctly. The player stacks under 560px, the audio puts its
+transport across the card under 400px, the file viewer hides its size label
+under 480px, and carousel slides are 44/58/78/84% of the carousel's own width.
+Every card carries `min-width: 0; max-width: 100%` so it can never outgrow its
+column and slip under the dock.
+
 Players and carousels are inert markup until `UI.wireMedia()` runs; it delegates
 the arrow clicks and play toggles and is idempotent (safe to call again after
 injecting more markup). `app.js` calls it once the sections exist.
