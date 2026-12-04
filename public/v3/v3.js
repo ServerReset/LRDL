@@ -161,6 +161,7 @@
       return `<${tag} class="${cls("v3-card", tone(a))}"${linkAttr}${toneAttr(a)}>` +
         pic +
         `<div class="v3-card-body">` +
+          (a.num ? `<span class="v3-card-num" aria-hidden="true">${esc(a.num)}</span>` : "") +
           (a.title ? `<h3>${esc(a.title)}</h3>` : "") +
           (a.text ? `<p class="v3-text">${esc(a.text)}</p>` : "") +
           (a.meta ? `<span class="v3-meta">${esc(a.meta)}</span>` : "") +

@@ -109,7 +109,13 @@ body.v3 ::selection { background: var(--sun); color: #17140f; }
 .v3-box.is-pad-none { padding: 0; }
 .v3-box h3 { font-size: var(--h3); }
 
-.v3-card { overflow: hidden; display: grid; align-content: start; }
+.v3-card { overflow: hidden; display: grid; align-content: start; position: relative; }
+.v3-card[class*="tone-"] { background: color-mix(in srgb, var(--tone) 26%, var(--card)); }
+.v3-card-num {
+  display: inline-grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; border: var(--border) solid var(--ink);
+  background: var(--card); font: 700 11px/1 var(--font-sans); letter-spacing: 0.04em;
+}
 .v3-card > .v3-media { border: 0; border-radius: 0; }
 .v3-card-body { padding: var(--s-5); display: grid; gap: var(--s-2); }
 .v3-card h3 { font-size: var(--h3); }
