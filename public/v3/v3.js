@@ -114,18 +114,25 @@
   const media = (a, kind, bleed) => {
     const ar = a.ratio ? ` style="--ar:${esc(a.ratio)}"` : "";
     const mcls = "v3-media" + (a.plain === "1" ? " is-plain" : "") + (bleed ? " is-bleed" : "");
+    const battr = bleed ? " data-bleed" : "";
     if (kind === "video") {
-      return `<figure class="${mcls}">` +
+      return `<figure class="${mcls}"${battr}>` +
         `<video src="${esc(a.src)}"${a.poster ? ` poster="${esc(a.poster)}"` : ""} controls preload="metadata" playsinline${ar}></video>` +
         (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`;
     }
-    return `<figure class="${mcls}">` +
+    return `<figure class="${mcls}"${battr}>` +
       `<img src="${esc(a.src)}" alt="${esc(a.alt ?? a.caption ?? "")}" loading="lazy" decoding="async"${ar}>` +
       (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`;
   };
 
   /* ── components: kind → markup ──────────────────────────────────────── */
   const K = {
+    header(a, kids) {
+      return `<header class="v3-header"><a class="v3-brand" href="${esc(a.href || "#")}">` +
+        `<i class="v3-brand-dot" aria-hidden="true"></i><b>${esc(a.brand || "")}</b>` +
+        (a.tag ? `<span>${esc(a.tag)}</span>` : "") + `</a>` +
+        `<div class="v3-header-side">${kids}</div></header>`;
+    },
     hero(a, kids) {
       const head = sectionHead({ eyebrow: a.eyebrow, title: a.display || a.title, lead: a.lead }, 1);
       const meta = metaAttrs(a);
@@ -301,14 +308,15 @@
         (a.text ? `<p class="v3-text">${esc(a.text)}</p>` : "") + (kids || "") + `</div></div>`;
     },
     cta(a, kids) {
-      return `<section class="${cls("v3-cta", tone(a))}"${toneAttr(a)}>` +
+      const ink = a.kind === "ink" ? " is-ink" : "";
+      return `<section class="${cls("v3-cta" + ink, tone(a))}"${toneAttr(a)}>` +
         (a.title ? `<h2 class="v3-title">${esc(a.title)}</h2>` : "") +
         (a.text ? `<p class="v3-lead">${esc(a.text)}</p>` : "") +
         (kids || "") + `</section>`;
     },
     gallery(a, kids) {
       const id = uid("g");
-      return `<div class="v3-gallery is-bleed" data-gallery aria-roledescription="carousel" aria-label="${esc(a.label || "Gallery")}">` +
+      return `<div class="v3-gallery is-bleed" data-gallery data-bleed aria-roledescription="carousel" aria-label="${esc(a.label || "Gallery")}">` +
         `<div class="v3-gallery-track" id="${id}" tabindex="0">${kids}</div>` +
         `<button class="v3-gallery-nav prev" type="button" data-gallery-prev aria-label="Previous" aria-controls="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>` +
         `<button class="v3-gallery-nav next" type="button" data-gallery-next aria-label="Next" aria-controls="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>` +
