@@ -219,6 +219,10 @@
       return `<div class="v3-table-wrap"><table class="v3-table">${head ? `<thead><tr>${head}</tr></thead>` : ""}<tbody>${rows}</tbody></table></div>`;
     },
     divider() { return `<hr class="v3-divider" style="border:0;border-top:var(--border) solid var(--line);margin:var(--s-5) 0">`; },
+    marquee(a) {
+      const items = String(a.text || a.items || "").split("|").filter(Boolean).map((t) => `<span>${esc(t.trim())}</span>`).join("");
+      return `<div class="v3-marquee" aria-hidden="true"><div class="v3-marquee-track">${items}${items}</div></div>`;
+    },
     field(a) {
       const id = uid("f");
       const err = a.error ? uid("e") : "";
