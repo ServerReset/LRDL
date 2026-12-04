@@ -616,6 +616,10 @@ shares three rules:
   each masked with its own gradient — so the fade never ends in a hard line.
 
 ```js
+Dock settings → **Dodge content** turns the wrap-around shift off (`DS.prefs`
+key `dodge`); the bar then floats over the page instead of moving text out of
+its way, and `dock.dodge(false)` does the same from code.
+
 DS.overlay.push("panel:1", () => close());   // open
 DS.overlay.drop("panel:1");                  // close by hand (gives the entry back)
 DS.overlay.open("panel:1");                  // is it open?
