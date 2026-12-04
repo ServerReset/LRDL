@@ -1284,12 +1284,36 @@
         if (!looping || hopRaf) return;
         hopRaf = requestAnimationFrame(() => { hopRaf = 0; hop(); });
       }, { passive: true });
-      // a resize (or a rail changing the card's width) moves the safe column
-      const relayout = () => { bleed(); sync(); };
+      // a resize (or a rail changing the card's width) moves the safe column:
+      // carry the strip with it, so the photo in view stays in the safe area
+      let lastSafeL = null;
+      const relayout = () => {
+        bleed();
+        const nowL = parseFloat(car.style.getPropertyValue("--safe-l")) || 0;
+        if (looping) {
+          // keep the same photo in view, re-aligned to the (new) safe edge
+          const all = nodes();
+          const x = track.scrollLeft;
+          const ref = lastSafeL == null ? nowL : lastSafeL;
+          let best = null;
+          all.forEach((sl) => {
+            const d = Math.abs(sl.offsetLeft - x - ref);
+            if (!best || d < best.d) best = { sl, d };
+          });
+          if (best) {
+            const target = Math.max(0, best.sl.offsetLeft - nowL);
+            if (Math.abs(target - x) > 0.5) track.scrollLeft = target;
+          }
+        }
+        lastSafeL = nowL;
+        sync();
+      };
+      relayout();
       if ("ResizeObserver" in window) {
         try { new ResizeObserver(relayout).observe(wrap); } catch (_) {}
       }
       addEventListener("resize", relayout, { passive: true });
+      addEventListener("lrdl:frame", relayout);
       track.querySelectorAll("img").forEach((img) => {
         if (!img.complete) img.addEventListener("load", () => { sync(); }, { once: true });
       });

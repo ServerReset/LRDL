@@ -1589,7 +1589,8 @@ body:not([data-lrdl-lane]) .carousel.is-bleed {
 body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
   padding-left: max(var(--bl, 0px), 14px);
   padding-right: max(var(--br, 0px), 14px);
-  scroll-padding-inline: max(var(--bl, 0px), 14px) max(var(--br, 0px), 14px);
+  /* snapping happens in the safe column, not at the viewport edge */
+  scroll-padding-inline: max(var(--safe-l, 0px), 14px) max(var(--safe-r, 0px), 14px);
 }
 /* the arrows sit at the page column's edge, pushed further in if the dock
    clears more than the column does (a rail) */

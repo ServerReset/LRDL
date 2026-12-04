@@ -708,6 +708,9 @@
         else delete body.dataset.lrdlSide;
       }
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
+      // the free strip just moved: media that keys off it (the carousel's safe
+      // column) listens for this instead of polling the dock
+      try { window.dispatchEvent(new Event("lrdl:frame")); } catch (_) {}
     }
     function reflect() {
       const p = P.all();

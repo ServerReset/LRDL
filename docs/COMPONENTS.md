@@ -229,13 +229,18 @@ UI.fileViewer({ src, name, kind, size, note, cls })
 // kind badge, the name, the size and an Open link.
 ```
 
-The carousel is **adaptive to the photos**: one shared strip height, each slide
-boxed to its own ratio, so a portrait stays narrow and a panorama stays wide
-(panoramas are capped at 86vw and crop, everything else shows in full). The
-strip itself is **full-bleed** — it runs to the visible viewport edges and goes
-under a side rail while you pan — but the arrows stay in the page column, or
-outside the rail when one is docked (`max(--bl, --toast-l)`). It is excluded
+The carousel is **adaptive to the photos**: each slide is boxed to its own
+ratio at one shared strip height, capped to the safe column so nothing is
+cropped and the photo in view never sits behind the bar. The strip itself is
+**full-bleed** — it runs to the visible viewport edges and the other photos pass
+under a side rail while you pan — but the snap position, the photo in view and
+the arrows all sit in the safe column (`max(--bl, --toast-l)`). It is excluded
 from the dodge (`[data-bleed]`) and turns the bleed off while a panel is open.
+
+It is **infinite**: one clone set is laid either side and the strip hops by a
+set whenever it scrolls past the middle, so the arrows and a swipe keep going in
+either direction. The dock announces `lrdl:frame` when the free strip moves, and
+the carousel re-aligns the current photo to the new safe edge.
 
 The media cards are **size containers**: their layout follows their own width,
 not the window's, so a 331px card inside a 440px window (or beside a side rail)
