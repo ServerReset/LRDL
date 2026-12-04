@@ -7,17 +7,17 @@
   color-scheme: light dark;
 
   /* ── palette (light) ─────────────────────────────────────────────────── */
-  --paper: #fbf6ec;
+  --paper: var(--pal-paper, #fbf6ec);
   --paper-2: #f3ebdb;
-  --card: color-mix(in srgb, #fffdf8 88%, var(--paper));
-  --ink: #17140f;
-  --ink-soft: #6d6354;
+  --card: color-mix(in srgb, var(--pal-paper-raised, #fffdf8) 88%, var(--paper));
+  --ink: var(--pal-ink, #17140f);
+  --ink-soft: var(--pal-ink-soft, #6d6354);
   --ink-faint: #7a6f60;
-  --rust: #e2552b;
-  --rust-ink: #b23c18;
-  --sun: #ffc83d;
-  --mint: #8fe3b1;
-  --sky: #6fc3ff;
+  --rust: var(--pal-accent, #e2552b);
+  --rust-ink: var(--pal-accent-deep, #b23c18);
+  --sun: var(--pal-sun, #ffc83d);
+  --mint: var(--pal-mint, #8fe3b1);
+  --sky: var(--pal-sky, #6fc3ff);
   --line: color-mix(in srgb, var(--ink) 13%, transparent);
   --line-strong: color-mix(in srgb, var(--ink) 24%, transparent);
   --wash: color-mix(in srgb, var(--sun) 20%, transparent);
