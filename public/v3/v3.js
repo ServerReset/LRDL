@@ -303,6 +303,7 @@
         `<div class="v3-gallery-track" id="${id}" tabindex="0">${kids}</div>` +
         `<button class="v3-gallery-nav prev" type="button" data-gallery-prev aria-label="Previous" aria-controls="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>` +
         `<button class="v3-gallery-nav next" type="button" data-gallery-next aria-label="Next" aria-controls="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>` +
+        `<p class="v3-sr" data-gallery-status aria-live="polite" aria-atomic="true"></p>` +
         `</div>`;
     },
     gitem(a) {
@@ -376,15 +377,35 @@
       const next = g.querySelector("[data-gallery-next]");
       if (!track) return;
       const items = () => [...track.querySelectorAll(".v3-gallery-item")];
+      // each slide says where it is, and one polite line announces the change
+      items().forEach((el, i) => {
+        el.setAttribute("role", "group");
+        el.setAttribute("aria-roledescription", "slide");
+        el.setAttribute("aria-label", i + 1 + " of " + items().length);
+      });
+      const status = g.querySelector("[data-gallery-status]");
+      const say = () => {
+        if (!status) return;
+        const all = items(); const i = at();
+        const cap = all[i] && all[i].querySelector("figcaption b");
+        status.textContent = "Slide " + (i + 1) + " of " + all.length + (cap ? ": " + cap.textContent : "");
+      };
       const at = () => {
+        const all = items();
+        const max = track.scrollWidth - track.clientWidth;
+        // at either end the last/first slide is fully in view even though its
+        // offsetLeft sits past the clamp, so name it rather than the neighbour
+        if (max > 2 && track.scrollLeft >= max - 2) return all.length - 1;
+        if (track.scrollLeft <= 2) return 0;
         let best = 0, bd = Infinity;
-        items().forEach((el, i) => { const d = Math.abs(el.offsetLeft - track.scrollLeft); if (d < bd) { bd = d; best = i; } });
+        all.forEach((el, i) => { const d = Math.abs(el.offsetLeft - track.scrollLeft); if (d < bd) { bd = d; best = i; } });
         return best;
       };
       const go = (dir) => {
         const all = items();
         const i = Math.max(0, Math.min(all.length - 1, at() + dir));
         track.scrollTo({ left: all[i].offsetLeft, behavior: "smooth" });
+        setTimeout(say, 420);
       };
       const sync = () => {
         if (!prev || !next) return;
@@ -398,9 +419,20 @@
       track.addEventListener("keydown", (e) => {
         if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
         if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+        if (e.key === "Home" || e.key === "End") {
+          e.preventDefault();
+          const all = items();
+          const i = e.key === "Home" ? 0 : all.length - 1;
+          track.scrollTo({ left: all[i].offsetLeft, behavior: "smooth" });
+          setTimeout(say, 420);
+        }
       });
       if ("ResizeObserver" in window) { try { new ResizeObserver(sync).observe(track); } catch (_) {} }
       sync();
+      // one polite update when a swipe settles, throttled
+      let settle;
+      track.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(say, 220); }, { passive: true });
+      say();
     });
 
     // dialogs: native <dialog>, so Escape and the backdrop are handled for us
