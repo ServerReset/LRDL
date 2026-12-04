@@ -12,6 +12,8 @@
 (function () {
   "use strict";
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // author shorthand: *soft* becomes <em>, **strong** becomes <b>
+  const rich = (v) => esc(v).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
   let seq = 0;
   const uid = (p) => p + "-" + (++seq);
 
@@ -98,8 +100,8 @@
       id,
       html: `<header class="v3-section-head">` +
         (a.eyebrow ? `<span class="v3-eyebrow">${esc(a.eyebrow)}</span>` : "") +
-        `<${h} class="${level === 1 ? "v3-display" : "v3-title"}" id="${id}">${esc(a.title || a.text || "")}</${h}>` +
-        (a.lead ? `<p class="v3-lead">${esc(a.lead)}</p>` : "") +
+        `<${h} class="${level === 1 ? "v3-display" : "v3-title"}" id="${id}">${rich(a.title || a.text || "")}</${h}>` +
+        (a.lead ? `<p class="v3-lead">${rich(a.lead)}</p>` : "") +
         `</header>`,
     };
   };
@@ -170,10 +172,10 @@
       return `<span class="${cls("v3-sticker", tone(a))}"${toneAttr(a)}${a.tilt ? ` style="--tilt:${esc(a.tilt)}deg"` : ""}>${esc(a.text || a.title || "")}</span>`;
     },
     eyebrow(a) { return `<span class="v3-eyebrow">${esc(a.text || "")}</span>`; },
-    title(a) { return `<h2 class="v3-title">${esc(a.text || "")}</h2>`; },
-    h3(a) { return `<h3 class="v3-h3">${esc(a.text || "")}</h3>`; },
-    text(a) { return `<p class="${cls("v3-text", a.strong === "1" ? "v3-strong" : "")}">${esc(a.text || "")}</p>`; },
-    lead(a) { return `<p class="v3-lead">${esc(a.text || "")}</p>`; },
+    title(a) { return `<h2 class="v3-title">${rich(a.text || "")}</h2>`; },
+    h3(a) { return `<h3 class="v3-h3">${rich(a.text || "")}</h3>`; },
+    text(a) { return `<p class="${cls("v3-text", a.strong === "1" ? "v3-strong" : "")}">${rich(a.text || "")}</p>`; },
+    lead(a) { return `<p class="v3-lead">${rich(a.text || "")}</p>`; },
     meta(a) { return `<span class="v3-meta">${esc(a.text || "")}</span>`; },
     image(a) { return media(a, "image"); },
     video(a) { return media(a, "video"); },
@@ -198,7 +200,7 @@
     },
     link(a) { return `<a class="v3-link" href="${esc(a.href || "#")}"${a.tip ? ` data-tip="${esc(a.tip)}"` : ""}>${esc(a.text || "")}</a>`; },
     badge(a) { return `<span class="${cls("v3-badge", tone(a))}"${toneAttr(a)}>${a.dot === "1" ? `<i class="dot" aria-hidden="true"></i>` : ""}${esc(a.text || "")}</span>`; },
-    quote(a) { return `<figure class="${cls("v3-quote", tone(a))}"${toneAttr(a)}><blockquote>${esc(a.text || "")}</blockquote>${a.cite ? `<cite>${esc(a.cite)}</cite>` : ""}</figure>`; },
+    quote(a) { return `<figure class="${cls("v3-quote", tone(a))}"${toneAttr(a)}><blockquote>${rich(a.text || "")}</blockquote>${a.cite ? `<cite>${esc(a.cite)}</cite>` : ""}</figure>`; },
     metrics(a, kids) { return `<div class="v3-metrics">${kids}</div>`; },
     metric(a) { return `<div class="v3-metric"><b>${esc(a.value || "")}</b><span>${esc(a.label || "")}</span></div>`; },
     list(a, kids) {

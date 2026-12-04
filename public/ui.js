@@ -1268,6 +1268,8 @@
           const c = s.cloneNode(true);
           c.setAttribute("data-clone", "");
           c.setAttribute("aria-hidden", "true");
+          // a clone is decoration: inert keeps every control out of the tab order
+          c.setAttribute("inert", "");
           // a duplicate must not become a second player
           c.querySelectorAll("video, audio").forEach((m) => {
             m.setAttribute("tabindex", "-1");

@@ -215,6 +215,9 @@ body.v3 ::selection { background: var(--sun); color: #17140f; }
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
 }
+/* a button is as wide as its label unless it asks to be a block */
+.v3-btn { justify-self: start; max-width: 100%; }
+.v3-btn.is-block { justify-self: stretch; width: 100%; }
 .v3-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.45); }
 .v3-btn:active { transform: translateY(0) scale(0.98); }
 .v3-btn.is-ghost { --bg: transparent; --fg: var(--ink); }
