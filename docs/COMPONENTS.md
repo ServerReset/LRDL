@@ -253,6 +253,12 @@ set whenever it scrolls past the middle, so the arrows and a swipe keep going in
 either direction. The dock announces `lrdl:frame` when the free strip moves, and
 the carousel re-aligns the current photo to the new safe edge.
 
+The arrows page **exactly one slide**: they read the slide at the safe edge and
+scroll to its neighbour's own snap position, so mixed widths don't make a click
+jump. While the bar is in your hand the arrows fade out and stop taking
+pointers (the bar can be sitting on them). Snapping is `scroll-snap-stop:
+always`, so a fast flick can't skip a slide.
+
 The media cards are **size containers**: their layout follows their own width,
 not the window's, so a 331px card inside a 440px window (or beside a side rail)
 still stacks correctly. The player stacks under 560px, the audio puts its
