@@ -68,7 +68,7 @@
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
     let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgeSettleTimer = 0, dodgePending = false, wrapAnimFrom = 0, laneOffTimer = 0;
-    let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
+    let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null, hugTimer = 0;
     const sizeCache = {};   // { vertical: {w,h}, horizontal: {w,h} }
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
@@ -112,6 +112,15 @@
       const cs = getComputedStyle(nav);
       return (parseFloat(cs.borderLeftWidth) || 0) * 2;
     }
+    // a side rail sits against the page column, not out in the far margin:
+    // the content wraps around it instead of the rail floating away from it
+    function hugX(edge, w) {
+      const el = document.querySelector(".wrap");
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      if (!r.width) return null;
+      return edge === "left" ? r.left - w - 24 : r.right + 24;
+    }
     function targetFor(edge, w, h) {
       const m = 14;
       const { w: vw, h: vh } = visualBox();
@@ -119,8 +128,8 @@
       let x, y;
       if (edge === "top") { x = s.l + (vw - s.l - s.r - w) / 2; y = s.t + m; }
       else if (edge === "bottom") { x = s.l + (vw - s.l - s.r - w) / 2; y = vh - s.b - h - m; }
-      else if (edge === "left") { x = s.l + m; y = s.t + (vh - s.t - s.b - h) / 2; }
-      else { x = vw - s.r - w - m; y = s.t + (vh - s.t - s.b - h) / 2; }
+      else if (edge === "left") { const hx = hugX(edge, w); x = hx == null ? s.l + m : hx; y = s.t + (vh - s.t - s.b - h) / 2; }
+      else { const hx = hugX(edge, w); x = hx == null ? vw - s.r - w - m : hx; y = s.t + (vh - s.t - s.b - h) / 2; }
       const pad = 8;
       return {
         x: clamp(x, s.l + pad, Math.max(s.l + pad, vw - s.r - w - pad)),
@@ -1105,6 +1114,10 @@
       resetDodge();
       animateDodge();
       queueSpy();
+      if (isVertical()) {
+        clearTimeout(hugTimer);
+        hugTimer = setTimeout(() => { if (!state.dragging && !state.expanded) recenterBar(false); }, 420);
+      }
 
       if (!animate || DS.motionOff()) {
         moveHighlight(activeNow(), true);
