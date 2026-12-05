@@ -5,7 +5,7 @@
 (function () {
   const DS = window.DS || (window.DS = {});
   const WORDS = ".display, .h2, .h3, .lede, .section-lead, .section-note, .quote p, .panel p, .sticker p, .chat-msg, .callout p, .empty-state p";
-  const ITEMS = ".panel, .sticker, .stat, .metrics, .callout, .cta, .carousel, .carousel-nav, .media-player, .file-viewer, .empty-state, .seg, .slider-field, .rating, .rating button, .swatches, .swatch, .chat, .timeline, .steps, .code, .table-wrap, .photo-tile, .btn, .tag, .pill, .chip, .avatar, .metric, .field, .switch, .seg-btn, .tab, .pager button, .crumbs a, .activity li, .dg-row";
+  const ITEMS = ".panel, .sticker, .stat, .metrics, .callout, .cta, .carousel, .carousel-nav, .media-player, .file-viewer, .empty-state, .seg, .slider-field, .rating, .rating button, .swatches, .swatch, .chat, .timeline, .steps, .code, .table-wrap, .photo-tile, .datagrid, .spark, .bars, .donut-wrap, .pager, .crumbs, .skel, .activity, .btn, .tag, .pill, .chip, .avatar, .metric, .field, .switch, .seg-btn, .tab, .pager button, .crumbs a, .activity li, .dg-row";
   let splitDone = false;
   let cache = new Map();
   let lastPlay = 0;
@@ -83,7 +83,10 @@
     const m = motion();
     lastPlay = performance.now();
     const map = cache;
+    let minY = Infinity;
+    map.forEach((old) => { if (old.y < minY) minY = old.y; });
     requestAnimationFrame(() => {
+      let idx = 0;
       map.forEach((old, el) => {
         if (!el.isConnected) return;
         const now = box(el);
@@ -94,19 +97,23 @@
         const dh = old.h - now.h;
         if (el.classList.contains("rfw")) {
           if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+          // line by line: a word starts with its line, so the text ripples down
+          const line = Math.min(240, Math.max(0, Math.round((old.y - minY) / 18) * 7));
           el.animate(
             [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
-            { duration: m.dodge || 300, easing: m.soft, fill: "both" }
+            { duration: m.dodge || 300, easing: m.soft, fill: "both", delay: line }
           );
           return;
         }
         if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(dw) < 1 && Math.abs(dh) < 1) return;
+        // component by component: a small cascade down the page
+        const step = Math.min(90, (idx++) * 4);
         el.animate(
           [
             { transform: `translate(${dx}px, ${dy}px)`, width: old.w + "px", height: old.h + "px" },
             { transform: "none", width: now.w + "px", height: now.h + "px" },
           ],
-          { duration: (m.dodge || 300) + 40, easing: m.soft, fill: "both" }
+          { duration: (m.dodge || 300) + 40, easing: m.soft, fill: "both", delay: step }
         );
       });
       setTimeout(() => { cache = measure(); }, 520);

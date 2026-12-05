@@ -1046,7 +1046,7 @@
     const pts = v.map((n, i) => `${(i / (v.length - 1)) * 100},${28 - ((n - min) / span) * 24 - 2}`).join(" ");
     const last = v[v.length - 1];
     const lx = 100, ly = 28 - ((last - min) / span) * 24 - 2;
-    return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">
+    return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" role="img" aria-label="${esc(label)}" data-lrdl>
       <polygon points="0,28 ${pts} 100,28" aria-hidden="true"></polygon>
       <polyline points="${pts}" aria-hidden="true"></polyline>
       <circle class="spark-dot" cx="${lx}" cy="${ly}" r="2.4" aria-hidden="true"></circle>
@@ -1055,12 +1055,12 @@
   UI.bars = ({ values = [], label = "Bars" } = {}) => {
     const v = values.map(Number).filter((n) => Number.isFinite(n));
     const max = Math.max(1, ...v);
-    return `<div class="bars" role="img" aria-label="${esc(label)}">` + v.map((n) => `<i style="--v:${(n / max).toFixed(3)}"></i>`).join("") + `</div>`;
+    return `<div class="bars" role="img" aria-label="${esc(label)}" data-lrdl>` + v.map((n) => `<i style="--v:${(n / max).toFixed(3)}"></i>`).join("") + `</div>`;
   };
   UI.donut = ({ value = 0, max = 100, label = "", unit = "%" } = {}) => {
     const pct = Math.max(0, Math.min(100, (value / max) * 100));
     const c = 2 * Math.PI * 16;
-    return `<div class="donut-wrap"><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="${esc(label)} ${Math.round(pct)}${esc(unit)}">
+    return `<div class="donut-wrap" data-lrdl><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="${esc(label)} ${Math.round(pct)}${esc(unit)}">
       <circle class="track" cx="21" cy="21" r="16"></circle>
       <circle class="value" cx="21" cy="21" r="16" stroke-dasharray="${(c * pct / 100).toFixed(2)} ${c.toFixed(2)}"></circle>
       </svg><div class="donut-legend">${label ? `<span class="field-label">${esc(label)}</span>` : ""}<b>${Math.round(pct)}${esc(unit)}</b></div></div>`;
@@ -1068,15 +1068,15 @@
   UI.pager = ({ pages = 5, page = 1, label = "Pages" } = {}) => {
     const n = Math.max(1, pages), cur = Math.max(1, Math.min(n, page));
     const btn = (i) => `<button type="button" data-page="${i}" class="${i === cur ? "on" : ""}" aria-current="${i === cur}">${i}</button>`;
-    return `<nav class="pager" aria-label="${esc(label)}"><button type="button" data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""} aria-label="Previous">←</button>`
+    return `<nav class="pager" aria-label="${esc(label)}" data-lrdl><button type="button" data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""} aria-label="Previous">←</button>`
       + Array.from({ length: n }, (_, i) => btn(i + 1)).join("")
       + `<button type="button" data-page="${cur + 1}" ${cur === n ? "disabled" : ""} aria-label="Next">→</button></nav>`;
   };
   UI.crumbs = ({ items = [] } = {}) =>
-    `<nav class="crumbs" aria-label="Breadcrumb">` + items.map((it, i) => (i === items.length - 1 ? `<b>${esc(it)}</b>` : `<a href="#">${esc(it)}</a><span aria-hidden="true">/</span>`)).join("") + `</nav>`;
+    `<nav class="crumbs" aria-label="Breadcrumb" data-lrdl>` + items.map((it, i) => (i === items.length - 1 ? `<b>${esc(it)}</b>` : `<a href="#">${esc(it)}</a><span aria-hidden="true">/</span>`)).join("") + `</nav>`;
   UI.skeleton = ({ lines = 3, avatar = false } = {}) => {
     const w = ["w80", "w60", "w40"];
-    return `<div class="skel" aria-hidden="true">` + (avatar ? `<div class="skel-row"><span class="skel-avatar skel-line"></span><span class="skel-line w60"></span></div>` : "")
+    return `<div class="skel" aria-hidden="true" data-lrdl>` + (avatar ? `<div class="skel-row"><span class="skel-avatar skel-line"></span><span class="skel-line w60"></span></div>` : "")
       + Array.from({ length: lines }, (_, i) => `<span class="skel-line ${w[i % 3]}"></span>`).join("") + `</div>`;
   };
   UI.activity = ({ items = [] } = {}) =>
