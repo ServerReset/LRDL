@@ -235,27 +235,37 @@
     setSlider(el, min + p * (max - min));
   }
 
-  let dragging = null;
+  // A tap and a drag are different gestures. A tap sets the value while the
+  // thumb/fill still have their spring, so it glides to the point; once the
+  // pointer actually travels, the field switches to dragging and the left edge
+  // tracks the finger frame for frame (the thumb lifts instead of lagging).
+  let sliderTouch = null;
   const endSliderDrag = () => {
-    if (dragging) {
-      const field = dragging.closest("[data-slider]");
-      if (field) field.classList.remove("is-dragging");
-    }
-    dragging = null;
+    if (!sliderTouch) return;
+    const field = sliderTouch.track.closest("[data-slider]");
+    if (field) field.classList.remove("is-dragging", "is-pressing");
+    sliderTouch = null;
   };
   document.addEventListener("pointerdown", (ev) => {
     const track = ev.target.closest("[data-slider-track]");
     if (!track) return;
-    dragging = track;
-    // while the thumb is in hand it must track the pointer frame for frame:
-    // the fill is immediate, so the thumb cannot keep its settle transition
     const field = track.closest("[data-slider]");
-    if (field) field.classList.add("is-dragging");
+    sliderTouch = { track, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, moved: false };
+    if (field) field.classList.add("is-pressing");
     try { track.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
     sliderFromPointer(track, ev.clientX);
     ev.preventDefault();
   });
-  document.addEventListener("pointermove", (ev) => { if (dragging) sliderFromPointer(dragging, ev.clientX); });
+  document.addEventListener("pointermove", (ev) => {
+    if (!sliderTouch || ev.pointerId !== sliderTouch.id) return;
+    const t = sliderTouch;
+    if (!t.moved && Math.hypot(ev.clientX - t.x0, ev.clientY - t.y0) > 4) {
+      t.moved = true;
+      const field = t.track.closest("[data-slider]");
+      if (field) { field.classList.remove("is-pressing"); field.classList.add("is-dragging"); }
+    }
+    if (t.moved) sliderFromPointer(t.track, ev.clientX);
+  });
   document.addEventListener("pointerup", endSliderDrag);
   document.addEventListener("pointercancel", endSliderDrag);
 

@@ -254,7 +254,12 @@ button.row:hover .row-sub { color: var(--on-bright); }
   border: var(--line) solid var(--ink); border-radius: var(--pill);
   background: var(--white); cursor: pointer; touch-action: none; outline: none;
 }
-.slider-fill { display: block; height: 100%; width: calc(var(--pn) * 100%); border-radius: var(--pill); background: linear-gradient(90deg, var(--mint), var(--sun)); }
+.slider-fill {
+  display: block; height: 100%; width: calc(var(--pn) * 100%); border-radius: var(--pill);
+  background: linear-gradient(90deg, var(--mint), var(--sun));
+  /* a tap glides the fill with the thumb; a drag keeps it frame-exact */
+  transition: width var(--dur) var(--spring);
+}
 .slider-thumb {
   position: absolute; top: 50%; left: calc(var(--pn) * 100%);
   width: 26px; height: 26px; border-radius: 50%;
@@ -1490,8 +1495,16 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 
 /* the thumb follows the pointer exactly while dragging (the fill always did);
    the settle spring is only for releasing onto a stop */
-.slider-field.is-dragging .slider-thumb { transition: none; }
+/* in hand: left tracks the pointer exactly, but the thumb itself lifts */
+.slider-field.is-dragging .slider-thumb {
+  transition: transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease);
+  transform: translate(-50%, -50%) scale(1.09);
+  box-shadow: var(--shadow-s);
+}
+.slider-field.is-dragging .slider-fill { transition: none; }
 .slider-field.is-dragging .slider-bubble { animation: none; }
+/* a press that has not turned into a drag yet (a tap) keeps the glide */
+.slider-field.is-pressing .slider-thumb { transform: translate(-50%, -50%) scale(0.96); }
 
 /* ── sheet: the one pop-up shell ──────────────────────────────────────────
    The app dialogs, the settings card and the contents card are the same
