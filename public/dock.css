@@ -171,10 +171,10 @@
   padding: 0; border-radius: 50%; background: transparent;
 }
 
-/* a bar with its labels showing does not also need the icons: the labels are
-   the navigation, the icons are the rail/compact fallback (and the bar stays
-   narrower, so it covers less of the page as you scroll) */
-.dock:not(.is-vertical):not(.is-condensed) .dock-icon { display: none; }
+/* the bar shows its icons with the labels: the mark + the word read as one
+   control, and the gear/contents buttons never become empty pills */
+.dock:not(.is-vertical):not(.is-condensed) .dock-icon { width: 18px; height: 18px; }
+.dock:not(.is-vertical):not(.is-condensed) .dock-link { gap: 7px; padding: 12px 14px; }
 
 /* labels only when they fit: drop to icons, same as a phone */
 .dock.is-condensed .dock-text { display: none; }
@@ -249,12 +249,29 @@
   width: var(--card-w, 360px); height: var(--card-h, 480px);
   display: none; overflow: auto; overscroll-behavior: contain;
   padding: 0;
-  opacity: 0; transition: opacity 0.16s var(--ease);
+  opacity: 0; transform: translateY(10px) scale(0.99);
+  transition: opacity 0.18s var(--ease), transform 0.4s var(--spring);
   -webkit-overflow-scrolling: touch;
 }
 .dock-card[hidden] { display: none !important; }
 .dock.is-expanded .dock-card:not([hidden]) { display: flex; flex-direction: column; }
-.dock.is-expanded.is-settled .dock-card { opacity: 1; }
+.dock.is-expanded.is-settled .dock-card { opacity: 1; transform: none; }
+
+/* once the shell has grown, the card's own blocks cascade in — the settings
+   rows arrive one after another instead of all at once */
+.dock.is-shown .dock-card .sheet-head,
+.dock.is-shown .dock-card .set-group {
+  animation: card-block-in 0.42s var(--spring) both;
+}
+.dock.is-shown .dock-card .sheet-head { animation-delay: 0.02s; }
+.dock.is-shown .dock-card .set-group:nth-of-type(2) { animation-delay: 0.08s; }
+.dock.is-shown .dock-card .set-group:nth-of-type(3) { animation-delay: 0.14s; }
+.dock.is-shown .dock-card .set-group:nth-of-type(4) { animation-delay: 0.2s; }
+.dock.is-shown .dock-card .set-group:nth-of-type(5) { animation-delay: 0.26s; }
+@keyframes card-block-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
 /* the cards may scroll when their outline is long; the bar never does */
 .dock-card { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent; }
 .dock-card::-webkit-scrollbar { width: 8px; }

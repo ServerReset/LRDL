@@ -1219,106 +1219,40 @@
       nav.style.width = card.w + "px";
       nav.style.height = card.h + "px";
       setBox(card.x, card.y);
-      applyBody();
-      animateDodge();
-      if (!animate || DS.motionOff()) { moveHighlight(activeNow(), true); return; }
-      cancelCardMotion();
-      if (cardMove) { try { cardMove.cancel(); } catch (_) {} }
-      cardMove = nav.animate([
-        { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
-        { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 300, easing: M.soft, fill: "both" });
-      cardMove.onfinish = () => {
-        try { cardMove.cancel(); } catch (_) {}
-        cardMove = null;
-        // the dodge was measured with the shell at its destination; re-run it
-        // once the painted position agrees, or an edge change leaves the page
-        // shifted against the previous side
-        layoutAlong();
-        moveHighlight(activeNow(), true);
-      };
-    }
-    let laneTrackRaf = 0;
-    // While the card collapses, the page column has to give the space back as
-    // the panel gives it up — not after it is gone. Drive the lane from the
-    // animation's own progress so the padding follows the shell frame by frame.
-    function followLane(anim, fromLane, toLane) {
-      const wrap = document.querySelector(".wrap");
-      cancelAnimationFrame(laneTrackRaf);
-      laneTrackRaf = 0;
-      if (wrap) wrap.style.transition = "none";
-      const step = () => {
-        let p = 1;
-        try { p = anim.effect.getComputedTiming().progress; } catch (_) {}
-        if (p == null) p = 1;
-        // the spring overshoots past 1; never collapse below the lane the bar
-        // itself will need, or the column goes wider than its resting width
-        const lane = Math.max(toLane, fromLane + (toLane - fromLane) * p);
-        // never reserve more room than the shell actually occupies: when the
-        // panel shrinks in place its painted width is the true edge
-        const painted = nav.getBoundingClientRect().width + 28;
-        // the bar's own spring can dip under its settled width for a frame;
-        // never take the lane below what the bar will actually need
-        const want = Math.max(toLane, Math.min(lane, painted));
-        document.body.style.setProperty("--lrdl-lane", want.toFixed(2) + "px");
-        if (p < 1 && anim.playState !== "idle" && anim.playState !== "finished") {
-          laneTrackRaf = requestAnimationFrame(step);
-        } else {
-          laneTrackRaf = 0;
-          if (wrap) wrap.style.transition = "";
+      // Start the shell's motion BEFORE the page reflow: applyBody() captures
+      // every word and component (hundreds of reads), and when that ran first
+      // the first ~150ms of the opening were spent before a single frame moved.
+      let motion = null;
+      if (!DS.motionOff()) {
+        cancelCardMotion();
+        nav.classList.add("is-animating");
+        // the same spring the bar rides when it changes edge: it overshoots
+        // the slot, then settles — no separate "pop-up" motion language
+        cardAnim = nav.animate([
+          { width: from.width + "px", height: from.height + "px", borderRadius: startRadius },
+          { width: card.w + "px", height: card.h + "px", borderRadius: "22px" },
+        ], { duration: 380, easing: M.soft, fill: "both" });
+        cardMove = nav.animate([
+          { transform: `translate(${from.left}px, ${from.top}px)` },
+          { transform: `translate(${card.x}px, ${card.y}px)` },
+        ], { duration: 420, easing: M.soft, fill: "both" });
+        // the shell grows first; the card's own blocks arrive once it has
+        // landed, so nothing is ever shown as a clipped slice of text
+        settledTimer = setTimeout(() => nav.classList.add("is-settled", "is-shown"), 310);
+        if (mode === "outline") {
+          outlineTimer = setTimeout(() => { markCurrent(); updateEdgeFades(); }, 460);
         }
-      };
-      laneTrackRaf = requestAnimationFrame(step);
-    }
-    function stopLaneTracking() {
-      cancelAnimationFrame(laneTrackRaf);
-      laneTrackRaf = 0;
-      const wrap = document.querySelector(".wrap");
-      if (wrap) wrap.style.transition = "";
-      document.body.classList.remove("lane-tracking");
-    }
-    function cancelCardMotion() {
-      if (cardAnim) { try { cardAnim.cancel(); } catch (_) {} cardAnim = null; }
-      if (cardMove) { try { cardMove.cancel(); } catch (_) {} cardMove = null; }
-      stopLaneTracking();
-      clearTimeout(settledTimer);
-      clearTimeout(closeTimer);
-      clearTimeout(outlineTimer);
-    }
-    function openCard(mode) {
-      stopFollow();
-      if (state.expanded) {
-        if (state.mode !== mode) switchCard(mode);
-        return;
+        cardAnim.onfinish = () => {
+          try { cardAnim.cancel(); } catch (_) {}
+          try { cardMove.cancel(); } catch (_) {}
+          cardAnim = cardMove = null;
+          nav.classList.remove("is-animating");
+          nav.classList.add("is-settled");
+          applyBody();
+          layoutAlong();
+        };
+        motion = cardAnim;
       }
-      state.expanded = true;
-      state.mode = mode;
-      const from = nav.getBoundingClientRect();
-      const startRadius = getComputedStyle(nav).borderTopLeftRadius;
-      const card = cardTarget(mode);
-      // a pop-up must keep the bar's reserved lane: remember the bar before
-      // the shell turns into the card, so the page never shifts on open/close
-      state.barBox = state.cardSide ? state.barBox : { x: pos.x, y: pos.y, w: pos.w, h: pos.h };
-      state.cardSide = card.side;
-      // opening from a side rail: start the page's lane at the clearance the
-      // rail already had, so the column grows from where it is instead of
-      // snapping left for one frame when the rail's dodge is cleared
-      const wrapAtOpen = document.querySelector(".wrap");
-      if (card.side && isVertical() && wrapAtOpen && !document.body.dataset.lrdlLane) {
-        const rail = nav.getBoundingClientRect();
-        const clear = Math.max(0, Math.round(rail.right + 24 - wrapAtOpen.getBoundingClientRect().left));
-        document.body.dataset.lrdlLane = card.side;
-        document.body.style.setProperty("--lrdl-lane", clear + "px");
-        void wrapAtOpen.offsetWidth;   // flush, so this is the transition's start
-      }
-      pos = { x: card.x, y: card.y, w: card.w, h: card.h };
-      swapPanels(mode);
-      if (mode === "outline") renderOutline();
-      setCardVars(card);
-      nav.classList.add("is-expanded");
-      nav.style.width = card.w + "px";
-      nav.style.height = card.h + "px";
-      setBox(card.x, card.y);
       applyBody();
       animateDodge();
       if (!card.side) showScrim();
@@ -1327,41 +1261,15 @@
       trap.activate();
       DS.haptic(6);
       if (DS.overlay) DS.overlay.push("dock", () => closeCard(true));
-      if (DS.motionOff()) {
+      if (!motion) {
         nav.classList.add("is-settled");
         markCurrent();
         if (mode === "outline") revealOutlineCurrent();
         moveHighlight(activeNow(), true);
         return;
       }
-      cancelCardMotion();
-      nav.classList.add("is-animating");
-      // the same spring the bar rides when it changes edge: it overshoots
-      // the slot, then settles — no separate "pop-up" motion language
-      cardAnim = nav.animate([
-        { width: from.width + "px", height: from.height + "px", borderRadius: startRadius },
-        { width: card.w + "px", height: card.h + "px", borderRadius: "22px" },
-      ], { duration: 340, easing: M.soft, fill: "both" });
-      cardMove = nav.animate([
-        { transform: `translate(${from.left}px, ${from.top}px)` },
-        { transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 380, easing: M.soft, fill: "both" });
-      settledTimer = setTimeout(() => nav.classList.add("is-settled"), 70);
-      // the lane reflow moves the page headings; wait for it before deciding
-      // which row is current and scrolling the list to it
-      if (mode === "outline") {
-        outlineTimer = setTimeout(() => { markCurrent(); updateEdgeFades(); }, 340);
-      }
-      cardAnim.onfinish = () => {
-        try { cardAnim.cancel(); } catch (_) {}
-        try { cardMove.cancel(); } catch (_) {}
-        cardAnim = cardMove = null;
-        nav.classList.remove("is-animating");
-        nav.classList.add("is-settled");
-        applyBody();
-        layoutAlong();
-      };
     }
+
     function revealOutlineCurrent() {
       requestAnimationFrame(() => {
         const cur = outlineList.querySelector(".outline-row.is-current");
@@ -1410,6 +1318,7 @@
       const card = { w: pos.w, h: pos.h, x: pos.x, y: pos.y };
       if (trap) { trap.deactivate(); trap = null; }
       // keep the card readable at the start of the close; is-closing fades it
+      nav.classList.remove("is-shown");
       nav.classList.add("is-settled", "is-animating");
       // measure the collapsed bar, not the card
       nav.classList.remove("is-expanded");
@@ -1435,7 +1344,7 @@
         const wrapEl = document.querySelector(".wrap");
         if (wrapEl) wrapEl.style.transition = "none";
         document.body.classList.add("lane-tracking");
-        nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-closing");
+        nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-shown", "is-closing");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
         outlinePanel.hidden = true;
@@ -1462,15 +1371,16 @@
       reflect();
       if (DS.motionOff()) { done(); return; }
       cancelCardMotion();
+      // the shell starts closing in the same frame; the scrim/lane work after
+      cardAnim = nav.animate([
+        { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
+        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: "24px" },
+      ], { duration: 360, easing: M.soft, fill: "both" });
       stopLaneTracking();
       hideScrim();
       // fade the card out from the first frame (a clipped slice of text reads
       // as broken); the bar itself fades in late via the CSS delay
       nav.classList.add("is-closing");
-      cardAnim = nav.animate([
-        { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
-        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: "24px" },
-      ], { duration: 340, easing: M.soft, fill: "both" });
       // the page expands in step with the collapsing shell
       if (document.body.dataset.lrdlLane) {
         // closing onto a side rail keeps that rail's clearance reserved for the

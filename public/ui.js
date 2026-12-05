@@ -1151,6 +1151,35 @@
       <circle class="value" cx="21" cy="21" r="16" stroke-dasharray="${(c * pct / 100).toFixed(2)} ${c.toFixed(2)}"></circle>
       </svg><div class="donut-legend">${label ? `<span class="field-label">${esc(label)}</span>` : ""}<b>${Math.round(pct)}${esc(unit)}</b></div></div>`;
   };
+  // one chart card, bound to a data key (live.js fills the body)
+  UI.chart = ({ kind = "bars", key = "", label = "", unit = "", note = "Last 12 hours", cls = "" } = {}) =>
+    `<figure class="chart ${cls}" data-chart="${esc(key)}" data-kind="${esc(kind)}" data-unit="${esc(unit)}" data-label="${esc(label)}">
+      <figcaption class="chart-head"><span class="chart-label">${esc(label)}</span><b class="chart-value" data-chart-value>—</b></figcaption>
+      <div class="chart-body" data-chart-body><div class="skel skel-chart" aria-hidden="true"><span class="skel-line w80"></span><span class="skel-line w60"></span><span class="skel-line w40"></span></div></div>
+      <span class="chart-note">${esc(note)}</span>
+    </figure>`;
+
+  // an integration card: a service, its current value and a way in
+  const INT_ICONS = {
+    music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    car: '<path d="M4 16l1.6-5.2A2 2 0 0 1 7.5 9h9a2 2 0 0 1 1.9 1.4L20 16v3h-2v-1H6v1H4z"/><circle cx="7.5" cy="16" r="1.2"/><circle cx="16.5" cy="16" r="1.2"/>',
+    power: '<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',
+    battery: '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v4"/><path d="M6 12h7v3H6z" fill="currentColor" stroke="none"/>',
+    wifi: '<path d="M3 9a14 14 0 0 1 18 0"/><path d="M6.5 12.5a9 9 0 0 1 11 0"/><path d="M10 16a4 4 0 0 1 4 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>',
+  };
+  UI.integration = ({ key = "", service = "", title = "", value = "", state = "", detail = "", href = "", icon = "", cls = "" } = {}) =>
+    `<article class="integration ${cls}" data-int="${esc(key)}" data-service="${esc(service)}">
+      <header class="int-head">
+        <span class="int-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${INT_ICONS[icon] || INT_ICONS.wifi}</svg></span>
+        <span class="int-service">${esc(service)}</span>
+        <span class="int-state" data-int-state>${esc(state || "checking")}</span>
+      </header>
+      <b class="int-value" data-int-value>${esc(value || "—")}</b>
+      <span class="int-title" data-int-title>${esc(title)}</span>
+      <span class="int-detail" data-int-detail>${esc(detail)}</span>
+      ${href ? `<a class="int-link" href="${esc(href)}" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a>` : ""}
+    </article>`;
+
   UI.pager = ({ pages = 5, page = 1, label = "Pages" } = {}) => {
     const n = Math.max(1, pages), cur = Math.max(1, Math.min(n, page));
     const btn = (i) => `<button type="button" data-page="${i}" class="${i === cur ? "on" : ""}" aria-current="${i === cur}">${i}</button>`;

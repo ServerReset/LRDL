@@ -134,9 +134,10 @@
     },
     hero(a, kids) {
       const id = a.id ? ` id="${esc(a.id)}"` : "";
+      const nav = a.nav || "Top";
       const eyebrow = a.eyebrow ? `<p class="masthead" data-lrdl><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>` : "";
       const actions = a.actions === "0" ? "" : "";
-      return `<div class="hero v4-hero"${id} data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">${eyebrow}`
+      return `<div class="hero v4-hero"${id} data-nav="${esc(nav)}" data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">${eyebrow}`
         + `<h1 class="display hero-title" data-lrdl>${rich(a.display || a.title || "")}</h1>`
         + (a.lead ? `<p class="lede hero-lead" data-lrdl>${rich(a.lead)}</p>` : "")
         + `<div class="hero-foot" data-lrdl>${kids || ""}</div></div></div>`;
@@ -243,6 +244,13 @@
       return UI.datagrid({ columns, rows, sum: a.sum || "", search: a.search || "Filter rows…", label: a.label || "Table", cls: a.wide === "1" ? "dg-wide" : "" });
     },
     spark(a) { return UI.spark({ values: String(a.values || "").split(","), label: a.label || "Trend" }); },
+    chart(a) { return UI.chart({ kind: a.kind || "bars", key: a.key || "", label: a.label || "", unit: a.unit || "", note: a.note || "Last 12 hours" }); },
+    integration(a) {
+      return UI.integration({
+        key: a.key || "", service: a.service || "", title: a.title || "", value: a.value || "",
+        state: a.state || "", detail: a.detail || "", href: a.href || "", icon: a.icon || "",
+      });
+    },
     bars(a) { return UI.bars({ values: String(a.values || "").split(","), label: a.label || "Bars" }); },
     donut(a) { return UI.donut({ value: Number(a.value) || 0, max: Number(a.max) || 100, label: a.label || "", unit: a.unit || "%" }); },
     pager(a) { return UI.pager({ pages: Number(a.pages) || 5, page: Number(a.page) || 1, label: a.label || "Pages" }); },
