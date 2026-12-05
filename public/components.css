@@ -1830,3 +1830,96 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
    the settle spring is only for releasing onto a stop */
 .slider-field.is-dragging .slider-thumb { transition: none; }
 .slider-field.is-dragging .slider-bubble { animation: none; }
+
+/* ── sheet: the one pop-up shell ──────────────────────────────────────────
+   The app dialogs, the settings card and the contents card are the same
+   template: a header (kicker, title, close), a scrolling body and an optional
+   footer. One surface, one rhythm. */
+.sheet-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  padding: 20px 20px 12px;
+}
+.sheet-titles { display: grid; gap: 4px; min-width: 0; }
+.sheet-kicker {
+  font: 800 9.5px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--rust-ink, var(--rust));
+}
+.sheet-head h2 {
+  margin: 0; font-family: var(--serif); font-weight: 800;
+  font-size: clamp(24px, 3vw, 30px); line-height: 1; letter-spacing: -0.03em;
+}
+.sheet-body { padding: 0 20px 20px; }
+.sheet-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0 20px 20px; }
+.sheet .sheet-close { flex: none; }
+
+/* the dialog is that shell on a scrim */
+.modal.sheet {
+  display: flex; flex-direction: column; width: min(460px, 100%);
+  max-height: min(85vh, 760px); padding: 0; overflow: hidden;
+  border: var(--line-3) solid var(--ink); border-radius: var(--r-lg, 28px);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  box-shadow: var(--drop-3);
+}
+.modal.sheet .sheet-body { overflow: auto; min-height: 0; }
+.modal.sheet .sheet-foot { flex: none; }
+.modal-backdrop.morph .modal { animation: none; }
+
+/* the dock's settings and contents are that shell inside the morphing bar */
+.dock-card.sheet { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.dock-card.sheet .sheet-head { padding: 18px 18px 10px; }
+.dock-card.sheet .sheet-body { padding: 0 18px 18px; overflow: auto; flex: 1 1 auto; min-height: 0; }
+.sheet-head .pane-close { position: static; top: auto; right: auto; }
+
+/* ── rating: a row of stars you can click ─────────────────────────────── */
+.rating { display: inline-flex; align-items: center; gap: 6px; }
+.rating button {
+  width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+  border: var(--line) solid var(--ink); border-radius: 50%;
+  background: var(--glass-strong); color: var(--ink); cursor: pointer;
+  transition: transform var(--dur) var(--spring), background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.rating button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.rating button:hover { transform: translateY(-2px) rotate(-4deg); }
+.rating button.on { background: var(--sun); color: var(--on-bright); }
+.rating button.on svg { fill: currentColor; }
+.rating .rating-value { font: 800 10px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; margin-left: 4px; }
+
+/* ── swatches: a little palette ───────────────────────────────────────── */
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch {
+  width: 40px; height: 40px; padding: 0; border: var(--line) solid var(--ink);
+  border-radius: 12px; background: var(--c, var(--paper)); cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease);
+}
+.swatch:hover { transform: translateY(-3px) rotate(-3deg); box-shadow: 4px 4px 0 var(--ink); }
+.swatch:active { transform: scale(0.94); }
+.swatches-note { margin: 10px 0 0; font-size: 11.5px; font-style: italic; color: var(--ink-soft); }
+
+/* ── chat: two voices ─────────────────────────────────────────────────── */
+.chat { display: grid; gap: 10px; }
+.chat-msg {
+  max-width: 86%; padding: 10px 14px; border: var(--line) solid var(--ink);
+  border-radius: 16px 16px 16px 4px; background: var(--glass-strong);
+  font-size: 13.5px; line-height: 1.45;
+}
+.chat-msg b { display: block; font: 800 9px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; }
+.chat-msg.me { justify-self: end; border-radius: 16px 16px 4px 16px; background: var(--sun); color: var(--on-bright); }
+.chat-msg.me b { color: var(--on-bright); }
+.chat-typing { display: inline-flex; gap: 4px; align-items: center; }
+.chat-typing i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.4; animation: chat-dot 1.1s infinite; }
+.chat-typing i:nth-child(2) { animation-delay: 0.15s; }
+.chat-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chat-dot { 50% { opacity: 1; transform: translateY(-2px); } }
+
+/* ── timeline: events on a line ───────────────────────────────────────── */
+.timeline { list-style: none; margin: 0; padding: 4px 0 4px 26px; position: relative; display: grid; gap: 16px; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.timeline li { position: relative; display: grid; gap: 2px; }
+.timeline li::before {
+  content: ""; position: absolute; left: -24px; top: 5px; width: 10px; height: 10px;
+  border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper);
+}
+.timeline li.is-now::before { background: var(--rust); }
+.timeline b { font-size: 13.5px; }
+.timeline span { font-size: 12px; color: var(--ink-soft); }

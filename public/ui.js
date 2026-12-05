@@ -1012,12 +1012,30 @@
       ${tabs.map((t) => `<div class="tabpanel ${t.id === act ? "on" : ""}" role="tabpanel" data-tabpanel="${esc(t.id)}">${t.body || ""}</div>`).join("")}
     </div>`;
   };
-  UI.modal = ({ id = "modal", title = "", body = "", actions = "" } = {}) =>
+  UI.modal = ({ id = "modal", title = "", kicker = "", body = "", actions = "" } = {}) =>
     `<div class="modal-backdrop" id="${esc(id)}" data-modal hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
-        <div class="modal-head"><h2>${esc(title)}</h2><button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button></div>
-        <div class="modal-body">${body}</div>${actions ? `<div class="modal-actions">${actions}</div>` : ""}
+      <div class="modal sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <header class="sheet-head">
+          <div class="sheet-titles">${kicker ? `<span class="sheet-kicker">${esc(kicker)}</span>` : ""}<h2>${esc(title)}</h2></div>
+          <button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button>
+        </header>
+        <div class="sheet-body">${body}</div>${actions ? `<footer class="sheet-foot">${actions}</footer>` : ""}
       </div></div>`;
+
+  /* ── extras: rating, swatches, chat, timeline ───────────────────────── */
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>';
+  UI.rating = ({ value = 0, max = 5, label = "Rating", id = "" } = {}) =>
+    `<div class="rating" data-rating${id ? ` id="${esc(id)}"` : ""} role="radiogroup" aria-label="${esc(label)}" data-lrdl>` +
+    Array.from({ length: max }, (_, i) => `<button type="button" class="${i < value ? "on" : ""}" data-rate="${i + 1}" role="radio" aria-checked="${i + 1 === value}" aria-label="${i + 1} of ${max}">${STAR}</button>`).join("") +
+    `<span class="rating-value" data-rating-value>${value}/${max}</span></div>`;
+  UI.swatches = ({ colors = [], note = "", id = "" } = {}) =>
+    `<div class="swatches" data-swatches${id ? ` id="${esc(id)}"` : ""} data-lrdl>` +
+    colors.map((c) => `<button type="button" class="swatch" style="--c:${esc(c)}" data-hex="${esc(c)}" title="Copy ${esc(c)}" aria-label="Copy ${esc(c)}"></button>`).join("") +
+    `</div>${note ? `<p class="swatches-note">${esc(note)}</p>` : ""}`;
+  UI.chat = ({ messages = [] } = {}) =>
+    `<div class="chat" data-lrdl>` + messages.map((m) => `<div class="chat-msg ${m.me ? "me" : "them"}">${m.name ? `<b>${esc(m.name)}</b>` : ""}${m.typing ? `<span class="chat-typing"><i></i><i></i><i></i></span>` : esc(m.text || "")}</div>`).join("") + `</div>`;
+  UI.timeline = ({ items = [] } = {}) =>
+    `<ol class="timeline" data-lrdl>` + items.map((it) => `<li${it.now ? ' class="is-now"' : ""}><b>${esc(it.title || "")}</b><span>${esc(it.meta || "")}</span></li>`).join("") + `</ol>`;
 
   // ── brand / service bar (optional) ────────────────────────────────────
   // UI.bottombar({ name: "just", accent: "one!", actions }) → one floating
@@ -1743,12 +1761,39 @@
     }
   });
 
+  // the control a pop-up grows out of (and shrinks back into)
+  let lastPress = null;
+  document.addEventListener("pointerdown", (e) => {
+    lastPress = (e.target.closest && e.target.closest("button, [data-open-modal], .btn, .chip, .pill")) || null;
+  }, true);
+
+  function sheetMorph(dlg, fromRect, reverse, done) {
+    if (!dlg || !dlg.animate || !fromRect || DS.motionOff()) { if (done) done(); return null; }
+    const to = dlg.getBoundingClientRect();
+    if (!to.width || !to.height) { if (done) done(); return null; }
+    const dx = fromRect.left + fromRect.width / 2 - (to.left + to.width / 2);
+    const dy = fromRect.top + fromRect.height / 2 - (to.top + to.height / 2);
+    const sx = Math.max(0.04, fromRect.width / to.width);
+    const sy = Math.max(0.04, fromRect.height / to.height);
+    const big = { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.35, borderRadius: "999px" };
+    const flat = { transform: "none", opacity: 1, borderRadius: getComputedStyle(dlg).borderRadius };
+    const frames = reverse ? [flat, big] : [big, flat];
+    const anim = dlg.animate(frames, { duration: reverse ? 260 : 340, easing: DS.motion.soft, fill: "both" });
+    anim.onfinish = () => { try { anim.cancel(); } catch (_) {} if (done) done(); };
+    return anim;
+  }
+
   function openModal(id) {
     const m = document.getElementById(id); if (!m || !m.hidden) return;
     clearTimeout(m._closeT);
     m.classList.remove("closing");
     m.hidden = false;
     const dlg = m.querySelector(".modal");
+    const opener = (lastPress && lastPress.isConnected) ? lastPress
+      : (document.activeElement && document.activeElement.closest && document.activeElement.closest("button, [data-open-modal], .btn"));
+    m._from = opener ? opener.getBoundingClientRect() : null;
+    m.classList.toggle("morph", !!m._from);
+    sheetMorph(dlg, m._from, false);
     m._trap = DS.a11y.focusTrap(dlg, { onEscape: () => closeModal(id), returnTo: document.activeElement });
     m._trap.activate(); DS.haptic(6); DS.overshoot(dlg);
     overlay.push("modal:" + id, () => closeModal(id, true));
@@ -1758,12 +1803,40 @@
     if (!fromHistory) overlay.drop("modal:" + id);
     if (m._trap) { m._trap.deactivate(); m._trap = null; }
     if (DS.motionOff()) { m.hidden = true; m.classList.remove("closing"); return; }
+    const dlg = m.querySelector(".modal");
+    const done = () => { m.hidden = true; m.classList.remove("closing"); m.classList.remove("morph"); };
+    if (sheetMorph(dlg, m._from, true, done)) return;
     m.classList.add("closing");
     clearTimeout(m._closeT);
-    m._closeT = setTimeout(() => { m.hidden = true; m.classList.remove("closing"); }, 300);
+    m._closeT = setTimeout(done, 300);
   }
   UI.openModal = openModal;
   UI.closeModal = closeModal;
+
+  // rating: click a star and the row fills up to it
+  document.addEventListener("click", (e) => {
+    const star = e.target.closest("[data-rate]");
+    if (!star) return;
+    const row = star.closest("[data-rating]");
+    const n = Number(star.dataset.rate);
+    row.querySelectorAll("[data-rate]").forEach((b) => {
+      const on = Number(b.dataset.rate) <= n;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(Number(b.dataset.rate) === n));
+    });
+    const v = row.querySelector("[data-rating-value]");
+    if (v) v.textContent = n + "/" + row.querySelectorAll("[data-rate]").length;
+    DS.haptic(8);
+  });
+  // swatches: click to copy the hex
+  document.addEventListener("click", (e) => {
+    const sw = e.target.closest("[data-hex]");
+    if (!sw || !sw.classList.contains("swatch")) return;
+    const hex = sw.dataset.hex;
+    const done = () => { if (DS.toast) DS.toast({ text: hex + " copied", tone: "ok" }); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(hex).then(done).catch(done);
+    else done();
+  });
 
   // tabs + modal runtimes
   document.addEventListener("click", (e) => {

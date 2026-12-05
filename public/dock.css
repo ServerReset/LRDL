@@ -237,12 +237,12 @@
   position: absolute; left: 0; top: 0; z-index: 1;
   width: var(--card-w, 360px); height: var(--card-h, 480px);
   display: none; overflow: auto; overscroll-behavior: contain;
-  padding: 18px 18px 16px;
+  padding: 0;
   opacity: 0; transition: opacity 0.16s var(--ease);
   -webkit-overflow-scrolling: touch;
 }
 .dock-card[hidden] { display: none !important; }
-.dock.is-expanded .dock-card:not([hidden]) { display: block; }
+.dock.is-expanded .dock-card:not([hidden]) { display: flex; flex-direction: column; }
 .dock.is-expanded.is-settled .dock-card { opacity: 1; }
 /* the cards may scroll when their outline is long; the bar never does */
 .dock-card { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent; }
@@ -447,7 +447,7 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x var(--dodge-dur) v
 /* shared pane chrome: contents and settings are the same shell */
 .dock-pane { position: relative; overflow: hidden; padding: 0; }
 .pane-scroll {
-  height: 100%; overflow: auto; overscroll-behavior: contain;
+  flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--ink) 26%, transparent) transparent;
 }
@@ -455,7 +455,7 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x var(--dodge-dur) v
 .pane-scroll::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 999px;
 }
-.outline-scroll { padding: 6px 0 18px; }
+.outline-scroll { padding: 0; }
 /* the soft band that shows while there is more to scroll toward.
    The blur is progressive, not one flat pane: three stacked backdrop layers —
    the strongest only at the edge, a medium one through the middle, a light one
@@ -542,7 +542,7 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x var(--dodge-dur) v
 .pane-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .pane-head { min-width: 0; }
 .pane-head h2 { margin: 0; font-family: var(--serif); font-size: 32px; line-height: 0.98; letter-spacing: -0.03em; }
-.dock.is-expanded .dock-outline .outline-top { padding-right: 68px; }
+.dock.is-expanded .dock-outline .outline-top { padding-right: 0; }
 .outline-head h2 { font-size: 32px; }
 .outline-now { margin-top: 14px; }
 .outline-body { padding: 0 0 20px; }

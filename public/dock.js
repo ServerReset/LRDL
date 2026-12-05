@@ -152,10 +152,12 @@
         <button class="dock-gear" type="button" aria-label="${esc(cfg.settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button>
       </div>
       <div class="dock-subs" id="lrdl-subs" aria-label="Subsections"></div>
-      <section class="dock-card dock-pane dock-settings" id="lrdl-settings" aria-label="${esc(cfg.settingsTitle)}" hidden>
-        <button class="sheet-close pane-close settings-close" type="button" aria-label="Close settings">×</button>
-        <div class="pane-scroll settings-scroll">
-        <div class="pane-head settings-head"><div class="card-titles"><span class="card-kicker">Make it yours</span><h2>${esc(cfg.settingsTitle)}</h2></div></div>
+      <section class="dock-card dock-pane dock-settings sheet" id="lrdl-settings" aria-label="${esc(cfg.settingsTitle)}" hidden>
+        <header class="sheet-head">
+          <div class="sheet-titles"><span class="sheet-kicker">Make it yours</span><h2>${esc(cfg.settingsTitle)}</h2></div>
+          <button class="sheet-close pane-close settings-close" type="button" aria-label="Close settings">×</button>
+        </header>
+        <div class="pane-scroll sheet-body settings-scroll">
         <fieldset class="set-group"><legend>Theme</legend>
           <div class="segset" data-pref="theme"><button type="button" data-theme-choice="auto">Auto</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button></div>
         </fieldset>
@@ -180,16 +182,13 @@
         <span class="edge-fade is-top" aria-hidden="true"></span>
         <span class="edge-fade is-bottom" aria-hidden="true"></span>
       </section>
-      <section class="dock-card dock-pane dock-outline" id="lrdl-outline" aria-label="${esc(cfg.contentsTitle)}" hidden>
-        <button class="sheet-close pane-close outline-close" type="button" aria-label="Close contents">×</button>
-        <div class="pane-scroll outline-scroll">
+      <section class="dock-card dock-pane dock-outline sheet" id="lrdl-outline" aria-label="${esc(cfg.contentsTitle)}" hidden>
+        <header class="sheet-head">
+          <div class="sheet-titles"><span class="sheet-kicker">On this page</span><h2>${esc(cfg.contentsTitle)}</h2></div>
+          <button class="sheet-close pane-close outline-close" type="button" aria-label="Close contents">×</button>
+        </header>
+        <div class="pane-scroll sheet-body outline-scroll">
         <div class="outline-top">
-          <div class="outline-head">
-            <div class="outline-titles">
-              <span class="outline-kicker">On this page</span>
-              <h2>${esc(cfg.contentsTitle)}</h2>
-            </div>
-          </div>
           <div class="outline-now" aria-live="polite">
             <span class="outline-now-no" id="lrdl-now-no">01</span>
             <span class="outline-now-title" id="lrdl-now-title">Top</span>

@@ -233,6 +233,15 @@
     },
     quote(a) { return UI.quote({ text: a.text || "", cite: a.cite || "" }); },
     metrics(a, kids) { return `<div class="metrics" data-lrdl>${kids}</div>`; },
+    rating(a) { return UI.rating({ value: Number(a.value) || 0, max: Number(a.max) || 5, label: a.label || "Rating" }); },
+    swatches(a) { return UI.swatches({ colors: String(a.colors || "").split("|").map((x) => x.trim()).filter(Boolean), note: a.note || "" }); },
+    chat(a, kids) { return `<div class="chat" data-lrdl>${kids}</div>`; },
+    msg(a) {
+      return `<div class="chat-msg ${a.me ? "me" : "them"}">${a.name ? `<b>${esc(a.name)}</b>` : ""}`
+        + `${a.typing ? `<span class="chat-typing" aria-label="typing"><i></i><i></i><i></i></span>` : esc(a.text || "")}</div>`;
+    },
+    timeline(a, kids) { return `<ol class="timeline" data-lrdl>${kids}</ol>`; },
+    titem(a) { return `<li${a.now ? ' class="is-now"' : ""}><b>${esc(a.title || "")}</b><span>${esc(a.meta || "")}</span></li>`; },
     metric(a) { return `<div class="metric"><b>${esc(a.value || "")}</b><span>${esc(a.label || "")}</span></div>`; },
     stat(a) { return UI.stat({ label: a.label || "", value: a.value || 0, tone: a.tone || "mint" }); },
     steps(a, kids) { return `<ol class="steps" data-lrdl>${kids}</ol>`; },
@@ -286,9 +295,10 @@
     divider() { return `<hr class="divider">`; },
     modal(a, kids) {
       const id = a.id || uid("m");
-      return `<div class="modal-backdrop" id="${esc(id)}" data-modal hidden><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(a.title || "")}">`
-        + `<div class="modal-head"><h2>${esc(a.title || "")}</h2><button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button></div>`
-        + `<div class="modal-body">${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div></div></div>`;
+      return `<div class="modal-backdrop" id="${esc(id)}" data-modal hidden><div class="modal sheet" role="dialog" aria-modal="true" aria-label="${esc(a.title || "")}">`
+        + `<header class="sheet-head"><div class="sheet-titles">${a.kicker ? `<span class="sheet-kicker">${esc(a.kicker)}</span>` : ""}<h2>${esc(a.title || "")}</h2></div>`
+        + `<button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button></header>`
+        + `<div class="sheet-body">${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div></div></div>`;
     },
     spacer(a) { return `<div style="height:${esc(a.h || "24")}px"></div>`; },
   };
