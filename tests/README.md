@@ -17,6 +17,8 @@ failure.
 | `dodgelock.js` | the shift animates in lockstep (no part lags), settles exactly at the rail, survives resizing 1024↔1440 without a stale margin, and the contents card takes its own lane then gives it back |
 | `dodgeswitch.js` | the real settings switch (`#lrdl-dodge`) turns the dodge off/on, and reduced motion still lands at the same place |
 | `dodgetest.js` | side rail: the page is full width, each component in the rail's band dodges aside and gets narrower (900–1440, both sides), nothing sits in the band, Dodge content off restores full width, and the section rule is full-viewport |
+| `reflow.js` | opening the side card splits the page into words and animates every word/component to its new place; closing returns them |
+| `databits.js` | data grid filters/sorts/selects, pager moves, confetti bursts |
 | `slidersync.js` | while dragging, the thumb centre and the fill's edge match every frame (0px), the settle transition is off in hand and back on release |
 | `anticipate.js` | the lane starts before the component reaches the bar (a card 30px below the bar already dodges) |
 | `cardrag.js` | dragging the media strip with the mouse moves it and snaps to the nearest slide; snap is restored and clicks still reach the controls |

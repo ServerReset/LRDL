@@ -4,8 +4,8 @@
    where it was to where it is, on the shared bounce. */
 (function () {
   const DS = window.DS || (window.DS = {});
-  const WORDS = ".display, .h2, .h3, .lede, .section-lead, .section-note, .quote p, .panel p, .sticker p, .chat-msg, .callout p, .stat span, .empty-state p";
-  const ITEMS = ".panel, .sticker, .stat, .metrics, .callout, .cta, .carousel, .media-player, .file-viewer, .empty-state, .seg, .slider-field, .rating, .swatches, .chat, .timeline, .steps, .code, .table-wrap, .photo-tile";
+  const WORDS = ".display, .h2, .h3, .lede, .section-lead, .section-note, .quote p, .panel p, .sticker p, .chat-msg, .callout p, .empty-state p";
+  const ITEMS = ".panel, .sticker, .stat, .metrics, .callout, .cta, .carousel, .carousel-nav, .media-player, .file-viewer, .empty-state, .seg, .slider-field, .rating, .rating button, .swatches, .swatch, .chat, .timeline, .steps, .code, .table-wrap, .photo-tile, .btn, .tag, .pill, .chip, .avatar, .metric, .field, .switch, .seg-btn, .tab, .pager button, .crumbs a, .activity li, .dg-row";
   let splitDone = false;
   let cache = new Map();
   let lastPlay = 0;
@@ -16,22 +16,26 @@
     return DS.motion || { soft: "cubic-bezier(0.26,1.08,0.38,1)", dodge: 300 };
   }
 
+  const SKIP = ".dock, .modal, .toast, .select-menu, .brandbar, pre, code, kbd, samp, textarea, input, select, svg, script, style, .rfw, .sr-only";
+  const sizeOf = new Map();
   function splitWords() {
     if (splitDone) return;
-    const roots = document.querySelectorAll(WORDS);
-    if (!roots.length) return;   // the page has not mounted yet
+    const root = document.getElementById("app") || document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p || !node.nodeValue || !/\S/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        if (p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        let fs = sizeOf.get(p);
+        if (fs === undefined) { fs = parseFloat(getComputedStyle(p).fontSize) || 16; sizeOf.set(p, fs); }
+        return fs < 11 ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    if (!nodes.length) return;   // the page has not mounted yet
     splitDone = true;
-    roots.forEach((el) => {
-      if (el.closest(".dock, .modal, .toast, .select-menu")) return;
-      if (el.querySelector("input, textarea, select, button, a, svg, video, audio, img")) return;
-      if (el.querySelector(".rfw")) return;
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      const texts = [];
-      while (walker.nextNode()) {
-        const n = walker.currentNode;
-        if (n.nodeValue && /\S/.test(n.nodeValue)) texts.push(n);
-      }
-      texts.forEach((node) => {
+    nodes.forEach((node) => {
         const parts = node.nodeValue.split(/(\s+)/);
         if (!parts.some((p) => p.trim())) return;
         const frag = document.createDocumentFragment();
@@ -44,7 +48,6 @@
           frag.appendChild(s);
         });
         node.parentNode.replaceChild(frag, node);
-      });
     });
   }
 

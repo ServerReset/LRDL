@@ -1705,8 +1705,10 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 @property --safe-l { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --safe-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .carousel.is-bleed {
+  /* the strip and the slides ease; the arrows are moved by the page's own
+     reflow, so they never run a transition of their own */
   transition: --bl var(--dodge-dur) var(--bounce-soft), --br var(--dodge-dur) var(--bounce-soft),
-    --safe-w var(--dodge-dur) var(--bounce-soft), --safe-l var(--dodge-dur) var(--bounce-soft), --safe-r var(--dodge-dur) var(--bounce-soft);
+    --safe-w var(--dodge-dur) var(--bounce-soft);
 }
 
 .media-player {
@@ -2008,7 +2010,7 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 .activity li::before { content: ""; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper); }
 .activity li.is-now::before { background: var(--rust); }
 .activity b { font-weight: 700; }
-.activity time { font: 800 9px/1.4 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.55; white-space: nowrap; }
+.activity time { font: 800 9px/1.4 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
 
 /* confetti — a little joy on a button */
 .confetti-piece {
