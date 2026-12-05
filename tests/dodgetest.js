@@ -45,7 +45,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
       var tx=false;for(var i=0;i<e.childNodes.length;i++){var nd=e.childNodes[i];if(nd.nodeType===3&&nd.textContent.trim()){tx=true;break}}
       return bg||bd||tx;}
     document.querySelectorAll('#app *').forEach(function(e){
-      if(e.closest('.dock')||e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed'))return;
+      if(e.closest('.dock')||e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed')||e.classList.contains('section-head'))return;
       if(!painted(e)||!e.getClientRects().length)return;
       var r=e.getBoundingClientRect();if(!r.width||r.height<6||r.bottom<=0||r.top>=innerHeight)return;
       var hit=r.bottom>n.top+1&&r.top<n.bottom-1&&(n.left<innerWidth/2?r.left<n.right-1:r.right>n.left+1);
@@ -54,11 +54,11 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
     return JSON.stringify({under:out.slice(0,4),rail:[Math.round(n.left),Math.round(n.right)]});})()`));
   const geom = async (sid) => JSON.parse(await ev(`(function(){
     var s=document.getElementById('${sid}');
-    var g=s.querySelector('.auto-grid'),h=s.querySelector('.section-head');
-    var gr=g.getBoundingClientRect(),hr=h.getBoundingClientRect();
-    var cs=getComputedStyle(g);
-    return JSON.stringify({grid:[Math.round(gr.left),Math.round(gr.right),Math.round(gr.width)],
-      head:[Math.round(hr.left),Math.round(hr.right)],lane:g.__insetX||0,wrap:Math.round(document.querySelector('#app .wrap').getBoundingClientRect().left)});})()`));
+    var cards=[].map.call(s.querySelectorAll('.auto-grid > *'),function(c,i){var r=c.getBoundingClientRect();return {i:i,l:Math.round(r.left),r:Math.round(r.right),w:Math.round(r.width),lane:c.__insetX||0}});
+    var h=s.querySelector('.section-head'),hr=h.getBoundingClientRect(),nr=document.querySelector('.dock').getBoundingClientRect();
+    return JSON.stringify({cards:cards,head:[Math.round(hr.left),Math.round(hr.right)],headLane:h.__insetX||0,
+      headPad:getComputedStyle(h).paddingLeft,rail:[Math.round(nr.left),Math.round(nr.right)],
+      wrap:Math.round(document.querySelector('#app .wrap').getBoundingClientRect().left)});})()`));
 
   await load();
   await size(1440);
@@ -66,7 +66,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   // no rail: the page is the normal column and nothing is dodged
   await scrollTo("work", 120);
   const base = await geom("work");
-  P("no rail: the row is at the page column and full width", base.lane === 0, base);
+  P("no rail: the row is at the page column and full width", base.wrap === 140 && base.cards.every((c) => (c.lane || 0) === 0 && c.l >= 140), base);
 
   for (const w of [1440, 1280, 1024, 900]) {
     await size(w);
@@ -82,19 +82,25 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
     await ev("window.__dock.dodge(false)"); await sleep(800);
     const wide = await geom("work");
     await ev("window.__dock.dodge(true)"); await sleep(900);
+    await ev("window.__dock.refresh && window.__dock.refresh()"); await sleep(600);
     const d = await geom("work");
-    P(w + " left rail: full width, then the row dodges aside and gets narrower",
-      wide.grid[0] <= 20 && d.lane > 20 && d.grid[0] - d.lane <= wide.grid[0] + 2 && d.grid[2] < wide.grid[2],
-      { wide: wide.grid, dodged: d.grid, lane: d.lane });
+    const hit = d.cards.filter((c) => c.lane > 20);
+    const okL = wide.cards.length === d.cards.length && hit.length > 0 &&
+      hit.every((c) => c.w < wide.cards[c.i].w && c.l >= d.rail[1] + 16 && c.l - c.lane <= 20);
+    P(w + " left rail: full width, then each card that meets it dodges aside and gets narrower",
+      okL, { dodged: hit.slice(0, 2), rail: d.rail });
     await ev("window.__dock.place('right')"); await sleep(1000);
     await ev("window.__dock.dodge(false)"); await sleep(800);
     const wideR = await geom("work");
     await ev("window.__dock.dodge(true)"); await sleep(900);
+    await ev("window.__dock.refresh && window.__dock.refresh()"); await sleep(600);
     await scrollTo("work", 120);
     const r = await geom("work");
-    P(w + " right rail: full width, then the row dodges left and gets narrower",
-      wideR.grid[1] >= w - 40 && r.lane > 20 && r.grid[2] < wideR.grid[2] && r.grid[1] + r.lane <= w - 8,
-      { wide: wideR.grid, dodged: r.grid, lane: r.lane });
+    const hitR = r.cards.filter((c) => c.lane > 20);
+    const okR = wideR.cards.length === r.cards.length && hitR.length > 0 &&
+      hitR.every((c) => c.w < wideR.cards[c.i].w && c.r <= r.rail[0] - 16 && c.r + c.lane >= w - 40);
+    P(w + " right rail: each card that meets it dodges left and gets narrower",
+      okR, { dodged: hitR.slice(0, 2), rail: r.rail });
   }
 
   await size(1024);
@@ -105,13 +111,14 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   const off = await geom("work");
   await ev("window.__dock.dodge(true)"); await sleep(900);
   const back = await geom("work");
-  P("Dodge content off: the row returns to full width", (off.lane || 0) === 0 && off.grid[0] <= 20, off);
-  P("Dodge content on: it dodges again", Math.abs(back.grid[0] - on.grid[0]) <= 2, { on: on.grid[0], back: back.grid[0] });
+  P("Dodge content off: the cards return to full width", off.cards.every((c) => (c.lane || 0) === 0) && Math.min(...off.cards.map((c) => c.l)) <= 20, off);
+  P("Dodge content on: it dodges again", Math.max(...back.cards.map(c=>c.lane)) > 20 && Math.abs(Math.max(...back.cards.map(c=>c.lane)) - Math.max(...on.cards.map(c=>c.lane))) <= 2, { on: Math.max(...on.cards.map(c=>c.lane)), back: Math.max(...back.cards.map(c=>c.lane)) });
 
-  // the rules are full-bleed and pass behind the bar
-  const rule = JSON.parse(await ev(`(function(){var h=document.querySelector('#work .section-head');var before=getComputedStyle(h,'::before');
-    return JSON.stringify({w:before.width,ml:before.marginLeft,pos:before.position});})()`));
-  P("the section rule is full-viewport width", parseFloat(rule.w) >= 1023 && rule.pos === "absolute", rule);
+  // the rules are the head's own box: indented, and still while the head dodges
+  const rule = JSON.parse(await ev(`(function(){var h=document.querySelector('#work .section-head');var r=h.getBoundingClientRect();var cs=getComputedStyle(h);
+    return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:cs.borderTopWidth,lane:h.__insetX||0,pad:cs.paddingLeft});})()`));
+  P("the divider is indented, close to full width", rule.l > 0 && rule.r < 1024 && rule.r - rule.l > 960 && rule.border !== "0px", rule);
+  P("and the divider does not move with the bar", Math.abs(rule.l - 16) <= 1 && (rule.lane > 20 ? parseFloat(rule.pad) > 20 : true), rule);
 
   console.log("FAILS", fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
