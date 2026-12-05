@@ -244,7 +244,7 @@
       return UI.datagrid({ columns, rows, sum: a.sum || "", search: a.search || "Filter rows…", label: a.label || "Table", cls: a.wide === "1" ? "dg-wide" : "" });
     },
     spark(a) { return UI.spark({ values: String(a.values || "").split(","), label: a.label || "Trend" }); },
-    chart(a) { return UI.chart({ kind: a.kind || "bars", key: a.key || "", label: a.label || "", unit: a.unit || "", note: a.note || "Last 12 hours" }); },
+    chart(a) { return UI.chart({ kind: a.kind || "bars", key: a.key || "", label: a.label || "", unit: a.unit || "", note: a.note || "Last 12 hours", cls: a.wide === "1" ? "chart-wide" : "" }); },
     integration(a) {
       return UI.integration({
         key: a.key || "", service: a.service || "", title: a.title || "", value: a.value || "",

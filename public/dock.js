@@ -1750,6 +1750,9 @@
       // expand under the floating bar only to snap back on drop
       document.body.style.removeProperty("--lrdl-lane");
       delete document.body.dataset.lrdlLane;
+      // the page is widening right now: tell the views that key off the free
+      // strip (the carousel) immediately, not on the drop
+      applyBody();
       // keep the settled side dodge while the bar is in your hand: the page
       // must not expand and snap back the moment you pick the rail up. The
       // preview edge takes over as soon as you move toward another edge.

@@ -1814,7 +1814,20 @@
         try { new ResizeObserver(relayout).observe(wrap); } catch (_) {}
       }
       addEventListener("resize", relayout, { passive: true });
-      addEventListener("lrdl:frame", relayout);
+      // the lane eases over ~0.4s after a pick-up/drop; one frame event is not
+      // enough to keep the strip's bleed in step, so follow it for a beat
+      let burstRaf = 0, burstUntil = 0;
+      const burst = () => {
+        burstUntil = performance.now() + 560;
+        if (burstRaf) return;
+        const step = () => {
+          burstRaf = 0;
+          relayout();
+          if (performance.now() < burstUntil) burstRaf = requestAnimationFrame(step);
+        };
+        burstRaf = requestAnimationFrame(step);
+      };
+      addEventListener("lrdl:frame", burst);
       track.querySelectorAll("img").forEach((img) => {
         if (!img.complete) img.addEventListener("load", () => { sync(); }, { once: true });
       });

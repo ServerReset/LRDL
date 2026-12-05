@@ -21,6 +21,7 @@ failure.
 | `carousel3.js` | one-item gallery is a plain image; the strip runs behind the rail while the current slide stays clear; the arrows float clear of the rail; scrolling past the end wraps (infinite) |
 | `toasts.js` | empty toasts are refused, palette tone names map to the real tones, the badge is an icon (no text bullet), title/line/action/life bar render, the action runs, the stack caps at four |
 | `haptics.js` | taps tick at 5ms, bounces at 3ms, the Haptics switch silences them, and a fast scroll ticks like a Rolodex |
+| `chartscale.js` | live charts redraw at the measured card width (viewBox == body width, 2px non-scaling stroke) at 1440 and 700; bars fill the slot; values stay real |
 | `databits.js` | data grid filters/sorts/selects, pager moves, confetti bursts |
 | `slidersync.js` | while dragging, the thumb centre and the fill's edge match every frame (0px), the settle transition is off in hand and back on release |
 | `anticipate.js` | the lane starts before the component reaches the bar (a card 30px below the bar already dodges) |

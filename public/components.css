@@ -1247,10 +1247,6 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .carousel-nav.next { right: 14px; }
 .carousel-nav:not(:disabled):hover { transform: translateY(-50%) scale(1.06); box-shadow: 4px 4px 0 var(--ink); }
 .carousel-nav:disabled { opacity: 0.3; box-shadow: none; cursor: default; }
-/* while the bar is in your hand it can sit on top of the strip: the arrows
-   would be underneath it, so they step out of the way until it lands */
-body:has(.dock.is-floating) .carousel-nav,
-body:has(.dock.is-dragging) .carousel-nav { opacity: 0; pointer-events: none; }
 @container (max-width: 700px) { .carousel { --car-h: clamp(180px, 30vh, 300px); } }@container (max-width: 700px) { .carousel { --car-h: clamp(180px, 30vh, 300px); } }
 
 /* ── slides can be video or audio, and both have to look composed ─────── */
@@ -1724,3 +1720,6 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 .int-detail { grid-column: 1 / -1; font: 600 11.5px/1.35 var(--sans); color: var(--ink-soft); }
 .int-link { grid-column: 2; grid-row: 2; align-self: end; font: 800 10px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; border-bottom: 2px solid var(--ink); padding-bottom: 1px; white-space: nowrap; }
 .int-link:hover { border-color: var(--rust); }
+/* a chart that asks for the room gets it: two grid columns as soon as the
+   page is wide enough, and live.js redraws it at the measured width */
+@container page (min-width: 720px) { .auto-grid > .chart-wide { grid-column: span 2; } }
