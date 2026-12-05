@@ -1409,8 +1409,8 @@
       const from = nav.getBoundingClientRect();
       const card = { w: pos.w, h: pos.h, x: pos.x, y: pos.y };
       if (trap) { trap.deactivate(); trap = null; }
-      nav.classList.remove("is-settled");
-      nav.classList.add("is-animating");
+      // keep the card readable at the start of the close; is-closing fades it
+      nav.classList.add("is-settled", "is-animating");
       // measure the collapsed bar, not the card
       nav.classList.remove("is-expanded");
       nav.style.width = "";
@@ -1464,10 +1464,12 @@
       cancelCardMotion();
       stopLaneTracking();
       hideScrim();
-      closeTimer = setTimeout(() => nav.classList.add("is-closing"), 140);
+      // fade the card out from the first frame (a clipped slice of text reads
+      // as broken); the bar itself fades in late via the CSS delay
+      nav.classList.add("is-closing");
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
-        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },
+        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: "24px" },
       ], { duration: 340, easing: M.soft, fill: "both" });
       // the page expands in step with the collapsing shell
       if (document.body.dataset.lrdlLane) {

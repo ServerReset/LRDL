@@ -17,6 +17,10 @@
   backdrop-filter: var(--glass-blur);
   border: 2px solid var(--ink);
   box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.06);
+  /* clip the card to the animating shell: the panel is laid out once at its
+     final size, so without this it overflows the shrinking shell and sits
+     there at full size until it is removed */
+  overflow: hidden;
   opacity: 0; transition: opacity var(--dur) var(--ease);
   cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   --dock-pad: 7px; --dock-item: 46px;
@@ -227,7 +231,14 @@
    so the last frame is never an empty glass pill */
 .dock.is-expanded.is-closing .dock-bar {
   opacity: 1; pointer-events: none;
-  transition: opacity 0.12s linear;
+  /* the real bar appears late, once the shell is nearly bar-shaped */
+  transition: opacity 0.12s linear 0.14s;
+}
+/* the card stays readable while the shell starts to close, then fades; it is
+   never an empty box shrinking for a third of a second */
+.dock.is-expanded .dock-card { opacity: 1; }
+.dock.is-expanded.is-settled.is-closing .dock-card {
+  opacity: 0; transition: opacity 0.14s var(--ease);
 }
 
 /* The card is laid out once at its final size and clipped by the animating
@@ -445,7 +456,7 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x var(--dodge-dur) v
 
 /* ── contents: one vertical list, chapters as delineated blocks ───────── */
 /* shared pane chrome: contents and settings are the same shell */
-.dock-pane { position: relative; overflow: hidden; padding: 0; }
+.dock-pane { position: absolute; inset: 0; overflow: hidden; padding: 0; }
 .pane-scroll {
   flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
   scrollbar-width: thin;

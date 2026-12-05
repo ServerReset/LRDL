@@ -1531,7 +1531,8 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 .modal-backdrop.morph .modal { animation: none; }
 
 /* the dock's settings and contents are that shell inside the morphing bar */
-.dock-card.sheet { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.dock-card.sheet { flex-direction: column; padding: 0; overflow: hidden; }
+.dock.is-expanded .dock-card.sheet { display: flex; }
 .dock-card.sheet .sheet-head { padding: 18px 18px 10px; }
 .dock-card.sheet .sheet-body { padding: 0 18px 18px; overflow: auto; flex: 1 1 auto; min-height: 0; }
 .sheet-head .pane-close { position: static; top: auto; right: auto; }

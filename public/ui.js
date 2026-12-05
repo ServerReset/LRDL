@@ -687,8 +687,17 @@
   DS.overshoot = (el) => {
     if (!el || DS.motionOff() || typeof el.animate !== "function") return;
     if (el._ov) { try { el._ov.cancel(); } catch (_) {} }
+    // the independent `scale` property scales the element's translate too (a
+    // bar parked at the right edge would jump ~50px sideways); composing the
+    // scale into the transform keeps it in place
+    const cs = getComputedStyle(el).transform;
+    const base = cs && cs !== "none" ? cs + " " : "";
     el._ov = el.animate(
-      [{ scale: 0.965 }, { scale: 1.012, offset: 0.55 }, { scale: 1 }],
+      [
+        { transform: `${base}scale(0.965)` },
+        { transform: `${base}scale(1.012)`, offset: 0.55 },
+        { transform: `${base}scale(1)` },
+      ],
       { duration: 420, easing: "cubic-bezier(0.3, 1.25, 0.45, 1)" }
     );
     el._ov.onfinish = () => { el._ov = null; };
