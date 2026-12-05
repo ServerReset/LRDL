@@ -1700,7 +1700,7 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 @property --br { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --safe-w { syntax: "<length>"; inherits: true; initial-value: 86vw; }
 .carousel.is-bleed {
-  transition: --bl 0.36s var(--spring), --br 0.36s var(--spring), --safe-w 0.36s var(--spring);
+  transition: --bl var(--bounce-dur) var(--bounce), --br var(--bounce-dur) var(--bounce), --safe-w var(--bounce-dur) var(--bounce);
 }
 
 .media-player {

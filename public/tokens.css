@@ -93,9 +93,14 @@
   --press-hard: 0.95;
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--rust) 42%, transparent);
 
-  /* motion */
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --spring-pop: cubic-bezier(0.34, 1.85, 0.5, 1);
+  /* motion — one bounce for the whole app. Cards, the dock, the dodge lane,
+     the page column and the carousel strip all read the same curve and the
+     same duration scale; the curve is a touch softer than the old spring. */
+  --bounce: cubic-bezier(0.32, 1.4, 0.62, 1);
+  --bounce-dur: 0.32s;
+  --bounce-dur-slow: 0.4s;
+  --spring: var(--bounce);
+  --spring-pop: var(--bounce);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 0.14s;
   --dur: 0.24s;
