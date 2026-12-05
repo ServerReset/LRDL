@@ -75,6 +75,7 @@
     splitWords();
     cache = measure();
     lastW = document.documentElement.clientWidth;
+    observeRoots();
   }
 
   // one animation at a time per element: the old one is cancelled when a new
@@ -163,27 +164,76 @@
     });
   }
 
+  // keep the remembered positions near the reader, so a window resize (which
+  // the observer below cannot capture in advance) reflows from where things are
+  let scT = 0;
+  function onScroll() {
+    clearTimeout(scT);
+    scT = setTimeout(() => {
+      if (performance.now() - lastPlay < 700) return;
+      splitWords();
+      cache = measure();
+    }, 170);
+  }
+
   // a width change nobody captured (a window resize) still reflows gracefully
-  let roT = 0;
+  let ro = null, roT = 0, rzT = 0;
+  const watched = new Set();
+  function observeRoots() {
+    if (!ro) return;
+    const els = [document.getElementById("app"), ...document.querySelectorAll("#app .wrap")];
+    els.forEach((el) => {
+      if (!el || watched.has(el)) return;
+      ro.observe(el);
+      watched.add(el);
+    });
+  }
   function watch() {
     if (!("ResizeObserver" in window)) return;
-    const ro = new ResizeObserver(() => {
-      const w = document.documentElement.clientWidth;
-      if (Math.abs(w - lastW) < 2) return;
-      lastW = w;
-      clearTimeout(roT);
-      roT = setTimeout(() => {
-        if (performance.now() - lastPlay < 800) return;
-        play();
-      }, 20);
-    });
-    document.querySelectorAll("#app .wrap").forEach((el) => ro.observe(el));
+    if (!ro) {
+      ro = new ResizeObserver(() => {
+        const w = document.documentElement.clientWidth;
+        if (Math.abs(w - lastW) < 2) return;
+        lastW = w;
+        clearTimeout(roT);
+        roT = setTimeout(() => {
+          if (performance.now() - lastPlay < 800) return;
+          play();
+        }, 20);
+      });
+      // a belt-and-braces path for a resize the observer cannot see
+      window.addEventListener("resize", () => {
+        clearTimeout(rzT);
+        rzT = setTimeout(() => {
+          if (performance.now() - lastPlay < 800) return;
+          play();
+        }, 90);
+      });
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
+    observeRoots();
+  }
+
+  let moT = 0;
+  function followDom() {
+    const root = document.getElementById("app");
+    if (!root || !("MutationObserver" in window)) return;
+    new MutationObserver(() => {
+      clearTimeout(moT);
+      moT = setTimeout(() => {
+        if (performance.now() - lastPlay < 600) return;
+        splitWords();
+        cache = measure();
+        observeRoots();
+      }, 300);
+    }).observe(root, { childList: true, subtree: true });
   }
 
   function boot() {
     splitWords();
     capture();
     watch();
+    followDom();
     // the carousel and the media views rebuild their slides when the free strip
     // moves; pick up whatever they create on the next frame
     window.addEventListener("lrdl:frame", () => {
