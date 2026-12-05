@@ -384,6 +384,28 @@
   window.addEventListener("lrdl:frame", syncShell);
   window.__v4SyncShell = syncShell;
 
+  // a page that scrolls in its own frame has to stay keyboard-scrollable:
+  // with the body no longer the scroller, PageDown/Space/Home/End would do
+  // nothing at all
+  document.addEventListener("keydown", (e) => {
+    if (!document.documentElement.classList.contains("v4-shell")) return;
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const t = e.target;
+    if (t && t.closest && t.closest("input,textarea,select,button,a,summary,[contenteditable],[role='button'],[role='textbox'],[role='slider']")) return;
+    const app = document.getElementById("app");
+    if (!app) return;
+    const page = Math.max(120, app.clientHeight * 0.9);
+    let d = 0;
+    if (e.key === "PageDown") d = page;
+    else if (e.key === "PageUp") d = -page;
+    else if (e.key === "Home") d = -1e9;
+    else if (e.key === "End") d = 1e9;
+    else if (e.key === " ") d = e.shiftKey ? -page : page;
+    else return;
+    e.preventDefault();
+    app.scrollTop = Math.max(0, Math.min(app.scrollHeight - app.clientHeight, app.scrollTop + d));
+  }, { passive: false });
+
   document.addEventListener("click", (e) => {
     const open = e.target.closest("[data-open-modal]");
     if (open && window.UI && UI.openModal) UI.openModal(open.getAttribute("data-open-modal"));

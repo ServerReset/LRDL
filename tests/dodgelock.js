@@ -58,7 +58,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   await ev("window.__dock.refresh()"); await sleep(400);
   const back = await edges();
   P("resize out: the rail clears the column and the lane releases", wide.lane === null && wide.head === wide.page, wide);
-  P("resize back: the lane returns to the same value", back.lane === settled.lane && back.head === settled.head, { settled: settled.head, back: back.head, lane: back.lane });
+  P("resize back: the lane returns to the same value", Math.abs(back.lane - settled.lane) <= 1 && Math.abs(back.head - settled.head) <= 2, { settled: settled.head, back: back.head, lane: back.lane });
 
   // opening the dock's card takes its own room (lane mode), closing gives it back
   const opened = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));

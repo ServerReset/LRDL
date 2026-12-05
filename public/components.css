@@ -1779,3 +1779,8 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 .fv-blank { display: flex; align-items: center; gap: 10px; padding: 18px 14px; color: var(--ink-soft); }
 .fv-blank svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fv-note { margin: 0; padding: 8px 14px 10px; font: 600 11px/1.35 var(--sans); color: var(--ink-soft); border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+
+/* the ticker's tint belongs on the text's own row: the band clips the track, so
+   a contrast check that stops at the clipping box otherwise reads the page
+   background through it */
+.marquee-track { background: var(--sun); }
