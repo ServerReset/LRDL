@@ -1923,3 +1923,7 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 .timeline li.is-now::before { background: var(--rust); }
 .timeline b { font-size: 13.5px; }
 .timeline span { font-size: 12px; color: var(--ink-soft); }
+
+/* words are their own boxes so a reflow can move each one */
+.rfw { display: inline-block; }
+html.reflowing .rfw { transition: none; }

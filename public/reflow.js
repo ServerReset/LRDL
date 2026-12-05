@@ -1,0 +1,123 @@
+/* Reflow — when the page narrows or widens (a side card opens, the dock moves to
+   another edge, the window resizes) the text and the components glide to their
+   new places instead of jumping: every word and every component is flipped from
+   where it was to where it is, on the shared bounce. */
+(function () {
+  const DS = window.DS || (window.DS = {});
+  const WORDS = ".display, .h2, .h3, .lede, .section-lead, .section-note, .quote p, .panel p, .sticker p, .chat-msg, .callout p, .stat span, .empty-state p";
+  const ITEMS = ".panel, .sticker, .stat, .metrics, .callout, .cta, .carousel, .media-player, .file-viewer, .empty-state, .seg, .slider-field, .rating, .swatches, .chat, .timeline, .steps, .code, .table-wrap, .photo-tile";
+  let splitDone = false;
+  let before = null;
+  let lastW = 0;
+
+  const motion = () => (DS.motion && !DS.motionOff && DS.motionOff()) ? null : (DS.motion || { soft: "cubic-bezier(0.26,1.08,0.38,1)", dodge: 300 });
+
+  function splitWords() {
+    if (splitDone) return;
+    splitDone = true;
+    const roots = document.querySelectorAll(WORDS);
+    roots.forEach((el) => {
+      if (el.closest(".dock, .modal, .toast, .select-menu") || el.querySelector("input, textarea, select, button, a, svg, video, audio, img")) return;
+      if (el.querySelector(".rfw")) return;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const texts = [];
+      while (walker.nextNode()) {
+        const n = walker.currentNode;
+        if (n.nodeValue && /\S/.test(n.nodeValue)) texts.push(n);
+      }
+      texts.forEach((node) => {
+        const parts = node.nodeValue.split(/(\s+)/);
+        if (!parts.some((p) => p.trim())) return;
+        const frag = document.createDocumentFragment();
+        parts.forEach((p) => {
+          if (!p) return;
+          if (!p.trim()) { frag.appendChild(document.createTextNode(p)); return; }
+          const s = document.createElement("span");
+          s.className = "rfw";
+          s.textContent = p;
+          frag.appendChild(s);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+    });
+  }
+
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    if (r.bottom < -120 || r.top > innerHeight + 800) return null;
+    return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
+  };
+
+  function capture() {
+    splitWords();
+    before = new Map();
+    document.querySelectorAll(".rfw").forEach((el) => {
+      const b = box(el);
+      if (b) before.set(el, b);
+    });
+    document.querySelectorAll(ITEMS).forEach((el) => {
+      if (el.closest(".dock")) return;
+      const b = box(el);
+      if (b) before.set(el, b);
+    });
+    lastW = document.documentElement.clientWidth;
+  }
+
+  function play() {
+    if (!before || !before.size) return;
+    const m = motion();
+    const map = before;
+    before = null;
+    requestAnimationFrame(() => {
+      map.forEach((old, el) => {
+        if (!el.isConnected) return;
+        const now = box(el);
+        if (!now) return;
+        const dx = old.x - now.x;
+        const dy = old.y - now.y;
+        const dw = old.w - now.w;
+        const dh = old.h - now.h;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(dw) < 1 && Math.abs(dh) < 1) return;
+        if (el.classList.contains("rfw")) {
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+          el.animate(
+            [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+            { duration: m.dodge || 300, easing: m.soft, fill: "both" }
+          );
+          return;
+        }
+        // a component: glide and resize from where it was
+        el.animate(
+          [
+            { transform: `translate(${dx}px, ${dy}px)`, width: old.w + "px", height: old.h + "px" },
+            { transform: "none", width: now.w + "px", height: now.h + "px" },
+          ],
+          { duration: (m.dodge || 300) + 40, easing: m.soft, fill: "both" }
+        );
+      });
+    });
+  }
+
+  // a width change nobody captured (a window resize) still reflows gracefully
+  let roT = 0;
+  function watch() {
+    if (!("ResizeObserver" in window)) return;
+    const ro = new ResizeObserver(() => {
+      const w = document.documentElement.clientWidth;
+      if (Math.abs(w - lastW) < 2) return;
+      clearTimeout(roT);
+      roT = setTimeout(() => {
+        if (before) return;
+        capture();
+        // the layout already changed: compare against the stored positions
+        play();
+      }, 20);
+    });
+    document.querySelectorAll("#app .wrap").forEach((w) => ro.observe(w));
+  }
+
+  DS.reflow = { split: splitWords, capture, play, watch };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
+})();

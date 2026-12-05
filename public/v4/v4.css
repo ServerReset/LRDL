@@ -23,9 +23,9 @@
 .v4-head-nav .v4-link:hover::after { transform: scaleX(1); }
 
 .v4-hero { padding: clamp(28px, 5vw, 64px) 0 0; overflow: hidden; }
-.v4-hero .display { max-width: 16ch; }
-.v4-hero .lede { margin-top: 18px; }
-.v4-hero .hero-foot { margin-top: 32px; }
+.v4-hero .display { max-width: 13ch; }
+.v4-hero .lede { margin-top: 22px; font-size: clamp(17px, 1.6vw, 21px); max-width: 46ch; }
+.v4-hero .hero-foot { margin-top: 36px; }
 .v4-hero .hero-foot .metrics { margin-top: 0; }
 
 .v4-link { text-decoration-thickness: 2px; text-underline-offset: 4px; }
@@ -132,4 +132,4 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 /* the page column itself springs between "full width with a rail" and the
    narrower column, so the whole page reflows with an animation instead of a
    snap when the bar moves from a side to an edge */
-#app .wrap, .v4-hero .wrap { transition: width var(--dodge-dur) var(--bounce-soft); }
+/* the reflow animation moves the words and components themselves */

@@ -944,7 +944,7 @@
   /* ── shared preferences: theme + accessibility + bar edge ───────────── */
   DS.prefs = (() => {
     const KEY = "lrdl";
-    const DEFAULTS = { theme: "auto", palette: "default", motion: reduce ? "1" : "0", contrast: "0", invert: "0", haptics: "1", edge: "bottom", dodge: "1" };
+    const DEFAULTS = { theme: "auto", palette: "default", motion: reduce ? "1" : "0", contrast: "0", invert: "0", haptics: "1", edge: "bottom", dodge: "1", fonts: "0" };
     const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } };
     const all = () => ({ ...DEFAULTS, ...read() });
     const apply = () => {
@@ -955,6 +955,7 @@
       root.classList.toggle("no-motion", p.motion === "1");
       root.classList.toggle("high-contrast", p.contrast === "1");
       root.classList.toggle("invert-colors", p.invert === "1");
+      root.classList.toggle("standard-fonts", p.fonts === "1");
       root.classList.toggle("no-dodge", p.dodge === "0");
       DS.setHaptics(p.haptics !== "0");
       return p;
@@ -1033,7 +1034,7 @@
     colors.map((c) => `<button type="button" class="swatch" style="--c:${esc(c)}" data-hex="${esc(c)}" title="Copy ${esc(c)}" aria-label="Copy ${esc(c)}"></button>`).join("") +
     `</div>${note ? `<p class="swatches-note">${esc(note)}</p>` : ""}`;
   UI.chat = ({ messages = [] } = {}) =>
-    `<div class="chat" data-lrdl>` + messages.map((m) => `<div class="chat-msg ${m.me ? "me" : "them"}">${m.name ? `<b>${esc(m.name)}</b>` : ""}${m.typing ? `<span class="chat-typing"><i></i><i></i><i></i></span>` : esc(m.text || "")}</div>`).join("") + `</div>`;
+    `<div class="chat" data-lrdl>` + messages.map((m) => `<div class="chat-msg ${m.me ? "me" : "them"}">${m.name ? `<b>${esc(m.name)}</b>` : ""}${m.typing ? `<span class="chat-typing" role="status"><span class="sr-only">typing</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span>` : esc(m.text || "")}</div>`).join("") + `</div>`;
   UI.timeline = ({ items = [] } = {}) =>
     `<ol class="timeline" data-lrdl>` + items.map((it) => `<li${it.now ? ' class="is-now"' : ""}><b>${esc(it.title || "")}</b><span>${esc(it.meta || "")}</span></li>`).join("") + `</ol>`;
 

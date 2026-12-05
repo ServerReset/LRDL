@@ -169,6 +169,7 @@
           ${UI.switch({ id: "lrdl-contrast", label: "High contrast", hint: "Stronger borders, black on white" })}
           ${UI.switch({ id: "lrdl-invert", label: "Invert colours", hint: "Full-page colour inversion" })}
           ${UI.switch({ id: "lrdl-haptics", label: "Haptics", hint: "Vibration on taps and snaps" })}
+          ${UI.switch({ id: "lrdl-fonts", label: "Standard fonts", hint: "Everything in Atkinson Hyperlegible Next" })}
         </fieldset>
         <fieldset class="set-group"><legend>Content</legend>
           ${UI.switch({ id: "lrdl-dodge", label: "Dodge content", hint: "Move text around the bar" })}
@@ -704,10 +705,13 @@
       const nextLane = state.expanded && state.cardSide ? state.cardSide : null;
       const nextSide = !nextLane && v ? state.edge : null;
       const wrapEl = document.querySelector(".wrap");
+      let reflowChange = false;
       if (wrapEl && ((body.dataset.lrdlLane || null) !== nextLane || (body.dataset.lrdlSide || null) !== nextSide)) {
         // remember the page column before a lane/side change so the shared
         // animation can widen it in step with the dodge
         wrapAnimFrom = wrapEl.getBoundingClientRect().width;
+        reflowChange = true;
+        if (DS.reflow) DS.reflow.capture();
       }
       if (nextLane) {
         clearTimeout(laneOffTimer);
@@ -729,6 +733,7 @@
         if (nextSide) body.dataset.lrdlSide = nextSide;
         else delete body.dataset.lrdlSide;
       }
+      if (reflowChange && DS.reflow) DS.reflow.play();
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
       // the free strip just moved: media that keys off it (the carousel's safe
       // column) listens for this instead of polling the dock
@@ -743,6 +748,7 @@
       const c = settingsPanel.querySelector("#lrdl-contrast"); if (c) c.checked = p.contrast === "1";
       const iv = settingsPanel.querySelector("#lrdl-invert"); if (iv) iv.checked = p.invert === "1";
       const hh = settingsPanel.querySelector("#lrdl-haptics"); if (hh) hh.checked = p.haptics !== "0";
+      const ff = settingsPanel.querySelector("#lrdl-fonts"); if (ff) ff.checked = p.fonts === "1";
       const dd = settingsPanel.querySelector("#lrdl-dodge"); if (dd) dd.checked = p.dodge !== "0";
       gear.setAttribute("aria-expanded", String(state.mode === "settings"));
       contentsBtn.setAttribute("aria-expanded", String(state.mode === "outline"));
@@ -1894,7 +1900,7 @@
       layoutAlong(true);
       animateDodge();
     }
-    [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"],
+    [["lrdl-motion", "motion"], ["lrdl-contrast", "contrast"], ["lrdl-invert", "invert"], ["lrdl-fonts", "fonts"],
      ["lrdl-haptics", "haptics"], ["lrdl-dodge", "dodge"]].forEach(([id, key]) => {
       const el = settingsPanel.querySelector("#" + id);
       if (el) el.addEventListener("change", (e) => {

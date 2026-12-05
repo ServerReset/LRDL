@@ -238,7 +238,7 @@
     chat(a, kids) { return `<div class="chat" data-lrdl>${kids}</div>`; },
     msg(a) {
       return `<div class="chat-msg ${a.me ? "me" : "them"}">${a.name ? `<b>${esc(a.name)}</b>` : ""}`
-        + `${a.typing ? `<span class="chat-typing" aria-label="typing"><i></i><i></i><i></i></span>` : esc(a.text || "")}</div>`;
+        + `${a.typing ? `<span class="chat-typing" role="status"><span class="sr-only">typing</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span>` : esc(a.text || "")}</div>`;
     },
     timeline(a, kids) { return `<ol class="timeline" data-lrdl>${kids}</ol>`; },
     titem(a) { return `<li${a.now ? ' class="is-now"' : ""}><b>${esc(a.title || "")}</b><span>${esc(a.meta || "")}</span></li>`; },
