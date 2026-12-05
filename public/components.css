@@ -250,7 +250,7 @@ button.row:hover .row-sub { color: var(--on-bright); }
 .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
 .diff-value { color: var(--rust-ink); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
 .slider-track {
-  position: relative; height: 10px; margin: 18px 13px 0;
+  position: relative; height: 10px; margin: 34px 13px 0;
   border: var(--line) solid var(--ink); border-radius: var(--pill);
   background: var(--white); cursor: pointer; touch-action: none; outline: none;
 }
@@ -607,7 +607,7 @@ button.row:hover .row-sub { color: var(--on-bright); }
 .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
 .diff-value { color: var(--rust-ink); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
 .slider-track {
-  position: relative; height: 10px; margin: 18px 13px 0;
+  position: relative; height: 10px; margin: 34px 13px 0;
   border: var(--line) solid var(--ink); border-radius: var(--pill);
   background: var(--white); cursor: pointer; touch-action: none; outline: none;
 }

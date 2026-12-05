@@ -20,14 +20,14 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  await ev("document.documentElement.style.scrollBehavior='auto';document.getElementById('media').scrollIntoView({block:'start'})");await sleep(900);
  const state=()=>ev(`(function(){var c=document.querySelector('#media .carousel');var t=c.querySelector('.carousel-track');var vis=null,best=1e9;
    c.querySelectorAll('.carousel-slide').forEach(function(s){var r=s.getBoundingClientRect();var d=Math.abs(r.left-20);if(r.width&&d<best){best=d;vis={label:(s.querySelector('figcaption b')||{}).textContent||'',l:Math.round(r.left)}}});
-   return JSON.stringify({x:Math.round(t.scrollLeft),vis:vis,snap:getComputedStyle(t).scrollSnapType})})()`);
+   return JSON.stringify({x:Math.round(t.scrollLeft),vis:vis,snap:getComputedStyle(t).scrollSnapType,safe:Math.round(parseFloat(c.style.getPropertyValue('--safe-l')))})})()`);
  console.log('start', await state());
  const r=JSON.parse(await ev("(function(){var b=document.querySelector('#media .carousel-track').getBoundingClientRect();return JSON.stringify([Math.round(b.left+300),Math.round(b.top+b.height/2)])})()"));
  await mouse('mousePressed',r[0],r[1],1); await sleep(60);
  for(let i=1;i<=10;i++){await mouse('mouseMoved',r[0]-i*30,r[1],1);await sleep(30);}
  await mouse('mouseReleased',r[0]-300,r[1],0); await sleep(1000);
  const after=JSON.parse(await state());
- P('dragging the strip moves it and snaps to a slide', after.vis.l===20 && after.vis.label && after.x!==1728, after);
+ P('dragging the strip moves it and snaps to a slide', after.vis.l===after.safe && after.vis.label && after.x!==1728, after);
  P('snap is restored after the drag', after.snap.indexOf('mandatory')>=0, after);
  const click=JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));var t=document.querySelector('#media .carousel-track');var y=scrollY;var b=document.querySelector('#media .carousel-slide.is-video');var before=document.querySelector('#media .carousel-slide.is-video video').paused;if(b)b.click();await w(300);var v=document.querySelector('#media .carousel-slide.is-video video');return JSON.stringify({paused:v.paused,before:before})})()`));
  P('a click still reaches the slide controls (not swallowed)', click.paused===false, click);
