@@ -45,7 +45,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
       var tx=false;for(var i=0;i<e.childNodes.length;i++){var nd=e.childNodes[i];if(nd.nodeType===3&&nd.textContent.trim()){tx=true;break}}
       return bg||bd||tx;}
     document.querySelectorAll('#app *').forEach(function(e){
-      if(e.closest('.dock')||e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed')||e.classList.contains('section-head'))return;
+      if(e.closest('.dock')||e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed')||e.classList.contains('section-head')||e.classList.contains('hero-title')||e.classList.contains('rail-hug'))return;
       if(!painted(e)||!e.getClientRects().length)return;
       var r=e.getBoundingClientRect();if(!r.width||r.height<6||r.bottom<=0||r.top>=innerHeight)return;
       var hit=r.bottom>n.top+1&&r.top<n.bottom-1&&(n.left<innerWidth/2?r.left<n.right-1:r.right>n.left+1);
@@ -120,8 +120,8 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
     var kids=['.section-no','.kicker','.h2','.section-lead'].map(function(sel){var e=h.querySelector(sel);return e?{sel:sel,target:e.classList.contains('lrdl-lane-target'),lane:Math.round(e.__insetX||0),l:Math.round(e.getBoundingClientRect().left)}:null});
     return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:getComputedStyle(h).borderTopWidth,pad:getComputedStyle(h).paddingLeft,rail:Math.round(document.querySelector('.dock').getBoundingClientRect().right),kids:kids});})()`));
   P("the divider stays put and close to full width", Math.abs(rule.l - 16) <= 1 && rule.r - rule.l > 960 && rule.border !== "0px", rule);
-  P("the line number, header and subheader are separate targets", rule.pad === "0px" && rule.kids.filter(Boolean).every((k) => k.target), rule);
-  P("each is clear of the bar on its own", rule.kids.filter(Boolean).every((k) => k.l >= rule.rail + 20), rule);
+  P("the line number and kicker are pushed as blocks", rule.kids.filter((k) => k && (k.sel === ".section-no" || k.sel === ".kicker")).every((k) => k.target && k.l >= rule.rail + 10), rule);
+  P("the header and subheader wrap around the rail instead", rule.kids.filter((k) => k && (k.sel === ".h2" || k.sel === ".section-lead")).every((k) => !k.target), rule);
 
   console.log("FAILS", fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

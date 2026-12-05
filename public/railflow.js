@@ -37,9 +37,33 @@
     }
   }
 
+  // the hero is made of block lines, not a wrapping paragraph: push each
+  // line that the rail meets, so the display type parts around it
+  function hugLines(b) {
+    document.querySelectorAll(".hero-title > span").forEach((span) => {
+      if (!b) { span.style.removeProperty("transform"); return; }
+      // measure the line's layout box, not its painted (already shifted) box,
+      // or every pass pushes it a little further
+      const host = span.offsetParent;
+      if (!host) return;
+      const base = host.getBoundingClientRect();
+      const left = base.left + span.offsetLeft;
+      const top = base.top + span.offsetTop;
+      const bottom = top + span.offsetHeight;
+      const oTop = Math.max(top, b.top);
+      const oBot = Math.min(bottom, b.bottom);
+      if (oBot - oTop <= 2) { span.style.removeProperty("transform"); return; }
+      const intr = b.edge === "left" ? b.right + GAP - left : (left + span.offsetWidth) - (b.left - GAP);
+      if (intr <= 1) { span.style.removeProperty("transform"); return; }
+      const shift = Math.min(intr, 96);
+      span.style.transform = `translateX(${b.edge === "left" ? shift : -shift}px)`;
+    });
+  }
+
   function apply(animate) {
     raf = 0;
     const b = band();
+    hugLines(b);
     const blocks = document.querySelectorAll(SEL);
     let changed = false;
     blocks.forEach((el) => {
@@ -101,6 +125,9 @@
     lastBand = key;
     if (moved && DS.reflow) DS.reflow.capture();
     apply(moved && !b ? false : moved);
+    // layout/fonts can settle a beat after the bar lands
+    setTimeout(schedule, 320);
+    setTimeout(schedule, 900);
   });
 
   DS.railflow = { apply: () => apply(false), band };
@@ -109,4 +136,9 @@
   } else {
     schedule();
   }
+  // fonts and the first layout can land after the rail: re-run, or an early
+  // shift would stick
+  setTimeout(schedule, 250);
+  setTimeout(schedule, 900);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
 })();
