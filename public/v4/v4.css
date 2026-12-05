@@ -76,9 +76,10 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 #app .marquee { margin-top: clamp(28px, 4.5vw, 56px); }
 #app .cta { margin-top: clamp(24px, 4vw, 48px); }
 .v4-hero .hero-foot { margin-top: 24px; }
-#app .slider-ticks button { color: var(--ink); }
-#app .slider-ticks button.on { color: var(--rust-ink, #b23a14); }
-#app .slider-ticks button { opacity: 1; }
+#app .slider-ticks button { color: var(--ink); opacity: 1; }
+/* the active stop is a filled pill: its text is the page colour, not the
+   tick colour (the old rule made it ink-on-ink) */
+#app .slider-ticks button.on { color: var(--paper); }
 
 /* one drop shadow for every surface */
 #app .panel, #app .sticker, #app .callout, #app .code, #app .table-wrap,
