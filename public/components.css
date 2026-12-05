@@ -1927,3 +1927,93 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 /* words are their own boxes so a reflow can move each one */
 .rfw { display: inline-block; }
 html.reflowing .rfw { transition: none; }
+
+/* ── data grid: the spreadsheet view ──────────────────────────────────── */
+.datagrid { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dg-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dg-search { flex: 1 1 160px; }
+.dg-search input {
+  width: 100%; height: 38px; padding: 0 12px; border: var(--line) solid var(--ink);
+  border-radius: var(--r2); background: var(--white); color: var(--ink); outline: none;
+}
+.dg-search input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 55%, transparent); }
+.dg-wrap {
+  overflow: auto; border: var(--line) solid var(--ink); border-radius: var(--r3);
+  background: var(--glass); max-height: 300px;
+}
+table.dg { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.dg th {
+  position: sticky; top: 0; z-index: 1; background: var(--ink); color: var(--paper);
+  text-align: left; font: 800 9.5px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 10px 12px; white-space: nowrap; cursor: pointer; user-select: none;
+}
+table.dg th.num, table.dg td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.dg th.asc::after { content: " ↑"; }
+table.dg th.desc::after { content: " ↓"; }
+table.dg td { padding: 9px 12px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+table.dg tbody tr:nth-child(even) { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+table.dg tbody tr:hover { background: color-mix(in srgb, var(--sun) 22%, transparent); }
+table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, transparent); }
+.dg-foot { display: flex; justify-content: space-between; gap: 10px; font: 800 9.5px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.68; }
+.dg-empty { padding: 20px; text-align: center; font-size: 13px; opacity: 0.6; }
+
+/* ── charts: sparkline, bars, donut ───────────────────────────────────── */
+.spark { display: block; width: 100%; height: 46px; overflow: visible; }
+.spark polyline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark polygon { fill: color-mix(in srgb, var(--sun) 45%, transparent); stroke: none; }
+.spark .spark-dot { fill: var(--rust); stroke: var(--ink); stroke-width: 1.5; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 52px; }
+.bars i {
+  flex: 1 1 0; height: calc(var(--v, 0.5) * 100%); min-height: 6px;
+  border-radius: 6px 6px 2px 2px; border: var(--line) solid var(--ink);
+  background: linear-gradient(180deg, var(--sun), color-mix(in srgb, var(--sun) 55%, var(--mint)));
+  transition: height var(--bounce-dur) var(--bounce);
+}
+.bars i:nth-child(even) { background: linear-gradient(180deg, var(--mint), color-mix(in srgb, var(--mint) 55%, var(--sky))); }
+.donut { display: block; width: 92px; height: 92px; }
+.donut .track { fill: none; stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: 8; }
+.donut .value { fill: none; stroke: var(--rust); stroke-width: 8; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.donut text { font: 800 9px/1 var(--sans); fill: var(--ink); text-anchor: middle; }
+.donut-wrap { display: flex; align-items: center; gap: 14px; }
+.donut-legend b { display: block; font-family: var(--serif); font-size: 26px; line-height: 1; }
+
+/* ── app furniture ────────────────────────────────────────────────────── */
+.pager { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pager button {
+  min-width: 34px; height: 34px; padding: 0 10px; border: var(--line) solid var(--ink);
+  border-radius: var(--r2); background: var(--glass-strong); color: var(--ink);
+  font: 800 12px/1 var(--sans); cursor: pointer;
+  transition: transform var(--dur) var(--spring), background var(--dur) var(--ease);
+}
+.pager button:hover { transform: translateY(-1px); }
+.pager button.on { background: var(--ink); color: var(--paper); }
+.pager button[disabled] { opacity: 0.35; cursor: default; transform: none; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12.5px; }
+.crumbs a { color: var(--ink); text-decoration: none; border-bottom: 2px solid transparent; }
+.crumbs a:hover { border-color: var(--rust); }
+.crumbs span { opacity: 0.45; }
+.crumbs b { font-weight: 800; }
+.skel { display: grid; gap: 9px; }
+.skel i, .skel .skel-line {
+  display: block; height: 12px; border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 8%, transparent), color-mix(in srgb, var(--ink) 16%, transparent), color-mix(in srgb, var(--ink) 8%, transparent));
+  background-size: 200% 100%; animation: skel 1.4s linear infinite;
+}
+.skel .w80 { width: 80%; } .skel .w60 { width: 60%; } .skel .w40 { width: 40%; }
+.skel-row { display: flex; align-items: center; gap: 10px; }
+.skel-avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+@keyframes skel { to { background-position: -200% 0; } }
+.activity { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.activity li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: start; gap: 10px; font-size: 13px; }
+.activity li::before { content: ""; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper); }
+.activity li.is-now::before { background: var(--rust); }
+.activity b { font-weight: 700; }
+.activity time { font: 800 9px/1.4 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.55; white-space: nowrap; }
+
+/* confetti — a little joy on a button */
+.confetti-piece {
+  position: fixed; width: 8px; height: 12px; border-radius: 2px; z-index: 120;
+  pointer-events: none; will-change: transform, opacity;
+}
+
+@container page (min-width: 720px) { .auto-grid > .dg-wide { grid-column: span 2; } }

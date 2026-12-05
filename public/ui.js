@@ -1023,6 +1023,65 @@
         <div class="sheet-body">${body}</div>${actions ? `<footer class="sheet-foot">${actions}</footer>` : ""}
       </div></div>`;
 
+  /* ── data: a spreadsheet-ish grid, tiny charts, app furniture ───────── */
+  UI.datagrid = ({ columns = [], rows = [], sum = "", search = "Filter rows…", label = "Table", cls = "" } = {}) => {
+    const ths = columns.map((c, i) => `<th${c.num ? ' class="num"' : ""} scope="col" data-dg-sort="${i}">${esc(c.label || c)}</th>`).join("");
+    const body = rows.map((r) => `<tr>${r.map((cell, i) => `<td${columns[i] && columns[i].num ? ' class="num"' : ""}>${esc(String(cell))}</td>`).join("")}</tr>`).join("");
+    return `<div class="datagrid ${cls}" data-datagrid data-lrdl>
+      <div class="dg-toolbar">
+        <label class="dg-search"><input type="search" placeholder="${esc(search)}" aria-label="${esc(search)}" data-dg-search></label>
+      </div>
+      <div class="dg-wrap">
+        <table class="dg" aria-label="${esc(label)}">
+          <thead><tr>${ths}</tr></thead><tbody>${body || `<tr><td class="dg-empty" colspan="${columns.length}">No rows yet.</td></tr>`}</tbody>
+        </table>
+      </div>
+      <div class="dg-foot"><span data-dg-count>${rows.length} rows</span>${sum ? `<span data-dg-sum>${esc(sum)}</span>` : "<span></span>"}</div>
+    </div>`;
+  };
+  UI.spark = ({ values = [], label = "Trend" } = {}) => {
+    const v = values.map(Number).filter((n) => Number.isFinite(n));
+    if (v.length < 2) return "";
+    const max = Math.max(...v), min = Math.min(...v), span = max - min || 1;
+    const pts = v.map((n, i) => `${(i / (v.length - 1)) * 100},${28 - ((n - min) / span) * 24 - 2}`).join(" ");
+    const last = v[v.length - 1];
+    const lx = 100, ly = 28 - ((last - min) / span) * 24 - 2;
+    return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">
+      <polygon points="0,28 ${pts} 100,28" aria-hidden="true"></polygon>
+      <polyline points="${pts}" aria-hidden="true"></polyline>
+      <circle class="spark-dot" cx="${lx}" cy="${ly}" r="2.4" aria-hidden="true"></circle>
+    </svg>`;
+  };
+  UI.bars = ({ values = [], label = "Bars" } = {}) => {
+    const v = values.map(Number).filter((n) => Number.isFinite(n));
+    const max = Math.max(1, ...v);
+    return `<div class="bars" role="img" aria-label="${esc(label)}">` + v.map((n) => `<i style="--v:${(n / max).toFixed(3)}"></i>`).join("") + `</div>`;
+  };
+  UI.donut = ({ value = 0, max = 100, label = "", unit = "%" } = {}) => {
+    const pct = Math.max(0, Math.min(100, (value / max) * 100));
+    const c = 2 * Math.PI * 16;
+    return `<div class="donut-wrap"><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="${esc(label)} ${Math.round(pct)}${esc(unit)}">
+      <circle class="track" cx="21" cy="21" r="16"></circle>
+      <circle class="value" cx="21" cy="21" r="16" stroke-dasharray="${(c * pct / 100).toFixed(2)} ${c.toFixed(2)}"></circle>
+      </svg><div class="donut-legend">${label ? `<span class="field-label">${esc(label)}</span>` : ""}<b>${Math.round(pct)}${esc(unit)}</b></div></div>`;
+  };
+  UI.pager = ({ pages = 5, page = 1, label = "Pages" } = {}) => {
+    const n = Math.max(1, pages), cur = Math.max(1, Math.min(n, page));
+    const btn = (i) => `<button type="button" data-page="${i}" class="${i === cur ? "on" : ""}" aria-current="${i === cur}">${i}</button>`;
+    return `<nav class="pager" aria-label="${esc(label)}"><button type="button" data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""} aria-label="Previous">←</button>`
+      + Array.from({ length: n }, (_, i) => btn(i + 1)).join("")
+      + `<button type="button" data-page="${cur + 1}" ${cur === n ? "disabled" : ""} aria-label="Next">→</button></nav>`;
+  };
+  UI.crumbs = ({ items = [] } = {}) =>
+    `<nav class="crumbs" aria-label="Breadcrumb">` + items.map((it, i) => (i === items.length - 1 ? `<b>${esc(it)}</b>` : `<a href="#">${esc(it)}</a><span aria-hidden="true">/</span>`)).join("") + `</nav>`;
+  UI.skeleton = ({ lines = 3, avatar = false } = {}) => {
+    const w = ["w80", "w60", "w40"];
+    return `<div class="skel" aria-hidden="true">` + (avatar ? `<div class="skel-row"><span class="skel-avatar skel-line"></span><span class="skel-line w60"></span></div>` : "")
+      + Array.from({ length: lines }, (_, i) => `<span class="skel-line ${w[i % 3]}"></span>`).join("") + `</div>`;
+  };
+  UI.activity = ({ items = [] } = {}) =>
+    `<ul class="activity" data-lrdl>` + items.map((it) => `<li${it.now ? ' class="is-now"' : ""}><span>${it.text || ""}</span><time>${esc(it.time || "")}</time></li>`).join("") + `</ul>`;
+
   /* ── extras: rating, swatches, chat, timeline ───────────────────────── */
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>';
   UI.rating = ({ value = 0, max = 5, label = "Rating", id = "" } = {}) =>
@@ -1813,6 +1872,74 @@
   }
   UI.openModal = openModal;
   UI.closeModal = closeModal;
+
+  // data grid: filter, sort, select
+  document.addEventListener("input", (e) => {
+    const q = e.target.closest("[data-dg-search]");
+    if (!q) return;
+    const dg = q.closest("[data-datagrid]");
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    dg.querySelectorAll("tbody tr").forEach((tr) => {
+      const hit = !term || tr.textContent.toLowerCase().includes(term);
+      tr.hidden = !hit;
+      if (hit) shown++;
+    });
+    const c = dg.querySelector("[data-dg-count]");
+    if (c) c.textContent = shown + " rows";
+  });
+  document.addEventListener("click", (e) => {
+    const th = e.target.closest("table.dg th[data-dg-sort]");
+    if (th) {
+      const table = th.closest("table");
+      const bodyEl = table.tBodies[0];
+      const idx = Number(th.dataset.dgSort);
+      const dir = th.classList.contains("asc") ? -1 : 1;
+      table.querySelectorAll("th").forEach((h) => h.classList.remove("asc", "desc"));
+      th.classList.add(dir === 1 ? "asc" : "desc");
+      [...bodyEl.rows]
+        .sort((a, b) => {
+          const x = a.cells[idx] ? a.cells[idx].textContent.trim() : "";
+          const y = b.cells[idx] ? b.cells[idx].textContent.trim() : "";
+          const nx = parseFloat(x), ny = parseFloat(y);
+          const numeric = Number.isFinite(nx) && Number.isFinite(ny);
+          return (numeric ? nx - ny : x.localeCompare(y)) * dir;
+        })
+        .forEach((r) => bodyEl.appendChild(r));
+      return;
+    }
+    const p = e.target.closest("[data-page]");
+    if (p && !p.disabled) {
+      const nav = p.closest(".pager");
+      nav.querySelectorAll("[data-page]").forEach((b) => {
+        b.classList.toggle("on", b === p);
+        b.setAttribute("aria-current", String(b === p));
+      });
+      return;
+    }
+    const row = e.target.closest("table.dg tbody tr");
+    if (row && !e.target.closest("a, button")) row.classList.toggle("is-selected");
+    const cf = e.target.closest("[data-confetti]");
+    if (cf && !DS.motionOff()) {
+      const r = cf.getBoundingClientRect();
+      const colors = ["#ffc83d", "#8fe3b1", "#6fc3ff", "#c0491f", "#15130f"];
+      for (let i = 0; i < 16; i++) {
+        const bit = document.createElement("span");
+        bit.className = "confetti-piece";
+        bit.style.background = colors[i % colors.length];
+        bit.style.left = r.left + r.width / 2 + "px";
+        bit.style.top = r.top + r.height / 2 + "px";
+        document.body.appendChild(bit);
+        const dx = (Math.random() - 0.5) * 220, dy = -60 - Math.random() * 140, rot = Math.random() * 540 - 270;
+        const a = bit.animate([
+          { transform: "translate(0,0) rotate(0)", opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity: 1, offset: 0.6 },
+          { transform: `translate(${dx * 1.15}px, ${dy + 180}px) rotate(${rot * 1.2}deg)`, opacity: 0 },
+        ], { duration: 800 + Math.random() * 400, easing: "cubic-bezier(.2,.7,.3,1)" });
+        a.onfinish = () => bit.remove();
+      }
+    }
+  });
 
   // rating: click a star and the row fills up to it
   document.addEventListener("click", (e) => {

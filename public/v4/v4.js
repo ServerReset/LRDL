@@ -103,7 +103,8 @@
     const cls = ["btn", a.kind === "ghost" && "btn-ghost", a.kind === "sun" && "btn-sun",
       a.kind === "mint" && "btn-mint", a.kind === "rust" && "btn-rust", a.size === "sm" && "btn-sm",
       a.size === "lg" && "btn-lg", a.cls || ""].filter(Boolean).join(" ");
-    const extra = (a.opens ? ` data-open-modal="${esc(a.opens)}"` : "") + (a.toast ? ` data-toast="${esc(a.toast)}"` : "");
+    const extra = (a.opens ? ` data-open-modal="${esc(a.opens)}"` : "") + (a.toast ? ` data-toast="${esc(a.toast)}"` : "")
+      + (a.confetti ? " data-confetti" : "");
     return hrefOf(a)
       ? `<a class="${cls}" href="${esc(hrefOf(a))}"${extra}>${rich(label)}</a>`
       : `<button class="${cls}" type="button"${extra}>${rich(label)}</button>`;
@@ -235,6 +236,23 @@
     metrics(a, kids) { return `<div class="metrics" data-lrdl>${kids}</div>`; },
     rating(a) { return UI.rating({ value: Number(a.value) || 0, max: Number(a.max) || 5, label: a.label || "Rating" }); },
     swatches(a) { return UI.swatches({ colors: String(a.colors || "").split("|").map((x) => x.trim()).filter(Boolean), note: a.note || "" }); },
+    datagrid(a) {
+      const columns = String(a.columns || "").split("|").map((x) => x.trim()).filter(Boolean)
+        .map((label) => ({ label: label.replace(/#$/, ""), num: /#$/.test(label) }));
+      const rows = String(a.rows || "").split(";").map((r) => r.split("|").map((c) => c.trim())).filter((r) => r.length);
+      return UI.datagrid({ columns, rows, sum: a.sum || "", search: a.search || "Filter rows…", label: a.label || "Table", cls: a.wide === "1" ? "dg-wide" : "" });
+    },
+    spark(a) { return UI.spark({ values: String(a.values || "").split(","), label: a.label || "Trend" }); },
+    bars(a) { return UI.bars({ values: String(a.values || "").split(","), label: a.label || "Bars" }); },
+    donut(a) { return UI.donut({ value: Number(a.value) || 0, max: Number(a.max) || 100, label: a.label || "", unit: a.unit || "%" }); },
+    pager(a) { return UI.pager({ pages: Number(a.pages) || 5, page: Number(a.page) || 1, label: a.label || "Pages" }); },
+    crumbs(a) { return UI.crumbs({ items: String(a.items || "").split("|").map((x) => x.trim()).filter(Boolean) }); },
+    skeleton(a) { return UI.skeleton({ lines: Number(a.lines) || 3, avatar: a.avatar === "1" }); },
+    activity(a) {
+      const items = String(a.items || "").split(";").map((x) => x.split("|").map((y) => y.trim())).filter((x) => x[0])
+        .map(([text, time, flag]) => ({ text, time: time || "", now: flag === "now" }));
+      return UI.activity({ items });
+    },
     chat(a, kids) { return `<div class="chat" data-lrdl>${kids}</div>`; },
     msg(a) {
       return `<div class="chat-msg ${a.me ? "me" : "them"}">${a.name ? `<b>${esc(a.name)}</b>` : ""}`
@@ -398,6 +416,8 @@
     if (b && b.hasAttribute("data-dock") && window.UI && UI.dock && !window.__dock) {
       window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id], .hero[id]" });
       setTimeout(() => { try { __dock.refresh(); } catch (_) {} }, 60);
+      // the page is on screen now: split it into words and remember where they are
+      setTimeout(() => { try { if (window.DS && DS.reflow) { DS.reflow.split(); DS.reflow.capture(); } } catch (_) {} }, 120);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoboot);
