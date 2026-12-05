@@ -121,3 +121,7 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 .auto-grid > * { margin-block: 0; }
 /* a control that is one thin line sits in the middle of its row */
 .auto-grid > .progress { align-self: center; }
+
+/* tiles in a row share the row's height: a lone 4:3 photo used to sit 50px
+   short of the players next to it */
+.auto-grid > .photo-tile { align-self: stretch; aspect-ratio: auto; min-height: 180px; }

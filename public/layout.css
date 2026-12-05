@@ -24,8 +24,6 @@
   row-gap: 8px;
   align-items: start;
   padding: clamp(16px, 2vw, 22px) 0 clamp(22px, 3vw, 34px);
-  border-top: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
   margin-bottom: clamp(30px, 4vw, 50px);
 }
 .section-no {
