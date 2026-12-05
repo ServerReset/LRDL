@@ -192,7 +192,7 @@
         + UI.select({ id, inputId: id + "-v", name: a.name || "", options, value: a.value || (options[0] && options[0].id) })
         + (a.hint ? `<p class="field-hint">${esc(a.hint)}</p>` : "") + `</div>`;
     },
-    switch(a) { return UI.switch({ id: a.id || uid("sw"), name: a.name || "", label: a.label || "", hint: a.hint || "", checked: a.checked === "1" }); },
+    switch(a) { return UI.switch({ id: a.id || uid("sw"), name: a.name || "", label: a.label || "", hint: a.hint || "", checked: a.checked === "1", setting: a.setting || "" }); },
     checks(a, kids) { return `<div class="v4-checks">${kids}</div>`; },
     check(a) { return UI.checkbox({ label: a.label || "", hint: a.hint || "", checked: a.checked === "1" }); },
     radio(a) {
@@ -311,6 +311,26 @@
       el.innerHTML = `<div class="callout"><b>The page did not compile</b><p>${esc(String(err && err.message || err))}</p></div>`;
       return el;
     }
+    // a switch that names a real setting is the setting, not a demo: the bar's
+    // own Dodge content / Reduce motion controls had lookalikes on the page
+    // that did nothing. Reflect the stored value and write through on change.
+    el.querySelectorAll("[data-setting]").forEach((wrap) => {
+      const key = wrap.getAttribute("data-setting");
+      const input = wrap.querySelector("input");
+      if (!input || !window.DS || !DS.prefs) return;
+      const prefOn = () => (key === "dodge" ? DS.prefs.get("dodge") !== "0" : DS.prefs.get(key) === "1");
+      input.checked = prefOn();
+      input.addEventListener("change", () => {
+        const on = input.checked;
+        if (key === "dodge" && window.__dock && __dock.dodge) window.__dock.dodge(on);
+        else DS.prefs.set(key, on ? "1" : "0");
+        if (key === "dodge" && window.__v4SyncShell) window.__v4SyncShell();
+        if (key === "motion" && window.__dock && __dock.refresh) __dock.refresh();
+      });
+      // the bar's own settings card can change the same pref
+      window.addEventListener("lrdl:frame", () => { if (!input.matches(":focus")) input.checked = prefOn(); });
+    });
+
     // a loose part dropped at page level still aligns with the sections
     [...el.children].forEach((child) => {
       if (child.matches(".section, .hero, .v4-head, .marquee, .modal-backdrop, .wrap")) return;
@@ -331,12 +351,38 @@
   }
 
   /* ── the bits UI does not wire for us ──────────────────────────────── */
-  // keep the dodge in step with the page: the bar re-scans shortly after a scroll
+  // keep the dodge in step with the page: the bar re-scans shortly after a
+  // scroll, whether the document scrolls or the page's own frame does
   let dodgeT = 0;
-  window.addEventListener("scroll", () => {
+  document.addEventListener("scroll", () => {
     clearTimeout(dodgeT);
     dodgeT = setTimeout(() => { if (window.__dock && __dock.refresh) __dock.refresh(); }, 120);
-  }, { passive: true });
+  }, { passive: true, capture: true });
+
+  // With the bar at the top or bottom the page scrolls inside its own frame
+  // (the dock's band is the frame's edge), so a component is never behind the
+  // bar. A side rail needs no frame: its lane does the work. Turning Dodge
+  // content off drops the frame and the page scrolls under the bar again.
+  function syncShell() {
+    const root = document.documentElement;
+    const app = document.getElementById("app") || document.querySelector("#app");
+    if (!app) return;
+    const edge = document.body.dataset.edge || "";
+    const want = (edge === "top" || edge === "bottom") && !root.classList.contains("no-dodge");
+    if (want === root.classList.contains("v4-shell")) return;
+    // carry the reading position across the two scroll models: both offsets
+    // count from the top of #app, so the same distance keeps the same content
+    // in view (a proportion would drift because the frame is 84px shorter)
+    const offset = want ? window.scrollY : app.scrollTop;
+    root.classList.toggle("v4-shell", want);
+    requestAnimationFrame(() => {
+      if (want) app.scrollTop = offset;
+      else window.scrollTo(0, offset);
+      try { if (window.__dock && __dock.refresh) __dock.refresh(); } catch (_) {}
+    });
+  }
+  window.addEventListener("lrdl:frame", syncShell);
+  window.__v4SyncShell = syncShell;
 
   document.addEventListener("click", (e) => {
     const open = e.target.closest("[data-open-modal]");
@@ -364,6 +410,7 @@
     if (b && b.hasAttribute("data-dock") && window.UI && UI.dock && !window.__dock) {
       window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id], .hero[id]" });
       setTimeout(() => { try { __dock.refresh(); } catch (_) {} }, 60);
+      setTimeout(() => { try { syncShell(); } catch (_) {} }, 90);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoboot);

@@ -165,8 +165,8 @@
       <span class="check-text"><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>
     </label>`;
 
-  UI.switch = ({ id = "", name = "", label = "", hint = "", checked = false, cls = "" }) => `
-    <label class="switch ${cls}" data-lrdl>
+  UI.switch = ({ id = "", name = "", label = "", hint = "", checked = false, cls = "", setting = "" }) => `
+    <label class="switch ${cls}" data-lrdl${setting ? ` data-setting="${esc(setting)}"` : ""}>
       <span class="switch-text"><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>
       <input type="checkbox" role="switch"${id ? ` id="${id}"` : ""}${name ? ` name="${name}"` : ""}${checked ? " checked" : ""}>
       <span class="switch-track" aria-hidden="true"></span>
@@ -895,6 +895,14 @@
     motionOff: () => DS.motionOff(),
   };
   DS.a11y = a11y;
+
+  /* the element that actually scrolls: normally the document, but a page with
+     a top/bottom bar scrolls inside its own frame (#app) */
+  DS.scroller = () => {
+    const a = document.getElementById("app");
+    if (a && getComputedStyle(a).overflowY === "auto" && a.scrollHeight > a.clientHeight + 4) return a;
+    return document.scrollingElement || document.documentElement;
+  };
 
   /* ── shared preferences: theme + accessibility + bar edge ───────────── */
   DS.prefs = (() => {

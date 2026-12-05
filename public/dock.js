@@ -574,8 +574,9 @@
         if (nowMeta) nowMeta.textContent = `${idx} / ${state.tree.length}`;
       }
       if (progressBar) {
-        const max = document.documentElement.scrollHeight - innerHeight;
-        const p = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
+        const sc = (DS.scroller && DS.scroller()) || document.documentElement;
+        const max = sc.scrollHeight - sc.clientHeight;
+        const p = max > 0 ? clamp(sc.scrollTop / max, 0, 1) : 0;
         progressBar.style.transform = `scaleX(${p.toFixed(4)})`;
       }
     }

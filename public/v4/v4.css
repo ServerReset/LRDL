@@ -116,3 +116,27 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 
 /* the close keeps the same rhythm as the section stack, a touch more air */
 #app .cta { margin-top: 40px; }
+
+
+/* ── the scroll frame ──────────────────────────────────────────────────────
+   With the bar at the top or bottom, the page scrolls inside a frame beside
+   it instead of behind it: a component can never sit under the bar, in any
+   position, and the page's band and the frame's edge are the same line. With
+   the bar on a side the page scrolls normally and the lane does the work.
+   `no-dodge` (or the Dodge content switch off) turns the frame off and the
+   page scrolls under the bar again. */
+html.v4-shell, html.v4-shell body { height: 100%; }
+html.v4-shell body { overflow: hidden; }
+html.v4-shell body[data-edge="top"] { padding-top: 0 !important; }
+html.v4-shell body[data-edge="bottom"] { padding-top: 0 !important; padding-bottom: 0 !important; }
+html.v4-shell body[data-edge="top"] #app {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  top: calc(var(--dock-clear-top, 80px) + 12px);
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+}
+html.v4-shell body[data-edge="bottom"] #app {
+  position: fixed; left: 0; right: 0; top: 0;
+  bottom: calc(var(--dock-clear-bottom, 80px) + 12px);
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+}
+html.v4-shell #app { scroll-behavior: auto; }
