@@ -1,5 +1,7 @@
 /* Lord Reset design language — self-hosted fonts.
-   Fraunces (display serif, variable: opsz/SOFT/WONK) + Roboto Flex (UI sans).
+   Atkinson Hyperlegible Next is the site's main face; Fraunces is the
+   sparing display serif. The Standard fonts preference maps every role to
+   Atkinson (hero, numbers, code included).
    Served from this machine only; no font CDN. */
 
 /* Atkinson Hyperlegible Next — the standard text face (variable 200–800).

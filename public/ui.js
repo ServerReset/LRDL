@@ -1159,7 +1159,7 @@
   };
   // one chart card, bound to a data key (live.js fills the body)
   UI.chart = ({ kind = "bars", key = "", label = "", unit = "", note = "Last 12 hours", cls = "" } = {}) =>
-    `<figure class="chart ${cls}" data-chart="${esc(key)}" data-kind="${esc(kind)}" data-unit="${esc(unit)}" data-label="${esc(label)}">
+    `<figure class="chart ${cls}" data-lrdl data-chart="${esc(key)}" data-kind="${esc(kind)}" data-unit="${esc(unit)}" data-label="${esc(label)}">
       <figcaption class="chart-head"><span class="chart-label">${esc(label)}</span><b class="chart-value" data-chart-value>—</b></figcaption>
       <div class="chart-body" data-chart-body><div class="skel skel-chart" aria-hidden="true"><span class="skel-line w80"></span><span class="skel-line w60"></span><span class="skel-line w40"></span></div></div>
       <span class="chart-note">${esc(note)}</span>
@@ -1174,7 +1174,7 @@
     wifi: '<path d="M3 9a14 14 0 0 1 18 0"/><path d="M6.5 12.5a9 9 0 0 1 11 0"/><path d="M10 16a4 4 0 0 1 4 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>',
   };
   UI.integration = ({ key = "", service = "", title = "", value = "", state = "", detail = "", href = "", icon = "", cls = "" } = {}) =>
-    `<article class="integration ${cls}" data-int="${esc(key)}" data-service="${esc(service)}">
+    `<article class="integration ${cls}" data-lrdl data-int="${esc(key)}" data-service="${esc(service)}">
       <header class="int-head">
         <span class="int-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${INT_ICONS[icon] || INT_ICONS.wifi}</svg></span>
         <span class="int-service">${esc(service)}</span>

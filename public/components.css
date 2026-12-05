@@ -1723,3 +1723,12 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 /* a chart that asks for the room gets it: two grid columns as soon as the
    page is wide enough, and live.js redraws it at the measured width */
 @container page (min-width: 720px) { .auto-grid > .chart-wide { grid-column: span 2; } }
+
+/* ── the rail pushes text lines aside ─────────────────────────────────── */
+/* an empty float at the rail's band: the block's lines wrap around it, so
+   the page hugs the bar instead of the whole block jumping out of the way */
+.rail-push {
+  display: block; float: left; pointer-events: none;
+  shape-outside: inset(0 round 14px);
+}
+.rail-hug { text-wrap: pretty; }

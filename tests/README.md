@@ -20,6 +20,7 @@ failure.
 | `pickup.js` | picking the rail up floats it, frees the media bar's safe column at once (88 → 22px), and the arrows stay visible; dropping restores the lane |
 | `arrows.js` | the two carousel arrows are ordinary absolutely-positioned components and dodge targets: the one beside the rail moves out by the shared lane while the far one stays put |
 | `carousel3.js` | one-item gallery is a plain image; the strip runs behind the rail while the current slide stays clear; the arrows float clear of the rail; scrolling past the end wraps (infinite) |
+| `fontportal.js` | the portal's *Atkinson for all text* switch: body is Atkinson by default, the hero is Fraunces, the switch turns hero/mono/body to Atkinson, off restores Fraunces, and the choice persists |
 | `toasts.js` | empty toasts are refused, palette tone names map to the real tones, the badge is an icon (no text bullet), title/line/action/life bar render, the action runs, the stack caps at four |
 | `haptics.js` | taps tick at 5ms, bounces at 3ms, the Haptics switch silences them, and a fast scroll ticks like a Rolodex |
 | `chartscale.js` | live charts redraw at the measured card width (viewBox == body width, 2px non-scaling stroke) at 1440 and 700; bars fill the slot; values stay real |

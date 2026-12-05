@@ -169,7 +169,7 @@
           ${UI.switch({ id: "lrdl-contrast", label: "High contrast", hint: "Stronger borders, black on white" })}
           ${UI.switch({ id: "lrdl-invert", label: "Invert colours", hint: "Full-page colour inversion" })}
           ${UI.switch({ id: "lrdl-haptics", label: "Haptics", hint: "Vibration on taps and snaps" })}
-          ${UI.switch({ id: "lrdl-fonts", label: "Standard fonts", hint: "Everything in Atkinson Hyperlegible Next" })}
+          ${UI.switch({ id: "lrdl-fonts", label: "Atkinson for all text", hint: "Hero, numbers and code included" })}
         </fieldset>
         <fieldset class="set-group"><legend>Content</legend>
           ${UI.switch({ id: "lrdl-dodge", label: "Dodge content", hint: "Move text around the bar" })}
@@ -760,7 +760,7 @@
     /* ── wrap-around reflow ────────────────────────────────────────── */
     let componentEls = [];
     let dodgeActive = false;
-    const DODGE = "[data-lrdl], .section-no, .eyebrow, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row, .carousel-nav";
+    const DODGE = "[data-lrdl], .section-no, .eyebrow, .kicker, .group-head, .group-lead, .demo-head, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row, .carousel-nav";
     function refreshComponents() {
       // never dodge the dock's own content: the settings card lives inside the
       // same element that is the dodge target, so its rows must stay full width
@@ -948,8 +948,8 @@
       // vertical sidebar: the page stays full width and the components that
       // cross the rail/panel shift and shrink around it
       const pad = 24;
-      // anticipation: start the lane this far before the bar's band
-      const lead = 64;
+      // no anticipation: a component moves when the bar is actually on it
+      const lead = 0;
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
       const d = previewSide ? dodgeBox(side)
         : (popup && state.barBox
