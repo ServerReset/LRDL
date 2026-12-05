@@ -40,10 +40,14 @@
   // the hero is made of block lines, not a wrapping paragraph: push each
   // line that the rail meets, so the display type parts around it
   function hugLines(b) {
-    document.querySelectorAll(".hero-title > span").forEach((span) => {
+    // the hero is one block per word (the display face is set that way), and
+    // the italic words live inside an <em>: both must dodge, each on its own.
+    // The words that the rail meets share one indent, so the hugged edge is
+    // straight instead of ragged.
+    const lines = [];
+    let shiftL = 0, shiftR = 0;
+    document.querySelectorAll(".hero-title .rfw").forEach((span) => {
       if (!b) { span.style.removeProperty("transform"); return; }
-      // measure the line's layout box, not its painted (already shifted) box,
-      // or every pass pushes it a little further
       const host = span.offsetParent;
       if (!host) return;
       const base = host.getBoundingClientRect();
@@ -53,10 +57,19 @@
       const oTop = Math.max(top, b.top);
       const oBot = Math.min(bottom, b.bottom);
       if (oBot - oTop <= 2) { span.style.removeProperty("transform"); return; }
-      const intr = b.edge === "left" ? b.right + GAP - left : (left + span.offsetWidth) - (b.left - GAP);
+      const over = getComputedStyle(span).fontStyle === "italic" ? 36 : 12;
+      const intr = b.edge === "left"
+        ? b.right + GAP - left + over
+        : (left + span.offsetWidth) - (b.left - GAP) + over;
       if (intr <= 1) { span.style.removeProperty("transform"); return; }
-      const shift = Math.min(intr, 96);
-      span.style.transform = `translateX(${b.edge === "left" ? shift : -shift}px)`;
+      const shift = Math.min(intr, 120);
+      lines.push(span);
+      if (b.edge === "left") shiftL = Math.max(shiftL, shift);
+      else shiftR = Math.max(shiftR, shift);
+    });
+    const by = b && b.edge === "left" ? shiftL : shiftR;
+    lines.forEach((span) => {
+      span.style.transform = `translateX(${b.edge === "left" ? by : -by}px)`;
     });
   }
 

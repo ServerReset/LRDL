@@ -70,6 +70,9 @@
   function measure() {
     const map = new Map();
     document.querySelectorAll(".rfw").forEach((el) => {
+      // the hero's words have their own line transition (railflow), a FLIP on
+      // top of it would animate the same move twice
+      if (el.closest(".hero-title")) return;
       const b = box(el);
       if (b) map.set(el, b);
     });
