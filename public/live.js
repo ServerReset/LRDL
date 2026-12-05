@@ -20,11 +20,33 @@
     const body = $("[data-chart-body]", el);
     if (!body) return;
     const kind = el.dataset.kind || "bars";
-    if (kind === "line") body.innerHTML = UI.spark({ values: vals, label });
+    // measure the slot, not the page: the line is redrawn at this width, so a
+    // resize changes its resolution instead of stretching one drawing
+    const w = Math.max(140, Math.round(body.clientWidth || 0));
+    if (kind === "line") body.innerHTML = UI.spark({ values: vals, label, width: w, height: 64 });
     else if (kind === "donut") body.innerHTML = UI.donut({ value: vals[vals.length - 1], max: 100, label, unit: "%" });
     else body.innerHTML = UI.bars({ values: vals, label });
     set(el, "[data-chart-value]", fmt(vals[vals.length - 1], unit));
+    el.__series = vals;
+    el.__unit = unit;
+    el.__label = label;
     el.classList.add("is-live");
+    watchChart(el, body);
+  }
+
+  // redraw when the card changes width (the grid reflows, the dock dodges)
+  function watchChart(el, body) {
+    if (body.__ro || !("ResizeObserver" in window)) return;
+    let t = 0, last = Math.round(body.clientWidth || 0);
+    const ro = new ResizeObserver(() => {
+      const w = Math.round(body.clientWidth || 0);
+      if (Math.abs(w - last) < 3) return;
+      last = w;
+      clearTimeout(t);
+      t = setTimeout(() => { if (el.__series) chart(el, el.__series, el.__unit, el.__label); }, 90);
+    });
+    ro.observe(body);
+    body.__ro = ro;
   }
 
   function state(el, text, live) {

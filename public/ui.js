@@ -1125,17 +1125,23 @@
       <div class="dg-foot"><span data-dg-count>${rows.length} rows</span>${sum ? `<span data-dg-sum>${esc(sum)}</span>` : "<span></span>"}</div>
     </div>`;
   };
-  UI.spark = ({ values = [], label = "Trend" } = {}) => {
+  UI.spark = ({ values = [], label = "Trend", width = 0, height = 46 } = {}) => {
     const v = values.map(Number).filter((n) => Number.isFinite(n));
     if (v.length < 2) return "";
     const max = Math.max(...v), min = Math.min(...v), span = max - min || 1;
-    const pts = v.map((n, i) => `${(i / (v.length - 1)) * 100},${28 - ((n - min) / span) * 24 - 2}`).join(" ");
-    const last = v[v.length - 1];
-    const lx = 100, ly = 28 - ((last - min) / span) * 24 - 2;
-    return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" role="img" aria-label="${esc(label)}" data-lrdl>
-      <polygon points="0,28 ${pts} 100,28" aria-hidden="true"></polygon>
-      <polyline points="${pts}" aria-hidden="true"></polyline>
-      <circle class="spark-dot" cx="${lx}" cy="${ly}" r="2.4" aria-hidden="true"></circle>
+    // draw in the chart's own pixels: a fixed 100-unit viewBox stretched to a
+    // 500px card makes the line thicker in one axis; measured width keeps the
+    // stroke round and the shape honest at every size
+    const W = width > 0 ? Math.round(width) : 100;
+    const H = Math.round(height) || 46;
+    const pad = 3;
+    const y = (n) => H - pad - ((n - min) / span) * (H - pad * 2);
+    const pts = v.map((n, i) => `${((i / (v.length - 1)) * W).toFixed(1)},${y(n).toFixed(1)}`).join(" ");
+    const ly = y(v[v.length - 1]).toFixed(1);
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}" data-lrdl>
+      <polygon points="0,${H} ${pts} ${W},${H}" aria-hidden="true"></polygon>
+      <polyline points="${pts}" vector-effect="non-scaling-stroke" aria-hidden="true"></polyline>
+      <circle class="spark-dot" cx="${W}" cy="${ly}" r="2.6" aria-hidden="true"></circle>
     </svg>`;
   };
   UI.bars = ({ values = [], label = "Bars" } = {}) => {

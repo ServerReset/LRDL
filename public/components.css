@@ -1626,6 +1626,7 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 
 /* ── charts: sparkline, bars, donut ───────────────────────────────────── */
 .spark { display: block; width: 100%; height: 46px; overflow: visible; }
+.spark polyline { vector-effect: non-scaling-stroke; }
 .spark polyline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .spark polygon { fill: color-mix(in srgb, var(--sun) 45%, transparent); stroke: none; }
 .spark .spark-dot { fill: var(--rust); stroke: var(--ink); stroke-width: 1.5; }
@@ -1699,6 +1700,7 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 .chart-body { min-height: 52px; display: grid; align-items: end; }
 .chart-body .bars { height: 64px; }
 .chart-body .spark { height: 64px; }
+.chart-body .donut { width: min(110px, 100%); height: auto; }
 .chart-body .donut-wrap { justify-content: flex-start; }
 .chart-note { font: 700 10px/1.2 var(--sans); letter-spacing: 0.06em; color: var(--ink-soft); }
 .chart.is-live .chart-value { color: var(--ink); }
