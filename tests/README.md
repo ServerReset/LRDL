@@ -17,6 +17,7 @@ failure.
 | `reflow.js` | opening the side card splits the page into words and animates every word/component; closing returns them to the same place |
 | `dodgetest.js` | side rail: the page is full width, each component in the rail's band dodges aside and gets narrower; nothing sits in the band; the section number, kicker, title and lead are separate targets while the rule stays put; Dodge content off restores full width |
 | `dodgeswitch.js` | the real settings switch (`#lrdl-dodge`) turns the dodge off/on (measured on the section number), and reduced motion still lands at the same place |
+| `herohug.js` | with a left rail the hero's word-lines it meets share one indent, italics clear the rail, words outside the band stay at x=16; a right rail leaves them alone and the prose floats still wrap |
 | `hugtest.js` | text that already clears the rail is untouched; on the right the heading gets a `rail-push` float (68px wide) and its lines wrap; the push clears while the bar is held and returns on drop |
 | `pickup.js` | picking the rail up floats it, frees the media bar's safe column at once (88 → 22px), and the arrows stay visible; dropping restores the lane |
 | `arrows.js` | the two carousel arrows are ordinary absolutely-positioned components and dodge targets: the one beside the rail moves out by the shared lane while the far one stays put |

@@ -40,9 +40,11 @@
   // the hero is made of block lines, not a wrapping paragraph: push each
   // line that the rail meets, so the display type parts around it
   function hugLines(b) {
-    // the hero is one block per word (the display face is set that way), and
-    // the italic words live inside an <em>: both must dodge, each on its own.
-    // The words that the rail meets share one indent, so the hugged edge is
+    // The hero is one block per word (the display face is set that way) and
+    // the words are left-aligned, so a left rail is the one that cuts into
+    // them; a right rail only meets the empty right half of their boxes.
+    if (b && b.edge !== "left") b = null;
+    // The words the rail meets share one indent, so the hugged edge is
     // straight instead of ragged.
     const lines = [];
     let shiftL = 0, shiftR = 0;
