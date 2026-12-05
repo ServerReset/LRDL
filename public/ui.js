@@ -83,7 +83,7 @@
       ? steps.map((s) => `<button type="button" class="${s.value === value ? "on" : ""}" data-slider-step="${s.value}" data-label="${esc(s.label)}" data-hint="${esc(s.hint || "")}">${esc(s.label)}</button>`).join("")
       : `<span class="slider-end">${min}</span><span class="slider-end">${max}</span>`;
     return `<div class="slider-field ${cls} ${mode}" data-slider data-${mode} data-lrdl id="${id}" data-min="${min}" data-max="${max}">
-      <div class="field-head"><span class="field-label">${esc(label)}</span><b class="diff-value" data-slider-label>${esc(cur.label)}</b></div>
+      <div class="field-head"><span class="field-label">${esc(label)}</span></div>
       <div class="slider-track" data-slider-track style="--pn:${p}" tabindex="0" role="slider" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${value}" aria-label="${esc(label)}">
         <span class="slider-fill" data-slider-fill></span>
         <span class="slider-thumb" data-slider-thumb><span class="slider-bubble" data-slider-bubble>${esc(cur.label)}</span></span>

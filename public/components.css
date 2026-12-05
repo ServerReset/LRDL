@@ -1799,5 +1799,5 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 /* slider polish: no empty hint gap, tidy ends for the dynamic variant */
 .slider-hint:empty { display: none; }
 .slider-field.dynamic .slider-ticks { color: var(--ink); }
-.slider-end { font: 800 9px/1 var(--sans); letter-spacing: 0.06em; opacity: 0.55; }
+.slider-end { font: 800 9px/1 var(--sans); letter-spacing: 0.06em; opacity: 0.75; }
 .slider-field.dynamic .slider-bubble { padding: 2px 8px; }
