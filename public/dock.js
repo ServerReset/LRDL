@@ -68,7 +68,7 @@
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
     let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgeSettleTimer = 0, dodgePending = false, wrapAnimFrom = 0, laneOffTimer = 0;
-    let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null, hugTimer = 0;
+    let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
     const sizeCache = {};   // { vertical: {w,h}, horizontal: {w,h} }
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
@@ -114,13 +114,6 @@
     }
     // a side rail sits against the page column, not out in the far margin:
     // the content wraps around it instead of the rail floating away from it
-    function hugX(edge, w) {
-      const el = document.querySelector(".wrap");
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      if (!r.width) return null;
-      return edge === "left" ? r.left - w - 24 : r.right + 24;
-    }
     function targetFor(edge, w, h) {
       const m = 14;
       const { w: vw, h: vh } = visualBox();
@@ -128,8 +121,8 @@
       let x, y;
       if (edge === "top") { x = s.l + (vw - s.l - s.r - w) / 2; y = s.t + m; }
       else if (edge === "bottom") { x = s.l + (vw - s.l - s.r - w) / 2; y = vh - s.b - h - m; }
-      else if (edge === "left") { const hx = hugX(edge, w); x = hx == null ? s.l + m : hx; y = s.t + (vh - s.t - s.b - h) / 2; }
-      else { const hx = hugX(edge, w); x = hx == null ? vw - s.r - w - m : hx; y = s.t + (vh - s.t - s.b - h) / 2; }
+      else if (edge === "left") { x = s.l + m; y = s.t + (vh - s.t - s.b - h) / 2; }
+      else { x = vw - s.r - w - m; y = s.t + (vh - s.t - s.b - h) / 2; }
       const pad = 8;
       return {
         x: clamp(x, s.l + pad, Math.max(s.l + pad, vw - s.r - w - pad)),
@@ -783,7 +776,7 @@
         for (let p = el.parentElement; p && p !== document.body && p !== wrapEl; p = p.parentElement) {
           // the hero is a composition, not one dodge target: lift to its inner
           // blocks so the masthead can stay at the margin while the copy dodges
-          if (p.classList && (p.classList.contains("header") || p.classList.contains("hero"))) break;
+          if (p.classList && (p.classList.contains("header") || p.classList.contains("hero") || p.classList.contains("stack"))) break;
           if (!isLayoutBox(p)) break;
           carrier = p;
         }
@@ -962,7 +955,6 @@
       // column keeps its edges. Each component still dodges (it owns its own
       // margin), but they dodge together instead of independently.
       let changed = false;
-      let lane = 0;
       const captured = (el, cs) => {
         if (el.__baseReady) return;
         el.__baseML = parseFloat(cs.marginLeft) || 0;
@@ -1003,7 +995,6 @@
         el.__need = side === "left"
           ? Math.max(0, Math.ceil(d.right + pad - left))
           : Math.max(0, Math.ceil(right - (d.left - pad)));
-        if (el.__need > lane) lane = el.__need;
       });
       componentEls.forEach((el) => {
         if (nav.contains(el)) return;
@@ -1013,7 +1004,7 @@
           return;
         }
         if (!el.getBoundingClientRect().width) { if (clearDodge(el)) changed = true; return; }
-        const want = lane;
+        const want = el.__need || 0;
         if (want > 0) {
           dodgeActive = true;
           if (!el.__baseReady) captured(el, getComputedStyle(el));
@@ -1114,10 +1105,6 @@
       resetDodge();
       animateDodge();
       queueSpy();
-      if (isVertical()) {
-        clearTimeout(hugTimer);
-        hugTimer = setTimeout(() => { if (!state.dragging && !state.expanded) recenterBar(false); }, 420);
-      }
 
       if (!animate || DS.motionOff()) {
         moveHighlight(activeNow(), true);

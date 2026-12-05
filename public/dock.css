@@ -384,18 +384,9 @@
 
 /* ── reflow: the page is full width; the sidebar dodges the components ── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); padding-bottom: 26px; }
-/* A side rail takes a lane out of the page: the column is centred in the space
-   beside it, so docking a rail moves the whole page aside — every component,
-   at every width, not only where the column happens to meet the rail. */
-body.has-dock[data-edge="left"]  { --side-lane: calc(var(--rail-lane, 52px) + 16px); padding-left: var(--side-lane); }
-body.has-dock[data-edge="right"] { --side-lane: calc(var(--rail-lane, 52px) + 16px); padding-right: var(--side-lane); }
-html.no-dodge body.has-dock[data-edge="left"] { padding-left: 0; }
-html.no-dodge body.has-dock[data-edge="right"] { padding-right: 0; }
-/* a full-bleed strip still reaches the viewport edge (the rail passes over it) */
-body.has-dock[data-edge="left"] #app > .marquee,
-body.has-dock[data-edge="left"] #app > .v4-marquee { margin-left: calc(-1 * var(--side-lane)); }
-body.has-dock[data-edge="right"] #app > .marquee,
-body.has-dock[data-edge="right"] #app > .v4-marquee { margin-right: calc(-1 * var(--side-lane)); }
+/* With a side rail the page uses the full width: components run under the
+   rail's lane and the ones that meet it dodge aside and get smaller. */
+body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
 
 /* horizontal bars add page space at their edge (no lane, no band in the bar) */
 body.has-dock[data-edge="top"] { padding-top: calc(var(--bar-h, 66px) + 22px + var(--safe-top, 0px)); }

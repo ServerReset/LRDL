@@ -9,6 +9,14 @@
    The index is per-section (passed in), not a counter, so the hero can stay
    unnumbered without shifting everything. */
 .section { counter-reset: grp; }
+/* the rules run the full width of the screen and pass behind the bar */
+.section-head { position: relative; border-top: 0; border-bottom: 0; }
+.section-head::before, .section-head::after {
+  content: ""; position: absolute; left: 50%; width: 100vw; height: 2px;
+  margin-left: -50vw; background: var(--ink); pointer-events: none;
+}
+.section-head::before { top: 0; }
+.section-head::after { bottom: 0; }
 .section-head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
