@@ -133,12 +133,12 @@
     },
     hero(a, kids) {
       const id = a.id ? ` id="${esc(a.id)}"` : "";
-      const eyebrow = a.eyebrow ? `<p class="masthead"><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>` : "";
+      const eyebrow = a.eyebrow ? `<p class="masthead" data-lrdl><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>` : "";
       const actions = a.actions === "0" ? "" : "";
       return `<div class="hero v4-hero"${id} data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">${eyebrow}`
-        + `<h1 class="display hero-title">${rich(a.display || a.title || "")}</h1>`
-        + (a.lead ? `<p class="lede">${rich(a.lead)}</p>` : "")
-        + `<div class="hero-foot">${kids || ""}</div></div></div>`;
+        + `<h1 class="display hero-title" data-lrdl>${rich(a.display || a.title || "")}</h1>`
+        + (a.lead ? `<p class="lede hero-lead" data-lrdl>${rich(a.lead)}</p>` : "")
+        + `<div class="hero-foot" data-lrdl>${kids || ""}</div></div></div>`;
     },
     section(a, kids) {
       const index = a.num || a.index || String(++secNo).padStart(2, "0");
@@ -319,8 +319,6 @@
       el.insertBefore(w, child);
       w.appendChild(child);
     });
-    // every component is its own dodge target (the bar moves it individually)
-    el.querySelectorAll("[data-lrdl]").forEach((n) => n.setAttribute("data-dodge-self", ""));
     // the site runtime: reveal the .rise elements and wire carousel/video controls
     if (window.DS && DS.revealRise) requestAnimationFrame(() => DS.revealRise());
     if (window.UI && UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -333,6 +331,13 @@
   }
 
   /* ── the bits UI does not wire for us ──────────────────────────────── */
+  // keep the dodge in step with the page: the bar re-scans shortly after a scroll
+  let dodgeT = 0;
+  window.addEventListener("scroll", () => {
+    clearTimeout(dodgeT);
+    dodgeT = setTimeout(() => { if (window.__dock && __dock.refresh) __dock.refresh(); }, 120);
+  }, { passive: true });
+
   document.addEventListener("click", (e) => {
     const open = e.target.closest("[data-open-modal]");
     if (open && window.UI && UI.openModal) UI.openModal(open.getAttribute("data-open-modal"));
@@ -358,8 +363,7 @@
     const b = document.body;
     if (b && b.hasAttribute("data-dock") && window.UI && UI.dock && !window.__dock) {
       window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id], .hero[id]" });
-      // side rails pad the page column; individual margins inside grids caused overlaps
-      try { window.__dock.dodge(false); } catch (_) {}
+      setTimeout(() => { try { __dock.refresh(); } catch (_) {} }, 60);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoboot);
