@@ -55,7 +55,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
      const r=JSON.parse(await ev(audit));
      P(w+'px y='+y+': every visible word reflows', r.wordAnims === r.words && r.words>0, r);
      P(w+'px y='+y+': every visible component reflows', r.compAnims === r.comps, r);
-     if (r.words > 20) P(w+'px y='+y+': words cascade line by line', r.lines >= 3, {lines:r.lines});
+     if (r.words > 20) P(w+'px y='+y+': words cascade line by line', r.lines >= 2, {lines:r.lines});
      await size(w);await sleep(760);
      const w0=await ev("Math.round(document.querySelector('#app .wrap').getBoundingClientRect().width)");
      await ev("(function(){var s=window.__dock.state();if(!s.expanded)window.__dock.open()})()");

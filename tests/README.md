@@ -17,6 +17,7 @@ failure.
 | `reflow.js` | opening the side card splits the page into words and animates every word/component; closing returns them to the same place |
 | `dodgetest.js` | side rail: the page is full width, each component in the rail's band dodges aside and gets narrower; nothing sits in the band; the section number, kicker, title and lead are separate targets while the rule stays put; Dodge content off restores full width |
 | `dodgeswitch.js` | the real settings switch (`#lrdl-dodge`) turns the dodge off/on (measured on the section number), and reduced motion still lands at the same place |
+| `pickup.js` | picking the rail up floats it, frees the media bar's safe column at once (88 → 22px), and the arrows stay visible; dropping restores the lane |
 | `arrows.js` | the two carousel arrows are ordinary absolutely-positioned components and dodge targets: the one beside the rail moves out by the shared lane while the far one stays put |
 | `carousel3.js` | one-item gallery is a plain image; the strip runs behind the rail while the current slide stays clear; the arrows float clear of the rail; scrolling past the end wraps (infinite) |
 | `toasts.js` | empty toasts are refused, palette tone names map to the real tones, the badge is an icon (no text bullet), title/line/action/life bar render, the action runs, the stack caps at four |

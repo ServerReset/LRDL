@@ -688,12 +688,15 @@
       // card, the height of a top/bottom bar, and the safe insets
       const railW = cfg.railWidth + 10 + border();
       const cardSide = state.expanded ? state.cardSide : null;
-      const leftLane = cardSide === "left" ? pos.w + 28
+      // a bar in your hand owns no edge: the free strip gets the whole page
+      // back the moment it is picked up (the media bar resizes at once)
+      const held = !!state.floating;
+      const leftLane = held ? 0 : cardSide === "left" ? pos.w + 28
         : (state.edge === "left" ? (state.expanded ? railW : w) + 28 : 0);
-      const rightLane = cardSide === "right" ? pos.w + 28
+      const rightLane = held ? 0 : cardSide === "right" ? pos.w + 28
         : (state.edge === "right" ? (state.expanded ? railW : w) + 28 : 0);
-      const topBar = state.edge === "top" ? (state.barH || h) + 14 : 0;
-      const bottomBar = state.edge === "bottom" ? (state.barH || h) + 14 : 0;
+      const topBar = held ? 0 : state.edge === "top" ? (state.barH || h) + 14 : 0;
+      const bottomBar = held ? 0 : state.edge === "bottom" ? (state.barH || h) + 14 : 0;
       body.style.setProperty("--toast-l", (leftLane + s.l) + "px");
       body.style.setProperty("--toast-r", (rightLane + s.r) + "px");
       body.style.setProperty("--toast-t", (topBar + s.t) + "px");
@@ -1824,6 +1827,7 @@
       preview(edgeUnder(e.clientX, e.clientY));
       // the floating bar no longer owns a lane unless it is over a slot, so
       // re-check on every move: the page must widen (eased) as it leaves
+      applyBody();
       queueAlong();
     }
 
