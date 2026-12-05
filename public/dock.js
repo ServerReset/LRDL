@@ -755,7 +755,7 @@
       // full-bleed strips (the photo carousel) are deliberately under the bar:
       // they must never be shifted or narrowed by the lane
       const all = [...new Set([...document.querySelectorAll(DODGE)])]
-        .filter((el) => !nav.contains(el) && !el.hasAttribute("data-bleed"));
+        .filter((el) => !nav.contains(el) && !el.hasAttribute("data-bleed") && !el.closest(".is-bleed"));
       // A target that sits inside a grid or flex row cannot be shifted on its
       // own: a margin inside a track moves it out of that track and it lands on
       // top of its neighbours. Lift such targets to the nearest layout box that

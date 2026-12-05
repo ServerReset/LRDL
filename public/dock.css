@@ -167,6 +167,11 @@
   padding: 0; border-radius: 50%; background: transparent;
 }
 
+/* a bar with its labels showing does not also need the icons: the labels are
+   the navigation, the icons are the rail/compact fallback (and the bar stays
+   narrower, so it covers less of the page as you scroll) */
+.dock:not(.is-vertical):not(.is-condensed) .dock-icon { display: none; }
+
 /* labels only when they fit: drop to icons, same as a phone */
 .dock.is-condensed .dock-text { display: none; }
 .dock.is-condensed .dock-link,

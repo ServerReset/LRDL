@@ -109,3 +109,10 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 #app .sticker :is(.table-wrap, .steps, .code, .media-player, .file-viewer, .photo-tile, .stat, .seg, .tabs, .disc) {
   box-shadow: none !important;
 }
+
+/* one surface, one shadow: the metrics row is a card like the panels above it */
+#app .metrics { box-shadow: 6px 6px 0 var(--ink) !important; }
+#app .metrics:hover { box-shadow: 6px 6px 0 var(--ink) !important; }
+
+/* the close keeps the same rhythm as the section stack, a touch more air */
+#app .cta { margin-top: 40px; }
