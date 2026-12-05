@@ -1877,6 +1877,8 @@
     });
     function dodgeOn() { return !!cfg.dodge && P.get("dodge") !== "0"; }
     function applyDodgePref() {
+      // the page may key its own layout (the V4 scroll frame) off this pref
+      try { window.dispatchEvent(new Event("lrdl:frame")); } catch (_) {}
       if (!dodgeOn()) {
         clearAllDodges();
         dodgeActive = false;
