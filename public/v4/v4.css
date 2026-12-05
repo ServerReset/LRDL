@@ -82,3 +82,27 @@ body[data-lrdl-side] #app .wrap { transition: padding 0.3s var(--ease); }
 #app .slider-ticks button { color: var(--ink); }
 #app .slider-ticks button.on { color: var(--rust-ink, #b23a14); }
 #app .slider-ticks button { opacity: 1; }
+
+/* one drop shadow for every surface */
+#app .panel, #app .sticker, #app .callout, #app .code, #app .table-wrap,
+#app .photo-tile, #app .media-player, #app .file-viewer, #app .stat,
+#app .cta, #app .seg, #app .tabs, #app .disc, #app .steps,
+#app .carousel-slide, #app .empty-state {
+  box-shadow: 6px 6px 0 var(--ink) !important;
+}
+#app .panel:hover, #app .sticker:hover { box-shadow: 10px 10px 0 var(--ink) !important; }
+
+/* a trail, not a squeezed row: steps read top-to-bottom in any column */
+#app .steps { display: block; padding: 22px 22px 12px; }
+#app .steps::before {
+  left: 39px; right: auto; top: 44px; bottom: 44px;
+  width: 2px; height: auto;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--ink) 30%, transparent),
+    color-mix(in srgb, var(--ink) 10%, transparent));
+}
+#app .steps .step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 11px 0; }
+#app .steps .step + .step { border-top: 0; }
+
+/* bottom air */
+#app { padding-bottom: 56px; }

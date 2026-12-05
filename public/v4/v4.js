@@ -144,7 +144,8 @@
       const index = a.num || a.index || String(++secNo).padStart(2, "0");
       return UI.section({
         id: a.id || "", index, kicker: a.eyebrow || "",
-        title: a.title || "", lead: a.lead || "", body: kids || "",
+        title: a.title || "", lead: a.lead || "",
+        body: kids ? `<div class="stack">${kids}</div>` : "",
         nav: a.nav || "", icon: a.icon || ICONS[secNo % ICONS.length],
       });
     },
@@ -276,7 +277,7 @@
     bottombar(a, kids) {
       return UI.bottombar({ name: a.brand || a.text || "", accent: a.accent || "", href: a.href || "", actions: kids || "", label: a.label || "" });
     },
-    cta(a, kids) { return `<div class="cta"><div class="cta-copy"><b>${rich(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}</div><div class="cta-actions">${kids || ""}</div></div>`; },
+    cta(a, kids) { return `<div class="wrap"><div class="cta"><div class="cta-copy"><b>${rich(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}</div><div class="cta-actions">${kids || ""}</div></div></div>`; },
     divider() { return `<hr class="divider">`; },
     modal(a, kids) {
       const id = a.id || uid("m");
@@ -310,6 +311,14 @@
       el.innerHTML = `<div class="callout"><b>The page did not compile</b><p>${esc(String(err && err.message || err))}</p></div>`;
       return el;
     }
+    // a loose part dropped at page level still aligns with the sections
+    [...el.children].forEach((child) => {
+      if (child.matches(".section, .hero, .v4-head, .marquee, .modal-backdrop, .wrap")) return;
+      const w = document.createElement("div");
+      w.className = "wrap";
+      el.insertBefore(w, child);
+      w.appendChild(child);
+    });
     // every component is its own dodge target (the bar moves it individually)
     el.querySelectorAll("[data-lrdl]").forEach((n) => n.setAttribute("data-dodge-self", ""));
     // the site runtime: reveal the .rise elements and wire carousel/video controls
