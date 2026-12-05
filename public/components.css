@@ -1693,11 +1693,14 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 }
 /* the arrows sit at the page column's edge, pushed further in if the dock
    clears more than the column does (a rail) */
-body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-nav.prev {
-  left: calc(max(var(--bl, 0px), var(--toast-l, 0px), 16px) + 8px);
-}
-body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-nav.next {
-  right: calc(max(var(--br, 0px), var(--toast-r, 0px), 16px) + 8px);
+.carousel-nav.prev { left: calc(max(0px, var(--bl, 0px)) + 8px); }
+.carousel-nav.next { right: calc(max(0px, var(--br, 0px)) + 8px); }
+/* the strip pulls in and out with the bar, and the slides follow it */
+@property --bl { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --br { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --safe-w { syntax: "<length>"; inherits: true; initial-value: 86vw; }
+.carousel.is-bleed {
+  transition: --bl 0.36s var(--spring), --br 0.36s var(--spring), --safe-w 0.36s var(--spring);
 }
 
 .media-player {

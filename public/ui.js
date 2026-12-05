@@ -1233,10 +1233,13 @@
         const bcs = getComputedStyle(document.body);
         const tl = parseFloat(bcs.getPropertyValue("--toast-l")) || 0;
         const tr = parseFloat(bcs.getPropertyValue("--toast-r")) || 0;
-        // the strip stops where the dock's lane starts: its arrows then sit at
-        // the strip's edges instead of floating inside a photo
-        const bl = Math.max(0, Math.round(wr.left), Math.round(tl));
-        const br = Math.max(0, Math.round(vw - wr.right), Math.round(tr));
+        // a side rail ends the strip: the photo stops before the rail instead of
+        // running under it, so the arrows sit at the strip's own edges
+        const railLane = parseFloat(bcs.getPropertyValue("--rail-lane")) || 0;
+        const side = document.body.dataset.lrdlSide || "";
+        const lane = railLane ? railLane + 26 : 0;
+        const bl = Math.round(wr.left) - (side === "left" ? lane : 0);
+        const br = Math.round(vw - wr.right) - (side === "right" ? lane : 0);
         const sl = Math.max(bl, tl, 16);
         const sr = Math.max(br, tr, 16);
         car.style.setProperty("--bl", bl + "px");
