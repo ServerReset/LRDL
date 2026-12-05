@@ -378,7 +378,9 @@
     requestAnimationFrame(() => {
       if (want) app.scrollTop = offset;
       else window.scrollTo(0, offset);
-      try { if (window.__dock && __dock.refresh) __dock.refresh(); } catch (_) {}
+      // after the bar's shape morph (280ms), not on top of it: a refresh
+      // mid-morph cancels the fade and leaves the rail empty
+      setTimeout(() => { try { if (window.__dock && __dock.refresh) __dock.refresh(); } catch (_) {} }, 420);
     });
   }
   window.addEventListener("lrdl:frame", syncShell);

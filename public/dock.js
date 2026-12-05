@@ -1087,7 +1087,7 @@
       const startRadius = getComputedStyle(nav).borderTopLeftRadius;
       const wasV = nav.classList.contains("is-vertical");
       const targetV = isVertical(edge);
-      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
+      cancelSnap();
       fit();
       const endRadius = getComputedStyle(nav).borderTopLeftRadius;
       const w = nav.offsetWidth, h = nav.offsetHeight;
@@ -1110,7 +1110,7 @@
         moveHighlight(activeNow(), true);
         return;
       }
-      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} }
+      cancelSnap();
       if (shapeChange) {
         const faded = [bar, subsEl];
         faded.forEach((el) => { el.style.opacity = "0"; });
@@ -1560,6 +1560,18 @@
     // shell and re-centres it on the pointer, so the bar stays under the finger
     // and its centre never jumps when the box starts at the other size.
     let shapeAnim = null, shapeQueue;
+    // a cancelled shape morph leaves the bar faded and flagged: the next
+    // placement must restore it or the bar renders as an empty pill
+    function settleMorph() {
+      if (!nav.classList.contains("is-morphing") && !(bar && bar.style.opacity)) return;
+      nav.classList.remove("is-morphing");
+      if (bar) bar.style.opacity = "";
+      if (subsEl) subsEl.style.opacity = "";
+    }
+    function cancelSnap() {
+      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
+      settleMorph();
+    }
     function cancelShapeAnim() {
       if (!shapeAnim) return;
       const a = shapeAnim;
@@ -1789,7 +1801,7 @@
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || state.expanded) return;
       stopFollow();
-      if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
+      cancelSnap();
       const r = nav.getBoundingClientRect();
       drag = {
         id: e.pointerId, sx: e.clientX, sy: e.clientY,
@@ -1999,7 +2011,7 @@
       const t = targetFor(state.edge, w, h);
       const sizeChanged = Math.abs(w - pos.w) >= 1 || Math.abs(h - pos.h) >= 1;
       if (sizeChanged && animate && !DS.motionOff()) {
-        if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} }
+        cancelSnap();
         snapAnim = nav.animate([
           { width: from.width + "px", height: from.height + "px" },
           { width: w + "px", height: h + "px" },
