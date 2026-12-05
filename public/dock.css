@@ -390,7 +390,11 @@ body.has-dock[data-edge="top"] #app > .section:first-child { padding-top: 0; }
    column, so the page reflows like a narrower screen instead of every
    component dodging on its own (a margin inside a grid track moves a card out
    of its own track and onto its neighbour). */
-body[data-lrdl-lane] .wrap, body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
+/* an open side *panel* takes its room out of the column; a slim side *rail*
+   does not widen the page — at most widths the column already clears it, and
+   when it does not, the dodge shifts the carriers instead of the whole page
+   jumping wider under the bar */
+body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
 body[data-lrdl-lane] .wrap {
   padding-left: 0; padding-right: 0;
   /* a layout lane shrink/grow must not overshoot: the column would reflow
