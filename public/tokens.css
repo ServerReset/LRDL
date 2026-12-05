@@ -83,7 +83,7 @@
 
   /* type */
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --sans: "Roboto Flex", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* interaction: one lift/press language for every control */
@@ -217,3 +217,5 @@ html[data-palette="newsprint"] {
   --pal-mint: #b7d8b1;
   --pal-plum: #2d2433;
 }
+
+html.standard-fonts { --serif: var(--sans); --mono: var(--sans); }
