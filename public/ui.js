@@ -445,21 +445,42 @@
   // must not silently kill the dock/card animations the user is asking for
   DS.motionOff = () => document.documentElement.classList.contains("no-motion");
 
-  let hapticsOn = !!navigator.vibrate;
-  DS.haptic = (pattern) => {
-    if (!hapticsOn || !("vibrate" in navigator)) return;
-    const p = Array.isArray(pattern) ? pattern : [pattern || 10];
-    try { navigator.vibrate(p); } catch (_) {}
+  /* ── haptics: tiny taps, super-mild bounces, a fast-scroll ticker ─────
+     Opt-out in Settings → Haptics. Desktop ignores vibrate() silently. */
+  let hapticsOn = "vibrate" in navigator;
+  let lastHaptic = 0;
+  DS.haptic = (pattern, minGap = 0) => {
+    if (!hapticsOn || !("vibrate" in navigator)) return false;
+    const now = performance.now();
+    if (minGap && now - lastHaptic < minGap) return false;
+    lastHaptic = now;
+    const p = (Array.isArray(pattern) ? pattern : [pattern == null ? 6 : pattern])
+      .map((n) => Math.max(1, Math.min(14, Math.round(n))));
+    try { navigator.vibrate(p); return true; } catch (_) { return false; }
   };
-  DS.setHaptics = (on) => { hapticsOn = on; };
+  DS.setHaptics = (on) => { hapticsOn = !!on; };
+  DS.hapticsOn = () => hapticsOn;
 
   /* ── toasts ─────────────────────────────────────────────────────────
-     One card per message: a tone badge, a title + line, an optional action, a
-     close, and a life bar. The stack is bottom-anchored by the bar and follows
-     the dock's insets; enter and exit are a grid-row unfold, so the stack
-     closes the gap instead of jumping. Swipe a card sideways to throw it away. */
+     One card per message: a tone icon, a title + line, an optional action, a
+     close and a life bar. The stack lives in the content area, dodges the dock
+     and the side lane, and closes the gap by unfolding a grid row. Tone names
+     from the site's palette (mint, sun, rust, sky) are accepted alongside
+     ok / warn / bad / info. */
   const MAX_TOASTS = 4;
-  const TONE_GLYPH = { ok: "✓", warn: "!", bad: "×", info: "i" };
+  const TONE = { ok: "ok", good: "ok", success: "ok", mint: "ok",
+    warn: "warn", warning: "warn", sun: "warn",
+    bad: "bad", error: "bad", danger: "bad", rust: "bad",
+    info: "info", sky: "info", neutral: "" };
+  const ICON = {
+    ok: '<path d="M5.5 12.6l4.1 4.1L18.8 7.4"/>',
+    warn: '<path d="M12 6.2v7.2"/><circle cx="12" cy="17.6" r="1.35" fill="currentColor" stroke="none"/>',
+    bad: '<path d="M7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6"/>',
+    info: '<circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.1"/><circle cx="12" cy="8" r="1.2" fill="currentColor" stroke="none"/>',
+    "": '<circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>',
+  };
+  const toneOf = (t) => (t == null ? "" : TONE[String(t).toLowerCase()] ?? "");
+  const iconSvg = (tone) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICON[tone]}</svg>`;
   let toastSeq = 0;
 
   function toastHost() {
@@ -471,6 +492,7 @@
       host.setAttribute("role", "region");
       host.setAttribute("aria-label", "Notifications");
       host.setAttribute("aria-live", "polite");
+      host.setAttribute("aria-relevant", "additions");
       bodyOrRoot().appendChild(host);
     }
     // a page that still ships its own #toast keeps it, but we drive the stack
@@ -486,9 +508,8 @@
     el._t = null;
     if (DS.motionOff()) { el.remove(); return; }
     const inner = el.firstElementChild;
-    if (inner && dir) inner.style.setProperty("--toast-exit-x", (dir * 56) + "px");
+    if (inner && dir) inner.style.setProperty("--toast-exit-x", (dir * 64) + "px");
     el.classList.add("is-out");
-    // let the card lean out, then close the row
     setTimeout(() => el.classList.add("collapsing"), 110);
     setTimeout(() => el.remove(), 480);
   }
@@ -517,31 +538,38 @@
     el._t = setTimeout(() => dismissToast(el), Math.max(500, el._left));
   }
 
-  // DS.toast("Saved.") · DS.toast("Saved.", 3000)
-  // DS.toast({ text, title, tone, icon, ms, action: { label, onClick } })
+  // DS.toast("Saved.") · DS.toast({ text, title, tone, ms, action })
+  // tone: ok | warn | bad | info (or mint | sun | rust | sky)
   DS.toast = (msg, ms) => {
     const o = msg && typeof msg === "object" ? msg : { text: msg };
-    const life = o.ms != null ? o.ms : (ms != null ? ms : 3000);
+    const text = o.text != null ? String(o.text) : (o.msg != null ? String(o.msg) : "");
+    const title = o.title ? String(o.title) : "";
+    if (!text && !title) return null;          // never an empty card
+    const tone = toneOf(o.tone ?? o.kind);
+    const life = o.ms != null ? Number(o.ms) : (ms != null ? Number(ms) : (tone === "bad" ? 6000 : 3600));
     const host = toastHost();
 
     const live = [...host.querySelectorAll(".lrdl-toast")].filter((t) => !t._gone);
     if (live.length >= MAX_TOASTS) dismissToast(live[0]);
 
-    const tone = o.tone && TONE_GLYPH[o.tone] ? o.tone : "";
     const el = document.createElement("div");
     el.className = "lrdl-toast" + (tone ? " tone-" + tone : "");
     el.id = "lrdl-toast-" + (++toastSeq);
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
 
     const inner = document.createElement("div");
     inner.className = "toast-inner";
     inner.innerHTML =
-      `<span class="toast-badge" aria-hidden="true">${esc(o.icon || TONE_GLYPH[tone] || "•")}</span>` +
+      `<span class="toast-badge" aria-hidden="true">${iconSvg(tone)}</span>` +
       `<div class="toast-body">` +
-        (o.title ? `<b class="toast-title">${esc(o.title)}</b>` : "") +
-        `<span class="toast-text">${esc(o.text != null ? String(o.text) : "")}</span>` +
+        (title ? `<b class="toast-title">${esc(title)}</b>` : "") +
+        (text ? `<span class="toast-text">${esc(text)}</span>` : "") +
       `</div>` +
       (o.action ? `<button class="toast-act" type="button">${esc(o.action.label || "Undo")}</button>` : "") +
-      `<button class="toast-close" type="button" aria-label="Dismiss">×</button>` +
+      `<button class="toast-close" type="button" aria-label="Dismiss">` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>` +
+      `</button>` +
       (life > 0 ? `<span class="toast-life" aria-hidden="true"></span>` : "");
     el.appendChild(inner);
 
@@ -601,9 +629,7 @@
       // start folded, then unfold on the next frame (no height measurement)
       el.classList.add("collapsing", "is-out");
       void el.offsetHeight;
-      requestAnimationFrame(() => {
-        el.classList.remove("collapsing", "is-out");
-      });
+      requestAnimationFrame(() => el.classList.remove("collapsing", "is-out"));
     }
     if (life > 0) armToast(el, life);
     return el;
@@ -967,12 +993,60 @@
   })();
 
   /* ── haptics on every interactive component (guarded; no-op on desktop) ── */
-  const HAPTIC_SEL = ".btn, .pill, .chip, .tag, .dock-link, .dock-gear, .seg-btn, .segset button, .select-btn, .select-opt, .disc-head, .slider-ticks button, .sheet-close, .tab, .code-copy, button.row, [data-act]";
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(HAPTIC_SEL)) DS.haptic(8); }, true);
+  const HAPTIC_SEL = ".btn, .pill, .chip, .tag, .dock-link, .dock-gear, .seg-btn, .segset button, .select-btn, .select-opt, .disc-head, .slider-ticks button, .sheet-close, .tab, .code-copy, button.row, .carousel-nav, .toast-act, .toast-close, .swatch, .rating button, .pager button, .page-btn, [role=button], [data-act]";
+  const interactive = (el) => !!(el && el.closest &&
+    el.closest(HAPTIC_SEL + ", button, a, input, select, textarea, summary, label"));
+
+  // a tap: mild, once per gesture
+  document.addEventListener("pointerdown", (e) => {
+    if ((e.pointerType === "mouse" && e.button > 0) || !interactive(e.target)) return;
+    DS.haptic(5, 26);
+  }, true);
   document.addEventListener("change", (e) => {
     const t = e.target;
-    if (t && t.matches && t.matches("input[type=checkbox], input[type=radio]")) DS.haptic(10);
+    if (t && t.matches && t.matches("input[type=checkbox], input[type=radio]")) DS.haptic(6, 30);
   }, true);
+
+  // a bounce: the extra-mild tick when a spring settles
+  const BOUNCE = /(^|[-_])(spring|bounce|pop|settle|overshoot|snap|drop)/i;
+  document.addEventListener("animationend", (e) => {
+    if (e.pseudoElement) return;
+    if (BOUNCE.test(e.animationName || "") || e.target.matches?.(".lrdl-toast, .sheet, .modal, .dock")) DS.haptic(3, 55);
+  }, true);
+
+  // fast scroll: a soft Rolodex tick for every notch of the page, plus a firmer
+  // one when a section crosses the middle of the viewport
+  (() => {
+    let loop = 0, lastY = 0, lastT = 0, acc = 0, lastTick = 0, secAt = -1;
+    const NOTCH = 96;
+    const sectionTops = () => [...document.querySelectorAll("#app .section, #app .hero")].map((s) => s.offsetTop);
+    function tick() {
+      loop = 0;
+      const y = scrollY, now = performance.now();
+      const dt = Math.max(8, now - lastT);
+      const dy = Math.abs(y - lastY);
+      const fast = dy / dt > 0.85;
+      if (fast) {
+        acc += dy;
+        if (acc >= NOTCH && now - lastTick > 70) {
+          acc = 0; lastTick = now; DS.haptic(3, 70);
+        }
+        const mid = y + innerHeight * 0.5;
+        const tops = sectionTops();
+        let at = 0;
+        for (let i = 0; i < tops.length; i++) if (tops[i] <= mid) at = i;
+        if (secAt >= 0 && at !== secAt) { DS.haptic(5, 90); lastTick = now; }
+        secAt = at;
+      } else acc = 0;
+      lastY = y; lastT = now;
+      if (dy > 0.5) loop = requestAnimationFrame(tick);
+    }
+    window.addEventListener("scroll", () => {
+      if (loop) return;
+      lastY = scrollY; lastT = performance.now(); acc = 0;
+      loop = requestAnimationFrame(tick);
+    }, { passive: true });
+  })();
 
   /* ── common components (compose with the standard base) ─────────────── */
   UI.divider = ({ label = "", start = false, subtle = false, vertical = false, bare = false } = {}) => {
@@ -1961,7 +2035,7 @@
     const sw = e.target.closest("[data-hex]");
     if (!sw || !sw.classList.contains("swatch")) return;
     const hex = sw.dataset.hex;
-    const done = () => { if (DS.toast) DS.toast({ text: hex + " copied", tone: "ok" }); };
+    const done = () => { if (DS.toast) DS.toast({ text: "Copied to clipboard", tone: "ok" }); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(hex).then(done).catch(done);
     else done();
   });

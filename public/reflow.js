@@ -5,7 +5,7 @@
 (function () {
   const DS = window.DS || (window.DS = {});
   const WORDS = ".display, .h2, .h3, .lede, .section-lead, .section-note, .quote p, .panel p, .sticker p, .chat-msg, .callout p, .empty-state p";
-  const ITEMS = ".panel, .sticker, .stat, .metrics, .callout, .cta, .carousel, .carousel-nav, .media-player, .file-viewer, .empty-state, .seg, .slider-field, .rating, .rating button, .swatches, .swatch, .chat, .timeline, .steps, .code, .table-wrap, .photo-tile, .datagrid, .spark, .bars, .donut-wrap, .pager, .crumbs, .skel, .activity, .btn, .tag, .pill, .chip, .avatar, .metric, .field, .switch, .seg-btn, .tab, .pager button, .crumbs a, .activity li, .dg-row";
+  const ITEMS = ".panel, .sticker, .stat, .metrics, .callout, .cta, .carousel, .media-player, .file-viewer, .empty-state, .seg, .slider-field, .rating, .rating button, .swatches, .swatch, .chat, .timeline, .steps, .code, .table-wrap, .photo-tile, .datagrid, .spark, .bars, .donut-wrap, .pager, .crumbs, .skel, .activity, .btn, .tag, .badge, .pill, .kicker, .masthead, .chip, .avatar, .metric, .field, .switch, .seg-btn, .tab, .pager button, .crumbs a, .activity li, .dg-row";
   let cache = new Map();
   let lastPlay = 0;
   let lastW = 0;
@@ -16,7 +16,11 @@
   }
 
   const SKIP = ".dock, .modal, .toast, .select-menu, .brandbar, pre, code, kbd, samp, textarea, input, select, svg, script, style, .rfw, .sr-only, a, .crumbs";
+  // small type still takes part when it carries the page's structure: the line
+  // numbers, headers and subheaders each react as their own words
+  const SMALL = ".eyebrow, .section-no, .num, .field-label, .table th, .dg th, .mp-kicker, .sheet-kicker, .activity time";
   const sizeOf = new Map();
+  const dispOf = new Map();
   function splitWords() {
     const root = document.getElementById("app") || document.body;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -24,9 +28,15 @@
         const p = node.parentElement;
         if (!p || !node.nodeValue || !/\S/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
         if (p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        const cs = getComputedStyle(p);
+        // text that sits directly in a flex/grid box is laid out as items:
+        // splitting it would space the words apart, so the box itself is the
+        // unit instead (a kicker, a masthead, a badge, a button label)
+        if (/(flex|grid)/.test(cs.display)) return NodeFilter.FILTER_REJECT;
         let fs = sizeOf.get(p);
-        if (fs === undefined) { fs = parseFloat(getComputedStyle(p).fontSize) || 16; sizeOf.set(p, fs); }
-        return fs < 11 ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        if (fs === undefined) { fs = parseFloat(cs.fontSize) || 16; sizeOf.set(p, fs); }
+        if (fs >= 11 || p.closest(SMALL)) return NodeFilter.FILTER_ACCEPT;
+        return NodeFilter.FILTER_REJECT;
       },
     });
     const nodes = [];

@@ -114,11 +114,13 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   P("Dodge content off: the cards return to full width", off.cards.every((c) => (c.lane || 0) === 0) && Math.min(...off.cards.map((c) => c.l)) <= 20, off);
   P("Dodge content on: it dodges again", Math.max(...back.cards.map(c=>c.lane)) > 20 && Math.abs(Math.max(...back.cards.map(c=>c.lane)) - Math.max(...on.cards.map(c=>c.lane))) <= 2, { on: Math.max(...on.cards.map(c=>c.lane)), back: Math.max(...back.cards.map(c=>c.lane)) });
 
-  // the rules are the head's own box: indented, and still while the head dodges
-  const rule = JSON.parse(await ev(`(function(){var h=document.querySelector('#work .section-head');var r=h.getBoundingClientRect();var cs=getComputedStyle(h);
-    return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:cs.borderTopWidth,lane:h.__insetX||0,pad:cs.paddingLeft});})()`));
-  P("the divider is indented, close to full width", rule.l > 0 && rule.r < 1024 && rule.r - rule.l > 960 && rule.border !== "0px", rule);
-  P("and the divider does not move with the bar", Math.abs(rule.l - 16) <= 1 && (rule.lane > 20 ? parseFloat(rule.pad) > 20 : true), rule);
+  // the head's box (the rule) stays still, but its number, kicker, title and
+  // lead are separate targets and each dodges on its own
+  const rule = JSON.parse(await ev(`(function(){var h=document.querySelector('#work .section-head');var r=h.getBoundingClientRect();
+    var kids=['.section-no','.kicker','.h2','.section-lead'].map(function(sel){var e=h.querySelector(sel);return e?{sel:sel,lane:Math.round(e.__insetX||0),l:Math.round(e.getBoundingClientRect().left)}:null});
+    return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:getComputedStyle(h).borderTopWidth,pad:getComputedStyle(h).paddingLeft,kids:kids});})()`));
+  P("the divider stays put and close to full width", Math.abs(rule.l - 16) <= 1 && rule.r - rule.l > 960 && rule.border !== "0px", rule);
+  P("the line number, header and subheader each dodge separately", rule.pad === "0px" && rule.kids.filter(Boolean).every((k) => k.lane > 20), rule);
 
   console.log("FAILS", fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

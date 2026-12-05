@@ -627,13 +627,5 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x var(--dodge-dur) v
   .outline-row.lv3 { padding-left: 22px; }
 }
 
-/* the section head is the divider: keep its box (and its rules) still and
-   push its contents aside instead, so the rules never react to the bar */
-.beside-left.section-head {
-  margin-left: 0 !important; max-width: none !important;
-  padding-left: calc(var(--lane-x, 0px)) !important;
-}
-.beside-right.section-head {
-  margin-right: 0 !important; max-width: none !important;
-  padding-right: calc(var(--lane-x, 0px)) !important;
-}
+/* the section head is not one target: its number, kicker, title and lead each
+   dodge on their own, so every line reacts separately while the rules stay put */

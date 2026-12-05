@@ -757,7 +757,7 @@
     /* ── wrap-around reflow ────────────────────────────────────────── */
     let componentEls = [];
     let dodgeActive = false;
-    const DODGE = "[data-lrdl], .section-head, .section-no, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row";
+    const DODGE = "[data-lrdl], .section-no, .eyebrow, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row";
     function refreshComponents() {
       // never dodge the dock's own content: the settings card lives inside the
       // same element that is the dodge target, so its rows must stay full width
