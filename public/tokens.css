@@ -97,8 +97,12 @@
      the page column and the carousel strip all read the same curve and the
      same duration scale; the curve is a touch softer than the old spring. */
   --bounce: cubic-bezier(0.32, 1.4, 0.62, 1);
+  /* layout + dodge motions use the softer curve: a component settles into its
+     lane instead of snapping at it */
+  --bounce-soft: cubic-bezier(0.26, 1.08, 0.38, 1);
   --bounce-dur: 0.32s;
   --bounce-dur-slow: 0.4s;
+  --dodge-dur: 0.42s;
   --spring: var(--bounce);
   --spring-pop: var(--bounce);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);

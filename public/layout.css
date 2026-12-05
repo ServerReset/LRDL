@@ -56,6 +56,8 @@
 .auto-grid { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 260px)), 1fr)); }
 .auto-grid.g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .auto-grid.g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+/* one rule for every grid child whose box changes with the row */
+.auto-grid > * { transition: width var(--bounce-dur) var(--bounce), height var(--bounce-dur) var(--bounce); }
 
 .stack { display: flex; flex-direction: column; gap: var(--s4); }
 .stack.tight { gap: var(--s2); }

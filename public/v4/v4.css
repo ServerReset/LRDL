@@ -126,14 +126,9 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
    short of the players next to it */
 .auto-grid > .photo-tile { align-self: stretch; aspect-ratio: auto; min-height: 180px; }
 
-/* when a component's own box changes (the dodge narrows it, a panel opens,
-   a tile goes from 4:3 to a row height) it springs instead of snapping */
-#app .panel, #app .sticker, #app .stat, #app .callout, #app .cta, #app .photo-tile,
-#app .media-player, #app .file-viewer, #app .empty-state, #app .table-wrap, #app .seg {
-  transition: max-width var(--bounce-dur) var(--bounce), margin var(--bounce-dur) var(--bounce), width var(--bounce-dur) var(--bounce), height var(--bounce-dur) var(--bounce);
-}
+
 
 /* the page column itself springs between "full width with a rail" and the
    narrower column, so the whole page reflows with an animation instead of a
    snap when the bar moves from a side to an edge */
-#app .wrap, .v4-hero .wrap { transition: width var(--bounce-dur) var(--bounce); }
+#app .wrap, .v4-hero .wrap { transition: width var(--dodge-dur) var(--bounce-soft); }

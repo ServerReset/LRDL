@@ -404,6 +404,21 @@
   /* ── shared runtime ─────────────────────────────────────────────────── */
   const DS = { esc, clamp, UI, reduce };
 
+  /* one motion source for CSS and JS: the dock's Web Animations read the same
+     curve and durations the stylesheet uses, so nothing has a private spring */
+  DS.motion = (() => {
+    const cs = getComputedStyle(document.documentElement);
+    const get = (n, f) => (cs.getPropertyValue(n) || "").trim() || f;
+    const ms = (n, f) => Math.round((parseFloat(get(n, "")) || parseFloat(f)) * 1000);
+    return {
+      bounce: get("--bounce", "cubic-bezier(0.32,1.4,0.62,1)"),
+      soft: get("--bounce-soft", "cubic-bezier(0.26,1.08,0.38,1)"),
+      dur: ms("--bounce-dur", "0.32s"),
+      durSlow: ms("--bounce-dur-slow", "0.4s"),
+      dodge: ms("--dodge-dur", "0.42s"),
+    };
+  })();
+
   // the app's own Reduce motion switch is the control; an OS preference alone
   // must not silently kill the dock/card animations the user is asking for
   DS.motionOff = () => document.documentElement.classList.contains("no-motion");

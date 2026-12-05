@@ -47,6 +47,7 @@
     cfg.cardSides = Object.assign({ top: "left", bottom: "right", left: "left", right: "right" }, config.cardSides || {});
 
     const P = DS.prefs;
+    const M = DS.motion || { soft: "cubic-bezier(0.26,1.08,0.38,1)", bounce: "cubic-bezier(0.32,1.4,0.62,1)" };
 
     /* ── state ─────────────────────────────────────────────────────── */
     const state = {
@@ -567,7 +568,7 @@
           if (nowNo.textContent !== txt && !DS.motionOff() && nowNo.parentElement) {
             nowNo.parentElement.animate(
               [{ transform: "translateY(-3px)", opacity: 0.4 }, { transform: "none", opacity: 1 }],
-              { duration: 240, easing: "cubic-bezier(0.22, 0.9, 0.3, 1)" }
+              { duration: 240, easing: M.soft }
             );
           }
           nowNo.textContent = txt;
@@ -1040,7 +1041,7 @@
         if (Math.abs(toW - fromW) > 0.5) {
           if (wrap.__wrapAnim) { try { wrap.__wrapAnim.cancel(); } catch (_) {} }
           wrap.__wrapAnim = wrap.animate([{ width: fromW + "px" }, { width: toW + "px" }],
-            { duration: ms, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+            { duration: ms, easing: M.soft });
           wrap.__wrapAnim.onfinish = () => { if (wrap.__wrapAnim) wrap.__wrapAnim = null; };
         }
       }
@@ -1110,14 +1111,14 @@
         snapAnim = nav.animate([
           { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)`, borderRadius: startRadius },
           { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },
-        ], { duration: 280, easing: "cubic-bezier(0.3, 1.12, 0.4, 1)", fill: "both" });
+        ], { duration: 280, easing: M.soft, fill: "both" });
         snapAnim.onfinish = () => {
           try { snapAnim.cancel(); } catch (_) {}
           snapAnim = null;
           nav.classList.remove("is-morphing");
           faded.forEach((el) => { el.style.opacity = ""; });
           bar.animate([{ opacity: 0, transform: "scale(0.985)" }, { opacity: 1, transform: "scale(1)" }],
-            { duration: 180, easing: "cubic-bezier(0.3, 1.2, 0.4, 1)" });
+            { duration: 180, easing: M.bounce });
           moveHighlight(activeNow(), true);
           layoutAlong();
         };
@@ -1126,7 +1127,7 @@
       snapAnim = nav.animate([
         { transform: `translate(${from.left}px, ${from.top}px)` },
         { transform: `translate(${t.x}px, ${t.y}px)` },
-      ], { duration: 360, easing: "cubic-bezier(0.3, 1.12, 0.4, 1)", fill: "both" });
+      ], { duration: 360, easing: M.soft, fill: "both" });
       snapAnim.onfinish = () => {
         try { snapAnim.cancel(); } catch (_) {}
         snapAnim = null;
@@ -1216,7 +1217,7 @@
       cardMove = nav.animate([
         { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 300, easing: "cubic-bezier(0.34, 1.52, 0.5, 1)", fill: "both" });
+      ], { duration: 300, easing: M.soft, fill: "both" });
       cardMove.onfinish = () => {
         try { cardMove.cancel(); } catch (_) {}
         cardMove = null;
@@ -1330,11 +1331,11 @@
       cardAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", borderRadius: startRadius },
         { width: card.w + "px", height: card.h + "px", borderRadius: "22px" },
-      ], { duration: 340, easing: "cubic-bezier(0.34, 1.5, 0.64, 1)", fill: "both" });
+      ], { duration: 340, easing: M.soft, fill: "both" });
       cardMove = nav.animate([
         { transform: `translate(${from.left}px, ${from.top}px)` },
         { transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 380, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "both" });
+      ], { duration: 380, easing: M.soft, fill: "both" });
       settledTimer = setTimeout(() => nav.classList.add("is-settled"), 70);
       // the lane reflow moves the page headings; wait for it before deciding
       // which row is current and scrolling the list to it
@@ -1384,7 +1385,7 @@
       cardAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)` },
-      ], { duration: 300, easing: "cubic-bezier(0.34, 1.5, 0.64, 1)", fill: "both" });
+      ], { duration: 300, easing: M.soft, fill: "both" });
       cardAnim.onfinish = () => {
         try { cardAnim.cancel(); } catch (_) {}
         cardAnim = null;
@@ -1457,7 +1458,7 @@
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
         { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: endRadius },
-      ], { duration: 340, easing: "cubic-bezier(0.34, 1.45, 0.64, 1)", fill: "both" });
+      ], { duration: 340, easing: M.soft, fill: "both" });
       // the page expands in step with the collapsing shell
       if (document.body.dataset.lrdlLane) {
         // closing onto a side rail keeps that rail's clearance reserved for the
@@ -2007,7 +2008,7 @@
         snapAnim = nav.animate([
           { width: from.width + "px", height: from.height + "px" },
           { width: w + "px", height: h + "px" },
-        ], { duration: 170, easing: "cubic-bezier(0.3, 1.1, 0.4, 1)" });
+        ], { duration: 170, easing: M.soft });
         snapAnim.onfinish = () => { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; };
       }
       pos.w = w; pos.h = h;
