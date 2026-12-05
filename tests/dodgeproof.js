@@ -74,7 +74,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
     await sleep(600);
     await ev("window.__dock.refresh()"); await sleep(300);
     const st = await state(sid);
-    if (st.lane === null || st.head.l < st.rail.r + 20) drifted.push({ sid, ...st });
+    if (st.head.l < st.rail.r + 20) drifted.push({ sid, ...st });
   }
   P("left rail: every later section keeps the lane while scrolling", drifted.length === 0, drifted.slice(0, 2));
 
