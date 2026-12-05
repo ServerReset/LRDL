@@ -1695,8 +1695,9 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 }
 /* the arrows sit at the page column's edge, pushed further in if the dock
    clears more than the column does (a rail) */
-.carousel-nav.prev { left: calc(max(0px, var(--bl, 0px)) + 8px); }
-.carousel-nav.next { right: calc(max(0px, var(--br, 0px)) + 8px); }
+/* the arrows live in the safe column, so they step in when a rail does */
+.carousel-nav.prev { left: calc(var(--safe-l, 0px) + 8px); }
+.carousel-nav.next { right: calc(var(--safe-r, 0px) + 8px); }
 /* the strip pulls in and out with the bar, and the slides follow it */
 @property --bl { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --br { syntax: "<length>"; inherits: true; initial-value: 0px; }
@@ -1801,3 +1802,11 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 .slider-field.dynamic .slider-ticks { color: var(--ink); }
 .slider-end { font: 800 9px/1 var(--sans); letter-spacing: 0.06em; opacity: 0.75; }
 .slider-field.dynamic .slider-bubble { padding: 2px 8px; }
+
+/* a one-item gallery is a plain image: no track, no arrows, full column */
+.carousel.solo { display: block; }
+.carousel.solo .carousel-slide {
+  width: 100%; max-width: 100%; height: auto;
+  aspect-ratio: var(--ar, 1.6); border-radius: var(--r-lg, 28px);
+}
+.carousel.solo .carousel-slide img { width: 100%; height: 100%; object-fit: cover; }

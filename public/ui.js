@@ -1140,7 +1140,7 @@
     : "image";
 
   UI.photoCarousel = ({ id = "", items = [], label = "Media" } = {}) => {
-    const slides = items.map((it, i) => {
+    const slideFor = (it, i) => {
       const kind = it.type || (it.html ? "custom" : MEDIA_KIND(it.src));
       const ratio = it.ratio ? ` style="--ar:${Number(it.ratio).toFixed(4)}"` : "";
       const cap = it.label || it.meta
@@ -1180,7 +1180,12 @@
       const data = kind === "audio" ? ' style="--ar:1"' : ratio;
       const pano = kind !== "audio" && Number(it.ratio) > 1.9 ? " is-pano" : "";
       return `<figure class="carousel-slide is-${kind}${i === 0 ? " is-first" : ""}${pano}"${data}>${body}${kind === "audio" ? "" : cap}</figure>`;
-    }).join("");
+    };
+    // one item is just an image: no arrows, no track, no looping machinery
+    if (items.length < 2) {
+      return `<div class="carousel solo"${id ? ` id="${esc(id)}"` : ""} data-lrdl>${items.map(slideFor).join("")}</div>`;
+    }
+    const slides = items.map(slideFor).join("");
     return `<div class="carousel"${id ? ` id="${esc(id)}"` : ""} data-carousel data-lrdl>
       <div class="carousel-track" role="region" aria-label="${esc(label)}" tabindex="0">${slides}</div>
       <button class="carousel-nav prev" type="button" data-carousel-prev aria-label="Previous">
@@ -1257,13 +1262,11 @@
         const bcs = getComputedStyle(document.body);
         const tl = parseFloat(bcs.getPropertyValue("--toast-l")) || 0;
         const tr = parseFloat(bcs.getPropertyValue("--toast-r")) || 0;
-        // a side rail ends the strip: the photo stops before the rail instead of
-        // running under it, so the arrows sit at the strip's own edges
-        const railLane = parseFloat(bcs.getPropertyValue("--rail-lane")) || 0;
-        const side = document.body.dataset.lrdlSide || "";
-        const lane = railLane ? railLane + 26 : 0;
-        const bl = Math.round(wr.left) - (side === "left" ? lane : 0);
-        const br = Math.round(vw - wr.right) - (side === "right" ? lane : 0);
+        // the strip runs to the viewport edges (and behind a side rail); the
+        // safe column below keeps the *current* slide clear of the bar while
+        // its neighbours pass behind it
+        const bl = Math.max(0, Math.round(wr.left));
+        const br = Math.max(0, Math.round(vw - wr.right));
         const sl = Math.max(bl, tl, 16);
         const sr = Math.max(br, tr, 16);
         car.style.setProperty("--bl", bl + "px");
