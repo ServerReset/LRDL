@@ -51,10 +51,10 @@
   .v4-head-nav { width: 100%; gap: 14px; }
   .v4-hero .display { max-width: none; }
 }
-.v4-callout { background-color: var(--sun) !important; background-image: none !important; color: #17140f; }
+.v4-callout { background-color: color-mix(in srgb, var(--sun) 60%, var(--tint-base)) !important; background-image: none !important; color: #17140f; }
 .v4-callout b, .v4-callout p, .v4-callout a { color: #17140f; }
 .v4-callout a { font-weight: 700; }
-#app .cta { background-color: var(--sun) !important; background-image: none !important; color: #17140f; border: 3px solid var(--ink); box-shadow: var(--lift); }
+#app .cta { background-color: color-mix(in srgb, var(--sun) 60%, var(--tint-base)) !important; background-image: none !important; color: #17140f; border: 3px solid var(--ink); box-shadow: var(--lift); }
 #app .cta b, #app .cta p { color: #17140f; }
 #app .cta .btn-ghost { color: #17140f; border-color: #17140f; }
 section[id], .hero[id] { scroll-margin-top: 112px; }

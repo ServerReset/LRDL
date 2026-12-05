@@ -1427,26 +1427,26 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 }
 /* toned surfaces keep their colour identity as a translucent tint */
 .stat {
-  background-color: color-mix(in srgb, var(--mint) 30%, var(--tint-base)) !important;
+  background-color: color-mix(in srgb, var(--mint) 55%, var(--tint-base)) !important;
   background-image: var(--glass-sheen) !important;
   -webkit-backdrop-filter: var(--glass-blur) !important;
   backdrop-filter: var(--glass-blur) !important;
   color: var(--on-bright);
 }
-.stat-rust { background-color: color-mix(in srgb, var(--rust) 30%, var(--tint-base)) !important; color: var(--on-bright); }
-.stat-sun { background-color: color-mix(in srgb, var(--sun) 32%, var(--tint-base)) !important; color: var(--on-bright); }
-.stat-sky { background-color: color-mix(in srgb, var(--sky) 30%, var(--tint-base)) !important; color: var(--on-bright); }
+.stat-rust { background-color: color-mix(in srgb, var(--rust) 55%, var(--tint-base)) !important; color: var(--on-bright); }
+.stat-sun { background-color: color-mix(in srgb, var(--sun) 55%, var(--tint-base)) !important; color: var(--on-bright); }
+.stat-sky { background-color: color-mix(in srgb, var(--sky) 55%, var(--tint-base)) !important; color: var(--on-bright); }
 .sticker {
   background-color: var(--glass) !important;
   background-image: var(--glass-sheen) !important;
   -webkit-backdrop-filter: var(--glass-blur) !important;
   backdrop-filter: var(--glass-blur) !important;
 }
-.sticker:nth-child(3n+1) { background-color: color-mix(in srgb, var(--sky) 30%, var(--tint-base)) !important; }
-.sticker:nth-child(3n+2) { background-color: color-mix(in srgb, var(--mint) 30%, var(--tint-base)) !important; }
-.sticker:nth-child(3n) { background-color: color-mix(in srgb, var(--sun) 30%, var(--tint-base)) !important; }
+.sticker:nth-child(3n+1) { background-color: color-mix(in srgb, var(--sky) 55%, var(--tint-base)) !important; }
+.sticker:nth-child(3n+2) { background-color: color-mix(in srgb, var(--mint) 55%, var(--tint-base)) !important; }
+.sticker:nth-child(3n) { background-color: color-mix(in srgb, var(--sun) 55%, var(--tint-base)) !important; }
 .cta {
-  background-color: color-mix(in srgb, var(--sun) 30%, var(--tint-base)) !important;
+  background-color: color-mix(in srgb, var(--sun) 55%, var(--tint-base)) !important;
   background-image: var(--glass-sheen) !important;
   -webkit-backdrop-filter: var(--glass-blur) !important;
   backdrop-filter: var(--glass-blur) !important;
