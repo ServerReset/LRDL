@@ -1789,3 +1789,15 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
    a contrast check that stops at the clipping box otherwise reads the page
    background through it */
 .marquee-track { background: var(--sun); }
+
+/* a segmented group sizes to its options instead of casting a shadow over
+   empty grid tracks */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-btn { flex: 0 0 auto; }
+.seg-intent { display: grid; grid-template-columns: 1fr 1fr; width: fit-content; }
+
+/* slider polish: no empty hint gap, tidy ends for the dynamic variant */
+.slider-hint:empty { display: none; }
+.slider-field.dynamic .slider-ticks { color: var(--ink); }
+.slider-end { font: 800 9px/1 var(--sans); letter-spacing: 0.06em; opacity: 0.55; }
+.slider-field.dynamic .slider-bubble { padding: 2px 8px; }

@@ -202,10 +202,15 @@
     },
     progress(a) { return UI.progress({ value: Number(a.value) || 0, label: a.label || "", id: a.id || uid("pr") }); },
     slider(a) {
-      const labels = (a.steps || "0|25|50|75|100").split("|").map((s) => s.trim());
-      const steps = labels.map((label, i) => ({ value: Math.round((i / (labels.length - 1)) * 100), label, hint: "" }));
+      // fixed: the thumb snaps to the named stops; dynamic: continuous 0-100
+      const labels = String(a.steps || "").split("|").map((s) => s.trim()).filter(Boolean);
+      const fixed = labels.length > 1 || a.fixed;
+      const steps = fixed
+        ? labels.map((label, i) => ({ value: Math.round((i / (labels.length - 1)) * 100), label, hint: "" }))
+        : [];
       return UI.slider({ id: a.id || uid("sl"), inputId: uid("slv"), name: a.name || "", min: 0, max: 100,
-        value: Math.max(0, Math.min(100, Number(a.value) || 0)), label: a.label || "", steps });
+        value: Math.max(0, Math.min(100, Number(a.value) || 0)), label: a.label || "",
+        steps, variant: fixed ? "fixed" : "dynamic" });
     },
     fold(a, kids) { return UI.fold({ id: a.id || uid("d"), title: a.title || a.text || "", body: kids || "", open: a.open === "1" }); },
     tabs(a, kids, n) {

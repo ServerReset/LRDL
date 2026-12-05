@@ -72,18 +72,23 @@
     </div>`;
   };
 
-  UI.slider = ({ id, inputId, name, min = 1, max = 5, value = 1, label = "difficulty", steps = [], cls = "" }) => {
-    const cur = steps.find((s) => s.value === value) || steps[0] || { value, label: String(value), hint: "" };
+  // Two variants, one component:
+  //   fixed   — the value snaps to the labelled stops (and the ticks pick them)
+  //   dynamic — continuous, the bubble is the live number
+  UI.slider = ({ id, inputId, name, min = 1, max = 5, value = 1, label = "difficulty", steps = [], cls = "", variant = "" }) => {
+    const mode = variant || (steps.length > 1 ? "fixed" : "dynamic");
+    const cur = steps.find((s) => s.value === value) || { value, label: String(value), hint: "" };
     const p = (value - min) / (max - min);
-    return `<div class="slider-field ${cls}" data-slider data-lrdl id="${id}" data-min="${min}" data-max="${max}">
+    const ticks = mode === "fixed"
+      ? steps.map((s) => `<button type="button" class="${s.value === value ? "on" : ""}" data-slider-step="${s.value}" data-label="${esc(s.label)}" data-hint="${esc(s.hint || "")}">${esc(s.label)}</button>`).join("")
+      : `<span class="slider-end">${min}</span><span class="slider-end">${max}</span>`;
+    return `<div class="slider-field ${cls} ${mode}" data-slider data-${mode} data-lrdl id="${id}" data-min="${min}" data-max="${max}">
       <div class="field-head"><span class="field-label">${esc(label)}</span><b class="diff-value" data-slider-label>${esc(cur.label)}</b></div>
       <div class="slider-track" data-slider-track style="--pn:${p}" tabindex="0" role="slider" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${value}" aria-label="${esc(label)}">
         <span class="slider-fill" data-slider-fill></span>
         <span class="slider-thumb" data-slider-thumb><span class="slider-bubble" data-slider-bubble>${esc(cur.label)}</span></span>
       </div>
-      <div class="slider-ticks">
-        ${steps.map((s) => `<button type="button" class="${s.value === value ? "on" : ""}" data-slider-step="${s.value}" data-label="${esc(s.label)}" data-hint="${esc(s.hint || "")}">${esc(s.label)}</button>`).join("")}
-      </div>
+      <div class="slider-ticks">${ticks}</div>
       <p class="slider-hint" data-slider-hint>${esc(cur.hint || "")}</p>
       <input type="hidden" id="${inputId}" name="${name}" value="${value}">
     </div>`;
@@ -183,7 +188,11 @@
   function setSlider(el, value, fire = true) {
     if (!el) return;
     const { min, max, input } = sliderState(el);
-    const v = clamp(Math.round(value), min, max);
+    let v = clamp(Math.round(value), min, max);
+    if (el.hasAttribute("data-fixed")) {
+      const stops = [...el.querySelectorAll("[data-slider-step]")].map((b) => Number(b.dataset.sliderStep));
+      if (stops.length) v = stops.reduce((a, b) => (Math.abs(b - value) < Math.abs(a - value) ? b : a), stops[0]);
+    }
     const p = (v - min) / (max - min);
     el.querySelector("[data-slider-track]").style.setProperty("--pn", p);
     el.querySelector("[data-slider-track]").setAttribute("aria-valuenow", v);

@@ -83,7 +83,7 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 /* one drop shadow for every surface */
 #app .panel, #app .sticker, #app .callout, #app .code, #app .table-wrap,
 #app .photo-tile, #app .media-player, #app .file-viewer, #app .stat,
-#app .cta, #app .seg, #app .tabs, #app .disc, #app .steps,
+#app .cta, #app .disc, #app .steps,
 #app .carousel-slide, #app .empty-state {
   box-shadow: 6px 6px 0 var(--ink) !important;
 }
