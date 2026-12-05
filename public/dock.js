@@ -770,17 +770,9 @@
       };
       const carriers = new Set();
       all.forEach((el) => {
-        let carrier = el;
-        // `data-dodge-self` opts out of the lift: this component moves alone
-        if (el.hasAttribute("data-dodge-self")) { carriers.add(el); return; }
-        for (let p = el.parentElement; p && p !== document.body && p !== wrapEl; p = p.parentElement) {
-          // the hero is a composition, not one dodge target: lift to its inner
-          // blocks so the masthead can stay at the margin while the copy dodges
-          if (p.classList && (p.classList.contains("header") || p.classList.contains("hero") || p.classList.contains("stack"))) break;
-          if (!isLayoutBox(p)) break;
-          carrier = p;
-        }
-        carriers.add(carrier);
+        // every component is its own dodge target: a grid row full of cards
+        // does not move as one block, each card moves when it meets the rail
+        carriers.add(el);
       });
       // drop carriers nested inside another carrier: moving the outer one
       // already moves them
