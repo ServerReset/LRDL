@@ -156,14 +156,14 @@
     panel(a, kids) { return panel(a, kids); },
     card(a, kids) {
       if (a.img) {
-        return `<article class="panel v4-card">${UI.media({ src: a.img, alt: a.alt || a.title || "", ratio: a.ratio || "4 / 3" })}`
+        return `<article class="panel v4-card" data-lrdl>${UI.media({ src: a.img, alt: a.alt || a.title || "", ratio: a.ratio || "4 / 3" })}`
           + `<div class="v4-card-body">${a.title ? `<h3 class="h3">${esc(a.title)}</h3>` : ""}`
           + (a.text ? `<p>${rich(a.text)}</p>` : "") + (a.meta ? `<span class="meta">${esc(a.meta)}</span>` : "") + (kids || "") + `</div></article>`;
       }
       return UI.card({ variant: "work", num: a.num || "", title: a.title || "", body: a.text || "", links: a.href ? [{ href: a.href, label: a.link || "Open" }] : [] });
     },
     sticker(a, kids) { return UI.card({ variant: "work", num: a.num || "", title: a.title || (a.body ? "" : a.text) || "", body: a.body || (a.title ? a.text : "") || "", links: a.href ? [{ href: a.href, label: a.link || "Open" }] : [], cls: "sticker" }); },
-    callout(a, kids) { return `<div class="callout v4-callout"><b>${esc(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div>`; },
+    callout(a, kids) { return `<div class="callout v4-callout" data-lrdl><b>${esc(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div>`; },
     alert(a) { return UI.alert({ tone: a.tone || "info", title: a.title || "", body: a.text || "" }); },
     btn(a) { return btn(a, a.text || a.label || ""); },
     link(a) { return `<a class="v4-link" href="${esc(a.href || "#")}">${esc(a.text || a.label || "")}</a>`; },
@@ -227,10 +227,10 @@
       return UI.table({ head, rows });
     },
     quote(a) { return UI.quote({ text: a.text || "", cite: a.cite || "" }); },
-    metrics(a, kids) { return `<div class="metrics">${kids}</div>`; },
+    metrics(a, kids) { return `<div class="metrics" data-lrdl>${kids}</div>`; },
     metric(a) { return `<div class="metric"><b>${esc(a.value || "")}</b><span>${esc(a.label || "")}</span></div>`; },
     stat(a) { return UI.stat({ label: a.label || "", value: a.value || 0, tone: a.tone || "mint" }); },
-    steps(a, kids) { return `<ol class="steps">${kids}</ol>`; },
+    steps(a, kids) { return `<ol class="steps" data-lrdl>${kids}</ol>`; },
     step(a) { return `<li class="step"><span class="step-num" aria-hidden="true"></span><div><b>${esc(a.title || a.text || "")}</b>${a.body ? `<p>${esc(a.body)}</p>` : ""}</div></li>`; },
     code(a) { return UI.code({ code: a.text || "", lang: a.lang || "", copy: a.copy !== "0" }); },
     list(a, kids) { return `<ul class="list">${kids || ""}</ul>`; },
@@ -277,7 +277,7 @@
     bottombar(a, kids) {
       return UI.bottombar({ name: a.brand || a.text || "", accent: a.accent || "", href: a.href || "", actions: kids || "", label: a.label || "" });
     },
-    cta(a, kids) { return `<div class="wrap"><div class="cta"><div class="cta-copy"><b>${rich(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}</div><div class="cta-actions">${kids || ""}</div></div></div>`; },
+    cta(a, kids) { return `<div class="wrap"><div class="cta" data-lrdl><div class="cta-copy"><b>${rich(a.title || "")}</b>${a.text ? `<p>${rich(a.text)}</p>` : ""}</div><div class="cta-actions">${kids || ""}</div></div></div>`; },
     divider() { return `<hr class="divider">`; },
     modal(a, kids) {
       const id = a.id || uid("m");
