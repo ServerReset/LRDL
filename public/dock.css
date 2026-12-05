@@ -427,11 +427,11 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
    transition on the variable is not.) */
 @property --lane-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --lane-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
-.lrdl-lane-target { transition: --lane-x 0.22s var(--ease), --lane-y 0.22s var(--ease); }
+.lrdl-lane-target { transition: --lane-x 0.34s var(--spring), --lane-y 0.34s var(--spring); }
 /* while a panel is collapsing, the lane is tracked frame by frame and must not
    ease on top of that (it would overshoot the final column) */
 body.lane-tracking .lrdl-lane-target { transition: none !important; }
-html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.38s var(--ease), --lane-y 0.38s var(--ease); }
+html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x 0.46s var(--spring), --lane-y 0.46s var(--spring); }
 .beside-left {
   margin-left: calc(var(--base-ml, 0px) + var(--lane-x, 0px)) !important;
   max-width: min(var(--base-max, 100%), calc(100% - var(--lane-x, 0px))) !important;

@@ -45,6 +45,9 @@
   /* ── 3. derived (computed — never hand-set) ─────────────────────────── */
   --on-ink: var(--paper);                       /* text on ink fills */
   --on-bright: #15130f;                         /* text on sun/mint/sky */
+  /* the opaque base a tint is mixed into: pastel cards stay pastel in dark
+     mode instead of turning into muddy dark versions of themselves */
+  --tint-base: #f8f3e7;
   --on-accent: #fffdf8;                         /* text on accent fills */
   --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
   --hairline-soft: color-mix(in srgb, var(--ink) 9%, transparent);

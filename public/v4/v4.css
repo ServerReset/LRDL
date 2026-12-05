@@ -125,3 +125,10 @@ section[id], .hero[id] { scroll-margin-top: 112px; }
 /* tiles in a row share the row's height: a lone 4:3 photo used to sit 50px
    short of the players next to it */
 .auto-grid > .photo-tile { align-self: stretch; aspect-ratio: auto; min-height: 180px; }
+
+/* when a component's own box changes (the dodge narrows it, a panel opens,
+   a tile goes from 4:3 to a row height) it springs instead of snapping */
+#app .panel, #app .sticker, #app .stat, #app .callout, #app .cta, #app .photo-tile,
+#app .media-player, #app .file-viewer, #app .empty-state, #app .table-wrap, #app .seg {
+  transition: max-width 0.34s var(--spring), margin 0.34s var(--spring), width 0.34s var(--spring), height 0.34s var(--spring);
+}
