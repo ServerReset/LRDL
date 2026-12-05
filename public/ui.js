@@ -203,19 +203,25 @@
     const bub = el.querySelector("[data-slider-bubble]");
     const h = el.querySelector("[data-slider-hint]");
     if (lab) lab.textContent = label;
+    const inHand = el.classList.contains("is-dragging");
     if (bub) {
       bub.textContent = label;
       bub.classList.toggle("at-min", p < 0.08);
       bub.classList.toggle("at-max", p > 0.92);
-      bub.classList.remove("pop");
-      void bub.offsetWidth;
-      bub.classList.add("pop");
+      // restarting the pop forces a layout; while dragging it is off anyway
+      if (!inHand) {
+        bub.classList.remove("pop");
+        void bub.offsetWidth;
+        bub.classList.add("pop");
+      }
     }
     if (h && h.textContent !== hint) {
       h.textContent = hint;
-      h.classList.remove("swap");
-      void h.offsetWidth;
-      h.classList.add("swap");
+      if (!inHand) {
+        h.classList.remove("swap");
+        void h.offsetWidth;
+        h.classList.add("swap");
+      }
     }
     el.querySelectorAll("[data-slider-step]").forEach((b) => b.classList.toggle("on", Number(b.dataset.sliderStep) === v));
     const changed = Number(input.value) !== v;
@@ -227,12 +233,23 @@
     }
   }
 
-  function sliderFromPointer(track, clientX) {
+  // one value update per animation frame: a pointer can fire 200+ moves a
+  // second, and each update writes styles and dispatches input/change
+  let sliderPoint = null, sliderRaf = 0;
+  function flushSliderPoint() {
+    sliderRaf = 0;
+    if (!sliderPoint) return;
+    const { track, clientX } = sliderPoint;
+    sliderPoint = null;
     const el = track.closest("[data-slider]");
     const { min, max } = sliderState(el);
     const r = track.getBoundingClientRect();
     const p = clamp((clientX - r.left) / r.width, 0, 1);
     setSlider(el, min + p * (max - min));
+  }
+  function sliderFromPointer(track, clientX) {
+    sliderPoint = { track, clientX };
+    if (!sliderRaf) sliderRaf = requestAnimationFrame(flushSliderPoint);
   }
 
   // A tap and a drag are different gestures. A tap sets the value while the
@@ -243,7 +260,14 @@
   const endSliderDrag = () => {
     if (!sliderTouch) return;
     const field = sliderTouch.track.closest("[data-slider]");
-    if (field) field.classList.remove("is-dragging", "is-pressing");
+    if (field) {
+      const was = sliderTouch.moved;
+      field.classList.remove("is-dragging", "is-pressing");
+      if (was) {
+        const b = field.querySelector("[data-slider-bubble]");
+        if (b) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+      }
+    }
     sliderTouch = null;
   };
   document.addEventListener("pointerdown", (ev) => {
