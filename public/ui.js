@@ -205,6 +205,8 @@
     if (lab) lab.textContent = label;
     if (bub) {
       bub.textContent = label;
+      bub.classList.toggle("at-min", p < 0.08);
+      bub.classList.toggle("at-max", p > 0.92);
       bub.classList.remove("pop");
       void bub.offsetWidth;
       bub.classList.add("pop");
@@ -1267,8 +1269,9 @@
         // its neighbours pass behind it
         const bl = Math.max(0, Math.round(wr.left));
         const br = Math.max(0, Math.round(vw - wr.right));
-        const sl = Math.max(bl, tl, 16);
-        const sr = Math.max(br, tr, 16);
+        // a little air between the current slide and the bar
+        const sl = Math.max(bl, tl, 16) + 6;
+        const sr = Math.max(br, tr, 16) + 6;
         car.style.setProperty("--bl", bl + "px");
         car.style.setProperty("--br", br + "px");
         car.style.setProperty("--safe-l", sl + "px");

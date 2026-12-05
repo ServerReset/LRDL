@@ -1702,8 +1702,11 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 @property --bl { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --br { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --safe-w { syntax: "<length>"; inherits: true; initial-value: 86vw; }
+@property --safe-l { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --safe-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .carousel.is-bleed {
-  transition: --bl var(--dodge-dur) var(--bounce-soft), --br var(--dodge-dur) var(--bounce-soft), --safe-w var(--dodge-dur) var(--bounce-soft);
+  transition: --bl var(--dodge-dur) var(--bounce-soft), --br var(--dodge-dur) var(--bounce-soft),
+    --safe-w var(--dodge-dur) var(--bounce-soft), --safe-l var(--dodge-dur) var(--bounce-soft), --safe-r var(--dodge-dur) var(--bounce-soft);
 }
 
 .media-player {
@@ -1816,3 +1819,9 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 .carousel-track.is-dragging { cursor: grabbing; scroll-behavior: auto; }
 .carousel-track.is-dragging * { cursor: grabbing; }
 .carousel-track.is-dragging img { user-select: none; -webkit-user-drag: none; }
+
+/* the value bubble stays inside the field at the ends */
+.slider-bubble.at-min { transform: translateX(-10%); }
+.slider-bubble.at-min::after { left: 22%; }
+.slider-bubble.at-max { transform: translateX(-90%); }
+.slider-bubble.at-max::after { left: 78%; }

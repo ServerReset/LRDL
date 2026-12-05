@@ -937,6 +937,8 @@
       // vertical sidebar: the page stays full width and the components that
       // cross the rail/panel shift and shrink around it
       const pad = 24;
+      // anticipation: start the lane this far before the bar's band
+      const lead = 64;
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
       const d = previewSide ? dodgeBox(side)
         : (popup && state.barBox
@@ -968,7 +970,7 @@
         // computed-style read for every one of them on every scroll frame is
         // what made the page stutter while scrolling past a corner
         const dodged = (el.__insetX || 0) > 0;
-        const slack = dodged ? pad + 8 : pad;   // hysteresis: sticky once on
+        const slack = (dodged ? pad + 8 : pad) + lead;   // hysteresis + anticipation
         if (!(r.bottom + shadow > d.top - slack && r.top < d.bottom + slack)) {
           el.__need = 0;
           return;

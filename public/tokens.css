@@ -102,7 +102,7 @@
   --bounce-soft: cubic-bezier(0.26, 1.08, 0.38, 1);
   --bounce-dur: 0.32s;
   --bounce-dur-slow: 0.4s;
-  --dodge-dur: 0.42s;
+  --dodge-dur: 0.3s;
   --spring: var(--bounce);
   --spring-pop: var(--bounce);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
