@@ -18,17 +18,17 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  await ev("window.__dock.place('right')");await sleep(1100);
  await ev("window.scrollTo(0,document.getElementById('media').offsetTop-100)");await sleep(500);
  const s=JSON.parse(await ev(`(function(){var c=document.querySelector('#media .carousel'),p=c.querySelector('.carousel-nav.prev'),n=c.querySelector('.carousel-nav.next'),rail=document.querySelector('.dock').getBoundingClientRect(),r=c.getBoundingClientRect();
-   return JSON.stringify({prev:[Math.round(p.getBoundingClientRect().left),Math.round(p.getBoundingClientRect().right)],next:[Math.round(n.getBoundingClientRect().left),Math.round(n.getBoundingClientRect().right)],rail:[Math.round(rail.left),Math.round(rail.right)],car:[Math.round(r.left),Math.round(r.right)],pos:getComputedStyle(p).position,z:getComputedStyle(p).zIndex,left:getComputedStyle(p).left,right:getComputedStyle(n).right,inCarousel:c.contains(p)&&c.contains(n)})})()`));
+   return JSON.stringify({prev:[Math.round(p.getBoundingClientRect().left),Math.round(p.getBoundingClientRect().right)],next:[Math.round(n.getBoundingClientRect().left),Math.round(n.getBoundingClientRect().right)],rail:[Math.round(rail.left),Math.round(rail.right)],car:[Math.round(r.left),Math.round(r.right)],pos:getComputedStyle(p).position,z:getComputedStyle(p).zIndex,inCarousel:c.contains(p)&&c.contains(n),
+     targetP:p.classList.contains('lrdl-lane-target'),targetN:n.classList.contains('lrdl-lane-target'),laneP:Math.round(p.__insetX||0),laneN:Math.round(n.__insetX||0),besideN:n.className})})()`));
  P('the two arrows are inside the carousel', s.inCarousel);
- P('and they are ordinary absolutely-positioned components', s.pos==='absolute' && Number(s.z)>=2, s);
- P('they float over the bar, clear of the rail', s.next[1] <= s.rail[0]-8 && s.prev[0] >= 12, s);
- // a lane change: they are normal components, not part of the reflow
- await ev("window.__dock.open()");
- await sleep(120);
- const anim=JSON.parse(await ev(`(function(){var p=document.querySelector('#media .carousel-nav.prev'),n=document.querySelector('#media .carousel-nav.next');return JSON.stringify({prev:p.getAnimations().length,next:n.getAnimations().length})})()`));
- P('they do not join the page reflow (no private dodge animation)', anim.prev===0 && anim.next===0, anim);
- await ev("window.__dock.close()");await sleep(900);
- P('still no page errors', true);
+ P('they are ordinary absolutely-positioned components', s.pos==='absolute' && Number(s.z)>=2, s);
+ P('they are dodge targets like any other component', s.targetP && s.targetN, s);
+ P('the arrow beside the rail dodges out of it', s.laneN > 20 && s.next[1] <= s.rail[0]-8, s);
+ P('the far arrow stays where it is', s.laneP === 0 && s.prev[0] === 14, s);
+ // the lane is the shared one, so the arrow settles with the same bias
+ await ev("window.__dock.place('left')");await sleep(1100);
+ const l2=JSON.parse(await ev(`(function(){var p=document.querySelector('#media .carousel-nav.prev');var rail=document.querySelector('.dock').getBoundingClientRect();return JSON.stringify({prev:[Math.round(p.getBoundingClientRect().left),Math.round(p.getBoundingClientRect().right)],rail:[Math.round(rail.left),Math.round(rail.right)],lane:Math.round(p.__insetX||0)})})()`));
+ P('and the other arrow dodges when the rail moves to its side', l2.lane > 20 && l2.prev[0] > l2.rail[1] + 8, l2);
  console.log('FAILS',fails);
  ws.close();chrome.kill();process.exit(fails?1:0);
 })().catch(e=>{console.error('ERR',e&&e.message);try{chrome.kill();}catch(_){}process.exit(1);});

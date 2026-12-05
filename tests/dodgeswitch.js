@@ -18,7 +18,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  for(let i=0;i<120;i++){if((await ev("document.querySelectorAll('#app .section').length"))>=6)break;await sleep(120);}await sleep(800);
  await ev("document.documentElement.style.scrollBehavior='auto';document.querySelector('#work').scrollIntoView({block:'start'})");await sleep(600);
  await ev("window.__dock.place('left')");await sleep(1100);await ev("window.__dock.refresh()");await sleep(400);
- const head=()=>ev("Math.round(document.getElementById('work').querySelector('.section-head').getBoundingClientRect().left)");
+ const head=()=>ev("Math.round(document.getElementById('work').querySelector('.section-no').getBoundingClientRect().left)");
  const moved=await head();
  P('dodge starts on', moved > 60, {head:moved});
  // open the gear (settings) and toggle the real checkbox, then close the
@@ -30,7 +30,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    var after=c.checked;
    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
    await w(2600);
-   var s=document.getElementById('work').querySelector('.section-head').getBoundingClientRect();
+   var s=document.getElementById('work').querySelector('.section-no').getBoundingClientRect();
    return JSON.stringify({before:before,after:after,head:Math.round(s.left)});})()`));
  const off = await toggle(false);
  P('the settings switch turns dodge off and the page returns', off.before===true && off.after===false && off.head < 40, off);
@@ -42,7 +42,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    var c=document.querySelector('#lrdl-motion');if(c&&!c.checked){c.click();await w(500);}
    var reduced=c?c.checked:null;
    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await w(2200);
-   var s=document.getElementById('work').querySelector('.section-head').getBoundingClientRect();
+   var s=document.getElementById('work').querySelector('.section-no').getBoundingClientRect();
    return JSON.stringify({reduced:reduced,head:Math.round(s.left)});})()`));
  P('reduced motion: the dodge still lands at the rail', rm.reduced===true && rm.head > 60, rm);
  console.log('FAILS',fails);

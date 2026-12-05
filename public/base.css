@@ -20,6 +20,10 @@ img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+/* no blue flash when something is tapped or pressed; a keyboard focus still
+   gets the rust ring below */
+html, body { -webkit-tap-highlight-color: transparent; }
+:focus:not(:focus-visible) { outline: none; }
 :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; border-radius: 6px; }
 ::selection { background: var(--sun); color: var(--on-bright); }
 [hidden] { display: none !important; }

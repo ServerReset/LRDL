@@ -757,14 +757,17 @@
     /* ── wrap-around reflow ────────────────────────────────────────── */
     let componentEls = [];
     let dodgeActive = false;
-    const DODGE = "[data-lrdl], .section-no, .eyebrow, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row";
+    const DODGE = "[data-lrdl], .section-no, .eyebrow, .kicker, .h2, .h3, .h4, .group-head, .group-lead, .demo-head, .section-lead, .section-note, .masthead, .actions, .hero-foot, .cluster, .btns, .tags, .field-row, .carousel-nav";
     function refreshComponents() {
       // never dodge the dock's own content: the settings card lives inside the
       // same element that is the dodge target, so its rows must stay full width
       // full-bleed strips (the photo carousel) are deliberately under the bar:
       // they must never be shifted or narrowed by the lane
+      // the carousel strip itself lives under the bar on purpose, but its two
+      // arrows are ordinary components and dodge like everything else
       const all = [...new Set([...document.querySelectorAll(DODGE)])]
-        .filter((el) => !nav.contains(el) && !el.hasAttribute("data-bleed") && !el.closest(".is-bleed"));
+        .filter((el) => !nav.contains(el) && !el.hasAttribute("data-bleed")
+          && (!el.closest(".is-bleed") || el.matches(".carousel-nav")));
       // A target that sits inside a grid or flex row cannot be shifted on its
       // own: a margin inside a track moves it out of that track and it lands on
       // top of its neighbours. Lift such targets to the nearest layout box that

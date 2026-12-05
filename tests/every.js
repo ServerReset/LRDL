@@ -25,8 +25,8 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    for(let y=0;y<H-900;y+=420){
      await ev("window.scrollTo(0,"+y+")");await sleep(160);
      const r=JSON.parse(await ev(`(function(){var n=document.querySelector('.dock').getBoundingClientRect();var out=[];
-       document.querySelectorAll('#app [data-lrdl]').forEach(function(e){
-         if(e.closest('.dock')||e.hasAttribute('data-bleed')||e.closest('.is-bleed')||e.classList.contains('section-head'))return;
+       document.querySelectorAll('#app [data-lrdl], #app .carousel-nav').forEach(function(e){
+         if(e.closest('.dock')||e.hasAttribute('data-bleed')||(e.closest('.is-bleed')&&!e.matches('.carousel-nav'))||e.classList.contains('section-head'))return;
          var b=e.getBoundingClientRect();if(!b.width||b.height<4||b.bottom<=0||b.top>=innerHeight)return;
          var hit=b.bottom>n.top+1&&b.top<n.bottom-1&&(n.left<innerWidth/2?b.left<n.right+1:b.right>n.left-1);
          if(hit&&!(e.__insetX>0))out.push(String(e.className).slice(0,26));
