@@ -26,6 +26,6 @@ failure.
 | `anticipate.js` | the lane starts before the component reaches the bar (a card 30px below the bar already dodges) |
 | `cardrag.js` | dragging the media strip with the mouse moves it and snaps to the nearest slide; clicks still reach the controls |
 | `railoverflow.js` | side rail at 320–1920: no sideways overflow from the lane |
-| `v4test.js` | the library page still has every family, the six sections, seven dock links, and the built-in settings switches |
+| `v4test.js` | the library page still has every family, the seven sections (including Live), eight dock links, and the built-in settings switches |
 
 `axetest.js` (VM `/tmp`) runs axe on the three pages in light and dark.
