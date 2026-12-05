@@ -1223,8 +1223,8 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
   transition: transform 0.18s var(--spring), box-shadow 0.18s var(--ease), opacity 0.18s var(--ease);
 }
 .carousel-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.carousel-nav.prev { left: max(14px, calc(var(--bl, 0px) + 14px)); }
-.carousel-nav.next { right: max(14px, calc(var(--br, 0px) + 14px)); }
+.carousel-nav.prev { left: max(14px, calc(var(--toast-l, 0px) + 14px)); }
+.carousel-nav.next { right: max(14px, calc(var(--toast-r, 0px) + 14px)); }
 .carousel-nav:not(:disabled):hover { transform: translateY(-50%) scale(1.06); box-shadow: 4px 4px 0 var(--ink); }
 .carousel-nav:disabled { opacity: 0.3; box-shadow: none; cursor: default; }
 /* while the bar is in your hand it can sit on top of the strip: the arrows

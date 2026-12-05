@@ -30,7 +30,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    return JSON.stringify({car:[Math.round(r.left),Math.round(r.right)],rail:[Math.round(n.left),Math.round(n.right)],prev:[Math.round(prev.left),Math.round(prev.right)],next:[Math.round(next.left),Math.round(next.right)],safe:[safeL,safeR],current:[Math.round(firstOriginal.left),Math.round(firstOriginal.right)],loop:c.getAttribute('data-loop'),clones:c.querySelectorAll('[data-clone]').length})})()`));
  P('the strip runs behind the rail', car.car[1] > car.rail[0], car);
  P('the current image is clear of the rail', car.current[1] <= car.rail[0] - 8, car);
- P('the arrows dodge the rail', car.next[1] <= car.rail[0] - 8 && car.prev[0] >= 16, car);
+ P('the arrows float over the bar, clear of the rail', car.next[1] <= car.rail[0] - 8 && car.prev[0] >= 12, car);
  P('it loops (clones + data-loop)', car.loop === 'on' && car.clones > 0, car);
  // hop: scroll past the set end and let it wrap
  const hop=JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));var c=document.querySelector('#media .carousel'),t=c.querySelector('.carousel-track');var before=t.scrollLeft;t.scrollLeft=1e5;await w(600);var mid=t.scrollLeft;return JSON.stringify({before:before,mid:mid,total:t.scrollWidth- t.clientWidth})})()`));

@@ -1041,9 +1041,12 @@
       lastY = y; lastT = now;
       if (dy > 0.5) loop = requestAnimationFrame(tick);
     }
+    lastY = scrollY;
     window.addEventListener("scroll", () => {
       if (loop) return;
-      lastY = scrollY; lastT = performance.now(); acc = 0;
+      // keep the previous position: the first frame must see the distance the
+      // scroll actually travelled, or a jump would read as zero movement
+      lastT = performance.now(); acc = 0;
       loop = requestAnimationFrame(tick);
     }, { passive: true });
   })();

@@ -29,9 +29,14 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  const after=JSON.parse(await ev(`(function(){var w=document.querySelector('[data-test-word]');return JSON.stringify({word:Math.round(w.getBoundingClientRect().left),wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),anims:w.getAnimations().length})})()`));
  P('the column reflows and the words land in their new places', after.wrap !== b.wrap && after.word !== b.word, {before:b,after});
  // close: back
- await ev("document.querySelector('.dock-gear').click()"); await sleep(80);
- const cmid=JSON.parse(await ev("(function(){var w=document.querySelector('[data-test-word]');return JSON.stringify({anims:w.getAnimations().length})})()"));
- await sleep(1400);
+ await ev("window.__dock.close()");
+ let closedAnims=0;
+ for (let i=0;i<14;i++){ await sleep(50);
+   const a=await ev("(function(){var w=document.querySelector('[data-test-word]');return w.getAnimations().length})()");
+   if (a>0) { closedAnims=a; break; }
+ }
+ const cmid={anims:closedAnims};
+ await sleep(1200);
  const cend=JSON.parse(await ev("(function(){return JSON.stringify({wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),word:Math.round(document.querySelector('[data-test-word]').getBoundingClientRect().left)})})()"));
  P('closing reflows back with the same animation', cmid.anims>0 && cend.wrap===b.wrap, {cmid,cend,b});
  console.log('FAILS',fails);

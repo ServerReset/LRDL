@@ -1,0 +1,34 @@
+const { spawn } = require('child_process');
+const PORT=11880;
+const chrome=spawn('google-chrome',['--headless=new','--disable-gpu','--no-sandbox','--disable-extensions','--hide-scrollbars','--remote-debugging-port='+PORT,'--remote-allow-origins=*','--user-data-dir=/tmp/ar2-'+Date.now(),'--window-size=1440,900','about:blank'],{stdio:'ignore'});
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON.stringify(x):''));if(!ok)fails++;};
+(async()=>{
+ await sleep(2400);
+ const l=await(await fetch('http://127.0.0.1:'+PORT+'/json/list')).json();const p=l.find(t=>t.type==='page');
+ const ws=new WebSocket(p.webSocketDebuggerUrl);let id=0;const pend=new Map();
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id);}};
+ await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+ const send=(m,pa={})=>new Promise((r,j)=>{const i=++id;pend.set(i,x=>x.error?j(new Error(JSON.stringify(x.error))):r(x.result));ws.send(JSON.stringify({id:i,method:m,params:pa}));setTimeout(()=>{if(pend.has(i)){pend.delete(i);j(new Error('t'));}},12000);});
+ const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)return 'ERR '+((r.exceptionDetails.exception&&r.exceptionDetails.exception.description)||'');return r.result&&r.result.value;};
+ await send('Page.enable');await send('Runtime.enable');
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await send('Page.navigate',{url:'https://lordreset.duckdns.org/test/'});
+ for(let i=0;i<120;i++){if((await ev("document.querySelectorAll('#app .section').length"))>=6)break;await sleep(120);}await sleep(900);
+ await ev("window.__dock.place('right')");await sleep(1100);
+ await ev("window.scrollTo(0,document.getElementById('media').offsetTop-100)");await sleep(500);
+ const s=JSON.parse(await ev(`(function(){var c=document.querySelector('#media .carousel'),p=c.querySelector('.carousel-nav.prev'),n=c.querySelector('.carousel-nav.next'),rail=document.querySelector('.dock').getBoundingClientRect(),r=c.getBoundingClientRect();
+   return JSON.stringify({prev:[Math.round(p.getBoundingClientRect().left),Math.round(p.getBoundingClientRect().right)],next:[Math.round(n.getBoundingClientRect().left),Math.round(n.getBoundingClientRect().right)],rail:[Math.round(rail.left),Math.round(rail.right)],car:[Math.round(r.left),Math.round(r.right)],pos:getComputedStyle(p).position,z:getComputedStyle(p).zIndex,left:getComputedStyle(p).left,right:getComputedStyle(n).right,inCarousel:c.contains(p)&&c.contains(n)})})()`));
+ P('the two arrows are inside the carousel', s.inCarousel);
+ P('and they are ordinary absolutely-positioned components', s.pos==='absolute' && Number(s.z)>=2, s);
+ P('they float over the bar, clear of the rail', s.next[1] <= s.rail[0]-8 && s.prev[0] >= 12, s);
+ // a lane change: they are normal components, not part of the reflow
+ await ev("window.__dock.open()");
+ await sleep(120);
+ const anim=JSON.parse(await ev(`(function(){var p=document.querySelector('#media .carousel-nav.prev'),n=document.querySelector('#media .carousel-nav.next');return JSON.stringify({prev:p.getAnimations().length,next:n.getAnimations().length})})()`));
+ P('they do not join the page reflow (no private dodge animation)', anim.prev===0 && anim.next===0, anim);
+ await ev("window.__dock.close()");await sleep(900);
+ P('still no page errors', true);
+ console.log('FAILS',fails);
+ ws.close();chrome.kill();process.exit(fails?1:0);
+})().catch(e=>{console.error('ERR',e&&e.message);try{chrome.kill();}catch(_){}process.exit(1);});

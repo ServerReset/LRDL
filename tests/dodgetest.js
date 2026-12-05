@@ -117,10 +117,11 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   // the head's box (the rule) stays still, but its number, kicker, title and
   // lead are separate targets and each dodges on its own
   const rule = JSON.parse(await ev(`(function(){var h=document.querySelector('#work .section-head');var r=h.getBoundingClientRect();
-    var kids=['.section-no','.kicker','.h2','.section-lead'].map(function(sel){var e=h.querySelector(sel);return e?{sel:sel,lane:Math.round(e.__insetX||0),l:Math.round(e.getBoundingClientRect().left)}:null});
-    return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:getComputedStyle(h).borderTopWidth,pad:getComputedStyle(h).paddingLeft,kids:kids});})()`));
+    var kids=['.section-no','.kicker','.h2','.section-lead'].map(function(sel){var e=h.querySelector(sel);return e?{sel:sel,target:e.classList.contains('lrdl-lane-target'),lane:Math.round(e.__insetX||0),l:Math.round(e.getBoundingClientRect().left)}:null});
+    return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:getComputedStyle(h).borderTopWidth,pad:getComputedStyle(h).paddingLeft,rail:Math.round(document.querySelector('.dock').getBoundingClientRect().right),kids:kids});})()`));
   P("the divider stays put and close to full width", Math.abs(rule.l - 16) <= 1 && rule.r - rule.l > 960 && rule.border !== "0px", rule);
-  P("the line number, header and subheader each dodge separately", rule.pad === "0px" && rule.kids.filter(Boolean).every((k) => k.lane > 20), rule);
+  P("the line number, header and subheader are separate targets", rule.pad === "0px" && rule.kids.filter(Boolean).every((k) => k.target), rule);
+  P("each is clear of the bar on its own", rule.kids.filter(Boolean).every((k) => k.l >= rule.rail + 20), rule);
 
   console.log("FAILS", fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
