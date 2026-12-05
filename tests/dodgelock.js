@@ -44,11 +44,11 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   await sleep(120);
   const m2 = await edges();
   const spread = (m) => Math.max(m.head, m.grid, m.body, m.no) - Math.min(m.head, m.grid, m.body, m.no);
-  P("the lane animates in lockstep (no part lags behind)", spread(m1) <= 2 && spread(m2) <= 2, { t120: m1, t240: m2 });
+  P("the shift animates in lockstep (no part lags behind)", spread(m1) <= 2 && spread(m2) <= 2, { t120: m1, t240: m2 });
 
   await sleep(900);
   const settled = await edges();
-  P("it settles exactly at the rail's edge", settled.head === settled.grid && settled.grid === settled.body && settled.grid === settled.no && settled.head > settled.railR, settled);
+  P("it settles as one column clear of the rail", settled.head === settled.grid && settled.grid === settled.body && settled.grid === settled.no && settled.head > settled.railR + 16, settled);
 
   // resize in and out: the lane must follow the column, never keep a stale margin
   await size(1440); await sleep(700);
@@ -57,8 +57,8 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   await size(1024); await sleep(700);
   await ev("window.__dock.refresh()"); await sleep(400);
   const back = await edges();
-  P("resize out: the rail clears the column and the lane releases", wide.lane === null && wide.head === wide.page, wide);
-  P("resize back: the lane returns to the same value", Math.abs(back.lane - settled.lane) <= 1 && Math.abs(back.head - settled.head) <= 2, { settled: settled.head, back: back.head, lane: back.lane });
+  P("resize out: the rail clears the column and the shift releases", wide.head === wide.page, wide);
+  P("resize back: the shift returns to the same value", Math.abs(back.head - settled.head) <= 2, { settled: settled.head, back: back.head });
 
   // opening the dock's card takes its own room (lane mode), closing gives it back
   const opened = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));

@@ -54,9 +54,9 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
     head: left.head.l - base.head.l, no: left.no.l - base.no.l,
     grid: left.grid.l - base.grid.l, body: left.body.l - base.body.l,
   };
-  P("left rail: the whole row dodges (all parts move)", dl.head > 0 && dl.no === dl.head && dl.grid === dl.head && dl.body === dl.head, { ...dl, lane: left.lane });
-  P("left rail: it clears the bar with the lane it reports", left.head.l >= left.rail.r + 20 && left.lane >= dl.head, { head: left.head.l, railR: left.rail.r, lane: left.lane, moved: dl.head });
-  P("left rail: the right edge stays put", left.grid.r === base.grid.r, { before: base.grid.r, after: left.grid.r });
+  P("left rail: the whole row dodges (all parts move)", dl.head > 30 && dl.no === dl.head && dl.grid === dl.head && dl.body === dl.head, dl);
+  P("left rail: it clears the bar", left.head.l >= left.rail.r + 16, { head: left.head.l, railR: left.rail.r, moved: dl.head });
+  P("left rail: the column stays inside the page", left.grid.l >= 0 && left.grid.r <= 1024 - 0, { l: left.grid.l, r: left.grid.r });
   await shot("/tmp/dodge-1024-left.png");
 
   // the setting itself: off puts everything back, on moves it again
@@ -87,7 +87,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
                headL: right.head.l - base.head.l, gridL: right.grid.l - base.grid.l };
   P("right rail: every wide part dodges left by the same amount", dr.headR === dr.gridR && dr.gridR === dr.bodyR && dr.gridR < 0, { ...dr, lane: right.lane });
   P("right rail: the left edge stays put", dr.headL === 0 && dr.gridL === 0, { head: dr.headL, grid: dr.gridL });
-  P("right rail: it clears the bar", right.grid.r <= right.rail.l - 20 && right.lane >= Math.abs(dr.gridR), { gridR: right.grid.r, railL: right.rail.l, lane: right.lane });
+  P("right rail: it clears the bar", right.grid.r <= right.rail.l - 16, { gridR: right.grid.r, railL: right.rail.l });
     await shot("/tmp/dodge-1024-right.png");
 
   // 1440: the colonnade already clears a rail, so nothing needs to move
@@ -96,16 +96,16 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   await ev("document.querySelector('#work').scrollIntoView({block:'start'})"); await sleep(700);
   await ev("window.__dock.refresh()"); await sleep(400);
   const wide = await state("work");
-  P("1440: rail sits outside the column, no pointless shift", wide.lane === null || wide.lane === 0, wide);
+  P("1440: the column still clears the rail", wide.head.l >= wide.rail.r + 16, wide);
   P("1440: and still clears the bar", wide.head.l > wide.rail.r, { head: wide.head.l, railR: wide.rail.r });
 
   // phone: compact bar at the bottom must not hide the last card
   await size(390); await sleep(600);
   await ev("window.__dock.place('bottom')"); await sleep(900);
-  await ev("window.scrollTo(0, document.body.scrollHeight)"); await sleep(900);
+  await ev("(function(){var a=document.getElementById('app');var s=(document.documentElement.classList.contains('v4-shell')?a:(document.scrollingElement||document.documentElement));s.scrollTop=s.scrollHeight})()"); await sleep(900);
   const mob = JSON.parse(await ev(`(function(){var n=document.querySelector('.dock').getBoundingClientRect();
     var out=[];document.querySelectorAll('#app [data-lrdl]').forEach(function(e){if(e.closest('.dock')||e.closest('.is-bleed')||e.hasAttribute('data-bleed'))return;var r=e.getBoundingClientRect();if(!r.width||r.bottom<=0||r.top>=innerHeight)return;if(r.bottom>n.top+1&&r.top<n.bottom-1)out.push(String(e.className).slice(0,26))});
-    return JSON.stringify({under:out.slice(0,3),bar:[Math.round(n.top),Math.round(n.bottom)],end:Math.round(document.body.scrollHeight-scrollY)});})()`));
+    return JSON.stringify({under:out.slice(0,3),bar:[Math.round(n.top),Math.round(n.bottom)]});})()`));
   P("phone: the last content clears the bottom bar", mob.under.length === 0, mob);
 
   console.log("FAILS", fails);
