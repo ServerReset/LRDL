@@ -324,7 +324,6 @@
         const on = input.checked;
         if (key === "dodge" && window.__dock && __dock.dodge) window.__dock.dodge(on);
         else DS.prefs.set(key, on ? "1" : "0");
-        if (key === "dodge" && window.__v4SyncShell) window.__v4SyncShell();
         if (key === "motion" && window.__dock && __dock.refresh) __dock.refresh();
       });
       // the bar's own settings card can change the same pref
@@ -351,62 +350,12 @@
   }
 
   /* ── the bits UI does not wire for us ──────────────────────────────── */
-  // keep the dodge in step with the page: the bar re-scans shortly after a
-  // scroll, whether the document scrolls or the page's own frame does
+  // keep the dodge in step with the page: the bar re-scans shortly after a scroll
   let dodgeT = 0;
-  document.addEventListener("scroll", () => {
+  window.addEventListener("scroll", () => {
     clearTimeout(dodgeT);
     dodgeT = setTimeout(() => { if (window.__dock && __dock.refresh) __dock.refresh(); }, 120);
-  }, { passive: true, capture: true });
-
-  // With the bar at the top or bottom the page scrolls inside its own frame
-  // (the dock's band is the frame's edge), so a component is never behind the
-  // bar. A side rail needs no frame: its lane does the work. Turning Dodge
-  // content off drops the frame and the page scrolls under the bar again.
-  function syncShell() {
-    const root = document.documentElement;
-    const app = document.getElementById("app") || document.querySelector("#app");
-    if (!app) return;
-    const edge = document.body.dataset.edge || "";
-    const want = (edge === "top" || edge === "bottom") && !root.classList.contains("no-dodge");
-    if (want === root.classList.contains("v4-shell")) return;
-    // carry the reading position across the two scroll models: both offsets
-    // count from the top of #app, so the same distance keeps the same content
-    // in view (a proportion would drift because the frame is 84px shorter)
-    const offset = want ? window.scrollY : app.scrollTop;
-    root.classList.toggle("v4-shell", want);
-    requestAnimationFrame(() => {
-      if (want) app.scrollTop = offset;
-      else window.scrollTo(0, offset);
-      // after the bar's shape morph (280ms), not on top of it: a refresh
-      // mid-morph cancels the fade and leaves the rail empty
-      setTimeout(() => { try { if (window.__dock && __dock.refresh) __dock.refresh(); } catch (_) {} }, 420);
-    });
-  }
-  window.addEventListener("lrdl:frame", syncShell);
-  window.__v4SyncShell = syncShell;
-
-  // a page that scrolls in its own frame has to stay keyboard-scrollable:
-  // with the body no longer the scroller, PageDown/Space/Home/End would do
-  // nothing at all
-  document.addEventListener("keydown", (e) => {
-    if (!document.documentElement.classList.contains("v4-shell")) return;
-    if (e.altKey || e.metaKey || e.ctrlKey) return;
-    const t = e.target;
-    if (t && t.closest && t.closest("input,textarea,select,button,a,summary,[contenteditable],[role='button'],[role='textbox'],[role='slider']")) return;
-    const app = document.getElementById("app");
-    if (!app) return;
-    const page = Math.max(120, app.clientHeight * 0.9);
-    let d = 0;
-    if (e.key === "PageDown") d = page;
-    else if (e.key === "PageUp") d = -page;
-    else if (e.key === "Home") d = -1e9;
-    else if (e.key === "End") d = 1e9;
-    else if (e.key === " ") d = e.shiftKey ? -page : page;
-    else return;
-    e.preventDefault();
-    app.scrollTop = Math.max(0, Math.min(app.scrollHeight - app.clientHeight, app.scrollTop + d));
-  }, { passive: false });
+  }, { passive: true });
 
   document.addEventListener("click", (e) => {
     const open = e.target.closest("[data-open-modal]");
@@ -434,7 +383,6 @@
     if (b && b.hasAttribute("data-dock") && window.UI && UI.dock && !window.__dock) {
       window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id], .hero[id]" });
       setTimeout(() => { try { __dock.refresh(); } catch (_) {} }, 60);
-      setTimeout(() => { try { syncShell(); } catch (_) {} }, 90);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoboot);
