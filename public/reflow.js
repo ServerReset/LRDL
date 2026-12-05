@@ -16,7 +16,7 @@
     return DS.motion || { soft: "cubic-bezier(0.26,1.08,0.38,1)", dodge: 300 };
   }
 
-  const SKIP = ".dock, .modal, .toast, .select-menu, .brandbar, pre, code, kbd, samp, textarea, input, select, svg, script, style, .rfw, .sr-only";
+  const SKIP = ".dock, .modal, .toast, .select-menu, .brandbar, pre, code, kbd, samp, textarea, input, select, svg, script, style, .rfw, .sr-only, a, .crumbs";
   const sizeOf = new Map();
   function splitWords() {
     if (splitDone) return;
