@@ -236,17 +236,28 @@
   }
 
   let dragging = null;
+  const endSliderDrag = () => {
+    if (dragging) {
+      const field = dragging.closest("[data-slider]");
+      if (field) field.classList.remove("is-dragging");
+    }
+    dragging = null;
+  };
   document.addEventListener("pointerdown", (ev) => {
     const track = ev.target.closest("[data-slider-track]");
     if (!track) return;
     dragging = track;
+    // while the thumb is in hand it must track the pointer frame for frame:
+    // the fill is immediate, so the thumb cannot keep its settle transition
+    const field = track.closest("[data-slider]");
+    if (field) field.classList.add("is-dragging");
     try { track.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
     sliderFromPointer(track, ev.clientX);
     ev.preventDefault();
   });
   document.addEventListener("pointermove", (ev) => { if (dragging) sliderFromPointer(dragging, ev.clientX); });
-  document.addEventListener("pointerup", () => { dragging = null; });
-  document.addEventListener("pointercancel", () => { dragging = null; });
+  document.addEventListener("pointerup", endSliderDrag);
+  document.addEventListener("pointercancel", endSliderDrag);
 
   document.addEventListener("keydown", (ev) => {
     if (!ev.target || typeof ev.target.closest !== "function") return;

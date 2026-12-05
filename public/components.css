@@ -1825,3 +1825,8 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 .slider-bubble.at-min::after { left: 22%; }
 .slider-bubble.at-max { transform: translateX(-90%); }
 .slider-bubble.at-max::after { left: 78%; }
+
+/* the thumb follows the pointer exactly while dragging (the fill always did);
+   the settle spring is only for releasing onto a stop */
+.slider-field.is-dragging .slider-thumb { transition: none; }
+.slider-field.is-dragging .slider-bubble { animation: none; }
