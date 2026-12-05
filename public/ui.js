@@ -1403,6 +1403,50 @@
         });
       };
 
+      // ── mouse drag: a mouse has no horizontal wheel, so the strip drags ──
+      let dragScroll = null, suppressClick = false;
+      const dragIgnore = "button, a, input, video, audio, .slide-toggle, .slide-audio-toggle, .slide-seek";
+      track.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        if (e.target.closest(dragIgnore)) return;
+        dragScroll = { x: e.clientX, left: track.scrollLeft, moved: 0 };
+        suppressClick = false;
+        track.classList.add("is-dragging");
+        if (looping) track.style.scrollSnapType = "none";
+        try { track.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      track.addEventListener("pointermove", (e) => {
+        if (!dragScroll) return;
+        const dx = e.clientX - dragScroll.x;
+        dragScroll.moved = Math.max(dragScroll.moved, Math.abs(dx));
+        if (dragScroll.moved > 2) track.scrollLeft = dragScroll.left - dx;
+      });
+      const endDrag = () => {
+        if (!dragScroll) return;
+        const moved = dragScroll.moved;
+        dragScroll = null;
+        track.classList.remove("is-dragging");
+        track.style.scrollSnapType = "";
+        if (moved > 6) {
+          suppressClick = true;
+          const safeL = parseFloat(car.style.getPropertyValue("--safe-l")) || 0;
+          const all = nodes();
+          let best = null, bestD = Infinity;
+          all.forEach((s) => {
+            const d = Math.abs(s.offsetLeft - track.scrollLeft - safeL);
+            if (d < bestD) { bestD = d; best = s; }
+          });
+          if (best) track.scrollTo({ left: Math.max(0, best.offsetLeft - safeL), behavior: "smooth" });
+          setTimeout(() => { suppressClick = false; }, 60);
+        }
+        hop();
+      };
+      track.addEventListener("pointerup", endDrag);
+      track.addEventListener("pointercancel", endDrag);
+      track.addEventListener("click", (e) => {
+        if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+
       track.addEventListener("click", (e) => {
         if (e.target.closest("audio")) return;
         const btn = e.target.closest("[data-video-toggle]");

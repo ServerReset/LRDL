@@ -1810,3 +1810,9 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
   aspect-ratio: var(--ar, 1.6); border-radius: var(--r-lg, 28px);
 }
 .carousel.solo .carousel-slide img { width: 100%; height: 100%; object-fit: cover; }
+
+/* a media scroller you can grab with a mouse */
+.carousel-track { cursor: grab; }
+.carousel-track.is-dragging { cursor: grabbing; scroll-behavior: auto; }
+.carousel-track.is-dragging * { cursor: grabbing; }
+.carousel-track.is-dragging img { user-select: none; -webkit-user-drag: none; }
