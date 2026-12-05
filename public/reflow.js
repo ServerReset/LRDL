@@ -6,7 +6,6 @@
   const DS = window.DS || (window.DS = {});
   const WORDS = ".display, .h2, .h3, .lede, .section-lead, .section-note, .quote p, .panel p, .sticker p, .chat-msg, .callout p, .empty-state p";
   const ITEMS = ".panel, .sticker, .stat, .metrics, .callout, .cta, .carousel, .carousel-nav, .media-player, .file-viewer, .empty-state, .seg, .slider-field, .rating, .rating button, .swatches, .swatch, .chat, .timeline, .steps, .code, .table-wrap, .photo-tile, .datagrid, .spark, .bars, .donut-wrap, .pager, .crumbs, .skel, .activity, .btn, .tag, .pill, .chip, .avatar, .metric, .field, .switch, .seg-btn, .tab, .pager button, .crumbs a, .activity li, .dg-row";
-  let splitDone = false;
   let cache = new Map();
   let lastPlay = 0;
   let lastW = 0;
@@ -19,7 +18,6 @@
   const SKIP = ".dock, .modal, .toast, .select-menu, .brandbar, pre, code, kbd, samp, textarea, input, select, svg, script, style, .rfw, .sr-only, a, .crumbs";
   const sizeOf = new Map();
   function splitWords() {
-    if (splitDone) return;
     const root = document.getElementById("app") || document.body;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
@@ -33,8 +31,7 @@
     });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
-    if (!nodes.length) return;   // the page has not mounted yet
-    splitDone = true;
+    if (!nodes.length) return;   // the page has not mounted yet (or all split)
     nodes.forEach((node) => {
         const parts = node.nodeValue.split(/(\s+)/);
         if (!parts.some((p) => p.trim())) return;
@@ -54,7 +51,9 @@
   const box = (el) => {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return null;
-    if (r.bottom < -200 || r.top > innerHeight + 1200) return null;
+    // a band wide enough that anything the reflow can carry into view is
+    // already remembered (a narrow column can push a caption down a screen)
+    if (r.bottom < -1200 || r.top > innerHeight + 1400) return null;
     return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
   };
 
@@ -78,15 +77,52 @@
     lastW = document.documentElement.clientWidth;
   }
 
+  // one animation at a time per element: the old one is cancelled when a new
+  // reflow starts, and cleaned up when it finishes so nothing piles up
+  function run(el, frames, opts) {
+    el.getAnimations().forEach((a) => { if (a.__reflow) a.cancel(); });
+    const a = el.animate(frames, opts);
+    a.__reflow = true;
+    a.finished.then(() => { if (a.__reflow) a.cancel(); }).catch(() => {});
+  }
+
+  const SETTLE_WORD = 2.5;    // px a word dips when it has nowhere to travel
+  const SETTLE_ITEM = 1.5;
+
+  // anything visible that the capture did not see (a rebuilt carousel slide, a
+  // panel that filled in) still takes part: it settles in with its line
+  function settleFresh(seen, m) {
+    const baseY = scrollY;
+    const lineDelay = (y) => Math.min(190, Math.max(0, Math.round((y - baseY) / 22) * 9));
+    const itemDelay = (y) => Math.min(140, Math.max(0, Math.round((y - baseY) / 90) * 12));
+    const add = (sel, frames, dur, delay) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (seen.has(el) || !el.isConnected) return;
+        if (el.closest(".dock, .modal, .toast")) return;
+        const b = box(el);
+        if (!b) return;
+        run(el, frames, { duration: dur, easing: m.soft, fill: "both", delay: delay(b.y) });
+      });
+    };
+    add(".rfw", [{ transform: `translateY(${SETTLE_WORD}px)` }, { transform: "none" }],
+      m.dodge || 300, lineDelay);
+    add(ITEMS, [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
+      (m.dodge || 300) + 40, itemDelay);
+  }
+
   function play() {
     if (!cache.size) { capture(); return; }
     const m = motion();
+    if (!m) return;             // reduced motion: land instantly, no animation
     lastPlay = performance.now();
     const map = cache;
-    let minY = Infinity;
-    map.forEach((old) => { if (old.y < minY) minY = old.y; });
     requestAnimationFrame(() => {
-      let idx = 0;
+      const baseY = scrollY;
+      // line by line: a word starts with its line, so the text ripples down
+      const lineDelay = (y) => Math.min(190, Math.max(0, Math.round((y - baseY) / 22) * 9));
+      // component by component: a small cascade down the page
+      const itemDelay = (y) => Math.min(140, Math.max(0, Math.round((y - baseY) / 90) * 12));
+      const seen = new Set(map.keys());
       map.forEach((old, el) => {
         if (!el.isConnected) return;
         const now = box(el);
@@ -96,27 +132,34 @@
         const dw = old.w - now.w;
         const dh = old.h - now.h;
         if (el.classList.contains("rfw")) {
-          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-          // line by line: a word starts with its line, so the text ripples down
-          const line = Math.min(240, Math.max(0, Math.round((old.y - minY) / 18) * 7));
-          el.animate(
-            [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
-            { duration: m.dodge || 300, easing: m.soft, fill: "both", delay: line }
+          const moved = Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5;
+          run(
+            el,
+            moved
+              ? [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }]
+              : [{ transform: `translateY(${SETTLE_WORD}px)` }, { transform: "none" }],
+            { duration: m.dodge || 300, easing: m.soft, fill: "both", delay: lineDelay(old.y) }
           );
           return;
         }
-        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(dw) < 1 && Math.abs(dh) < 1) return;
-        // component by component: a small cascade down the page
-        const step = Math.min(90, (idx++) * 4);
-        el.animate(
-          [
-            { transform: `translate(${dx}px, ${dy}px)`, width: old.w + "px", height: old.h + "px" },
-            { transform: "none", width: now.w + "px", height: now.h + "px" },
-          ],
-          { duration: (m.dodge || 300) + 40, easing: m.soft, fill: "both", delay: step }
+        const moved = Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5 || Math.abs(dw) >= 1 || Math.abs(dh) >= 1;
+        run(
+          el,
+          moved
+            ? [
+                { transform: `translate(${dx}px, ${dy}px)`, width: old.w + "px", height: old.h + "px" },
+                { transform: "none", width: now.w + "px", height: now.h + "px" },
+              ]
+            : [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
+          { duration: (m.dodge || 300) + 40, easing: m.soft, fill: "both", delay: itemDelay(old.y) }
         );
       });
-      setTimeout(() => { cache = measure(); }, 520);
+      // the page may rebuild a part after the capture (the carousel clones its
+      // slides, a panel fills in): new words and components still join the
+      // reflow, settling in on their line/step instead of being left out
+      splitWords();
+      settleFresh(new Set(), m);
+      setTimeout(() => { cache = measure(); }, 560);
     });
   }
 
@@ -141,9 +184,19 @@
     splitWords();
     capture();
     watch();
+    // the carousel and the media views rebuild their slides when the free strip
+    // moves; pick up whatever they create on the next frame
+    window.addEventListener("lrdl:frame", () => {
+      requestAnimationFrame(() => {
+        const m = motion();
+        if (!m) return;
+        splitWords();
+        settleFresh(new Set(cache.keys()), m);
+      });
+    });
   }
 
-  DS.reflow = { split: splitWords, capture, play, watch, _words: () => document.querySelectorAll(".rfw").length };
+  DS.reflow = { split: splitWords, capture, play, watch, _words: () => document.querySelectorAll(".rfw").length, _cache: () => cache };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else setTimeout(boot, 0);
 })();
