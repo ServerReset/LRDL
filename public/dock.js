@@ -946,43 +946,40 @@
         : (popup && state.barBox
           ? { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h }
           : nav.getBoundingClientRect());
+      // Measure every carrier that crosses the rail, then move *all* of them by
+      // one lane. A grid, the cards inside it, the section rule and the heading
+      // all shift by the same amount, so a group can never break apart and the
+      // column keeps its edges. Each component still dodges (it owns its own
+      // margin), but they dodge together instead of independently.
       let changed = false;
+      let lane = 0;
+      const captured = (el, cs) => {
+        if (el.__baseReady) return;
+        el.__baseML = parseFloat(cs.marginLeft) || 0;
+        el.__baseMR = parseFloat(cs.marginRight) || 0;
+        el.__baseMax = cs.maxWidth === "none" ? "100%" : cs.maxWidth;
+        el.style.setProperty("--base-ml", el.__baseML + "px");
+        el.style.setProperty("--base-mr", el.__baseMR + "px");
+        el.style.setProperty("--base-max", el.__baseMax);
+        el.__baseReady = true;
+      };
       componentEls.forEach((el) => {
-        if (nav.contains(el)) return;
-        // a full-bleed strip lives under the bar on purpose
-        if (el.hasAttribute("data-bleed")) {
-          if (clearDodge(el)) changed = true;
-          el.__need = null;
-          return;
-        }
+        if (nav.contains(el) || el.hasAttribute("data-bleed")) { el.__need = null; return; }
         // componentEls holds outermost carriers only, so nothing here is nested
         // inside another target (see refreshComponents)
         const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) { clearDodge(el); el.__need = null; return; }
+        if (!r.width || !r.height) { el.__need = null; return; }
         // cheap band test first: most carriers are nowhere near the rail, and a
         // computed-style read for every one of them on every scroll frame is
         // what made the page stutter while scrolling past a corner
         const dodged = (el.__insetX || 0) > 0;
         const slack = dodged ? pad + 8 : pad;   // hysteresis: sticky once on
         if (!(r.bottom + shadow > d.top - slack && r.top < d.bottom + slack)) {
-          if (clearDodge(el)) changed = true;
-          el.__need = null;
+          el.__need = 0;
           return;
         }
         const cs = getComputedStyle(el);
-        const beside = el.classList.contains("beside-left") || el.classList.contains("beside-right");
-        // capture the un-dodged margin/max-width once: the dodge must add to
-        // the component's own margin and only shrink its own width, never
-        // replace either (the old rule made indented blocks over-shrink)
-        if (!beside) {
-          el.__baseML = parseFloat(cs.marginLeft) || 0;
-          el.__baseMR = parseFloat(cs.marginRight) || 0;
-          el.__baseMax = cs.maxWidth === "none" ? "100%" : cs.maxWidth;
-          el.style.setProperty("--base-ml", el.__baseML + "px");
-          el.style.setProperty("--base-mr", el.__baseMR + "px");
-          el.style.setProperty("--base-max", el.__baseMax);
-        }
-        const curX = el.__insetX || 0;
+        captured(el, cs);
         // measure from the painted margin, not the target: a pass that lands
         // mid-transition must not over- or under-shoot the lane
         const ml = parseFloat(cs.marginLeft) || 0;
@@ -996,8 +993,22 @@
         el.__need = side === "left"
           ? Math.max(0, Math.ceil(d.right + pad - left))
           : Math.max(0, Math.ceil(right - (d.left - pad)));
-        const want = el.__need || 0;
-        if (want > 0) dodgeActive = true;
+        if (el.__need > lane) lane = el.__need;
+      });
+      componentEls.forEach((el) => {
+        if (nav.contains(el)) return;
+        // a full-bleed strip lives under the bar on purpose
+        if (el.hasAttribute("data-bleed")) {
+          if (clearDodge(el)) changed = true;
+          return;
+        }
+        if (!el.getBoundingClientRect().width) { if (clearDodge(el)) changed = true; return; }
+        const want = lane;
+        if (want > 0) {
+          dodgeActive = true;
+          if (!el.__baseReady) captured(el, getComputedStyle(el));
+        }
+        const curX = el.__insetX || 0;
         if (want !== curX) {
           el.__insetX = want;
           if (want) {
