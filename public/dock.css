@@ -498,6 +498,10 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 /* while a panel is collapsing, the lane is tracked frame by frame and must not
    ease on top of that (it would overshoot the final column) */
 body.lane-tracking .lrdl-lane-target { transition: none !important; }
+/* while the lane is tweened frame by frame, the column must not ease on top of
+   it (and neither may the dodges the tween recomputes each frame) */
+body.lane-tracking .wrap { transition: none !important; }
+
 html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x var(--dodge-dur) var(--bounce-soft), --lane-y var(--dodge-dur) var(--bounce-soft); }
 .beside-left {
   margin-left: calc(var(--base-ml, 0px) + var(--lane-x, 0px)) !important;
