@@ -950,14 +950,6 @@
         });
         return;
       }
-      // A panel opened from a top/bottom bar becomes a side column, but the
-      // bar's own footprint is still horizontal: dodging sideways against it
-      // would shrink every component by the bar's *width* (the hero went to
-      // zero width). The panel's lane already clears the column for them.
-      if (laneTarget > 0 && !isVertical(state.edge)) {
-        if (dodgeActive) clearAllDodges();
-        return;
-      }
       // vertical sidebar: the page stays full width and the components that
       // cross the rail/panel shift and shrink around it
       const pad = 24;
@@ -970,6 +962,15 @@
         const cs = getComputedStyle(w);
         return side === "left" ? (parseFloat(cs.paddingLeft) || 0) : (parseFloat(cs.paddingRight) || 0);
       })();
+      // A panel opened from a top/bottom bar becomes a side column, but the
+      // bar's own footprint is still horizontal: dodging sideways against it
+      // would shrink every component by the bar's *width* (the hero went to
+      // zero width). The panel's lane already clears the column for them.
+      if (laneTarget > 0 && !isVertical(state.edge)) {
+        if (dodgeActive) clearAllDodges();
+        return;
+      }
+
 
       // no anticipation: a component moves when the bar is actually on it
       const lead = 0;
