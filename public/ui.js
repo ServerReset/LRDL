@@ -1993,6 +1993,9 @@
         const n = base + (on ? 1 : 0);
         const c = btn.querySelector(".like-count");
         if (c) c.textContent = n;
+        // the visible number is part of the name, so a screen reader hears the
+        // new count after a tap instead of just "pressed"
+        btn.setAttribute("aria-label", (btn.dataset.likeLabel || "Like") + ", " + n);
         if (!quiet) { try { DS.haptic(on ? [8, 26, 10] : 6); } catch (_) {} }
       };
       let saved = false;
@@ -2060,7 +2063,7 @@
   // UI.like — a heart with a burst; the count persists per id.
   UI.like = ({ count = 0, label = "Like", id = "" } = {}) => {
     const n = Number(count) || 0;
-    return `<button class="like" type="button" data-like data-like-id="${esc(id)}" data-like-count="${n}" aria-pressed="false" aria-label="${esc(label)}" data-lrdl>
+    return `<button class="like" type="button" data-like data-like-id="${esc(id)}" data-like-count="${n}" data-like-label="${esc(label)}" aria-pressed="false" aria-label="${esc(label)}, ${n}" data-lrdl>
       <span class="like-burst" aria-hidden="true">${"<i></i>".repeat(6)}</span>
       <svg class="like-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 7a4 4 0 0 1 7 3.7C19 15.6 12 20 12 20z"/></svg>
       <span class="like-label">${esc(label)}</span>
