@@ -177,7 +177,7 @@
           <div class="segset" data-pref="edge"><button type="button" data-edge-choice="bottom">Bottom</button><button type="button" data-edge-choice="top">Top</button><button type="button" data-edge-choice="left">Left</button><button type="button" data-edge-choice="right">Right</button></div>
         </fieldset>
         ${appHTML}
-        <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>
+        <p class="fine">Stays in this browser. No account, no cookies from this panel.<span class="build-tag"></span></p>
         </div>
         <span class="edge-fade is-top" aria-hidden="true"></span>
         <span class="edge-fade is-bottom" aria-hidden="true"></span>
@@ -212,6 +212,11 @@
     const gear = nav.querySelector(".dock-gear");
     const contentsBtn = nav.querySelector(".dock-contents");
     const settingsPanel = nav.querySelector(".dock-settings");
+    {
+      const build = document.documentElement.dataset.build || "";
+      const tag = settingsPanel.querySelector(".build-tag");
+      if (build && tag) tag.textContent = " · build " + build;
+    }
     const outlinePanel = nav.querySelector(".dock-outline");
     // the close lives at the bottom-right of the sheet itself, not in the
     // header: move it out so the sheet is its containing block (one-handed
