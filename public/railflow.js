@@ -47,26 +47,35 @@
   // half of the line boxes, so only a left rail cuts in.
   function hugLines(b) {
     if (b && b.edge !== "left") b = null;
-    const spans = [...document.querySelectorAll(".hero-title .rfw")];
-    const rows = new Map();
-    spans.forEach((span) => {
+    // measure every word at its untransformed place (we own the X transform)
+    const items = [];
+    document.querySelectorAll(".hero-title .rfw").forEach((span) => {
       if (!span.offsetParent) return;
-      const cur = parseFloat(span.dataset.hug || "0") || 0;   // our own shift
+      const cur = parseFloat(span.dataset.hug || "0") || 0;
       const r = span.getBoundingClientRect();
-      const key = Math.round((r.top - 0) / 4);                 // X-only transform
-      if (!rows.has(key)) rows.set(key, []);
-      rows.get(key).push({ span, left: r.left - cur, top: r.top, bottom: r.bottom });
+      items.push({ span, left: r.left - cur, top: r.top, bottom: r.bottom, h: r.height });
     });
-    rows.forEach((items) => {
+    // cluster into visual lines: words whose boxes overlap vertically
+    const rows = [];
+    items.sort((a, z) => a.top - z.top).forEach((it) => {
+      const row = rows.find((r) => Math.min(r.bottom, it.bottom) - Math.max(r.top, it.top) > Math.min(r.h, it.h) * 0.5);
+      if (row) {
+        row.items.push(it);
+        row.top = Math.min(row.top, it.top);
+        row.bottom = Math.max(row.bottom, it.bottom);
+        row.h = Math.max(row.h, it.h);
+      } else rows.push({ top: it.top, bottom: it.bottom, h: it.h, items: [it] });
+    });
+    rows.forEach((row) => {
       let shift = 0;
-      items.forEach((it) => {
+      row.items.forEach((it) => {
         if (!b) return;
         if (it.bottom <= b.top + 2 || it.top >= b.bottom - 2) return;
         const over = getComputedStyle(it.span).fontStyle === "italic" ? 36 : 12;
         const intr = b.right + GAP - it.left + over;
         if (intr > 1) shift = Math.max(shift, Math.min(intr, 180));
       });
-      items.forEach((it) => {
+      row.items.forEach((it) => {
         if (shift > 0) {
           it.span.dataset.hug = String(shift);
           it.span.style.transform = `translateX(${shift}px)`;

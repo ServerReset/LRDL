@@ -28,9 +28,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    var t=c.querySelector('.carousel-track');var safeL=parseFloat(getComputedStyle(c).getPropertyValue('--safe-l'));var safeR=parseFloat(getComputedStyle(c).getPropertyValue('--safe-r'));
    var firstOriginal=c.querySelectorAll('.carousel-slide')[4].getBoundingClientRect();
    return JSON.stringify({car:[Math.round(r.left),Math.round(r.right)],rail:[Math.round(n.left),Math.round(n.right)],prev:[Math.round(prev.left),Math.round(prev.right)],next:[Math.round(next.left),Math.round(next.right)],safe:[safeL,safeR],current:[Math.round(firstOriginal.left),Math.round(firstOriginal.right)],loop:c.getAttribute('data-loop'),clones:c.querySelectorAll('[data-clone]').length})})()`));
- // the rail reserves a lane, so the strip ends at the column edge instead of
- // running under the bar
- P('the strip stops at the reserved column', car.car[1] <= car.rail[0] - 8, car);
+ P('the strip runs behind the rail', car.car[1] > car.rail[0], car);
  P('the current image is clear of the rail', car.current[1] <= car.rail[0] - 8, car);
  P('the arrows float over the bar, clear of the rail', car.next[1] <= car.rail[0] - 8 && car.prev[0] >= 12, car);
  P('it loops (clones + data-loop)', car.loop === 'on' && car.clones > 0, car);
