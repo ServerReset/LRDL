@@ -811,7 +811,7 @@
       "[data-lrdl]",
       ".section-head", ".section-lead", ".section-note", ".section-no",
       ".group-head", ".group-lead", ".demo-head",
-      ".masthead", ".lede", ".actions", ".hero-foot",
+      ".masthead", ".lede", ".actions",
     ].join(", ");
     const skip = ".dock, .modal-backdrop, .toast, .brandbar, .skip, [hidden]";
     const all = [...root.querySelectorAll(SEL)].filter((el) => {
@@ -1064,7 +1064,7 @@
   (() => {
     let loop = 0, lastY = 0, lastT = 0, acc = 0, lastTick = 0, secAt = -1;
     const NOTCH = 96;
-    const sectionTops = () => [...document.querySelectorAll("#app .section, #app .hero")].map((s) => s.offsetTop);
+    const sectionTops = () => [...document.querySelectorAll("#app .section")].map((s) => s.offsetTop);
     function tick() {
       loop = 0;
       const y = scrollY, now = performance.now();
@@ -1910,25 +1910,6 @@
     `<div class="spacer ${cls}" style="height:${esc(size)}" aria-hidden="true" data-lrdl></div>`;
 
   const markup = (v) => typeof v === "string" && v.trim().startsWith("<");
-
-  // UI.hero — the layout container; every slot takes data OR a prebuilt module.
-  UI.hero = ({ id = "", eyebrow = "", lines = [], title = "", lead = "", actions = "", panel = "", display = "", cls = "" } = {}) => {
-    const eyebrowHtml = eyebrow ? (markup(eyebrow) ? eyebrow : UI.masthead({ label: eyebrow })) : "";
-    const displayHtml = display || UI.display({ lines, title });
-    const leadHtml = lead ? (markup(lead) ? lead : UI.lede({ text: lead })) : "";
-    const actionsHtml = actions
-      ? (markup(actions) && String(actions).includes('class="hero-actions') ? actions : UI.actions({ items: actions }))
-      : "";
-    return `<div class="hero ${cls}"${id ? ` id="${esc(id)}"` : ""} data-lrdl>
-      <div class="hero-copy">
-        ${eyebrowHtml}
-        ${displayHtml}
-        ${leadHtml}
-        ${actionsHtml}
-      </div>
-      ${panel ? `<div class="hero-panel">${panel}</div>` : ""}
-    </div>`;
-  };
 
   UI.metrics = ({ items = [] } = {}) =>
     `<div class="metrics" data-lrdl>${items.map((m) =>

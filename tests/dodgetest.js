@@ -45,7 +45,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
       var tx=false;for(var i=0;i<e.childNodes.length;i++){var nd=e.childNodes[i];if(nd.nodeType===3&&nd.textContent.trim()){tx=true;break}}
       return bg||bd||tx;}
     document.querySelectorAll('#app *').forEach(function(e){
-      if(e.closest('.dock')||e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed')||e.classList.contains('section-head')||e.classList.contains('hero-title')||e.classList.contains('rail-hug'))return;
+      if(e.closest('.dock')||e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed')||e.classList.contains('section-head')||e.classList.contains('rail-hug'))return;
       if(!painted(e)||!e.getClientRects().length)return;
       var r=e.getBoundingClientRect();if(!r.width||r.height<6||r.bottom<=0||r.top>=innerHeight)return;
       var hit=r.bottom>n.top+1&&r.top<n.bottom-1&&(n.left<innerWidth/2?r.left<n.right-1:r.right>n.left+1);

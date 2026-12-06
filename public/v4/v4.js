@@ -132,16 +132,6 @@
         + (a.tag ? `<span class="masthead-tag">${esc(a.tag)}</span>` : "") + `</a>`
         + `<div class="cluster v4-head-nav">${kids || ""}</div></div></header>`;
     },
-    hero(a, kids) {
-      const id = a.id ? ` id="${esc(a.id)}"` : "";
-      const nav = a.nav || "Top";
-      const eyebrow = a.eyebrow ? `<p class="masthead" data-lrdl><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>` : "";
-      const actions = a.actions === "0" ? "" : "";
-      return `<div class="hero v4-hero"${id} data-nav="${esc(nav)}" data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">${eyebrow}`
-        + `<h1 class="display hero-title" data-lrdl>${rich(a.display || a.title || "")}</h1>`
-        + (a.lead ? `<p class="lede hero-lead" data-lrdl>${rich(a.lead)}</p>` : "")
-        + `<div class="hero-foot" data-lrdl>${kids || ""}</div></div></div>`;
-    },
     section(a, kids) {
       const index = a.num || a.index || String(++secNo).padStart(2, "0");
       return UI.section({
@@ -373,7 +363,7 @@
 
     // a loose part dropped at page level still aligns with the sections
     [...el.children].forEach((child) => {
-      if (child.matches(".section, .hero, .v4-head, .marquee, .modal-backdrop, .wrap")) return;
+      if (child.matches(".section, .v4-head, .marquee, .modal-backdrop, .wrap")) return;
       const w = document.createElement("div");
       w.className = "wrap";
       el.insertBefore(w, child);
@@ -422,7 +412,7 @@
     }
     const b = document.body;
     if (b && b.hasAttribute("data-dock") && window.UI && UI.dock && !window.__dock) {
-      window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id], .hero[id]" });
+      window.__dock = UI.dock({ label: b.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id]" });
       setTimeout(() => { try { __dock.refresh(); } catch (_) {} }, 60);
       // the page is on screen now: split it into words and remember where they are
       setTimeout(() => { try { if (window.DS && DS.reflow) { DS.reflow.split(); DS.reflow.capture(); } } catch (_) {} }, 120);
