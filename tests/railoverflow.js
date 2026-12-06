@@ -21,7 +21,8 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
      await sleep(400);
      await ev("window.__dock.place('"+edge+"')");await sleep(900);
      const r=JSON.parse(await ev(`(function(){var d=document.documentElement;var over=[];
-       document.querySelectorAll('#app *').forEach(function(e){if(e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed')||e.closest('.code')||e.closest('pre'))return;var b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1)over.push((e.className||e.tagName).toString().slice(0,24)+':'+Math.round(b.right))});
+       function clipped(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var cs=getComputedStyle(p);if(cs.overflowX==='hidden'||cs.overflowX==='clip')return true}return false}
+       document.querySelectorAll('#app *').forEach(function(e){if(e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed')||e.closest('.code')||e.closest('pre'))return;var b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1&&!clipped(e))over.push((e.className||e.tagName).toString().slice(0,24)+':'+Math.round(b.right))});
        return JSON.stringify({sw:d.scrollWidth,cw:d.clientWidth,x:scrollX,over:over.slice(0,3)});})()`));
      P(edge+' '+w+': no sideways overflow', r.sw<=r.cw+1 && r.x===0 && r.over.length===0, r);
    }

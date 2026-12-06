@@ -53,7 +53,7 @@
       if (!span.offsetParent) return;
       const cur = parseFloat(span.dataset.hug || "0") || 0;
       const r = span.getBoundingClientRect();
-      items.push({ span, left: r.left - cur, top: r.top, bottom: r.bottom, h: r.height });
+      items.push({ span, left: r.left - cur, right: r.right - cur, top: r.top, bottom: r.bottom, h: r.height });
     });
     // cluster into visual lines: words whose boxes overlap vertically
     const rows = [];
@@ -68,13 +68,17 @@
     });
     rows.forEach((row) => {
       let shift = 0;
+      let rowRight = 0;
       row.items.forEach((it) => {
+        rowRight = Math.max(rowRight, it.right);
         if (!b) return;
         if (it.bottom <= b.top + 2 || it.top >= b.bottom - 2) return;
         const over = getComputedStyle(it.span).fontStyle === "italic" ? 36 : 12;
         const intr = b.right + GAP - it.left + over;
         if (intr > 1) shift = Math.max(shift, Math.min(intr, 180));
       });
+      // never push the line off the screen: a narrow phone has no room to hug
+      shift = Math.min(shift, Math.max(0, innerWidth - rowRight - 12));
       row.items.forEach((it) => {
         if (shift > 0) {
           it.span.dataset.hug = String(shift);
