@@ -1793,7 +1793,7 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 }
 .rail-hug { text-wrap: pretty; }
 /* the hero's block lines part around the rail */
-.hero-title .rfw { transition: transform 0.38s var(--bounce-soft); will-change: transform; }
+/* (the hero's words reflow with the shared FLIP now, not a private one) */
 
 /* ── every pop-up's close sits bottom-right, in thumb reach ──────────── */
 /* The header keeps its title; the button floats at the sheet's bottom-right

@@ -275,7 +275,9 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 }
 /* the card stays readable while the shell starts to close, then fades; it is
    never an empty box shrinking for a third of a second */
-.dock.is-expanded .dock-card { opacity: 1; }
+/* the shell is the entrance: the card inside never slides or fades on its own
+   once the panel is open (a late 10px settle read as the panel reloading) */
+.dock.is-expanded .dock-card { opacity: 1; transform: none; }
 .dock.is-expanded.is-settled.is-closing .dock-card {
   opacity: 0; transition: opacity 0.14s var(--ease);
 }
