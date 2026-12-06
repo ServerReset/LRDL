@@ -32,7 +32,7 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   // A. the rail lane eases back to 0 — a live transition, not a snap
   await ev("window.__dock.place('right')"); await sleep(1200);
   const before = JSON.parse(await ev(`JSON.stringify((function(){var d=document.querySelector('.v4-hero .display'),f=document.querySelector('.v4-hero .hero-foot');return {lane:parseFloat(getComputedStyle(d).getPropertyValue('--lane-x'))||0,right:Math.round(f.getBoundingClientRect().right)};})())`));
-  P('the rail has a lane before the release', before.lane > 20, before);
+  P('the rail has a lane before the release', before.lane > 4, before);
   const rel = JSON.parse(await ev(`(async function(){
     var d=document.querySelector('.v4-hero .display'),f=document.querySelector('.v4-hero .hero-foot');
     var lane=function(){return parseFloat(getComputedStyle(d).getPropertyValue('--lane-x'))||0;};

@@ -175,16 +175,18 @@
       // components cascade left to right down the page too: a row of cards
       // no longer crosses the grid all at once
       const itemRanks = new Map();
-      const itemRows = new Map();
+      const itemGroups = new Map();
       map.forEach((old, el) => {
         if (el.classList.contains("rfw")) return;
-        const key = Math.round(old.y);
-        let list = itemRows.get(key);
-        if (!list) { list = []; itemRows.set(key, list); }
-        list.push({ el, x: old.x });
+        // a grid is the natural group: its cards deal out in reading order,
+        // even when the grid is one column and every card shares an x
+        const host = (el.closest && el.closest(".auto-grid, .hero-foot, .metrics, .stack")) || el.parentElement;
+        let list = itemGroups.get(host);
+        if (!list) { list = []; itemGroups.set(host, list); }
+        list.push({ el, x: old.x, y: old.y });
       });
-      itemRows.forEach((list) => {
-        list.sort((a, b) => a.x - b.x);
+      itemGroups.forEach((list) => {
+        list.sort((a, b) => (Math.abs(a.y - b.y) > 6 ? a.y - b.y : a.x - b.x));
         list.forEach((w, i) => itemRanks.set(w.el, Math.min(8, i)));
       });
       map.forEach((old, el) => {
@@ -240,7 +242,7 @@
             duration: (m.dodge || 300) + 40,
             easing: m.soft,
             fill: "both",
-            delay: itemDelay(old.y) + (itemRanks.get(el) || 0) * 16,
+            delay: itemDelay(old.y) + (itemRanks.get(el) || 0) * 22,
           }
         );
         seen.add(el);
@@ -339,7 +341,14 @@
     });
   }
 
-  DS.reflow = { split: splitWords, capture, play, watch, _words: () => document.querySelectorAll(".rfw").length, _cache: () => cache };
+  // stop every reflow animation without scheduling a new one: the dodge reads
+  // painted boxes, and a word in mid-arc must not be mistaken for a component
+  // that has already moved
+  function cancel() {
+    document.getAnimations().forEach((a) => { if (a.__reflow) { try { a.cancel(); } catch (_) {} } });
+  }
+
+  DS.reflow = { split: splitWords, capture, play, cancel, watch, _words: () => document.querySelectorAll(".rfw").length, _cache: () => cache };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else setTimeout(boot, 0);
 })();
