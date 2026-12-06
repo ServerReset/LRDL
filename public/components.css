@@ -1412,55 +1412,98 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
    the layout can follow the card's own width — not the page's. (A container
    query cannot restyle the container itself, and keying off the viewport broke
    every card in a narrow column on a wide screen.) */
+/* ── media player ─────────────────────────────────────────────────────── */
+/* A now-playing card: cover, meta and a seek bar, with the transport on its
+   own row. The box is the query container and the grid sits on .mp-in, so the
+   layout follows the *card's* width, not the page's. */
 .media-player {
   min-width: 0; max-width: 100%; container-type: inline-size;
-  padding: 14px; border: 2px solid var(--ink); border-radius: 28px;
-  background: color-mix(in srgb, var(--mint) 18%, var(--paper));
+  display: grid; align-content: center;   /* centre when the tile is taller */
+  padding: 14px; border: 2px solid var(--ink); border-radius: 26px;
+  background: color-mix(in srgb, var(--mint) 16%, var(--paper));
   box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .mp-in {
-  display: grid; gap: 10px 12px; align-items: center;
-  grid-template-columns: 64px minmax(0, 1fr);
+  display: grid; grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px 12px; align-items: start;
 }
-.mp-actions { grid-column: 1 / -1; justify-content: center; }
-@container (min-width: 470px) {
-  .mp-in { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px; }
-  .mp-art { width: 84px; height: 84px; border-radius: 22px; }
-  .mp-actions { grid-column: auto; justify-content: flex-end; }
+.mp-cover {
+  position: relative; width: 72px; height: 72px; flex: none;
+  border-radius: 18px; isolation: isolate;
 }
-.mp-art { width: 84px; height: 84px; border-radius: 22px; object-fit: cover; display: block; }
-.mp-body { display: grid; gap: 2px; min-width: 0; }
+.mp-cover .mp-art {
+  position: relative; z-index: 1; width: 100%; height: 100%;
+  border-radius: 18px; object-fit: cover; display: block;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.mp-cover .mp-art.is-empty { background: color-mix(in srgb, var(--ink) 8%, var(--paper)); }
+/* the cover's colour bleeds softly behind the card's corner */
+.mp-cover .mp-glow {
+  position: absolute; inset: 10% -22% -18% 10%; z-index: 0;
+  background: inherit; border-radius: 50%;
+  filter: blur(14px); opacity: 0.45; pointer-events: none;
+  background: var(--mint);
+}
+.mp-cover .mp-eq {
+  position: absolute; z-index: 2; right: -4px; bottom: -6px;
+  display: flex; align-items: flex-end; gap: 2px; height: 14px;
+  padding: 3px 6px; border-radius: 999px;
+  background: var(--ink); color: var(--paper);
+  opacity: 0; transition: opacity 0.2s var(--ease);
+}
+.mp-eq i { width: 2px; height: 4px; background: currentColor; border-radius: 2px; }
+.media-player.is-playing .mp-eq { opacity: 1; }
+.media-player.is-playing .mp-eq i { animation: mp-eq 0.9s ease-in-out infinite; }
+.media-player.is-playing .mp-eq i:nth-child(2) { animation-delay: 0.15s; }
+.media-player.is-playing .mp-eq i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes mp-eq { 0%, 100% { height: 4px; } 50% { height: 11px; } }
+.mp-body { display: grid; gap: 1px; min-width: 0; }
 .mp-kicker { font: 800 9px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rust); }
-.mp-title { font: 700 18px/1.1 var(--serif); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-title { font: 700 19px/1.08 var(--serif); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mp-artist { font: 600 12px/1.2 var(--sans); color: var(--ink-soft); }
-.mp-bar { display: block; height: 6px; margin-top: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
-.mp-fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--ink); }
-.media-player.is-playing .mp-fill { animation: mp-progress var(--mp-left, 180s) linear forwards; }
-@keyframes mp-progress { to { width: 100%; } }
-.mp-times { display: flex; justify-content: space-between; font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-top: 3px; }
-.mp-actions { display: flex; gap: 8px; align-items: center; }
-.mp-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; }
-.mp-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.mp-bar {
+  position: relative; display: block; height: 5px; margin-top: 10px;
+  border-radius: 999px; background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.mp-fill { display: block; height: 100%; border-radius: 999px; background: var(--ink); }
+.mp-thumb {
+  position: absolute; top: 50%; width: 11px; height: 11px;
+  margin-left: -5.5px; border-radius: 50%; background: var(--paper);
+  border: 2px solid var(--ink); transform: translateY(-50%);
+  left: calc(var(--mp-pct, 0) * 1%);
+  transition: left 0.25s var(--spring);
+}
+.media-player.is-playing .mp-thumb {
+  left: 100%;
+  transition: left var(--mp-left, 180s) linear;
+}
+.mp-times { display: flex; justify-content: space-between; margin-top: 4px; font: 700 10px/1 var(--sans); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.mp-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 2px; }
+.mp-btn {
+  width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink);
+  cursor: pointer; transition: transform 0.18s var(--spring), background 0.18s var(--ease);
+}
+.mp-btn:hover { transform: scale(1.06); }
+.mp-btn:active { transform: scale(0.94); }
+.mp-btn svg { width: 17px; height: 17px; fill: currentColor; }
 .mp-btn.is-play { width: 52px; height: 52px; background: var(--ink); color: var(--paper); }
+.mp-btn.is-play svg { width: 20px; height: 20px; }
 .mp-btn .i-pause { display: none; }
 .mp-btn[aria-pressed="true"] .i-play { display: none; }
 .mp-btn[aria-pressed="true"] .i-pause { display: block; }
-html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; }
-@container (max-width: 469px) {
+html.no-motion .media-player.is-playing .mp-eq i { animation: none; }
+@container (min-width: 430px) {
+  .mp-in { grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+  .mp-cover, .mp-cover .mp-art { width: 84px; height: 84px; border-radius: 22px; }
+  .mp-cover .mp-art { border-radius: 22px; }
+  .mp-actions { grid-column: auto; justify-content: flex-end; margin: 0; }
+}
+@container (max-width: 359px) {
   .mp-title { font-size: 16px; }
   .mp-kicker { font-size: 8.5px; letter-spacing: 0.12em; }
-  .mp-art { width: 64px; height: 64px; border-radius: 18px; }
 }
 
-.audio-player {
-  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center;
-  min-width: 0; max-width: 100%; container-type: inline-size;
-  padding: 12px 14px; border: 2px solid var(--ink); border-radius: 24px; background: var(--paper);
-}
-.ap-art { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; display: block; align-self: center; }
-.ap-art.is-empty { display: grid; place-items: center; background: color-mix(in srgb, var(--sun) 30%, var(--paper)); }
-.ap-art svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ap-body { display: grid; gap: 4px; min-width: 0; }
 .ap-title { font: 700 15px/1.1 var(--sans); }
 .ap-artist { font: 600 11px/1.2 var(--sans); color: var(--ink-soft); }
 .audio-player audio { width: 100%; min-width: 0; height: 34px; accent-color: var(--ink); }
@@ -1475,38 +1518,65 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
   .audio-player audio { grid-column: 1 / -1; }
 }
 
-.file-viewer { min-width: 0; max-width: 100%; container-type: inline-size; border: 2px solid var(--ink); border-radius: 24px; overflow: hidden; background: var(--paper); }
-.fv-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-width: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
-.fv-kind { font: 800 8.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rust); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 7px; }
-.fv-name { font: 700 13px/1.2 var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fv-size { font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
-.fv-open { font: 800 10px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); flex: none; }
-/* the body is a frame, so what sits inside it is inset and rounded too */
-.fv-body { padding: 10px; }
-.fv-body img {
-  width: 100%; height: auto; max-height: 300px; object-fit: contain; display: block;
-  border-radius: var(--r3, 16px); background: color-mix(in srgb, var(--ink) 4%, var(--paper));
-}
-.fv-body audio {
-  width: 100%; display: block; padding: 6px; box-sizing: border-box;
-  border-radius: var(--r3, 16px); background: color-mix(in srgb, var(--ink) 4%, var(--paper));
-  accent-color: var(--ink);
-}
-.fv-body iframe {
-  width: 100%; height: 220px; border: 0; display: block;
-  border-radius: var(--r3, 16px); overflow: hidden;
+/* ── file viewer ──────────────────────────────────────────────────────── */
+/* A document card: a tagged header, the first page on a tinted desk, and an
+   Open pill. Everything inside is inset and rounded. */
+.file-viewer {
+  min-width: 0; max-width: 100%; container-type: inline-size;
+  display: flex; flex-direction: column;
+  border: 2px solid var(--ink); border-radius: 24px; overflow: hidden;
   background: var(--paper);
 }
-.file-viewer.is-text .fv-body iframe { border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
-/* a rendered page fills the frame: one clean, rounded sheet */
-.fv-thumb { display: block; border-radius: var(--r3, 16px); overflow: hidden; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: #fff; }
-/* a preview, not the whole page: keep the card's height in the grid and show
-   the top of the first page (the Open link has the full document) */
-.fv-thumb img { width: 100%; height: 220px; object-fit: cover; object-position: top center; display: block; }
-@container (max-width: 480px) { .fv-size { display: none; } }
-.fv-blank { display: flex; align-items: center; gap: 10px; padding: 18px 14px; color: var(--ink-soft); }
-.fv-blank svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.fv-note { margin: 0; padding: 8px 14px 10px; font: 600 11px/1.35 var(--sans); color: var(--ink-soft); border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+.fv-top {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 10px 12px;
+}
+.fv-kind {
+  flex: none; font: 800 8.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--rust); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 7px;
+}
+.fv-name { font: 700 13px/1.2 var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fv-size { flex: none; font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
+.fv-open {
+  flex: none; font: 800 9.5px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+  text-decoration: none; color: var(--ink);
+  padding: 6px 10px; border: 2px solid var(--ink); border-radius: 999px;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.fv-open:hover { background: var(--ink); color: var(--paper); }
+.fv-stage {
+  padding: 0 10px 10px;
+}
+/* the desk: a warm tray the page sits on */
+.fv-stage > .fv-page { background: color-mix(in srgb, var(--ink) 6%, var(--paper)); }
+.fv-page {
+  position: relative; display: block; overflow: hidden;
+  border-radius: var(--r3, 16px);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  padding: 10px; background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+}
+.fv-page .fv-thumb {
+  width: 100%; height: 220px; object-fit: cover; object-position: top center;
+  display: block; border-radius: 10px; background: #fff;
+  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.fv-page.is-image { padding: 0; background: none; border: 0; }
+.fv-page.is-image img { width: 100%; height: auto; max-height: 300px; object-fit: contain; display: block; border-radius: 12px; }
+.fv-page.is-frame { padding: 0; }
+.fv-page.is-frame iframe { width: 100%; height: 220px; border: 0; display: block; background: var(--paper); }
+.fv-page.is-audio { padding: 8px; }
+.fv-page.is-audio audio { width: 100%; display: block; accent-color: var(--ink); }
+.fv-page.is-blank { display: flex; align-items: center; gap: 10px; padding: 18px 12px; color: var(--ink-soft); }
+.fv-page.is-blank svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fv-page-chip {
+  position: absolute; left: 10px; bottom: 10px; z-index: 2;
+  font: 800 9px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 5px 8px; border-radius: 999px; color: var(--paper);
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  backdrop-filter: blur(6px);
+}
+.fv-note { margin: 0; padding: 0 14px 12px; font: 600 11px/1.35 var(--sans); color: var(--ink-soft); }
+@container (max-width: 300px) { .fv-size { display: none; } }
 
 /* the ticker's tint belongs on the text's own row: the band clips the track, so
    a contrast check that stops at the clipping box otherwise reads the page

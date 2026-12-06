@@ -1454,22 +1454,26 @@
   UI.mediaPlayer = ({ title = "", artist = "", art = "", time = "0:00", total = "3:00", cls = "" } = {}) => {
     const now = secondsOf(time), all = secondsOf(total) || 180;
     const pct = Math.max(0, Math.min(1, now / all));
-    return `<div class="media-player ${cls}" data-media-player data-lrdl data-pct="${pct.toFixed(4)}" data-total="${all}">
+    return `<div class="media-player ${cls}" data-media-player data-lrdl data-pct="${pct.toFixed(4)}" data-total="${all}" style="--mp-pct:${(pct * 100).toFixed(2)}">
       <div class="mp-in">
-      ${art ? `<img class="mp-art" src="${esc(art)}" alt="" loading="lazy">` : ""}
-      <div class="mp-body">
-        <span class="mp-kicker">Now playing</span>
-        <b class="mp-title">${esc(title)}</b>
-        <span class="mp-artist">${esc(artist)}</span>
-        <span class="mp-bar" aria-hidden="true"><i class="mp-fill" style="width:${(pct * 100).toFixed(1)}%"></i></span>
-        <span class="mp-times"><span class="mp-now">${esc(time)}</span><span>${esc(total)}</span></span>
-      </div>
-      <div class="mp-actions">
-        <button class="mp-btn" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
-        <button class="mp-btn is-play" type="button" data-mp-toggle aria-pressed="false" aria-label="Play">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>
-        <button class="mp-btn" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
-      </div>
+        <div class="mp-cover">
+          ${art ? `<img class="mp-art" src="${esc(art)}" alt="" loading="lazy">` : `<span class="mp-art is-empty" aria-hidden="true"></span>`}
+          <span class="mp-glow" aria-hidden="true"></span>
+          <span class="mp-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="mp-body">
+          <span class="mp-kicker">Now playing</span>
+          <b class="mp-title">${esc(title)}</b>
+          <span class="mp-artist">${esc(artist)}</span>
+          <span class="mp-bar" aria-hidden="true"><i class="mp-fill" style="width:${(pct * 100).toFixed(1)}%"></i><b class="mp-thumb"></b></span>
+          <span class="mp-times"><span class="mp-now">${esc(time)}</span><span>${esc(total)}</span></span>
+        </div>
+        <div class="mp-actions">
+          <button class="mp-btn mp-prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
+          <button class="mp-btn is-play" type="button" data-mp-toggle aria-pressed="false" aria-label="Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>
+          <button class="mp-btn mp-next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+        </div>
       </div>
     </div>`;
   };
@@ -1487,29 +1491,32 @@
   const FILE_KIND = { image: "Image", audio: "Audio", text: "Text", pdf: "PDF", other: "File" };
   UI.fileViewer = ({ src = "", name = "", kind = "other", size = "", note = "", thumb = "", cls = "" } = {}) => {
     const k = FILE_KIND[kind] ? kind : "other";
-    let body = "";
-    if (k === "image") body = `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async">`;
-    else if (k === "audio") body = `<audio controls preload="metadata" src="${esc(src)}"></audio>`;
-    else if (k === "text" || k === "pdf") {
+    let stage = "";
+    if (k === "image") {
+      stage = `<a class="fv-page is-image" href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async"></a>`;
+    } else if (k === "audio") {
+      stage = `<div class="fv-page is-audio"><audio controls preload="metadata" src="${esc(src)}"></audio></div>`;
+    } else if (k === "text" || k === "pdf") {
       if (thumb) {
-        // a rendered first page: the card shows the document itself, rounded
-        // like every other inner block (the plugin's grey surround read as a
-        // broken frame at this size)
-        body = `<a class="fv-thumb" href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(thumb)}" alt="${esc(name)} page 1" loading="lazy" decoding="async"></a>`;
+        // a rendered first page on a desk: the card shows the document itself
+        stage = `<a class="fv-page" href="${esc(src)}" target="_blank" rel="noopener">` +
+          `<img class="fv-thumb" src="${esc(thumb)}" alt="${esc(name)} page 1" loading="lazy" decoding="async">` +
+          `<span class="fv-page-chip">Page 1</span></a>`;
       } else {
         const link = k === "pdf" ? `${esc(src)}#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&view=FitH` : esc(src);
-        body = `<iframe src="${link}" title="${esc(name)}" loading="lazy"></iframe>`;
+        stage = `<div class="fv-page is-frame"><iframe src="${link}" title="${esc(name)}" loading="lazy"></iframe></div>`;
       }
+    } else {
+      stage = `<div class="fv-page is-blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><b>${esc(name)}</b></div>`;
     }
-    else body = `<span class="fv-blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><b>${esc(name)}</b></span>`;
     return `<div class="file-viewer is-${k} ${cls}" data-lrdl>
-      <div class="fv-head">
+      <div class="fv-top">
         <span class="fv-kind">${esc(FILE_KIND[k])}</span>
         <b class="fv-name">${esc(name)}</b>
         ${size ? `<span class="fv-size">${esc(size)}</span>` : ""}
         <a class="fv-open" href="${esc(src)}" target="_blank" rel="noopener">Open</a>
       </div>
-      <div class="fv-body">${body}</div>
+      <div class="fv-stage">${stage}</div>
       ${note ? `<p class="fv-note">${esc(note)}</p>` : ""}
     </div>`;
   };

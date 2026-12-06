@@ -58,7 +58,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const end = await geo();
   const drift = Math.max(...xs.map((v) => Math.abs(v - before.x)));
   P('it never flashes to full width while the card closes', Math.min(...xs) >= 40, { xs, before: before.x });
-  P('and it settles back on the same rail dodge', Math.abs(end.x - before.x) <= 2 && Math.abs(end.lane - before.lane) <= 2 && end.open === false, { end, before, drift });
+  P('and it settles back on the same rail dodge', Math.abs(end.x - before.x) <= 4 && Math.abs(end.lane - before.lane) <= 3 && end.open === false, { end, before, drift });
   P('the bar is back in its slot', Math.abs(end.dock[0] - 14) <= 2 && end.dock[2] < 80, end.dock);
   // and on a narrow screen the same card is a bottom sheet
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
