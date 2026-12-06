@@ -36,7 +36,7 @@
 .v4-hero .display { --stagger: 45ms; }
 .v4-hero .lede { --stagger: 90ms; }
 .v4-hero .hero-foot { --stagger: 135ms; }
-.v4-hero .masthead, .v4-hero .display, .v4-hero .lede, .v4-hero .hero-foot {
+html .v4-hero .masthead, html .v4-hero .display, html .v4-hero .lede, html .v4-hero .hero-foot {
   transition:
     --lane-x var(--dodge-dur) var(--bounce-soft) var(--stagger, 0ms),
     --lane-y var(--dodge-dur) var(--bounce-soft) var(--stagger, 0ms),

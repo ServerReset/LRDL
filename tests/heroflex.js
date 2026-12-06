@@ -33,14 +33,23 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   const carriers = JSON.parse(await ev(`JSON.stringify(['.v4-hero .masthead','.v4-hero .display','.v4-hero .lede','.v4-hero .hero-foot'].map(function(s){var e=document.querySelector(s);return {s:s,d:!!e&&e.hasAttribute('data-lrdl'),c:!!e&&e.classList.contains('lrdl-lane-target')};}))`));
   P('the opener is four carriers, not one block', carriers.every((c) => c.d && c.c), carriers);
 
+  // start from a known edge with no sideways lane, so the next placement is
+  // a real 0 -> N transition (a page restored at the right edge would sample
+  // the final value on every frame)
+  await ev("window.__dock.place('top')"); await sleep(900);
+  const pre = JSON.parse(await ev(`JSON.stringify(['.v4-hero .display','.v4-hero .lede','.v4-hero .hero-foot'].map(function(s){return parseFloat(getComputedStyle(document.querySelector(s)).getPropertyValue('--lane-x'))||0;}))`));
+  P('the opener starts with no sideways lane under a top bar', pre.every((v) => v === 0), pre);
+
   // ...and each one rides its own staggered beat: at the first frames the
   // lead and the actions are still at 0 while the display has begun.
   const frames = JSON.parse(await ev(`(async function(){
     var parts=['.v4-hero .display','.v4-hero .lede','.v4-hero .hero-foot'];
     var val=function(s){return parseFloat(getComputedStyle(document.querySelector(s)).getPropertyValue('--lane-x'))||0;};
-    window.__dock.place('right');
     var t0=performance.now(),out=[];
-    for(var i=0;i<24;i++){await new Promise(function(r){requestAnimationFrame(r)});out.push([Math.round(performance.now()-t0),val(parts[0]),val(parts[1]),val(parts[2])]);}
+    // start the placement inside the first frame, so a slow synchronous layout
+    // cannot finish the transition before we begin sampling
+    await new Promise(function(r){requestAnimationFrame(function(){window.__dock.place('right');r();})});
+    for(var i=0;i<30;i++){await new Promise(function(r){requestAnimationFrame(r)});out.push([Math.round(performance.now()-t0),val(parts[0]),val(parts[1]),val(parts[2])]);}
     return JSON.stringify(out);
   })()`));
   const settled = frames[frames.length - 1];
