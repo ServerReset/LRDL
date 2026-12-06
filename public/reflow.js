@@ -96,6 +96,9 @@
     el.getAnimations().forEach((a) => { if (a.__reflow) a.cancel(); });
     const a = el.animate(frames, opts);
     a.__reflow = true;
+    // a stamp, not a live animation: by the time a test looks, the first
+    // lines' animations may already have been cleaned up
+    el.__reflowAt = performance.now();
     a.finished.then(() => { if (a.__reflow) a.cancel(); }).catch(() => {});
   }
 

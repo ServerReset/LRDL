@@ -877,7 +877,11 @@
       const rx = el.__laneSide === "right" ? (el.__insetX || 0) : 0;
       el.__baseML = (parseFloat(cs.marginLeft) || 0) - lx;
       el.__baseMR = (parseFloat(cs.marginRight) || 0) - rx;
-      const mw = parseFloat(cs.maxWidth);
+      // max-width: 100% computes as the *string* "100%"; parseFloat would
+      // turn it into 100 and the component would be pinned to 100px once it
+      // met the rail. Only a resolved px value is a real base; anything else
+      // stays the page's 100%.
+      const mw = /^-?[\d.]+px$/.test(String(cs.maxWidth).trim()) ? parseFloat(cs.maxWidth) : NaN;
       el.__baseMax = Number.isFinite(mw) ? Math.round(mw + (el.__insetX || 0)) + "px" : "100%";
       el.style.setProperty("--base-ml", el.__baseML + "px");
       el.style.setProperty("--base-mr", el.__baseMR + "px");
