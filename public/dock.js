@@ -833,9 +833,9 @@
       if (panel && !isVertical(state.edge)) return null;
       let box;
       if (previewSide) box = dodgeBox(side);
-      else if (panel && state.barBox) {
-        // with a panel open the rail keeps its own dodge: measure the bar's
-        // resting footprint, not the panel (the lane handles the panel)
+      else if ((panel || state.closing) && state.barBox) {
+        // with a panel open (or closing) the rail keeps its own dodge: measure
+        // the bar's resting footprint, not the panel (the lane handles it)
         box = { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h };
       } else {
         const r = nav.getBoundingClientRect();
@@ -843,7 +843,7 @@
       }
       // a panel is a full-height column: parts above the rail's pill must keep
       // their dodge too, or they drift out of line with the cards beside it
-      if (panel) { box.top = -1e9; box.bottom = 1e9; }
+      if (panel || state.closing) { box.top = -1e9; box.bottom = 1e9; }
       return { kind: "side", side, box };
     }
 
@@ -1055,7 +1055,7 @@
       cancelSnap();
       if (shapeChange) {
         const faded = [bar, subsEl];
-        faded.forEach((el) => { el.style.opacity = "0"; });
+        faded.forEach((el) => { el.style.opacity = "0.25"; });
         nav.classList.add("is-morphing");
         snapAnim = nav.animate([
           { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)`, borderRadius: startRadius },
@@ -1543,7 +1543,7 @@
     // Shape flips are a rAF morph, not a keyframe: each frame resizes the
     // shell and re-centres it on the pointer, so the bar stays under the finger
     // and its centre never jumps when the box starts at the other size.
-    let shapeAnim = null, shapeQueue;
+    let shapeAnim = null;
     // a cancelled shape morph leaves the bar faded and flagged: the next
     // placement must restore it or the bar renders as an empty pill
     function settleMorph() {
@@ -1557,60 +1557,12 @@
       settleMorph();
     }
     function cancelShapeAnim() {
-      if (!shapeAnim) return;
-      const a = shapeAnim;
-      shapeAnim = null;
-      if (a.raf) cancelAnimationFrame(a.raf);
+      if (shapeAnim) { try { shapeAnim.cancel(); } catch (_) {} shapeAnim = null; }
+      // the explicit size is only a scaffold for a shape flip: clear it even
+      // when no animation was running, or the bar would keep that size
       nav.style.removeProperty("width");
       nav.style.removeProperty("height");
       nav.classList.remove("is-shape-morphing");
-    }
-    function beginShapeAnim(fromW, fromH, toW, toH, fromCx, fromCy) {
-      cancelShapeAnim();
-      nav.classList.add("is-shape-morphing");
-      const maxW = Math.max(120, viewport().w - 12);
-      const maxH = Math.max(80, viewport().h - 12);
-      toW = Math.min(toW, maxW);
-      toH = Math.min(toH, maxH);
-      shapeAnim = { t0: performance.now(), dur: 260, fromW, fromH, toW, toH, fromCx, fromCy };
-      const tick = () => {
-        const a = shapeAnim;
-        if (!a) return;
-        const p = Math.min(1, (performance.now() - a.t0) / a.dur);
-        const e = 1 - Math.pow(1 - p, 3);
-        const w = Math.round(a.fromW + (a.toW - a.fromW) * e);
-        const h = Math.round(a.fromH + (a.toH - a.fromH) * e);
-        const targetX = drag ? drag.x : a.fromCx;
-        const targetY = drag ? drag.y : a.fromCy;
-        const cx = a.fromCx + (targetX - a.fromCx) * e;
-        const cy = a.fromCy + (targetY - a.fromCy) * e;
-        const s = insets();
-        const x = clamp(Math.round(cx - w / 2), 6 + s.l, Math.max(6 + s.l, viewport().w - w - 6 - s.r));
-        const y = clamp(Math.round(cy - h / 2), 6 + s.t, Math.max(6 + s.t, viewport().h - h - 6 - s.b));
-        nav.style.width = w + "px";
-        nav.style.height = h + "px";
-        nav.classList.add("no-anim");
-        setBox(x, y);
-        pos.x = x; pos.y = y; pos.w = w; pos.h = h;
-        if (p < 1) a.raf = requestAnimationFrame(tick);
-        else {
-          shapeAnim = null;
-          nav.style.removeProperty("width");
-          nav.style.removeProperty("height");
-          nav.classList.remove("is-shape-morphing");
-          if (drag) {
-            const r = nav.getBoundingClientRect();
-            drag.ox = r.left - (drag.x - drag.sx);
-            drag.oy = r.top - (drag.y - drag.sy);
-          }
-          if (shapeQueue !== undefined) {
-            const q = shapeQueue;
-            shapeQueue = undefined;
-            orientTo(q, true);
-          }
-        }
-      };
-      shapeAnim.raf = requestAnimationFrame(tick);
     }
     // Flip the bar between the bar shape and the rail shape around the
     // pointer. The size comes from the clone probe; the shell is animated with
@@ -1739,6 +1691,10 @@
     function beginDrag(e) {
       const r = nav.getBoundingClientRect();
       drag.moved = true;
+      cancelShapeAnim();
+      // freeze the size in hand: nothing can re-fit the bar under the finger
+      nav.style.width = r.width + "px";
+      nav.style.height = r.height + "px";
       drag.ox = r.left;
       drag.oy = r.top;
       drag.x = e.clientX;
