@@ -140,10 +140,14 @@
       const eyebrow = a.eyebrow
         ? `<p class="masthead v4-hero-eyebrow" data-lrdl><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>`
         : "";
-      return `<section class="section v4-hero"${id} data-nav="${esc(nav)}" data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">${eyebrow}`
-        + `<h1 class="display hero-title" data-lrdl>${rich(a.display || a.title || "")}</h1>`
-        + (a.lead ? `<p class="lede hero-lead" data-lrdl>${rich(a.lead)}</p>` : "")
-        + `<div class="hero-foot" data-lrdl>${kids || ""}</div></div></section>`;
+      // One dodge target for the whole opener: the eyebrow, title, lead and
+      // actions are one visual block, so they move (and wrap) together instead
+      // of drifting out of line with each other.
+      return `<section class="section v4-hero"${id} data-nav="${esc(nav)}" data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">`
+        + `<div class="v4-hero-body" data-lrdl>${eyebrow}`
+        + `<h1 class="display hero-title">${rich(a.display || a.title || "")}</h1>`
+        + (a.lead ? `<p class="lede hero-lead">${rich(a.lead)}</p>` : "")
+        + `<div class="hero-foot">${kids || ""}</div></div></div></section>`;
     },
     section(a, kids) {
       const index = a.num || a.index || String(++secNo).padStart(2, "0");

@@ -26,6 +26,7 @@
 /* the hero: the page's own opening. It is a normal section (so it dodges and
    reflows like everything else) with an unnumbered display title. */
 .v4-hero { padding: clamp(30px, 5.5vw, 84px) 0 0; }
+.v4-hero-body { min-width: 0; }
 .v4-hero .masthead { margin: 0; }
 .v4-hero .display { margin: clamp(10px, 1.4vw, 18px) 0 0; max-width: min(13ch, 100%); }
 .v4-hero .lede { margin: clamp(14px, 2vw, 22px) 0 0; font-size: clamp(17px, 1.6vw, 21px); max-width: 46ch; }
