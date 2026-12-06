@@ -67,7 +67,7 @@
     let pos = { x: 0, y: 0, w: 0, h: 0 };
     let drag = null;           // bar drag
     let suppress = false;
-    let spyLocked = 0, spyRaf = 0, wrapAnimFrom = 0, laneOffTimer = 0;
+    let spyLocked = 0, spyRaf = 0, wrapAnimFrom = 0, laneOffTimer = 0, laneSnapTimer = 0;
     let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
     const sizeCache = {};   // { vertical: {w,h}, horizontal: {w,h} }
 
@@ -729,6 +729,19 @@
         wrapAnimFrom = wrapEl.getBoundingClientRect().width;
         reflowChange = true;
         if (DS.reflow && !state.settling) DS.reflow.capture();
+        // A page-lane change snaps the column and hands the motion to the
+        // reflow: a FLIP to a layout that is still sliding would move, then
+        // drift again. Holding the old boxes with the FLIP and measuring the
+        // final layout gives one clean glide per word.
+        document.body.classList.add("lane-tracking");
+        document.querySelectorAll(".wrap").forEach((w) => { w.style.transition = "none"; });
+        state.skipWrapAnim = true;
+        clearTimeout(laneSnapTimer);
+        laneSnapTimer = setTimeout(() => {
+          document.body.classList.remove("lane-tracking");
+          document.querySelectorAll(".wrap").forEach((w) => { w.style.transition = ""; });
+          state.skipWrapAnim = false;
+        }, 760);
       }
       if (nextLane) {
         clearTimeout(laneOffTimer);
@@ -749,6 +762,7 @@
         if (nextSide) body.dataset.lrdlSide = nextSide;
         else delete body.dataset.lrdlSide;
       }
+      if (reflowChange) void document.body.offsetWidth;  // the FLIP measures the final layout
       if (reflowChange && DS.reflow && !state.settling) DS.reflow.play();
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
       // the free strip just moved: media that keys off it (the carousel's safe
@@ -1024,6 +1038,10 @@
       }
       if (changed) dodgeActive = componentEls.some((el) => (el.__insetX || 0) + (el.__insetY || 0) > 0);
     }
+
+    // Called by the reflow in the frame it measures, so the final dodge (and
+    // the line wrap it may cause) is already in the boxes it reads.
+    DS.reflowBefore = () => layoutAlong(true);
 
     // Every lane back to zero (still a transition, never a snap).
     function clearAllDodges() {

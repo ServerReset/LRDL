@@ -121,10 +121,10 @@
       });
     };
     add(".rfw", [
-      { transform: `translateY(${SETTLE_WORD}px) scale(0.99)` },
-      { transform: `translateY(${(-SETTLE_WORD * 1.25).toFixed(2)}px) scale(1.04)`, offset: 0.5 },
-      { transform: "translateY(0px) scale(1)" },
-    ], (m.dodge || 300) + 60, lineDelay);
+      { transform: `translateY(${SETTLE_WORD}px)` },
+      { transform: `translateY(${(-SETTLE_WORD * 0.6).toFixed(2)}px)`, offset: 0.5 },
+      { transform: "translateY(0px)" },
+    ], (m.dodge || 300) + 20, lineDelay);
     add(ITEMS, [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
       (m.dodge || 300) + 40, itemDelay);
   }
@@ -151,6 +151,9 @@
     lastPlay = performance.now();
     const map = cache;
     const body = () => {
+      // the dock applies its final lanes here, after the column has snapped,
+      // so the word targets include the dodge and its line wrap
+      if (DS.reflowBefore) { try { DS.reflowBefore(); } catch (_) {} }
       const baseY = scrollY;
       // line by line: a word starts with its line, so the text ripples down
       const lineDelay = (y) => Math.min(190, Math.max(0, Math.round((y - baseY) / 22) * 9));
@@ -206,18 +209,20 @@
           // every word picks itself up off the page: a small scale, a lift
           // above the line and a whisper of tilt at the top of the arc, then
           // it lands exactly on its new baseline
-          const lift = Math.min(20, 6 + dist * 0.09);
-          const tilt = ((rank % 2 ? 1 : -1) * Math.min(1.4, 0.4 + dist * 0.012)).toFixed(2);
+          // One smooth glide with a whisper of lift — no pop, no tilt, no
+          // second bounce. At 45% it is a few px above the straight line; the
+          // rest is a direct landing on the baseline.
+          const lift = Math.min(7, 2 + dist * 0.02);
           const frames = moved
             ? [
-                { transform: `translate(${dx}px, ${dy}px) scale(0.98)` },
-                { transform: `translate(${(dx * 0.38).toFixed(2)}px, ${(dy * 0.38 - lift).toFixed(2)}px) scale(1.045) rotate(${tilt}deg)`, offset: 0.46 },
-                { transform: "translate(0px, 0px) scale(1) rotate(0deg)" },
+                { transform: `translate(${dx}px, ${dy}px)` },
+                { transform: `translate(${(dx * 0.55).toFixed(2)}px, ${(dy * 0.55 - lift).toFixed(2)}px)`, offset: 0.45 },
+                { transform: "translate(0px, 0px)" },
               ]
             : [
-                { transform: `translate(0px, ${SETTLE_WORD}px) scale(0.99)` },
-                { transform: `translate(0px, ${(-SETTLE_WORD * 1.25).toFixed(2)}px) scale(1.04)`, offset: 0.5 },
-                { transform: "translate(0px, 0px) scale(1)" },
+                { transform: `translate(0px, ${SETTLE_WORD}px)` },
+                { transform: `translate(0px, ${(-SETTLE_WORD * 0.6).toFixed(2)}px)`, offset: 0.5 },
+                { transform: "translate(0px, 0px)" },
               ];
           run(el, frames, {
             duration: (m.dodge || 300) + 60,
@@ -259,7 +264,7 @@
     // a lane hand-back can call this with the new layout already flushed:
     // run it in the same frame so the first painted frame is the old position
     if (immediate) body();
-    else requestAnimationFrame(body);
+    else requestAnimationFrame(() => requestAnimationFrame(body));
   }
 
   // keep the remembered positions near the reader, so a window resize (which
