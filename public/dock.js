@@ -826,9 +826,10 @@
     function dodgeTarget() {
       const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
       if (!dodgeOn() || (state.floating && !previewSide)) return null;
-      // a card is a sheet over the page (scrim + overlay): the page behind it
-      // keeps exactly the layout it had, so nothing moves under the scrim
-      if (state.expanded) return { kind: "hold" };
+      // a sheet (a pop-up) is an overlay: the page behind it keeps exactly the
+      // layout it had, so nothing moves under the scrim. A side column is a
+      // lane and the content moves beside it.
+      if (state.expanded && !state.cardSide) return { kind: "hold" };
       const side = previewSide || state.cardSide || (isVertical() ? state.edge : null);
       if (!side) return { kind: "edge" };
       const panel = !!(state.expanded && state.cardSide);
@@ -1107,11 +1108,12 @@
       // the ToC is a different list in its wide form (chapters + detail) than
       // in its phone form (one flat column), so lay the right one out first
       if (mode === "outline") renderOutline();
-      let h, x, y;
+      let h, x, y, side = null;
       if (wide) {
-        // the side view: a full-height column against the bar's edge
+        // the side view: a full-height column beside the content. It reserves
+        // a page lane, so the content sits next to it rather than behind it.
         h = Math.round(vh - s.t - s.b - 20);
-        const side = cfg.cardSides[state.edge] || "right";
+        side = cfg.cardSides[state.edge] || "right";
         x = side === "left" ? s.l + 10 : vw - s.r - w - 10;
         y = s.t + 10;
       } else {
@@ -1133,8 +1135,7 @@
       return {
         x: clamp(x, s.l + 8, Math.max(s.l + 8, vw - s.r - w - 8)),
         y: clamp(y, s.t + 8, Math.max(s.t + 8, vh - s.b - h - 8)),
-        w, h,
-        side: null,          // no lane: the page stays exactly as it is
+        w, h, side,
         place: wide ? "side" : "sheet",
       };
     }

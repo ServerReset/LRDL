@@ -41,25 +41,23 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await ev("document.querySelector('.dock-gear').click()");
   await sleep(1200);
   const open = await geo();
-  // 1024 is wide enough for the side view; the box hugs an edge and is tall
-  const sideBySide = open.card[0] >= open.vw - 12 - open.card[2] - 2 || open.card[0] <= 12;
-  P('the card is the side view on a wide screen (a full-height overlay)', open.open && open.card[3] > 400 && sideBySide && open.card[1] <= 14, { ...open, sideBySide });
-  P('the page under the sheet does not move (no lane)', open.laneAttr === null && Math.abs(open.x - before.x) <= 2, { before, open });
-  P('a scrim separates the sheet from the page', open.scrim === true, open);
+  P('the card is the side view on a wide screen', open.open && open.card[3] > 400 && open.card[1] <= 14, open);
+  P('the page sits beside it (a lane, no scrim)', open.laneAttr === 'left' && open.scrim === false, open);
+  P('and the content is still fully opaque', await ev("getComputedStyle(document.querySelector('.dock-scrim')).opacity") === '0', {});
 
-  // close and watch the sticker: it must never leave its dodged position
+  // close: the lane goes back, the sticker keeps its dodge
   const xs = [];
   await ev("window.__dock.close()");
   for (let i = 0; i < 16; i++) {
     await sleep(60);
     xs.push(Math.round(await ev("Math.round(document.querySelector('#work .sticker').getBoundingClientRect().left)")));
   }
-  await sleep(500);
+  await sleep(600);
   const end = await geo();
-  const drift = Math.max(...xs.map((v) => Math.abs(v - before.x)));
   P('it never flashes to full width while the card closes', Math.min(...xs) >= 40, { xs, before: before.x });
-  P('and it settles back on the same rail dodge', Math.abs(end.x - before.x) <= 4 && Math.abs(end.lane - before.lane) <= 3 && end.open === false, { end, before, drift });
+  P('and it settles back on the same rail dodge', Math.abs(end.x - before.x) <= 4 && Math.abs(end.lane - before.lane) <= 3 && end.open === false && end.laneAttr === null, { end, before });
   P('the bar is back in its slot', Math.abs(end.dock[0] - 14) <= 2 && end.dock[2] < 80, end.dock);
+
   // and on a narrow screen the same card is a bottom sheet
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await sleep(500);

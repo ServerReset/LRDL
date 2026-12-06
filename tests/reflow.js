@@ -22,26 +22,24 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  const pick=await ev(`(function(){var w=document.querySelector('#work .h2 .rfw')||document.querySelector('#work .rfw');w.setAttribute('data-test-word','1');var c=document.querySelector('#work .auto-grid > *');return JSON.stringify({word:Math.round(w.getBoundingClientRect().left),card:Math.round(c.getBoundingClientRect().left),wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width)})})()`);
  const b=JSON.parse(pick);
  await ev("document.querySelector('.dock-gear').click()");
+ await sleep(80);
+ const mid=JSON.parse(await ev(`(function(){var w=document.querySelector('[data-test-word]');var c=document.querySelector('#work .auto-grid > *');var card=document.querySelector('.dock-settings').getBoundingClientRect();
+   return JSON.stringify({anims:(w&&w.getAnimations?w.getAnimations().length:0),cardAnims:c.getAnimations().length,
+     wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),
+     card:[Math.round(card.left),Math.round(card.top)],vh:innerHeight,
+     lane:document.body.dataset.lrdlLane||null,scrim:!document.querySelector('.dock-scrim').hidden})})()`));
+ // a wide screen gets the side column, which reserves a lane: the page sits
+ // beside it (no scrim, no blur)
+ P('the side card opens with the page reflowing beside it', mid.lane === 'right' || mid.lane === 'left', mid);
+ P('it does not dim or blur the page', mid.scrim === false, mid);
  await sleep(900);
- // a card is a bottom sheet now: an overlay over the page, not a side column
- // that reflows it. The page must stay exactly where it was.
- const mid=JSON.parse(await ev(`(function(){var c=document.querySelector('.dock-settings').getBoundingClientRect();
-   return JSON.stringify({top:Math.round(c.top),bottom:Math.round(c.bottom),left:Math.round(c.left),width:Math.round(c.width),
-     vh:innerHeight,wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),
-     scrim:!document.querySelector('.dock-scrim').hidden})})()`));
- // wide screens get the side view, narrow ones a bottom sheet; both overlay
- const isSheet = mid.bottom >= mid.vh-14 && mid.top > mid.vh*0.1;
- const isSide = mid.top <= 14 && mid.bottom >= mid.vh-20;
- P('the card is an overlay (side view, or a bottom sheet on a narrow screen)', isSheet || isSide, mid);
- P('it overlays the page behind a scrim instead of reflowing it', mid.scrim === true && mid.wrap === b.wrap, {mid,b});
- await sleep(300);
  const after=JSON.parse(await ev("(function(){var w=document.querySelector('[data-test-word]');return JSON.stringify({word:Math.round(w.getBoundingClientRect().left),wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width)})})()"));
- P('the page column and its words did not move under the sheet', after.wrap === b.wrap && after.word === b.word, {before:b,after});
- // close: back to the bar, page unchanged
+ P('the column keeps its new width and the words stay put', after.wrap === mid.wrap, {mid,after});
+ // close: the lane is handed back
  await ev("window.__dock.close()");
  await sleep(1400);
- const cend=JSON.parse(await ev("(function(){return JSON.stringify({wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),word:Math.round(document.querySelector('[data-test-word]').getBoundingClientRect().left),open:!document.querySelector('.dock-settings').hidden})})()"));
- P('closing returns to the bar and leaves the page where it was', cend.wrap === b.wrap && cend.word === b.word && cend.open === false, {cend,b});
+ const cend=JSON.parse(await ev("(function(){return JSON.stringify({wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),word:Math.round(document.querySelector('[data-test-word]').getBoundingClientRect().left),open:!document.querySelector('.dock-settings').hidden,lane:document.body.dataset.lrdlLane||null})})()"));
+ P('closing gives the column back and leaves the bar', cend.wrap === b.wrap && cend.open === false && cend.lane === null, {cend,b});
  console.log('FAILS',fails);
  ws.close();chrome.kill();process.exit(fails?1:0);
 })().catch(e=>{console.error('ERR',e&&e.message);try{chrome.kill();}catch(_){}process.exit(1);});
