@@ -16,8 +16,10 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  await send('Emulation.setDeviceMetricsOverride',{width:1024,height:1000,deviceScaleFactor:1,mobile:false});
  await send('Page.navigate',{url:'https://lordreset.duckdns.org/test/'});
  for(let i=0;i<120;i++){if((await ev("document.querySelectorAll('#app .section').length"))>=6)break;await sleep(120);}await sleep(800);
- await ev("document.documentElement.style.scrollBehavior='auto';document.querySelector('#work').scrollIntoView({block:'start'})");await sleep(600);
- await ev("window.__dock.place('left')");await sleep(1100);await ev("window.__dock.refresh()");await sleep(400);
+ await ev("window.__dock.place('left')");await sleep(1100);
+ // the rail is vertically centred: put the number beside it, not above it
+ await ev("document.documentElement.style.scrollBehavior='auto';(function(){var n=document.querySelector('#work .section-no');window.scrollTo(0,Math.round(n.getBoundingClientRect().top+scrollY-400))})()");await sleep(700);
+ await ev("window.__dock.refresh()");await sleep(400);
  const head=()=>ev("Math.round(document.getElementById('work').querySelector('.section-no').getBoundingClientRect().left)");
  const moved=await head();
  P('dodge starts on', moved > 60, {head:moved});

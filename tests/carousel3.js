@@ -21,7 +21,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  const solo=JSON.parse(await ev(`(function(){var w=document.createElement('div');w.innerHTML=UI.photoCarousel({items:[{src:'/test/media/photo-1.png',ratio:1.3333,label:'Solo'}]});var c=w.firstElementChild;return JSON.stringify({cls:c.className,nav:c.querySelectorAll('.carousel-nav').length,track:c.querySelectorAll('.carousel-track').length,slides:c.querySelectorAll('.carousel-slide').length,lane:c.hasAttribute('data-carousel')})})()`));
  P('one item is a plain image (no arrows, no track)', solo.nav===0 && solo.track===0 && solo.slides===1 && !solo.lane, solo);
  await ev("window.__dock.place('right')");await sleep(1100);
- await ev("document.documentElement.style.scrollBehavior='auto';document.getElementById('media').scrollIntoView({block:'start'})");await sleep(900);
+ await ev("document.documentElement.style.scrollBehavior='auto';(function(){var c=document.querySelector('#media .carousel');var r=c.getBoundingClientRect();window.scrollTo(0,Math.round(scrollY+r.top-(innerHeight-r.height)/2))})()");await sleep(900);
  await ev("window.__dock.refresh()");await sleep(500);
  const car=JSON.parse(await ev(`(function(){var c=document.querySelector('#media .carousel');var r=c.getBoundingClientRect();var n=document.querySelector('.dock').getBoundingClientRect();
    var prev=c.querySelector('.carousel-nav.prev').getBoundingClientRect(),next=c.querySelector('.carousel-nav.next').getBoundingClientRect();

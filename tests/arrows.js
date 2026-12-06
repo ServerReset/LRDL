@@ -16,7 +16,9 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  await send('Page.navigate',{url:'https://lordreset.duckdns.org/test/'});
  for(let i=0;i<120;i++){if((await ev("document.querySelectorAll('#app .section').length"))>=6)break;await sleep(120);}await sleep(900);
  await ev("window.__dock.place('right')");await sleep(1100);
- await ev("window.scrollTo(0,document.getElementById('media').offsetTop-100)");await sleep(500);
+ // put the carousel level with the rail (the rail is vertically centred), so
+// the arrows are actually beside it — a section offset drifts with the page
+await ev("document.documentElement.style.scrollBehavior='auto';(function(){var c=document.querySelector('#media .carousel');var r=c.getBoundingClientRect();window.scrollTo(0,Math.round(scrollY+r.top-(innerHeight-r.height)/2))})()");await sleep(700);
  const s=JSON.parse(await ev(`(function(){var c=document.querySelector('#media .carousel'),p=c.querySelector('.carousel-nav.prev'),n=c.querySelector('.carousel-nav.next'),rail=document.querySelector('.dock').getBoundingClientRect(),r=c.getBoundingClientRect();
    return JSON.stringify({prev:[Math.round(p.getBoundingClientRect().left),Math.round(p.getBoundingClientRect().right)],next:[Math.round(n.getBoundingClientRect().left),Math.round(n.getBoundingClientRect().right)],rail:[Math.round(rail.left),Math.round(rail.right)],car:[Math.round(r.left),Math.round(r.right)],pos:getComputedStyle(p).position,z:getComputedStyle(p).zIndex,inCarousel:c.contains(p)&&c.contains(n),
      targetP:p.classList.contains('lrdl-lane-target'),targetN:n.classList.contains('lrdl-lane-target'),laneP:Math.round(p.__insetX||0),laneN:Math.round(n.__insetX||0),besideN:n.className})})()`));

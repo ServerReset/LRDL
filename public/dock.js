@@ -995,12 +995,15 @@
       dodgeSettleTimer = setTimeout(() => {
         root.classList.remove("lrdl-dodge-anim");
         dodgeUntil = 0;
+        refreshComponents();      // a view may have rebuilt itself meanwhile
         layoutAlong(true);
-        dodgeSettleTimer = setTimeout(() => layoutAlong(true), 120);
+        dodgeSettleTimer = setTimeout(() => { refreshComponents(); layoutAlong(true); }, 140);
       }, ms + 40);
     }
 
-    const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(() => layoutAlong()); };
+    // A scroll always measures: the guard only exists to avoid reading a bar
+    // that is mid-flight, and the bar does not move while the page scrolls.
+    const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(() => layoutAlong(true)); };
 
     /* ── placement ─────────────────────────────────────────────────── */
     function applyTarget(edge, animate) {
@@ -1897,6 +1900,16 @@
     }, { passive: true });
     document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
     document.addEventListener("scroll", queueAlong, { passive: true, capture: true });
+    // a view that rebuilds itself on a frame (the carousel's slides/arrows)
+    // replaces its nodes: re-collect the carriers and dodge the new ones
+    let frameRaf = 0, frameTimer = 0;
+    window.addEventListener("lrdl:frame", () => {
+      if (frameRaf) return;
+      frameRaf = requestAnimationFrame(() => { frameRaf = 0; refreshComponents(); layoutAlong(true); });
+      // the media can rebuild one more frame later (its own rAF): catch that
+      clearTimeout(frameTimer);
+      frameTimer = setTimeout(() => { refreshComponents(); layoutAlong(true); }, 240);
+    }, { passive: true });
     // the viewport changed size (URL bar, window, rotation): move the bar to
     // its new place right away and let it spring there
     // ── realtime adaptive placement ─────────────────────────────────
@@ -2107,6 +2120,7 @@
       toggle: () => (state.mode ? closeCard() : openCard("settings")),
       refresh: () => { renderNav(activeItem() ? activeItem().id : null); fit(); applyTarget(state.edge, false); },
       state: () => ({ edge: state.edge, tier: state.tier, mode: state.mode, expanded: state.expanded }),
+      dodgeDebug: () => { const g = dodgeTarget(); return { g: g && { kind: g.kind, side: g.side, box: g.box }, carriers: componentEls.length, until: Math.round(dodgeUntil - performance.now()), snap: !!snapAnim, shape: !!shapeAnim, floating: state.floating, off: !dodgeOn(), arr: [...document.querySelectorAll('.carousel-nav')].map((a) => (componentEls.includes(a) ? 1 : 0) + ":" + Math.round(a.__insetX || 0)) }; },
       audit: () => {
         const d = nav.getBoundingClientRect();
         let visible = 0, boxes = 0;
