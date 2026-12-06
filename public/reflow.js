@@ -156,7 +156,7 @@
       const lineDelay = (y) => Math.min(190, Math.max(0, Math.round((y - baseY) / 22) * 9));
       // component by component: a small cascade down the page
       const itemDelay = (y) => Math.min(140, Math.max(0, Math.round((y - baseY) / 90) * 12));
-      const seen = new Set(map.keys());
+      const seen = new Set();
       // Words on the same line leave left to right, one after another: rank
       // them by x so the stagger is per word, not per line.
       const ranks = new Map();
@@ -224,6 +224,7 @@
             fill: "both",
             delay: lineDelay(old.y) + rank * 9,
           });
+          seen.add(el);
           return;
         }
         const moved = Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5 || Math.abs(dw) >= 1 || Math.abs(dh) >= 1;
@@ -242,6 +243,7 @@
             delay: itemDelay(old.y) + (itemRanks.get(el) || 0) * 16,
           }
         );
+        seen.add(el);
       });
       // the page may rebuild a part after the capture (the carousel clones its
       // slides, a panel fills in): new words and components still join the
