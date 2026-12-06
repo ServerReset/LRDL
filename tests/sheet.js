@@ -50,7 +50,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await ev("window.__dock.close()");
   for (let i = 0; i < 16; i++) {
     await sleep(60);
-    xs.push(Math.round(await ev("Math.round(document.querySelector('#work .sticker').getBoundingClientRect().left)")));
+    // the layout box, not the painted one: the reflow arcs the card from its
+    // old place, so subtract that (intended) transform from the rect
+    xs.push(Math.round(await ev(`(function(){var s=document.querySelector('#work .sticker');var r=s.getBoundingClientRect();var t=getComputedStyle(s).transform;if(!t||t==='none')return Math.round(r.left);var m=new DOMMatrixReadOnly(t);return Math.round(r.left-m.m41);})()`)));
   }
   await sleep(600);
   const end = await geo();

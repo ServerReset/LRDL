@@ -79,7 +79,7 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   const travelled = new Set(close.out.map((p) => p.join(','))).size;
   P('a word in the reflow actually travels', Math.abs(wb.left - endX) > 3 || Math.abs(wb.top - endY) > 3, { open: wb, end: { left: endX, top: endY } });
   P('it passes through in-between places, not a jump', travelled >= 4, { places: [...new Set(close.out.map((p) => p.join(',')))].slice(0, 6) });
-  P('the word animation is a lifted arc', !!close.best && close.best.length === 3 && close.best.some((k) => /scale/.test(k)), { keys: close.best });
+  P('the word animation is a single lifted glide', !!close.best && close.best.length === 3 && close.best[0] !== close.best[2], { keys: close.best });
   P('words on one line leave one after another', !!close.delays && new Set(close.delays.filter((d) => d != null)).size >= 3, { delays: close.delays });
 
   // D. the same arc when a rail lane (not a card lane) is released

@@ -124,9 +124,9 @@
       { transform: `translateY(${SETTLE_WORD}px)` },
       { transform: `translateY(${(-SETTLE_WORD * 0.6).toFixed(2)}px)`, offset: 0.5 },
       { transform: "translateY(0px)" },
-    ], (m.dodge || 300) + 20, lineDelay);
+    ], m.dodge || 300, lineDelay);
     add(ITEMS, [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
-      (m.dodge || 300) + 40, itemDelay);
+      (m.dodge || 300) + 20, itemDelay);
   }
 
   // A carrier's lane may still be easing when the reflow measures the new
@@ -155,10 +155,11 @@
       // so the word targets include the dodge and its line wrap
       if (DS.reflowBefore) { try { DS.reflowBefore(); } catch (_) {} }
       const baseY = scrollY;
-      // line by line: a word starts with its line, so the text ripples down
-      const lineDelay = (y) => Math.min(190, Math.max(0, Math.round((y - baseY) / 22) * 9));
-      // component by component: a small cascade down the page
-      const itemDelay = (y) => Math.min(140, Math.max(0, Math.round((y - baseY) / 90) * 12));
+      // a reflow is a single gesture, not a long wave: every visible word
+      // starts inside the first 90ms, then the words on a line ripple
+      const ease = "cubic-bezier(0.22, 1, 0.36, 1)";   // ease-out, no overshoot
+      const lineDelay = (y) => Math.min(90, Math.max(0, Math.round((y - baseY) / 30) * 7));
+      const itemDelay = (y) => Math.min(80, Math.max(0, Math.round((y - baseY) / 90) * 9));
       const seen = new Set();
       // Words on the same line leave left to right, one after another: rank
       // them by x so the stagger is per word, not per line.
@@ -212,7 +213,7 @@
           // One smooth glide with a whisper of lift — no pop, no tilt, no
           // second bounce. At 45% it is a few px above the straight line; the
           // rest is a direct landing on the baseline.
-          const lift = Math.min(7, 2 + dist * 0.02);
+          const lift = Math.min(5, 1.5 + dist * 0.015);
           const frames = moved
             ? [
                 { transform: `translate(${dx}px, ${dy}px)` },
@@ -225,10 +226,10 @@
                 { transform: "translate(0px, 0px)" },
               ];
           run(el, frames, {
-            duration: (m.dodge || 300) + 60,
-            easing: m.soft,
+            duration: m.dodge || 300,
+            easing: ease,
             fill: "both",
-            delay: lineDelay(old.y) + rank * 9,
+            delay: lineDelay(old.y) + rank * 7,
           });
           seen.add(el);
           return;
@@ -243,10 +244,10 @@
               ]
             : [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
           {
-            duration: (m.dodge || 300) + 40,
-            easing: m.soft,
+            duration: (m.dodge || 300) + 20,
+            easing: ease,
             fill: "both",
-            delay: itemDelay(old.y) + (itemRanks.get(el) || 0) * 22,
+            delay: itemDelay(old.y) + (itemRanks.get(el) || 0) * 18,
           }
         );
         seen.add(el);

@@ -723,25 +723,13 @@
       const nextSide = !state.floating && v ? state.edge : null;
       const wrapEl = document.querySelector(".wrap");
       let reflowChange = false;
-      if (wrapEl && ((body.dataset.lrdlLane || null) !== nextLane || (body.dataset.lrdlSide || null) !== nextSide)) {
+      const laneChanged = (body.dataset.lrdlLane || null) !== nextLane;
+      if (wrapEl && (laneChanged || (body.dataset.lrdlSide || null) !== nextSide)) {
         // remember the page column before a side change so the shared
         // animation can widen it in step with the dodge
         wrapAnimFrom = wrapEl.getBoundingClientRect().width;
         reflowChange = true;
         if (DS.reflow && !state.settling) DS.reflow.capture();
-        // A page-lane change snaps the column and hands the motion to the
-        // reflow: a FLIP to a layout that is still sliding would move, then
-        // drift again. Holding the old boxes with the FLIP and measuring the
-        // final layout gives one clean glide per word.
-        document.body.classList.add("lane-tracking");
-        document.querySelectorAll(".wrap").forEach((w) => { w.style.transition = "none"; });
-        state.skipWrapAnim = true;
-        clearTimeout(laneSnapTimer);
-        laneSnapTimer = setTimeout(() => {
-          document.body.classList.remove("lane-tracking");
-          document.querySelectorAll(".wrap").forEach((w) => { w.style.transition = ""; });
-          state.skipWrapAnim = false;
-        }, 760);
       }
       if (nextLane) {
         clearTimeout(laneOffTimer);
@@ -749,21 +737,19 @@
         body.dataset.lrdlSide = nextLane;
         body.style.setProperty("--lrdl-lane", (pos.w + 28) + "px");
       } else {
-        // ease the lane back to zero instead of dropping it in one frame
+        // The lane is handed back in this frame: the FLIP is the transition.
+        // Keeping the attribute for 440ms held the page at the narrow width
+        // while the words were measured, then widened it under them (the
+        // late line rewrap that read as a bounce).
         if (body.dataset.lrdlLane) {
           body.style.setProperty("--lrdl-lane", "0px");
-          clearTimeout(laneOffTimer);
-          laneOffTimer = setTimeout(() => {
-            if (body.dataset.lrdlLane || state.cardSide) return;
-            body.style.removeProperty("--lrdl-lane");
-          }, 440);
-          setTimeout(() => { if (!state.cardSide) delete body.dataset.lrdlLane; }, 440);
+          delete body.dataset.lrdlLane;
         }
         if (nextSide) body.dataset.lrdlSide = nextSide;
         else delete body.dataset.lrdlSide;
       }
-      if (reflowChange) void document.body.offsetWidth;  // the FLIP measures the final layout
-      if (reflowChange && DS.reflow && !state.settling) DS.reflow.play();
+      if (reflowChange && laneChanged && !state.settling) snapAndReflow();
+      else if (reflowChange && DS.reflow && !state.settling) DS.reflow.play();
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
       // the free strip just moved: media that keys off it (the carousel's safe
       // column) listens for this instead of polling the dock
@@ -878,8 +864,11 @@
         box = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
       }
       // a panel is a full-height column: parts above the rail's pill must keep
-      // their dodge too, or they drift out of line with the cards beside it
-      if (panel || state.closing) { box.top = -1e9; box.bottom = 1e9; }
+      // their dodge too, or they drift out of line with the cards beside it.
+      // A *closing* card is already gone: use the rail's real band, or every
+      // part above it is dodged during the close and rewraps when it is
+      // released at the very end (a late bounce in the text).
+      if (panel) { box.top = -1e9; box.bottom = 1e9; }
       return { kind: "side", side, box };
     }
 
@@ -1089,6 +1078,34 @@
       }, ms + 40);
     }
 
+    // A page-lane change is a single FLIP, not a sliding column: snap the
+    // lane, settle the dodge, and measure the final boxes in one task. The
+    // first painted frame is then the FLIP's own first frame, so nothing is
+    // ever shown at a half-finished width and no word drifts after it lands.
+    function snapAndReflow() {
+      const wraps = [...document.querySelectorAll(".wrap")];
+      wraps.forEach((w) => { w.style.transition = "none"; });
+      document.body.classList.add("lane-tracking");
+      state.snapHold = true;
+      state.skipWrapAnim = true;
+      wrapAnimFrom = 0;
+      // force every column's layout (not just the body) so the dodge reads the
+      // new positions, not the old ones
+      document.documentElement.offsetHeight;
+      wraps.forEach((w) => { void w.offsetWidth; });
+      layoutAlong(true);
+      wraps.forEach((w) => { void w.offsetWidth; });
+      if (DS.reflow && DS.reflow.cancel) DS.reflow.cancel();
+      if (DS.reflow) DS.reflow.play(true);
+      clearTimeout(laneSnapTimer);
+      laneSnapTimer = setTimeout(() => {
+        document.body.classList.remove("lane-tracking");
+        wraps.forEach((w) => { w.style.transition = ""; });
+        state.skipWrapAnim = false;
+        state.snapHold = false;
+      }, 760);
+    }
+
     // A scroll always measures: the guard only exists to avoid reading a bar
     // that is mid-flight, and the bar does not move while the page scrolls.
     const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(() => layoutAlong(true)); };
@@ -1289,6 +1306,7 @@
       laneTrackRaf = requestAnimationFrame(step);
     }
     function stopLaneTracking() {
+      if (state.snapHold) return;   // a FLIP owns the lanes until it lands
       cancelAnimationFrame(laneTrackRaf);
       laneTrackRaf = 0;
       const wrap = document.querySelector(".wrap");
