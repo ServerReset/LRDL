@@ -1824,6 +1824,7 @@
     function floatOff() {
       state.floating = false;
       nav.classList.remove("is-floating");
+      nav.style.removeProperty("--tilt");
       resetDodge();
     }
 
@@ -1867,6 +1868,10 @@
       const dt = now - drag.t;
       if (dt > 0) { drag.vx = (e.clientX - drag.x) / dt; drag.vy = (e.clientY - drag.y) / dt; }
       drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+      if (state.dragging) {
+        const tilt = Math.max(-4.5, Math.min(4.5, drag.vx * 2.4));
+        nav.style.setProperty("--tilt", tilt.toFixed(2) + "deg");
+      }
       const s = insets();
       const x = clamp(drag.ox + dx, 6 + s.l, viewport().w - pos.w - 6 - s.r);
       const y = clamp(drag.oy + dy, 6 + s.t, viewport().h - pos.h - 6 - s.b);
@@ -1999,6 +2004,12 @@
     });
 
     /* ── scroll + resize ───────────────────────────────────────────── */
+    let scrollPulseT = 0;
+    document.addEventListener("scroll", () => {
+      nav.classList.add("is-scrolling");
+      clearTimeout(scrollPulseT);
+      scrollPulseT = setTimeout(() => nav.classList.remove("is-scrolling"), 180);
+    }, { passive: true });
     document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
     document.addEventListener("scroll", queueAlong, { passive: true, capture: true });
     // the viewport changed size (URL bar, window, rotation): move the bar to

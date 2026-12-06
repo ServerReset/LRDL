@@ -5,9 +5,14 @@
    into the outline card, then the headings do too, leaving the contents button
    and the gear. See docs/DOCK.md. */
 
+@property --lift { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --tilt { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .dock {
   position: fixed; left: 0; top: 0; z-index: 60;
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  /* the bar lives on its own layer: it lifts a hair when the page moves and
+     tilts with a flick, so it reads as an object in front of the paper */
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0)
+    rotate(var(--tilt, 0deg)) scale(var(--lift, 1));
   display: flex; flex-direction: column; align-items: stretch; gap: 3px;
   padding: var(--dock-pad, 7px); border-radius: var(--pill); width: max-content;
   max-width: calc(100% - 16px);
@@ -16,7 +21,15 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   border: 2px solid var(--ink);
-  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.06);
+  /* a warm, layered elevation: contact line, near shadow, mid and a wide
+     ambient wash — four depths, not one flat drop shadow */
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--ink) 18%, transparent),
+    0 4px 10px -4px color-mix(in srgb, var(--ink) 30%, transparent),
+    0 18px 36px -16px color-mix(in srgb, var(--ink) 42%, transparent),
+    0 40px 80px -36px color-mix(in srgb, var(--ink) 34%, transparent);
+  transition: --lift 0.5s var(--bounce), --tilt 0.5s var(--bounce),
+    box-shadow 0.28s var(--ease);
   /* clip the card to the animating shell: the panel is laid out once at its
      final size, so without this it overflows the shrinking shell and sits
      there at full size until it is removed */
@@ -34,10 +47,20 @@
 /* picked up: lift + grow, and the reserved lane is gone (page reflows) */
 .dock.is-floating {
   z-index: 90; cursor: grabbing;
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
-  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.06);
-  transition: box-shadow 0.2s var(--ease);
+  --lift: 1.035;
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 8px 18px -6px color-mix(in srgb, var(--ink) 34%, transparent),
+    0 28px 54px -20px color-mix(in srgb, var(--ink) 50%, transparent),
+    0 60px 110px -44px color-mix(in srgb, var(--ink) 40%, transparent);
 }
+/* scrolling: the paper moves under it, so the bar lifts a little */
+.dock.is-scrolling { --lift: 1.012; }
+/* a real pointer over it gets a hair more lift — the object leans toward you */
+@media (hover: hover) {
+  .dock:hover { --lift: 1.01; }
+}
+html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 .dock.is-moving { will-change: transform; }
 .dock.is-shape-morphing { overflow: hidden; }
 /* in hand: the bar moves every frame, so a live blur over the page is the most
