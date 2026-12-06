@@ -29,12 +29,16 @@
   }
 
   function clear(el) {
-    if (el.__railF) {
-      el.__railF.remove();
-      el.__railF = null;
-      el.classList.remove("rail-hug");
-      el.style.removeProperty("--rail-h");
-    }
+    const f = el.__railF;
+    if (!f) return;
+    el.__railF = null;
+    el.classList.remove("rail-hug");
+    el.style.removeProperty("--rail-h");
+    // let the spacer shrink so the lines close the gap instead of snapping
+    f.style.width = "0px";
+    f.style.height = "0px";
+    clearTimeout(f.__kill);
+    f.__kill = setTimeout(() => f.remove(), 320);
   }
 
   // the hero is made of block lines, not a wrapping paragraph: push each
@@ -103,9 +107,18 @@
         f = document.createElement("span");
         f.className = "rail-push";
         f.setAttribute("aria-hidden", "true");
+        f.style.width = "0px";
+        f.style.height = "0px";
         el.insertBefore(f, el.firstChild);
         el.__railF = f;
         el.classList.add("rail-hug");
+        clearTimeout(f.__kill);
+        // grow it on the next frame, so the lines are pushed in, not popped
+        requestAnimationFrame(() => {
+          if (el.__railF !== f) return;
+          f.style.width = (f.__v ? f.__v.w : 0) + "px";
+          f.style.height = (f.__v ? f.__v.h : 0) + "px";
+        });
       }
       const side = b.edge === "left" ? "left" : "right";
       if (f.__v && Math.abs(f.__v.w - w) < 1 && Math.abs(f.__v.off - off) < 1 &&

@@ -1743,6 +1743,8 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 .rail-push {
   display: block; float: left; pointer-events: none;
   shape-outside: inset(0 round 14px);
+  transition: width 0.3s var(--bounce-soft), height 0.3s var(--bounce-soft),
+    margin-top 0.3s var(--bounce-soft);
 }
 .rail-hug { text-wrap: pretty; }
 /* the hero's block lines part around the rail */

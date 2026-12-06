@@ -33,7 +33,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  P('on the right the lines hug from the other side', r2.float===true && r2.side==='right' && r2.h2R - r2.rail[0] > 0, r2);
  // pick up -> floats go, drop -> they come back
  await ev("(function(){var n=document.querySelector('.dock'),r=n.getBoundingClientRect();window.__pd=0;n.addEventListener('pointerdown',function(){window.__pd++});var e=new PointerEvent('pointerdown',{bubbles:true,button:0,buttons:1,pointerId:7,isPrimary:true,clientX:r.left+3,clientY:r.top+3,pointerType:'mouse'});n.dispatchEvent(e);var m=new PointerEvent('pointermove',{bubbles:true,button:0,buttons:1,pointerId:7,isPrimary:true,clientX:r.left+40,clientY:r.top+20,pointerType:'mouse'});document.dispatchEvent(m)})()");
- await sleep(300);
+ await sleep(450);
  P('a bar in your hand no longer pushes the text', (await ev("document.querySelectorAll('.rail-push').length"))===0);
  await ev("(function(){var e=new PointerEvent('pointerup',{bubbles:true,button:0,pointerId:7,isPrimary:true,clientX:100,clientY:100,pointerType:'mouse'});document.dispatchEvent(e)})()");
  await sleep(1200);

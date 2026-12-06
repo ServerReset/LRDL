@@ -48,7 +48,6 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    await w(900);
    var s=document.getElementById('work').querySelector('.section-no').getBoundingClientRect();
    return JSON.stringify({reduced:reduced,head:Math.round(s.left)});})()`));
- console.log('rmdbg', await ev("(function(){var e=document.querySelector('#work .section-no'),r=document.querySelector('.dock').getBoundingClientRect(),b=e.getBoundingClientRect();return JSON.stringify({need:e.__need,inset:e.__insetX,cls:document.querySelector('.dock').className,edge:document.querySelector('.dock').dataset.edge,scroll:Math.round(scrollY),el:[Math.round(b.top),Math.round(b.bottom)],rail:[Math.round(r.top),Math.round(r.bottom)],lane:document.body.dataset.lrdlLane||null,side:document.body.dataset.lrdlSide||null,nomotion:document.documentElement.classList.contains('no-motion')})})()"));
  P('reduced motion: the dodge still lands at the rail', rm.reduced===true && rm.head > 60, rm);
  console.log('FAILS',fails);
  ws.close();chrome.kill();process.exit(fails?1:0);
