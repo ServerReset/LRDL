@@ -225,17 +225,19 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 .dock.is-condensed .dock-icon { width: 21px; height: 21px; }
 
 /* ── expanded: the same element becomes a frosted-glass card ──────────── */
-/* while the shell is growing/shrinking, a live backdrop-filter has to
-   re-filter the page behind every frame (measured ~29ms/frame vs ~17ms);
-   swap it for a more opaque fill for those 300ms and restore the glass on
-   settle — the card is 80% paper, so the change is barely visible */
+/* The card floats on the same layered elevation as the bar, so the shadow is
+   cast behind it and the page under it is never clipped away. */
 .dock.is-expanded {
   display: block; padding: 0; gap: 0; overflow: hidden; cursor: default;
   border-radius: var(--r4);
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow: var(--drop-3);
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--ink) 18%, transparent),
+    0 6px 12px -4px color-mix(in srgb, var(--ink) 32%, transparent),
+    0 24px 44px -14px color-mix(in srgb, var(--ink) 42%, transparent),
+    0 52px 90px -30px color-mix(in srgb, var(--ink) 38%, transparent);
 }
 /* The glass is a fixed-size layer at the card's final box, so the shell can
    grow/shrink without the blur vanishing — and the filter's area never
@@ -244,19 +246,25 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
   content: ""; position: absolute; left: 0; top: 0; z-index: 0;
   width: var(--card-w, 360px); height: var(--card-h, 480px);
   border-radius: var(--r4);
-  /* near-opaque paper: a full-height panel over a bright band (the marquee)
-     was reading as a yellow wash across the settings rows */
-  background: color-mix(in srgb, var(--paper) 97%, transparent);
-  background-image: none;
+  /* the same glass as the bar: the page stays visible through the card, so
+     closing it lets the content behind arrive instead of being cut off */
+  background: var(--glass);
+  background-image: var(--glass-sheen);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   pointer-events: none;
 }
-/* the contents is a dense list: a near-opaque paper surface, so the page's
-   own headings can't ghost through the chapter rail and read as clipped text */
+/* while the shell grows/shrinks the filter is over the whole page each frame:
+   a smaller blur keeps the same look without the full-screen re-filter cost */
+.dock.is-expanded.is-animating::before,
+.dock.is-expanded.is-closing::before {
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+/* the contents is a dense list: a touch more paper so the chapter rail stays
+   readable over whatever is behind it */
 .dock.is-expanded[data-mode="outline"]::before {
-  background: color-mix(in srgb, var(--paper) 95%, transparent);
-  background-image: none;
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
 }
 
 .dock.is-expanded[data-mode="outline"] .outline-now { background: var(--paper); }
