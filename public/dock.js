@@ -719,11 +719,7 @@
       // open each component keeps its own rail dodge, measured in the
       // full-width page, so opening/closing is only the lane easing — the
       // dodge itself never changes, so nothing flashes or snaps.
-      // While a card is closing, keep the page lane it had: the content must
-      // not slide under the hole the shell is leaving. The lane is handed back
-      // in one piece (with a FLIP) once the shell is gone.
-      const heldLane = state.closing ? (body.dataset.lrdlLane || null) : null;
-      const nextLane = state.expanded && state.cardSide ? state.cardSide : heldLane;
+      const nextLane = state.expanded && state.cardSide ? state.cardSide : null;
       const nextSide = !state.floating && v ? state.edge : null;
       const wrapEl = document.querySelector(".wrap");
       let reflowChange = false;
@@ -738,7 +734,7 @@
         clearTimeout(laneOffTimer);
         body.dataset.lrdlLane = nextLane;
         body.dataset.lrdlSide = nextLane;
-        if (!heldLane) body.style.setProperty("--lrdl-lane", (pos.w + 28) + "px");
+        body.style.setProperty("--lrdl-lane", (pos.w + 28) + "px");
       } else {
         // ease the lane back to zero instead of dropping it in one frame
         if (body.dataset.lrdlLane) {
@@ -1447,17 +1443,19 @@
       // the scrim fades out with the shell: otherwise the collapsed bar sits on
       // the dark overlay for a beat and then changes colour when it is removed
       hideScrim();
-      // keep the lane (and every dodge) exactly as it is while the shell
-      // shrinks: the page gives the room back once, when the card is gone
+      // hand the lane back in the same frame the shell starts to shrink: the
+      // column eases out from under the panel while every component keeps its
+      // own rail dodge, so nothing jumps wide and nothing snaps back
       applyBody();
       layoutAlong(true);
       moveHighlight(activeNow(), true);
       const done = () => {
         cancelCardMotion();
-        // remember the page with the card lane still applied; the shell is
-        // about to disappear, and the page will widen under a FLIP from here
-        if (DS.reflow) DS.reflow.capture();
         state.closing = false;
+        // The FLIP was captured when applyBody handed the lane back (before
+        // the column widened). Re-capturing here would measure the post-close
+        // layout and every word would take the "settle" branch instead of
+        // flying back to its old place.
         nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-shown", "is-closing");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
@@ -1467,24 +1465,15 @@
         nav.style.width = "";
         nav.style.height = "";
         setBox(t.x, t.y);
-        // the lane is handed back in one frame, not eased: the words and
-        // cards FLIP from the narrow column to the full one, and the column
-        // itself must already be at its final position when they are measured
-        const wrapNow = document.querySelector(".wrap");
-        if (wrapNow) wrapNow.style.transition = "none";
         state.settling = true;
         applyBody();
         state.settling = false;
-        wrapAnimFrom = 0;          // the shared width animation is the FLIP now
-        // flush the snapped padding before measuring the dodge, or the pass
-        // sees the old (wide) positions and every card flies under the rail
-        // before the lane is applied
-        if (wrapNow) void wrapNow.offsetWidth;
-        // a word or card still holding a FLIP transform would measure as if it
-        // had not moved; drop those transforms for the dodge pass, then play
-        if (DS.reflow && DS.reflow.cancel) DS.reflow.cancel();
+        // No second FLIP here: the words were already launched when the lane
+        // was handed back. Re-playing now would capture the post-close layout
+        // and replace every arc with a 2px settle.
+        // with the lane gone, land the dodge at its final value in this
+        // no-transition frame, then let the shared dodge run from there
         layoutAlong(true);
-        if (DS.reflow) DS.reflow.play();
         animateDodge();
         moveHighlight(activeNow(), true);
         reflect();

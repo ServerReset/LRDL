@@ -144,13 +144,13 @@
     return host.classList.contains("beside-left") ? { x: d, w: 0 } : { x: 0, w: -d };
   }
 
-  function play() {
+  function play(immediate) {
     if (!cache.size) { capture(); return; }
     const m = motion();
     if (!m) return;             // reduced motion: land instantly, no animation
     lastPlay = performance.now();
     const map = cache;
-    requestAnimationFrame(() => {
+    const body = () => {
       const baseY = scrollY;
       // line by line: a word starts with its line, so the text ripples down
       const lineDelay = (y) => Math.min(190, Math.max(0, Math.round((y - baseY) / 22) * 9));
@@ -194,9 +194,8 @@
         const now = box(el);
         if (!now) return;
         const shift = laneShift(el);
-        const targetX = now.x + shift.x;
         const targetW = now.w + shift.w;
-        const dx = old.x - targetX;
+        const dx = old.x - now.x;
         const dy = old.y - now.y;
         const dw = old.w - targetW;
         const dh = old.h - now.h;
@@ -256,7 +255,11 @@
       // landed on a 2px dip instead of travelling to its new place).
       settleFresh(seen, m);
       setTimeout(() => { cache = measure(); }, 560);
-    });
+    };
+    // a lane hand-back can call this with the new layout already flushed:
+    // run it in the same frame so the first painted frame is the old position
+    if (immediate) body();
+    else requestAnimationFrame(body);
   }
 
   // keep the remembered positions near the reader, so a window resize (which
