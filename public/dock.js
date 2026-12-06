@@ -153,7 +153,7 @@
       <div class="dock-subs" id="lrdl-subs" aria-label="Subsections"></div>
       <section class="dock-card dock-pane dock-settings sheet" id="lrdl-settings" aria-label="${esc(cfg.settingsTitle)}" hidden>
         <header class="sheet-head">
-          <div class="sheet-titles"><span class="sheet-kicker">Make it yours</span><h2>${esc(cfg.settingsTitle)}</h2></div>
+          <div class="sheet-titles"><span class="sheet-kicker">Make it yours<span class="build-tag"></span></span><h2>${esc(cfg.settingsTitle)}</h2></div>
           <button class="sheet-close pane-close settings-close" type="button" aria-label="Close settings">×</button>
         </header>
         <div class="pane-scroll sheet-body settings-scroll">
@@ -177,7 +177,7 @@
           <div class="segset" data-pref="edge"><button type="button" data-edge-choice="bottom">Bottom</button><button type="button" data-edge-choice="top">Top</button><button type="button" data-edge-choice="left">Left</button><button type="button" data-edge-choice="right">Right</button></div>
         </fieldset>
         ${appHTML}
-        <p class="fine">Stays in this browser. No account, no cookies from this panel.<span class="build-tag"></span></p>
+        <p class="fine">Stays in this browser. No account, no cookies from this panel.</p>
         </div>
         <span class="edge-fade is-top" aria-hidden="true"></span>
         <span class="edge-fade is-bottom" aria-hidden="true"></span>
@@ -1092,56 +1092,35 @@
 
     /* ── the card: settings and contents ───────────────────────────── */
     function cardTarget(mode) {
+      // Every card is a bottom sheet, at every width. It rises out of the
+      // bottom edge (where the hand is), its height fits its content up to a
+      // cap, and the biggest block — the body — sits at the bottom. It never
+      // takes a page lane: the scrim behind it is the separation.
       const { w: vw, h: vh } = viewport();
       const s = insets();
-      const iw = vw;
-      const phone = vw <= cfg.sheetBelow;
-      const maxW = vw - s.l - s.r - 24;
-      // tablet portrait and up pushes the page aside; phones pop up. The ToC
-      // gets a wider panel than the settings so its two columns fit.
-      const wide = !phone && isWide();
-      const panelW = Math.round(Math.min(maxW, mode === "outline" ? clamp(vw * 0.42, 340, 560) : clamp(vw * 0.32, 300, 420)));
-      const w = Math.round(Math.min(maxW, phone ? maxW : wide ? panelW : clamp(vw * 0.44, 212, 420)));
+      const maxW = Math.max(220, vw - s.l - s.r - 24);
+      const w = Math.round(Math.min(maxW, mode === "outline" ? 560 : 520));
       const p = panelFor(mode);
       // the ToC is a different list in its wide form (chapters + detail) than
       // in its phone form (one flat column), so lay the right one out first
       if (mode === "outline") renderOutline();
-      // A docked panel is a full-height column: its box never depends on what
-      // is inside, so switching cards or chapters can't reflow the page. A
-      // pop-up still fits its content.
-      let h;
-      if (wide) {
-        h = Math.round(vh - s.t - s.b - 20);
-      } else {
-        const wasHidden = p.hidden;
-        nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
-        p.hidden = false;
-        p.style.display = "block";      // measure it even while the dock is a bar
-        // the panel carries the previous card's height, so measure with height:auto
-        p.style.height = "auto";
-        const natural = p.scrollHeight + border();
-        p.style.height = "";
-        p.style.display = "";
-        p.hidden = wasHidden;
-        const maxH = vh - s.t - s.b - 24;
-        h = Math.round(Math.min(maxH, natural + 2));
-      }
-      let x, y, side = null;
-      if (wide) {
-        side = cfg.cardSides[state.edge] || "right";
-        x = side === "left" ? s.l + 10 : vw - s.r - w - 10;
-        y = s.t + 10;
-      } else {
-        // below the panel width this is a pop-up, never a side-by-side card.
-        // Pop-ups come up from the bottom edge: the sheet's bulk (its body)
-        // then sits at the bottom, in reach, and it rises out of that edge.
-        x = s.l + (vw - s.l - s.r - w) / 2;
-        y = vh - s.b - h - 12;
-      }
+      const wasHidden = p.hidden;
+      nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
+      p.hidden = false;
+      p.style.display = "block";        // measure it even while the dock is a bar
+      p.style.height = "auto";
+      const natural = p.scrollHeight + border();
+      p.style.height = "";
+      p.style.display = "";
+      p.hidden = wasHidden;
+      const maxH = Math.round(Math.min(vh - s.t - s.b - 24, vh * 0.86));
+      const h = Math.round(Math.max(240, Math.min(maxH, natural + 2)));
+      const x = s.l + (vw - s.l - s.r - w) / 2;
+      const y = vh - s.b - h - 12;
       return {
         x: clamp(x, s.l + 8, Math.max(s.l + 8, vw - s.r - w - 8)),
         y: clamp(y, s.t + 8, Math.max(s.t + 8, vh - s.b - h - 8)),
-        w, h, side,
+        w, h, side: null,
       };
     }
     function setCardVars(card) {
