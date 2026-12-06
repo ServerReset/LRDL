@@ -129,6 +129,21 @@
       (m.dodge || 300) + 40, itemDelay);
   }
 
+  // A carrier's lane may still be easing when the reflow measures the new
+  // layout: the painted box is part-way, while the component is heading for
+  // its final lane. FLIP to the *final* box, or the arc would land undodged
+  // and then be pushed back by the lane (the old "flies to full width" flash).
+  function laneShift(el) {
+    const host = el.closest && el.closest(".lrdl-lane-target");
+    if (!host) return { x: 0, w: 0 };
+    const target = host.__insetX || 0;
+    if (!target) return { x: 0, w: 0 };
+    const cur = parseFloat(getComputedStyle(host).getPropertyValue("--lane-x")) || 0;
+    const d = target - cur;
+    if (!d) return { x: 0, w: 0 };
+    return host.classList.contains("beside-left") ? { x: d, w: 0 } : { x: 0, w: -d };
+  }
+
   function play() {
     if (!cache.size) { capture(); return; }
     const m = motion();
@@ -176,9 +191,12 @@
         if (!el.isConnected) return;
         const now = box(el);
         if (!now) return;
-        const dx = old.x - now.x;
+        const shift = laneShift(el);
+        const targetX = now.x + shift.x;
+        const targetW = now.w + shift.w;
+        const dx = old.x - targetX;
         const dy = old.y - now.y;
-        const dw = old.w - now.w;
+        const dw = old.w - targetW;
         const dh = old.h - now.h;
         if (el.classList.contains("rfw")) {
           const rank = ranks.get(el) || 0;
@@ -214,7 +232,7 @@
           moved
             ? [
                 { transform: `translate(${dx}px, ${dy}px)`, width: old.w + "px", height: old.h + "px" },
-                { transform: "none", width: now.w + "px", height: now.h + "px" },
+                { transform: "none", width: targetW + "px", height: now.h + "px" },
               ]
             : [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
           {
