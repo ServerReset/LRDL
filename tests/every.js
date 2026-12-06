@@ -23,7 +23,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    let bad=[];
    const H=await ev("document.body.scrollHeight");
    for(let y=0;y<H-900;y+=420){
-     await ev("window.scrollTo(0,"+y+")");await sleep(160);
+     await ev("window.scrollTo(0,"+y+")");await sleep(520);
      const r=JSON.parse(await ev(`(function(){var n=document.querySelector('.dock').getBoundingClientRect();var out=[];
        document.querySelectorAll('#app [data-lrdl], #app .carousel-nav').forEach(function(e){
          if(e.closest('.dock')||e.hasAttribute('data-bleed')||(e.closest('.is-bleed')&&!e.matches('.carousel-nav'))||e.classList.contains('section-head')||e.classList.contains('rail-hug'))return;

@@ -1599,10 +1599,13 @@
       moveHighlight(activeNow(), true);
       if (animate && !DS.motionOff()) {
         nav.classList.add("is-shape-morphing");
-        shapeAnim = nav.animate([
-          { width: before.width + "px", height: before.height + "px", transform: `translate(${before.left}px, ${before.top}px)` },
-          { width: w + "px", height: h + "px", transform: `translate(${nx}px, ${ny}px)` },
-        ], { duration: 240, easing: M.soft, fill: "both" });
+        // in hand, only the *size* morphs: the position must keep following
+        // the finger, which it cannot do if an animation owns the transform
+        const frames = drag
+          ? [{ width: before.width + "px", height: before.height + "px" }, { width: w + "px", height: h + "px" }]
+          : [{ width: before.width + "px", height: before.height + "px", transform: `translate(${before.left}px, ${before.top}px)` },
+             { width: w + "px", height: h + "px", transform: `translate(${nx}px, ${ny}px)` }];
+        shapeAnim = nav.animate(frames, { duration: 240, easing: M.soft, fill: "both" });
         shapeAnim.onfinish = () => {
           if (shapeAnim) { try { shapeAnim.cancel(); } catch (_) {} }
           shapeAnim = null;
@@ -1689,14 +1692,14 @@
     }
 
     function beginDrag(e) {
-      const r = nav.getBoundingClientRect();
       drag.moved = true;
       cancelShapeAnim();
-      // freeze the size in hand: nothing can re-fit the bar under the finger
-      nav.style.width = r.width + "px";
-      nav.style.height = r.height + "px";
-      drag.ox = r.left;
-      drag.oy = r.top;
+      // the *logical* box, not the painted one: the pickup bounce scales the
+      // shell for a moment, and a scale must not become the drag origin
+      nav.style.width = pos.w + "px";
+      nav.style.height = pos.h + "px";
+      drag.ox = pos.x;
+      drag.oy = pos.y;
       drag.x = e.clientX;
       drag.y = e.clientY;
       drag.t = performance.now();
@@ -1720,11 +1723,9 @@
       const s = insets();
       const x = clamp(drag.ox + dx, 6 + s.l, viewport().w - pos.w - 6 - s.r);
       const y = clamp(drag.oy + dy, 6 + s.t, viewport().h - pos.h - 6 - s.b);
-      if (!shapeAnim) {
-        nav.classList.add("no-anim");
-        setBox(x, y);
-        pos.x = x; pos.y = y;
-      }
+      nav.classList.add("no-anim");
+      setBox(x, y);
+      pos.x = x; pos.y = y;
       const nextEdge = edgeUnder(e.clientX, e.clientY);
       if (nextEdge !== state.previewEdge) preview(nextEdge);
     }
@@ -2077,6 +2078,7 @@
       toggle: () => (state.mode ? closeCard() : openCard("settings")),
       refresh: () => { renderNav(activeItem() ? activeItem().id : null); fit(); applyTarget(state.edge, false); },
       state: () => ({ edge: state.edge, tier: state.tier, mode: state.mode, expanded: state.expanded }),
+      box: () => ({ x: pos.x, y: pos.y, w: pos.w, h: pos.h }),
       dodgeDebug: () => { const g = dodgeTarget(); return { g: g && { kind: g.kind, side: g.side, box: g.box }, carriers: componentEls.length, until: Math.round(dodgeUntil - performance.now()), snap: !!snapAnim, shape: !!shapeAnim, floating: state.floating, off: !dodgeOn(), arr: [...document.querySelectorAll('.carousel-nav')].map((a) => (componentEls.includes(a) ? 1 : 0) + ":" + Math.round(a.__insetX || 0)) }; },
       audit: () => {
         const d = nav.getBoundingClientRect();
