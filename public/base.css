@@ -55,6 +55,9 @@ html, body { -webkit-tap-highlight-color: transparent; }
   text-wrap: balance;
 }
 .display em { font-style: italic; font-weight: 300; color: var(--rust); }
+/* the very narrow phones: 56px cannot fit a display line in 288px, and the
+   hero would be clipped mid-word */
+@media (max-width: 360px) { .display { font-size: clamp(40px, 15.5vw, 56px); } }
 .h2, h2.h2 {
   font-family: var(--sans);
   font-weight: 800;

@@ -15,14 +15,14 @@ failure.
 |---|---|
 | `every.js` | at 1024/390, four scroll stops each: every visible **word** and **component** animates to its new place; words cascade line by line; opening the side card reflows all of them; nothing painted sits under the rail (left and right) |
 | `reflow.js` | opening the side card splits the page into words and animates every word/component; closing returns them to the same place |
-| `dodgetest.js` | side rail (≥720px): the page column **reserves the rail's lane** (rail + 28px) and nothing sits in its band; every card starts after the bar and none is nudged individually; Dodge content off releases the lane and restores full width; the section rule and its parts live in the reserved column |
+| `dodgetest.js` | side rail: the page keeps full width and **every component that meets the rail dodges on its own** (moves aside, shrinks by its overlap, animates); nothing sits in the band; Dodge content off returns full width |
 | `dodgeswitch.js` | the real settings switch (`#lrdl-dodge`) turns the dodge off/on (measured on the section number), and reduced motion still lands at the same place |
 | `herohug.js` | with a left rail the hero's word-lines it meets share one indent, italics clear the rail, words outside the band stay at x=16; a right rail leaves them alone and the prose floats still wrap |
-| `hugtest.js` | the lane is reserved on either side (no floats needed); picking the bar up releases the lane at once and dropping it reserves it again |
-| `closepop.js` | debug probe: prints the lane / column / card geometry while a side card closes |
+| `hugtest.js` | text that already clears the rail is untouched; on the right the heading gets a `rail-push` float and its lines wrap; the push clears while the bar is held (and returns on drop) |
+| `closepop.js` | closing a side card lands the content on its rail-dodged position as the card disappears (never full width, small drift) |
 | `pickup.js` | picking the rail up floats it, frees the media bar's safe column at once (88 → 22px), and the arrows stay visible; dropping restores the lane |
-| `arrows.js` | the two carousel arrows are ordinary absolutely-positioned components inside the carousel; with a reserved lane both are already clear of the rail |
-| `carousel3.js` | one-item gallery is a plain image; the strip **stops at the reserved column**, the current slide and both arrows stay clear of the rail; scrolling past the end wraps (infinite) |
+| `arrows.js` | the two carousel arrows are ordinary absolutely-positioned components and dodge targets: the one beside the rail moves out by the shared lane while the far one stays put |
+| `carousel3.js` | one-item gallery is a plain image; the strip runs behind the rail while the current slide stays clear; the arrows float clear of the rail; scrolling past the end wraps (infinite) |
 | `fontportal.js` | the portal's *Atkinson for all text* switch: body is Atkinson by default, the hero is Fraunces, the switch turns hero/mono/body to Atkinson, off restores Fraunces, and the choice persists |
 | `toasts.js` | empty toasts are refused, palette tone names map to the real tones, the badge is an icon (no text bullet), title/line/action/life bar render, the action runs, the stack caps at four |
 | `haptics.js` | taps tick at 5ms, bounces at 3ms, the Haptics switch silences them, and a fast scroll ticks like a Rolodex |
