@@ -82,6 +82,26 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   P('the word animation is a lifted arc', !!close.best && close.best.length === 3 && close.best.some((k) => /scale/.test(k)), { keys: close.best });
   P('words on one line leave one after another', !!close.delays && new Set(close.delays.filter((d) => d != null)).size >= 3, { delays: close.delays });
 
+  // D. the same arc when a rail lane (not a card lane) is released
+  await ev("window.__dock.place('right')"); await sleep(900);
+  await ev("document.documentElement.style.scrollBehavior='auto';(function(){var s=document.getElementById('work');window.scrollTo(0,s.getBoundingClientRect().top+scrollY-100)})()");
+  await sleep(800);
+  const rw = JSON.parse(await ev(`JSON.stringify((function(){var ws=[].slice.call(document.querySelectorAll('#work .sticker:last-child .rfw'));var w=ws[ws.length-1];w.setAttribute('data-test-rel','1');var r=w.getBoundingClientRect();return {left:Math.round(r.left),top:Math.round(r.top)};})())`));
+  const rr = JSON.parse(await ev(`(async function(){
+    var w=document.querySelector('[data-test-rel]');
+    var out=[],best=null;
+    await new Promise(function(r){requestAnimationFrame(function(){window.__dock.place('top');r();})});
+    for(var i=0;i<24;i++){await new Promise(function(r){requestAnimationFrame(r)});
+      var a=w.getAnimations()[0];
+      if(a){try{var ks=a.effect.getKeyframes().map(function(k){return String(k.transform||'')});if(!best||ks.length>best.length)best=ks;}catch(_){}}
+      var b=w.getBoundingClientRect();out.push([Math.round(b.left),Math.round(b.top)]);
+    }
+    return JSON.stringify({out:out,best:best});
+  })()`));
+  const places = new Set(rr.out.map((p) => p.join(',')));
+  P('a rail release also arcs its words', !!rr.best && rr.best.length === 3 && places.size >= 3, { keys: rr.best && rr.best.length, places: places.size });
+  P('and the word ends at its new place', rr.out[rr.out.length - 1].join(',') !== rw.left + ',' + rw.top, { start: rw, end: rr.out[rr.out.length - 1] });
+
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error('ERR', e.message); try { chrome.kill(); } catch (_) {} process.exit(1); });

@@ -157,6 +157,21 @@
         list.sort((a, b) => a.x - b.x);
         list.forEach((w, i) => ranks.set(w.el, Math.min(8, i)));
       });
+      // components cascade left to right down the page too: a row of cards
+      // no longer crosses the grid all at once
+      const itemRanks = new Map();
+      const itemRows = new Map();
+      map.forEach((old, el) => {
+        if (el.classList.contains("rfw")) return;
+        const key = Math.round(old.y);
+        let list = itemRows.get(key);
+        if (!list) { list = []; itemRows.set(key, list); }
+        list.push({ el, x: old.x });
+      });
+      itemRows.forEach((list) => {
+        list.sort((a, b) => a.x - b.x);
+        list.forEach((w, i) => itemRanks.set(w.el, Math.min(8, i)));
+      });
       map.forEach((old, el) => {
         if (!el.isConnected) return;
         const now = box(el);
@@ -202,7 +217,12 @@
                 { transform: "none", width: now.w + "px", height: now.h + "px" },
               ]
             : [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
-          { duration: (m.dodge || 300) + 40, easing: m.soft, fill: "both", delay: itemDelay(old.y) }
+          {
+            duration: (m.dodge || 300) + 40,
+            easing: m.soft,
+            fill: "both",
+            delay: itemDelay(old.y) + (itemRanks.get(el) || 0) * 16,
+          }
         );
       });
       // the page may rebuild a part after the capture (the carousel clones its
