@@ -15,6 +15,7 @@ failure.
 |---|---|
 | `every.js` | at 1024/390, four scroll stops each: every visible **word** and **component** animates to its new place; words cascade line by line; opening the side card reflows all of them; nothing painted sits under the rail (left and right) |
 | `reflow.js` | a wide side card reserves a page lane (no scrim): the wrap narrows, the content reflows beside it, and closing hands the lane back without a full-width flash |
+| `release.js` | releasing a rail lane runs a live `--lane-x` transition with the margin/width following it; closing a side card arcs the words through in-between places (3 keyframes, scale/tilt) and starts them 9ms apart on the same line |
 | `sheet.js` | both card placements: at 1024 the settings card is a **side column with a page lane and no scrim** (content sits beside it, the sticker keeps its dodge, closing hands the lane back); at 390 it is a bottom sheet with a scrim and the page stays put |
 | `dodgetest.js` | side rail: the page leans toward the rail and **every component that meets it dodges on its own** (moves aside, shrinks by its overlap, animates); nothing sits in the band; Dodge content off returns full width |
 | `dodgeswitch.js` | the real settings switch (`#lrdl-dodge`) turns the dodge off/on (measured on the section number), and reduced motion still lands at the same place |

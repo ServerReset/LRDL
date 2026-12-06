@@ -102,7 +102,7 @@
     a.finished.then(() => { if (a.__reflow) a.cancel(); }).catch(() => {});
   }
 
-  const SETTLE_WORD = 2.5;    // px a word dips when it has nowhere to travel
+  const SETTLE_WORD = 3.2;    // px a word dips when it has nowhere to travel
   const SETTLE_ITEM = 1.5;
 
   // anything visible that the capture did not see (a rebuilt carousel slide, a
@@ -121,8 +121,8 @@
       });
     };
     add(".rfw", [
-      { transform: `translateY(${SETTLE_WORD}px) scale(0.995)` },
-      { transform: `translateY(${(-SETTLE_WORD * 0.9).toFixed(2)}px) scale(1.03)`, offset: 0.5 },
+      { transform: `translateY(${SETTLE_WORD}px) scale(0.99)` },
+      { transform: `translateY(${(-SETTLE_WORD * 1.25).toFixed(2)}px) scale(1.04)`, offset: 0.5 },
       { transform: "translateY(0px) scale(1)" },
     ], (m.dodge || 300) + 60, lineDelay);
     add(ITEMS, [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
@@ -172,17 +172,17 @@
           // every word picks itself up off the page: a small scale, a lift
           // above the line and a whisper of tilt at the top of the arc, then
           // it lands exactly on its new baseline
-          const lift = Math.min(16, 5 + dist * 0.07);
-          const tilt = ((rank % 2 ? 1 : -1) * Math.min(1.1, 0.35 + dist * 0.01)).toFixed(2);
+          const lift = Math.min(20, 6 + dist * 0.09);
+          const tilt = ((rank % 2 ? 1 : -1) * Math.min(1.4, 0.4 + dist * 0.012)).toFixed(2);
           const frames = moved
             ? [
-                { transform: `translate(${dx}px, ${dy}px) scale(0.985)` },
-                { transform: `translate(${(dx * 0.38).toFixed(2)}px, ${(dy * 0.38 - lift).toFixed(2)}px) scale(1.035) rotate(${tilt}deg)`, offset: 0.46 },
+                { transform: `translate(${dx}px, ${dy}px) scale(0.98)` },
+                { transform: `translate(${(dx * 0.38).toFixed(2)}px, ${(dy * 0.38 - lift).toFixed(2)}px) scale(1.045) rotate(${tilt}deg)`, offset: 0.46 },
                 { transform: "translate(0px, 0px) scale(1) rotate(0deg)" },
               ]
             : [
-                { transform: `translate(0px, ${SETTLE_WORD}px) scale(0.995)` },
-                { transform: `translate(0px, ${(-SETTLE_WORD * 0.9).toFixed(2)}px) scale(1.03)`, offset: 0.5 },
+                { transform: `translate(0px, ${SETTLE_WORD}px) scale(0.99)` },
+                { transform: `translate(0px, ${(-SETTLE_WORD * 1.25).toFixed(2)}px) scale(1.04)`, offset: 0.5 },
                 { transform: "translate(0px, 0px) scale(1)" },
               ];
           run(el, frames, {
