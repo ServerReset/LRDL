@@ -893,17 +893,26 @@
       const changed = want !== (el.__insetX || 0);
       el.__need = want;
       if (!want) {
-        // a released lane must also drop its side class, even when the value
-        // was already 0: a stale beside-* keeps the !important margin rule on
-        // an element a later pass no longer considers beside anything
-        const had = el.classList.contains("beside-left") || el.classList.contains("beside-right");
-        el.classList.remove("beside-left", "beside-right");
-        el.__laneSide = null;
-        if (!changed) return had;
+        // The class has to stay while the lane eases back to 0: the margin is
+        // the !important `beside-*` rule, and dropping the class in the same
+        // frame drops the animated margin with it (a release used to snap).
+        // It is removed once the transition has actually landed.
+        if (!changed) return false;
         el.__insetX = 0;
         el.style.setProperty("--lane-x", "0px");
+        if (el.classList.contains("beside-left") || el.classList.contains("beside-right")) {
+          clearTimeout(el.__laneOffX);
+          el.__laneOffX = setTimeout(() => {
+            if (!(el.__insetX || 0) && el.isConnected) {
+              el.classList.remove("beside-left", "beside-right");
+              el.__laneSide = null;
+              el.__baseReady = false;   // re-measure the base at its rest
+            }
+          }, 560);
+        }
         return true;
       }
+      clearTimeout(el.__laneOffX);
       if (!changed && el.__laneSide === side) return false;
       el.__insetX = want;
       el.__laneSide = side;
@@ -916,13 +925,20 @@
       const changed = want !== (el.__insetY || 0);
       el.__need = want;
       if (!want) {
-        const had = el.classList.contains("beside-top") || el.classList.contains("beside-bottom");
-        el.classList.remove("beside-top", "beside-bottom");
-        if (!changed) return had;
+        if (!changed) return false;
         el.__insetY = 0;
         el.style.setProperty("--lane-y", "0px");
+        if (el.classList.contains("beside-top") || el.classList.contains("beside-bottom")) {
+          clearTimeout(el.__laneOffY);
+          el.__laneOffY = setTimeout(() => {
+            if (!(el.__insetY || 0) && el.isConnected) {
+              el.classList.remove("beside-top", "beside-bottom");
+            }
+          }, 560);
+        }
         return true;
       }
+      clearTimeout(el.__laneOffY);
       if (!changed) return false;
       el.__insetY = want;
       el.style.setProperty("--lane-y", want + "px");
@@ -1438,9 +1454,10 @@
       const done = () => {
         cancelCardMotion();
         state.closing = false;
-        // remember the page with the card lane still applied, so the words can
-        // FLIP back to the full column in one shared pass at the end
-        if (DS.reflow) DS.reflow.capture();
+        // The FLIP was captured when applyBody handed the lane back (before
+        // the column widened). Re-capturing here would measure the post-close
+        // layout and every word would take the "settle" branch instead of
+        // flying back to its old place.
         nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-shown", "is-closing");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
@@ -1453,7 +1470,9 @@
         state.settling = true;
         applyBody();
         state.settling = false;
-        if (DS.reflow) DS.reflow.play();
+        // No second FLIP here: the words were already launched when the lane
+        // was handed back. Re-playing now would capture the post-close layout
+        // and replace every arc with a 2px settle.
         // with the lane gone, land the dodge at its final value in this
         // no-transition frame, then let the shared dodge run from there
         layoutAlong(true);

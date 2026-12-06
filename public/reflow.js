@@ -120,8 +120,11 @@
         run(el, frames, { duration: dur, easing: m.soft, fill: "both", delay: delay(b.y) });
       });
     };
-    add(".rfw", [{ transform: `translateY(${SETTLE_WORD}px)` }, { transform: "none" }],
-      m.dodge || 300, lineDelay);
+    add(".rfw", [
+      { transform: `translateY(${SETTLE_WORD}px) scale(0.995)` },
+      { transform: `translateY(${(-SETTLE_WORD * 0.9).toFixed(2)}px) scale(1.03)`, offset: 0.5 },
+      { transform: "translateY(0px) scale(1)" },
+    ], (m.dodge || 300) + 60, lineDelay);
     add(ITEMS, [{ transform: `translateY(${SETTLE_ITEM}px)` }, { transform: "none" }],
       (m.dodge || 300) + 40, itemDelay);
   }
@@ -139,6 +142,21 @@
       // component by component: a small cascade down the page
       const itemDelay = (y) => Math.min(140, Math.max(0, Math.round((y - baseY) / 90) * 12));
       const seen = new Set(map.keys());
+      // Words on the same line leave left to right, one after another: rank
+      // them by x so the stagger is per word, not per line.
+      const ranks = new Map();
+      const byLine = new Map();
+      map.forEach((old, el) => {
+        if (!el.classList.contains("rfw")) return;
+        const key = Math.round(old.y);
+        let list = byLine.get(key);
+        if (!list) { list = []; byLine.set(key, list); }
+        list.push({ el, x: old.x });
+      });
+      byLine.forEach((list) => {
+        list.sort((a, b) => a.x - b.x);
+        list.forEach((w, i) => ranks.set(w.el, Math.min(8, i)));
+      });
       map.forEach((old, el) => {
         if (!el.isConnected) return;
         const now = box(el);
@@ -148,14 +166,31 @@
         const dw = old.w - now.w;
         const dh = old.h - now.h;
         if (el.classList.contains("rfw")) {
+          const rank = ranks.get(el) || 0;
           const moved = Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5;
-          run(
-            el,
-            moved
-              ? [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }]
-              : [{ transform: `translateY(${SETTLE_WORD}px)` }, { transform: "none" }],
-            { duration: m.dodge || 300, easing: m.soft, fill: "both", delay: lineDelay(old.y) }
-          );
+          const dist = Math.hypot(dx, dy);
+          // every word picks itself up off the page: a small scale, a lift
+          // above the line and a whisper of tilt at the top of the arc, then
+          // it lands exactly on its new baseline
+          const lift = Math.min(16, 5 + dist * 0.07);
+          const tilt = ((rank % 2 ? 1 : -1) * Math.min(1.1, 0.35 + dist * 0.01)).toFixed(2);
+          const frames = moved
+            ? [
+                { transform: `translate(${dx}px, ${dy}px) scale(0.985)` },
+                { transform: `translate(${(dx * 0.38).toFixed(2)}px, ${(dy * 0.38 - lift).toFixed(2)}px) scale(1.035) rotate(${tilt}deg)`, offset: 0.46 },
+                { transform: "translate(0px, 0px) scale(1) rotate(0deg)" },
+              ]
+            : [
+                { transform: `translate(0px, ${SETTLE_WORD}px) scale(0.995)` },
+                { transform: `translate(0px, ${(-SETTLE_WORD * 0.9).toFixed(2)}px) scale(1.03)`, offset: 0.5 },
+                { transform: "translate(0px, 0px) scale(1)" },
+              ];
+          run(el, frames, {
+            duration: (m.dodge || 300) + 60,
+            easing: m.soft,
+            fill: "both",
+            delay: lineDelay(old.y) + rank * 9,
+          });
           return;
         }
         const moved = Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5 || Math.abs(dw) >= 1 || Math.abs(dh) >= 1;
@@ -174,7 +209,10 @@
       // slides, a panel fills in): new words and components still join the
       // reflow, settling in on their line/step instead of being left out
       splitWords();
-      settleFresh(new Set(), m);
+      // Only the parts the capture did not see settle in; passing an empty
+      // seen set here cancelled every FLIP that was just started (the word
+      // landed on a 2px dip instead of travelling to its new place).
+      settleFresh(seen, m);
       setTimeout(() => { cache = measure(); }, 560);
     });
   }
