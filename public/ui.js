@@ -150,8 +150,11 @@
   };
 
   UI.marquee = (words = [], cls = "") => {
-    const one = words.map((w) => `<span>${esc(w)}</span>`).join("");
-    return `<div class="marquee ${cls}" aria-hidden="true"><div class="marquee-track">${one}${one}</div></div>`;
+    const set = words.map((w) => `<span>${esc(w)}</span>`).join("");
+    // two identical sets: the -50% loop lands exactly on the seam, and the
+    // word styling (odd/even) restarts with each set
+    return `<div class="marquee ${cls}" aria-hidden="true"><div class="marquee-track">` +
+      `<div class="mq-set">${set}</div><div class="mq-set">${set}</div></div></div>`;
   };
 
   // One card, three variants: a surface panel, a tilted work sticker, a sun callout.
@@ -1492,6 +1495,34 @@
   };
 
   // tiny delegation for the demo controls (carousel arrows, now-playing toggle)
+  // Marquee: constant pixels-per-second regardless of the line's length, and
+  // no animation while the band is off screen.
+  function wireMarquee() {
+    document.querySelectorAll(".marquee").forEach((m) => {
+      const track = m.querySelector(".marquee-track");
+      const set = m.querySelector(".mq-set");
+      if (!track || !set) return;
+      const speed = () => {
+        const w = set.scrollWidth;
+        if (!w) return;
+        // ~62 px/s, clamped so a very short line still reads
+        m.style.setProperty("--mq-dur", Math.max(14, Math.min(80, w / 62)).toFixed(1) + "s");
+      };
+      speed();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(speed);
+      if (!m.__mqRO && window.ResizeObserver) {
+        m.__mqRO = new ResizeObserver(speed);
+        m.__mqRO.observe(set);
+      }
+      if (!m.__mqIO && "IntersectionObserver" in window) {
+        m.__mqIO = new IntersectionObserver((es) => {
+          es.forEach((e) => m.classList.toggle("is-off", !e.isIntersecting));
+        }, { rootMargin: "140px" });
+        m.__mqIO.observe(m);
+      }
+    });
+  }
+
   function wireMedia() {
     document.querySelectorAll("[data-carousel]").forEach((car) => {
       if (car.__wired) return;
@@ -1883,10 +1914,12 @@
       });
     });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireMedia);
-  else setTimeout(wireMedia, 0);
-  window.addEventListener("lrdl:media", wireMedia);
+  const wireAll = () => { wireMedia(); wireMarquee(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireAll);
+  else setTimeout(wireAll, 0);
+  window.addEventListener("lrdl:media", wireAll);
   UI.wireMedia = wireMedia;
+  UI.wireMarquee = wireMarquee;
 
   // UI.meta — the small dot-separated line
   UI.meta = ({ items = [], cls = "" } = {}) =>

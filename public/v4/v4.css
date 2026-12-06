@@ -23,6 +23,16 @@
 .v4-head-nav .v4-link:hover::after { transform: scaleX(1); }
 
 
+/* the hero: the page's own opening. It is a normal section (so it dodges and
+   reflows like everything else) with an unnumbered display title. */
+.v4-hero { padding: clamp(30px, 5.5vw, 84px) 0 0; }
+.v4-hero .masthead { margin: 0; }
+.v4-hero .display { margin: clamp(10px, 1.4vw, 18px) 0 0; max-width: min(13ch, 100%); }
+.v4-hero .lede { margin: clamp(14px, 2vw, 22px) 0 0; font-size: clamp(17px, 1.6vw, 21px); max-width: 46ch; }
+.v4-hero .hero-foot { margin-top: clamp(20px, 3vw, 34px); }
+.v4-hero .hero-foot .metrics { margin-top: 0; }
+@media (max-width: 700px) { .v4-hero .display { max-width: none; } }
+
 .v4-link { text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 .v4-card { display: grid; align-content: start; overflow: hidden; padding: 0; }

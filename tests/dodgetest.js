@@ -115,7 +115,9 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   P("Dodge content on: it dodges again", Math.max(...back.cards.map(c=>c.lane)) > 20 && Math.abs(Math.max(...back.cards.map(c=>c.lane)) - Math.max(...on.cards.map(c=>c.lane))) <= 2, { on: Math.max(...on.cards.map(c=>c.lane)), back: Math.max(...back.cards.map(c=>c.lane)) });
 
   // the head's box (the rule) stays still, but its number, kicker, title and
-  // lead are separate targets and each dodges on its own
+  // lead are separate targets and each dodges on its own. Put the head beside
+  // the rail (the rail is vertically centred) before reading it.
+  await scrollTo("work", 400);
   const rule = JSON.parse(await ev(`(function(){var h=document.querySelector('#work .section-head');var r=h.getBoundingClientRect();
     var kids=['.section-no','.kicker','.h2','.section-lead'].map(function(sel){var e=h.querySelector(sel);return e?{sel:sel,target:e.classList.contains('lrdl-lane-target'),lane:Math.round(e.__insetX||0),l:Math.round(e.getBoundingClientRect().left)}:null});
     return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:getComputedStyle(h).borderTopWidth,pad:getComputedStyle(h).paddingLeft,rail:Math.round(document.querySelector('.dock').getBoundingClientRect().right),kids:kids});})()`));

@@ -19,6 +19,7 @@
   const uid = (p) => p + "-" + (++seq);
 
   let secNo = 0;
+  let hasHero = false;
   // a small line icon per section so the dock can present a side rail
   const ICONS = [
     '<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
@@ -132,6 +133,18 @@
         + (a.tag ? `<span class="masthead-tag">${esc(a.tag)}</span>` : "") + `</a>`
         + `<div class="cluster v4-head-nav">${kids || ""}</div></div></header>`;
     },
+    hero(a, kids) {
+      hasHero = true;
+      const id = a.id ? ` id="${esc(a.id)}"` : "";
+      const nav = a.nav || "Top";
+      const eyebrow = a.eyebrow
+        ? `<p class="masthead v4-hero-eyebrow" data-lrdl><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>`
+        : "";
+      return `<section class="section v4-hero"${id} data-nav="${esc(nav)}" data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">${eyebrow}`
+        + `<h1 class="display hero-title" data-lrdl>${rich(a.display || a.title || "")}</h1>`
+        + (a.lead ? `<p class="lede hero-lead" data-lrdl>${rich(a.lead)}</p>` : "")
+        + `<div class="hero-foot" data-lrdl>${kids || ""}</div></div></section>`;
+    },
     section(a, kids) {
       const index = a.num || a.index || String(++secNo).padStart(2, "0");
       return UI.section({
@@ -139,8 +152,8 @@
         title: a.title || "", lead: a.lead || "",
         body: kids ? `<div class="stack">${kids}</div>` : "",
         nav: a.nav || "", icon: a.icon || ICONS[secNo % ICONS.length],
-        // the page opens with its first section's title: that is the h1
-        heading: secNo === 1 ? "h1" : "h2",
+        // without a hero, the first section's title is the page's h1
+        heading: !hasHero && secNo === 1 ? "h1" : "h2",
       });
     },
     stack(a, kids) { return `<div class="stack${flag(a, "tight") ? " tight" : ""}">${kids}</div>`; },
@@ -374,6 +387,7 @@
     // the site runtime: reveal the .rise elements and wire carousel/video controls
     if (window.DS && DS.revealRise) requestAnimationFrame(() => DS.revealRise());
     if (window.UI && UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
+    if (window.UI && UI.wireMarquee) { try { UI.wireMarquee(); } catch (_) {} }
     return el;
   }
 

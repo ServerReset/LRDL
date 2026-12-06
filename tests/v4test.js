@@ -28,7 +28,7 @@ let fails=0; const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSO
    dock:!!window.__dock, links:document.querySelectorAll('.dock-link').length,
    unknown:[].slice.call(a.querySelectorAll('.callout b')).filter(function(b){return /Unknown|compile/.test(b.textContent)}).length
  })})()`));
- P('the DSL builds the full page', st.sections===7 && st.h1===1 && st.h2>=6 && st.stickers===6 && st.panels>=6, st);
+ P('the DSL builds the full page', st.sections===8 && st.h1===1 && st.h2>=6 && st.stickers===6 && st.panels>=6, st);
  P('every family is present', st.fields>=3 && st.selects===1 && st.switches===4 && st.checks>=2 && st.tabs===2 && st.carousel===1 && st.table===1 && st.steps===3 && st.unknown===0, st);
  P('the shared dock reads the sections', st.dock && st.links>=7, {dock:st.dock, links:st.links});
 

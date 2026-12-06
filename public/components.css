@@ -188,15 +188,29 @@ button.row:hover .row-sub { color: var(--on-bright); }
 
 /* ── marquee ──────────────────────────────────────────────────────────── */
 .marquee { overflow: hidden; border-block: var(--line-3) solid var(--ink); margin: 56px 0 0; background: var(--sun); }
-.marquee-track { display: flex; width: max-content; animation: ds-marquee 34s linear infinite; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
-.marquee-track span {
+/* Two identical sets, so the -50% loop lands exactly on the seam. The speed
+   comes from the set's measured width (UI.wireMarquee ⇒ --mq-dur), not a fixed
+   duration, so a long line doesn't race and a short one doesn't crawl. */
+.marquee-track {
+  display: flex; width: max-content;
+  animation: ds-marquee var(--mq-dur, 40s) linear infinite;
+  will-change: transform;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+/* off-screen (UI.wireMarquee) it stops instead of burning frames */
+.marquee.is-off .marquee-track { animation-play-state: paused; }
+.mq-set { display: flex; flex: none; }
+.mq-set span {
   font-family: var(--serif); font-variation-settings: "opsz" 144, "WONK" 1;
   font-style: italic; font-weight: 500; font-size: clamp(24px, 3.3vw, 38px);
   padding: 9px 20px; white-space: nowrap; color: var(--on-bright);
 }
-.marquee-track span:nth-child(even) { font-style: normal; font-weight: 800; color: #8a2c10; }
+.mq-set span:nth-child(even) { font-style: normal; font-weight: 800; color: #8a2c10; }
 @keyframes ds-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+html.no-motion .marquee-track { animation: none; }
 
 /* ── field + inputs ───────────────────────────────────────────────────── */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
