@@ -202,12 +202,16 @@ button.row:hover .row-sub { color: var(--on-bright); }
 /* off-screen (UI.wireMarquee) it stops instead of burning frames */
 .marquee.is-off .marquee-track { animation-play-state: paused; }
 .mq-set { display: flex; flex: none; }
-.mq-set span {
+/* (the direct-child form keeps older marquees — e.g. the portal's own
+   markup — styled exactly as before) */
+.mq-set span, .marquee-track > span {
   font-family: var(--serif); font-variation-settings: "opsz" 144, "WONK" 1;
   font-style: italic; font-weight: 500; font-size: clamp(24px, 3.3vw, 38px);
   padding: 9px 20px; white-space: nowrap; color: var(--on-bright);
 }
-.mq-set span:nth-child(even) { font-style: normal; font-weight: 800; color: #8a2c10; }
+.mq-set span:nth-child(even), .marquee-track > span:nth-child(even) {
+  font-style: normal; font-weight: 800; color: #8a2c10;
+}
 @keyframes ds-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
 html.no-motion .marquee-track { animation: none; }

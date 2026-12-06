@@ -1967,7 +1967,7 @@
   UI.code = ({ code = "", lang = "", copy = true } = {}) =>
     `<div class="code" data-code data-lrdl>
       <div class="code-head"><span>${esc(lang || "code")}</span>${copy ? `<button class="code-copy" type="button" data-copy aria-label="Copy code">Copy</button>` : ""}</div>
-      <pre><code>${esc(code)}</code></pre>
+      <pre tabindex="0" aria-label="${esc(lang || "code")} sample"><code>${esc(code)}</code></pre>
     </div>`;
 
   UI.skeleton = ({ media = false, lines = 3, label = "Loading" } = {}) => {

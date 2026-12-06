@@ -15,7 +15,7 @@
     return DS.motion || { soft: "cubic-bezier(0.26,1.08,0.38,1)", dodge: 300 };
   }
 
-  const SKIP = ".dock, .modal, .toast, .select-menu, .brandbar, pre, code, kbd, samp, textarea, input, select, svg, script, style, .rfw, .sr-only, a, .crumbs";
+  const SKIP = ".dock, .modal, .toast, .select-menu, .brandbar, pre, code, kbd, samp, textarea, input, select, svg, script, style, .rfw, .sr-only, a, .crumbs, .marquee";
   // small type still takes part when it carries the page's structure: the line
   // numbers, headers and subheaders each react as their own words
   const SMALL = ".eyebrow, .section-no, .num, .field-label, .table th, .dg th, .mp-kicker, .sheet-kicker, .activity time";
