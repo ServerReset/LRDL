@@ -23,12 +23,14 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  P('the two arrows are inside the carousel', s.inCarousel);
  P('they are ordinary absolutely-positioned components', s.pos==='absolute' && Number(s.z)>=2, s);
  P('they are dodge targets like any other component', s.targetP && s.targetN, s);
- P('the arrow beside the rail dodges out of it', s.laneN > 20 && s.next[1] <= s.rail[0]-8, s);
- P('the far arrow stays where it is', s.laneP === 0 && s.prev[0] === 14, s);
+ // the rail reserves a page lane, so the carousel (and both arrows) already
+ // stop before it: no per-component dodge is needed any more
+ P('the arrow beside the rail is clear of it', s.laneN === 0 && s.next[1] <= s.rail[0]-8, s);
+ P('the far arrow is inside the column too', s.laneP === 0 && s.prev[0] >= 20, s);
  // the lane is the shared one, so the arrow settles with the same bias
  await ev("window.__dock.place('left')");await sleep(1100);
  const l2=JSON.parse(await ev(`(function(){var p=document.querySelector('#media .carousel-nav.prev');var rail=document.querySelector('.dock').getBoundingClientRect();return JSON.stringify({prev:[Math.round(p.getBoundingClientRect().left),Math.round(p.getBoundingClientRect().right)],rail:[Math.round(rail.left),Math.round(rail.right)],lane:Math.round(p.__insetX||0)})})()`));
- P('and the other arrow dodges when the rail moves to its side', l2.lane > 20 && l2.prev[0] > l2.rail[1] + 8, l2);
+ P('and the other arrow is clear when the rail moves to its side', l2.lane === 0 && l2.prev[0] > l2.rail[1] + 8, l2);
  console.log('FAILS',fails);
  ws.close();chrome.kill();process.exit(fails?1:0);
 })().catch(e=>{console.error('ERR',e&&e.message);try{chrome.kill();}catch(_){}process.exit(1);});

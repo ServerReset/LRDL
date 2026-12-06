@@ -52,25 +52,31 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
       if(hit)out.push((e.tagName+'.'+String(e.className)).slice(0,32));
     });
     return JSON.stringify({under:out.slice(0,4),rail:[Math.round(n.left),Math.round(n.right)]});})()`));
+  // the column and the rail, plus the cards in one grid
   const geom = async (sid) => JSON.parse(await ev(`(function(){
+    var w=document.querySelector('#${sid} .wrap')||document.querySelector('.wrap');
+    var wr=w.getBoundingClientRect(),cs=getComputedStyle(w);
     var s=document.getElementById('${sid}');
-    var cards=[].map.call(s.querySelectorAll('.auto-grid > *'),function(c,i){var r=c.getBoundingClientRect();return {i:i,l:Math.round(r.left),r:Math.round(r.right),w:Math.round(r.width),lane:c.__insetX||0}});
-    var h=s.querySelector('.section-head'),hr=h.getBoundingClientRect(),nr=document.querySelector('.dock').getBoundingClientRect();
-    return JSON.stringify({cards:cards,head:[Math.round(hr.left),Math.round(hr.right)],headLane:h.__insetX||0,
-      headPad:getComputedStyle(h).paddingLeft,rail:[Math.round(nr.left),Math.round(nr.right)],
-      wrap:Math.round(document.querySelector('#app .wrap').getBoundingClientRect().left)});})()`));
+    var cards=[].map.call(s.querySelectorAll('.auto-grid > *'),function(c){var r=c.getBoundingClientRect();return {l:Math.round(r.left),r:Math.round(r.right),w:Math.round(r.width),lane:Math.round(c.__insetX||0)}});
+    var nr=document.querySelector('.dock').getBoundingClientRect();
+    return JSON.stringify({cards:cards,rail:[Math.round(nr.left),Math.round(nr.right)],
+      wrap:[Math.round(wr.left),Math.round(wr.right)],padL:Math.round(parseFloat(cs.paddingLeft)),
+      padR:Math.round(parseFloat(cs.paddingRight)),lane:document.body.dataset.lrdlLane||null,
+      laneVar:Math.round(parseFloat(getComputedStyle(document.body).getPropertyValue('--lrdl-lane'))||0)});})()`));
 
   await load();
   await size(1440);
 
-  // no rail: the page is the normal column and nothing is dodged
+  // no side rail: the page is the normal column and nothing is reserved
   await scrollTo("work", 120);
   const base = await geom("work");
-  P("no rail: the row is at the page column and full width", base.wrap === 140 && base.cards.every((c) => (c.lane || 0) === 0 && c.l >= 140), base);
+  P("no rail: the row is at the page column and full width",
+    base.wrap[0] === 140 && base.lane === null && base.padL === 0 &&
+    base.cards.every((c) => c.lane === 0 && c.l >= 140), base);
 
   for (const w of [1440, 1280, 1024, 900]) {
     await size(w);
-    await ev("window.__dock.place('left')"); await sleep(1000);
+    await ev("window.__dock.place('left')"); await sleep(1100);
     let bad = [];
     for (const sid of ["work", "parts", "forms", "lang", "media", "numbers"]) {
       await scrollTo(sid, 120);
@@ -78,50 +84,49 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
       if (u.under.length) bad.push({ sid, ...u });
     }
     P(w + " left rail: no component in its band", bad.length === 0, bad.slice(0, 2));
+
     await scrollTo("work", 120);
-    await ev("window.__dock.dodge(false)"); await sleep(800);
-    const wide = await geom("work");
-    await ev("window.__dock.dodge(true)"); await sleep(900);
-    await ev("window.__dock.refresh && window.__dock.refresh()"); await sleep(600);
-    const d = await geom("work");
-    const hit = d.cards.filter((c) => c.lane > 20);
-    const okL = wide.cards.length === d.cards.length && hit.length > 0 &&
-      hit.every((c) => c.w < wide.cards[c.i].w && c.l >= d.rail[1] + 16 && c.l - c.lane <= 20);
-    P(w + " left rail: full width, then each card that meets it dodges aside and gets narrower",
-      okL, { dodged: hit.slice(0, 2), rail: d.rail });
-    await ev("window.__dock.place('right')"); await sleep(1000);
-    await ev("window.__dock.dodge(false)"); await sleep(800);
-    const wideR = await geom("work");
-    await ev("window.__dock.dodge(true)"); await sleep(900);
-    await ev("window.__dock.refresh && window.__dock.refresh()"); await sleep(600);
+    const on = await geom("work");
+    const lane = on.laneVar;
+    P(w + " left rail: the page column reserves the rail's lane",
+      on.lane === "left" && lane > 40 && on.padL === lane &&
+      on.cards.length > 0 && on.cards[0].l === on.rail[1] + 30 &&
+      on.cards.every((c) => c.l >= on.rail[1] + 20 && c.lane === 0),
+      { lane, padL: on.padL, rail: on.rail, first: on.cards[0] });
+
+    await ev("window.__dock.dodge(false)"); await sleep(900);
+    const off = await geom("work");
+    P(w + " left rail: dodge off gives the column back (no lane, full width)",
+      off.lane === null && off.padL === 0 && off.cards.every((c) => c.lane === 0) &&
+      Math.abs(off.cards[0].l - off.wrap[0]) <= 1, off);
+    await ev("window.__dock.dodge(true)"); await sleep(1000);
+    await ev("window.__dock.refresh && window.__dock.refresh()"); await sleep(500);
+    const back = await geom("work");
+    P(w + " left rail: dodge on reserves it again", back.lane === "left" && back.padL === lane, { lane: back.lane, pad: back.padL });
+
+    await ev("window.__dock.place('right')"); await sleep(1100);
     await scrollTo("work", 120);
     const r = await geom("work");
-    const hitR = r.cards.filter((c) => c.lane > 20);
-    const okR = wideR.cards.length === r.cards.length && hitR.length > 0 &&
-      hitR.every((c) => c.w < wideR.cards[c.i].w && c.r <= r.rail[0] - 16 && c.r + c.lane >= w - 40);
-    P(w + " right rail: each card that meets it dodges left and gets narrower",
-      okR, { dodged: hitR.slice(0, 2), rail: r.rail });
+    P(w + " right rail: the lane is reserved on the right",
+      r.lane === "right" && r.padR === lane && r.cards.length > 0 &&
+      r.cards.every((c) => c.r <= r.rail[0] - 20 && c.lane === 0),
+      { lane, padR: r.padR, rail: r.rail, last: r.cards[r.cards.length - 1] });
   }
 
   await size(1024);
-  await ev("window.__dock.place('left')"); await sleep(1000);
+  await ev("window.__dock.place('left')"); await sleep(1100);
   await scrollTo("work", 120);
-  const on = await geom("work");
-  await ev("window.__dock.dodge(false)"); await sleep(900);
-  const off = await geom("work");
-  await ev("window.__dock.dodge(true)"); await sleep(900);
-  const back = await geom("work");
-  P("Dodge content off: the cards return to full width", off.cards.every((c) => (c.lane || 0) === 0) && Math.min(...off.cards.map((c) => c.l)) <= 20, off);
-  P("Dodge content on: it dodges again", Math.max(...back.cards.map(c=>c.lane)) > 20 && Math.abs(Math.max(...back.cards.map(c=>c.lane)) - Math.max(...on.cards.map(c=>c.lane))) <= 2, { on: Math.max(...on.cards.map(c=>c.lane)), back: Math.max(...back.cards.map(c=>c.lane)) });
-
-  // the head's box (the rule) stays still, but its number, kicker, title and
-  // lead are separate targets and each dodges on its own
+  // the heading's box and its parts all live in the reserved column; nothing
+  // is nudged on its own any more (that per-component dodge caused the flash)
   const rule = JSON.parse(await ev(`(function(){var h=document.querySelector('#work .section-head');var r=h.getBoundingClientRect();
     var kids=['.section-no','.kicker','.h2','.section-lead'].map(function(sel){var e=h.querySelector(sel);return e?{sel:sel,target:e.classList.contains('lrdl-lane-target'),lane:Math.round(e.__insetX||0),l:Math.round(e.getBoundingClientRect().left)}:null});
-    return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:getComputedStyle(h).borderTopWidth,pad:getComputedStyle(h).paddingLeft,rail:Math.round(document.querySelector('.dock').getBoundingClientRect().right),kids:kids});})()`));
-  P("the divider stays put and close to full width", Math.abs(rule.l - 16) <= 1 && rule.r - rule.l > 960 && rule.border !== "0px", rule);
-  P("the line number and kicker are pushed as blocks", rule.kids.filter((k) => k && (k.sel === ".section-no" || k.sel === ".kicker")).every((k) => k.target && k.l >= rule.rail + 10), rule);
-  P("the header and subheader wrap around the rail instead", rule.kids.filter((k) => k && (k.sel === ".h2" || k.sel === ".section-lead")).every((k) => !k.target), rule);
+    var w=document.querySelector('#work .wrap'),wr=w.getBoundingClientRect();
+    return JSON.stringify({l:Math.round(r.left),r:Math.round(r.right),border:getComputedStyle(h).borderTopWidth,
+      pad:getComputedStyle(w).paddingLeft,rail:Math.round(document.querySelector('.dock').getBoundingClientRect().right),
+      wrap:[Math.round(wr.left),Math.round(wr.right)],kids:kids});})()`));
+  P("the section rule starts at the reserved column", Math.abs(rule.l - (rule.wrap[0] + Math.round(parseFloat(rule.pad)))) <= 1 && rule.border !== "0px", rule);
+  P("the line number and title sit in the column, not dodged individually",
+    rule.kids.every((k) => k && k.lane === 0 && k.l >= rule.rail + 10), rule);
 
   console.log("FAILS", fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

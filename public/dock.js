@@ -1999,6 +1999,9 @@
     function applyDodgePref() {
       // the page may key its own layout (the V4 scroll frame) off this pref
       try { window.dispatchEvent(new Event("lrdl:frame")); } catch (_) {}
+      // the reserved lane belongs to the dodge setting: turning it off gives
+      // the page its full width back (and on reserves it again)
+      applyBody();
       if (!dodgeOn()) {
         clearAllDodges();
         dodgeActive = false;
