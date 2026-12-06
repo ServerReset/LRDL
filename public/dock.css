@@ -450,9 +450,11 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 
 /* ── reflow: the page is full width; the sidebar dodges the components ── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); padding-bottom: 26px; }
-/* With a side rail the page uses the full width: components run under the
-   rail's lane and the ones that meet it dodge aside and get smaller. */
-body[data-lrdl-side] .wrap { width: min(1440px, 100% - 32px); }
+/* With a side rail the page leans toward the rail: it gets the page's own
+   measure plus two rail lanes, so the components near that edge meet the bar
+   and dodge one by one. On a very wide screen the measure itself is the cap,
+   so the page grows instead of being stranded at 1440. */
+body[data-lrdl-side] .wrap { width: min(calc(var(--wrap) + var(--rail-lane, 0px) * 2), 100% - 32px); }
 
 /* horizontal bars add page space at their edge (no lane, no band in the bar) */
 body.has-dock[data-edge="top"] { padding-top: calc(var(--bar-h, 66px) + 22px + var(--safe-top, 0px)); }
@@ -469,7 +471,7 @@ body.has-dock[data-edge="top"] #app > .section:first-child { padding-top: 0; }
    does not widen the page — at most widths the column already clears it, and
    when it does not, the dodge shifts the carriers instead of the whole page
    jumping wider under the bar */
-body[data-lrdl-lane] .wrap { width: min(1440px, 100% - 32px); }
+body[data-lrdl-lane] .wrap { width: min(calc(var(--wrap) + var(--lrdl-lane, 0px)), 100% - 32px); }
 body[data-lrdl-lane] .wrap {
   padding-left: 0; padding-right: 0;
   /* a layout lane shrink/grow must not overshoot: the column would reflow

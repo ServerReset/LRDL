@@ -63,8 +63,18 @@
 .stack.tight { gap: var(--s2); }
 .cluster { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 
-/* Let the content use very wide screens instead of stranding it in a column. */
-@media (min-width: 1600px) { :root { --wrap: min(1440px, 100% - 72px); } }
+/* Let the content use very wide screens instead of stranding it in a column.
+   Two steps: a big desktop gets a wide page, a 4K-class screen gets the room
+   it paid for, and the rhythm opens up with it. */
+@media (min-width: 1600px) {
+  .section { padding-top: clamp(72px, 6.2vw, 128px); }
+  .section-head { margin-bottom: clamp(38px, 4.4vw, 64px); }
+  .auto-grid { gap: clamp(18px, 1.5vw, 28px); }
+  .section-no { font-size: clamp(64px, min(7.4vw, 8.6cqi), 124px); }
+  .section-head .h2 { font-size: clamp(46px, min(5.2vw, 6.2cqi), 88px); }
+  .section-lead { font-size: clamp(17px, 1.3vw, 21px); max-width: 52ch; }
+  .metrics { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+}
 
 /* ── tags: the coloured interest/label pills ──────────────────────────── */
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 24px 0 0; }

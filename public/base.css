@@ -48,7 +48,7 @@ html, body { -webkit-tap-highlight-color: transparent; }
   /* the column shrinks when the dock reserves a lane; type follows the
      column (cqi) instead of the viewport, so the hero scales instead of
      collapsing to one word per line */
-  font-size: clamp(56px, min(12.4vw, 15.4cqi), 178px);
+  font-size: clamp(56px, min(12.4vw, 15.4cqi), 208px);
   line-height: 0.82;
   letter-spacing: -0.045em;
   margin: 0;
@@ -61,7 +61,7 @@ html, body { -webkit-tap-highlight-color: transparent; }
 .h2, h2.h2 {
   font-family: var(--sans);
   font-weight: 800;
-  font-size: clamp(38px, min(5.6vw, 6.9cqi), 74px);
+  font-size: clamp(38px, min(5.6vw, 6.9cqi), 88px);
   line-height: 0.95;
   letter-spacing: -0.025em;
   margin: 0;

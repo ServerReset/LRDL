@@ -821,6 +821,22 @@
       componentEls = carriers;
     }
 
+    // The footprint the rail would occupy at a previewed edge: the bar's
+    // measured shape pinned to that edge, with its own clearance. Used while a
+    // drag is previewing a side, so the page parts flex out of the way *as*
+    // the bar approaches rather than snapping on release.
+    function dodgeBox(side) {
+      const { w: vw, h: vh } = viewport();
+      const s = insets();
+      const m = 14;
+      const size = measureBarFor(side);
+      const x = side === "left" ? s.l + m : vw - s.r - size.w - m;
+      return {
+        left: x, right: x + size.w,
+        top: s.t + m, bottom: vh - s.b - m,
+      };
+    }
+
     // The box that must be cleared for the current state, or null when nothing
     // dodges (off, in your hand, or a panel lane that already clears the page).
     function dodgeTarget() {
@@ -927,6 +943,9 @@
         const pad = 10;
         for (const it of reads) {
           const { el } = it;
+          // a top/bottom bar never needs a sideways lane: hand back one left
+          // over from a rail edge, or the page stays shifted for no reason
+          if (setLaneX(el, null, 0)) changed = true;
           if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) continue;
           if (!isFixed(el)) { if (setLaneY(el, state.edge, 0)) changed = true; continue; }
           let want = 0;
@@ -941,6 +960,7 @@
         const { side, box } = g;
         for (const it of reads) {
           const { el, r } = it;
+          if (setLaneY(el, side, 0)) changed = true;
           // the band is the bar's own height, with a few px of hysteresis so
           // the edge cannot flicker (the 24px clearance is horizontal only)
           const slack = (el.__insetX || 0) > 0 ? 8 : 2;
@@ -957,7 +977,7 @@
           // never release a dodge while its undodged box still crosses the
           // bar: hold the *previous target*, not the painted value, or a pass
           // that lands mid-transition freezes the lane part-way
-          if (!want && (el.__need || 0) > 0 &&
+          if (!want && inBand && (el.__need || 0) > 0 &&
               (side === "left" ? it.left < box.right + LANE_PAD : it.right > box.left - LANE_PAD)) want = el.__need;
           if (setLaneX(el, side, want)) changed = true;
         }

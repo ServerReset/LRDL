@@ -148,7 +148,7 @@
   --row-gap: 4px;
   --row-font: 14.5px;
 
-  --wrap: min(1160px, 100% - 40px);
+  --wrap: min(clamp(1200px, 86vw, 1760px), 100% - 40px);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

@@ -27,9 +27,28 @@
    reflows like everything else) with an unnumbered display title. */
 .v4-hero { padding: clamp(30px, 5.5vw, 84px) 0 0; }
 .v4-hero-body { min-width: 0; }
-/* the parts dodge individually; a little air keeps their edges honest when one
-   of them is beside the bar and another is above it */
-.v4-hero .masthead, .v4-hero .display, .v4-hero .lede, .v4-hero .hero-foot { transition: margin 0.3s var(--bounce-soft), max-width 0.3s var(--bounce-soft); }
+/* The parts dodge one by one, each on its own beat: the lane, the margin,
+   the width and the type all ride the same spring, staggered down the hero,
+   so the opener visibly flexes around the bar instead of sliding as a block.
+   (The lane transition must be repeated here: a `transition` shorthand on the
+   part would otherwise replace the one dock.css puts on .lrdl-lane-target.) */
+.v4-hero .masthead { --stagger: 0ms; }
+.v4-hero .display { --stagger: 45ms; }
+.v4-hero .lede { --stagger: 90ms; }
+.v4-hero .hero-foot { --stagger: 135ms; }
+.v4-hero .masthead, .v4-hero .display, .v4-hero .lede, .v4-hero .hero-foot {
+  transition:
+    --lane-x var(--dodge-dur) var(--bounce-soft) var(--stagger, 0ms),
+    --lane-y var(--dodge-dur) var(--bounce-soft) var(--stagger, 0ms),
+    margin var(--dodge-dur) var(--bounce-soft) var(--stagger, 0ms),
+    max-width var(--dodge-dur) var(--bounce-soft) var(--stagger, 0ms),
+    font-size var(--dodge-dur) var(--bounce-soft) var(--stagger, 0ms);
+}
+/* the display's type follows the room it actually has: beside the rail it
+   steps down a size, so the line keeps its shape instead of just narrowing */
+.v4-hero .display.beside-left, .v4-hero .display.beside-right {
+  font-size: clamp(48px, calc(min(12.4vw, 15.4cqi) - var(--lane-x, 0px) * 0.22), 208px);
+}
 .v4-hero .masthead { margin: 0; }
 .v4-hero .display { margin: clamp(10px, 1.4vw, 18px) 0 0; max-width: min(13ch, 100%); }
 .v4-hero .lede { margin: clamp(14px, 2vw, 22px) 0 0; font-size: clamp(17px, 1.6vw, 21px); max-width: 46ch; }
