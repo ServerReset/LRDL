@@ -1242,13 +1242,11 @@
         x = side === "left" ? s.l + 10 : vw - s.r - w - 10;
         y = s.t + 10;
       } else {
-        // below the panel width this is a pop-up, never a side-by-side card:
-        // centre it over the scrim so it does not read as a shrunk column. A
-        // bottom/top bar keeps a sheet at that edge; side bars get a dialog.
+        // below the panel width this is a pop-up, never a side-by-side card.
+        // Pop-ups come up from the bottom edge: the sheet's bulk (its body)
+        // then sits at the bottom, in reach, and it rises out of that edge.
         x = s.l + (vw - s.l - s.r - w) / 2;
-        if (state.edge === "bottom") y = vh - s.b - h - 12;
-        else if (state.edge === "top") y = s.t + 12;
-        else y = s.t + (vh - s.t - s.b - h) / 2;
+        y = vh - s.b - h - 12;
       }
       return {
         x: clamp(x, s.l + 8, Math.max(s.l + 8, vw - s.r - w - 8)),
@@ -1410,13 +1408,10 @@
         };
         motion = cardAnim;
       }
-      // the page column takes its new width in one step: easing it while the
-      // shell morphs re-lays out every word on every frame and steals the
-      // frames the opening needs
-      const wrapOpen = document.querySelector(".wrap");
-      if (wrapOpen) wrapOpen.style.transition = "none";
+      // the page column eases to its new width on the same beat as the shell
+      // (the CSS padding transition): the panel and the content resize
+      // together instead of the page jumping 366px in one frame
       applyBody();
-      if (wrapOpen) requestAnimationFrame(() => { wrapOpen.style.transition = ""; });
       animateDodge();
       if (!card.side) showScrim();
       reflect();

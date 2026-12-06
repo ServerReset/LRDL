@@ -23,7 +23,7 @@
 .v4-head-nav .v4-link:hover::after { transform: scaleX(1); }
 
 .v4-hero { padding: clamp(28px, 5vw, 64px) 0 0; overflow: hidden; }
-.v4-hero .display { max-width: 13ch; }
+.v4-hero .display { max-width: min(13ch, 100%); }
 .v4-hero .lede { margin-top: 22px; font-size: clamp(17px, 1.6vw, 21px); max-width: 46ch; }
 .v4-hero .hero-foot { margin-top: 36px; }
 .v4-hero .hero-foot .metrics { margin-top: 0; }
