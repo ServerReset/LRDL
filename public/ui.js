@@ -1963,6 +1963,12 @@
         const e = 1 - Math.pow(1 - p, 3);
         el.textContent = fmt(to * e);
         if (p < 1) requestAnimationFrame(step);
+        else {
+          // land on the exact number with a little pop and a 3ms tick
+          el.textContent = fmt(to);
+          el.classList.add("is-landed");
+          try { DS.haptic(3); } catch (_) {}
+        }
       };
       requestAnimationFrame(step);
     };

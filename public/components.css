@@ -1942,6 +1942,12 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1, "lnum" 1;
 }
+.counter-num.is-landed { animation: counter-land 0.4s var(--spring); }
+@keyframes counter-land {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
 .counter-label {
   margin-top: 6px;
   font: 800 9.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
@@ -2030,4 +2036,6 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 }
 html.no-motion .eq i,
 html.no-motion .like.is-bursting .like-burst i,
-html.no-motion .like.is-liked .like-heart { animation: none !important; }
+html.no-motion .like.is-liked .like-heart,
+html.no-motion .counter-num.is-landed { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .counter-num.is-landed { animation: none; } }
