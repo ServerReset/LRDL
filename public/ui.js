@@ -1946,12 +1946,69 @@
       });
     });
   }
-  const wireAll = () => { wireMedia(); wireMarquee(); };
+  // Counters: one rAF per number, only when it is on screen and once.
+  function wireCounters() {
+    const run = (el) => {
+      if (el.__counted) return;
+      el.__counted = true;
+      const to = Number(el.dataset.count) || 0;
+      const dec = Number(el.dataset.dec) || 0;
+      const pre = el.dataset.prefix || "";
+      const suf = el.dataset.suffix || "";
+      const fmt = (v) => pre + v.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+      if (DS.motionOff() || !to) { el.textContent = fmt(to); return; }
+      const t0 = performance.now(), dur = 900;
+      const step = () => {
+        const p = Math.min(1, (performance.now() - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(to * e);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    document.querySelectorAll("[data-count]").forEach((el) => {
+      if (el.__wiredCount) return;
+      el.__wiredCount = true;
+      if (!("IntersectionObserver" in window)) { run(el); return; }
+      new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) run(el); }), { threshold: 0.4 }).observe(el);
+    });
+  }
+
+  // Likes: a pressed heart, a burst, a little haptic, kept per id.
+  function wireLikes() {
+    document.querySelectorAll("[data-like]").forEach((btn) => {
+      if (btn.__wiredLike) return;
+      btn.__wiredLike = true;
+      const base = Number(btn.dataset.likeCount) || 0;
+      const key = "lrdl-like:" + (btn.dataset.likeId || location.pathname);
+      const set = (on, quiet) => {
+        btn.classList.toggle("is-liked", on);
+        btn.setAttribute("aria-pressed", String(on));
+        const n = base + (on ? 1 : 0);
+        const c = btn.querySelector(".like-count");
+        if (c) c.textContent = n;
+        if (!quiet) { try { DS.haptic(on ? [8, 26, 10] : 6); } catch (_) {} }
+      };
+      let saved = false;
+      try { saved = localStorage.getItem(key) === "1"; } catch (_) {}
+      if (saved) set(true, true);
+      btn.addEventListener("click", () => {
+        const on = !btn.classList.contains("is-liked");
+        set(on);
+        try { if (on) localStorage.setItem(key, "1"); else localStorage.removeItem(key); } catch (_) {}
+        if (on) { btn.classList.remove("is-bursting"); void btn.offsetWidth; btn.classList.add("is-bursting"); }
+      });
+    });
+  }
+
+  const wireAll = () => { wireMedia(); wireMarquee(); wireCounters(); wireLikes(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireAll);
   else setTimeout(wireAll, 0);
   window.addEventListener("lrdl:media", wireAll);
   UI.wireMedia = wireMedia;
   UI.wireMarquee = wireMarquee;
+  UI.wireCounter = wireCounters;
+  UI.wireLike = wireLikes;
 
   // UI.meta — the small dot-separated line
   UI.meta = ({ items = [], cls = "" } = {}) =>
@@ -1971,6 +2028,40 @@
     `<svg class="icon ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'} data-lrdl>${path}</svg>`;
 
   // UI.spacer — explicit breathing room
+  /* ── playful parts: a counter, an equaliser, a heart ────────────────── */
+  // UI.counter — a number that counts up when it scrolls into view.
+  UI.counter = ({ value = "0", label = "", note = "", cls = "" } = {}) => {
+    const raw = String(value);
+    const num = parseFloat(raw.replace(/[^0-9.\-]/g, "")) || 0;
+    const prefix = (raw.match(/^[^0-9.\-]+/) || [""])[0];
+    const suffix = (raw.match(/[^0-9.\-.]+$/) || [""])[0];
+    const decimals = (raw.split(".")[1] || "").replace(/[^0-9]/g, "").length;
+    return `<div class="counter ${cls}" data-lrdl>
+      <b class="counter-num" data-count="${num}" data-prefix="${esc(prefix)}" data-suffix="${esc(suffix)}" data-dec="${decimals}">${esc(prefix)}0${esc(suffix)}</b>
+      ${label ? `<span class="counter-label">${esc(label)}</span>` : ""}
+      ${note ? `<span class="counter-note">${esc(note)}</span>` : ""}
+    </div>`;
+  };
+
+  // UI.eq — an animated level meter (pure CSS, still under Reduce motion).
+  UI.eq = ({ bars = 5, label = "Level", tone = "" } = {}) => {
+    const n = Math.max(3, Math.min(12, Number(bars) || 5));
+    return `<span class="eq ${tone}" role="img" aria-label="${esc(label)}" data-lrdl>` +
+      Array.from({ length: n }, (_, i) => `<i style="--i:${i};--h:${0.35 + ((i * 37) % 60) / 100}"></i>`).join("") +
+      `</span>`;
+  };
+
+  // UI.like — a heart with a burst; the count persists per id.
+  UI.like = ({ count = 0, label = "Like", id = "" } = {}) => {
+    const n = Number(count) || 0;
+    return `<button class="like" type="button" data-like data-like-id="${esc(id)}" data-like-count="${n}" aria-pressed="false" aria-label="${esc(label)}" data-lrdl>
+      <span class="like-burst" aria-hidden="true">${"<i></i>".repeat(6)}</span>
+      <svg class="like-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 7a4 4 0 0 1 7 3.7C19 15.6 12 20 12 20z"/></svg>
+      <span class="like-count">${n}</span>
+      <span class="like-label">${esc(label)}</span>
+    </button>`;
+  };
+
   UI.spacer = ({ size = "var(--s4)", cls = "" } = {}) =>
     `<div class="spacer ${cls}" style="height:${esc(size)}" aria-hidden="true" data-lrdl></div>`;
 

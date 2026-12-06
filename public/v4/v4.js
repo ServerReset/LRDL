@@ -140,14 +140,14 @@
       const eyebrow = a.eyebrow
         ? `<p class="masthead v4-hero-eyebrow" data-lrdl><span class="masthead-dot" aria-hidden="true"></span>${esc(a.eyebrow)}</p>`
         : "";
-      // One dodge target for the whole opener: the eyebrow, title, lead and
-      // actions are one visual block, so they move (and wrap) together instead
-      // of drifting out of line with each other.
+      // Each part of the opener is its own dodge target, so the eyebrow, the
+      // display, the lead and the actions flex one by one as the side bar
+      // moves — the whole hero never slides as a single block.
       return `<section class="section v4-hero"${id} data-nav="${esc(nav)}" data-icon="<path d='M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/>"><div class="wrap">`
-        + `<div class="v4-hero-body" data-lrdl>${eyebrow}`
-        + `<h1 class="display hero-title">${rich(a.display || a.title || "")}</h1>`
-        + (a.lead ? `<p class="lede hero-lead">${rich(a.lead)}</p>` : "")
-        + `<div class="hero-foot">${kids || ""}</div></div></div></section>`;
+        + `<div class="v4-hero-body">${eyebrow}`
+        + `<h1 class="display hero-title" data-lrdl>${rich(a.display || a.title || "")}</h1>`
+        + (a.lead ? `<p class="lede hero-lead" data-lrdl>${rich(a.lead)}</p>` : "")
+        + `<div class="hero-foot" data-lrdl>${kids || ""}</div></div></div></section>`;
     },
     section(a, kids) {
       const index = a.num || a.index || String(++secNo).padStart(2, "0");
@@ -335,6 +335,9 @@
         + `<button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button></header>`
         + `<div class="sheet-body">${a.text ? `<p>${rich(a.text)}</p>` : ""}${kids || ""}</div></div></div>`;
     },
+    counter(a) { return UI.counter({ value: a.value || a.text || "0", label: a.label || "", note: a.note || "" }); },
+    eq(a) { return UI.eq({ bars: Number(a.bars) || 5, label: a.label || "Level", tone: a.tone || "" }); },
+    like(a) { return UI.like({ count: Number(a.count) || 0, label: a.label || "Like", id: a.id || "" }); },
     spacer(a) { return `<div style="height:${esc(a.h || "24")}px"></div>`; },
   };
 
@@ -392,6 +395,8 @@
     if (window.DS && DS.revealRise) requestAnimationFrame(() => DS.revealRise());
     if (window.UI && UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
     if (window.UI && UI.wireMarquee) { try { UI.wireMarquee(); } catch (_) {} }
+    if (window.UI && UI.wireCounter) { try { UI.wireCounter(); } catch (_) {} }
+    if (window.UI && UI.wireLike) { try { UI.wireLike(); } catch (_) {} }
     return el;
   }
 
