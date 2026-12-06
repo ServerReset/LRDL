@@ -1455,6 +1455,7 @@
     const now = secondsOf(time), all = secondsOf(total) || 180;
     const pct = Math.max(0, Math.min(1, now / all));
     return `<div class="media-player ${cls}" data-media-player data-lrdl data-pct="${pct.toFixed(4)}" data-total="${all}">
+      <div class="mp-in">
       ${art ? `<img class="mp-art" src="${esc(art)}" alt="" loading="lazy">` : ""}
       <div class="mp-body">
         <span class="mp-kicker">Now playing</span>
@@ -1468,6 +1469,7 @@
         <button class="mp-btn is-play" type="button" data-mp-toggle aria-pressed="false" aria-label="Play">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>
         <button class="mp-btn" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+      </div>
       </div>
     </div>`;
   };

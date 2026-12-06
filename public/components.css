@@ -1408,12 +1408,25 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
     --safe-w var(--dodge-dur) var(--bounce-soft);
 }
 
+/* The box is the *query container*; the grid lives on .mp-in, a descendant, so
+   the layout can follow the card's own width — not the page's. (A container
+   query cannot restyle the container itself, and keying off the viewport broke
+   every card in a narrow column on a wide screen.) */
 .media-player {
-  display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px;
   min-width: 0; max-width: 100%; container-type: inline-size;
-  align-items: center; padding: 14px; border: 2px solid var(--ink); border-radius: 28px;
+  padding: 14px; border: 2px solid var(--ink); border-radius: 28px;
   background: color-mix(in srgb, var(--mint) 18%, var(--paper));
   box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.mp-in {
+  display: grid; gap: 10px 12px; align-items: center;
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+.mp-actions { grid-column: 1 / -1; justify-content: center; }
+@container (min-width: 470px) {
+  .mp-in { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px; }
+  .mp-art { width: 84px; height: 84px; border-radius: 22px; }
+  .mp-actions { grid-column: auto; justify-content: flex-end; }
 }
 .mp-art { width: 84px; height: 84px; border-radius: 22px; object-fit: cover; display: block; }
 .mp-body { display: grid; gap: 2px; min-width: 0; }
@@ -1433,19 +1446,10 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 .mp-btn[aria-pressed="true"] .i-play { display: none; }
 .mp-btn[aria-pressed="true"] .i-pause { display: block; }
 html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; }
-@container (max-width: 560px) {
-  .media-player { grid-template-columns: 64px minmax(0, 1fr); gap: 10px 12px; }
-  .mp-art { width: 64px; height: 64px; border-radius: 18px; }
+@container (max-width: 469px) {
   .mp-title { font-size: 16px; }
   .mp-kicker { font-size: 8.5px; letter-spacing: 0.12em; }
-  .mp-actions { grid-column: 1 / -1; justify-content: center; }
-}
-@media (max-width: 640px) {
-  .media-player { grid-template-columns: 64px minmax(0, 1fr); gap: 10px 12px; }
   .mp-art { width: 64px; height: 64px; border-radius: 18px; }
-  .mp-title { font-size: 16px; }
-  .mp-kicker { font-size: 8.5px; letter-spacing: 0.12em; }
-  .mp-actions { grid-column: 1 / -1; justify-content: center; }
 }
 
 .audio-player {
@@ -1472,11 +1476,11 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 }
 
 .file-viewer { min-width: 0; max-width: 100%; container-type: inline-size; border: 2px solid var(--ink); border-radius: 24px; overflow: hidden; background: var(--paper); }
-.fv-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.fv-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-width: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
 .fv-kind { font: 800 8.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rust); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 7px; }
 .fv-name { font: 700 13px/1.2 var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fv-size { font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
-.fv-open { font: 800 10px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); }
+.fv-open { font: 800 10px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); flex: none; }
 /* the body is a frame, so what sits inside it is inset and rounded too */
 .fv-body { padding: 10px; }
 .fv-body img {
