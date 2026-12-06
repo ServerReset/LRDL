@@ -47,9 +47,10 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  P('the fixed slider also glides to a stop', Math.abs(fmid.centre-fixed.centre)>0.5 && Math.abs(fmid.centre-fend.centre)>0.5, {fixed:fixed.centre,mid:fmid.centre,end:fend.centre});
  P('and lands on a named stop', (await ev("[].map.call(document.querySelectorAll('[data-slider][data-fixed] [data-slider-step]'),function(b){return Number(b.dataset.sliderStep)})")).includes(fend.val), fend);
  // drag: threshold then exact tracking + lift
- const drag=async(sel)=>JSON.parse(await ev(`(function(){var f=document.querySelector('${sel}'),t=f.querySelector('[data-slider-track]'),r=t.getBoundingClientRect(),x0=r.left+r.width*0.2,y=r.top+r.height/2,x1=r.left+r.width*0.75;
+ const drag=async(sel)=>JSON.parse(await ev(`(async function(){var f=document.querySelector('${sel}'),t=f.querySelector('[data-slider-track]'),r=t.getBoundingClientRect(),x0=r.left+r.width*0.2,y=r.top+r.height/2,x1=r.left+r.width*0.75;
    var d=new PointerEvent('pointerdown',{bubbles:true,button:0,buttons:1,pointerId:11,isPrimary:true,clientX:x0,clientY:y,pointerType:'touch'});t.dispatchEvent(d);
    var m=new PointerEvent('pointermove',{bubbles:true,button:0,buttons:1,pointerId:11,isPrimary:true,clientX:x1,clientY:y,pointerType:'touch'});document.dispatchEvent(m);
+   await new Promise(function(res){requestAnimationFrame(function(){requestAnimationFrame(res)})});
    var th=f.querySelector('[data-slider-thumb]').getBoundingClientRect(),fl=f.querySelector('[data-slider-fill]').getBoundingClientRect(),tr=t.getBoundingClientRect();
    var out={cls:f.className,pointer:Math.round((x1-tr.left)*10)/10,thumb:Math.round((th.left+th.width/2-tr.left)*10)/10,fill:Math.round(fl.width*10)/10,track:Math.round(tr.width*10)/10};
    var u=new PointerEvent('pointerup',{bubbles:true,button:0,pointerId:11,isPrimary:true,clientX:x1,clientY:y,pointerType:'touch'});document.dispatchEvent(u);

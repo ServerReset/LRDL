@@ -954,7 +954,7 @@
       const lead = 0;
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
       const d = previewSide ? dodgeBox(side)
-        : (popup && state.barBox
+        : ((popup || state.closing) && state.barBox
           ? { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h }
           : nav.getBoundingClientRect());
       // Measure every carrier that crosses the rail, then move *all* of them by
@@ -1448,12 +1448,18 @@
       state.expanded = false;
       state.mode = null;
       state.cardSide = null;
+      state.closing = true;
       pos = { x: t.x, y: t.y, w, h };
+      // the content goes back to its rail-dodged place *as* the card lane is
+      // given up: both offsets animate over the same beat, so the column never
+      // flashes full width and then pops into the lane afterwards
+      animateDodge();
       // keep the panel's lane/dodge until the shell has finished closing, then
       // ease the page back in one piece (no un-dodge snap mid-animation)
       moveHighlight(activeNow(), true);
       const done = () => {
         cancelCardMotion();
+        state.closing = false;
         hideScrim();
         // the lane hands over to the rail's own dodge here: snap both so the
         // column does not ease from one reservation to the other

@@ -258,6 +258,8 @@
   // tracks the finger frame for frame (the thumb lifts instead of lagging).
   let sliderTouch = null;
   const endSliderDrag = () => {
+    // land on the last pointer position even if its frame has not run
+    if (sliderPoint) { cancelAnimationFrame(sliderRaf); sliderRaf = 0; flushSliderPoint(); }
     if (!sliderTouch) return;
     const field = sliderTouch.track.closest("[data-slider]");
     if (field) {
