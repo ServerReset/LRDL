@@ -28,6 +28,12 @@
     0 4px 10px -4px color-mix(in srgb, var(--ink) 30%, transparent),
     0 18px 36px -16px color-mix(in srgb, var(--ink) 42%, transparent),
     0 40px 80px -36px color-mix(in srgb, var(--ink) 34%, transparent);
+  /* a cast shadow: a wide, offset shadow lands on the content under the bar */
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--ink) 18%, transparent),
+    0 6px 12px -4px color-mix(in srgb, var(--ink) 32%, transparent),
+    0 24px 44px -14px color-mix(in srgb, var(--ink) 42%, transparent),
+    0 52px 90px -30px color-mix(in srgb, var(--ink) 38%, transparent);
   transition: --lift 0.5s var(--bounce), --tilt 0.5s var(--bounce),
     box-shadow 0.28s var(--ease);
   /* clip the card to the animating shell: the panel is laid out once at its
@@ -44,6 +50,14 @@
 .dock.is-expanded, .dock.is-settings { z-index: 75; }
 .dock.no-anim { transition: none; }
 .dock.is-dragging { cursor: grabbing; }
+/* in hand: one wide, soft projection is cheaper than three and still reads
+   as a shadow cast on the page */
+.dock.is-dragging {
+  box-shadow:
+    0 2px 3px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 10px 18px -6px color-mix(in srgb, var(--ink) 34%, transparent),
+    0 34px 54px -16px color-mix(in srgb, var(--ink) 48%, transparent);
+}
 /* picked up: lift + grow, and the reserved lane is gone (page reflows) */
 .dock.is-floating {
   z-index: 90; cursor: grabbing;

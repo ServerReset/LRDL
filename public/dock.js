@@ -214,6 +214,13 @@
     const contentsBtn = nav.querySelector(".dock-contents");
     const settingsPanel = nav.querySelector(".dock-settings");
     const outlinePanel = nav.querySelector(".dock-outline");
+    // the close lives at the bottom-right of the sheet itself, not in the
+    // header: move it out so the sheet is its containing block (one-handed
+    // reach, and the header no longer reserves a corner)
+    [settingsPanel, outlinePanel].forEach((panel) => {
+      if (!panel) return;
+      panel.querySelectorAll(".sheet-close").forEach((b) => panel.appendChild(b));
+    });
     const outlineList = nav.querySelector("#lrdl-outline-list");
     const nowNo = nav.querySelector("#lrdl-now-no");
     const nowTitle = nav.querySelector("#lrdl-now-title");
@@ -1895,11 +1902,8 @@
         setBox(x, y);
         pos.x = x; pos.y = y;
       }
-      preview(edgeUnder(e.clientX, e.clientY));
-      // the floating bar no longer owns a lane unless it is over a slot, so
-      // re-check on every move: the page must widen (eased) as it leaves
-      applyBody();
-      queueAlong();
+      const nextEdge = edgeUnder(e.clientX, e.clientY);
+      if (nextEdge !== state.previewEdge) preview(nextEdge);
     }
 
     nav.addEventListener("pointerdown", (e) => {

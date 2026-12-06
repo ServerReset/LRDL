@@ -1749,3 +1749,19 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 .rail-hug { text-wrap: pretty; }
 /* the hero's block lines part around the rail */
 .hero-title .rfw { transition: transform 0.38s var(--bounce-soft); will-change: transform; }
+
+/* ── every pop-up's close sits bottom-right, in thumb reach ──────────── */
+/* The header keeps its title; the button floats at the sheet's bottom-right
+   so it can be reached with the same hand that holds the phone. Content gets
+   a matching bottom pad so nothing hides behind it. */
+.sheet { position: relative; }
+.sheet .sheet-close {
+  position: absolute; right: 16px; bottom: 16px; top: auto; left: auto;
+  z-index: 8; width: 44px; height: 44px; font-size: 22px;
+}
+.modal.sheet .sheet-body { padding-bottom: 60px; }
+.modal.sheet .sheet-foot { padding-right: 68px; }
+.dock-card.sheet .sheet-body { padding-bottom: 62px; }
+.dock-card .pane-scroll { padding-bottom: 60px; }
+.dock-settings .settings-head { padding-right: 0; }
+.settings-head, .outline-head, .sheet-head { padding-right: 18px; }

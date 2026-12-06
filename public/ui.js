@@ -1140,9 +1140,9 @@
       <div class="modal sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
         <header class="sheet-head">
           <div class="sheet-titles">${kicker ? `<span class="sheet-kicker">${esc(kicker)}</span>` : ""}<h2>${esc(title)}</h2></div>
-          <button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button>
         </header>
         <div class="sheet-body">${body}</div>${actions ? `<footer class="sheet-foot">${actions}</footer>` : ""}
+        <button class="sheet-close" type="button" data-modal-close aria-label="Close">×</button>
       </div></div>`;
 
   /* ── data: a spreadsheet-ish grid, tiny charts, app furniture ───────── */
@@ -1852,9 +1852,10 @@
       addEventListener("resize", relayout, { passive: true });
       // the lane eases over ~0.4s after a pick-up/drop; one frame event is not
       // enough to keep the strip's bleed in step, so follow it for a beat
-      let burstRaf = 0, burstUntil = 0;
+      let burstRaf = 0, burstUntil = 0, burstKey = "";
       const burst = () => {
-        burstUntil = performance.now() + 560;
+        const key = (car.style.getPropertyValue("--bl") + car.style.getPropertyValue("--br") + car.style.getPropertyValue("--safe-l") + car.style.getPropertyValue("--safe-r"));
+        if (key !== burstKey) { burstKey = key; burstUntil = performance.now() + 260; }
         if (burstRaf) return;
         const step = () => {
           burstRaf = 0;
