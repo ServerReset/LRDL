@@ -388,11 +388,8 @@
         html += outlineRow(l2, 2, `${pad2(i1 + 1)}.${pad2(i2 + 1)}`, null);
         l2.children.forEach((l3) => { html += outlineRow(l3, 3, "", null); });
       });
-      if (!l1.children.length) {
-        html += `<a class="outline-row lv2 outline-jump" href="#${esc(idOf(l1))}" data-id="${esc(idOf(l1))}">` +
-          `<span class="outline-no" aria-hidden="true">→</span>` +
-          `<span class="outline-label">Go to ${esc(l1.label)}</span></a>`;
-      }
+      // a chapter with no sub-headings needs no second "Go to …" row: the
+      // chapter head above is already the link to exactly that anchor
       return html + `</div></section>`;
     }
     function bindOutlineRows() {
@@ -829,6 +826,9 @@
     function dodgeTarget() {
       const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
       if (!dodgeOn() || (state.floating && !previewSide)) return null;
+      // a card is a sheet over the page (scrim + overlay): the page behind it
+      // keeps exactly the layout it had, so nothing moves under the scrim
+      if (state.expanded) return { kind: "hold" };
       const side = previewSide || state.cardSide || (isVertical() ? state.edge : null);
       if (!side) return { kind: "edge" };
       const panel = !!(state.expanded && state.cardSide);
@@ -903,6 +903,7 @@
       if (!force && (performance.now() < dodgeUntil || cardAnim || snapAnim || shapeAnim)) return;
       const g = dodgeTarget();
       if (!g) { if (dodgeActive) clearAllDodges(); return; }
+      if (g.kind === "hold") return;   // a sheet is over the page: leave it as is
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
 
       // ── read (nothing has been written yet) ─────────────────────────

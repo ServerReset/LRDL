@@ -1,0 +1,63 @@
+const { spawn } = require('child_process');
+const PORT = 12020;
+const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/sht-' + Date.now(), '--window-size=1024,900', 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? '  ' + JSON.stringify(x) : '')); if (!ok) fails++; };
+(async () => {
+  await sleep(2500);
+  const l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
+  const p = l.find((t) => t.type === 'page');
+  const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map();
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } };
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  const send = (m, pa = {}) => new Promise((r, j) => {
+    const i = ++id; pend.set(i, (x) => (x.error ? j(new Error(JSON.stringify(x.error))) : r(x.result)));
+    ws.send(JSON.stringify({ id: i, method: m, params: pa }));
+    setTimeout(() => { if (pend.has(i)) { pend.delete(i); j(new Error('timeout ' + m)); } }, 12000);
+  });
+  const ev = async (x) => {
+    const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || '');
+    return r.result && r.result.value;
+  };
+  await send('Page.enable'); await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: 'https://lordreset.duckdns.org/test/' });
+  for (let i = 0; i < 150; i++) { if ((await ev("document.querySelectorAll('#app .section').length")) >= 7) break; await sleep(100); }
+  await sleep(1000);
+  await ev("window.__dock.place('left')"); await sleep(1100);
+  await ev("(function(){var s=document.getElementById('work');window.scrollTo(0,s.getBoundingClientRect().top+scrollY-120)})()"); await sleep(800);
+
+  const geo = async () => JSON.parse(await ev(`(function(){var s=document.querySelector('#work .sticker'),d=document.querySelector('.dock').getBoundingClientRect();
+    var c=document.querySelector('.dock-settings').getBoundingClientRect();
+    return JSON.stringify({x:Math.round(s.getBoundingClientRect().left),lane:Math.round(s.__insetX||0),
+      dock:[Math.round(d.left),Math.round(d.top),Math.round(d.width),Math.round(d.height)],
+      card:[Math.round(c.left),Math.round(c.top),Math.round(c.width),Math.round(c.height)],
+      vh:innerHeight,open:!document.querySelector('.dock-settings').hidden,
+      scrim:!document.querySelector('.dock-scrim').hidden,laneAttr:document.body.dataset.lrdlLane||null})})()`));
+
+  const before = await geo();
+  P('the sticker is at its rail dodge before opening', before.lane > 20, before);
+  await ev("document.querySelector('.dock-gear').click()");
+  await sleep(1200);
+  const open = await geo();
+  P('the card is a bottom sheet over the page', open.open && open.card[3] > 200 && (open.card[1] + open.card[3]) >= open.vh - 14, open);
+  P('the page under the sheet does not move (no lane)', open.laneAttr === null && Math.abs(open.x - before.x) <= 2, { before, open });
+  P('a scrim separates the sheet from the page', open.scrim === true, open);
+
+  // close and watch the sticker: it must never leave its dodged position
+  const xs = [];
+  await ev("window.__dock.close()");
+  for (let i = 0; i < 16; i++) {
+    await sleep(60);
+    xs.push(Math.round(await ev("Math.round(document.querySelector('#work .sticker').getBoundingClientRect().left)")));
+  }
+  await sleep(500);
+  const end = await geo();
+  const drift = Math.max(...xs.map((v) => Math.abs(v - before.x)));
+  P('it never flashes to full width while the card closes', Math.min(...xs) >= 40, { xs, before: before.x });
+  P('and it settles back on the same rail dodge', Math.abs(end.x - before.x) <= 2 && Math.abs(end.lane - before.lane) <= 2 && end.open === false, { end, before, drift });
+  P('the bar is back in its slot', Math.abs(end.dock[0] - 14) <= 2 && end.dock[2] < 80, end.dock);
+  console.log('FAILS', fails);
+  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error('ERR', e.message); try { chrome.kill(); } catch (_) {} process.exit(1); });

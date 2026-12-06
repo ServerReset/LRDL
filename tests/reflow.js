@@ -22,23 +22,23 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  const pick=await ev(`(function(){var w=document.querySelector('#work .h2 .rfw')||document.querySelector('#work .rfw');w.setAttribute('data-test-word','1');var c=document.querySelector('#work .auto-grid > *');return JSON.stringify({word:Math.round(w.getBoundingClientRect().left),card:Math.round(c.getBoundingClientRect().left),wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width)})})()`);
  const b=JSON.parse(pick);
  await ev("document.querySelector('.dock-gear').click()");
- await sleep(60);
- const mid=JSON.parse(await ev(`(function(){var w=document.querySelector('[data-test-word]');var a=w&&w.getAnimations?w.getAnimations():[];var c=document.querySelector('#work .auto-grid > *');return JSON.stringify({anims:a.length,cardAnims:c.getAnimations().length,wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width)})})()`));
- P('opening the side card reflows with per-word and per-element animations', mid.anims>0 && mid.cardAnims>0, {mid,b});
- await sleep(700);
- const after=JSON.parse(await ev(`(function(){var w=document.querySelector('[data-test-word]');return JSON.stringify({word:Math.round(w.getBoundingClientRect().left),wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),anims:w.getAnimations().length})})()`));
- P('the column reflows and the words land in their new places', after.wrap !== b.wrap && after.word !== b.word, {before:b,after});
- // close: back
+ await sleep(900);
+ // a card is a bottom sheet now: an overlay over the page, not a side column
+ // that reflows it. The page must stay exactly where it was.
+ const mid=JSON.parse(await ev(`(function(){var c=document.querySelector('.dock-settings').getBoundingClientRect();
+   return JSON.stringify({top:Math.round(c.top),bottom:Math.round(c.bottom),left:Math.round(c.left),width:Math.round(c.width),
+     vh:innerHeight,wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),
+     scrim:!document.querySelector('.dock-scrim').hidden})})()`));
+ P('the card is a bottom sheet (anchored to the bottom edge)', mid.bottom >= mid.vh-14 && mid.bottom <= mid.vh && mid.top > mid.vh*0.1, mid);
+ P('it overlays the page behind a scrim instead of reflowing it', mid.scrim === true && mid.wrap === b.wrap, {mid,b});
+ await sleep(300);
+ const after=JSON.parse(await ev("(function(){var w=document.querySelector('[data-test-word]');return JSON.stringify({word:Math.round(w.getBoundingClientRect().left),wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width)})})()"));
+ P('the page column and its words did not move under the sheet', after.wrap === b.wrap && after.word === b.word, {before:b,after});
+ // close: back to the bar, page unchanged
  await ev("window.__dock.close()");
- let closedAnims=0;
- for (let i=0;i<14;i++){ await sleep(50);
-   const a=await ev("(function(){var w=document.querySelector('[data-test-word]');return w.getAnimations().length})()");
-   if (a>0) { closedAnims=a; break; }
- }
- const cmid={anims:closedAnims};
- await sleep(1200);
- const cend=JSON.parse(await ev("(function(){return JSON.stringify({wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),word:Math.round(document.querySelector('[data-test-word]').getBoundingClientRect().left)})})()"));
- P('closing reflows back with the same animation', cmid.anims>0 && cend.wrap===b.wrap, {cmid,cend,b});
+ await sleep(1400);
+ const cend=JSON.parse(await ev("(function(){return JSON.stringify({wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),word:Math.round(document.querySelector('[data-test-word]').getBoundingClientRect().left),open:!document.querySelector('.dock-settings').hidden})})()"));
+ P('closing returns to the bar and leaves the page where it was', cend.wrap === b.wrap && cend.word === b.word && cend.open === false, {cend,b});
  console.log('FAILS',fails);
  ws.close();chrome.kill();process.exit(fails?1:0);
 })().catch(e=>{console.error('ERR',e&&e.message);try{chrome.kill();}catch(_){}process.exit(1);});
