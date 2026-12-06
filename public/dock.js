@@ -67,8 +67,7 @@
     let pos = { x: 0, y: 0, w: 0, h: 0 };
     let drag = null;           // bar drag
     let suppress = false;
-    let spyLocked = 0, spyRaf = 0, alongRaf = 0, alongPasses = 0, dodgeEpoch = 0;
-    let dodgeAnimUntil = 0, dodgeAnimTimer = 0, dodgeSettleTimer = 0, dodgePending = false, wrapAnimFrom = 0, laneOffTimer = 0;
+    let spyLocked = 0, spyRaf = 0, wrapAnimFrom = 0, laneOffTimer = 0;
     let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
     const sizeCache = {};   // { vertical: {w,h}, horizontal: {w,h} }
 
@@ -769,347 +768,209 @@
       contentsBtn.setAttribute("aria-expanded", String(state.mode === "outline"));
     }
 
-    /* ── wrap-around reflow ────────────────────────────────────────── */
-    let componentEls = [];
+    /* ── dodge ────────────────────────────────────────────────────────
+       Every component that meets the bar moves out of its way.
+
+       A pass is read → plan → write, and nothing more:
+
+         read   the bar's box for this state, and every carrier's rect once
+         plan   the overlap of each carrier with the bar's band
+         write  --lane-x / --lane-y and the beside-* class, only on change
+
+       The lane is a registered <length> whose transition lives in dock.css,
+       so writing it moves the margin, the max-width and the box together on
+       the shared bounce; the pass itself never animates anything by hand.
+       `--base-ml/mr/max` remember the component's own geometry, so a lane of
+       0 puts it back exactly where it belongs — no release timers, no class
+       choreography, no second pass to settle.
+    ─────────────────────────────────────────────────────────────────── */
+    const DODGE_SEL = "[data-lrdl], .section-no, .eyebrow, .kicker, .group-head, .group-lead, .demo-head, .masthead, .actions, .cluster, .btns, .tags, .field-row, .carousel-nav";
+    const LANE_PAD = 24;          // air between the bar and the content
+    let componentEls = [];        // outermost carriers only
     let dodgeActive = false;
-    const DODGE = "[data-lrdl], .section-no, .eyebrow, .kicker, .group-head, .group-lead, .demo-head, .masthead, .actions, .cluster, .btns, .tags, .field-row, .carousel-nav";
+    let alongRaf = 0;
+    let dodgeUntil = 0;           // hold passes while a lane transition runs
+    let dodgeSettleTimer = 0;
+
+    // The carriers: the outermost [data-lrdl] boxes, minus the dock itself and
+    // anything deliberately full-bleed. A wrapper that is a carrier takes its
+    // children with it, so a nested target is never moved twice.
     function refreshComponents() {
-      // never dodge the dock's own content: the settings card lives inside the
-      // same element that is the dodge target, so its rows must stay full width
-      // full-bleed strips (the photo carousel) are deliberately under the bar:
-      // they must never be shifted or narrowed by the lane
-      // the carousel strip itself lives under the bar on purpose, but its two
-      // arrows are ordinary components and dodge like everything else
-      const all = [...new Set([...document.querySelectorAll(DODGE)])]
+      const all = [...new Set([...document.querySelectorAll(DODGE_SEL)])]
         .filter((el) => !nav.contains(el) && !el.hasAttribute("data-bleed")
           && (!el.closest(".is-bleed") || el.matches(".carousel-nav")));
-      // A target that sits inside a grid or flex row cannot be shifted on its
-      // own: a margin inside a track moves it out of that track and it lands on
-      // top of its neighbours. Lift such targets to the nearest layout box that
-      // owns them, shift that once, and let the box reflow its children.
-      const wrapEl = document.querySelector(".wrap");
-      const isLayoutBox = (el) => {
-        const d = getComputedStyle(el).display;
-        return d.includes("grid") || d.includes("flex");
-      };
-      const carriers = new Set();
-      all.forEach((el) => {
-        // every component is its own dodge target: a grid row full of cards
-        // does not move as one block, each card moves when it meets the rail
-        carriers.add(el);
-      });
-      // drop carriers nested inside another carrier: moving the outer one
-      // already moves them
-      const list = [...carriers];
-      const carrierSet = new Set(list);
-      componentEls = list.filter((el) => {
+      const set = new Set(all);
+      const carriers = all.filter((el) => {
         for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-          if (carrierSet.has(p)) return false;
+          if (set.has(p)) return false;
         }
         return true;
       });
-      const keep = new Set(componentEls);
-      // drop the marker from anything that is no longer a carrier: a stale
-      // class makes the dodge pass think a live target is nested under it
+      const keep = new Set(carriers);
       document.querySelectorAll(".lrdl-lane-target").forEach((el) => {
         if (keep.has(el)) return;
-        el.classList.remove("lrdl-lane-target");
-        el.__need = null;
-        if (el.__insetX) releaseDodge(el);
-        else { el.classList.remove("beside-left", "beside-right"); el.style.removeProperty("--lane-x"); }
-        if (el.__insetY) releaseDodgeY(el);
-      });
-      componentEls.forEach((el) => el.classList.add("lrdl-lane-target"));
-      dodgeEpoch += 1;
-      componentEls.forEach((el) => { el.__need = null; });
-    }
-    function resetDodge() {
-      dodgeEpoch += 1;
-      componentEls.forEach((el) => { el.__need = null; });
-    }
-    function clearAllDodges() {
-      dodgeActive = false;
-      // ease every lane back to zero: clearing a dodge is still a move, and a
-      // snap here is what made the page widen instantly when the bar floated
-      // or a preview ended
-      document.querySelectorAll(".beside-left, .beside-right, .beside-top, .beside-bottom").forEach(clearDodge);
-      componentEls.forEach((el) => {
-        el.__need = null;
-        if (el.__insetX) { releaseDodge(el); return; }
-        if (el.__insetY) { releaseDodgeY(el); return; }
-        if (!el.__clearDodge && !el.__clearDodgeY) {
-          el.style.removeProperty("--lane-x");
-          el.style.removeProperty("--lane-y");
-        }
-      });
-    }
-    function releaseDodgeY(el) {
-      el.__insetY = 0;
-      el.style.setProperty("--lane-y", "0px");
-      el.__clearDodgeY = true;
-      clearTimeout(el.__clearTimerY);
-      el.__clearTimerY = setTimeout(() => {
-        if ((el.__insetY || 0) === 0) {
-          el.style.removeProperty("--lane-y");
-          el.classList.remove("beside-top", "beside-bottom");
-          el.__clearDodgeY = false;
-        }
-      }, 240);
-    }
-    function releaseDodge(el) {
-      el.__insetX = 0;
-      el.style.setProperty("--lane-x", "0px");
-      el.__clearDodge = true;
-      clearTimeout(el.__clearTimer);
-      el.__clearTimer = setTimeout(() => {
-        if ((el.__insetX || 0) === 0) {
-          el.style.removeProperty("--lane-x");
-          el.classList.remove("beside-left", "beside-right");
-          el.__clearDodge = false;
-        }
-      }, 240);
-    }
-    function clearDodge(el) {
-      if (el.__insetY) {
-        el.__insetY = 0;
-        el.style.removeProperty("--lane-y");
-        el.classList.remove("beside-top", "beside-bottom");
-      }
-      if (el.__insetX) {
-        releaseDodge(el);
-        return true;
-      }
-      if (el.classList.contains("beside-left") || el.classList.contains("beside-right")) {
-        // a release already in flight keeps the class until its lane reaches 0
-        if (el.__clearDodge || performance.now() < dodgeAnimUntil) {
-          el.style.setProperty("--lane-x", "0px");
-          el.__clearDodge = true;
-        } else {
-          el.classList.remove("beside-left", "beside-right");
-        }
-        return true;
-      }
-      return false;
-    }
-    function settleDodgeClasses() {
-      componentEls.forEach((el) => {
-        if (!el.__clearDodge) return;
-        delete el.__clearDodge;
-        if (el.__insetX) return;
+        el.classList.remove("lrdl-lane-target", "beside-left", "beside-right", "beside-top", "beside-bottom");
         el.style.removeProperty("--lane-x");
-        el.classList.remove("beside-left", "beside-right");
+        el.style.removeProperty("--lane-y");
+        el.__insetX = 0; el.__insetY = 0; el.__need = 0;
+        el.__baseReady = false;
       });
+      carriers.forEach((el) => el.classList.add("lrdl-lane-target"));
+      componentEls = carriers;
     }
-    function dodgeBox(e) {
-      if (!state.previewEdge) {
+
+    // The box that must be cleared for the current state, or null when nothing
+    // dodges (off, in your hand, or a panel lane that already clears the page).
+    function dodgeTarget() {
+      const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
+      if (!dodgeOn() || (state.floating && !previewSide)) return null;
+      const side = previewSide || state.cardSide || (isVertical() ? state.edge : null);
+      if (!side) return { kind: "edge" };
+      const panel = !!(state.expanded && state.cardSide);
+      // a panel opened from a top/bottom bar is a side column: its lane already
+      // takes the room out of the page, so no component is dodged sideways by
+      // the (horizontal) bar's own footprint
+      if (panel && !isVertical(state.edge)) return null;
+      let box;
+      if (previewSide) box = dodgeBox(side);
+      else if (panel && state.barBox) {
+        // with a panel open the rail keeps its own dodge: measure the bar's
+        // resting footprint, not the panel (the lane handles the panel)
+        box = { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h };
+      } else {
         const r = nav.getBoundingClientRect();
-        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+        box = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
       }
-      const railW = cfg.railWidth + 10 + border();
-      const t = targetFor(e, railW, Math.min(viewport().h - 28, 520));
-      return { left: t.x, right: t.x + railW, top: 0, bottom: viewport().h };
+      // a panel is a full-height column: parts above the rail's pill must keep
+      // their dodge too, or they drift out of line with the cards beside it
+      if (panel) { box.top = -1e9; box.bottom = 1e9; }
+      return { kind: "side", side, box };
     }
+
+    // The component's own margin / max-width, remembered before any lane.
+    function baseOf(el) {
+      if (el.__baseReady) return;
+      const cs = getComputedStyle(el);
+      const lx = el.__laneSide === "left" ? (el.__insetX || 0) : 0;
+      const rx = el.__laneSide === "right" ? (el.__insetX || 0) : 0;
+      el.__baseML = (parseFloat(cs.marginLeft) || 0) - lx;
+      el.__baseMR = (parseFloat(cs.marginRight) || 0) - rx;
+      const mw = parseFloat(cs.maxWidth);
+      el.__baseMax = Number.isFinite(mw) ? Math.round(mw + (el.__insetX || 0)) + "px" : "100%";
+      el.style.setProperty("--base-ml", el.__baseML + "px");
+      el.style.setProperty("--base-mr", el.__baseMR + "px");
+      el.style.setProperty("--base-max", el.__baseMax);
+      el.__baseReady = true;
+    }
+
+    function setLaneX(el, side, want) {
+      const changed = want !== (el.__insetX || 0);
+      el.__need = want;
+      if (!changed && (want === 0 || el.__laneSide === side)) return false;
+      el.__insetX = want;
+      el.__laneSide = side;
+      el.style.setProperty("--lane-x", want + "px");
+      el.classList.toggle("beside-left", side === "left");
+      el.classList.toggle("beside-right", side === "right");
+      return true;
+    }
+    function setLaneY(el, edge, want) {
+      const changed = want !== (el.__insetY || 0);
+      el.__need = want;
+      if (!changed) return false;
+      el.__insetY = want;
+      el.style.setProperty("--lane-y", want + "px");
+      el.classList.toggle("beside-top", edge === "top");
+      el.classList.toggle("beside-bottom", edge === "bottom");
+      return true;
+    }
+    function isFixed(el) {
+      if (el.__pos == null) el.__pos = getComputedStyle(el).position;
+      return el.__pos === "fixed" || el.__pos === "sticky";
+    }
+
+    // One pass. `force` skips the "wait for the running transition" guard.
     function layoutAlong(force) {
       alongRaf = 0;
-      // while the shared dodge animation runs, measuring the painted box would
-      // read a half-finished margin; wait for it and settle once at the end.
-      // The same applies while the card shell itself is animating open/closed.
-      if (!force && (performance.now() < dodgeAnimUntil || cardAnim)) { dodgePending = true; return; }
       if (!componentEls.length) return;
-      const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
-      const popup = state.expanded && !state.cardSide;
-      const side = previewSide || state.cardSide || (isVertical() ? state.edge : null);
-      // floating with no side preview, or a top/bottom pop-up: nothing to dodge
-      if (!dodgeOn() || (state.floating && !previewSide) || (popup && !side)) {
-        if (dodgeActive) clearAllDodges();
-        return;
+      if (!force && (performance.now() < dodgeUntil || cardAnim)) return;
+      const g = dodgeTarget();
+      if (!g) { if (dodgeActive) clearAllDodges(); return; }
+      const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
+
+      // ── read (nothing has been written yet) ─────────────────────────
+      const reads = [];
+      for (const el of componentEls) {
+        if (!el.isConnected) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) { el.__need = 0; continue; }
+        if (g.kind === "side") baseOf(el);
+        const x = el.__insetX || 0, y = el.__insetY || 0;
+        reads.push({ el, r, x, y, left: r.left - x, right: r.right + x + shadow, top: r.top - y, bottom: r.bottom + y });
       }
-      if (!side) {
-        // horizontal bar: only fixed/sticky elements move; the page keeps its
-        // edge space instead of a band
+
+      // ── plan + write ────────────────────────────────────────────────
+      let changed = false;
+      if (g.kind === "edge") {
+        // a horizontal bar keeps the page's edge band: only elements that do
+        // not scroll with the page (fixed/sticky) are pushed off its band
         const d = nav.getBoundingClientRect();
         const pad = 10;
-        componentEls.forEach((el) => {
-          if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) return;
-          const cs = el.__pos || (el.__pos = getComputedStyle(el).position);
-          if (cs !== "fixed" && cs !== "sticky") { clearDodge(el); return; }
-          const r = el.getBoundingClientRect();
-          const curY = el.__insetY || 0;
-          const top = r.top - curY, bottom = r.bottom + curY;
+        for (const it of reads) {
+          const { el } = it;
+          if (el.parentElement && el.parentElement.closest(".lrdl-lane-target")) continue;
+          if (!isFixed(el)) { if (setLaneY(el, state.edge, 0)) changed = true; continue; }
           let want = 0;
-          if (bottom > d.top - pad && top < d.bottom + pad) {
-            want = state.edge === "top" ? Math.max(0, Math.ceil(d.bottom + pad - top)) : Math.max(0, Math.ceil(bottom - (d.top - pad)));
+          if (it.bottom > d.top - pad && it.top < d.bottom + pad) {
+            want = state.edge === "top"
+              ? Math.max(0, Math.ceil(d.bottom + pad - it.top))
+              : Math.max(0, Math.ceil(it.bottom - (d.top - pad)));
           }
-          if (want > 0) dodgeActive = true;
-          if (want !== curY) {
-            el.__insetY = want;
-            if (want) el.style.setProperty("--lane-y", want + "px"); else el.style.removeProperty("--lane-y");
+          if (setLaneY(el, state.edge, want)) changed = true;
+        }
+      } else {
+        const { side, box } = g;
+        for (const it of reads) {
+          const { el, r } = it;
+          // the band is the bar's own height, with a few px of hysteresis so
+          // the edge cannot flicker (the 24px clearance is horizontal only)
+          const slack = (el.__insetX || 0) > 0 ? 8 : 2;
+          const inBand = r.bottom + shadow > box.top - slack && r.top < box.bottom + slack;
+          let want = 0;
+          if (inBand) {
+            want = side === "left"
+              ? Math.max(0, Math.ceil(box.right + LANE_PAD - it.left))
+              : Math.max(0, Math.ceil(it.right - (box.left - LANE_PAD)));
           }
-          el.classList.toggle("beside-top", want > 0 && state.edge === "top");
-          el.classList.toggle("beside-bottom", want > 0 && state.edge === "bottom");
-        });
-        return;
+          // never release a dodge while its undodged box still crosses the bar
+          if (!want && it.x > 0 &&
+              (side === "left" ? it.left < box.right + LANE_PAD : it.right > box.left - LANE_PAD)) want = it.x;
+          if (setLaneX(el, side, want)) changed = true;
+        }
       }
-      // vertical sidebar: the page stays full width and the components that
-      // cross the rail/panel shift and shrink around it
-      const pad = 24;
-      // the lane this state wants (the panel's width while it is open) and how
-      // much of it is painted right now
-      const laneTarget = state.expanded && state.cardSide ? pos.w + 28 : 0;
-      const wrapPad = (() => {
-        const w = document.querySelector("#app .wrap") || document.querySelector(".wrap");
-        if (!w) return 0;
-        const cs = getComputedStyle(w);
-        return side === "left" ? (parseFloat(cs.paddingLeft) || 0) : (parseFloat(cs.paddingRight) || 0);
-      })();
-      // A panel opened from a top/bottom bar becomes a side column, but the
-      // bar's own footprint is still horizontal: dodging sideways against it
-      // would shrink every component by the bar's *width* (the hero went to
-      // zero width). The panel's lane already clears the column for them.
-      if (laneTarget > 0 && !isVertical(state.edge)) {
-        if (dodgeActive) clearAllDodges();
-        return;
-      }
-
-
-      // no anticipation: a component moves when the bar is actually on it
-      const lead = 0;
-      const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
-      // The box the content must clear. With a panel open the lane already
-      // moves the whole column, so each component only needs its own rail
-      // dodge: measure against the bar's resting footprint (barBox), not the
-      // panel. Without a lane, measure the bar where it actually is.
-      const laneW = state.cardSide || state.closing
-        ? Math.max(0, state.barBox ? state.barBox.w : 0)
-        : 0;
-      const railBox = state.barBox
-        ? { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h }
-        : nav.getBoundingClientRect();
-      let d = previewSide ? dodgeBox(side)
-        : (laneW || popup || state.closing) && state.barBox ? railBox
-        : (() => { const r = nav.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; })();
-      // a panel is a full-height column: while its lane is open, every carrier
-      // keeps the rail dodge (something above the rail's pill must not lose it
-      // and drift out of line with the cards beside the rail)
-      if (laneTarget > 0) { d.top = -1e9; d.bottom = 1e9; }
-
-      // Measure every carrier that crosses the rail, then move *all* of them by
-      // one lane. A grid, the cards inside it, the section rule and the heading
-      // all shift by the same amount, so a group can never break apart and the
-      // column keeps its edges. Each component still dodges (it owns its own
-      // margin), but they dodge together instead of independently.
-      let changed = false;
-      const captured = (el, cs) => {
-        if (el.__baseReady) return;
-        el.__baseML = parseFloat(cs.marginLeft) || 0;
-        el.__baseMR = parseFloat(cs.marginRight) || 0;
-        el.__baseMax = cs.maxWidth === "none" ? "100%" : cs.maxWidth;
-        el.style.setProperty("--base-ml", el.__baseML + "px");
-        el.style.setProperty("--base-mr", el.__baseMR + "px");
-        el.style.setProperty("--base-max", el.__baseMax);
-        el.__baseReady = true;
-      };
-      componentEls.forEach((el) => {
-        if (nav.contains(el) || el.hasAttribute("data-bleed")) { el.__need = null; return; }
-        // componentEls holds outermost carriers only, so nothing here is nested
-        // inside another target (see refreshComponents)
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) { el.__need = null; return; }
-        // cheap band test first: most carriers are nowhere near the rail, and a
-        // computed-style read for every one of them on every scroll frame is
-        // what made the page stutter while scrolling past a corner
-        const dodged = (el.__insetX || 0) > 0;
-        // the band is the rail's own height: a component moves when the bar is
-        // actually on it, with a few px of hysteresis so the edge cannot
-        // flicker (the 24px pad is horizontal clearance only)
-        const vSlack = dodged ? 8 : 2;
-        if (!(r.bottom + shadow > d.top - vSlack && r.top < d.bottom + vSlack)) {
-          el.__need = 0;
-          el.__inBand = false;
-          return;
-        }
-        const cs = getComputedStyle(el);
-        captured(el, cs);
-        // measure from the painted margin, not the target: a pass that lands
-        // mid-transition must not over- or under-shoot the lane
-        const ml = parseFloat(cs.marginLeft) || 0;
-        const mr = parseFloat(cs.marginRight) || 0;
-        const paintedX = side === "left"
-          ? Math.max(0, ml - (el.__baseML || 0))
-          : Math.max(0, mr - (el.__baseMR || 0));
-        // Measure in the full-width page (take the panel's lane and the
-        // component's own dodge back out): the dodge is then the same whether a
-        // panel is open or not, so opening/closing a panel only moves the lane
-        // — one animated move, no cross-fade to keep in sync, no jump.
-        const left = r.left - (side === "left" ? paintedX + wrapPad : 0);
-        const right = r.right + (side === "right" ? paintedX + wrapPad : 0) + shadow;
-        // the band test already ran above (with hysteresis)
-        const need = side === "left"
-          ? Math.max(0, Math.ceil(d.right + pad - left))
-          : Math.max(0, Math.ceil(right - (d.left - pad)));
-        el.__need = need;
-        // horizontal hysteresis: a component already in the lane must not be
-        // released while its undodged box still sits in the rail's column —
-        // that flip-flopped the dodge and made the close settle twice
-        el.__inBand = side === "left" ? left < d.right + pad : right > d.left - pad;
-      });
-      componentEls.forEach((el) => {
-        if (nav.contains(el)) return;
-        // a full-bleed strip lives under the bar on purpose
-        if (el.hasAttribute("data-bleed")) {
-          if (clearDodge(el)) changed = true;
-          return;
-        }
-        if (!el.getBoundingClientRect().width) { if (clearDodge(el)) changed = true; return; }
-        let want = el.__need || 0;
-        // while the card closes, a dodge only grows: never release it mid-way
-        if (state.closing && (el.__insetX || 0) > 0) want = Math.max(want, el.__insetX);
-        // a dodge that lands as the card hands over is held while the element's
-        // *undodged* box is still in the rail's column: releasing it here is
-        // what flashed the content full width for a few frames
-        if (!want && (el.__insetX || 0) > 0) {
-          const rr = el.getBoundingClientRect();
-          const cs = getComputedStyle(el);
-          const px = side === "left"
-            ? Math.max(0, (parseFloat(cs.marginLeft) || 0) - (el.__baseML || 0))
-            : Math.max(0, (parseFloat(cs.marginRight) || 0) - (el.__baseMR || 0));
-          const undodged = side === "left" ? rr.left - px : rr.right + px;
-          if ((side === "left" ? undodged < d.right + pad : undodged > d.left - pad) ||
-              el.__inBand) want = el.__insetX;
-        }
-        if (want > 0) {
-          dodgeActive = true;
-          if (!el.__baseReady) captured(el, getComputedStyle(el));
-        }
-        const curX = el.__insetX || 0;
-        if (want !== curX) {
-          el.__insetX = want;
-          if (want) {
-            clearTimeout(el.__clearTimer);
-            el.__clearDodge = false;
-            el.style.setProperty("--lane-x", want + "px");
-          } else {
-            releaseDodge(el);
-          }
-          changed = true;
-        }
-        if (want > 0) {
-          el.classList.toggle("beside-left", side === "left");
-          el.classList.toggle("beside-right", side === "right");
-        }
-      });
-      if (changed && alongPasses < 3) { alongPasses += 1; alongRaf = requestAnimationFrame(() => layoutAlong()); }
-      else alongPasses = 0;
+      if (changed) dodgeActive = componentEls.some((el) => (el.__insetX || 0) + (el.__insetY || 0) > 0);
     }
-    // the one shared dodge animation: every component gets the same eased
-    // margin/max-width transition (see .lrdl-dodge-anim in dock.css)
+
+    // Every lane back to zero (still a transition, never a snap).
+    function clearAllDodges() {
+      dodgeActive = false;
+      componentEls.forEach((el) => {
+        el.__need = 0;
+        if (el.__insetX) { el.__insetX = 0; el.style.setProperty("--lane-x", "0px"); }
+        if (el.__insetY) { el.__insetY = 0; el.style.setProperty("--lane-y", "0px"); }
+      });
+    }
+
+    function resetDodge() {
+      componentEls.forEach((el) => { el.__need = 0; });
+    }
+
+    // The dodge as an event: run a pass now and again once the transition has
+    // landed (scroll anchoring can bring a new carrier into the band).
     function animateDodge(ms = 380) {
       if (!cfg.dodge || DS.motionOff()) { layoutAlong(true); return; }
       const root = document.documentElement;
-      clearTimeout(dodgeAnimTimer);
-      dodgeAnimUntil = performance.now() + ms;
-      dodgePending = false;
-      alongPasses = 0;
+      dodgeUntil = performance.now() + ms;
       root.classList.add("lrdl-dodge-anim");
       layoutAlong(true);
       const wrap = document.querySelector(".wrap");
@@ -1124,18 +985,14 @@
           wrap.__wrapAnim.onfinish = () => { if (wrap.__wrapAnim) wrap.__wrapAnim = null; };
         }
       }
-      dodgeAnimTimer = setTimeout(() => {
-        root.classList.remove("lrdl-dodge-anim");
-        dodgeAnimUntil = 0;
-        settleDodgeClasses();
-        layoutAlong(true);
-        if (dodgePending) { dodgePending = false; layoutAlong(true); }
-      }, ms + 40);
-      // the page can still be scroll-anchoring while the width/dodge lands;
-      // one late pass catches components that re-entered the band after it
       clearTimeout(dodgeSettleTimer);
-      dodgeSettleTimer = setTimeout(() => layoutAlong(true), ms + 220);
+      dodgeSettleTimer = setTimeout(() => {
+        root.classList.remove("lrdl-dodge-anim");
+        dodgeUntil = 0;
+        layoutAlong(true);
+      }, ms + 40);
     }
+
     const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(() => layoutAlong()); };
 
     /* ── placement ─────────────────────────────────────────────────── */
