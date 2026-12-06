@@ -1927,6 +1927,7 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 /* UI.counter — a number that counts up when it scrolls into view */
 .counter {
   display: grid; align-content: start; gap: 2px; min-width: 0;
+  align-content: center;
   padding: 18px 20px 16px;
   border: var(--line-3) solid var(--ink); border-radius: 24px;
   background: linear-gradient(150deg, var(--sun-1), var(--sun) 72%, var(--sun-3));
@@ -1969,6 +1970,7 @@ table.dg tbody tr.is-selected { background: color-mix(in srgb, var(--mint) 36%, 
 /* UI.like — one heart, a burst, a count kept per id */
 .like {
   position: relative; display: inline-flex; align-items: center; gap: 8px;
+  width: fit-content; align-self: flex-start;
   padding: 10px 16px 10px 14px; min-height: 44px;
   border: var(--line-3) solid var(--ink); border-radius: var(--pill);
   background: var(--paper); color: var(--ink);

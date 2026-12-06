@@ -2057,8 +2057,8 @@
     return `<button class="like" type="button" data-like data-like-id="${esc(id)}" data-like-count="${n}" aria-pressed="false" aria-label="${esc(label)}" data-lrdl>
       <span class="like-burst" aria-hidden="true">${"<i></i>".repeat(6)}</span>
       <svg class="like-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 7a4 4 0 0 1 7 3.7C19 15.6 12 20 12 20z"/></svg>
-      <span class="like-count">${n}</span>
       <span class="like-label">${esc(label)}</span>
+      <span class="like-count">${n}</span>
     </button>`;
   };
 
