@@ -712,8 +712,12 @@
       const barH = state.barH || h;
       document.documentElement.style.scrollPaddingTop = state.edge === "top" ? (barH + 14 + s.t) + "px" : "0px";
       document.documentElement.style.scrollPaddingBottom = state.edge === "bottom" ? (barH + 14 + s.b) + "px" : "0px";
-      const nextLane = state.expanded && state.cardSide ? state.cardSide : null;
-      const nextSide = !nextLane && v ? state.edge : null;
+      // a docked side rail reserves its own lane, exactly like a card: the
+      // page always gives the bar its room, so closing a panel lands on the
+      // same width instead of flashing full and snapping back
+      const railSide = !state.expanded && !state.floating && dodgeOn() && v ? state.edge : null;
+      const nextLane = state.expanded && state.cardSide ? state.cardSide : railSide;
+      const nextSide = !state.floating && v ? state.edge : null;
       const wrapEl = document.querySelector(".wrap");
       let reflowChange = false;
       if (wrapEl && ((body.dataset.lrdlLane || null) !== nextLane || (body.dataset.lrdlSide || null) !== nextSide)) {
@@ -726,8 +730,9 @@
       if (nextLane) {
         clearTimeout(laneOffTimer);
         body.dataset.lrdlLane = nextLane;
-        body.style.setProperty("--lrdl-lane", (w + 28) + "px");
-        delete body.dataset.lrdlSide;
+        const laneW = state.expanded && state.cardSide ? pos.w + 28 : w + 28;
+        body.style.setProperty("--lrdl-lane", laneW + "px");
+        body.dataset.lrdlSide = nextLane;
       } else {
         // keep the lane attribute for one transition so the column can ease
         // back to full width instead of snapping when the panel closes
@@ -919,8 +924,10 @@
       // a docked panel reflows the whole content column (CSS inset), so no
       // component needs its own lane — and a per-component margin would break
       // grids whose tracks are already narrower
-      if (state.expanded && state.cardSide) {
-        clearAllDodges();
+      // a lane already clears the bar for every component; the per-component
+      // dodge only exists for the no-lane case (top/bottom, floating, dodge off)
+      if (document.body.dataset.lrdlLane) {
+        if (dodgeActive) clearAllDodges();
         return;
       }
       // floating with no side preview, or a top/bottom pop-up: nothing to dodge
@@ -1515,11 +1522,6 @@
         if (wrapEl) wrapEl.style.transition = "none";
         document.body.classList.add("lane-tracking");
         nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-shown", "is-closing");
-        // the card lane is over here: drop it in the same no-transition frame,
-        // so the dodge below measures the real (full) column, not a padding
-        // that is still easing back
-        delete document.body.dataset.lrdlLane;
-        document.body.style.removeProperty("--lrdl-lane");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
         outlinePanel.hidden = true;
@@ -1575,9 +1577,9 @@
       if (document.body.dataset.lrdlLane) {
         // the lane is a LEFT inset: closing onto a right rail gives it all
         // back (the side attribute handles the right), not a full-width lane
-        // the rail does not own a page lane: hand the whole lane back and let
-        // the per-component dodge take over as the card shrinks
-        let laneTo = 0;
+        // close onto the rail's own lane, not full width: the width after the
+        // close is the width during the close, so nothing snaps afterwards
+        const laneTo = isVertical(state.edge) ? Math.round(w + 28) : 0;
         const fromLane = parseFloat(getComputedStyle(document.body).getPropertyValue("--lrdl-lane")) || 0;
         followLane(cardAnim, fromLane, laneTo);
       }
