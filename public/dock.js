@@ -893,7 +893,9 @@
     function layoutAlong(force) {
       alongRaf = 0;
       if (!componentEls.length) return;
-      if (!force && (performance.now() < dodgeUntil || cardAnim)) return;
+      // never measure while the bar itself is in flight: a placement snap or a
+      // shape morph would be measured half-way and every lane would be wrong
+      if (!force && (performance.now() < dodgeUntil || cardAnim || snapAnim || shapeAnim)) return;
       const g = dodgeTarget();
       if (!g) { if (dodgeActive) clearAllDodges(); return; }
       const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
@@ -942,9 +944,11 @@
               ? Math.max(0, Math.ceil(box.right + LANE_PAD - it.left))
               : Math.max(0, Math.ceil(it.right - (box.left - LANE_PAD)));
           }
-          // never release a dodge while its undodged box still crosses the bar
-          if (!want && it.x > 0 &&
-              (side === "left" ? it.left < box.right + LANE_PAD : it.right > box.left - LANE_PAD)) want = it.x;
+          // never release a dodge while its undodged box still crosses the
+          // bar: hold the *previous target*, not the painted value, or a pass
+          // that lands mid-transition freezes the lane part-way
+          if (!want && (el.__need || 0) > 0 &&
+              (side === "left" ? it.left < box.right + LANE_PAD : it.right > box.left - LANE_PAD)) want = el.__need;
           if (setLaneX(el, side, want)) changed = true;
         }
       }
@@ -986,10 +990,13 @@
         }
       }
       clearTimeout(dodgeSettleTimer);
+      // two settle passes: one when the guard window closes, one after the
+      // CSS transition has actually finished (a pass can land mid-flight)
       dodgeSettleTimer = setTimeout(() => {
         root.classList.remove("lrdl-dodge-anim");
         dodgeUntil = 0;
         layoutAlong(true);
+        dodgeSettleTimer = setTimeout(() => layoutAlong(true), 120);
       }, ms + 40);
     }
 
@@ -1056,7 +1063,7 @@
           bar.animate([{ opacity: 0, transform: "scale(0.985)" }, { opacity: 1, transform: "scale(1)" }],
             { duration: 180, easing: M.bounce });
           moveHighlight(activeNow(), true);
-          layoutAlong();
+          layoutAlong(true);
         };
         return;
       }
@@ -1068,7 +1075,7 @@
         try { snapAnim.cancel(); } catch (_) {}
         snapAnim = null;
         moveHighlight(activeNow(), true);
-        layoutAlong();
+        layoutAlong(true);
       };
     }
 
