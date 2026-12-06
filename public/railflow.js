@@ -41,41 +41,40 @@
     f.__kill = setTimeout(() => f.remove(), 320);
   }
 
-  // the hero is made of block lines, not a wrapping paragraph: push each
-  // line that the rail meets, so the display type parts around it
+  // The hero is a set of display lines; a line the rail meets slides over as a
+  // whole (all of its words by the same amount), so the words never overlap and
+  // the hugged edge stays straight. A right rail only meets the empty right
+  // half of the line boxes, so only a left rail cuts in.
   function hugLines(b) {
-    // The hero is one block per word (the display face is set that way) and
-    // the words are left-aligned, so a left rail is the one that cuts into
-    // them; a right rail only meets the empty right half of their boxes.
     if (b && b.edge !== "left") b = null;
-    // The words the rail meets share one indent, so the hugged edge is
-    // straight instead of ragged.
-    const lines = [];
-    let shiftL = 0, shiftR = 0;
-    document.querySelectorAll(".hero-title .rfw").forEach((span) => {
-      if (!b) { span.style.removeProperty("transform"); return; }
-      const host = span.offsetParent;
-      if (!host) return;
-      const base = host.getBoundingClientRect();
-      const left = base.left + span.offsetLeft;
-      const top = base.top + span.offsetTop;
-      const bottom = top + span.offsetHeight;
-      const oTop = Math.max(top, b.top);
-      const oBot = Math.min(bottom, b.bottom);
-      if (oBot - oTop <= 2) { span.style.removeProperty("transform"); return; }
-      const over = getComputedStyle(span).fontStyle === "italic" ? 36 : 12;
-      const intr = b.edge === "left"
-        ? b.right + GAP - left + over
-        : (left + span.offsetWidth) - (b.left - GAP) + over;
-      if (intr <= 1) { span.style.removeProperty("transform"); return; }
-      const shift = Math.min(intr, 120);
-      lines.push(span);
-      if (b.edge === "left") shiftL = Math.max(shiftL, shift);
-      else shiftR = Math.max(shiftR, shift);
+    const spans = [...document.querySelectorAll(".hero-title .rfw")];
+    const rows = new Map();
+    spans.forEach((span) => {
+      if (!span.offsetParent) return;
+      const cur = parseFloat(span.dataset.hug || "0") || 0;   // our own shift
+      const r = span.getBoundingClientRect();
+      const key = Math.round((r.top - 0) / 4);                 // X-only transform
+      if (!rows.has(key)) rows.set(key, []);
+      rows.get(key).push({ span, left: r.left - cur, top: r.top, bottom: r.bottom });
     });
-    const by = b && b.edge === "left" ? shiftL : shiftR;
-    lines.forEach((span) => {
-      span.style.transform = `translateX(${b.edge === "left" ? by : -by}px)`;
+    rows.forEach((items) => {
+      let shift = 0;
+      items.forEach((it) => {
+        if (!b) return;
+        if (it.bottom <= b.top + 2 || it.top >= b.bottom - 2) return;
+        const over = getComputedStyle(it.span).fontStyle === "italic" ? 36 : 12;
+        const intr = b.right + GAP - it.left + over;
+        if (intr > 1) shift = Math.max(shift, Math.min(intr, 180));
+      });
+      items.forEach((it) => {
+        if (shift > 0) {
+          it.span.dataset.hug = String(shift);
+          it.span.style.transform = `translateX(${shift}px)`;
+        } else {
+          it.span.dataset.hug = "0";
+          it.span.style.removeProperty("transform");
+        }
+      });
     });
   }
 

@@ -475,7 +475,7 @@ body[data-lrdl-lane] .wrap {
   padding-left: 0; padding-right: 0;
   /* a layout lane shrink/grow must not overshoot: the column would reflow
      past its final width and back, which reads as a stutter in the text */
-  transition: padding-left 0.26s cubic-bezier(0.3, 0.95, 0.32, 1), padding-right 0.26s cubic-bezier(0.3, 0.95, 0.32, 1);
+  transition: padding-left 0.34s cubic-bezier(0.32, 0.72, 0.26, 1), padding-right 0.34s cubic-bezier(0.32, 0.72, 0.26, 1);
 }
 body[data-lrdl-lane="left"] .wrap { padding-left: var(--lrdl-lane, 0px); }
 body[data-lrdl-lane="right"] .wrap { padding-right: var(--lrdl-lane, 0px); }
@@ -498,9 +498,7 @@ html.has-dock[data-edge="bottom"] { scroll-padding-bottom: 0; }
 /* while a panel is collapsing, the lane is tracked frame by frame and must not
    ease on top of that (it would overshoot the final column) */
 body.lane-tracking .lrdl-lane-target { transition: none !important; }
-/* while the lane is tweened frame by frame, the column must not ease on top of
-   it (and neither may the dodges the tween recomputes each frame) */
-body.lane-tracking .wrap { transition: none !important; }
+
 
 html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x var(--dodge-dur) var(--bounce-soft), --lane-y var(--dodge-dur) var(--bounce-soft); }
 .beside-left {

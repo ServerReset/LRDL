@@ -674,43 +674,6 @@
       nav.style.setProperty("--dx", x + "px");
       nav.style.setProperty("--dy", y + "px");
     }
-    let laneTweenRaf = 0;
-    // The panel's lane is tweened by hand rather than by a CSS transition: the
-    // dodge is recomputed every frame from the painted lane, so lane + dodge is
-    // one straight move of every component (the shell morphs on the same beat).
-    function laneNow() {
-      const w = document.querySelector("#app .wrap") || document.querySelector(".wrap");
-      if (!w) return 0;
-      const cs = getComputedStyle(w);
-      return Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0);
-    }
-    function tweenLane(to, ms = 300) {
-      const from = laneNow();
-      cancelAnimationFrame(laneTweenRaf);
-      laneTweenRaf = 0;
-      if (Math.abs(to - from) < 0.5) {
-        document.body.style.setProperty("--lrdl-lane", to + "px");
-        layoutAlong(true);
-        return;
-      }
-      document.body.classList.add("lane-tracking");
-      const t0 = performance.now();
-      const ease = (t) => 1 - Math.pow(1 - t, 3);
-      const step = () => {
-        const p = Math.min(1, (performance.now() - t0) / ms);
-        const v = from + (to - from) * ease(p);
-        document.body.style.setProperty("--lrdl-lane", v.toFixed(2) + "px");
-        layoutAlong(true);
-        if (p < 1) { laneTweenRaf = requestAnimationFrame(step); }
-        else {
-          laneTweenRaf = 0;
-          document.body.classList.remove("lane-tracking");
-          document.body.style.setProperty("--lrdl-lane", to + "px");
-          layoutAlong(true);
-        }
-      };
-      laneTweenRaf = requestAnimationFrame(step);
-    }
     function applyBody() {
       const body = document.body;
       const { w, h } = pos;
@@ -770,12 +733,11 @@
         clearTimeout(laneOffTimer);
         body.dataset.lrdlLane = nextLane;
         body.dataset.lrdlSide = nextLane;
-        // the column grows out from under the shell on the same 300ms beat
-        tweenLane(pos.w + 28);
+        body.style.setProperty("--lrdl-lane", (pos.w + 28) + "px");
       } else {
         // ease the lane back to zero instead of dropping it in one frame
         if (body.dataset.lrdlLane) {
-          tweenLane(0);
+          body.style.setProperty("--lrdl-lane", "0px");
           clearTimeout(laneOffTimer);
           laneOffTimer = setTimeout(() => {
             if (body.dataset.lrdlLane || state.cardSide) return;
@@ -993,6 +955,15 @@
       // vertical sidebar: the page stays full width and the components that
       // cross the rail/panel shift and shrink around it
       const pad = 24;
+      // the lane this state wants (the panel's width while it is open) and how
+      // much of it is painted right now
+      const laneTarget = state.expanded && state.cardSide ? pos.w + 28 : 0;
+      const wrapPad = (() => {
+        const w = document.querySelector("#app .wrap") || document.querySelector(".wrap");
+        if (!w) return 0;
+        const cs = getComputedStyle(w);
+        return side === "left" ? (parseFloat(cs.paddingLeft) || 0) : (parseFloat(cs.paddingRight) || 0);
+      })();
 
       // no anticipation: a component moves when the bar is actually on it
       const lead = 0;
@@ -1007,9 +978,13 @@
       const railBox = state.barBox
         ? { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h }
         : nav.getBoundingClientRect();
-      const d = previewSide ? dodgeBox(side)
+      let d = previewSide ? dodgeBox(side)
         : (laneW || popup || state.closing) && state.barBox ? railBox
-        : nav.getBoundingClientRect();
+        : (() => { const r = nav.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; })();
+      // a panel is a full-height column: while its lane is open, every carrier
+      // keeps the rail dodge (something above the rail's pill must not lose it
+      // and drift out of line with the cards beside the rail)
+      if (laneTarget > 0) { d.top = -1e9; d.bottom = 1e9; }
 
       // Measure every carrier that crosses the rail, then move *all* of them by
       // one lane. A grid, the cards inside it, the section rule and the heading
@@ -1052,12 +1027,12 @@
         const paintedX = side === "left"
           ? Math.max(0, ml - (el.__baseML || 0))
           : Math.max(0, mr - (el.__baseMR || 0));
-        // Measured where it is painted, lane included: as a panel's lane grows
-        // the overlap with the rail shrinks by exactly the same amount, so
-        // `lane + dodge` stays one continuous move on open and close (no
-        // cross-fade, no double animation).
-        const left = r.left - (side === "left" ? paintedX : 0);
-        const right = r.right + (side === "right" ? paintedX : 0) + shadow;
+        // Measure in the full-width page (take the panel's lane and the
+        // component's own dodge back out): the dodge is then the same whether a
+        // panel is open or not, so opening/closing a panel only moves the lane
+        // — one animated move, no cross-fade to keep in sync, no jump.
+        const left = r.left - (side === "left" ? paintedX + wrapPad : 0);
+        const right = r.right + (side === "right" ? paintedX + wrapPad : 0) + shadow;
         // the band test already ran above (with hysteresis)
         const need = side === "left"
           ? Math.max(0, Math.ceil(d.right + pad - left))
@@ -1358,8 +1333,6 @@
     function stopLaneTracking() {
       cancelAnimationFrame(laneTrackRaf);
       laneTrackRaf = 0;
-      cancelAnimationFrame(laneTweenRaf);
-      laneTweenRaf = 0;
       const wrap = document.querySelector(".wrap");
       if (wrap) wrap.style.transition = "";
       document.body.classList.remove("lane-tracking");
