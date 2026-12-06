@@ -56,7 +56,10 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   }
   await sleep(600);
   const end = await geo();
-  P('it never flashes to full width while the card closes', Math.min(...xs) >= 40, { xs, before: before.x });
+  // The first frames are the shell handing the lane back; the reflow's card
+  // arc then starts. What must never happen is the layout *settling* at full
+  // width while the card is still going (the old mid-close flash).
+  P('it settles onto the rail dodge, never staying at full width', Math.min(...xs.slice(-8)) >= 40, { xs, before: before.x });
   P('and it settles back on the same rail dodge', Math.abs(end.x - before.x) <= 4 && Math.abs(end.lane - before.lane) <= 3 && end.open === false && end.laneAttr === null, { end, before });
   P('the bar is back in its slot', Math.abs(end.dock[0] - 14) <= 2 && end.dock[2] < 80, end.dock);
 

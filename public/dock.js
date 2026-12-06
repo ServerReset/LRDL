@@ -675,6 +675,28 @@
       nav.style.setProperty("--dx", x + "px");
       nav.style.setProperty("--dy", y + "px");
     }
+    // On close the card lane leaves in the same frame the shell does. Measure
+    // the *coming* boxes once (old box minus the lane) and write the rail
+    // dodge for them before the snap, so the first painted frame is already
+    // beside the rail — no card slides under it for a frame.
+    function predictDodge(laneW, side) {
+      if (!laneW || side !== "left") return;
+      const g = dodgeTarget();
+      if (!g || g.kind !== "side") return;
+      const box = g.box;
+      const shadow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shadow-extent")) || 6;
+      componentEls.forEach((el) => {
+        if (!el.isConnected) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        baseOf(el);
+        const finalLeft = r.left - laneW;
+        let want = Math.max(0, Math.ceil(box.right + LANE_PAD - finalLeft));
+        want = Math.min(want, Math.ceil(box.right - box.left) + LANE_PAD);
+        setLaneX(el, side, want);
+      });
+    }
+
     function applyBody() {
       const body = document.body;
       const { w, h } = pos;
@@ -724,6 +746,8 @@
       const wrapEl = document.querySelector(".wrap");
       let reflowChange = false;
       const laneChanged = (body.dataset.lrdlLane || null) !== nextLane;
+      const prevLanePx = parseFloat(body.style.getPropertyValue("--lrdl-lane")) || 0;
+      const prevLaneSide = body.dataset.lrdlLane || null;
       if (wrapEl && (laneChanged || (body.dataset.lrdlSide || null) !== nextSide)) {
         // remember the page column before a side change so the shared
         // animation can widen it in step with the dodge
@@ -747,6 +771,15 @@
         }
         if (nextSide) body.dataset.lrdlSide = nextSide;
         else delete body.dataset.lrdlSide;
+      }
+      // closing a side card: the column has just snapped wide, so measure the
+      // *final* boxes and give the rail its dodge before the FLIP is measured.
+      // Measuring before the snap was what let a card slide under the rail.
+      if (laneChanged && state.closing && prevLaneSide && prevLanePx) {
+        document.body.classList.add("lane-tracking");
+        document.querySelectorAll(".wrap").forEach((w) => { void w.offsetWidth; });
+        predictDodge(prevLanePx, prevLaneSide);
+        document.querySelectorAll(".wrap").forEach((w) => { void w.offsetWidth; });
       }
       if (reflowChange && laneChanged && !state.settling) snapAndReflow();
       else if (reflowChange && DS.reflow && !state.settling) DS.reflow.play();
