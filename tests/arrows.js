@@ -28,7 +28,16 @@ await ev("document.documentElement.style.scrollBehavior='auto';(function(){var c
  P('the arrow beside the rail dodges out of it', s.laneN > 20 && s.next[1] <= s.rail[0]-8, s);
  P('the far arrow stays where it is', s.laneP === 0 && s.prev[0] === 14, s);
  // the lane is the shared one, so the arrow settles with the same bias
- await ev("window.__dock.place('left')");await sleep(1100);
+ await ev("window.__dock.place('left')");await sleep(400);await ev("window.__dock.refresh && window.__dock.refresh()");await sleep(200);
+ // let the 300ms lane transition land before reading the settled geometry
+ await ev(`(function(){return new Promise(function(res){var p=document.querySelector('#media .carousel-nav.prev');
+   var since=performance.now(),settled=-1,t0=performance.now();
+   (function tick(){
+     var x=Math.round(p.getBoundingClientRect().left);
+     if(x!==settled){settled=x;since=performance.now();}
+     else if(performance.now()-since>600)return res(x);
+     if(performance.now()-t0>4000)return res(x);
+     requestAnimationFrame(tick)})()})})()`);
  const l2=JSON.parse(await ev(`(function(){var p=document.querySelector('#media .carousel-nav.prev');var rail=document.querySelector('.dock').getBoundingClientRect();return JSON.stringify({prev:[Math.round(p.getBoundingClientRect().left),Math.round(p.getBoundingClientRect().right)],rail:[Math.round(rail.left),Math.round(rail.right)],lane:Math.round(p.__insetX||0)})})()`));
  P('and the other arrow dodges when the rail moves to its side', l2.lane > 20 && l2.prev[0] > l2.rail[1] + 8, l2);
  console.log('FAILS',fails);

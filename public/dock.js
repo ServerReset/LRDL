@@ -944,6 +944,9 @@
               ? Math.max(0, Math.ceil(box.right + LANE_PAD - it.left))
               : Math.max(0, Math.ceil(it.right - (box.left - LANE_PAD)));
           }
+          // a component never needs to clear more than the bar's own width plus
+          // the clearance: a bigger number means the box was measured wrong
+          want = Math.min(want, Math.ceil(box.right - box.left) + LANE_PAD);
           // never release a dodge while its undodged box still crosses the
           // bar: hold the *previous target*, not the painted value, or a pass
           // that lands mid-transition freezes the lane part-way
@@ -1461,26 +1464,39 @@
       if (gaps[nearest] > m + (s.t + s.b + s.l + s.r) / 4) return null;
       return nearest;
     }
-    // measure the bar as it will be at `edge` (orientation + collapse tier),
-    // then put the live bar back exactly as it was — no paint happens in between
+    // The bar's shape at an edge, measured on a throw-away clone: the live bar
+    // is never restyled to find out how big it would be, so nothing can flash
+    // a half-fitted bar while a frame is being flipped.
     function measureBarFor(edge) {
-      const cached = sizeCache[isVertical(edge)];
+      const vertical = isVertical(edge);
+      const cached = sizeCache[vertical];
       if (cached) return cached;
-      const savedEdge = state.edge, savedTier = state.tier;
-      const savedCls = nav.className;
-      const savedItem = nav.style.getPropertyValue("--dock-item");
-      const savedDataset = nav.dataset.edge;
-      nav.getAnimations().forEach((a) => { if (a.__orient) return; try { a.finish(); } catch (_) {} });
-      state.edge = edge;
-      nav.dataset.edge = edge;
-      nav.classList.remove("is-expanded", "is-floating", "is-dragging", "is-morphing", "is-animating", "is-settled", "is-closing");
-      const size = fit();
-      nav.className = savedCls;
-      if (savedDataset == null) delete nav.dataset.edge; else nav.dataset.edge = savedDataset;
-      if (savedItem) nav.style.setProperty("--dock-item", savedItem); else nav.style.removeProperty("--dock-item");
-      state.edge = savedEdge;
-      state.tier = savedTier;
-      return size;
+      const probe = nav.cloneNode(true);
+      probe.removeAttribute("id");
+      probe.classList.remove("is-expanded", "is-floating", "is-dragging", "is-morphing", "is-animating", "is-settled", "is-closing", "is-ready", "is-shown", "no-anim", "is-bare", "is-condensed", "no-subs", "has-subs");
+      probe.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      probe.classList.toggle("is-vertical", vertical);
+      probe.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;";
+      nav.parentNode.appendChild(probe);
+      const size = () => ({ w: probe.offsetWidth, h: probe.offsetHeight });
+      const hasSubs = !vertical && state.tree.some((r) => r.children.length);
+      probe.classList.toggle("has-subs", hasSubs);
+      if (vertical) probe.classList.add("no-subs");
+      probe.style.setProperty("--dock-item", (vertical ? cfg.railWidth : 46) + "px");
+      let s = size();
+      const availW = viewport().w - 16;
+      if (!vertical && (cfg.labels === "never" || (cfg.labels === "auto" && s.w > availW))) {
+        probe.classList.add("is-condensed");
+        probe.style.setProperty("--dock-item", "40px");
+        s = size();
+      }
+      if (s.w > availW || (vertical && s.h > viewport().h - 16)) {
+        probe.classList.add("is-bare");
+        s = size();
+      }
+      probe.remove();
+      sizeCache[vertical] = s;
+      return s;
     }
     function zoneTarget(edge) {
       const size = measureBarFor(edge);
@@ -1596,65 +1612,50 @@
       };
       shapeAnim.raf = requestAnimationFrame(tick);
     }
+    // Flip the bar between the bar shape and the rail shape around the
+    // pointer. The size comes from the clone probe; the shell is animated with
+    // one WAAPI spring (size + position), and the drag reference is rebased so
+    // the bar stays under the finger.
     function orientTo(edge, animate) {
-      // open space has no shape: keep whatever you picked up
       if (!edge) { nav.dataset.edge = state.edge; return false; }
       const vertical = isVertical(edge);
-      // one morph at a time; a newer target waits for the current one to land
-      if (shapeAnim) { shapeQueue = edge; return false; }
-      // compare against the shape on screen, not state.edge: the preview edge
-      // is not committed until the drop, but the class already changes
       if (nav.classList.contains("is-vertical") === vertical) {
-        nav.dataset.edge = edge || state.edge;
+        nav.dataset.edge = edge;
         return false;
       }
+      cancelShapeAnim();
       const before = nav.getBoundingClientRect();
-      const savedEdge = state.edge;
-      // fit() reads state.edge for the shape, so measure with the preview edge
-      // (or a horizontal edge when the bar is in neutral open space)
-      const measureEdge = edge;
-      const wasVertical = nav.classList.contains("is-vertical");
-      state.edge = measureEdge;
-      nav.dataset.edge = edge || savedEdge;
-      fit();
-      state.edge = savedEdge;
-      if (!edge) nav.dataset.edge = savedEdge;
-      let w = nav.offsetWidth, h = nav.offsetHeight;
-      const availW = Math.max(160, viewport().w - 16);
-      const availH = Math.max(120, viewport().h - 16);
-      if (w > availW || h > availH) {
-        // the cached size was measured in a wider/taller viewport: re-fit this
-        // shape here (this is what condensed the bar on a phone)
-        state.edge = measureEdge;
-        nav.dataset.edge = edge || savedEdge;
-        void nav.offsetWidth;
-        fit();
-        state.edge = savedEdge;
-        if (!edge) nav.dataset.edge = savedEdge;
-        w = nav.offsetWidth; h = nav.offsetHeight;
-      }
-      sizeCache[vertical] = { w, h };
-      pos.w = w; pos.h = h;
+      const size = measureBarFor(edge);
+      const w = Math.min(size.w, viewport().w - 12);
+      const h = Math.min(size.h, viewport().h - 12);
+      nav.dataset.edge = edge;
+      nav.classList.toggle("is-vertical", vertical);
+      nav.classList.toggle("no-subs", vertical);
+      nav.style.setProperty("--dock-item", (vertical ? cfg.railWidth : 40) + "px");
       const s = insets();
-      // keep the bar under the finger: flipping shape re-centres on the pointer,
-      // not on the old box, or the bar drifts away from the drag
       const px = drag ? drag.x : before.left + before.width / 2;
       const py = drag ? drag.y : before.top + before.height / 2;
-      let nx = Math.round(px - w / 2);
-      let ny = Math.round(py - h / 2);
-      nx = clamp(nx, 6 + s.l, Math.max(6 + s.l, viewport().w - w - 6 - s.r));
-      ny = clamp(ny, 6 + s.t, Math.max(6 + s.t, viewport().h - h - 6 - s.b));
+      const nx = clamp(Math.round(px - w / 2), 8 + s.l, Math.max(8 + s.l, viewport().w - w - 8 - s.r));
+      const ny = clamp(Math.round(py - h / 2), 8 + s.t, Math.max(8 + s.t, viewport().h - h - 8 - s.b));
+      pos = { x: nx, y: ny, w, h };
       nav.classList.add("no-anim");
+      nav.style.width = w + "px";
+      nav.style.height = h + "px";
       setBox(nx, ny);
-      pos.x = nx; pos.y = ny;
+      void nav.offsetWidth;
+      nav.classList.remove("no-anim");
       moveHighlight(activeNow(), true);
       if (animate && !DS.motionOff()) {
-        // the contents re-lay themselves out at the new flex direction now;
-        // a short fade masks the swap while the shell morphs around the finger
-        const barEl = nav.querySelector(".dock-bar");
-        if (barEl) barEl.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
-        beginShapeAnim(before.width, before.height, w, h,
-          before.left + before.width / 2, before.top + before.height / 2);
+        nav.classList.add("is-shape-morphing");
+        shapeAnim = nav.animate([
+          { width: before.width + "px", height: before.height + "px", transform: `translate(${before.left}px, ${before.top}px)` },
+          { width: w + "px", height: h + "px", transform: `translate(${nx}px, ${ny}px)` },
+        ], { duration: 240, easing: M.soft, fill: "both" });
+        shapeAnim.onfinish = () => {
+          if (shapeAnim) { try { shapeAnim.cancel(); } catch (_) {} }
+          shapeAnim = null;
+          nav.classList.remove("is-shape-morphing");
+        };
       }
       // keep the drag math continuous: the bar's new origin is the reference
       if (drag) {
