@@ -715,7 +715,10 @@
       // a docked side rail reserves its own lane, exactly like a card: the
       // page always gives the bar its room, so closing a panel lands on the
       // same width instead of flashing full and snapping back
-      const railSide = !state.expanded && !state.floating && dodgeOn() && v ? state.edge : null;
+      // only on a wide screen: on a phone the rail is an overlay at the very
+      // edge (a 82px lane would eat a third of a 320px column)
+      const railSide = !state.expanded && !state.floating && dodgeOn() && v &&
+        window.innerWidth >= cfg.cardAbove ? state.edge : null;
       const nextLane = state.expanded && state.cardSide ? state.cardSide : railSide;
       const nextSide = !state.floating && v ? state.edge : null;
       const wrapEl = document.querySelector(".wrap");

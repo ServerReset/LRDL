@@ -475,7 +475,7 @@ body[data-lrdl-lane] .wrap {
   padding-left: 0; padding-right: 0;
   /* a layout lane shrink/grow must not overshoot: the column would reflow
      past its final width and back, which reads as a stutter in the text */
-  transition: padding-left 0.34s cubic-bezier(0.3, 0.95, 0.32, 1), padding-right 0.34s cubic-bezier(0.3, 0.95, 0.32, 1);
+  transition: padding-left 0.26s cubic-bezier(0.3, 0.95, 0.32, 1), padding-right 0.26s cubic-bezier(0.3, 0.95, 0.32, 1);
 }
 body[data-lrdl-lane="left"] .wrap { padding-left: var(--lrdl-lane, 0px); }
 body[data-lrdl-lane="right"] .wrap { padding-right: var(--lrdl-lane, 0px); }
