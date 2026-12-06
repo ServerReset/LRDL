@@ -1033,7 +1033,21 @@
         }
         if (!el.getBoundingClientRect().width) { if (clearDodge(el)) changed = true; return; }
         let want = el.__need || 0;
-        if (!want && (el.__insetX || 0) > 0 && el.__inBand) want = el.__insetX;
+        // while the card closes, a dodge only grows: never release it mid-way
+        if (state.closing && (el.__insetX || 0) > 0) want = Math.max(want, el.__insetX);
+        // a dodge that lands as the card hands over is held while the element's
+        // *undodged* box is still in the rail's column: releasing it here is
+        // what flashed the content full width for a few frames
+        if (!want && (el.__insetX || 0) > 0) {
+          const rr = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          const px = side === "left"
+            ? Math.max(0, (parseFloat(cs.marginLeft) || 0) - (el.__baseML || 0))
+            : Math.max(0, (parseFloat(cs.marginRight) || 0) - (el.__baseMR || 0));
+          const undodged = side === "left" ? rr.left - px : rr.right + px;
+          if ((side === "left" ? undodged < d.right + pad : undodged > d.left - pad) ||
+              el.__inBand || performance.now() < (state.settlingUntil || 0)) want = el.__insetX;
+        }
         if (want > 0) {
           dodgeActive = true;
           if (!el.__baseReady) captured(el, getComputedStyle(el));
@@ -1508,6 +1522,7 @@
         nav.style.height = "";
         setBox(t.x, t.y);
         state.settling = true;
+        state.settlingUntil = performance.now() + 900;
         applyBody();
         state.settling = false;
         if (DS.reflow) DS.reflow.play();
