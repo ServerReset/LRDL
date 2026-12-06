@@ -714,7 +714,7 @@
         // animation can widen it in step with the dodge
         wrapAnimFrom = wrapEl.getBoundingClientRect().width;
         reflowChange = true;
-        if (DS.reflow) DS.reflow.capture();
+        if (DS.reflow && !state.settling) DS.reflow.capture();
       }
       if (nextLane) {
         clearTimeout(laneOffTimer);
@@ -736,7 +736,7 @@
         if (nextSide) body.dataset.lrdlSide = nextSide;
         else delete body.dataset.lrdlSide;
       }
-      if (reflowChange && DS.reflow) DS.reflow.play();
+      if (reflowChange && DS.reflow && !state.settling) DS.reflow.play();
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
       // the free strip just moved: media that keys off it (the carousel's safe
       // column) listens for this instead of polling the dock
@@ -1484,6 +1484,9 @@
       const done = () => {
         cancelCardMotion();
         state.closing = false;
+        // remember the page with the card lane still applied, so the words can
+        // FLIP back to the full column in one shared pass at the end
+        if (DS.reflow) DS.reflow.capture();
         hideScrim();
         // the lane hands over to the rail's own dodge here: snap both so the
         // column does not ease from one reservation to the other
@@ -1504,7 +1507,10 @@
         nav.style.width = "";
         nav.style.height = "";
         setBox(t.x, t.y);
+        state.settling = true;
         applyBody();
+        state.settling = false;
+        if (DS.reflow) DS.reflow.play();
         // with the lane gone, land the dodge at its final value in this
         // no-transition frame, then let the shared dodge run from there
         layoutAlong(true);
