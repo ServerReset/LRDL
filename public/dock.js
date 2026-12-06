@@ -782,9 +782,7 @@
       // arrows are ordinary components and dodge like everything else
       const all = [...new Set([...document.querySelectorAll(DODGE)])]
         .filter((el) => !nav.contains(el) && !el.hasAttribute("data-bleed")
-          && (!el.closest(".is-bleed") || el.matches(".carousel-nav"))
-          // the hero is pushed line by line (railflow), not as one block
-          && !el.classList.contains("hero-title"));
+          && (!el.closest(".is-bleed") || el.matches(".carousel-nav")));
       // A target that sits inside a grid or flex row cannot be shifted on its
       // own: a margin inside a track moves it out of that track and it lands on
       // top of its neighbours. Lift such targets to the nearest layout box that
@@ -1500,6 +1498,9 @@
       state.cardSide = null;
       state.closing = true;
       pos = { x: t.x, y: t.y, w, h };
+      // the scrim fades out with the shell: otherwise the collapsed bar sits on
+      // the dark overlay for a beat and then changes colour when it is removed
+      hideScrim();
       // hand the lane back in the same frame the shell starts to shrink: the
       // column eases out from under the panel while every component keeps its
       // own rail dodge, so nothing jumps wide and nothing snaps back
@@ -1514,7 +1515,6 @@
         // remember the page with the card lane still applied, so the words can
         // FLIP back to the full column in one shared pass at the end
         if (DS.reflow) DS.reflow.capture();
-        hideScrim();
         nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-shown", "is-closing");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
