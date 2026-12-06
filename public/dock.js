@@ -997,12 +997,27 @@
         const paintedX = side === "left"
           ? Math.max(0, ml - (el.__baseML || 0))
           : Math.max(0, mr - (el.__baseMR || 0));
-        const left = r.left - (side === "left" ? paintedX : 0);
-        const right = r.right + (side === "right" ? paintedX : 0) + shadow;
+        let left = r.left - (side === "left" ? paintedX : 0);
+        let right = r.right + (side === "right" ? paintedX : 0) + shadow;
+        // while the card closes, the page lane is on its way to zero: measure
+        // the component where it will *end up*, so the dodge starts as the
+        // lane is given back instead of arriving after the card is gone
+        let laneNow = 0;
+        if (state.closing) {
+          laneNow = parseFloat(getComputedStyle(document.body).getPropertyValue("--lrdl-lane")) || 0;
+          if (side === "left") left -= laneNow; else right += laneNow;
+        }
         // the band test already ran above (with hysteresis)
-        el.__need = side === "left"
+        let need = side === "left"
           ? Math.max(0, Math.ceil(d.right + pad - left))
           : Math.max(0, Math.ceil(right - (d.left - pad)));
+        // as the card lane is given back, hand the same distance to the dodge:
+        // the component stays put instead of jumping out early (right) or
+        // flashing full width and popping back (late)
+        if (state.closing && state.closingLane > 0) {
+          need = Math.round(need * Math.max(0, Math.min(1, 1 - laneNow / state.closingLane)));
+        }
+        el.__need = need;
       });
       componentEls.forEach((el) => {
         if (nav.contains(el)) return;
@@ -1268,6 +1283,7 @@
         // never take the lane below what the bar will actually need
         const want = Math.max(toLane, Math.min(lane, painted));
         document.body.style.setProperty("--lrdl-lane", want.toFixed(2) + "px");
+        if (state.closing) layoutAlong(true);
         if (p < 1 && anim.playState !== "idle" && anim.playState !== "finished") {
           laneTrackRaf = requestAnimationFrame(step);
         } else {
@@ -1449,6 +1465,8 @@
       state.mode = null;
       state.cardSide = null;
       state.closing = true;
+      state.closingLane = parseFloat(getComputedStyle(document.body).getPropertyValue("--lrdl-lane")) || 0;
+      document.body.classList.add("lane-tracking");
       pos = { x: t.x, y: t.y, w, h };
       // the content goes back to its rail-dodged place *as* the card lane is
       // given up: both offsets animate over the same beat, so the column never
@@ -1476,6 +1494,9 @@
         nav.style.height = "";
         setBox(t.x, t.y);
         applyBody();
+        // with the lane gone, land the dodge at its final value in this
+        // no-transition frame, then let the shared dodge run from there
+        layoutAlong(true);
         animateDodge();
         moveHighlight(activeNow(), true);
         reflect();
@@ -1484,6 +1505,14 @@
           if (w) w.style.transition = "";
           document.body.classList.remove("lane-tracking");
         });
+        // the wrap's lane/padding is still settling: keep the dodge measuring
+        // frame by frame, so it never arrives after the column has gone wide
+        const settleStart = performance.now();
+        const settleDodge = () => {
+          layoutAlong(true);
+          if (performance.now() - settleStart < 560) requestAnimationFrame(settleDodge);
+        };
+        requestAnimationFrame(settleDodge);
         // the bar lands with the same little bounce it uses on an edge change
         DS.overshoot(nav);
         // the page has reflowed to its final width here; anything that measures
@@ -1507,12 +1536,9 @@
       if (document.body.dataset.lrdlLane) {
         // the lane is a LEFT inset: closing onto a right rail gives it all
         // back (the side attribute handles the right), not a full-width lane
+        // the rail does not own a page lane: hand the whole lane back and let
+        // the per-component dodge take over as the card shrinks
         let laneTo = 0;
-        if (isVertical(state.edge) && state.edge === "left") {
-          const wrapEl = document.querySelector(".wrap");
-          const wrapLeft = wrapEl ? wrapEl.getBoundingClientRect().left : 0;
-          laneTo = Math.max(0, Math.round(t.x + w + border() + 24 - wrapLeft));
-        }
         const fromLane = parseFloat(getComputedStyle(document.body).getPropertyValue("--lrdl-lane")) || 0;
         followLane(cardAnim, fromLane, laneTo);
       }
