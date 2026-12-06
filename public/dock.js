@@ -1010,8 +1010,11 @@
         // computed-style read for every one of them on every scroll frame is
         // what made the page stutter while scrolling past a corner
         const dodged = (el.__insetX || 0) > 0;
-        const slack = (dodged ? pad + 8 : pad) + lead;   // hysteresis + anticipation
-        if (!(r.bottom + shadow > d.top - slack && r.top < d.bottom + slack)) {
+        // the band is the rail's own height: a component moves when the bar is
+        // actually on it, with a few px of hysteresis so the edge cannot
+        // flicker (the 24px pad is horizontal clearance only)
+        const vSlack = dodged ? 8 : 2;
+        if (!(r.bottom + shadow > d.top - vSlack && r.top < d.bottom + vSlack)) {
           el.__need = 0;
           el.__inBand = false;
           return;

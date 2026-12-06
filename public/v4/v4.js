@@ -139,6 +139,8 @@
         title: a.title || "", lead: a.lead || "",
         body: kids ? `<div class="stack">${kids}</div>` : "",
         nav: a.nav || "", icon: a.icon || ICONS[secNo % ICONS.length],
+        // the page opens with its first section's title: that is the h1
+        heading: secNo === 1 ? "h1" : "h2",
       });
     },
     stack(a, kids) { return `<div class="stack${flag(a, "tight") ? " tight" : ""}">${kids}</div>`; },

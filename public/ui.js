@@ -140,9 +140,9 @@
       ${body}
     </div>`;
 
-  UI.section = ({ id = "", index = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true, nav = "", icon = "" }) => {
+  UI.section = ({ id = "", index = "", kicker = "", title = "", lead = "", note = "", action = "", body = "", cls = "", head = true, nav = "", icon = "", heading = "h2" }) => {
     const headHTML = head && (kicker || title || note || action)
-      ? UI.sectionHead({ index, kicker, title, lead, note, action })
+      ? UI.sectionHead({ index, kicker, title, lead, note, action, heading })
       : "";
     const label = nav || (title ? String(title).replace(/<[^>]+>/g, "").trim() : "");
     const attrs = `${id ? ` id="${id}"` : ""}${label ? ` data-nav="${esc(label)}"` : ""}${icon ? ` data-icon="${esc(icon)}"` : ""}`;
@@ -1336,8 +1336,8 @@
     `<div class="hero-actions ${cls}" data-lrdl>${Array.isArray(items) ? items.join("") : items}</div>`;
 
   // UI.sectionHead — kicker / title / lead / note / action, used by UI.section.
-  UI.sectionHead = ({ index = "", kicker = "", title = "", lead = "", note = "", action = "" } = {}) =>
-    `<div class="section-head">${index ? `<span class="section-no rise" aria-hidden="true">${esc(index)}</span>` : ""}<div class="section-main">${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<h2 class="h2 rise">${title}</h2>` : ""}${lead ? `<p class="section-lead rise">${lead}</p>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`;
+  UI.sectionHead = ({ index = "", kicker = "", title = "", lead = "", note = "", action = "", heading = "h2" } = {}) =>
+    `<div class="section-head">${index ? `<span class="section-no rise" aria-hidden="true">${esc(index)}</span>` : ""}<div class="section-main">${kicker ? `<span class="kicker rise">${kicker}</span>` : ""}${title ? `<${heading} class="h2 rise">${title}</${heading}>` : ""}${lead ? `<p class="section-lead rise">${lead}</p>` : ""}</div>${note ? `<p class="section-note rise">${note}</p>` : ""}${action || ""}</div>`;
 
   // UI.text — one typographic component: display | title | lead | body | meta | eyebrow
   UI.text = ({ as = "", size = "body", text = "", lines = [], cls = "" } = {}) => {
