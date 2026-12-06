@@ -33,7 +33,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({x:Math.round(s.getBoundingClientRect().left),lane:Math.round(s.__insetX||0),
       dock:[Math.round(d.left),Math.round(d.top),Math.round(d.width),Math.round(d.height)],
       card:[Math.round(c.left),Math.round(c.top),Math.round(c.width),Math.round(c.height)],
-      vh:innerHeight,open:!document.querySelector('.dock-settings').hidden,
+      vh:innerHeight,vw:innerWidth,open:!document.querySelector('.dock-settings').hidden,
       scrim:!document.querySelector('.dock-scrim').hidden,laneAttr:document.body.dataset.lrdlLane||null})})()`));
 
   const before = await geo();
@@ -41,7 +41,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await ev("document.querySelector('.dock-gear').click()");
   await sleep(1200);
   const open = await geo();
-  P('the card is a bottom sheet over the page', open.open && open.card[3] > 200 && (open.card[1] + open.card[3]) >= open.vh - 14, open);
+  // 1024 is wide enough for the side view; the box hugs an edge and is tall
+  const sideBySide = open.card[0] >= open.vw - 12 - open.card[2] - 2 || open.card[0] <= 12;
+  P('the card is the side view on a wide screen (a full-height overlay)', open.open && open.card[3] > 400 && sideBySide && open.card[1] <= 14, { ...open, sideBySide });
   P('the page under the sheet does not move (no lane)', open.laneAttr === null && Math.abs(open.x - before.x) <= 2, { before, open });
   P('a scrim separates the sheet from the page', open.scrim === true, open);
 
@@ -58,6 +60,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('it never flashes to full width while the card closes', Math.min(...xs) >= 40, { xs, before: before.x });
   P('and it settles back on the same rail dodge', Math.abs(end.x - before.x) <= 2 && Math.abs(end.lane - before.lane) <= 2 && end.open === false, { end, before, drift });
   P('the bar is back in its slot', Math.abs(end.dock[0] - 14) <= 2 && end.dock[2] < 80, end.dock);
+  // and on a narrow screen the same card is a bottom sheet
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await sleep(500);
+  await ev("window.__dock.place('bottom')"); await sleep(900);
+  const pre390 = await geo();
+  await ev("document.querySelector('.dock-gear').click()"); await sleep(1200);
+  const narrow = await geo();
+  P('on a narrow screen it is a bottom sheet', narrow.open && narrow.card[3] > 240 &&
+    Math.abs((narrow.card[1] + narrow.card[3]) - (narrow.vh - 12)) <= 3, narrow);
+  P('and the page still does not move under it', narrow.laneAttr === null && Math.abs(narrow.x - pre390.x) <= 2, { narrow, pre390 });
+  await ev("window.__dock.close()"); await sleep(900);
+
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error('ERR', e.message); try { chrome.kill(); } catch (_) {} process.exit(1); });

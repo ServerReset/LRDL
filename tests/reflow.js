@@ -29,7 +29,10 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    return JSON.stringify({top:Math.round(c.top),bottom:Math.round(c.bottom),left:Math.round(c.left),width:Math.round(c.width),
      vh:innerHeight,wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width),
      scrim:!document.querySelector('.dock-scrim').hidden})})()`));
- P('the card is a bottom sheet (anchored to the bottom edge)', mid.bottom >= mid.vh-14 && mid.bottom <= mid.vh && mid.top > mid.vh*0.1, mid);
+ // wide screens get the side view, narrow ones a bottom sheet; both overlay
+ const isSheet = mid.bottom >= mid.vh-14 && mid.top > mid.vh*0.1;
+ const isSide = mid.top <= 14 && mid.bottom >= mid.vh-20;
+ P('the card is an overlay (side view, or a bottom sheet on a narrow screen)', isSheet || isSide, mid);
  P('it overlays the page behind a scrim instead of reflowing it', mid.scrim === true && mid.wrap === b.wrap, {mid,b});
  await sleep(300);
  const after=JSON.parse(await ev("(function(){var w=document.querySelector('[data-test-word]');return JSON.stringify({word:Math.round(w.getBoundingClientRect().left),wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width)})})()"));

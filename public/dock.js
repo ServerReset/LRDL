@@ -1093,35 +1093,49 @@
 
     /* ── the card: settings and contents ───────────────────────────── */
     function cardTarget(mode) {
-      // Every card is a bottom sheet, at every width. It rises out of the
-      // bottom edge (where the hand is), its height fits its content up to a
-      // cap, and the biggest block — the body — sits at the bottom. It never
-      // takes a page lane: the scrim behind it is the separation.
+      // Wide screens get the side view; narrow ones get a bottom sheet. Either
+      // way it is an **overlay**: it never takes a page lane and never reflows
+      // the page — the scrim is the separation, so nothing behind it moves.
       const { w: vw, h: vh } = viewport();
       const s = insets();
+      const phone = vw <= cfg.sheetBelow;
       const maxW = Math.max(220, vw - s.l - s.r - 24);
-      const w = Math.round(Math.min(maxW, mode === "outline" ? 560 : 520));
+      const wide = !phone && isWide();
+      const panelW = Math.round(Math.min(maxW, mode === "outline" ? clamp(vw * 0.42, 340, 560) : clamp(vw * 0.32, 300, 420)));
+      const w = Math.round(Math.min(maxW, wide ? panelW : Math.min(maxW, mode === "outline" ? 560 : 520)));
       const p = panelFor(mode);
       // the ToC is a different list in its wide form (chapters + detail) than
       // in its phone form (one flat column), so lay the right one out first
       if (mode === "outline") renderOutline();
-      const wasHidden = p.hidden;
-      nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
-      p.hidden = false;
-      p.style.display = "block";        // measure it even while the dock is a bar
-      p.style.height = "auto";
-      const natural = p.scrollHeight + border();
-      p.style.height = "";
-      p.style.display = "";
-      p.hidden = wasHidden;
-      const maxH = Math.round(Math.min(vh - s.t - s.b - 24, vh * 0.86));
-      const h = Math.round(Math.max(240, Math.min(maxH, natural + 2)));
-      const x = s.l + (vw - s.l - s.r - w) / 2;
-      const y = vh - s.b - h - 12;
+      let h, x, y;
+      if (wide) {
+        // the side view: a full-height column against the bar's edge
+        h = Math.round(vh - s.t - s.b - 20);
+        const side = cfg.cardSides[state.edge] || "right";
+        x = side === "left" ? s.l + 10 : vw - s.r - w - 10;
+        y = s.t + 10;
+      } else {
+        // the pop-up: a bottom sheet that fits its content, up to a cap
+        const wasHidden = p.hidden;
+        nav.style.setProperty("--card-w", Math.max(200, w - border()) + "px");
+        p.hidden = false;
+        p.style.display = "block";      // measure it even while the dock is a bar
+        p.style.height = "auto";
+        const natural = p.scrollHeight + border();
+        p.style.height = "";
+        p.style.display = "";
+        p.hidden = wasHidden;
+        const maxH = Math.round(Math.min(vh - s.t - s.b - 24, vh * 0.86));
+        h = Math.round(Math.max(240, Math.min(maxH, natural + 2)));
+        x = s.l + (vw - s.l - s.r - w) / 2;
+        y = vh - s.b - h - 12;
+      }
       return {
         x: clamp(x, s.l + 8, Math.max(s.l + 8, vw - s.r - w - 8)),
         y: clamp(y, s.t + 8, Math.max(s.t + 8, vh - s.b - h - 8)),
-        w, h, side: null,
+        w, h,
+        side: null,          // no lane: the page stays exactly as it is
+        place: wide ? "side" : "sheet",
       };
     }
     function setCardVars(card) {
