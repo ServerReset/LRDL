@@ -313,7 +313,7 @@
     },
     photo(a) { return UI.photoTile({ src: a.src || a.text || "", alt: a.alt || a.label || "", label: a.label || "", meta: a.meta || "", cls: a.cls || "" }); },
     player(a) { return UI.mediaPlayer({ title: a.title || "", artist: a.artist || "", art: a.art || "", time: a.time || "0:00", total: a.total || "3:00" }); },
-    file(a) { return UI.fileViewer({ src: a.src || a.text || "", name: a.name || a.label || "", kind: a.kind || "other", size: a.size || "", note: a.note || "" }); },
+    file(a) { return UI.fileViewer({ src: a.src || a.text || "", name: a.name || a.label || "", kind: a.kind || "other", size: a.size || "", note: a.note || "", thumb: a.thumb || "" }); },
     avatars(a) { return UI.avatarGroup(String(a.names || a.text || "").split("|").filter(Boolean), Number(a.max) || 4); },
     segmented(a, kids) {
       const options = String(a.options || "").split("|").filter(Boolean).map((o) => {

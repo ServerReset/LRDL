@@ -1446,14 +1446,21 @@
     </div>`;
   };
 
-  UI.mediaPlayer = ({ title = "", artist = "", art = "", time = "0:00", total = "3:00", cls = "" } = {}) =>
-    `<div class="media-player ${cls}" data-media-player data-lrdl>
+  const secondsOf = (v) => {
+    const p = String(v).split(":").map(Number);
+    if (p.some((n) => !Number.isFinite(n))) return 0;
+    return p.length === 2 ? p[0] * 60 + p[1] : p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] || 0;
+  };
+  UI.mediaPlayer = ({ title = "", artist = "", art = "", time = "0:00", total = "3:00", cls = "" } = {}) => {
+    const now = secondsOf(time), all = secondsOf(total) || 180;
+    const pct = Math.max(0, Math.min(1, now / all));
+    return `<div class="media-player ${cls}" data-media-player data-lrdl data-pct="${pct.toFixed(4)}" data-total="${all}">
       ${art ? `<img class="mp-art" src="${esc(art)}" alt="" loading="lazy">` : ""}
       <div class="mp-body">
         <span class="mp-kicker">Now playing</span>
         <b class="mp-title">${esc(title)}</b>
         <span class="mp-artist">${esc(artist)}</span>
-        <span class="mp-bar" aria-hidden="true"><i class="mp-fill"></i></span>
+        <span class="mp-bar" aria-hidden="true"><i class="mp-fill" style="width:${(pct * 100).toFixed(1)}%"></i></span>
         <span class="mp-times"><span class="mp-now">${esc(time)}</span><span>${esc(total)}</span></span>
       </div>
       <div class="mp-actions">
@@ -1463,6 +1470,7 @@
         <button class="mp-btn" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
       </div>
     </div>`;
+  };
 
   UI.audioPlayer = ({ src = "", title = "", artist = "", art = "", cls = "" } = {}) =>
     `<div class="audio-player ${cls}" data-lrdl>
@@ -1475,12 +1483,22 @@
     </div>`;
 
   const FILE_KIND = { image: "Image", audio: "Audio", text: "Text", pdf: "PDF", other: "File" };
-  UI.fileViewer = ({ src = "", name = "", kind = "other", size = "", note = "", cls = "" } = {}) => {
+  UI.fileViewer = ({ src = "", name = "", kind = "other", size = "", note = "", thumb = "", cls = "" } = {}) => {
     const k = FILE_KIND[kind] ? kind : "other";
     let body = "";
     if (k === "image") body = `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async">`;
     else if (k === "audio") body = `<audio controls preload="metadata" src="${esc(src)}"></audio>`;
-    else if (k === "text" || k === "pdf") body = `<iframe src="${esc(src)}" title="${esc(name)}" loading="lazy"></iframe>`;
+    else if (k === "text" || k === "pdf") {
+      if (thumb) {
+        // a rendered first page: the card shows the document itself, rounded
+        // like every other inner block (the plugin's grey surround read as a
+        // broken frame at this size)
+        body = `<a class="fv-thumb" href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(thumb)}" alt="${esc(name)} page 1" loading="lazy" decoding="async"></a>`;
+      } else {
+        const link = k === "pdf" ? `${esc(src)}#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&view=FitH` : esc(src);
+        body = `<iframe src="${link}" title="${esc(name)}" loading="lazy"></iframe>`;
+      }
+    }
     else body = `<span class="fv-blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><b>${esc(name)}</b></span>`;
     return `<div class="file-viewer is-${k} ${cls}" data-lrdl>
       <div class="fv-head">
@@ -1908,6 +1926,11 @@
       btn.addEventListener("click", () => {
         const card = btn.closest("[data-media-player]");
         const on = !card.classList.contains("is-playing");
+        if (on) {
+          const pct = Number(card.dataset.pct) || 0;
+          const total = Number(card.dataset.total) || 180;
+          card.style.setProperty("--mp-left", Math.max(1, Math.round((1 - pct) * total)) + "s");
+        }
         card.classList.toggle("is-playing", on);
         btn.setAttribute("aria-pressed", String(on));
         btn.setAttribute("aria-label", on ? "Pause" : "Play");

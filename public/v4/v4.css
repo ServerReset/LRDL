@@ -37,7 +37,11 @@
 .v4-link { text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 .v4-card { display: grid; align-content: start; overflow: hidden; padding: 0; }
-.v4-card .media { border: 0; border-radius: 0; }
+/* media inside a card is a rounded picture in a frame, not a flush slice */
+.v4-card .media {
+  border: 0; margin: 10px 10px 0;
+  border-radius: var(--r3, 16px); overflow: hidden;
+}
 .v4-card-body { display: grid; gap: 6px; padding: 18px 20px 22px; }
 .v4-card-body p { margin: 0; color: var(--ink-soft); }
 .v4-card-body .meta { margin-top: 4px; }

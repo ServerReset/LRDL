@@ -1422,7 +1422,7 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 .mp-artist { font: 600 12px/1.2 var(--sans); color: var(--ink-soft); }
 .mp-bar { display: block; height: 6px; margin-top: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
 .mp-fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--ink); }
-.media-player.is-playing .mp-fill { animation: mp-progress 180s linear forwards; }
+.media-player.is-playing .mp-fill { animation: mp-progress var(--mp-left, 180s) linear forwards; }
 @keyframes mp-progress { to { width: 100%; } }
 .mp-times { display: flex; justify-content: space-between; font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-top: 3px; }
 .mp-actions { display: flex; gap: 8px; align-items: center; }
@@ -1477,12 +1477,28 @@ html.no-motion .media-player.is-playing .mp-fill { animation: none; width: 42%; 
 .fv-name { font: 700 13px/1.2 var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fv-size { font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
 .fv-open { font: 800 10px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); }
+/* the body is a frame, so what sits inside it is inset and rounded too */
+.fv-body { padding: 10px; }
 .fv-body img {
   width: 100%; height: auto; max-height: 300px; object-fit: contain; display: block;
-  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  border-radius: var(--r3, 16px); background: color-mix(in srgb, var(--ink) 4%, var(--paper));
 }
-.fv-body audio { width: 100%; display: block; padding: 10px 14px; box-sizing: border-box; accent-color: var(--ink); }
-.fv-body iframe { width: 100%; height: 220px; border: 0; display: block; background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
+.fv-body audio {
+  width: 100%; display: block; padding: 6px; box-sizing: border-box;
+  border-radius: var(--r3, 16px); background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  accent-color: var(--ink);
+}
+.fv-body iframe {
+  width: 100%; height: 220px; border: 0; display: block;
+  border-radius: var(--r3, 16px); overflow: hidden;
+  background: var(--paper);
+}
+.file-viewer.is-text .fv-body iframe { border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+/* a rendered page fills the frame: one clean, rounded sheet */
+.fv-thumb { display: block; border-radius: var(--r3, 16px); overflow: hidden; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: #fff; }
+/* a preview, not the whole page: keep the card's height in the grid and show
+   the top of the first page (the Open link has the full document) */
+.fv-thumb img { width: 100%; height: 220px; object-fit: cover; object-position: top center; display: block; }
 @container (max-width: 480px) { .fv-size { display: none; } }
 .fv-blank { display: flex; align-items: center; gap: 10px; padding: 18px 14px; color: var(--ink-soft); }
 .fv-blank svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
