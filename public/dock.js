@@ -986,6 +986,7 @@
         const slack = (dodged ? pad + 8 : pad) + lead;   // hysteresis + anticipation
         if (!(r.bottom + shadow > d.top - slack && r.top < d.bottom + slack)) {
           el.__need = 0;
+          el.__inBand = false;
           return;
         }
         const cs = getComputedStyle(el);
@@ -1018,6 +1019,10 @@
           need = Math.round(need * Math.max(0, Math.min(1, 1 - laneNow / state.closingLane)));
         }
         el.__need = need;
+        // horizontal hysteresis: a component already in the lane must not be
+        // released while its undodged box still sits in the rail's column —
+        // that flip-flopped the dodge and made the close settle twice
+        el.__inBand = side === "left" ? left < d.right + pad : right > d.left - pad;
       });
       componentEls.forEach((el) => {
         if (nav.contains(el)) return;
@@ -1027,7 +1032,8 @@
           return;
         }
         if (!el.getBoundingClientRect().width) { if (clearDodge(el)) changed = true; return; }
-        const want = el.__need || 0;
+        let want = el.__need || 0;
+        if (!want && (el.__insetX || 0) > 0 && el.__inBand) want = el.__insetX;
         if (want > 0) {
           dodgeActive = true;
           if (!el.__baseReady) captured(el, getComputedStyle(el));
@@ -1469,9 +1475,9 @@
       document.body.classList.add("lane-tracking");
       pos = { x: t.x, y: t.y, w, h };
       // the content goes back to its rail-dodged place *as* the card lane is
-      // given up: both offsets animate over the same beat, so the column never
-      // flashes full width and then pops into the lane afterwards
-      animateDodge();
+      // given up. The need is already the smooth ramp (see layoutAlong), so it
+      // is applied without a second transition here: the two offsets cancel.
+      layoutAlong(true);
       // keep the panel's lane/dodge until the shell has finished closing, then
       // ease the page back in one piece (no un-dodge snap mid-animation)
       moveHighlight(activeNow(), true);
@@ -1485,6 +1491,11 @@
         if (wrapEl) wrapEl.style.transition = "none";
         document.body.classList.add("lane-tracking");
         nav.classList.remove("is-expanded", "is-animating", "is-settled", "is-shown", "is-closing");
+        // the card lane is over here: drop it in the same no-transition frame,
+        // so the dodge below measures the real (full) column, not a padding
+        // that is still easing back
+        delete document.body.dataset.lrdlLane;
+        document.body.style.removeProperty("--lrdl-lane");
         delete nav.dataset.mode;
         settingsPanel.hidden = true;
         outlinePanel.hidden = true;
