@@ -14,9 +14,9 @@ failure.
 | file | what it proves |
 |---|---|
 | `every.js` | at 1024/390, four scroll stops each: every visible **word** and **component** animates to its new place; words cascade line by line; opening the side card reflows all of them; nothing painted sits under the rail (left and right) |
-| `reflow.js` | opening the side card splits the page into words and animates every word/component; closing returns them to the same place |
-| `sheet.js` | the dock card is a bottom sheet: open the gear, the sheet is anchored to the bottom edge, the page keeps its rail dodge (no lane) with a scrim behind it, and closing never flashes the content wide (measured sticker x stays at its dodge) |
-| `dodgetest.js` | side rail: the page keeps full width and **every component that meets the rail dodges on its own** (moves aside, shrinks by its overlap, animates); nothing sits in the band; Dodge content off returns full width |
+| `reflow.js` | a wide side card reserves a page lane (no scrim): the wrap narrows, the content reflows beside it, and closing hands the lane back without a full-width flash |
+| `sheet.js` | both card placements: at 1024 the settings card is a **side column with a page lane and no scrim** (content sits beside it, the sticker keeps its dodge, closing hands the lane back); at 390 it is a bottom sheet with a scrim and the page stays put |
+| `dodgetest.js` | side rail: the page leans toward the rail and **every component that meets it dodges on its own** (moves aside, shrinks by its overlap, animates); nothing sits in the band; Dodge content off returns full width |
 | `dodgeswitch.js` | the real settings switch (`#lrdl-dodge`) turns the dodge off/on (measured on the section number), and reduced motion still lands at the same place |
 | `hugtest.js` | text that already clears the rail is untouched; on the right the heading gets a `rail-push` float and its lines wrap; the push clears while the bar is held (and returns on drop) |
 | `closepop.js` | closing a side card lands the content on its rail-dodged position as the card disappears (never full width, small drift) |
@@ -34,6 +34,8 @@ failure.
 | `anticipate.js` | no prediction: nothing below the rail is pre-shifted anywhere (49 targets checked) |
 | `cardrag.js` | dragging the media strip with the mouse moves it and snaps to the nearest slide; clicks still reach the controls |
 | `railoverflow.js` | side rail at 320–1920: no sideways overflow from the lane |
-| `v4test.js` | the library page still has every family, the seven sections (including Live), eight dock links, and the built-in settings switches |
+| `heroflex.js` | the opener is four separate carriers (eyebrow/display/lead/actions); each rides the staggered spring (display leads), settles at its own lane, the display type steps down, and a top bar hands every sideways lane back |
+| `playful.js` | the counter counts up once on reveal; the equaliser moves and holds under Reduce motion; the heart fills, bursts, ticks the device, adds one, survives a reload and forgets on a second tap |
+| `v4test.js` | the library page still has every family, the nine sections (including Play and Live), the three playful components, 8+ dock links, and the built-in settings switches |
 
 `axetest.js` (VM `/tmp`) runs axe on the three pages in light and dark.

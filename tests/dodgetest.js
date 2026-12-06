@@ -66,7 +66,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
   // no rail: the page is the normal column and nothing is dodged
   await scrollTo("work", 120);
   const base = await geom("work");
-  P("no rail: the row is at the page column and full width", base.cards.every((c) => (c.lane || 0) === 0 && Math.abs(c.l - base.wrap) <= 2), base);
+  P("no rail: the row is at the page column and full width", base.cards.every((c) => (c.lane || 0) === 0 && c.l >= base.wrap - 2 && c.l <= base.wrapR + 2), base);
 
   for (const w of [1440, 1280, 1024, 900]) {
     await size(w);
@@ -86,7 +86,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
     const d = await geom("work");
     const hit = d.cards.filter((c) => c.lane > 20);
     const okL = wide.cards.length === d.cards.length && hit.length > 0 &&
-      hit.every((c) => c.w < wide.cards[c.i].w && c.l >= d.rail[1] + 16 && c.l - c.lane <= 20);
+      hit.every((c) => c.w < wide.cards[c.i].w && c.l >= d.rail[1] + 16 && c.l - c.lane <= d.wrap + 2);
     P(w + " left rail: full width, then each card that meets it dodges aside and gets narrower",
       okL, { dodged: hit.slice(0, 2), rail: d.rail });
     await ev("window.__dock.place('right')"); await sleep(1000);

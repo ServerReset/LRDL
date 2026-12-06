@@ -888,7 +888,19 @@
     function setLaneX(el, side, want) {
       const changed = want !== (el.__insetX || 0);
       el.__need = want;
-      if (!changed && (want === 0 || el.__laneSide === side)) return false;
+      if (!want) {
+        // a released lane must also drop its side class, even when the value
+        // was already 0: a stale beside-* keeps the !important margin rule on
+        // an element a later pass no longer considers beside anything
+        const had = el.classList.contains("beside-left") || el.classList.contains("beside-right");
+        el.classList.remove("beside-left", "beside-right");
+        el.__laneSide = null;
+        if (!changed) return had;
+        el.__insetX = 0;
+        el.style.setProperty("--lane-x", "0px");
+        return true;
+      }
+      if (!changed && el.__laneSide === side) return false;
       el.__insetX = want;
       el.__laneSide = side;
       el.style.setProperty("--lane-x", want + "px");
@@ -899,6 +911,14 @@
     function setLaneY(el, edge, want) {
       const changed = want !== (el.__insetY || 0);
       el.__need = want;
+      if (!want) {
+        const had = el.classList.contains("beside-top") || el.classList.contains("beside-bottom");
+        el.classList.remove("beside-top", "beside-bottom");
+        if (!changed) return had;
+        el.__insetY = 0;
+        el.style.setProperty("--lane-y", "0px");
+        return true;
+      }
       if (!changed) return false;
       el.__insetY = want;
       el.style.setProperty("--lane-y", want + "px");

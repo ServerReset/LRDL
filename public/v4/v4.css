@@ -47,7 +47,7 @@
 /* the display's type follows the room it actually has: beside the rail it
    steps down a size, so the line keeps its shape instead of just narrowing */
 .v4-hero .display.beside-left, .v4-hero .display.beside-right {
-  font-size: clamp(48px, calc(min(12.4vw, 15.4cqi) - var(--lane-x, 0px) * 0.22), 208px);
+  font-size: clamp(48px, calc(min(12.4vw, 15.4cqi) - var(--lane-x, 0px) * 0.35), 208px);
 }
 .v4-hero .masthead { margin: 0; }
 .v4-hero .display { margin: clamp(10px, 1.4vw, 18px) 0 0; max-width: min(13ch, 100%); }
