@@ -78,7 +78,9 @@
    pointer move is what made the carry feel heavy. It is still glass — just a
    cheaper one — and the full surface returns on drop. */
 .dock.is-floating.is-dragging {
-  background: color-mix(in srgb, var(--white) 48%, transparent);
+  /* in hand it stays a frosted object: a denser fill stands in for the blur
+     (which is dropped while it travels), so it never reads as clear glass */
+  background: color-mix(in srgb, var(--white) 80%, transparent);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow:
@@ -97,7 +99,7 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 /* in hand the bar stays glass: you can see the page through it while it
    travels, which is the point of picking it up */
 .dock.is-floating {
-  background: color-mix(in srgb, var(--white) 54%, transparent);
+  background: color-mix(in srgb, var(--white) 80%, transparent);
   background-image: var(--glass-sheen);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
