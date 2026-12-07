@@ -511,6 +511,19 @@
   });
   define("lrdl-copyfield", (a) => `<div class="v5-copyfield"><input readonly value="${esc(attr(a, "value"))}" aria-label="${esc(attr(a, "label", "Value"))}"><button class="btn btn-ghost" type="button" data-copy="${esc(attr(a, "value"))}" data-copy-done="${esc(attr(a, "done", "Copied"))}">${esc(attr(a, "text", "Copy"))}</button></div>`);
 
+  // ── page patterns ─────────────────────────────────────────────────────
+  define("lrdl-logo", (a) => `<a class="v5-logo" href="${esc(attr(a, "href", "#"))}"><span class="v5-logo-mark" aria-hidden="true">${esc(attr(a, "mark", "◆"))}</span>${esc(attr(a, "text", "LRDL"))}</a>`);
+  define("lrdl-post", (a) => `<article class="v5-post"><div class="v5-post-media"${attr(a, "color") ? ` style="--c:${esc(attr(a, "color"))}"` : ""} aria-hidden="true">${esc(attr(a, "mark", "✦"))}</div><div class="v5-post-body"><div class="v5-post-meta"><span>${esc(attr(a, "date"))}</span><span>${esc(attr(a, "read"))}</span></div><b>${esc(attr(a, "title"))}</b><p>${esc(attr(a, "text"))}</p>${attr(a, "href") ? `<a class="pill" href="${esc(attr(a, "href"))}">${esc(attr(a, "link", "Read"))}</a>` : ""}</div></article>`);
+  define("lrdl-postlist", (a) => `<div class="auto-grid">${pairs(attr(a, "items")).map((r) => `<lrdl-post title="${esc(r[0])}" text="${esc(r[1] || "")}" date="${esc(r[2] || "")}"></lrdl-post>`).join("")}</div>`);
+  define("lrdl-event", (a) => `<div class="v5-event"><div class="v5-event-date"><span>${esc(attr(a, "month"))}</span><b>${esc(attr(a, "day"))}</b></div><div><h3>${esc(attr(a, "title"))}</h3><p>${esc(attr(a, "text"))}</p></div></div>`);
+  define("lrdl-events", (a) => `<div>${pairs(attr(a, "items")).map((r) => `<lrdl-event day="${esc(r[0])}" title="${esc(r[1])}" month="${esc(r[2] || "")}"></lrdl-event>`).join("")}</div>`);
+  define("lrdl-team", (a) => `<div class="v5-team">${pairs(attr(a, "items")).map((r) => `<div class="v5-member">${UI.avatar(r[0], "lg")}<b>${esc(r[0])}</b><span>${esc(r[1] || "")}</span></div>`).join("")}</div>`);
+  define("lrdl-faq", (a) => `<div class="v5-faq">${attr(a, "title") ? `<h3 class="h3">${esc(attr(a, "title"))}</h3>` : ""}<lrdl-accordion items="${esc(attr(a, "items"))}"></lrdl-accordion></div>`);
+  define("lrdl-newsletter", (a) => `<div class="v5-newsletter"><b>${esc(attr(a, "title", "Stay in the loop"))}</b><p>${esc(attr(a, "text"))}</p><div class="v5-nl-row"><lrdl-email label="${esc(attr(a, "label", "Email"))}" name="${esc(attr(a, "name", "email"))}" placeholder="you@example.com"></lrdl-email><lrdl-btn text="${esc(attr(a, "button", "Subscribe"))}"></lrdl-btn></div></div>`);
+  define("lrdl-signin", (a) => `<div class="v5-signin"><b>${esc(attr(a, "title", "Sign in"))}</b><p>${esc(attr(a, "text"))}</p><lrdl-email label="Email" name="email"></lrdl-email><lrdl-password label="Password" name="password"></lrdl-password><lrdl-btn text="${esc(attr(a, "button", "Continue"))}"></lrdl-btn>${attr(a, "note") ? `<lrdl-help text="${esc(attr(a, "note"))}"></lrdl-help>` : ""}</div>`);
+  define("lrdl-statband", (a) => `<div class="v5-statband">${pairs(attr(a, "items")).map((r) => `<div><b>${esc(r[0])}</b><span>${esc(r[1] || "")}</span></div>`).join("")}</div>`);
+  define("lrdl-timeago", (a) => `<time class="v5-time" data-timeago="${esc(attr(a, "at"))}">--</time>`);
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -700,6 +713,19 @@
       const box = document.getElementById(b.getAttribute("data-cancel"));
       if (box && box.hidePopover) box.hidePopover();
     }));
+    // relative time, kept fresh
+    const timeagos = document.querySelectorAll("[data-timeago]");
+    if (timeagos.length) {
+      const paintAgo = () => timeagos.forEach((el) => {
+        const t = new Date(el.getAttribute("data-timeago")).getTime();
+        if (!Number.isFinite(t)) return;
+        const d = Math.max(0, Date.now() - t) / 1000;
+        el.textContent = d < 60 ? "just now" : d < 3600 ? Math.floor(d / 60) + " min ago" : d < 86400 ? Math.floor(d / 3600) + " h ago" : Math.floor(d / 86400) + " d ago";
+        el.setAttribute("datetime", new Date(t).toISOString());
+      });
+      paintAgo();
+      setInterval(paintAgo, 60000);
+    }
     // back to top + share
     document.querySelectorAll("[data-to-top]").forEach((b) => b.addEventListener("click", () => {
       const smooth = !(window.DS && DS.motionOff && DS.motionOff());
