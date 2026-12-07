@@ -171,6 +171,11 @@ html[data-theme="dark"] {
   --pal-accent-deep: #ff9a78;
   --pal-plum: #2a1638;
   --pal-code: #0e0b07;
+  /* the toned surfaces go dark with the page, so ink text stays readable */
+  --tint-mint: #2e5640;
+  --tint-sun: #5c4a22;
+  --tint-sky: #26425c;
+  --tint-rust: #5c2e20;
   color-scheme: dark;
 }
 
@@ -192,6 +197,10 @@ html[data-theme="light"] {
     --pal-ink-soft: #d8d0bf;
     --pal-accent-deep: #ff9a78;
     --pal-plum: #2a1638;
+    --tint-mint: #2e5640;
+    --tint-sun: #5c4a22;
+    --tint-sky: #26425c;
+    --tint-rust: #5c2e20;
     color-scheme: dark;
   }
 }

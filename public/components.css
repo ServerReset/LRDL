@@ -1135,11 +1135,11 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
   background-image: var(--glass-sheen) !important;
   -webkit-backdrop-filter: var(--glass-blur) !important;
   backdrop-filter: var(--glass-blur) !important;
-  color: var(--on-bright);
+  color: var(--ink);
 }
-.stat-rust { background-color: var(--tint-rust) !important; color: var(--on-bright); }
-.stat-sun { background-color: var(--tint-sun) !important; color: var(--on-bright); }
-.stat-sky { background-color: var(--tint-sky) !important; color: var(--on-bright); }
+.stat-rust { background-color: var(--tint-rust) !important; color: var(--ink); }
+.stat-sun { background-color: var(--tint-sun) !important; color: var(--ink); }
+.stat-sky { background-color: var(--tint-sky) !important; color: var(--ink); }
 .sticker {
   background-color: var(--glass) !important;
   background-image: var(--glass-sheen) !important;
