@@ -1577,7 +1577,13 @@
         nav.style.removeProperty("--card-h");
         nav.style.width = "";
         nav.style.height = "";
-        setBox(t.x, t.y);
+        // Re-measure the collapsed bar with the card content gone. A close
+        // can otherwise keep the card's inline size in `pos` (and the card's
+        // height can leave the rail stamped as bare) until the next resize.
+        const barSize = fit();
+        const bt = targetFor(state.edge, barSize.w, barSize.h);
+        pos = { x: bt.x, y: bt.y, w: barSize.w, h: barSize.h };
+        setBox(bt.x, bt.y);
         state.settling = true;
         applyBody();
         state.settling = false;
