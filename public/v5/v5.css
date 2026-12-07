@@ -202,7 +202,13 @@
   lrdl-help:not(:defined),
   lrdl-email:not(:defined),
   lrdl-password:not(:defined),
-  lrdl-number:not(:defined)
+  lrdl-number:not(:defined),
+  lrdl-skip:not(:defined),
+  lrdl-glow:not(:defined),
+  lrdl-json:not(:defined),
+  lrdl-colors:not(:defined),
+  lrdl-sheet:not(:defined),
+  lrdl-copyfield:not(:defined)
 }
 
 /* the hero band */
@@ -703,3 +709,36 @@
 
 .v5-help { display: flex; gap: 8px; margin: 0; font-size: 12.5px; color: var(--ink-soft); }
 .v5-help i { flex: none; width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: 800 10px/1 var(--sans); font-style: normal; }
+
+/* ══ page furniture: glow, json, colors, sheet, copy field ═════════════ */
+.v5-glow {
+  position: fixed; inset: -20% -10% auto -10%; height: 60vh; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(60% 60% at 20% 0%, color-mix(in srgb, var(--sun) 30%, transparent), transparent 70%),
+    radial-gradient(50% 50% at 80% 10%, color-mix(in srgb, var(--mint) 26%, transparent), transparent 70%);
+  filter: blur(10px);
+}
+.v5-json {
+  margin: 0; border: var(--line) solid var(--ink); border-radius: var(--r2);
+  background: var(--glass); padding: 12px 14px;
+  font: 12.5px/1.7 var(--mono); overflow: auto; white-space: pre;
+}
+.v5-json .k { color: var(--rust-ink, #b23a14); font-weight: 700; }
+.v5-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.v5-color { display: grid; gap: 6px; }
+.v5-color i { height: 56px; border: var(--line) solid var(--ink); border-radius: var(--r1); background: var(--c); box-shadow: var(--shadow-xs); }
+.v5-color b { font: 700 12px/1.2 var(--sans); }
+.v5-color span { font: 600 10.5px/1 var(--mono); opacity: 0.6; }
+.v5-sheet {
+  position: fixed; inset: auto 0 0 0; margin: 0 auto;
+  width: min(620px, 100%); max-width: 100%;
+  border-radius: var(--r4) var(--r4) 0 0; border-bottom: 0;
+}
+.v5-sheet[open] { animation: v5-up 0.28s var(--ease); }
+@keyframes v5-up { from { transform: translateY(24px); opacity: 0.6; } }
+.v5-copyfield { display: flex; gap: 8px; align-items: center; }
+.v5-copyfield input {
+  flex: 1; min-width: 0; font: 12.5px/1 var(--mono);
+  padding: 10px 12px; border: var(--line) solid var(--ink);
+  border-radius: var(--r1); background: var(--glass-strong); color: var(--ink);
+}

@@ -491,6 +491,26 @@
   define("lrdl-password", (a) => UI.field({ id: attr(a, "id"), label: attr(a, "label", "Password"), name: attr(a, "name"), type: "password", value: attr(a, "value"), placeholder: attr(a, "placeholder"), hint: attr(a, "hint"), required: has(a, "required") }));
   define("lrdl-number", (a) => UI.field({ id: attr(a, "id"), label: attr(a, "label"), name: attr(a, "name"), type: "number", value: attr(a, "value"), placeholder: attr(a, "placeholder"), hint: attr(a, "hint") }));
 
+  // ── page furniture ───────────────────────────────────────────────────
+  define("lrdl-skip", (a) => `<a class="skip" href="${esc(attr(a, "href", "#main"))}">${esc(attr(a, "text", "Skip to content"))}</a>`);
+  define("lrdl-glow", () => `<div class="v5-glow" aria-hidden="true"></div>`);
+  define("lrdl-json", (a) => {
+    let pretty = String(attr(a, "text"));
+    try { pretty = JSON.stringify(JSON.parse(pretty), null, Number(attr(a, "indent")) || 2); } catch (_) {}
+    const lines = pretty.split("\n").map((line) => {
+      const m = line.match(/^(\s*)("(?:[^"\\]|\\.)*")(\s*:)(.*)$/);
+      return m ? `${m[1]}<span class="k">${esc(m[2])}</span>${m[3]}${esc(m[4])}` : esc(line);
+    });
+    return `<pre class="v5-json" aria-label="${esc(attr(a, "label", "JSON"))}">${lines.join("\n")}</pre>`;
+  });
+  define("lrdl-colors", (a) => `<div class="v5-colors">${pairs(attr(a, "items")).map((r) => `<div class="v5-color"><i style="--c:${esc(r[0])}"></i><b>${esc(r[1] || r[0])}</b><span>${esc(r[0])}</span></div>`).join("")}</div>`);
+  define("lrdl-sheet", (a, kids) => {
+    const id = attr(a, "id") || "v5-sheet-" + Math.random().toString(36).slice(2, 8);
+    return `<button class="btn" type="button" data-open-dialog="${esc(id)}">${esc(attr(a, "text", "Open"))}</button>`
+      + `<dialog class="v5-dialog v5-sheet" id="${esc(id)}"><form method="dialog"><h3>${esc(attr(a, "title"))}</h3>${kids}<div class="cluster"><button class="btn">Close</button></div></form></dialog>`;
+  });
+  define("lrdl-copyfield", (a) => `<div class="v5-copyfield"><input readonly value="${esc(attr(a, "value"))}" aria-label="${esc(attr(a, "label", "Value"))}"><button class="btn btn-ghost" type="button" data-copy="${esc(attr(a, "value"))}" data-copy-done="${esc(attr(a, "done", "Copied"))}">${esc(attr(a, "text", "Copy"))}</button></div>`);
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
