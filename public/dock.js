@@ -1102,17 +1102,21 @@
       dodgeUntil = performance.now() + ms;
       root.classList.add("lrdl-dodge-anim");
       layoutAlong(true);
-      const wrap = document.querySelector(".wrap");
-      const fromW = wrapAnimFrom || (wrap ? wrap.getBoundingClientRect().width : 0);
+      // every section has its own .wrap: animate the whole page column, not
+      // just the first one, or a side <-> top move would jump 54px per section
+      const wraps = [...document.querySelectorAll(".wrap")];
+      const fromW = wrapAnimFrom || (wraps[0] ? wraps[0].getBoundingClientRect().width : 0);
       wrapAnimFrom = 0;
-      if (wrap && fromW) {
-        const toW = wrap.getBoundingClientRect().width;
-        if (Math.abs(toW - fromW) > 0.5) {
-          if (wrap.__wrapAnim) { try { wrap.__wrapAnim.cancel(); } catch (_) {} }
-          wrap.__wrapAnim = wrap.animate([{ width: fromW + "px" }, { width: toW + "px" }],
+      if (fromW && !state.skipWrapAnim) {
+        wraps.forEach((w) => {
+          const toW = w.getBoundingClientRect().width;
+          if (Math.abs(toW - fromW) <= 0.5) return;
+          if (w.__wrapAnim) { try { w.__wrapAnim.cancel(); } catch (_) {} }
+          w.__wrapAnim = w.animate([{ width: fromW + "px" }, { width: toW + "px" }],
             { duration: ms, easing: M.soft });
-          wrap.__wrapAnim.onfinish = () => { if (wrap.__wrapAnim) wrap.__wrapAnim = null; };
-        }
+          const anim = w.__wrapAnim;
+          anim.onfinish = () => { if (w.__wrapAnim === anim) w.__wrapAnim = null; };
+        });
       }
       clearTimeout(dodgeSettleTimer);
       // two settle passes: one when the guard window closes, one after the
