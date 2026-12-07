@@ -1725,8 +1725,11 @@
         nav.dataset.edge = edge;
         return false;
       }
-      cancelShapeAnim();
+      // the *painted* size, which may be a morph already in flight
       const before = nav.getBoundingClientRect();
+      const curW = parseFloat(getComputedStyle(nav).width) || pos.w;
+      const curH = parseFloat(getComputedStyle(nav).height) || pos.h;
+      cancelShapeAnim();
       const size = measureBarFor(edge);
       const w = Math.min(size.w, viewport().w - 12);
       const h = Math.min(size.h, viewport().h - 12);
@@ -1748,18 +1751,23 @@
       nav.classList.remove("no-anim");
       moveHighlight(activeNow(), true);
       if (animate && !DS.motionOff()) {
+        // One spring on the shell, centred on the pointer: width and height
+        // travel together (so the aspect ratio actually morphs), and equal
+        // negative margins keep the centre fixed while the flex content
+        // reflows inside it — icons spread, labels collapse, subs fade.
         nav.classList.add("is-shape-morphing");
-        // in hand, only the *size* morphs: the position must keep following
-        // the finger, which it cannot do if an animation owns the transform
-        const frames = drag
-          ? [{ width: before.width + "px", height: before.height + "px" }, { width: w + "px", height: h + "px" }]
-          : [{ width: before.width + "px", height: before.height + "px", transform: `translate(${before.left}px, ${before.top}px)` },
-             { width: w + "px", height: h + "px", transform: `translate(${nx}px, ${ny}px)` }];
-        shapeAnim = nav.animate(frames, { duration: 240, easing: M.soft, fill: "both" });
+        const mLeft = (w - curW) / 2;
+        const mTop = (h - curH) / 2;
+        shapeAnim = nav.animate([
+          { width: curW + "px", height: curH + "px", marginLeft: mLeft + "px", marginTop: mTop + "px" },
+          { width: w + "px", height: h + "px", marginLeft: "0px", marginTop: "0px" },
+        ], { duration: 440, easing: M.soft, fill: "both" });
         shapeAnim.onfinish = () => {
           if (shapeAnim) { try { shapeAnim.cancel(); } catch (_) {} }
           shapeAnim = null;
           nav.classList.remove("is-shape-morphing");
+          nav.style.removeProperty("margin-left");
+          nav.style.removeProperty("margin-top");
         };
       }
       // keep the drag math continuous: the bar's new origin is the reference

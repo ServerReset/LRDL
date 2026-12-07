@@ -201,9 +201,17 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 
 /* vertical rail: icon-only, slim (no decorative ring — only the active gets the circle) */
 .dock.is-vertical { --dock-pad: 5px; --dock-item: 40px; }
-.dock.is-vertical .dock-text { display: none; }
+.dock-text {
+  display: inline-block; overflow: hidden; white-space: nowrap;
+  max-width: 260px; opacity: 1;
+  transition: max-width 0.34s var(--bounce-soft), opacity 0.2s var(--ease),
+    margin 0.3s var(--bounce-soft);
+}
+.dock.is-vertical .dock-text {
+  max-width: 0; opacity: 0; margin-left: 0; margin-right: 0;
+}
 .dock.is-vertical .dock-link, .dock.is-vertical .dock-gear,
-.dock.is-vertical .dock-contents {
+.dock.is-vertical .dock-contents { gap: 0;
   width: var(--dock-item, 40px); height: var(--dock-item, 40px);
   min-width: var(--dock-item, 40px); min-height: var(--dock-item, 40px);
   padding: 0; border-radius: 50%; background: transparent;
