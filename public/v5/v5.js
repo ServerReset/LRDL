@@ -268,7 +268,7 @@
   define("lrdl-integration", (a) => UI.integration({ key: attr(a, "key"), service: attr(a, "service"), icon: attr(a, "icon"), title: attr(a, "title"), value: attr(a, "value"), detail: attr(a, "detail"), state: attr(a, "state"), href: attr(a, "href") }));
   define("lrdl-pager", (a) => UI.pager({ pages: Number(attr(a, "pages")) || 5, page: Number(attr(a, "page")) || 1, label: attr(a, "label", "Pages") }));
   define("lrdl-crumbs", (a) => UI.crumbs({ items: list(attr(a, "items")) }));
-  define("lrdl-spark", (a) => UI.spark({ values: list(a.getAttribute("values") || "").join(",").split(",").filter(Boolean), label: attr(a, "label", "Trend") }));
+  define("lrdl-spark", (a) => UI.spark({ values: String(attr(a, "values") || "").split(",").filter(Boolean), label: attr(a, "label", "Trend") }));
   define("lrdl-bars", (a) => UI.bars({ values: String(attr(a, "values") || "").split(",").filter(Boolean), label: attr(a, "label", "Bars") }));
   define("lrdl-donut", (a) => UI.donut({ value: Number(attr(a, "value")) || 0, max: Number(attr(a, "max")) || 100, label: attr(a, "label"), unit: attr(a, "unit", "%") }));
   define("lrdl-counter", (a) => UI.counter({ value: attr(a, "value", "0"), label: attr(a, "label"), note: attr(a, "note") }));
