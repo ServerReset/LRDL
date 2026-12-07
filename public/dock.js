@@ -1721,7 +1721,7 @@
     // Shape flips are a rAF morph, not a keyframe: each frame resizes the
     // shell and re-centres it on the pointer, so the bar stays under the finger
     // and its centre never jumps when the box starts at the other size.
-    let shapeAnim = null, morphGhostEl = null, barFadeTimer = 0, barClearTimer = 0;
+    let shapeAnim = null;
     // a cancelled shape morph leaves the bar faded and flagged: the next
     // placement must restore it or the bar renders as an empty pill
     function settleMorph() {
@@ -1746,47 +1746,6 @@
     // pointer. The size comes from the clone probe; the shell is animated with
     // one WAAPI spring (size + position), and the drag reference is rebased so
     // the bar stays under the finger.
-    // The old bar dissolves into the new one while the shell springs to the
-    // other aspect: a clone keeps the labels/icons you are leaving, the live
-    // content fades in inside the morphing shell. Blending one full bar into
-    // the other avoids the "empty capsule" frame a size-only morph produces.
-    function morphGhost(w, h, curW, curH) {
-      if (morphGhostEl) { try { morphGhostEl.remove(); } catch (_) {} morphGhostEl = null; }
-      const g = nav.cloneNode(true);
-      g.removeAttribute("id");
-      g.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-      g.classList.add("dock-ghost");
-      g.setAttribute("aria-hidden", "true");
-      g.style.pointerEvents = "none";
-      g.style.zIndex = "89";
-      g.style.left = "0px";
-      g.style.top = "0px";
-      g.style.width = curW + "px";
-      g.style.height = curH + "px";
-      g.style.marginLeft = "0px";
-      g.style.marginTop = "0px";
-      document.body.appendChild(g);
-      morphGhostEl = g;
-      // The outgoing bar takes the same spring to the new aspect, centred on
-      // the pointer, with its *old* labels/icons reflowing inside it, and
-      // fades as the new content arrives. It fills the shell at every frame.
-      const a = g.animate([
-        { width: curW + "px", height: curH + "px", marginLeft: "0px", marginTop: "0px", opacity: 1 },
-        { width: w + "px", height: h + "px", marginLeft: ((curW - w) / 2) + "px", marginTop: ((curH - h) / 2) + "px", opacity: 0 },
-      ], { duration: 440, easing: M.soft, fill: "both" });
-      const done = () => { if (morphGhostEl === g) morphGhostEl = null; try { g.remove(); } catch (_) {} };
-      a.onfinish = done;
-      setTimeout(done, 520);
-      if (bar) {
-        clearTimeout(barFadeTimer);
-        bar.style.transition = "opacity 0.24s var(--ease)";
-        bar.style.opacity = "0";
-        barFadeTimer = setTimeout(() => { if (bar) bar.style.opacity = "1"; }, 90);
-        clearTimeout(barClearTimer);
-        barClearTimer = setTimeout(() => { if (bar) { bar.style.transition = ""; bar.style.opacity = ""; } }, 520);
-      }
-    }
-
     function orientTo(edge, animate) {
       if (!edge) { nav.dataset.edge = state.edge; return false; }
       const vertical = isVertical(edge);
@@ -1812,7 +1771,6 @@
         nav.style.setProperty("--dock-item", size.item + "px");
         return false;
       }
-      if (animate && !DS.motionOff()) morphGhost(w, h, curW, curH);
       cancelShapeAnim();
       nav.dataset.edge = edge;
       nav.classList.toggle("is-vertical", vertical);

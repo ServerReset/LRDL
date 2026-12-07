@@ -88,8 +88,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const ops = [...new Set(morph.map((x) => x[3]))];
   P('the shell travels through intermediate widths', Math.max(...ws2) - Math.min(...ws2) > 200 && new Set(ws2).size >= 4, { widths: [...new Set(ws2)].slice(0, 10) });
   P('and through intermediate heights: the aspect actually morphs', Math.max(...hs) - Math.min(...hs) > 100 && new Set(hs).size >= 4, { heights: [...new Set(hs)].slice(0, 10) });
-  P('the outgoing bar is a visible ghost during the blend', ghosts >= 2, { frames: ghosts });
-  P('the incoming content fades in', ops.includes('0') && ops.includes('1'), { ops: ops.slice(0, 5) });
+  P('the morph is the real bar, with no crossfade ghost', ghosts === 0, { frames: ghosts });
+  P('the content is never faded', ops.every((o) => o === '1'), { ops: ops.slice(0, 5) });
   P('the page has already reserved the bottom band', parseFloat(atBottom.barH) > 20 && parseFloat(atBottom.padBottom) > 20, atBottom);
   await mouse('pointerup', 920, 740); await sleep(900);
   const droppedBottom = await read();
