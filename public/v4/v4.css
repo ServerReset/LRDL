@@ -69,7 +69,9 @@ html .v4-hero .masthead, html .v4-hero .display, html .v4-hero .lede, html .v4-h
   .v4-hero .v4-hero-eyebrow { grid-column: 1 / -1; grid-row: 1; }
   .v4-hero .display { grid-column: 1 / -1; grid-row: 2; max-width: none; }
   .v4-hero .lede { grid-column: 1; grid-row: 3; margin: 20px 0 0; }
-  .v4-hero .hero-foot { grid-column: 2; grid-row: 3; margin: 20px 0 0; justify-self: end; }
+  /* the shared .hero-foot is a two-column copy/facts grid; the v4 opener
+     holds only the actions, so drop that grid and let it size to them */
+  .v4-hero .hero-foot { grid-column: 2; grid-row: 3; display: flex; margin: 20px 0 0; width: max-content; justify-self: end; }
   .v4-hero .hero-foot .cluster { justify-content: flex-end; }
 }
 
