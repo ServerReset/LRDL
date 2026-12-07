@@ -47,14 +47,37 @@ html .v4-hero .masthead, html .v4-hero .display, html .v4-hero .lede, html .v4-h
 /* the display's type follows the room it actually has: beside the rail it
    steps down a size, so the line keeps its shape instead of just narrowing */
 .v4-hero .display.beside-left, .v4-hero .display.beside-right {
-  font-size: clamp(48px, calc(min(12.4vw, 15.4cqi) - var(--lane-x, 0px) * 0.35), 208px);
+  font-size: clamp(40px, calc(min(7.4vw, 8.8cqi) - var(--lane-x, 0px) * 0.18), 124px);
 }
 .v4-hero .masthead { margin: 0; }
-.v4-hero .display { margin: clamp(10px, 1.4vw, 18px) 0 0; max-width: min(13ch, 100%); }
-.v4-hero .lede { margin: clamp(14px, 2vw, 22px) 0 0; font-size: clamp(17px, 1.6vw, 21px); max-width: 46ch; }
-.v4-hero .hero-foot { margin-top: clamp(20px, 3vw, 34px); }
+.v4-hero .display { margin: clamp(8px, 1vw, 14px) 0 0; max-width: min(15ch, 100%); }
+.v4-hero .lede { margin: clamp(14px, 1.6vw, 20px) 0 0; font-size: clamp(16px, 1.15vw, 18px); max-width: 52ch; }
+.v4-hero .hero-foot { margin-top: clamp(18px, 2.2vw, 28px); }
 .v4-hero .hero-foot .metrics { margin-top: 0; }
 @media (max-width: 700px) { .v4-hero .display { max-width: none; } }
+
+/* desktop opener: the headline owns the width, then the lead and the actions
+   share one horizontal band under it. No stacked mobile hero. */
+@media (min-width: 1100px) {
+  .v4-hero { padding-top: clamp(24px, 2.6vw, 40px); }
+  .v4-hero-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(32px, 4vw, 64px);
+    align-items: end;
+  }
+  .v4-hero .v4-hero-eyebrow { grid-column: 1 / -1; grid-row: 1; }
+  .v4-hero .display { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  .v4-hero .lede { grid-column: 1; grid-row: 3; margin: 20px 0 0; }
+  .v4-hero .hero-foot { grid-column: 2; grid-row: 3; margin: 20px 0 0; justify-self: end; }
+  .v4-hero .hero-foot .cluster { justify-content: flex-end; }
+}
+
+/* the marquee is a rule, not a second headline */
+@media (min-width: 900px) {
+  .marquee-track > .mq-set span { font-size: clamp(20px, 2.1vw, 29px); padding: 8px 16px; }
+  .mq-set span { font-size: clamp(20px, 2.1vw, 29px); padding: 8px 16px; }
+}
 
 .v4-link { text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
@@ -163,3 +186,41 @@ section[id] { scroll-margin-top: 112px; }
    narrower column, so the whole page reflows with an animation instead of a
    snap when the bar moves from a side to an edge */
 /* the reflow animation moves the words and components themselves */
+
+
+/* six stickers read as two rows of three, never a 4 + 2 orphan row */
+@media (min-width: 1100px) {
+  #work .auto-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #work .sticker { min-height: clamp(190px, 15vw, 230px); }
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  #work .auto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── the parts library is grouped, not one 30-card wall ──────────────────
+   Each group is a small headed band with its own natural column count, so
+   surfaces read as surfaces and controls read as controls instead of the
+   whole set sharing one ragged auto-fit grid. */
+#parts .group { margin-top: 30px; }
+#parts .group:first-of-type { margin-top: 0; }
+#parts .group-head { margin: 0 0 12px; }
+#parts .group-title { font-size: 17px; font-weight: 800; }
+#parts .group-meta { font-size: 9px; }
+#parts .group .auto-grid { gap: clamp(14px, 1.3vw, 20px); }
+@media (min-width: 1100px) {
+  #parts .group[data-cols="2"] .auto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #parts .group[data-cols="3"] .auto-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* a tall stat card reads as a number plate: the value sits in the middle of
+   the surface, not stranded at the top of the stretched grid cell */
+#parts .stat { display: flex; flex-direction: column; justify-content: center; }
+
+/* four live integrations are two rows of two on a laptop and one row of four
+   on a wide screen; the two charts are full-width rows at the same widths */
+@media (min-width: 1100px) {
+  #live .auto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1700px) {
+  #live .auto-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

@@ -2,7 +2,7 @@
    site places on a page. Loaded after base.css (uses its tokens). */
 
 /* ── section: the vertical rhythm of a page ───────────────────────────── */
-.section { padding: clamp(56px, 7vw, 104px) 0 0; }
+.section { padding: clamp(40px, 4.4vw, 64px) 0 0; }
 .section > .wrap { position: relative; }
 
 /* A section opens like a chapter: a rule, a huge index, the title and the lead.
@@ -15,16 +15,16 @@
   column-gap: clamp(18px, 2.6vw, 34px);
   row-gap: 8px;
   align-items: start;
-  padding: clamp(16px, 2vw, 22px) 0 clamp(22px, 3vw, 34px);
+  padding: clamp(14px, 1.6vw, 20px) 0 clamp(18px, 2vw, 26px);
   border-top: 2px solid var(--ink);
   border-bottom: 2px solid var(--ink);
-  margin-bottom: clamp(30px, 4vw, 50px);
+  margin-bottom: clamp(22px, 2.4vw, 34px);
 }
 .section-no {
   grid-row: 1 / span 3;
   font-family: var(--serif);
   font-weight: 700;
-  font-size: clamp(58px, min(7.6vw, 9cqi), 104px);
+  font-size: clamp(40px, min(4.2vw, 5.2cqi), 60px);
   line-height: 0.74;
   letter-spacing: -0.06em;
   color: var(--rust);
@@ -38,8 +38,8 @@
   font: 800 9.5px/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase;
 }
 .section-head .kicker::before { content: ""; width: 26px; height: 2px; background: var(--rust); }
-.section-head .h2 { font-size: clamp(40px, min(5.4vw, 6.6cqi), 74px); margin-top: 8px; }
-.section-lead { margin: 12px 0 0; max-width: 48ch; color: var(--ink-soft); font-size: clamp(16px, 1.5vw, 19px); line-height: 1.45; }
+.section-head .h2 { font-size: clamp(30px, min(3.4vw, 4.2cqi), 50px); margin-top: 8px; }
+.section-lead { margin: 12px 0 0; max-width: 46ch; color: var(--ink-soft); font-size: clamp(15px, 1.15vw, 17px); line-height: 1.5; }
 .section-note { grid-column: 2; margin: 0; max-width: 38ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
 .section-head .btn { grid-column: 2; justify-self: start; }
 @container page (min-width: 900px) {
@@ -66,14 +66,47 @@
 /* Let the content use very wide screens instead of stranding it in a column.
    Two steps: a big desktop gets a wide page, a 4K-class screen gets the room
    it paid for, and the rhythm opens up with it. */
-@media (min-width: 1600px) {
-  .section { padding-top: clamp(72px, 6.2vw, 128px); }
-  .section-head { margin-bottom: clamp(38px, 4.4vw, 64px); }
-  .auto-grid { gap: clamp(18px, 1.5vw, 28px); }
-  .section-no { font-size: clamp(64px, min(7.4vw, 8.6cqi), 124px); }
-  .section-head .h2 { font-size: clamp(46px, min(5.2vw, 6.2cqi), 88px); }
-  .section-lead { font-size: clamp(17px, 1.3vw, 21px); max-width: 52ch; }
-  .metrics { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+/* ── desktop: the section head is a column beside its demos ─────────────
+   A desktop page is wide, so the heading does not sit on top of the content
+   as a giant banner. The number, kicker, title and lead become a sticky left
+   column; the demos take the rest of the row. The type is deliberately
+   smaller than the old fluid scale, so a 1440 screen shows content, not a
+   poster. */
+@media (min-width: 1100px) {
+  .section:not(.v4-hero) > .wrap {
+    display: grid;
+    grid-template-columns: minmax(218px, 288px) minmax(0, 1fr);
+    column-gap: clamp(32px, 3.4vw, 58px);
+    align-items: start;
+    border-top: 2px solid var(--ink);
+    padding-top: clamp(18px, 1.8vw, 26px);
+  }
+  .section:not(.v4-hero) > .wrap > .section-head {
+    position: sticky;
+    top: calc(18px + var(--dock-clear-top, 0px));
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    row-gap: 0;
+  }
+  .section-head .section-no {
+    display: block;
+    padding: 0 0 10px;
+    font-size: clamp(36px, min(3.2vw, 4.2cqi), 52px);
+    line-height: 0.78;
+  }
+  .section-head .section-main { display: block; min-width: 0; }
+  .section-head .h2 { margin-top: 6px; font-size: clamp(26px, min(2.7vw, 3.4cqi), 42px); line-height: 1.02; }
+  .section-lead { max-width: 34ch; margin-top: 10px; font-size: 15.5px; }
+  .section-note { max-width: 32ch; margin-top: 12px; font-size: 13.5px; justify-self: start; text-align: left; }
+  .section-head .btn { justify-self: start; }
+  .section:not(.v4-hero) > .wrap > .stack {
+    grid-column: 2;
+    min-width: 0;
+    gap: clamp(24px, 2.2vw, 34px);
+  }
+  .metrics { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 }
 
 /* ── tags: the coloured interest/label pills ──────────────────────────── */

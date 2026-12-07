@@ -1801,11 +1801,15 @@
       layoutAlong(true);
       DS.haptic([10, 20, 10]);
     }
+    // the frame the gesture started in (cached: no style reads per move)
+    function dragFrame() {
+      if (drag && drag.vw) return { s: drag.ins, vw: drag.vw, vh: drag.vh };
+      return { s: insets(), vw: viewport().w, vh: viewport().h };
+    }
     // centre the bar on the pointer, with the grab offset it was picked up
     // with, kept inside the viewport
     function placeInHand(e) {
-      const s = insets();
-      const { w: vw, h: vh } = viewport();
+      const { s, vw, vh } = dragFrame();
       const hw = pos.w / 2, hh = pos.h / 2;
       const x = clamp(e.clientX - drag.gx, hw + 8 + s.l, Math.max(hw + 8 + s.l, vw - hw - 8 - s.r));
       const y = clamp(e.clientY - drag.gy, hh + 8 + s.t, Math.max(hh + 8 + s.t, vh - hh - 8 - s.b));
@@ -1816,8 +1820,7 @@
 
     /* ── gestures ──────────────────────────────────────────────────── */
     function chooseEdge(x, y) {
-      const s = insets();
-      const { w: vw, h: vh } = viewport();
+      const { s, vw, vh } = dragFrame();
       const gaps = {
         top: y - s.t,
         bottom: vh - s.b - y,
@@ -1836,6 +1839,12 @@
       drag.moved = true;
       cancelSnap();
       cancelShapeAnim();
+      // The page's safe insets and viewport size cannot change during a
+      // pointer gesture. Reading them per move meant a getComputedStyle on
+      // every frame, which is the expensive part of carrying the bar.
+      drag.ins = insets();
+      drag.vw = viewport().w;
+      drag.vh = viewport().h;
       state.dragging = true;
       floatOn(e);
       nav.classList.add("is-dragging");

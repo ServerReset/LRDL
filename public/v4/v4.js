@@ -160,6 +160,14 @@
         heading: !hasHero && secNo === 1 ? "h1" : "h2",
       });
     },
+    group(a, kids) {
+      const cols = a.cols || "3";
+      return `<section class="group" data-cols="${esc(cols)}">`
+        + `<div class="group-head"><span class="group-no" aria-hidden="true"></span>`
+        + `<h3 class="group-title">${esc(a.title || "")}</h3><span class="group-rule"></span>`
+        + (a.meta ? `<span class="group-meta">${esc(a.meta)}</span>` : "") + `</div>`
+        + `<div class="auto-grid">${kids || ""}</div></section>`;
+    },
     stack(a, kids) { return `<div class="stack${flag(a, "tight") ? " tight" : ""}">${kids}</div>`; },
     row(a, kids) { return `<div class="cluster">${kids}</div>`; },
     grid(a, kids) { return `<div class="auto-grid">${kids}</div>`; },

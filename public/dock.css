@@ -69,6 +69,19 @@
     0 28px 54px -20px color-mix(in srgb, var(--ink) 50%, transparent),
     0 60px 110px -44px color-mix(in srgb, var(--ink) 40%, transparent);
 }
+
+/* While it is actually travelling, the bar trades some of its glass blur and
+   its four-layer shadow for speed: a 40px backdrop blur repainted on every
+   pointer move is what made the carry feel heavy. It is still glass — just a
+   cheaper one — and the full surface returns on drop. */
+.dock.is-floating.is-dragging {
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--ink) 18%, transparent),
+    0 14px 30px -12px color-mix(in srgb, var(--ink) 42%, transparent);
+  will-change: transform, width, height;
+}
 /* scrolling: the paper moves under it, so the bar lifts a little */
 .dock.is-scrolling { --lift: 1.012; }
 /* a real pointer over it gets a hair more lift — the object leans toward you */

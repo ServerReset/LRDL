@@ -48,8 +48,8 @@ html, body { -webkit-tap-highlight-color: transparent; }
   /* the column shrinks when the dock reserves a lane; type follows the
      column (cqi) instead of the viewport, so the hero scales instead of
      collapsing to one word per line */
-  font-size: clamp(56px, min(12.4vw, 15.4cqi), 208px);
-  line-height: 0.82;
+  font-size: clamp(44px, min(7.4vw, 8.8cqi), 124px);
+  line-height: 0.86;
   letter-spacing: -0.045em;
   margin: 0;
   text-wrap: balance;
