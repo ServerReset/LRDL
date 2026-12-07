@@ -224,3 +224,8 @@ section[id] { scroll-margin-top: 112px; }
 @media (min-width: 1700px) {
   #live .auto-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* four things in a grid read as two pairs, not a 3 + 1 orphan row */
+@media (min-width: 1100px) {
+  .section .auto-grid[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

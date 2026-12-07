@@ -170,7 +170,7 @@
     },
     stack(a, kids) { return `<div class="stack${flag(a, "tight") ? " tight" : ""}">${kids}</div>`; },
     row(a, kids) { return `<div class="cluster">${kids}</div>`; },
-    grid(a, kids) { return `<div class="auto-grid">${kids}</div>`; },
+    grid(a, kids, n) { return `<div class="auto-grid" data-n="${n && n.children ? n.children.length : ""}">${kids}</div>`; },
     box(a, kids) { return panel(a, kids); },
     panel(a, kids) { return panel(a, kids); },
     card(a, kids) {
