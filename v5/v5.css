@@ -1,0 +1,10 @@
+/* LRDL v5 — page glue for the custom-element components. The look lives in
+   tokens.css + base.css + layout.css + components.css; this file only adds the
+   small bits a one-line page needs (the section rhythm and the card shadow). */
+.v5-page { padding: clamp(40px, 4vw, 64px) 0; }
+.v5-page .wrap { max-width: var(--wrap); margin-inline: auto; padding-inline: 20px; }
+#app .panel, #app .sticker, #app .callout, #app .code, #app .table-wrap,
+#app .photo-tile, #app .media-player, #app .file-viewer, #app .stat,
+#app .cta, #app .empty-state, #app .steps, #app .carousel-slide,
+#app .metrics { box-shadow: 6px 6px 0 var(--ink); }
+#app .panel:hover, #app .sticker:hover { box-shadow: 10px 10px 0 var(--ink); }
