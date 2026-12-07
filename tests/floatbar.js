@@ -51,7 +51,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('it floats and follows the pointer', held.float === true && held.drag === true, held);
   P('it shows the real shape of the edge it would drop on', held.v === (held.edge === 'left' || held.edge === 'right'), held);
   const movedAway = Math.abs(held.x - start.x) > 20 || Math.abs(held.y - start.y) > 20;
-  P('the body moved with the finger', movedAway, { from: [start.x, start.y], to: [held.x, held.y] });
+  P('the bar stays at the edge it would drop on while you choose', Math.abs(held.x - start.x) <= 2 && Math.abs(held.y - start.y) <= 2, { from: [start.x, start.y], to: [held.x, held.y] });
 
   // ── drag into the left edge: the shape flips to the rail ────────
   const tx = 30, ty = 450;
@@ -59,7 +59,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await sleep(400);
   const rail = await box();
   P('over the left edge the bar becomes the vertical rail', rail.v === true, rail);
-  P('the rail keeps its centre under the finger', Math.abs((rail.x + rail.w / 2) - tx) < 70 && Math.abs((rail.y + rail.h / 2) - ty) < 70, { rail: [rail.x, rail.y, rail.w, rail.h], pointer: [tx, ty] });
+  P('the rail sits in the left slot, not under the pointer', Math.abs(rail.x - 14) <= 4 && Math.abs((rail.y + rail.h / 2) - 450) < 100, { rail: [rail.x, rail.y, rail.w, rail.h], pointer: [tx, ty] });
   P('the rail is the measured rail size, not the bar size', rail.w < start.w && rail.h > start.h, { bar: [start.w, start.h], rail: [rail.w, rail.h] });
   P('the page is already laid out for the left edge', (await ev("document.body.dataset.edge")) === 'left' && (await ev("document.body.dataset.lrdlSide")) === 'left');
 
