@@ -16,13 +16,13 @@
   display: flex; flex-direction: column; align-items: stretch; gap: 3px;
   padding: var(--dock-pad, 7px); border-radius: var(--pill); width: max-content;
   max-width: calc(100% - 16px);
-  /* The dock is the one element that moves over a page full of infinite
-     animations. A live backdrop blur over it makes Chromium repaint the whole
-     page every frame (measured: 60fps -> 20fps with a rail on screen), so the
-     bar uses a translucent paper fill instead of a frosted filter. The cards
-     still use real glass; they do not move. */
-  background: color-mix(in srgb, var(--white) 90%, transparent);
+  /* Frosted glass, with a short blur: 14px is enough to read as glass and is
+     a fraction of the cost of the 40px card blur. The filter is dropped the
+     moment the bar is carried (below), where it would repaint every frame. */
+  background: color-mix(in srgb, var(--white) 58%, transparent);
   background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
   border: 2px solid var(--ink);
   /* a warm, layered elevation: contact line, near shadow, mid and a wide
      ambient wash — four depths, not one flat drop shadow */
@@ -78,7 +78,9 @@
    pointer move is what made the carry feel heavy. It is still glass — just a
    cheaper one — and the full surface returns on drop. */
 .dock.is-floating.is-dragging {
-  background: color-mix(in srgb, var(--white) 84%, transparent);
+  background: color-mix(in srgb, var(--white) 48%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow:
     0 1px 1px color-mix(in srgb, var(--ink) 18%, transparent),
     0 14px 30px -12px color-mix(in srgb, var(--ink) 42%, transparent);
@@ -95,8 +97,10 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 /* in hand the bar stays glass: you can see the page through it while it
    travels, which is the point of picking it up */
 .dock.is-floating {
-  background: color-mix(in srgb, var(--white) 82%, transparent);
+  background: color-mix(in srgb, var(--white) 54%, transparent);
   background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .dock.is-morphing { overflow: hidden; }
 
@@ -253,12 +257,16 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
    cast behind it and the page under it is never clipped away. */
 .dock.is-expanded {
   display: block; padding: 0; gap: 0; overflow: hidden; cursor: default;
+  contain: layout paint;
   border-radius: var(--r4);
   /* one paper surface on the shell itself: it covers every frame of the grow/
      shrink, so there is never a transparent stripe beside the card while the
      old fixed-size glass layer waited at the final box */
-  background: color-mix(in srgb, var(--white) 93%, transparent);
+  background: color-mix(in srgb, var(--white) 62%, transparent);
   background-image: var(--glass-sheen);
+  /* no live blur while the shell grows or shrinks: a backdrop filter over a
+     width/height animation is the expensive part of the open/close. It comes
+     back the moment the card has settled, and leaves again for the close. */
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow:
@@ -268,11 +276,23 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
     0 52px 90px -30px color-mix(in srgb, var(--ink) 38%, transparent);
 }
 /* the outline is a denser read: a touch more paper, same shell surface */
-.dock.is-expanded[data-mode="outline"] { background: color-mix(in srgb, var(--paper) 94%, transparent); }
+.dock.is-expanded[data-mode="outline"] { background: color-mix(in srgb, var(--paper) 66%, transparent); }
+/* the frosted card, once it is not animating */
+.dock.is-expanded.is-settled:not(.is-closing) {
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
 
 /* the contents is a dense list: a touch more paper so the chapter rail stays
    readable over whatever is behind it */
 .dock.is-expanded[data-mode="outline"] .outline-now { background: var(--paper); }
+/* while the card is open the bar is hidden behind it: morphing every link's
+   padding/min-width for 0.34s is layout the reader never sees. The shell is
+   the animation; the bar snaps and is measured at its final shape. */
+.dock.is-expanded .dock-link, .dock.is-expanded .dock-gear,
+.dock.is-expanded .dock-contents, .dock.is-expanded .dock-text {
+  transition-duration: 0s;
+}
 .dock.is-expanded .dock-bar {
   position: absolute; left: 7px; top: 7px; width: max-content;
   opacity: 0; pointer-events: none;

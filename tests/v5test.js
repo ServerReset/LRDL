@@ -35,7 +35,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     skeleton:a.querySelectorAll('.skeleton').length, avatars:a.querySelectorAll('.avatar-group').length,
     seg:a.querySelectorAll('.seg').length, swatch:a.querySelectorAll('.swatch').length,
     fold:a.querySelectorAll('.disc').length, activity:a.querySelectorAll('.activity').length,
-    dock:!!window.__dock, links:document.querySelectorAll('.dock-link, .dock-item').length,
+    dock:!!window.__dock, links:document.querySelectorAll('.dock-link, .dock-item').length, dockIcons:document.querySelectorAll('.dock-link svg, .dock-item svg').length,
     split:a.querySelectorAll('.v5-split').length, sidebar:a.querySelectorAll('.v5-sidebar').length, toc:a.querySelectorAll('.v5-toc').length,
     textarea:a.querySelectorAll('.v5-textarea textarea').length, radio:a.querySelectorAll('.v5-radio').length,
     chip:a.querySelectorAll('.chip').length, pill:a.querySelectorAll('.pill').length,
@@ -96,7 +96,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the second wave renders', st.accordion >= 1 && st.menu === 1 && st.searchbar >= 2 && st.dropzone === 1 && st.fieldset === 1 && st.sidenote === 1 && st.caption === 1 && st.heat === 1, st);
   P('shadow= is a standard attribute', st.shadowNone === 'none' && st.shadowL !== 'none' && st.shadowL !== st.shadowNone, { none: st.shadowNone, l: st.shadowL });
   P('pad= and radius= are standard too', st.pad0 === '0px' && st.radius0 === '0px', { pad: st.pad0, radius: st.radius0 });
-  P('the floating bar mounts from the page', st.dock === true && st.links >= 5, { dock: st.dock, links: st.links });
+  P('the floating bar mounts from the page', st.dock === true && st.links >= 5 && st.dockIcons >= 5, { dock: st.dock, links: st.links, icons: st.dockIcons });
   P('surfaces render', st.panels >= 5 && st.stickers === 0 && st.stat >= 3 && st.quote === 1, st);
   P('forms render', st.fields >= 2 && st.selects === 1 && st.switches === 3 && st.checks >= 4, st);
   P('controls render', st.tabs === 2 && st.onpanels === 1 && st.sliders === 2, st);
