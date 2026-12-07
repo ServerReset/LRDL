@@ -35,12 +35,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     skeleton:a.querySelectorAll('.skeleton').length, avatars:a.querySelectorAll('.avatar-group').length,
     seg:a.querySelectorAll('.seg').length, swatch:a.querySelectorAll('.swatch').length,
     fold:a.querySelectorAll('.disc').length, activity:a.querySelectorAll('.activity').length,
+    dock:!!window.__dock, links:document.querySelectorAll('.dock-link, .dock-item').length,
     carousel:a.querySelectorAll('.carousel').length, table:a.querySelectorAll('.table-wrap').length, datagrid:a.querySelectorAll('.datagrid').length,
-    left:[].slice.call(document.querySelectorAll('*')).filter(function(e){return e.tagName.indexOf('LRDL-')===0 && !e.matches(':defined')}).length
+    left:[].slice.call(document.querySelectorAll('*')).filter(function(e){var t=e.tagName.toLowerCase();return window.LRDLv5.tags.indexOf(t)>-1 && !e.matches(':defined')}).length
   })})()`);
   if (!/^\{/.test(stRaw)) { console.log('RAW', stRaw); process.exit(1); }
   const st = JSON.parse(stRaw);
   P('the hero and sections mount', st.hero === 1 && st.section >= 6, st);
+  P('the floating bar mounts from the page', st.dock === true && st.links >= 5, { dock: st.dock, links: st.links });
   P('surfaces render', st.panels >= 5 && st.stickers === 0 && st.stat === 1 && st.quote === 1, st);
   P('forms render', st.fields >= 2 && st.selects === 1 && st.switches === 3 && st.checks === 2, st);
   P('controls render', st.tabs === 2 && st.onpanels === 1 && st.sliders === 2, st);

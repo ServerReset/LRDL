@@ -52,6 +52,14 @@
         if (html == null) { this.style.display = "none"; return; } // consumed by the parent
         this.style.display = "contents";
         this.innerHTML = html;
+        // the standard attributes every tag shares: shadow="none|s|l" and
+        // cls="…" reach the rendered root(s), not the invisible host.
+        const shadow = this.getAttribute("shadow");
+        const cls = this.getAttribute("cls");
+        if (shadow || cls) [...this.children].forEach((el) => {
+          if (shadow) el.setAttribute("data-shadow", shadow);
+          if (cls) el.classList.add(...cls.split(/\s+/).filter(Boolean));
+        });
       }
     }
     customElements.define(tag, El);
@@ -77,7 +85,7 @@
     const eyebrow = attr(a, "eyebrow");
     const display = attr(a, "display") || attr(a, "title");
     const lead = attr(a, "lead");
-    return `<section class="section v5-hero" data-nav="Top"><div class="wrap">`
+    return `<section class="section v5-hero"${attr(a, "id") ? ` id="${esc(attr(a, "id"))}"` : ""} data-nav="Top"><div class="wrap">`
       + (eyebrow ? `<p class="masthead" data-lrdl><span class="masthead-dot" aria-hidden="true"></span>${esc(eyebrow)}</p>` : "")
       + `<h1 class="display" data-lrdl>${display}</h1>`
       + (lead ? `<p class="lede" data-lrdl>${esc(lead)}</p>` : "")
@@ -287,6 +295,28 @@
       const panels = root.querySelectorAll("[data-tabpanel]");
       if (panels.length && ![...panels].some((p) => p.classList.contains("on"))) panels[0].classList.add("on");
       if (tabs.length && ![...tabs].some((t) => t.getAttribute("aria-selected") === "true")) tabs[0].setAttribute("aria-selected", "true");
+    });
+    // the floating bar: one attribute on <body>, the runtime does the rest
+    const body = document.body;
+    if (body && body.hasAttribute("data-dock") && UI.dock && !window.__dock) {
+      window.__dock = UI.dock({ label: body.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id]" });
+      setTimeout(() => { try { window.__dock.refresh(); } catch (_) {} }, 60);
+      // the page is on screen now: split it into words so the bar can dodge
+      setTimeout(() => { try { if (window.DS && DS.reflow) { DS.reflow.split(); DS.reflow.capture(); } } catch (_) {} }, 120);
+    }
+    // a switch that names a real setting is the setting, not a demo
+    document.querySelectorAll("[data-setting]").forEach((wrap) => {
+      const key = wrap.getAttribute("data-setting");
+      const input = wrap.querySelector("input");
+      if (!input || !window.DS || !DS.prefs) return;
+      const on = () => (key === "dodge" ? DS.prefs.get("dodge") !== "0" : DS.prefs.get(key) === "1");
+      input.checked = on();
+      input.addEventListener("change", () => {
+        const v = input.checked;
+        if (key === "dodge" && window.__dock && __dock.dodge) __dock.dodge(v);
+        else DS.prefs.set(key, v ? "1" : "0");
+        if (key === "motion" && window.__dock && __dock.refresh) __dock.refresh();
+      });
     });
     if (window.DS && window.DS.revealRise) requestAnimationFrame(() => window.DS.revealRise());
   }
