@@ -96,7 +96,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the resize is the real bar, with no crossfade ghost', ghosts === 0, { frames: ghosts });
   P('the content is never faded', ops.every((o) => o === '1'), { ops: ops.slice(0, 5) });
   P('the page has already reserved the bottom band', parseFloat(atBottom.barH) > 20 && parseFloat(atBottom.padBottom) > 20, atBottom);
-  P('the bar in hand is already the docked size and tier', Math.abs(atBottom.box.w - atBottom.w / 1.045) <= 3 && atBottom.tier === 'full', { box: atBottom.box, rectW: atBottom.w, tier: atBottom.tier });
+  P('the bar in hand is already the docked size and tier', Math.abs(atBottom.box.w - start.w) <= 2 && atBottom.tier === 'full', { box: atBottom.box, rectW: atBottom.w, tier: atBottom.tier });
   await mouse('up', 920, 740); await sleep(900);
   const droppedBottom = await read();
   P('dropping bottom does not reflow the page', Math.abs(droppedBottom.sticker - atBottom.sticker) <= 2 && Math.abs(parseFloat(droppedBottom.padBottom) - parseFloat(atBottom.padBottom)) <= 2, { atBottom, droppedBottom });

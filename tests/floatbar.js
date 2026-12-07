@@ -52,7 +52,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   for (let i = 1; i <= 6; i++) { await mouse('move', cx + i * 8, cy + i * 40); await sleep(30); }
   const held = await box();
   P('it lifts off the page and is in hand', held.float === true && held.drag === true, held);
-  P('the pickup lifts it (grows visibly)', parseFloat(held.lift) > 1.02, { lift: held.lift });
+  P('the pickup does not rescale the bar (icons stay where they will be)', parseFloat(held.lift) <= 1.001, { lift: held.lift });
   const [hx, hy] = centre(held);
   P('it follows the pointer, both axes', Math.abs(hx - (cx + 48)) < 14 && Math.abs(hy - (cy + 240)) < 14, { centre: [hx, hy], pointer: [cx + 48, cy + 240] });
 
