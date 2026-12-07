@@ -45,6 +45,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     var d=document.querySelector('[data-palette-id="default"]');
     if(d) d.click();
     return JSON.stringify({before:before,after:after,attr:document.documentElement.getAttribute('data-palette')})})()`));
+  console.log('paldom', await ev(`(function(){var p=document.querySelector('[data-palette]');if(!p)return 'none';
+    var nested=document.querySelectorAll('.panel .panel').length;
+    var d=0,e=p.querySelector('.panel');while(e){d++;e=e.querySelector('.panel')}
+    return JSON.stringify({nested:nested,depth:d,html:p.innerHTML.slice(0,260)})})()`));
+  console.log('dockstate', await ev(`(function(){var d=document.querySelector('.dock');if(!d)return 'none';var r=d.getBoundingClientRect();
+    return JSON.stringify({cls:d.className,w:Math.round(r.width),h:Math.round(r.height),vw:innerWidth,
+      links:d.querySelectorAll('.dock-link').length,subs:d.querySelectorAll('.dock-sub').length,
+      brand:Math.round((d.querySelector('.dock-brand')||{getBoundingClientRect:function(){return{width:-1}}}).getBoundingClientRect().width)})})()`));
   console.log('axe', await ev(`axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } }).then(function(r){ return JSON.stringify(r.violations.map(function(v){ return v.nodes.map(function(n){ return { t: n.target, d: n.any[0] && n.any[0].data }; }); })); })`));
   if (SCROLL) { await ev(`document.querySelector('${SCROLL}').scrollIntoView()`); await sleep(800); }
   const shot = await send('Page.captureScreenshot', { format: 'png' });

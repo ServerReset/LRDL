@@ -129,19 +129,21 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 /* the brand slot: a circular icon or a logo, then the name. The logo wins
    over the icon, the mark never collapses, and the name gives way first. */
 .dock-brand {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 5px 10px 5px 5px; border-radius: var(--pill);
+  display: inline-flex; align-items: center; gap: 9px;
+  height: 48px; padding: 0 12px 0 7px; border-radius: var(--pill);
   color: var(--ink); text-decoration: none; min-width: 0; flex: none;
   transition: background var(--dur) var(--ease);
 }
 .dock-brand:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .dock-brand-mark {
-  width: 34px; height: 34px; flex: none; border-radius: 50%;
+  width: 32px; height: 32px; flex: none; border-radius: 50%;
   display: grid; place-items: center; overflow: hidden;
   border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright);
   font: 800 15px/1 var(--serif);
 }
-.dock-brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the favicon is a rounded square: contain it inside the circle instead of
+   cropping its corners */
+.dock-brand-mark img { width: 100%; height: 100%; object-fit: contain; padding: 2px; display: block; }
 .dock-brand-text {
   font: 800 15px/1 var(--serif); letter-spacing: -0.01em; white-space: nowrap;
   overflow: hidden; max-width: 150px;

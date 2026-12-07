@@ -48,11 +48,19 @@
         if (this.__rendered || !this.isConnected) return;
         this.__rendered = true;
         const kids = this.innerHTML.trim();
+        // The children are real nodes, possibly already upgraded. Hand the
+        // render a marker instead of their HTML, then move the *same* nodes
+        // into the marker: re-parsing rendered markup would upgrade it again
+        // and nest a component inside itself.
+        const nodes = [...this.childNodes];
+        const slot = "v5-slot-" + Math.random().toString(36).slice(2, 8);
         // compound components read their children before replacing them
-        const html = render(this, kids);
+        const html = render(this, `<i data-v5-slot="${slot}"></i>`);
         if (html == null) { this.style.display = "none"; return; } // consumed by the parent
         this.style.display = "contents";
         this.innerHTML = html;
+        const marker = this.querySelector(`[data-v5-slot="${slot}"]`);
+        if (marker && nodes.length) marker.replaceWith(...nodes);
         // the standard attributes every tag shares: shadow="none|s|l" and
         // cls="…" reach the rendered root(s), not the invisible host.
         const std = ["shadow", "pad", "radius"];
