@@ -21,8 +21,9 @@ failure.
 | `dodgeswitch.js` | the real settings switch (`#lrdl-dodge`) turns the dodge off/on (measured on the section number), and reduced motion still lands at the same place |
 | `hugtest.js` | text that already clears the rail is untouched; on the right the heading gets a `rail-push` float and its lines wrap; the push clears while the bar is held (and returns on drop) |
 | `closepop.js` | closing a side card lands the content on its rail-dodged position as the card disappears (never full width, small drift) |
-| `pickup.js` | picking the rail up floats it, frees the media bar's safe column at once (88 → 22px), and the arrows stay visible; dropping restores the lane |
-| `floatbar.js` | the floating bar: pick it up (size frozen, follows the finger), drag to the left edge (flips to the rail, centre under the pointer), drop (lands in the slot at the rail size), drag to the bottom and land as the bar |
+| `pickup.js` | picking the rail up floats it as glass, keeps the target edge's media safe column exactly where it will be on drop (no resize), and the arrows stay visible; dropping leaves the page untouched |
+| `floatbar.js` | the floating bar: pick it up (follows the finger, takes the real shape of the target edge), drag to the left edge (rail, centre under the pointer, page already laid out), drop (lands in the slot), drag to the bottom and land as the real bar |
+| `dragglive.js` | the live drag: glass bar, no ghost, page already at the target edge's wrap/dodge/band, and dropping changes nothing on the page |
 | `arrows.js` | the two carousel arrows are ordinary absolutely-positioned components and dodge targets: the one beside the rail moves out by the shared lane while the far one stays put |
 | `carousel3.js` | one-item gallery is a plain image; the strip runs behind the rail while the current slide stays clear; the arrows float clear of the rail; scrolling past the end wraps (infinite) |
 | `fontportal.js` | the portal's *Atkinson for all text* switch: body is Atkinson by default, the hero is Fraunces, the switch turns hero/mono/body to Atkinson, off restores Fraunces, and the choice persists |

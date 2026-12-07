@@ -57,19 +57,21 @@ listed.
     card content is never dodged against itself. Shifts and width changes use
     one shared eased animation (0.38s) whenever the rail/panel/edge changes,
     via the registered `--lane-x` length.
-17. While the bar is in your hand the previewed edge drives the same dodge, so
-    nothing expands under the floating bar and snaps back on drop. Picking up a
-    side rail keeps its settled dodge until you move toward another edge, and a
-    side preview makes the page full width while it eases in.
-17b. **A rail stays a rail while you hold it.** It never flips to the wide
-    horizontal bar on pick-up — that shape is wider than a phone screen and just
-    gets clipped. The shape only changes when you actually preview a top/bottom
-    edge, and then it is measured against the current viewport (condensed or
-    bare if it has to be), so the preview always fits the screen.
+17. While the bar is in your hand the **edge it would drop on** drives the real
+    page: the dodge, the hug and the reserved top/bottom band are already the
+    final ones, so nothing expands under the floating bar and snaps back on
+    drop. Picking up a side rail keeps that side's layout until the target edge
+    changes.
+17b. **The bar shows the real target edge.** It is glass in your hand, and its
+    shape is the shape it will have at the target edge. A side target is the
+    rail; a top/bottom target morphs it to the real bar, measured against the
+    viewport (condensed or bare if it has to be), so it always fits. There is
+    no ghost frame and no prediction: the bar itself is the representation.
 17a. A pop-up never takes over the bar's lane: the bar's page space (side lane
     or top/bottom reserve) stays exactly as it was while the pop-up is open, so
     content does not shift on open or collapse back on close.
-18. Dropping at a side re-dodges against that side; dropping at the top/bottom
+18. Dropping does not re-dodge: the page is already laid out for the target
+    edge, so only the bar moves to its slot. Dropping at the top/bottom
     releases the side dodge and the bar takes page space at that edge instead.
 19. On a phone the settings/contents card is a sheet; the rail's dodge still
     applies to the components under it.
@@ -92,10 +94,11 @@ listed.
 29. Navigation is tap-only: tapping a section goes to it. Dragging the bar —
     including by its active item — only moves the bar; it never scrubs or
     slides the page.
-30. While dragging, a live drop preview appears only near an edge, never in
-    the middle. It is measured as the bar really will be at that edge —
-    orientation, label/icon tier and collapse state included — so a vertical
-    rail dragged to the top previews the wide horizontal bar, not a rail.
+30. While dragging there is always a target edge (the nearest, with a little
+    hysteresis at the midline) and the bar always shows that edge's real shape
+    and content — orientation, label/icon tier and collapse state included. A
+    rail dragged to the middle/bottom morphs to the wide horizontal bar; the
+    page is already laid out for that edge. No dashed ghost is drawn.
 31. On a page with only one section, the bar is hidden.
 32. Toasts live in the content area and are offset by it: beside a side rail
     or an open card, above a bottom bar, below a top bar, clear of the safe
