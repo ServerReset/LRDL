@@ -1,7 +1,11 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const PORT = 10124;
-const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v5d-' + Date.now(), '--window-size=1440,1000', 'about:blank'], { stdio: 'ignore' });
+const W = Number(process.env.W) || 1440;
+const DARK = process.env.DARK === '1';
+const SCROLL = process.env.SCROLL || '';
+const OUT = process.env.OUT || '/tmp/v5dbg.png';
+const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v5d-' + Date.now(), `--window-size=${W},1000`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 (async () => {
   await sleep(4500);
@@ -13,7 +17,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const send = (m, pa = {}) => new Promise((r, j) => { const i = ++id; pend.set(i, x => x.error ? j(new Error(JSON.stringify(x.error))) : r(x.result)); ws.send(JSON.stringify({ id: i, method: m, params: pa })); setTimeout(() => { if (pend.has(i)) { pend.delete(i); j(new Error('timeout ' + m)); } }, 15000); });
   await send('Page.enable'); await send('Runtime.enable');
   const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text || ''); return r.result && r.result.value; };
-  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { width: W, height: 1000, deviceScaleFactor: 1, mobile: W < 760 });
   await send('Page.navigate', { url: 'https://lordreset.duckdns.org/test/v5/?dbg=1' });
   await sleep(5000);
   console.log('url', await ev('location.href'));
@@ -21,12 +25,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   console.log('hero', await ev(`(function(){var h=document.querySelector('.hero-title');if(!h)return 'none';var c=getComputedStyle(h);var r=h.getBoundingClientRect();return JSON.stringify({display:c.display,opacity:c.opacity,color:c.color,font:c.fontSize,rect:[r.x,r.y,r.width,r.height]})})()`));
   console.log('section rects', await ev(`JSON.stringify([].slice.call(document.querySelectorAll('.section')).map(function(s){var r=s.getBoundingClientRect();return [Math.round(r.y),Math.round(r.height),getComputedStyle(s).opacity]}))`));
   console.log('rises', await ev(`JSON.stringify({all:document.querySelectorAll('.rise').length, inn:document.querySelectorAll('.rise.in').length})`));
-  console.log('dark', await ev(`(function(){document.documentElement.setAttribute('data-theme','dark');var c=document.querySelector('.callout');var b=c&&c.querySelector('b');if(!c)return 'none';
+  if (DARK) console.log('dark', await ev(`(function(){document.documentElement.setAttribute('data-theme','dark');var c=document.querySelector('.callout');var b=c&&c.querySelector('b');if(!c)return 'none';
     var g=function(e){var x=getComputedStyle(e);return {color:x.color,bg:x.backgroundColor,op:x.opacity,filter:x.backdropFilter}};
     return JSON.stringify({callout:g(c),b:g(b),html:g(document.documentElement)})})()`));
   console.log('scroll', await ev('document.documentElement.scrollHeight'));
+  if (SCROLL) { await ev(`document.querySelector('${SCROLL}').scrollIntoView()`); await sleep(800); }
   const shot = await send('Page.captureScreenshot', { format: 'png' });
-  fs.writeFileSync('/tmp/v5dbg.png', Buffer.from(shot.data, 'base64'));
+  fs.writeFileSync(OUT, Buffer.from(shot.data, 'base64'));
   console.log('errs', errs);
   ws.close(); chrome.kill(); process.exit(0);
 })().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });

@@ -44,6 +44,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     tip:a.querySelectorAll('.v5-tip').length, fab:a.querySelectorAll('.v5-fab').length,
     details:a.querySelectorAll('.v5-details').length, dl:a.querySelectorAll('.v5-dl').length,
     pagehead:a.querySelectorAll('.v5-pagehead').length, footer:a.querySelectorAll('.v5-footer').length,
+    accordion:a.querySelectorAll('.v5-accordion').length, menu:a.querySelectorAll('.v5-menu').length, searchbar:a.querySelectorAll('.v5-searchbar').length,
+    dropzone:a.querySelectorAll('.v5-dropzone').length, fieldset:a.querySelectorAll('.v5-fieldset').length, sidenote:a.querySelectorAll('.v5-sidenote').length,
+    caption:a.querySelectorAll('.v5-caption').length, heat:a.querySelectorAll('.v5-heat').length,
     popover:a.querySelectorAll('.v5-popover').length, dialog:a.querySelectorAll('.v5-dialog').length,
     shadowNone:(function(){var e=document.querySelector('[data-shadow="none"]');return e?getComputedStyle(e).boxShadow:'missing'})(),
     shadowL:(function(){var e=document.querySelector('[data-shadow="l"]');return e?getComputedStyle(e).boxShadow:'missing'})(),
@@ -53,8 +56,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   if (!/^\{/.test(stRaw)) { console.log('RAW', stRaw); process.exit(1); }
   const st = JSON.parse(stRaw);
   P('the hero and sections mount', st.hero === 1 && st.section >= 6, st);
-  P('the new families render', st.split === 1 && st.sidebar === 1 && st.toc === 1 && st.textarea === 1 && st.radio === 2 && st.chip >= 3 && st.pill >= 1 && st.kpi === 3 && st.gauge === 1 && st.meter === 1 && st.legend === 1 && st.banner === 1 && st.snack === 1 && st.tip === 1 && st.fab === 1 && st.details === 1 && st.dl === 1, st);
+  P('the new families render', st.split === 1 && st.sidebar === 1 && st.toc === 1 && st.textarea === 1 && st.radio === 2 && st.chip >= 3 && st.pill >= 1 && st.kpi === 3 && st.gauge === 1 && st.meter === 1 && st.legend === 1 && st.banner === 1 && st.snack === 1 && st.tip === 1 && st.fab === 1 && st.details >= 4 && st.dl === 1, st);
   P('the page structure renders', st.pagehead === 1 && st.footer === 1 && st.popover === 1 && st.dialog === 1, st);
+  P('the second wave renders', st.accordion === 1 && st.menu === 1 && st.searchbar === 1 && st.dropzone === 1 && st.fieldset === 1 && st.sidenote === 1 && st.caption === 1 && st.heat === 1, st);
   P('shadow= is a standard attribute', st.shadowNone === 'none' && st.shadowL !== 'none' && st.shadowL !== st.shadowNone, { none: st.shadowNone, l: st.shadowL });
   P('the floating bar mounts from the page', st.dock === true && st.links >= 5, { dock: st.dock, links: st.links });
   P('surfaces render', st.panels >= 5 && st.stickers === 0 && st.stat >= 3 && st.quote === 1, st);
@@ -67,11 +71,11 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('no console errors', cons.length === 0, cons.slice(0, 3));
 
   // the catalog: every tag is defined once
-  const api = JSON.parse(await ev(`(function(){var want=["lrdl-section", "lrdl-hero", "lrdl-grid", "lrdl-stack", "lrdl-cluster", "lrdl-row", "lrdl-actions", "lrdl-group", "lrdl-marquee", "lrdl-panel", "lrdl-box", "lrdl-card", "lrdl-sticker", "lrdl-callout", "lrdl-quote", "lrdl-stat", "lrdl-metric", "lrdl-metrics", "lrdl-empty", "lrdl-skeleton", "lrdl-avatar", "lrdl-avatars", "lrdl-badge", "lrdl-tag", "lrdl-kbd", "lrdl-alert", "lrdl-block", "lrdl-cta", "lrdl-bottombar", "lrdl-text", "lrdl-lede", "lrdl-meta", "lrdl-h3", "lrdl-title", "lrdl-eyebrow", "lrdl-code", "lrdl-divider", "lrdl-display", "lrdl-masthead", "lrdl-sectionhead", "lrdl-icon", "lrdl-list", "lrdl-spacer", "lrdl-btn", "lrdl-button", "lrdl-link", "lrdl-field", "lrdl-select", "lrdl-switch", "lrdl-check", "lrdl-progress", "lrdl-rating", "lrdl-slider", "lrdl-segmented", "lrdl-tabs", "lrdl-tab", "lrdl-tabpanel", "lrdl-fold", "lrdl-modal", "lrdl-toast", "lrdl-photo", "lrdl-image", "lrdl-audio", "lrdl-player", "lrdl-file", "lrdl-gitem", "lrdl-carousel", "lrdl-gallery", "lrdl-table", "lrdl-steps", "lrdl-step", "lrdl-timeline", "lrdl-titem", "lrdl-activity", "lrdl-chat", "lrdl-msg", "lrdl-datagrid", "lrdl-chart", "lrdl-integration", "lrdl-pager", "lrdl-crumbs", "lrdl-spark", "lrdl-bars", "lrdl-donut", "lrdl-counter", "lrdl-eq", "lrdl-like", "lrdl-swatches", "lrdl-split", "lrdl-sidebar", "lrdl-scroller", "lrdl-toc", "lrdl-figure", "lrdl-video", "lrdl-details", "lrdl-dl", "lrdl-textarea", "lrdl-radio", "lrdl-chip", "lrdl-pill", "lrdl-fab", "lrdl-tooltip", "lrdl-banner", "lrdl-snackbar", "lrdl-kpi", "lrdl-legend", "lrdl-meter", "lrdl-gauge", "lrdl-pagehead", "lrdl-footer", "lrdl-center", "lrdl-embed", "lrdl-popover", "lrdl-dialog", "lrdl-buttons", "lrdl-tags", "lrdl-stats", "lrdl-links", "lrdl-cards"];return JSON.stringify({
+  const api = JSON.parse(await ev(`(function(){var want=["lrdl-section", "lrdl-hero", "lrdl-grid", "lrdl-stack", "lrdl-cluster", "lrdl-row", "lrdl-actions", "lrdl-group", "lrdl-marquee", "lrdl-panel", "lrdl-box", "lrdl-card", "lrdl-sticker", "lrdl-callout", "lrdl-quote", "lrdl-stat", "lrdl-metric", "lrdl-metrics", "lrdl-empty", "lrdl-skeleton", "lrdl-avatar", "lrdl-avatars", "lrdl-badge", "lrdl-tag", "lrdl-kbd", "lrdl-alert", "lrdl-block", "lrdl-cta", "lrdl-bottombar", "lrdl-text", "lrdl-lede", "lrdl-meta", "lrdl-h3", "lrdl-title", "lrdl-eyebrow", "lrdl-code", "lrdl-divider", "lrdl-display", "lrdl-masthead", "lrdl-sectionhead", "lrdl-icon", "lrdl-list", "lrdl-spacer", "lrdl-btn", "lrdl-button", "lrdl-link", "lrdl-field", "lrdl-select", "lrdl-switch", "lrdl-check", "lrdl-progress", "lrdl-rating", "lrdl-slider", "lrdl-segmented", "lrdl-tabs", "lrdl-tab", "lrdl-tabpanel", "lrdl-fold", "lrdl-modal", "lrdl-toast", "lrdl-photo", "lrdl-image", "lrdl-audio", "lrdl-player", "lrdl-file", "lrdl-gitem", "lrdl-carousel", "lrdl-gallery", "lrdl-table", "lrdl-steps", "lrdl-step", "lrdl-timeline", "lrdl-titem", "lrdl-activity", "lrdl-chat", "lrdl-msg", "lrdl-datagrid", "lrdl-chart", "lrdl-integration", "lrdl-pager", "lrdl-crumbs", "lrdl-spark", "lrdl-bars", "lrdl-donut", "lrdl-counter", "lrdl-eq", "lrdl-like", "lrdl-swatches", "lrdl-split", "lrdl-sidebar", "lrdl-scroller", "lrdl-toc", "lrdl-figure", "lrdl-video", "lrdl-details", "lrdl-dl", "lrdl-textarea", "lrdl-radio", "lrdl-chip", "lrdl-pill", "lrdl-fab", "lrdl-tooltip", "lrdl-banner", "lrdl-snackbar", "lrdl-kpi", "lrdl-legend", "lrdl-meter", "lrdl-gauge", "lrdl-pagehead", "lrdl-footer", "lrdl-center", "lrdl-embed", "lrdl-popover", "lrdl-dialog", "lrdl-buttons", "lrdl-tags", "lrdl-stats", "lrdl-links", "lrdl-cards", "lrdl-accordion", "lrdl-menu", "lrdl-searchbar", "lrdl-dropzone", "lrdl-fieldset", "lrdl-sidenote", "lrdl-caption", "lrdl-heat"];return JSON.stringify({
     n:window.LRDLv5.tags.length, dup:window.LRDLv5.tags.filter(function(t,i){return window.LRDLv5.tags.indexOf(t)!==i}).length,
     missing:want.filter(function(t){return !customElements.get(t)}), extra:want.filter(function(t){return window.LRDLv5.tags.indexOf(t)<0})
   })})()`));
-  P('the catalog defines every tag once', api.n === 119 && api.dup === 0 && api.missing.length === 0 && api.extra.length === 0, api);
+  P('the catalog defines every tag once', api.n === 127 && api.dup === 0 && api.missing.length === 0 && api.extra.length === 0, api);
 
   // kitchen sink: every remaining tag in one go
   const before = errs.length;
@@ -141,6 +145,25 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     if (o.x > 0) bad.push({ w, ...o });
   }
   P('no sideways scroll from 320 to 1440', bad.length === 0, bad);
+
+  // the catalog page: every entry renders from its one line
+  await size(1440, 1000, false);
+  await send('Page.navigate', { url: 'https://lordreset.duckdns.org/test/v5/all/?x=1' });
+  await sleep(4500);
+  const cat = JSON.parse(await ev(`(function(){return JSON.stringify({
+    entries:document.querySelectorAll('.v5-entry').length,
+    codes:document.querySelectorAll('.v5-entry-code').length,
+    unupgraded:[].slice.call(document.querySelectorAll('*')).filter(function(e){var t=e.tagName.toLowerCase();return window.LRDLv5.tags.indexOf(t)>-1 && !e.matches(':defined')}).length,
+    overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth
+  })})()`));
+  P('the catalog page renders every entry', cat.entries >= 110 && cat.codes === cat.entries && cat.unupgraded === 0 && !cat.overflow, cat);
+  const modal = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var b=document.querySelector('[data-open-modal]');if(!b)return JSON.stringify({missing:true});
+    b.click();await w(450);
+    var m=document.getElementById(b.getAttribute('data-open-modal'));
+    return JSON.stringify({open:m.classList.contains('open')||!m.hidden,hidden:m.hidden})})()`));
+  P('the modal trigger opens its modal', modal.open === true, modal);
+  P('the catalog page has no errors', errs.length === 0, errs.slice(0, 3));
 
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

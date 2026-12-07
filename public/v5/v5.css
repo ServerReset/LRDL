@@ -123,7 +123,15 @@
   lrdl-tags:not(:defined),
   lrdl-stats:not(:defined),
   lrdl-links:not(:defined),
-  lrdl-cards:not(:defined)
+  lrdl-cards:not(:defined),
+  lrdl-accordion:not(:defined),
+  lrdl-menu:not(:defined),
+  lrdl-searchbar:not(:defined),
+  lrdl-dropzone:not(:defined),
+  lrdl-fieldset:not(:defined),
+  lrdl-sidenote:not(:defined),
+  lrdl-caption:not(:defined),
+  lrdl-heat:not(:defined)
 }
 
 /* the hero band */
@@ -319,3 +327,63 @@
 .v5-dialog form { display: grid; gap: 14px; padding: 20px; }
 .v5-dialog h3 { margin: 0; }
 .v5-dialog p { margin: 0; }
+
+/* ══ more parts: accordion, menu, search, dropzone, fieldset, note ═════ */
+.v5-accordion { display: grid; gap: 10px; }
+.v5-accordion .v5-details { box-shadow: var(--shadow-s); }
+
+.v5-menu {
+  margin: 0; padding: 6px; min-width: 190px;
+  border: var(--line) solid var(--ink); border-radius: var(--r2);
+  background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
+}
+.v5-menu a {
+  display: block; padding: 8px 10px; border-radius: var(--r0);
+  text-decoration: none; font-weight: 700; font-size: 13.5px;
+}
+.v5-menu a:hover { background: var(--sun); color: var(--on-bright); }
+.v5-menu hr { border: 0; border-top: var(--line) solid color-mix(in srgb, var(--ink) 20%, transparent); margin: 6px 4px; }
+
+.v5-searchbar {
+  display: flex; align-items: center; gap: 8px;
+  border: var(--line) solid var(--ink); border-radius: var(--pill);
+  background: var(--glass-strong); padding: 5px 5px 5px 16px; box-shadow: var(--shadow-s);
+}
+.v5-searchbar input {
+  flex: 1; min-width: 0; border: 0; background: none; color: var(--ink);
+  font: 600 14px/1 var(--sans); outline: none; padding: 8px 0;
+}
+.v5-searchbar input::placeholder { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.v5-searchbar .btn { min-height: 38px; padding: 9px 16px; }
+
+.v5-dropzone {
+  display: grid; place-items: center; gap: 4px; text-align: center;
+  padding: 26px 18px; border: var(--line) dashed var(--ink); border-radius: var(--r3);
+  background: var(--glass-strong); color: var(--ink); cursor: pointer;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--spring);
+}
+.v5-dropzone:hover, .v5-dropzone.is-over { background: var(--sun); color: var(--on-bright); transform: translateY(-1px); }
+.v5-dropzone b { font: 800 15px/1.2 var(--serif); }
+.v5-dropzone span { font-size: 12.5px; opacity: 0.75; }
+.v5-dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+.v5-fieldset {
+  margin: 0; border: var(--line) solid var(--ink); border-radius: var(--r3);
+  background: var(--glass); padding: 14px 16px 16px;
+}
+.v5-fieldset legend { padding: 0 8px; font: 800 10px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
+
+.v5-sidenote {
+  border-left: 5px solid var(--sun); padding: 2px 0 2px 14px;
+  font-size: 13.5px; color: var(--ink-soft);
+}
+.v5-sidenote b { display: block; color: var(--ink); font: 800 13px/1.3 var(--sans); margin-bottom: 3px; }
+.v5-sidenote p { margin: 0; }
+
+.v5-caption { margin: 0; font: 600 12px/1.45 var(--sans); color: var(--ink-soft); letter-spacing: 0.01em; }
+
+.v5-heat { display: grid; grid-template-columns: repeat(var(--cols, 12), 1fr); gap: 5px; }
+.v5-heat i {
+  aspect-ratio: 1; border-radius: 4px; border: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--mint) calc(var(--v, 0) * 100%), var(--paper));
+}

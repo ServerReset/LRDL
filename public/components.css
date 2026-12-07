@@ -1150,6 +1150,7 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .sticker:nth-child(3n+2) { background-color: color-mix(in srgb, var(--mint) 55%, var(--tint-base)) !important; }
 .sticker:nth-child(3n) { background-color: color-mix(in srgb, var(--sun) 55%, var(--tint-base)) !important; }
 .cta {
+  color: var(--on-bright);
   background-color: color-mix(in srgb, var(--sun) 55%, var(--tint-base)) !important;
   background-image: var(--glass-sheen) !important;
   -webkit-backdrop-filter: var(--glass-blur) !important;

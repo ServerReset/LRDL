@@ -225,7 +225,12 @@
   define("lrdl-tab", () => null); // consumed by lrdl-tabs; stays inert standalone
   define("lrdl-tabpanel", () => null);
   define("lrdl-fold", (a, kids) => UI.fold({ id: attr(a, "id"), title: attr(a, "title") || attr(a, "text"), body: kids, open: has(a, "open") }));
-  define("lrdl-modal", (a, kids) => UI.modal({ id: attr(a, "id"), title: attr(a, "title"), body: kids }));
+  define("lrdl-modal", (a, kids) => {
+    const id = attr(a, "id") || "v5-modal-" + Math.random().toString(36).slice(2, 8);
+    const trigger = attr(a, "trigger");
+    return (trigger ? `<button class="btn" type="button" data-open-modal="${esc(id)}">${esc(trigger)}</button>` : "")
+      + UI.modal({ id, title: attr(a, "title"), body: kids });
+  });
   define("lrdl-toast", (a) => `<div class="toast ${esc(attr(a, "tone", "ok"))}" role="status" data-lrdl><span>${esc(attr(a, "text"))}</span></div>`);
 
   // ── media / data ─────────────────────────────────────────────────────
@@ -350,6 +355,24 @@
   define("lrdl-links", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => `<a class="pill" href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</div>`);
   define("lrdl-cards", (a) => `<div class="auto-grid">${pairs(attr(a, "items")).map((r) => UI.card({ variant: "surface", title: r[0], body: r[1] || "" })).join("")}</div>`);
 
+  // ── more parts: accordion, menu, search, dropzone, fieldset, note ─────
+  define("lrdl-accordion", (a) => `<div class="v5-accordion">${pairs(attr(a, "items")).map((r) => `<details class="v5-details"${r[2] === "open" ? " open" : ""}><summary>${esc(r[0])}</summary><div class="v5-details-body"><p>${esc(r[1] || "")}</p></div></details>`).join("")}</div>`);
+  define("lrdl-menu", (a) => {
+    const id = attr(a, "id") || "v5-menu-" + Math.random().toString(36).slice(2, 8);
+    return `<button class="btn btn-ghost" type="button" popovertarget="${esc(id)}">${esc(attr(a, "text", "Menu"))}</button>`
+      + `<div class="v5-menu" id="${esc(id)}" popover role="menu">${pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}" role="menuitem">${esc(r[0])}</a>`).join("")}</div>`;
+  });
+  define("lrdl-searchbar", (a) => `<form class="v5-searchbar" role="search" action="${esc(attr(a, "action", "#"))}"><input type="search" name="${esc(attr(a, "name", "q"))}" placeholder="${esc(attr(a, "placeholder", "Search…"))}" aria-label="${esc(attr(a, "label", "Search"))}"><button class="btn" type="submit">${esc(attr(a, "text", "Search"))}</button></form>`);
+  define("lrdl-dropzone", (a) => `<label class="v5-dropzone"><input type="file" name="${esc(attr(a, "name", "file"))}"${has(a, "multiple") ? " multiple" : ""}><b>${esc(attr(a, "title", "Drop a file"))}</b><span>${esc(attr(a, "text", "or click to choose"))}</span></label>`);
+  define("lrdl-fieldset", (a, kids) => `<fieldset class="v5-fieldset"><legend>${esc(attr(a, "title") || attr(a, "legend"))}</legend>${kids}</fieldset>`);
+  define("lrdl-sidenote", (a) => `<div class="v5-sidenote">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}<p>${esc(attr(a, "text"))}</p></div>`);
+  define("lrdl-caption", (a) => `<p class="v5-caption">${esc(attr(a, "text"))}</p>`);
+  define("lrdl-heat", (a) => {
+    const values = String(attr(a, "values") || "").split(",").map((x) => Number(x.trim())).filter((n) => Number.isFinite(n));
+    const max = Math.max(1, ...values);
+    return `<div class="v5-heat" role="img" style="--cols:${Number(attr(a, "cols")) || 12}" aria-label="${esc(attr(a, "label", "Heatmap"))}">${values.map((v) => `<i style="--v:${Math.max(0, Math.min(1, v / max)).toFixed(2)}"></i>`).join("")}</div>`;
+  });
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -384,6 +407,10 @@
         if (key === "motion" && window.__dock && __dock.refresh) __dock.refresh();
       });
     });
+    // modals open from their own trigger
+    document.querySelectorAll("[data-open-modal]").forEach((b) => b.addEventListener("click", () => {
+      if (UI.openModal) UI.openModal(b.getAttribute("data-open-modal"));
+    }));
     // native dialogs open from their own trigger
     document.querySelectorAll("[data-open-dialog]").forEach((b) => b.addEventListener("click", () => {
       const d = document.getElementById(b.getAttribute("data-open-dialog"));
