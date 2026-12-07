@@ -48,6 +48,12 @@
   /* the opaque base a tint is mixed into: pastel cards stay pastel in dark
      mode instead of turning into muddy dark versions of themselves */
   --tint-base: #f8f3e7;
+  /* the toned surfaces: 55% of each hue over the tint base (the same
+     colour as the color-mix(), written plainly so every checker reads it) */
+  --tint-mint: #beeac9;
+  --tint-sun: #fcdb8a;
+  --tint-sky: #add9f4;
+  --tint-rust: #d99679;
   --on-accent: #fffdf8;                         /* text on accent fills */
   --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
   --hairline-soft: color-mix(in srgb, var(--ink) 9%, transparent);
