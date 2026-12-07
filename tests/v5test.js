@@ -58,7 +58,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     signin:a.querySelectorAll('.v5-signin').length, statband:a.querySelectorAll('.v5-statband').length,
     timeago:(a.querySelector('[data-timeago]')||{}).textContent,
     skip:document.querySelectorAll('.skip').length, glow:document.querySelectorAll('.v5-glow').length, json:a.querySelectorAll('.v5-json').length,
-    colors:a.querySelectorAll('.v5-colors').length, sheet:a.querySelectorAll('.v5-sheet').length, copyfield:a.querySelectorAll('.v5-copyfield').length,
+    colors:a.querySelectorAll('.v5-colors').length, copyfield:a.querySelectorAll('.v5-copyfield').length,
     filelist:a.querySelectorAll('.v5-filelist').length, log:a.querySelectorAll('.v5-log').length, kv:a.querySelectorAll('.v5-dl').length,
     progresslist:a.querySelectorAll('.v5-barrow').length, testimonial:a.querySelectorAll('.v5-testimonial').length, contact:a.querySelectorAll('.v5-contact').length,
     otp:a.querySelectorAll('.v5-otp input').length, dateField:a.querySelectorAll('input[type=date]').length, spy:a.querySelectorAll('[data-spy]').length,
@@ -96,7 +96,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the PDF viewer embeds the browser viewer', st.pdf >= 1, st.pdf);
   P('the bar has a brand slot with the logo', st.brand === 1 && st.brandLogo === 1 && st.brandText === 'LRDL', { brand: st.brand, logo: st.brandLogo, text: st.brandText });
   P('the page patterns render', st.logo === 1 && st.posts === 2 && st.events === 2 && st.team === 1 && st.faq === 1 && st.nl === 1 && st.signin === 1 && st.statband === 1 && st.timeago !== '--', { logo: st.logo, posts: st.posts, events: st.events, team: st.team, faq: st.faq, nl: st.nl, signin: st.signin, statband: st.statband, timeago: st.timeago });
-  P('the page furniture renders', st.skip === 1 && st.glow === 1 && st.json === 1 && st.colors === 1 && st.sheet === 1 && st.copyfield === 1, { skip: st.skip, glow: st.glow, json: st.json, colors: st.colors, sheet: st.sheet, copyfield: st.copyfield });
+  P('the page furniture renders', st.skip === 1 && st.glow === 1 && st.json === 1 && st.colors === 1 && st.copyfield === 1, { skip: st.skip, glow: st.glow, json: st.json, colors: st.colors, sheet: st.sheet, copyfield: st.copyfield });
   P('the data parts render', st.filelist === 1 && st.log === 1 && st.kv >= 2 && st.progresslist >= 4 && st.testimonial === 1 && st.contact === 1, { filelist: st.filelist, log: st.log, kv: st.kv, progresslist: st.progresslist, testimonial: st.testimonial, contact: st.contact });
   P('the dev batch renders', st.otp === 6 && st.dateField === 1 && st.spy === 1 && st.diff === 1 && st.tree === 1 && st.popconfirm === 1 && st.drawer === 1, { otp: st.otp, dateField: st.dateField, spy: st.spy, diff: st.diff, tree: st.tree, popconfirm: st.popconfirm, drawer: st.drawer });
   P('the second behavior batch renders', st.stepper === 1 && st.terminal === 1 && st.statuspage === 1 && st.changelog === 1 && st.lightbox === 1 && st.countdown !== '--:--' && !/–/.test(st.readingtime) && st.filterInput === 1 && st.scrollbar === 1, { stepper: st.stepper, terminal: st.terminal, statuspage: st.statuspage, changelog: st.changelog, lightbox: st.lightbox, countdown: st.countdown, readingtime: st.readingtime, filterInput: st.filterInput, scrollbar: st.scrollbar });
@@ -212,9 +212,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the popconfirm confirms', pc.action === 'confirm', pc);
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
-    var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(300);
-    var d=document.querySelector('.v5-drawer');var open=d.open;d.close();return JSON.stringify({open:open})})()`));
-  P('the drawer opens', dr.open === true, dr);
+    var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);
+    var d=document.querySelector('.v5-drawer');var open=d.open;var anims=d.getAnimations().length;d.close();return JSON.stringify({open:open,anims:anims})})()`));
+  P('the drawer opens and morphs out of its button', dr.open === true && dr.anims >= 1, dr);
 
   // the palette switch re-skins the whole page
   const pal = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));

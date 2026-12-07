@@ -13,23 +13,11 @@
    Re-skin everything at once:  edit the palette below.
    Ship a second look:          add an `html[data-palette="…"]` block (see end). */
 
-:root {
-  /* ── 1. palette (the only colours you edit) ─────────────────────────── */
-  --pal-paper: #fbf6ec;      /* page */
-  --pal-paper-raised: #fffdf8; /* cards over paper */
-  --pal-ink: #15130f;        /* text + borders */
-  --pal-ink-soft: #3d3a33;   /* secondary text */
-  --pal-accent: #e2552b;     /* the one accent */
-  --pal-accent-deep: #b23a14; /* accent for small text */
-  --pal-sun: #ffc83d;
-  --pal-sky: #6fc3ff;
-  --pal-mint: #8fe3b1;
-  --pal-plum: #3b1f4a;
-  --pal-code: #17130d;       /* code / terminal surfaces stay dark */
-  --pal-code-ink: #f7f1e4;
-  --pal-on-bright: #15130f;   /* text on the bright fills */
-  --pal-on-accent: #fffdf8;   /* text on the accent fill */
-
+/* the semantic + derived layers are declared on the root AND on any
+   palette scope: custom properties resolve where they are declared, so a
+   subtree palette only re-skins its components if these are re-resolved
+   inside it too. */
+:root, [data-palette] {
   /* ── 2. semantic aliases (do not hand-set these per site) ───────────── */
   --paper: var(--pal-paper);
   --white: var(--pal-paper-raised);
@@ -88,6 +76,25 @@
   --drop-1: 0 10px 34px -14px color-mix(in srgb, var(--ink) 45%, transparent);
   --drop-2: 0 16px 40px -16px color-mix(in srgb, var(--ink) 60%, transparent);
   --drop-3: 0 30px 80px -30px color-mix(in srgb, var(--ink) 55%, transparent);
+
+}
+
+:root {
+  /* ── 1. palette (the only colours you edit) ─────────────────────────── */
+  --pal-paper: #fbf6ec;      /* page */
+  --pal-paper-raised: #fffdf8; /* cards over paper */
+  --pal-ink: #15130f;        /* text + borders */
+  --pal-ink-soft: #3d3a33;   /* secondary text */
+  --pal-accent: #e2552b;     /* the one accent */
+  --pal-accent-deep: #b23a14; /* accent for small text */
+  --pal-sun: #ffc83d;
+  --pal-sky: #6fc3ff;
+  --pal-mint: #8fe3b1;
+  --pal-plum: #3b1f4a;
+  --pal-code: #17130d;       /* code / terminal surfaces stay dark */
+  --pal-code-ink: #f7f1e4;
+  --pal-on-bright: #15130f;   /* text on the bright fills */
+  --pal-on-accent: #fffdf8;   /* text on the accent fill */
 
   /* type */
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
