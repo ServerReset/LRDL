@@ -270,25 +270,19 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
   content: ""; position: absolute; left: 0; top: 0; z-index: 0;
   width: var(--card-w, 360px); height: var(--card-h, 480px);
   border-radius: var(--r4);
-  /* the same glass as the bar: the page stays visible through the card, so
-     closing it lets the content behind arrive instead of being cut off */
-  background: var(--glass);
+  /* The same translucent paper as the moving bar. A live backdrop filter on a
+     full-height panel made Chromium repaint the whole page for every marquee/
+     equaliser frame while the card was open (50fps and stuttering); the fill
+     keeps the card legible and the page faintly visible without it. */
+  background: color-mix(in srgb, var(--white) 93%, transparent);
   background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   pointer-events: none;
 }
-/* while the shell grows/shrinks the filter is over the whole page each frame:
-   a smaller blur keeps the same look without the full-screen re-filter cost */
-.dock.is-expanded.is-animating::before,
-.dock.is-expanded.is-closing::before {
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-}
+
 /* the contents is a dense list: a touch more paper so the chapter rail stays
    readable over whatever is behind it */
 .dock.is-expanded[data-mode="outline"]::before {
-  background: color-mix(in srgb, var(--paper) 62%, transparent);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
 }
 
 .dock.is-expanded[data-mode="outline"] .outline-now { background: var(--paper); }
@@ -500,9 +494,11 @@ body.has-dock[data-edge="top"] #app > .section:first-child { padding-top: 0; }
 body[data-lrdl-lane] .wrap { width: min(calc(var(--wrap) + var(--lrdl-lane, 0px)), 100% - 32px); }
 body[data-lrdl-lane] .wrap {
   padding-left: 0; padding-right: 0;
-  /* a layout lane shrink/grow must not overshoot: the column would reflow
-     past its final width and back, which reads as a stutter in the text */
-  transition: padding-left 0.34s cubic-bezier(0.32, 0.72, 0.26, 1), padding-right 0.34s cubic-bezier(0.32, 0.72, 0.26, 1);
+  /* The card lane is a layout change, not a sliding column. The old 340ms
+     padding transition was the "card pulling the content aside" drag; the
+     words FLIP to their new lines instead, and the lane is handed over in one
+     frame (held for the whole collapse). */
+  transition: none;
 }
 body[data-lrdl-lane="left"] .wrap { padding-left: var(--lrdl-lane, 0px); }
 body[data-lrdl-lane="right"] .wrap { padding-right: var(--lrdl-lane, 0px); }

@@ -69,6 +69,7 @@
     let suppress = false;
     let spyLocked = 0, spyRaf = 0, wrapAnimFrom = 0, laneOffTimer = 0, laneSnapTimer = 0;
     let snapAnim = null, cardAnim = null, cardMove = null, settledTimer = 0, closeTimer = 0, outlineTimer = 0, trap = null;
+    let holdLane = null;   // the panel's lane stays put while it collapses
     const sizeCache = {};   // { vertical: {w,h}, horizontal: {w,h} }
 
     /* ── viewport + safe areas ─────────────────────────────────────── */
@@ -763,7 +764,10 @@
       // open each component keeps its own rail dodge, measured in the
       // full-width page, so opening/closing is only the lane easing — the
       // dodge itself never changes, so nothing flashes or snaps.
-      const nextLane = state.expanded && state.cardSide ? state.cardSide : null;
+      // A collapsing panel keeps its lane until the bar is back: handing the
+      // lane back at the start let the page widen *under* the still-open card
+      // (the content appeared to be pulled out from behind it).
+      const nextLane = holdLane ? holdLane.side : (state.expanded && state.cardSide ? state.cardSide : null);
       const nextSide = v ? edge : null;
       const wrapEl = document.querySelector(".wrap");
       let reflowChange = false;
@@ -781,7 +785,7 @@
         clearTimeout(laneOffTimer);
         body.dataset.lrdlLane = nextLane;
         body.dataset.lrdlSide = nextLane;
-        body.style.setProperty("--lrdl-lane", (pos.w + 28) + "px");
+        body.style.setProperty("--lrdl-lane", (holdLane ? holdLane.w : pos.w + 28) + "px");
       } else {
         // The lane is handed back in this frame: the FLIP is the transition.
         // Keeping the attribute for 440ms held the page at the narrow width
@@ -803,8 +807,12 @@
         predictDodge(prevLanePx, prevLaneSide);
         document.querySelectorAll(".wrap").forEach((w) => { void w.offsetWidth; });
       }
-      if (reflowChange && !state.dragging && laneChanged && !state.settling) snapAndReflow();
-      else if (reflowChange && !state.dragging && DS.reflow && !state.settling) DS.reflow.play();
+      if (reflowChange && !state.dragging && laneChanged && !state.settling) {
+        // A panel lane is a layout change, not a transport: flipping every
+        // card 360px sideways over 300ms was the "content being pulled" feel.
+        // Snap to the new column and let the card do the animating.
+        if (DS.reflow && DS.reflow.cancel) DS.reflow.cancel();
+      } else if (reflowChange && !state.dragging && DS.reflow && !state.settling) DS.reflow.play();
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
       // the free strip just moved: media that keys off it (the carousel's safe
       // column) listens for this instead of polling the dock
@@ -1161,6 +1169,14 @@
       }, ms + 40);
     }
 
+    // A panel lane is a snap + word FLIP, never a sliding column: the old
+    // 380ms wrap-width animation was the second half of the "slow collapse".
+    function dodgeNoWrap() {
+      state.skipWrapAnim = true;
+      animateDodge();
+      state.skipWrapAnim = false;
+    }
+
     // A page-lane change is a single FLIP, not a sliding column: snap the
     // lane, settle the dodge, and measure the final boxes in one task. The
     // first painted frame is then the FLIP's own first frame, so nothing is
@@ -1336,7 +1352,7 @@
       nav.style.height = card.h + "px";
       setBox(card.x, card.y);
       applyBody();
-      animateDodge();
+      dodgeNoWrap();
       if (!animate || DS.motionOff()) { moveHighlight(activeNow(), true); return; }
       cancelCardMotion();
       if (cardMove) { try { cardMove.cancel(); } catch (_) {} }
@@ -1406,6 +1422,7 @@
       clearTimeout(outlineTimer);
     }
     function openCard(mode) {
+      holdLane = null;
       stopFollow();
       if (state.expanded) {
         if (state.mode !== mode) switchCard(mode);
@@ -1451,16 +1468,16 @@
         cardAnim = nav.animate([
           { width: from.width + "px", height: from.height + "px", borderRadius: startRadius },
           { width: card.w + "px", height: card.h + "px", borderRadius: "22px" },
-        ], { duration: 380, easing: M.soft, fill: "both" });
+        ], { duration: 300, easing: M.soft, fill: "both" });
         cardMove = nav.animate([
           { transform: `translate(${from.left}px, ${from.top}px)` },
           { transform: `translate(${card.x}px, ${card.y}px)` },
-        ], { duration: 420, easing: M.soft, fill: "both" });
+        ], { duration: 320, easing: M.soft, fill: "both" });
         // the shell grows first; the card's own blocks arrive once it has
         // landed, so nothing is ever shown as a clipped slice of text
-        settledTimer = setTimeout(() => nav.classList.add("is-settled", "is-shown"), 310);
+        settledTimer = setTimeout(() => nav.classList.add("is-settled", "is-shown"), 240);
         if (mode === "outline") {
-          outlineTimer = setTimeout(() => { markCurrent(); updateEdgeFades(); }, 460);
+          outlineTimer = setTimeout(() => { markCurrent(); updateEdgeFades(); }, 360);
         }
         cardAnim.onfinish = () => {
           try { cardAnim.cancel(); } catch (_) {}
@@ -1477,7 +1494,7 @@
       // (the CSS padding transition): the panel and the content resize
       // together instead of the page jumping 366px in one frame
       applyBody();
-      animateDodge();
+      dodgeNoWrap();
       if (!card.side) showScrim();
       reflect();
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
@@ -1515,7 +1532,7 @@
       nav.style.height = card.h + "px";
       setBox(card.x, card.y);
       applyBody();
-      animateDodge();
+      dodgeNoWrap();
       if (mode === "outline") renderOutline();
       reflect();
       trap = DS.a11y.focusTrap(panelFor(mode), { onEscape: closeCard, returnTo: document.activeElement });
@@ -1538,6 +1555,11 @@
       stopFollow();
       const from = nav.getBoundingClientRect();
       const card = { w: pos.w, h: pos.h, x: pos.x, y: pos.y };
+      // hold the card's lane for the whole collapse; done() releases it in one
+      // frame once the shell is the bar again
+      const laneSide = state.cardSide || document.body.dataset.lrdlLane || null;
+      const lanePx = parseFloat(document.body.style.getPropertyValue("--lrdl-lane")) || 0;
+      if (laneSide && lanePx) holdLane = { side: laneSide, w: lanePx };
       if (trap) { trap.deactivate(); trap = null; }
       // keep the card readable at the start of the close; is-closing fades it
       nav.classList.remove("is-shown");
@@ -1591,6 +1613,9 @@
         const bt = targetFor(state.edge, barSize.w, barSize.h);
         pos = { x: bt.x, y: bt.y, w: barSize.w, h: barSize.h };
         setBox(bt.x, bt.y);
+        // the bar is back: hand the lane over in this one frame, with the
+        // word FLIP doing the widening instead of a 340ms column slide
+        holdLane = null;
         state.settling = true;
         applyBody();
         state.settling = false;
@@ -1600,7 +1625,7 @@
         // with the lane gone, land the dodge at its final value in this
         // no-transition frame, then let the shared dodge run from there
         layoutAlong(true);
-        animateDodge();
+        dodgeNoWrap();
         moveHighlight(activeNow(), true);
         reflect();
         requestAnimationFrame(() => {
@@ -1612,7 +1637,7 @@
         const settleStart = performance.now();
         const settleDodge = () => {
           layoutAlong(true);
-          if (performance.now() - settleStart < 560) requestAnimationFrame(settleDodge);
+          if (performance.now() - settleStart < 220) requestAnimationFrame(settleDodge);
         };
         requestAnimationFrame(settleDodge);
         // the page has reflowed to its final width here; anything that measures
@@ -1630,11 +1655,10 @@
       cardAnim = nav.animate([
         { width: card.w + "px", height: card.h + "px", transform: `translate(${card.x}px, ${card.y}px)`, borderRadius: "22px" },
         { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)`, borderRadius: "24px" },
-      ], { duration: 360, easing: M.soft, fill: "both" });
-      // the page expands in step with the collapsing shell, so the column
-      // never sits narrow over an empty lane after the card is gone
-      // (the per-component dodge eases to the rail on its own; there is no
-      // page lane to track frame by frame)
+      ], { duration: 220, easing: M.soft, fill: "both" });
+      // the lane is held until this finishes; then done() gives it back in one
+      // frame with the word FLIP, so the content never slides out from under
+      // the still-visible panel
       cardAnim.onfinish = () => { stopLaneTracking(); done(); };
     }
 
@@ -1966,7 +1990,7 @@
       snapAnim = nav.animate([
         { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
         { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)` },
-      ], { duration: 380, easing: M.soft, fill: "both" });
+      ], { duration: 300, easing: M.soft, fill: "both" });
       snapAnim.onfinish = () => {
         try { snapAnim.cancel(); } catch (_) {}
         snapAnim = null;
