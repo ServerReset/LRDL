@@ -73,7 +73,7 @@
    smaller than the old fluid scale, so a 1440 screen shows content, not a
    poster. */
 @media (min-width: 1100px) {
-  .section:not(.v4-hero):not(#media) > .wrap {
+  .section:not(.v4-hero):not(#media):not(#numbers) > .wrap {
     display: grid;
     grid-template-columns: minmax(218px, 288px) minmax(0, 1fr);
     column-gap: clamp(32px, 3.4vw, 58px);
@@ -81,7 +81,7 @@
     border-top: 2px solid var(--ink);
     padding-top: clamp(18px, 1.8vw, 26px);
   }
-  .section:not(.v4-hero):not(#media) > .wrap > .section-head {
+  .section:not(.v4-hero):not(#media):not(#numbers) > .wrap > .section-head {
     position: sticky;
     top: calc(18px + var(--dock-clear-top, 0px));
     display: block;
@@ -101,21 +101,21 @@
   .section-lead { max-width: 34ch; margin-top: 10px; font-size: 15.5px; }
   .section-note { max-width: 32ch; margin-top: 12px; font-size: 13.5px; justify-self: start; text-align: left; }
   .section-head .btn { justify-self: start; }
-  .section:not(.v4-hero):not(#media) > .wrap > .stack {
+  .section:not(.v4-hero):not(#media):not(#numbers) > .wrap > .stack {
     grid-column: 2;
     min-width: 0;
     gap: clamp(24px, 2.2vw, 34px);
   }
   /* the demos column is its own container: grid columns follow the room the
      demos actually have, not the viewport (the head takes a fixed slice) */
-  .section:not(.v4-hero):not(#media) > .wrap > .stack { container: demos / inline-size; }
+  .section:not(.v4-hero):not(#media):not(#numbers) > .wrap > .stack { container: demos / inline-size; }
   .metrics { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 
 }
 
 /* ── very wide: the head column grows with the page, the type with it ──── */
 @media (min-width: 1920px) {
-  .section:not(.v4-hero):not(#media) > .wrap {
+  .section:not(.v4-hero):not(#media):not(#numbers) > .wrap {
     grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
     column-gap: clamp(40px, 3vw, 60px);
   }
@@ -123,7 +123,7 @@
   .section-head .h2 { font-size: clamp(40px, 2.4vw, 46px); }
 }
 @media (min-width: 2400px) {
-  .section:not(.v4-hero):not(#media) > .wrap { grid-template-columns: 380px minmax(0, 1fr); }
+  .section:not(.v4-hero):not(#media):not(#numbers) > .wrap { grid-template-columns: 380px minmax(0, 1fr); }
   .section-head .h2 { font-size: 48px; }
   .section-head .section-no { font-size: 58px; }
 }
@@ -250,7 +250,7 @@
 .demo-title { margin: 0; color: var(--ink-soft); }
 
 @media (min-width: 3000px) {
-  .section:not(.v4-hero):not(#media) > .wrap { grid-template-columns: 420px minmax(0, 1fr); }
+  .section:not(.v4-hero):not(#media):not(#numbers) > .wrap { grid-template-columns: 420px minmax(0, 1fr); }
   .section-head .h2 { font-size: 54px; }
   .section-head .section-no { font-size: 64px; }
 }
