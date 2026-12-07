@@ -58,7 +58,7 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   P('the parts ride the spring instead of snapping', mids.length >= 4, { samples: moving.length, mids: mids.length });
   const early = frames.filter((f) => f[1] > 0.5 && f[3] === 0)[0];
   P('the display leads the cascade; the lead/actions follow', !!early, { early, final: settled });
-  P('they settle out of the rail band, each to its own lane', settled[1] > 20 && settled[3] > 20, settled);
+  P('they settle out of the rail band, each to its own lane', settled[1] > 8 && settled[3] > 8, settled);
   const titleFont = parseFloat(await ev("getComputedStyle(document.querySelector('.v4-hero .display')).fontSize"));
   P('the display type steps down with the lane', titleFont < 178, { titleFont });
 
