@@ -60,7 +60,7 @@
    That is what lets it resize live without the centre leaving the finger. */
 .dock.is-floating {
   z-index: 90; cursor: grabbing;
-  --lift: 1.045;
+  --lift: 1;
   transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) translate(-50%, -50%)
     rotate(var(--tilt, 0deg)) scale(var(--lift, 1));
   transition: width 0.34s var(--ease), height 0.34s var(--ease),

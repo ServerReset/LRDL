@@ -1305,9 +1305,23 @@
       if (mode === "outline") renderOutline();
       let h, x, y, side = null;
       if (wide) {
-        // the side view: a full-height column beside the content. It reserves
-        // a page lane, so the content sits next to it rather than behind it.
-        h = Math.round(vh - s.t - s.b - 20);
+        // the contents outline is a full-height column; the settings card is
+        // short enough to fit its own content (capped at 86vh), so it never
+        // ships as a 980px panel with half a screen of empty paper under it
+        if (mode === "settings") {
+          const wasHidden = p.hidden;
+          p.hidden = false;
+          p.style.display = "block";
+          p.style.height = "auto";
+          const natural = p.scrollHeight + border();
+          p.style.height = "";
+          p.style.display = "";
+          p.hidden = wasHidden;
+          const maxH = Math.round(Math.min(vh - s.t - s.b - 20, vh * 0.86));
+          h = Math.round(Math.max(420, Math.min(maxH, natural + 2)));
+        } else {
+          h = Math.round(vh - s.t - s.b - 20);
+        }
         side = cfg.cardSides[state.edge] || "right";
         x = side === "left" ? s.l + 10 : vw - s.r - w - 10;
         y = s.t + 10;
@@ -1805,12 +1819,9 @@
       nav.classList.toggle("is-bare", plan.tier === "bare");
       nav.style.setProperty("--dock-item", plan.item + "px");
       pos.w = w; pos.h = h;
-      // `.is-floating` transitions width/height, so the live content reflows
-      // from the old shape to the new one instead of being swapped in
       nav.style.width = w + "px";
       nav.style.height = h + "px";
-      // the grabbed point may now be outside the smaller shape: keep it inside
-      // so the bar stays under the finger that picked it up
+      moveHighlight(activeNow(), true);
       if (drag) {
         const mx = Math.max(0, w / 2 - 14), my = Math.max(0, h / 2 - 14);
         drag.gx = clamp(drag.gx, -mx, mx);
@@ -1847,8 +1858,8 @@
       setBox(cx, cy);
       nav.classList.add("is-floating");
       void nav.offsetWidth;
+      moveHighlight(activeNow(), true);
       applyBody();
-      layoutAlong(true);
       DS.haptic([10, 20, 10]);
     }
     // the frame the gesture started in (cached: no style reads per move)
@@ -2098,9 +2109,13 @@
     // replaces its nodes: re-collect the carriers and dodge the new ones
     let frameRaf = 0, frameTimer = 0;
     window.addEventListener("lrdl:frame", () => {
-      // a drag is not a view rebuild: shapeTo already ran the one dodge pass
-      // for this edge, so re-scanning the whole page here was pure jank
       if (state.dragging) return;
+      // a card open/close is not a view rebuild either: the carriers do not
+      // change, and re-scanning 81 of them on every lane pass was pure jank
+      if (state.expanded || state.closing) {
+        if (!alongRaf) alongRaf = requestAnimationFrame(() => layoutAlong(true));
+        return;
+      }
       if (frameRaf) return;
       frameRaf = requestAnimationFrame(() => { frameRaf = 0; refreshComponents(); layoutAlong(true); });
       // the media can rebuild one more frame later (its own rAF): catch that

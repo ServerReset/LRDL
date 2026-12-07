@@ -349,6 +349,10 @@
       requestAnimationFrame(() => {
         const m = motion();
         if (!m) return;
+        // while a side card owns the lane the column is snapping, not sliding:
+        // re-settling every word on each frame (hundreds of WAAPI animations)
+        // was the stutter the card open/close was reported for
+        if (document.querySelector(".dock.is-expanded, .dock.is-closing")) return;
         splitWords();
         settleFresh(new Set(cache.keys()), m);
       });
