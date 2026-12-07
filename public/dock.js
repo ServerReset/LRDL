@@ -1090,11 +1090,13 @@
           // a component never needs to clear more than the bar's own width plus
           // the clearance: a bigger number means the box was measured wrong
           want = Math.min(want, Math.ceil(box.right - box.left) + LANE_PAD);
-          // never release a dodge while its undodged box still crosses the
-          // bar: hold the *previous target*, not the painted value, or a pass
-          // that lands mid-transition freezes the lane part-way
-          if (!want && inBand && (el.__need || 0) > 0 &&
-              (side === "left" ? it.left < box.right + LANE_PAD : it.right > box.left - LANE_PAD)) want = el.__need;
+          // A component that is vertically beside the rail keeps the lane it
+          // already has. Re-deriving the clear from the painted box every pass
+          // let the lane fall to 0 for a frame (which put the right edge back
+          // under the rail), then rise again: a visible flicker. The lane is
+          // released when the component scrolls out of the rail's band or the
+          // rail changes side.
+          if (!want && inBand && (el.__insetX || 0) > 0 && el.__laneSide === side) want = el.__insetX;
           if (setLaneX(el, side, want)) changed = true;
         }
       }
