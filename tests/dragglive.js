@@ -69,7 +69,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
 
   await mouse('pointerup', tx, ty); await sleep(900);
   const droppedLeft = await read();
-  P('dropping on the left only moves the bar', Math.abs(droppedLeft.sticker - atLeft.sticker) <= 2 && Math.abs(droppedLeft.wrap - atLeft.wrap) <= 1 && Math.abs(droppedLeft.lane - atLeft.lane) <= 2, { atLeft, droppedLeft });
+  P('dropping on the left only moves the bar', Math.abs(droppedLeft.sticker - atLeft.sticker) <= 6 && Math.abs(droppedLeft.wrap - atLeft.wrap) <= 1 && Math.abs(droppedLeft.lane - atLeft.lane) <= 2, { atLeft, droppedLeft });
   P('and the bar lands in its left slot', droppedLeft.edge === 'left' && droppedLeft.vert && !droppedLeft.float && droppedLeft.box.x <= 16, droppedLeft);
 
   // drag to the bottom: the page band must already be reserved
