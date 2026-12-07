@@ -49,7 +49,7 @@
         const kids = this.innerHTML.trim();
         // compound components read their children before replacing them
         const html = render(this, kids);
-        if (html == null) return;
+        if (html == null) { this.style.display = "none"; return; } // consumed by the parent
         this.style.display = "contents";
         this.innerHTML = html;
       }
@@ -136,6 +136,7 @@
   define("lrdl-alert", (a) => UI.alert({ tone: attr(a, "tone", "info"), title: attr(a, "title"), body: attr(a, "text"), icon: attr(a, "icon") }));
   define("lrdl-block", (a, kids) => UI.block({ id: attr(a, "id"), title: attr(a, "title"), body: kids, actions: attr(a, "actions"), tone: attr(a, "tone"), cls: attr(a, "cls") }));
   define("lrdl-cta", (a, kids) => UI.cta({ title: attr(a, "title"), body: attr(a, "text"), actions: kids }));
+  define("lrdl-bottombar", (a) => UI.bottombar({ id: attr(a, "id", "brandbar"), name: attr(a, "name"), accent: attr(a, "accent"), href: attr(a, "href"), actions: attr(a, "actions"), label: attr(a, "label"), hidden: has(a, "hidden") }));
 
   // ── text ──────────────────────────────────────────────────────────────
   define("lrdl-text", (a) => `<p>${esc(attr(a, "text"))}</p>`);

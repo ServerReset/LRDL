@@ -50,6 +50,13 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('no page errors', errs.length === 0, errs.slice(0, 3));
   P('no console errors', cons.length === 0, cons.slice(0, 3));
 
+  // the catalog: every tag is defined once
+  const api = JSON.parse(await ev(`(function(){var want=["lrdl-section", "lrdl-hero", "lrdl-grid", "lrdl-stack", "lrdl-cluster", "lrdl-row", "lrdl-actions", "lrdl-group", "lrdl-marquee", "lrdl-panel", "lrdl-box", "lrdl-card", "lrdl-sticker", "lrdl-callout", "lrdl-quote", "lrdl-stat", "lrdl-metric", "lrdl-metrics", "lrdl-empty", "lrdl-skeleton", "lrdl-avatar", "lrdl-avatars", "lrdl-badge", "lrdl-tag", "lrdl-kbd", "lrdl-alert", "lrdl-block", "lrdl-cta", "lrdl-bottombar", "lrdl-text", "lrdl-lede", "lrdl-meta", "lrdl-h3", "lrdl-title", "lrdl-eyebrow", "lrdl-code", "lrdl-divider", "lrdl-display", "lrdl-masthead", "lrdl-sectionhead", "lrdl-icon", "lrdl-list", "lrdl-spacer", "lrdl-btn", "lrdl-button", "lrdl-link", "lrdl-field", "lrdl-select", "lrdl-switch", "lrdl-check", "lrdl-progress", "lrdl-rating", "lrdl-slider", "lrdl-segmented", "lrdl-tabs", "lrdl-tab", "lrdl-tabpanel", "lrdl-fold", "lrdl-modal", "lrdl-toast", "lrdl-photo", "lrdl-image", "lrdl-audio", "lrdl-player", "lrdl-file", "lrdl-gitem", "lrdl-carousel", "lrdl-gallery", "lrdl-table", "lrdl-steps", "lrdl-step", "lrdl-timeline", "lrdl-titem", "lrdl-activity", "lrdl-chat", "lrdl-msg", "lrdl-datagrid", "lrdl-chart", "lrdl-integration", "lrdl-pager", "lrdl-crumbs", "lrdl-spark", "lrdl-bars", "lrdl-donut", "lrdl-counter", "lrdl-eq", "lrdl-like", "lrdl-swatches"];return JSON.stringify({
+    n:window.LRDLv5.tags.length, dup:window.LRDLv5.tags.filter(function(t,i){return window.LRDLv5.tags.indexOf(t)!==i}).length,
+    missing:want.filter(function(t){return !customElements.get(t)}), extra:want.filter(function(t){return window.LRDLv5.tags.indexOf(t)<0})
+  })})()`));
+  P('the catalog defines every tag once', api.n === 88 && api.dup === 0 && api.missing.length === 0 && api.extra.length === 0, api);
+
   // kitchen sink: every remaining tag in one go
   const before = errs.length;
   await ev(`(function(){
