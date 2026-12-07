@@ -106,7 +106,26 @@
     min-width: 0;
     gap: clamp(24px, 2.2vw, 34px);
   }
+  /* the demos column is its own container: grid columns follow the room the
+     demos actually have, not the viewport (the head takes a fixed slice) */
+  .section:not(.v4-hero) > .wrap > .stack { container: demos / inline-size; }
   .metrics { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+}
+
+/* ── very wide: the head column grows with the page, the type with it ──── */
+@media (min-width: 1920px) {
+  .section:not(.v4-hero) > .wrap {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    column-gap: clamp(40px, 3vw, 60px);
+  }
+  .section-head .section-no { font-size: clamp(48px, 3vw, 56px); }
+  .section-head .h2 { font-size: clamp(40px, 2.4vw, 46px); }
+}
+@media (min-width: 2400px) {
+  .section:not(.v4-hero) > .wrap { grid-template-columns: 380px minmax(0, 1fr); }
+  .section-head .h2 { font-size: 48px; }
+  .section-head .section-no { font-size: 58px; }
 }
 
 /* ── tags: the coloured interest/label pills ──────────────────────────── */
@@ -229,3 +248,9 @@
 }
 .demo-no::before { content: counter(demo, decimal-leading-zero); }
 .demo-title { margin: 0; color: var(--ink-soft); }
+
+@media (min-width: 3000px) {
+  .section:not(.v4-hero) > .wrap { grid-template-columns: 420px minmax(0, 1fr); }
+  .section-head .h2 { font-size: 54px; }
+  .section-head .section-no { font-size: 64px; }
+}

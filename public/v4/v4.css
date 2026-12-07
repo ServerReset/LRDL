@@ -229,3 +229,21 @@ section[id] { scroll-margin-top: 112px; }
 @media (min-width: 1100px) {
   .section .auto-grid[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── the demos column, not the viewport, decides the columns ─────────────
+   At 1440 the library keeps 2/3/3; at 1920 the surfaces and controls open
+   into four and media into five; at 2560 the six work cards become one
+   shelf. This is what makes a wide screen feel laid out rather than a
+   stretched tablet. */
+@container demos (min-width: 1120px) {
+  #parts .group[data-kind="surfaces"] .auto-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container demos (min-width: 1200px) {
+  #parts .group[data-kind="media"] .auto-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@container demos (min-width: 1080px) {
+  #parts .group[data-kind="controls"] .auto-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container demos (min-width: 1450px) {
+  #work .auto-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}

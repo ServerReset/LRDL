@@ -176,3 +176,9 @@ html.no-motion .confetti { display: none !important; }
   :focus-visible { outline: 3px solid Highlight; }
 }
 
+
+/* the display gets one more step on a 4K/ultrawide page; it is still a
+   fraction of the height, not the 180px poster it was at 1440 */
+@media (min-width: 3000px) {
+  .display { font-size: clamp(128px, 4.2vw, 148px); }
+}

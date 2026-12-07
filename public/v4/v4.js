@@ -162,7 +162,7 @@
     },
     group(a, kids) {
       const cols = a.cols || "3";
-      return `<section class="group" data-cols="${esc(cols)}">`
+      return `<section class="group" data-cols="${esc(cols)}" data-kind="${esc(a.kind || "")}">`
         + `<div class="group-head"><span class="group-no" aria-hidden="true"></span>`
         + `<h3 class="group-title">${esc(a.title || "")}</h3><span class="group-rule"></span>`
         + (a.meta ? `<span class="group-meta">${esc(a.meta)}</span>` : "") + `</div>`
