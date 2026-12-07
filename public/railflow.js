@@ -20,10 +20,22 @@
   function band() {
     const n = document.querySelector(".dock");
     if (!n) return null;
-    if (n.classList.contains("is-floating")) return null;
     if (document.body.dataset.lrdlLane) return null;   // an open card narrows the column
-    const edge = n.dataset.edge;
+    const floating = n.classList.contains("is-floating");
+    // In your hand the bar is under the pointer, but the page is previewing the
+    // edge it would drop on. Hug that edge's real slot, not the floating box:
+    // the text is already wrapped the way it will be when the bar lands, so
+    // there is no re-wrap on release.
+    const edge = floating ? document.body.dataset.edge : n.dataset.edge;
     if (edge !== "left" && edge !== "right") return null;
+    if (floating) {
+      const cs = getComputedStyle(document.documentElement);
+      const num = (v) => parseFloat(cs.getPropertyValue(v)) || 0;
+      const w = parseFloat(getComputedStyle(document.body).getPropertyValue("--dock-w")) || 0;
+      const m = 14;
+      const left = edge === "left" ? num("--safe-left") + m : innerWidth - num("--safe-right") - w - m;
+      return { edge, left, right: left + w, top: num("--safe-top") + m, bottom: innerHeight - num("--safe-bottom") - m };
+    }
     const r = n.getBoundingClientRect();
     return { edge, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
   }

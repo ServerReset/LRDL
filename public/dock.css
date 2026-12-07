@@ -16,10 +16,13 @@
   display: flex; flex-direction: column; align-items: stretch; gap: 3px;
   padding: var(--dock-pad, 7px); border-radius: var(--pill); width: max-content;
   max-width: calc(100% - 16px);
-  background: var(--glass);
+  /* The dock is the one element that moves over a page full of infinite
+     animations. A live backdrop blur over it makes Chromium repaint the whole
+     page every frame (measured: 60fps -> 20fps with a rail on screen), so the
+     bar uses a translucent paper fill instead of a frosted filter. The cards
+     still use real glass; they do not move. */
+  background: color-mix(in srgb, var(--white) 90%, transparent);
   background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   border: 2px solid var(--ink);
   /* a warm, layered elevation: contact line, near shadow, mid and a wide
      ambient wash — four depths, not one flat drop shadow */
@@ -75,8 +78,7 @@
    pointer move is what made the carry feel heavy. It is still glass — just a
    cheaper one — and the full surface returns on drop. */
 .dock.is-floating.is-dragging {
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
+  background: color-mix(in srgb, var(--white) 84%, transparent);
   box-shadow:
     0 1px 1px color-mix(in srgb, var(--ink) 18%, transparent),
     0 14px 30px -12px color-mix(in srgb, var(--ink) 42%, transparent);
@@ -93,10 +95,8 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 /* in hand the bar stays glass: you can see the page through it while it
    travels, which is the point of picking it up */
 .dock.is-floating {
-  background: color-mix(in srgb, var(--glass) 82%, transparent);
+  background: color-mix(in srgb, var(--white) 82%, transparent);
   background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
 }
 .dock.is-morphing { overflow: hidden; }
 
@@ -474,6 +474,8 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 
 /* ── reflow: the page is full width; the sidebar dodges the components ── */
 body.has-dock { transition: padding var(--dur-slow) var(--ease); padding-bottom: 26px; }
+/* in a drag the page gets its new band at once; the components still ease */
+html.dock-dragging body.has-dock, html.dock-dragging body[data-lrdl-lane] .wrap { transition: none; }
 /* With a side rail the page leans toward the rail: it gets the page's own
    measure plus two rail lanes, so the components near that edge meet the bar
    and dodge one by one. On a very wide screen the measure itself is the cap,

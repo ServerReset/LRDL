@@ -1031,10 +1031,15 @@
 
       // ── read (nothing has been written yet) ─────────────────────────
       const reads = [];
+      const vh = viewport().h;
       for (const el of componentEls) {
         if (!el.isConnected) continue;
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) { el.__need = 0; continue; }
+        // a long library page has most of its carriers off-screen; they keep
+        // their lane until a scroll brings them back, so there is no reason to
+        // measure and re-lane them on every drag/edge pass
+        if (r.bottom < -vh || r.top > vh * 2) continue;
         if (g.kind === "side") baseOf(el);
         const x = el.__insetX || 0, y = el.__insetY || 0;
         reads.push({ el, r, x, y, left: r.left - x, right: r.right + x + shadow, top: r.top - y, bottom: r.bottom + y });
@@ -1122,7 +1127,11 @@
       const wraps = [...document.querySelectorAll(".wrap")];
       const fromW = wrapAnimFrom || (wraps[0] ? wraps[0].getBoundingClientRect().width : 0);
       wrapAnimFrom = 0;
-      if (fromW && !state.skipWrapAnim) {
+      // In a drag the column has already taken its new width in one frame
+      // (html.dock-dragging). Animating every .wrap width here re-laid out the
+      // whole document on each frame of the 380 ms window; the components'
+      // own lane transitions are the part worth keeping.
+      if (fromW && !state.skipWrapAnim && !state.dragging) {
         wraps.forEach((w) => {
           const toW = w.getBoundingClientRect().width;
           if (Math.abs(toW - fromW) <= 0.5) return;
@@ -1846,6 +1855,10 @@
       drag.vw = viewport().w;
       drag.vh = viewport().h;
       state.dragging = true;
+      // the page band/lane changes are part of the gesture; they must land in
+      // one frame, not animate the whole page's padding for 0.4s, or every
+      // drag across the midline is a second of 30fps layout
+      document.documentElement.classList.add("dock-dragging");
       floatOn(e);
       nav.classList.add("is-dragging");
       try { nav.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1892,6 +1905,7 @@
       drag = null;
       if (!moved) {
         state.dragging = false;
+        document.documentElement.classList.remove("dock-dragging");
         nav.classList.remove("is-dragging");
         return;
       }
@@ -1907,6 +1921,7 @@
     // else about it (size, tier, content) changes.
     function dropSnap(edge) {
       const from = nav.getBoundingClientRect();
+      document.documentElement.classList.remove("dock-dragging");
       state.dragging = false;
       state.floating = false;
       state.previewEdge = null;
@@ -1958,6 +1973,7 @@
       nav.classList.remove("is-dragging");
       if (!moved) {
         state.dragging = false;
+        document.documentElement.classList.remove("dock-dragging");
         queueSpy();
         return;
       }
@@ -2041,6 +2057,9 @@
     // replaces its nodes: re-collect the carriers and dodge the new ones
     let frameRaf = 0, frameTimer = 0;
     window.addEventListener("lrdl:frame", () => {
+      // a drag is not a view rebuild: shapeTo already ran the one dodge pass
+      // for this edge, so re-scanning the whole page here was pure jank
+      if (state.dragging) return;
       if (frameRaf) return;
       frameRaf = requestAnimationFrame(() => { frameRaf = 0; refreshComponents(); layoutAlong(true); });
       // the media can rebuild one more frame later (its own rAF): catch that
