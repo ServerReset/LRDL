@@ -144,7 +144,7 @@ button.row:hover .row-sub { color: var(--on-bright); }
   transition: transform var(--dur-slow) var(--spring), box-shadow var(--dur-slow);
 }
 .stat b { display: block; font-family: var(--serif); font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -0.03em; }
-.stat span { display: block; margin-top: 3px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.75; }
+.stat span { display: block; margin-top: 3px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.9; }
 .stat-rust { background: linear-gradient(145deg, var(--accent-1), var(--rust) 70%); color: var(--on-accent); }
 .stat-sun { background: linear-gradient(145deg, var(--sun-1), var(--sun) 65%, var(--sun-3)); color: var(--on-bright); }
 .stat-sky { background: linear-gradient(145deg, var(--sky-1), var(--sky) 65%, var(--sky-3)); color: var(--on-bright); }

@@ -394,6 +394,31 @@
   define("lrdl-theme", (a, kids) => `<div data-theme="${esc(attr(a, "name", "dark"))}">${kids}</div>`);
   define("lrdl-palette", (a, kids) => `<div data-palette="${esc(attr(a, "name"))}">${kids}</div>`);
 
+  // ── layout primitives ────────────────────────────────────────────────
+  define("lrdl-container", (a, kids) => `<div class="v5-container" style="--w:${esc(attr(a, "width", "var(--wrap)"))}">${kids}</div>`);
+  define("lrdl-bleed", (a, kids) => `<div class="v5-bleed">${kids}</div>`);
+  define("lrdl-cover", (a, kids) => `<div class="v5-cover" style="--h:${esc(attr(a, "height", "60vh"))}">${kids}</div>`);
+  define("lrdl-flow", (a, kids) => `<div class="v5-flow" style="--flow:${esc(attr(a, "gap", "1em"))}">${kids}</div>`);
+  define("lrdl-imposter", (a, kids) => `<div class="v5-imposter${has(a, "fixed") ? " fixed" : ""}">${kids}</div>`);
+  define("lrdl-switcher", (a, kids) => `<div class="v5-switcher" style="--threshold:${esc(attr(a, "threshold", "18rem"))}">${kids}</div>`);
+
+  // ── composite parts ──────────────────────────────────────────────────
+  define("lrdl-profile", (a) => `<div class="v5-profile">${UI.avatar(attr(a, "name", "?"), attr(a, "size"))}<div class="v5-profile-text"><b>${esc(attr(a, "name"))}</b><span>${esc(attr(a, "text"))}</span></div>${attr(a, "action") ? `<span class="v5-profile-act">${esc(attr(a, "action"))}</span>` : ""}</div>`);
+  define("lrdl-comment", (a) => `<div class="v5-comment">${UI.avatar(attr(a, "name", "?"))}<div class="v5-comment-body"><b>${esc(attr(a, "name"))}</b>${attr(a, "when") ? `<time>${esc(attr(a, "when"))}</time>` : ""}<p>${esc(attr(a, "text"))}</p></div></div>`);
+  define("lrdl-comments", (a) => `<div class="v5-comments">${pairs(attr(a, "items")).map((r) => `<div class="v5-comment">${UI.avatar(r[0] || "?")}<div class="v5-comment-body"><b>${esc(r[0])}</b>${r[2] ? `<time>${esc(r[2])}</time>` : ""}<p>${esc(r[1] || "")}</p></div></div>`).join("")}</div>`);
+  define("lrdl-pricing", (a) => `<div class="v5-pricing${has(a, "featured") ? " featured" : ""}"><header><b>${esc(attr(a, "plan"))}</b>${attr(a, "note") ? `<span>${esc(attr(a, "note"))}</span>` : ""}</header><div class="v5-price">${esc(attr(a, "price"))}<small>${esc(attr(a, "unit", "/mo"))}</small></div><ul>${list(attr(a, "features")).map((f) => `<li>${esc(f)}</li>`).join("")}</ul><button class="btn" type="button">${esc(attr(a, "text", "Choose"))}</button></div>`);
+  define("lrdl-feature", (a) => `<div class="v5-feature"><span class="v5-feature-icon" aria-hidden="true">${esc(attr(a, "icon", "✦"))}</span><b>${esc(attr(a, "title"))}</b><p>${esc(attr(a, "text"))}</p></div>`);
+  define("lrdl-features", (a) => `<div class="auto-grid">${pairs(attr(a, "items")).map((r) => `<div class="v5-feature"><b>${esc(r[0])}</b><p>${esc(r[1] || "")}</p></div>`).join("")}</div>`);
+  define("lrdl-byline", (a) => `<div class="v5-byline">${attr(a, "author") ? `<b>${esc(attr(a, "author"))}</b>` : ""}${attr(a, "date") ? `<span class="sep" aria-hidden="true"></span><span>${esc(attr(a, "date"))}</span>` : ""}${attr(a, "read") ? `<span class="sep" aria-hidden="true"></span><span>${esc(attr(a, "read"))}</span>` : ""}</div>`);
+  define("lrdl-article", (a, kids) => `<article class="v5-article"><h2 class="h2">${esc(attr(a, "title"))}</h2>${attr(a, "author") || attr(a, "date") ? `<lrdl-byline author="${esc(attr(a, "author"))}" date="${esc(attr(a, "date"))}" read="${esc(attr(a, "read"))}"></lrdl-byline>` : ""}<div class="v5-prose">${kids}</div></article>`);
+
+  // ── data atoms + loader + error page ──────────────────────────────────
+  define("lrdl-barrow", (a) => `<div class="v5-barrow"><div class="v5-barrow-head"><span>${esc(attr(a, "label"))}</span><span>${esc(attr(a, "value"))}</span></div><div class="v5-barrow-track"><span class="v5-barrow-fill" style="--v:${Math.max(0, Math.min(100, Number(attr(a, "percent")) || 0))}%"></span></div></div>`);
+  define("lrdl-delta", (a) => `<span class="v5-delta" data-dir="${esc(attr(a, "dir", "up"))}">${attr(a, "dir", "up") === "up" ? "↑" : "↓"} ${esc(attr(a, "text"))}</span>`);
+  define("lrdl-bignum", (a) => `<div class="v5-bignum"><b>${esc(attr(a, "value"))}</b><span>${esc(attr(a, "label"))}</span></div>`);
+  define("lrdl-loader", (a) => `<span class="v5-loader" role="status"><i aria-hidden="true"></i>${esc(attr(a, "text", "Loading…"))}</span>`);
+  define("lrdl-errorpage", (a) => `<div class="v5-errorpage"><b>${esc(attr(a, "code", "404"))}</b><h2 class="h2">${esc(attr(a, "title", "Not found"))}</h2><p>${esc(attr(a, "text"))}</p>${attr(a, "href") ? `<a class="btn" href="${esc(attr(a, "href"))}">${esc(attr(a, "link", "Go home"))}</a>` : ""}</div>`);
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }

@@ -28,6 +28,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if (DARK) console.log('dark', await ev(`(function(){document.documentElement.setAttribute('data-theme','dark');var c=document.querySelector('.callout');var b=c&&c.querySelector('b');if(!c)return 'none';
     var g=function(e){var x=getComputedStyle(e);return {color:x.color,bg:x.backgroundColor,op:x.opacity,filter:x.backdropFilter}};
     return JSON.stringify({callout:g(c),b:g(b),html:g(document.documentElement)})})()`));
+  console.log('stat', await ev(`(function(){var c=document.querySelector('.stat');if(!c)return 'none';var b=c.querySelector('b'),sp=c.querySelector('span');
+    var g=function(e){var x=getComputedStyle(e);return {color:x.color,bg:x.backgroundColor,img:x.backgroundImage.slice(0,40),op:x.opacity}};
+    return JSON.stringify({stat:g(c),b:g(b),span:g(sp)})})()`));
   console.log('scroll', await ev('document.documentElement.scrollHeight'));
   if (SCROLL) { await ev(`document.querySelector('${SCROLL}').scrollIntoView()`); await sleep(800); }
   const shot = await send('Page.captureScreenshot', { format: 'png' });
