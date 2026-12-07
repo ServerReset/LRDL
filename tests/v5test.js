@@ -44,6 +44,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     tip:a.querySelectorAll('.v5-tip').length, fab:a.querySelectorAll('.v5-fab').length,
     details:a.querySelectorAll('.v5-details').length, dl:a.querySelectorAll('.v5-dl').length,
     pagehead:a.querySelectorAll('.v5-pagehead').length, footer:a.querySelectorAll('.v5-footer').length,
+    otp:a.querySelectorAll('.v5-otp input').length, dateField:a.querySelectorAll('input[type=date]').length, spy:a.querySelectorAll('[data-spy]').length,
+    diff:a.querySelectorAll('.v5-diff').length, tree:a.querySelectorAll('.v5-tree').length,
+    popconfirm:a.querySelectorAll('.v5-popconfirm').length, drawer:a.querySelectorAll('.v5-drawer').length,
     stepper:a.querySelectorAll('.v5-stepper').length, terminal:a.querySelectorAll('.v5-terminal').length,
     statuspage:a.querySelectorAll('.v5-statuspage').length, changelog:a.querySelectorAll('.v5-changelog').length,
     lightbox:a.querySelectorAll('.v5-lightbox').length, countdown:(a.querySelector('[data-countdown]')||{}).textContent,
@@ -68,7 +71,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const st = JSON.parse(stRaw);
   P('the hero and sections mount', st.hero === 1 && st.section >= 6, st);
   P('the new families render', st.split === 1 && st.sidebar === 1 && st.toc === 1 && st.textarea === 1 && st.radio === 2 && st.chip >= 3 && st.pill >= 1 && st.kpi === 3 && st.gauge === 1 && st.meter === 1 && st.legend === 1 && st.banner === 1 && st.snack === 1 && st.tip === 1 && st.fab === 1 && st.details >= 4 && st.dl === 1, st);
-  P('the page structure renders', st.pagehead === 1 && st.footer === 1 && st.popover === 1 && st.dialog >= 1, st);
+  P('the page structure renders', st.pagehead === 1 && st.footer === 1 && st.popover >= 2 && st.dialog >= 1, st);
+  P('the dev batch renders', st.otp === 6 && st.dateField === 1 && st.spy === 1 && st.diff === 1 && st.tree === 1 && st.popconfirm === 1 && st.drawer === 1, { otp: st.otp, dateField: st.dateField, spy: st.spy, diff: st.diff, tree: st.tree, popconfirm: st.popconfirm, drawer: st.drawer });
   P('the second behavior batch renders', st.stepper === 1 && st.terminal === 1 && st.statuspage === 1 && st.changelog === 1 && st.lightbox === 1 && st.countdown !== '--:--' && !/–/.test(st.readingtime) && st.filterInput === 1 && st.scrollbar === 1, { stepper: st.stepper, terminal: st.terminal, statuspage: st.statuspage, changelog: st.changelog, lightbox: st.lightbox, countdown: st.countdown, readingtime: st.readingtime, filterInput: st.filterInput, scrollbar: st.scrollbar });
   P('the behavior tags wire up', st.themeBtn === 1 && st.navLinks >= 3 && st.clock && st.clock !== '--:--', { themeBtn: st.themeBtn, navLinks: st.navLinks, clock: st.clock });
   P('the composites render', st.profile === 1 && st.pricing === 1 && st.loader === 1 && st.barrow === 1 && st.comment === 2, { profile: st.profile, pricing: st.pricing, loader: st.loader, barrow: st.barrow, comment: st.comment });
@@ -87,11 +91,11 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('no console errors', cons.length === 0, cons.slice(0, 3));
 
   // the catalog: every tag is defined once
-  const api = JSON.parse(await ev(`(function(){var want=["lrdl-section", "lrdl-hero", "lrdl-grid", "lrdl-stack", "lrdl-cluster", "lrdl-row", "lrdl-actions", "lrdl-group", "lrdl-marquee", "lrdl-panel", "lrdl-box", "lrdl-card", "lrdl-sticker", "lrdl-callout", "lrdl-quote", "lrdl-stat", "lrdl-metric", "lrdl-metrics", "lrdl-empty", "lrdl-skeleton", "lrdl-avatar", "lrdl-avatars", "lrdl-badge", "lrdl-tag", "lrdl-kbd", "lrdl-alert", "lrdl-block", "lrdl-cta", "lrdl-bottombar", "lrdl-text", "lrdl-lede", "lrdl-meta", "lrdl-h3", "lrdl-title", "lrdl-eyebrow", "lrdl-code", "lrdl-divider", "lrdl-display", "lrdl-masthead", "lrdl-sectionhead", "lrdl-icon", "lrdl-list", "lrdl-spacer", "lrdl-btn", "lrdl-button", "lrdl-link", "lrdl-field", "lrdl-select", "lrdl-switch", "lrdl-check", "lrdl-progress", "lrdl-rating", "lrdl-slider", "lrdl-segmented", "lrdl-tabs", "lrdl-tab", "lrdl-tabpanel", "lrdl-fold", "lrdl-modal", "lrdl-toast", "lrdl-photo", "lrdl-image", "lrdl-audio", "lrdl-player", "lrdl-file", "lrdl-gitem", "lrdl-carousel", "lrdl-gallery", "lrdl-table", "lrdl-steps", "lrdl-step", "lrdl-timeline", "lrdl-titem", "lrdl-activity", "lrdl-chat", "lrdl-msg", "lrdl-datagrid", "lrdl-chart", "lrdl-integration", "lrdl-pager", "lrdl-crumbs", "lrdl-spark", "lrdl-bars", "lrdl-donut", "lrdl-counter", "lrdl-eq", "lrdl-like", "lrdl-swatches", "lrdl-split", "lrdl-sidebar", "lrdl-scroller", "lrdl-toc", "lrdl-figure", "lrdl-video", "lrdl-details", "lrdl-dl", "lrdl-textarea", "lrdl-radio", "lrdl-chip", "lrdl-pill", "lrdl-fab", "lrdl-tooltip", "lrdl-banner", "lrdl-snackbar", "lrdl-kpi", "lrdl-legend", "lrdl-meter", "lrdl-gauge", "lrdl-pagehead", "lrdl-footer", "lrdl-center", "lrdl-embed", "lrdl-popover", "lrdl-dialog", "lrdl-buttons", "lrdl-tags", "lrdl-stats", "lrdl-links", "lrdl-cards", "lrdl-accordion", "lrdl-menu", "lrdl-searchbar", "lrdl-dropzone", "lrdl-fieldset", "lrdl-sidenote", "lrdl-caption", "lrdl-heat", "lrdl-prose", "lrdl-columns", "lrdl-aspect", "lrdl-sticky", "lrdl-toolbar", "lrdl-toolsep", "lrdl-end", "lrdl-status", "lrdl-dot", "lrdl-time", "lrdl-address", "lrdl-backtotop", "lrdl-share", "lrdl-theme", "lrdl-palette", "lrdl-container", "lrdl-bleed", "lrdl-cover", "lrdl-flow", "lrdl-imposter", "lrdl-switcher", "lrdl-profile", "lrdl-comment", "lrdl-comments", "lrdl-pricing", "lrdl-feature", "lrdl-features", "lrdl-byline", "lrdl-article", "lrdl-barrow", "lrdl-delta", "lrdl-bignum", "lrdl-loader", "lrdl-errorpage", "lrdl-theme-toggle", "lrdl-copy", "lrdl-print", "lrdl-clock", "lrdl-nav", "lrdl-filter", "lrdl-scrollprogress", "lrdl-countdown", "lrdl-stepper", "lrdl-readingtime", "lrdl-lightbox", "lrdl-form", "lrdl-submit", "lrdl-terminal", "lrdl-statuspage", "lrdl-changelog"];return JSON.stringify({
+  const api = JSON.parse(await ev(`(function(){var want=["lrdl-section", "lrdl-hero", "lrdl-grid", "lrdl-stack", "lrdl-cluster", "lrdl-row", "lrdl-actions", "lrdl-group", "lrdl-marquee", "lrdl-panel", "lrdl-box", "lrdl-card", "lrdl-sticker", "lrdl-callout", "lrdl-quote", "lrdl-stat", "lrdl-metric", "lrdl-metrics", "lrdl-empty", "lrdl-skeleton", "lrdl-avatar", "lrdl-avatars", "lrdl-badge", "lrdl-tag", "lrdl-kbd", "lrdl-alert", "lrdl-block", "lrdl-cta", "lrdl-bottombar", "lrdl-text", "lrdl-lede", "lrdl-meta", "lrdl-h3", "lrdl-title", "lrdl-eyebrow", "lrdl-code", "lrdl-divider", "lrdl-display", "lrdl-masthead", "lrdl-sectionhead", "lrdl-icon", "lrdl-list", "lrdl-spacer", "lrdl-btn", "lrdl-button", "lrdl-link", "lrdl-field", "lrdl-select", "lrdl-switch", "lrdl-check", "lrdl-progress", "lrdl-rating", "lrdl-slider", "lrdl-segmented", "lrdl-tabs", "lrdl-tab", "lrdl-tabpanel", "lrdl-fold", "lrdl-modal", "lrdl-toast", "lrdl-photo", "lrdl-image", "lrdl-audio", "lrdl-player", "lrdl-file", "lrdl-gitem", "lrdl-carousel", "lrdl-gallery", "lrdl-table", "lrdl-steps", "lrdl-step", "lrdl-timeline", "lrdl-titem", "lrdl-activity", "lrdl-chat", "lrdl-msg", "lrdl-datagrid", "lrdl-chart", "lrdl-integration", "lrdl-pager", "lrdl-crumbs", "lrdl-spark", "lrdl-bars", "lrdl-donut", "lrdl-counter", "lrdl-eq", "lrdl-like", "lrdl-swatches", "lrdl-split", "lrdl-sidebar", "lrdl-scroller", "lrdl-toc", "lrdl-figure", "lrdl-video", "lrdl-details", "lrdl-dl", "lrdl-textarea", "lrdl-radio", "lrdl-chip", "lrdl-pill", "lrdl-fab", "lrdl-tooltip", "lrdl-banner", "lrdl-snackbar", "lrdl-kpi", "lrdl-legend", "lrdl-meter", "lrdl-gauge", "lrdl-pagehead", "lrdl-footer", "lrdl-center", "lrdl-embed", "lrdl-popover", "lrdl-dialog", "lrdl-buttons", "lrdl-tags", "lrdl-stats", "lrdl-links", "lrdl-cards", "lrdl-accordion", "lrdl-menu", "lrdl-searchbar", "lrdl-dropzone", "lrdl-fieldset", "lrdl-sidenote", "lrdl-caption", "lrdl-heat", "lrdl-prose", "lrdl-columns", "lrdl-aspect", "lrdl-sticky", "lrdl-toolbar", "lrdl-toolsep", "lrdl-end", "lrdl-status", "lrdl-dot", "lrdl-time", "lrdl-address", "lrdl-backtotop", "lrdl-share", "lrdl-theme", "lrdl-palette", "lrdl-container", "lrdl-bleed", "lrdl-cover", "lrdl-flow", "lrdl-imposter", "lrdl-switcher", "lrdl-profile", "lrdl-comment", "lrdl-comments", "lrdl-pricing", "lrdl-feature", "lrdl-features", "lrdl-byline", "lrdl-article", "lrdl-barrow", "lrdl-delta", "lrdl-bignum", "lrdl-loader", "lrdl-errorpage", "lrdl-theme-toggle", "lrdl-copy", "lrdl-print", "lrdl-clock", "lrdl-nav", "lrdl-filter", "lrdl-scrollprogress", "lrdl-countdown", "lrdl-stepper", "lrdl-readingtime", "lrdl-lightbox", "lrdl-form", "lrdl-submit", "lrdl-terminal", "lrdl-statuspage", "lrdl-changelog", "lrdl-otp", "lrdl-date", "lrdl-spy", "lrdl-diff", "lrdl-tree", "lrdl-popconfirm", "lrdl-drawer"];return JSON.stringify({
     n:window.LRDLv5.tags.length, dup:window.LRDLv5.tags.filter(function(t,i){return window.LRDLv5.tags.indexOf(t)!==i}).length,
     missing:want.filter(function(t){return !customElements.get(t)}), extra:want.filter(function(t){return window.LRDLv5.tags.indexOf(t)<0})
   })})()`));
-  P('the catalog defines every tag once', api.n === 177 && api.dup === 0 && api.missing.length === 0 && api.extra.length === 0, api);
+  P('the catalog defines every tag once', api.n === 184 && api.dup === 0 && api.missing.length === 0 && api.extra.length === 0, api);
 
   // kitchen sink: every remaining tag in one go
   const before = errs.length;
@@ -161,6 +165,24 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     if (o.x > 0) bad.push({ w, ...o });
   }
   P('no sideways scroll from 320 to 1440', bad.length === 0, bad);
+
+  // otp moves to the next box
+  const otp = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var i=document.querySelectorAll('[data-otp] input');i[0].value='7';i[0].dispatchEvent(new Event('input',{bubbles:true}));await w(120);
+    return JSON.stringify({first:i[0].value,focused:document.activeElement===i[1]})})()`));
+  P('the otp advances', otp.first === '7' && otp.focused === true, otp);
+  // popconfirm fires its action
+  const pc = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));window.__confirmed=null;
+    document.addEventListener('v5:confirm',function(e){window.__confirmed=e.detail.action},{once:true});
+    document.querySelector('.v5-popconfirm').parentElement.querySelector('[popovertarget]').click();await w(200);
+    document.querySelector('[data-confirm]').click();await w(200);
+    return JSON.stringify({action:window.__confirmed})})()`));
+  P('the popconfirm confirms', pc.action === 'confirm', pc);
+  // the drawer opens
+  const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(300);
+    var d=document.querySelector('.v5-drawer');var open=d.open;d.close();return JSON.stringify({open:open})})()`));
+  P('the drawer opens', dr.open === true, dr);
 
   // the filter narrows its list
   const filt = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));

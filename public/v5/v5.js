@@ -449,6 +449,28 @@
   define("lrdl-statuspage", (a) => `<div class="v5-statuspage">${pairs(attr(a, "items")).map((r) => `<div class="v5-statusrow">${esc(r[0])}<span class="v5-status" data-state="${esc(r[1] || "up")}"><i aria-hidden="true"></i>${esc(r[2] || r[1] || "up")}</span></div>`).join("")}</div>`);
   define("lrdl-changelog", (a) => `<div class="v5-changelog">${pairs(attr(a, "items")).map((r) => `<div class="v5-change"><time>${esc(r[0])}</time><div><b>${esc(r[1])}</b><p>${esc(r[2] || "")}</p></div></div>`).join("")}</div>`);
 
+  // ── dev parts: otp, diff, tree, drawer, popconfirm ────────────────────
+  define("lrdl-otp", (a) => {
+    const n = Math.max(3, Math.min(8, Number(attr(a, "length")) || 6));
+    return `<span class="v5-otp" data-otp role="group" aria-label="${esc(attr(a, "label", "One-time code"))}">${Array.from({ length: n }, (_, i) => `<input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit ${i + 1}">`).join("")}</span>`;
+  });
+  define("lrdl-date", (a) => UI.field({ id: attr(a, "id"), label: attr(a, "label"), name: attr(a, "name"), type: "date", value: attr(a, "value"), hint: attr(a, "hint") }));
+  define("lrdl-spy", (a) => `<nav class="v5-nav${has(a, "inline") ? " inline" : ""}" data-spy aria-label="${esc(attr(a, "label", "Sections"))}">${pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav>`);
+  define("lrdl-diff", (a) => `<div class="v5-diff" role="group" aria-label="${esc(attr(a, "label", "Diff"))}">${String(attr(a, "lines") || attr(a, "text")).split(";").filter((x) => x.length).map((line) => `<span class="${line[0] === "+" ? "add" : line[0] === "-" ? "del" : "ctx"}">${esc(line)}</span>`).join("")}</div>`);
+  define("lrdl-tree", (a) => `<ul class="v5-tree">${pairs(attr(a, "items")).map((r) => `<li class="${/\/$/.test(r[0]) ? "dir" : ""}" style="--d:${Number(r[1]) || 0}">${esc(r[0])}</li>`).join("")}</ul>`);
+  define("lrdl-popconfirm", (a) => {
+    const id = attr(a, "id") || "v5-pc-" + Math.random().toString(36).slice(2, 8);
+    return `<button class="btn btn-ghost" type="button" popovertarget="${esc(id)}">${esc(attr(a, "text", "Delete"))}</button>`
+      + `<div class="v5-popover v5-popconfirm" id="${esc(id)}" popover><b>${esc(attr(a, "title", "Are you sure?"))}</b>${attr(a, "body") ? `<p>${esc(attr(a, "body"))}</p>` : ""}`
+      + `<div class="cluster"><button class="btn" type="button" data-confirm="${esc(attr(a, "action", "confirm"))}" data-confirm-id="${esc(id)}">${esc(attr(a, "confirm", "Yes"))}</button>`
+      + `<button class="btn btn-ghost" type="button" data-cancel="${esc(id)}">${esc(attr(a, "cancel", "No"))}</button></div></div>`;
+  });
+  define("lrdl-drawer", (a, kids) => {
+    const id = attr(a, "id") || "v5-dr-" + Math.random().toString(36).slice(2, 8);
+    return `<button class="btn" type="button" data-open-dialog="${esc(id)}">${esc(attr(a, "text", "Open"))}</button>`
+      + `<dialog class="v5-dialog v5-drawer" id="${esc(id)}"><form method="dialog"><h3>${esc(attr(a, "title"))}</h3>${kids}<div class="cluster"><button class="btn">Close</button></div></form></dialog>`;
+  });
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -588,6 +610,55 @@
     document.querySelectorAll("[data-lightbox]").forEach((b) => b.addEventListener("click", () => {
       const d = document.getElementById(b.getAttribute("data-lightbox"));
       if (d && d.showModal) d.showModal();
+    }));
+    // otp: one digit per box, forward on type, back on delete, paste fills
+    document.querySelectorAll("[data-otp]").forEach((box) => {
+      const inputs = [...box.querySelectorAll("input")];
+      inputs.forEach((inp, i) => {
+        inp.addEventListener("input", () => {
+          inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
+          if (inp.value && inputs[i + 1]) inputs[i + 1].focus();
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !inp.value && inputs[i - 1]) { inputs[i - 1].focus(); inputs[i - 1].value = ""; e.preventDefault(); }
+        });
+        inp.addEventListener("paste", (e) => {
+          const t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "");
+          if (!t) return;
+          e.preventDefault();
+          inputs.forEach((x, j) => { x.value = t[j] || ""; });
+          inputs[Math.min(inputs.length - 1, t.length)].focus();
+        });
+      });
+    });
+    // spy: the nav follows the section you are looking at
+    document.querySelectorAll("[data-spy]").forEach((nav) => {
+      const links = [...nav.querySelectorAll("a")];
+      const map = new Map();
+      links.forEach((l) => {
+        const id = (l.getAttribute("href") || "").slice(1);
+        const el = id && document.getElementById(id);
+        if (el) map.set(el, l);
+      });
+      if (!map.size || !("IntersectionObserver" in window)) return;
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((l) => l.removeAttribute("aria-current"));
+        const l = map.get(e.target);
+        if (l) l.setAttribute("aria-current", "page");
+      }), { rootMargin: "-20% 0px -70% 0px" });
+      map.forEach((_, el) => io.observe(el));
+    });
+    // popconfirm: yes fires an event and closes, no just closes
+    document.querySelectorAll("[data-confirm]").forEach((b) => b.addEventListener("click", () => {
+      const box = document.getElementById(b.getAttribute("data-confirm-id"));
+      document.dispatchEvent(new CustomEvent("v5:confirm", { detail: { action: b.getAttribute("data-confirm") } }));
+      if (window.DS && DS.toast) DS.toast({ text: "Confirmed", tone: "ok" });
+      if (box && box.hidePopover) box.hidePopover();
+    }));
+    document.querySelectorAll("[data-cancel]").forEach((b) => b.addEventListener("click", () => {
+      const box = document.getElementById(b.getAttribute("data-cancel"));
+      if (box && box.hidePopover) box.hidePopover();
     }));
     // back to top + share
     document.querySelectorAll("[data-to-top]").forEach((b) => b.addEventListener("click", () => {

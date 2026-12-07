@@ -181,7 +181,14 @@
   lrdl-submit:not(:defined),
   lrdl-terminal:not(:defined),
   lrdl-statuspage:not(:defined),
-  lrdl-changelog:not(:defined)
+  lrdl-changelog:not(:defined),
+  lrdl-otp:not(:defined),
+  lrdl-date:not(:defined),
+  lrdl-spy:not(:defined),
+  lrdl-diff:not(:defined),
+  lrdl-tree:not(:defined),
+  lrdl-popconfirm:not(:defined),
+  lrdl-drawer:not(:defined)
 }
 
 /* the hero band */
@@ -612,3 +619,42 @@
 .v5-change time { font: 700 11px/1.7 var(--mono); color: var(--ink-soft); }
 .v5-change b { display: block; font: 800 14px/1.3 var(--serif); }
 .v5-change p { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+/* ══ dev parts: otp, diff, tree, drawer ════════════════════════════════ */
+.v5-otp { display: inline-flex; gap: 8px; }
+.v5-otp input {
+  width: 44px; height: 52px; text-align: center;
+  font: 800 20px/1 var(--mono); color: var(--ink);
+  background: var(--glass-strong); border: var(--line) solid var(--ink);
+  border-radius: var(--r1); box-shadow: var(--shadow-xs);
+}
+.v5-otp input:focus { outline: none; box-shadow: var(--focus-ring); }
+.v5-otp input::-webkit-outer-spin-button, .v5-otp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.v5-diff {
+  border: var(--line) solid var(--ink); border-radius: var(--r2);
+  background: var(--glass); overflow: auto; font: 12px/1.7 var(--mono);
+}
+.v5-diff span { display: block; padding: 1px 12px; white-space: pre-wrap; }
+.v5-diff .add { background: color-mix(in srgb, var(--mint) 45%, transparent); }
+.v5-diff .del { background: color-mix(in srgb, var(--rust) 30%, transparent); }
+
+.v5-tree {
+  list-style: none; margin: 0; padding: 6px 8px;
+  border: var(--line) solid var(--ink); border-radius: var(--r2);
+  background: var(--glass); font: 600 13px/1.9 var(--mono);
+}
+.v5-tree li { padding-left: calc(var(--d, 0) * 18px); display: flex; align-items: center; gap: 8px; }
+.v5-tree li::before { content: "•"; opacity: 0.4; }
+.v5-tree li.dir { font-weight: 800; }
+.v5-tree li.dir::before { content: "▸"; opacity: 0.8; }
+
+.v5-popconfirm .cluster { margin-top: 10px; }
+
+.v5-drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0;
+  height: 100dvh; max-height: none; width: min(420px, 92vw);
+  border-radius: 0; border-top: 0; border-right: 0; border-bottom: 0;
+}
+.v5-drawer[open] { animation: v5-slide 0.28s var(--ease); }
+@keyframes v5-slide { from { transform: translateX(24px); opacity: 0.6; } }
