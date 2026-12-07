@@ -922,11 +922,14 @@
         // with a panel open (or closing) the rail keeps its own dodge: measure
         // the bar's resting footprint, not the panel (the lane handles it)
         box = { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h };
-      } else {
-        // The rail's real target slot, not its painted box: while the bar is
-        // flying from another edge the painted box is mid-flight, and dodging
-        // against it threw a carrier hundreds of px sideways for a frame.
+      } else if (snapAnim) {
+        // While the rail is flying from another edge its painted box is
+        // mid-flight, and dodging against that threw a carrier hundreds of px
+        // sideways for a frame. The slot it is heading for is known.
         box = dodgeBox(side);
+      } else {
+        const r = nav.getBoundingClientRect();
+        box = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
       }
       // a panel is a full-height column: parts above the rail's pill must keep
       // their dodge too, or they drift out of line with the cards beside it.
