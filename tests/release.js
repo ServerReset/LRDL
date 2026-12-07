@@ -51,36 +51,31 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   P('the width travels with it', new Set(rel.out.map((r) => r[2])).size >= 2, { rights: [...new Set(rel.out.map((r) => r[2]))].slice(0, 6) });
   P('it lands at zero', lanes[lanes.length - 1] === 0, { end: lanes[lanes.length - 1] });
 
-  // B. closing a side card widens the page: each word picks itself up and arcs
+  // B. closing a side card: the lane is held until the panel is the bar,
+  // then handed back in one frame. The old behaviour pulled the content
+  // sideways during the collapse; that is the bug this proves is gone.
   await ev("window.__dock.place('right')"); await sleep(1000);
-  await ev("document.querySelector('.dock-gear').click()"); await sleep(1200);
-  const wb = JSON.parse(await ev(`JSON.stringify((function(){var ws=[].slice.call(document.querySelectorAll('#work .h2 .rfw'));var w=ws[ws.length-1];w.setAttribute('data-test-word','1');var r=w.getBoundingClientRect();return {left:Math.round(r.left),top:Math.round(r.top),n:ws.length};})())`));
-  const close = JSON.parse(await ev(`(async function(){
-    var w=document.querySelector('[data-test-word]');
-    var left=function(){return Math.round(w.getBoundingClientRect().left)};
-    var top=function(){return Math.round(w.getBoundingClientRect().top)};
+  const baseWrap = await ev("Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width)");
+  await ev("document.querySelector('.dock-gear').click()"); await sleep(1000);
+  const opened = JSON.parse(await ev(`JSON.stringify((function(){var b=document.body;return {lane:b.dataset.lrdlLane||null,wrap:Math.round(document.querySelector('#work .wrap').getBoundingClientRect().width)};})())`));
+  P('opening the side card reserves its lane and widens the column', !!opened.lane && opened.wrap > baseWrap + 60, { baseWrap, opened });
+  const closing = JSON.parse(await ev(`(async function(){
+    var b=document.body, dock=document.querySelector('.dock'), w=document.querySelector('#work .wrap');
+    var word=document.querySelector('#work .h2 .rfw');
+    var out=[];
     window.__dock.close();
-    var out=[],best=null,delays=null;
-    for(var i=0;i<36;i++){
-      await new Promise(function(r){requestAnimationFrame(r)});
-      var a=w.getAnimations()[0];
-      if(a){try{var ks=a.effect.getKeyframes().map(function(k){return String(k.transform||'')});if(!best||ks.length>best.length)best=ks;}catch(_){}}
-      if(delays===null){
-        var words=[].slice.call(document.querySelectorAll('#work .h2 .rfw')).slice(0,6).map(function(x){var an=x.getAnimations()[0];return an?Math.round(an.effect.getTiming().delay||0):null;});
-        if(words.some(function(d){return d!=null}))delays=words;
-      }
-      out.push([left(),top()]);
-    }
-    return JSON.stringify({out:out,best:best,delays:delays});
+    for(var i=0;i<30;i++){await new Promise(function(r){requestAnimationFrame(r)});
+      out.push({lane:b.dataset.lrdlLane||null,wrap:Math.round(w.getBoundingClientRect().width),h:Math.round(dock.getBoundingClientRect().height),
+        wx:Math.round(word.getBoundingClientRect().left),anims:word.getAnimations().length});}
+    return JSON.stringify(out);
   })()`));
-  const xs = close.out.map((p) => p[0]);
-  const ys = close.out.map((p) => p[1]);
-  const endX = xs[xs.length - 1], endY = ys[ys.length - 1];
-  const travelled = new Set(close.out.map((p) => p.join(','))).size;
-  P('a word in the reflow actually travels', Math.abs(wb.left - endX) > 3 || Math.abs(wb.top - endY) > 3, { open: wb, end: { left: endX, top: endY } });
-  P('it passes through in-between places, not a jump', travelled >= 4, { places: [...new Set(close.out.map((p) => p.join(',')))].slice(0, 6) });
-  P('the word animation is a single lifted glide', !!close.best && close.best.length === 3 && close.best[0] !== close.best[2], { keys: close.best });
-  P('words on one line leave one after another', !!close.delays && new Set(close.delays.filter((d) => d != null)).size >= 2, { delays: close.delays });
+  const held = closing.filter((r) => r.lane && r.h > 160);
+  const heldXs = [...new Set(held.map((r) => r.wx))];
+  const end = closing[closing.length - 1];
+  P('the lane stays reserved while the card collapses', held.length >= 2, { held: held.length, samples: closing.length });
+  P('the content is not pulled sideways during the collapse', heldXs.length <= 2, { heldXs });
+  P('the words do not fly while the card is still on screen', held.every((r) => r.anims === 0), { anims: [...new Set(held.map((r) => r.anims))] });
+  P('and the lane is handed back once the panel is the bar', end.lane === null && end.wrap <= baseWrap + 2, { end, baseWrap });
 
   // D. the same arc when a rail lane (not a card lane) is released
   await ev("window.__dock.place('right')"); await sleep(900);
