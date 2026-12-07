@@ -68,12 +68,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('1440: the metrics number is visible too', wide.metB.font >= 26 && wide.metB.h >= 24, wide.metB);
   P('1440: no horizontal overflow', wide.scrollW <= wide.vw + 1, { scrollW: wide.scrollW, vw: wide.vw });
 
-  // the bar must not put a live backdrop filter on the moving surface: it
-  // makes the whole page repaint every frame while the marquee/eq run
+  // the bar is frosted now, but only with a short blur and never while it is
+  // being carried: the expensive case is a blur that moves with the bar.
   await ev("window.__dock.place('left')"); await sleep(900);
-  const dock = JSON.parse(await ev(`(function(){var d=document.querySelector('.dock'),c=getComputedStyle(d);return JSON.stringify({bf:c.backdropFilter, wbf:c.webkitBackdropFilter, h:Math.round(d.getBoundingClientRect().height), bg:c.backgroundColor});})()`));
-  P('the rail has no live backdrop filter (full-page repaint)', dock.bf === 'none' && (!dock.wbf || dock.wbf === 'none'), dock);
-  P('the rail keeps a translucent fill', /rgba|color|oklab|srgb/.test(dock.bg), dock);
+  const dock = JSON.parse(await ev(`(function(){var d=document.querySelector('.dock'),c=getComputedStyle(d);
+    var m=c.backdropFilter.match(/blur\\(([\\d.]+)px\\)/);
+    return JSON.stringify({bf:c.backdropFilter, wbf:c.webkitBackdropFilter, blur:m?+m[1]:0, h:Math.round(d.getBoundingClientRect().height), bg:c.backgroundColor});})()`));
+  P('the rail is frosted with a short blur', dock.blur > 0 && dock.blur <= 16, dock);
+  P('the rail keeps a very translucent fill', /rgba|color|oklab|srgb/.test(dock.bg) && /0\.(4|5|6)\d*/.test(dock.bg), dock);
 
   await size(1920);
   const big = await read();

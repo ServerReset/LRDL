@@ -228,7 +228,8 @@
   lrdl-checkgroup:not(:defined),
   lrdl-radiogroup:not(:defined),
   lrdl-footnotes:not(:defined),
-  lrdl-tabbar:not(:defined)
+  lrdl-tabbar:not(:defined),
+  lrdl-pdf:not(:defined)
 }
 
 /* the hero band */
@@ -879,3 +880,15 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 .v5-tabbar a i { font-style: normal; font-size: 17px; line-height: 1; }
 .v5-tabbar a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .v5-tabbar a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+
+/* ══ a real PDF viewer: the browser's own, in an object with a fallback ═ */
+.v5-pdf {
+  margin: 0; border: var(--line-3) solid var(--ink); border-radius: var(--r3);
+  overflow: hidden; background: var(--glass); box-shadow: var(--shadow);
+}
+.v5-pdf object, .v5-pdf iframe { display: block; width: 100%; height: var(--h, 520px); border: 0; }
+.v5-pdf figcaption {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-top: var(--line) solid var(--ink); font-size: 12.5px;
+}
+.v5-pdf figcaption a { margin-left: auto; font-weight: 800; }

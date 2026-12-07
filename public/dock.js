@@ -25,6 +25,7 @@
     /* ── configuration (everything is overridable per site) ─────────── */
     const cfg = Object.assign({
       label: "Site",
+      brand: null,             // { text, logo, icon, href, label }
       settingsTitle: "Settings",
       contentsTitle: "Contents",
       appSettings: [],
@@ -144,9 +145,20 @@
           .join("")}</fieldset>`
       : "";
 
+    const brand = cfg.brand || {};
+    const brandMark = brand.logo
+      ? `<img src="${esc(brand.logo)}" alt="">`
+      : esc(brand.icon || (brand.text ? brand.text.slice(0, 1) : ""));
+    const brandHTML = (brand.logo || brand.icon || brand.text)
+      ? `<a class="dock-brand" href="${esc(brand.href || "#")}" aria-label="${esc(brand.label || brand.text || "Home")}">`
+        + `<span class="dock-brand-mark" aria-hidden="true">${brandMark}</span>`
+        + (brand.text ? `<span class="dock-brand-text">${esc(brand.text)}</span>` : "")
+        + `</a>`
+      : "";
     nav.innerHTML = `
       <div class="dock-bar">
         <span class="dock-highlight" aria-hidden="true"></span>
+        ${brandHTML}
         <div class="dock-items" id="lrdl-items"></div>
         <button class="dock-contents" type="button" aria-label="${esc(cfg.contentsTitle)}" aria-expanded="false" aria-controls="lrdl-outline"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${LIST}</svg><span class="dock-contents-text">${esc(cfg.contentsTitle)}</span></button>
         <button class="dock-gear" type="button" aria-label="${esc(cfg.settingsTitle)}" aria-expanded="false" aria-controls="lrdl-settings"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg></button>

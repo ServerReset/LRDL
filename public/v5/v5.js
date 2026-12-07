@@ -559,6 +559,15 @@
   define("lrdl-footnotes", (a) => `<ol class="v5-footnotes">${pairs(attr(a, "items")).map((r) => `<li>${esc(r[0])}${r[1] ? ` <a href="${esc(r[1])}">${esc(r[1])}</a>` : ""}</li>`).join("")}</ol>`);
   define("lrdl-tabbar", (a) => `<nav class="v5-tabbar" aria-label="${esc(attr(a, "label", "Sections"))}">${pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}"><i aria-hidden="true">${esc(r[2] || "•")}</i>${esc(r[0])}</a>`).join("")}</nav>`);
 
+  // ── a real PDF viewer (the browser's) ─────────────────────────────────
+  define("lrdl-pdf", (a) => {
+    const src = attr(a, "src"), title = attr(a, "title", "PDF");
+    return `<figure class="v5-pdf" style="--h:${esc(attr(a, "height", "520px"))}">`
+      + `<object data="${esc(src)}" type="application/pdf" aria-label="${esc(title)}">`
+      + `<iframe src="${esc(src)}" title="${esc(title)}" loading="lazy"></iframe></object>`
+      + `<figcaption><b>${esc(title)}</b><a href="${esc(src)}" download>Download</a></figcaption></figure>`;
+  });
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -574,7 +583,16 @@
     // the floating bar: one attribute on <body>, the runtime does the rest
     const body = document.body;
     if (body && body.hasAttribute("data-dock") && UI.dock && !window.__dock) {
-      window.__dock = UI.dock({ label: body.getAttribute("data-dock") || document.title, autoNav: true, navSelector: "main .section[id]" });
+      window.__dock = UI.dock({
+        label: body.getAttribute("data-dock") || document.title,
+        autoNav: true, navSelector: "main .section[id]",
+        brand: {
+          text: body.getAttribute("data-dock-brand") || "",
+          logo: body.getAttribute("data-dock-logo") || "",
+          icon: body.getAttribute("data-dock-icon") || "",
+          href: body.getAttribute("data-dock-href") || "#top",
+        },
+      });
       setTimeout(() => { try { window.__dock.refresh(); } catch (_) {} }, 60);
       // the page is on screen now: split it into words so the bar can dodge
       setTimeout(() => { try { if (window.DS && DS.reflow) { DS.reflow.split(); DS.reflow.capture(); } } catch (_) {} }, 120);
