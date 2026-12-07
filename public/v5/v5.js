@@ -426,6 +426,29 @@
   define("lrdl-clock", (a) => `<time class="v5-time" data-clock data-format="${esc(attr(a, "format", "time"))}">--:--</time>`);
   define("lrdl-nav", (a) => `<nav class="v5-nav${has(a, "inline") ? " inline" : ""}" aria-label="${esc(attr(a, "label", "Sections"))}">${pairs(attr(a, "items")).map((r) => r[0] === "-" ? `<span class="v5-nav-sep" aria-hidden="true"></span>` : `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav>`);
 
+  // ── behaviors: filter, progress, countdown, stepper, reading time ─────
+  define("lrdl-filter", (a) => `<label class="v5-searchbar v5-filter"><input type="search" placeholder="${esc(attr(a, "placeholder", "Filter…"))}" aria-label="${esc(attr(a, "label", "Filter"))}" data-filter="${esc(attr(a, "target"))}"></label>`);
+  define("lrdl-scrollprogress", (a) => `<div class="v5-scrollprogress" role="progressbar" aria-label="${esc(attr(a, "label", "Page progress"))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>`);
+  define("lrdl-countdown", (a) => `<time class="v5-countdown" data-countdown="${esc(attr(a, "to"))}">--:--</time>`);
+  define("lrdl-stepper", (a) => {
+    const min = Number(attr(a, "min")) || 0, max = Number(attr(a, "max")) || 10;
+    const v = Math.max(min, Math.min(max, Number(attr(a, "value")) || min));
+    return `<span class="v5-stepper" data-stepper data-min="${min}" data-max="${max}"><button type="button" data-step="-1" aria-label="Less">−</button><input type="number" value="${v}" min="${min}" max="${max}" aria-label="${esc(attr(a, "label", "Amount"))}"><button type="button" data-step="1" aria-label="More">+</button></span>`;
+  });
+  define("lrdl-readingtime", (a) => `<span class="v5-readingtime" data-readingtime data-target="${esc(attr(a, "target"))}" data-wpm="${Number(attr(a, "wpm")) || 200}" data-label="${esc(attr(a, "label", "min read"))}">– ${esc(attr(a, "label", "min read"))}</span>`);
+  define("lrdl-lightbox", (a) => {
+    const id = attr(a, "id") || "v5-lb-" + Math.random().toString(36).slice(2, 8);
+    return `<button class="v5-lightbox" type="button" data-lightbox="${esc(id)}"><img src="${esc(attr(a, "src"))}" alt="${esc(attr(a, "alt"))}" loading="lazy"></button>`
+      + `<dialog class="v5-dialog v5-lightbox-dialog" id="${esc(id)}"><img src="${esc(attr(a, "full") || attr(a, "src"))}" alt="${esc(attr(a, "alt"))}"><form method="dialog"><button class="btn">Close</button></form></dialog>`;
+  });
+  define("lrdl-form", (a, kids) => `<form class="stack" action="${esc(attr(a, "action", "#"))}" method="${esc(attr(a, "method", "get"))}">${kids}</form>`);
+  define("lrdl-submit", (a) => `<button class="btn" type="submit">${esc(attr(a, "text", "Submit"))}</button>`);
+
+  // ── terminal, status page, changelog ──────────────────────────────────
+  define("lrdl-terminal", (a) => `<div class="v5-terminal"><div class="v5-term-head"><span class="v5-term-dot"></span><span class="v5-term-dot"></span><span class="v5-term-dot"></span><span>${esc(attr(a, "title", "terminal"))}</span></div><pre>${String(attr(a, "lines")).split(";").filter(Boolean).map((line) => `<span class="p">$</span> ${esc(line)}\n`).join("")}</pre></div>`);
+  define("lrdl-statuspage", (a) => `<div class="v5-statuspage">${pairs(attr(a, "items")).map((r) => `<div class="v5-statusrow">${esc(r[0])}<span class="v5-status" data-state="${esc(r[1] || "up")}"><i aria-hidden="true"></i>${esc(r[2] || r[1] || "up")}</span></div>`).join("")}</div>`);
+  define("lrdl-changelog", (a) => `<div class="v5-changelog">${pairs(attr(a, "items")).map((r) => `<div class="v5-change"><time>${esc(r[0])}</time><div><b>${esc(r[1])}</b><p>${esc(r[2] || "")}</p></div></div>`).join("")}</div>`);
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -503,6 +526,69 @@
     });
     markNav();
     addEventListener("hashchange", markNav);
+    // filter: one search box narrows whatever it points at
+    document.querySelectorAll("[data-filter]").forEach((input) => {
+      const target = document.querySelector(input.getAttribute("data-filter"));
+      if (!target) return;
+      const items = [...target.children];
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        items.forEach((el) => {
+          const hide = !!q && !el.textContent.toLowerCase().includes(q);
+          // a v5 host is display:contents inline, so `hidden` alone would lose
+          el.style.display = hide ? "none" : (el.tagName.indexOf("LRDL-") === 0 ? "contents" : "");
+        });
+      });
+    });
+    // a progress line for the whole page
+    const pageProgress = document.querySelectorAll(".v5-scrollprogress");
+    if (pageProgress.length) {
+      let raf = 0;
+      const drawProgress = () => {
+        raf = 0;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const p = max > 0 ? Math.max(0, Math.min(100, (scrollY / max) * 100)) : 0;
+        pageProgress.forEach((el) => { el.style.setProperty("--p", p.toFixed(2) + "%"); el.setAttribute("aria-valuenow", String(Math.round(p))); });
+      };
+      addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(drawProgress); }, { passive: true });
+      drawProgress();
+    }
+    // countdowns
+    const countdowns = document.querySelectorAll("[data-countdown]");
+    if (countdowns.length) {
+      const tickDown = () => countdowns.forEach((el) => {
+        const to = new Date(el.getAttribute("data-countdown")).getTime();
+        const left = Math.max(0, to - Date.now());
+        if (!left) { el.textContent = "now"; return; }
+        const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+        el.textContent = (d ? d + "d " : "") + [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+      });
+      tickDown();
+      setInterval(tickDown, 1000);
+    }
+    // steppers
+    document.querySelectorAll("[data-stepper]").forEach((box) => {
+      const input = box.querySelector("input");
+      const min = Number(box.getAttribute("data-min")), max = Number(box.getAttribute("data-max"));
+      box.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
+        const v = Math.max(min, Math.min(max, (Number(input.value) || 0) + Number(b.getAttribute("data-step"))));
+        input.value = String(v);
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }));
+    });
+    // reading time
+    document.querySelectorAll("[data-readingtime]").forEach((el) => {
+      const target = document.querySelector(el.getAttribute("data-target"));
+      if (!target) return;
+      const words = (target.textContent || "").trim().split(/\s+/).filter(Boolean).length;
+      const mins = Math.max(1, Math.round(words / (Number(el.getAttribute("data-wpm")) || 200)));
+      el.textContent = mins + " " + (el.getAttribute("data-label") || "min read");
+    });
+    // lightbox
+    document.querySelectorAll("[data-lightbox]").forEach((b) => b.addEventListener("click", () => {
+      const d = document.getElementById(b.getAttribute("data-lightbox"));
+      if (d && d.showModal) d.showModal();
+    }));
     // back to top + share
     document.querySelectorAll("[data-to-top]").forEach((b) => b.addEventListener("click", () => {
       const smooth = !(window.DS && DS.motionOff && DS.motionOff());
