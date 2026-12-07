@@ -77,7 +77,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await mouse('pointerdown', b.x + Math.round(b.w / 2), b.y + Math.round(b.h / 2)); await sleep(80);
   // record every frame across the whole drag: the shape change starts when
   // the target edge flips, which can be between pointer moves
-  await ev("window.__morphLog=[];(function(){var t0=performance.now();function f(){var n=document.querySelector('.dock');var r=n.getBoundingClientRect();var b=n.querySelector('.dock-bar');window.__morphLog.push([Math.round(r.width),Math.round(r.height),!!document.querySelector('.dock-ghost'),b?parseFloat(getComputedStyle(b).opacity):1]);if(performance.now()-t0<1800)requestAnimationFrame(f);}requestAnimationFrame(f);})()");
+  await ev("window.__morphLog=[];(function(){var t0=performance.now();function f(){var n=document.querySelector('.dock');var r=n.getBoundingClientRect();var b=n.querySelector('.dock-bar');window.__morphLog.push([Math.round(r.width),Math.round(r.height),!!document.querySelector('.dock-ghost'),b?(b.style.opacity||'1'):'1']);if(performance.now()-t0<1800)requestAnimationFrame(f);}requestAnimationFrame(f);})()");
   for (let i = 1; i <= 8; i++) { await mouse('pointermove', 200 + i * 90, 300 + i * 55); await sleep(45); }
   await sleep(700);
   const morph = JSON.parse(await ev("JSON.stringify({log:window.__morphLog})")).log;
@@ -89,7 +89,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the shell travels through intermediate widths', Math.max(...ws2) - Math.min(...ws2) > 200 && new Set(ws2).size >= 4, { widths: [...new Set(ws2)].slice(0, 10) });
   P('and through intermediate heights: the aspect actually morphs', Math.max(...hs) - Math.min(...hs) > 100 && new Set(hs).size >= 4, { heights: [...new Set(hs)].slice(0, 10) });
   P('the outgoing bar is a visible ghost during the blend', ghosts >= 2, { frames: ghosts });
-  P('the incoming content fades in', ops.length >= 2, { ops: ops.slice(0, 5) });
+  P('the incoming content fades in', ops.includes('0') && ops.includes('1'), { ops: ops.slice(0, 5) });
   P('the page has already reserved the bottom band', parseFloat(atBottom.barH) > 20 && parseFloat(atBottom.padBottom) > 20, atBottom);
   await mouse('pointerup', 920, 740); await sleep(900);
   const droppedBottom = await read();

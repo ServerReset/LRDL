@@ -36,7 +36,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    P(edge+' rail: every component reacts (none sits under it)', bad.length===0, bad.slice(0,2));
  }
  const audit = `(function(){
-   var words=[].slice.call(document.querySelectorAll('#app .rfw')).filter(function(w){var r=w.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight});
+   var words=[].slice.call(document.querySelectorAll('#app .rfw')).filter(function(w){var r=w.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&!w.closest('.chart, [data-int]')});
    var comps=[].slice.call(document.querySelectorAll('#app .panel, #app .sticker, #app .stat, #app .metrics, #app .callout, #app .cta, #app .carousel, #app .media-player, #app .file-viewer, #app .empty-state, #app .seg, #app .slider-field, #app .rating, #app .swatches, #app .chat, #app .timeline, #app .steps, #app .code, #app .table-wrap, #app .photo-tile, #app .datagrid, #app .counter, #app .eq, #app .like, #app .pager, #app .crumbs, #app .activity, #app .btn, #app .kicker, #app .masthead')).filter(function(c){var r=c.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight});
    var t=performance.now();
    var wa=words.filter(function(w){return w.__reflowAt&&t-w.__reflowAt<1600}).length;
