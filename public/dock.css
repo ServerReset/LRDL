@@ -254,7 +254,11 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 .dock.is-expanded {
   display: block; padding: 0; gap: 0; overflow: hidden; cursor: default;
   border-radius: var(--r4);
-  background: transparent;
+  /* one paper surface on the shell itself: it covers every frame of the grow/
+     shrink, so there is never a transparent stripe beside the card while the
+     old fixed-size glass layer waited at the final box */
+  background: color-mix(in srgb, var(--white) 93%, transparent);
+  background-image: var(--glass-sheen);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow:
@@ -263,28 +267,11 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
     0 24px 44px -14px color-mix(in srgb, var(--ink) 42%, transparent),
     0 52px 90px -30px color-mix(in srgb, var(--ink) 38%, transparent);
 }
-/* The glass is a fixed-size layer at the card's final box, so the shell can
-   grow/shrink without the blur vanishing — and the filter's area never
-   changes size during the move. */
-.dock.is-expanded::before {
-  content: ""; position: absolute; left: 0; top: 0; z-index: 0;
-  width: var(--card-w, 360px); height: var(--card-h, 480px);
-  border-radius: var(--r4);
-  /* The same translucent paper as the moving bar. A live backdrop filter on a
-     full-height panel made Chromium repaint the whole page for every marquee/
-     equaliser frame while the card was open (50fps and stuttering); the fill
-     keeps the card legible and the page faintly visible without it. */
-  background: color-mix(in srgb, var(--white) 93%, transparent);
-  background-image: var(--glass-sheen);
-  pointer-events: none;
-}
+/* the outline is a denser read: a touch more paper, same shell surface */
+.dock.is-expanded[data-mode="outline"] { background: color-mix(in srgb, var(--paper) 94%, transparent); }
 
 /* the contents is a dense list: a touch more paper so the chapter rail stays
    readable over whatever is behind it */
-.dock.is-expanded[data-mode="outline"]::before {
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-}
-
 .dock.is-expanded[data-mode="outline"] .outline-now { background: var(--paper); }
 .dock.is-expanded .dock-bar {
   position: absolute; left: 7px; top: 7px; width: max-content;
@@ -303,9 +290,13 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
    never an empty box shrinking for a third of a second */
 /* the shell is the entrance: the card inside never slides or fades on its own
    once the panel is open (a late 10px settle read as the panel reloading) */
-.dock.is-expanded .dock-card { opacity: 1; transform: none; }
+/* the content arrives after the shell has grown: showing the full settings
+   list while the card is still a growing sliver read as a broken card */
+.dock.is-expanded.is-shown .dock-card { opacity: 1; transform: none; }
+/* during the close it stays readable for the first beat, then fades */
+.dock.is-expanded.is-closing .dock-card { opacity: 1; transform: none; }
 .dock.is-expanded.is-settled.is-closing .dock-card {
-  opacity: 0; transition: opacity 0.14s var(--ease);
+  opacity: 0; transition: opacity 0.12s var(--ease);
 }
 
 /* The card is laid out once at its final size and clipped by the animating

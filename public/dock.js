@@ -1640,6 +1640,10 @@
           if (performance.now() - settleStart < 220) requestAnimationFrame(settleDodge);
         };
         requestAnimationFrame(settleDodge);
+        // The card's scroll lock removes the page scrollbar; re-measuring the
+        // bar before it comes back left it 12px too wide on a 1024 screen.
+        // Re-fit once the lock and the scrollbar have actually gone.
+        setTimeout(() => { if (!state.expanded && !state.dragging) recenterBar(false); }, 140);
         // the page has reflowed to its final width here; anything that measures
         // a position (a chapter jump) must wait for this, not the first frame
         if (typeof then === "function") then();
