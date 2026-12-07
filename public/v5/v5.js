@@ -94,7 +94,7 @@
   define("lrdl-empty", (a) => UI.empty({ icon: a.getAttribute("icon") || "∅", title: a.getAttribute("title") || "", text: a.getAttribute("text") || "" }));
   define("lrdl-skeleton", (a) => UI.skeleton({ lines: Number(a.getAttribute("lines")) || 3, avatar: a.getAttribute("avatar") === "1" }));
   define("lrdl-avatar", (a) => UI.avatar(a.getAttribute("name") || a.getAttribute("text") || "?", a.getAttribute("size") === "lg" ? "lg" : a.getAttribute("size") === "sm" ? "sm" : ""));
-  define("lrdl-avatars", (a) => UI.avatars({ names: (a.getAttribute("names") || "").split("|"), max: Number(a.getAttribute("max")) || 3 }));
+  define("lrdl-avatars", (a) => UI.avatarGroup((a.getAttribute("names") || "").split("|").filter(Boolean), Number(a.getAttribute("max")) || 3));
   define("lrdl-badge", (a) => UI.badge({ text: a.getAttribute("text") || a.getAttribute("label") || "", tone: a.getAttribute("tone") || "neutral", dot: a.getAttribute("dot") === "1" }));
   define("lrdl-tag", (a) => UI.tag(a.getAttribute("text") || a.getAttribute("label") || "", a.getAttribute("tone") ? "tag-" + a.getAttribute("tone") : ""));
   define("lrdl-kbd", (a) => UI.kbd(a.getAttribute("text") || ""));
@@ -129,7 +129,12 @@
   define("lrdl-check", (a) => UI.checkbox({ label: a.getAttribute("label") || "", hint: a.getAttribute("hint") || "", checked: a.getAttribute("checked") === "1" }));
   define("lrdl-progress", (a) => UI.progress({ value: Number(a.getAttribute("value")) || 0, label: a.getAttribute("label") || "", id: a.getAttribute("id") || "" }));
   define("lrdl-rating", (a) => UI.rating({ value: Number(a.getAttribute("value")) || 0, max: Number(a.getAttribute("max")) || 5, label: a.getAttribute("label") || "Rating" }));
-  define("lrdl-slider", (a) => UI.slider({ label: a.getAttribute("label") || "", value: Number(a.getAttribute("value")) || 0, steps: a.getAttribute("steps") ? String(a.getAttribute("steps")).split("|") : undefined, id: a.getAttribute("id") || "" }));
+  define("lrdl-slider", (a) => {
+    const labels = String(a.getAttribute("steps") || "").split("|").map((x) => x.trim()).filter(Boolean);
+    const value = Math.max(0, Math.min(100, Number(a.getAttribute("value")) || 0));
+    const steps = labels.map((label, i) => ({ value: Math.round((i / Math.max(1, labels.length - 1)) * 100), label, hint: "" }));
+    return UI.slider({ id: a.getAttribute("id") || "", inputId: (a.getAttribute("id") || "sl") + "-value", name: a.getAttribute("name") || "", min: 0, max: 100, value, label: a.getAttribute("label") || "", steps, variant: steps.length > 1 ? "fixed" : "dynamic" });
+  });
   define("lrdl-segmented", (a) => UI.segmented({ kind: a.getAttribute("kind") || "view", options: String(a.getAttribute("options") || "").split("|").filter(Boolean).map((o) => { const c = o.indexOf(":"); return c > -1 ? { id: o.slice(0, c).trim(), label: o.slice(c + 1).trim() } : { id: o.trim(), label: o.trim() }; }), value: a.getAttribute("value") || "" }));
   define("lrdl-tabs", (a, kids) => `<div class="tabs" data-tabs>${kids}</div>`);
   define("lrdl-tablist", (a, kids) => `<div class="tablist" role="tablist">${kids}</div>`);
@@ -150,11 +155,15 @@
   define("lrdl-table", (a) => UI.table({ head: a.getAttribute("head") || "", rows: a.getAttribute("rows") || "" }));
   define("lrdl-steps", (a, kids) => `<div class="steps">${kids}</div>`);
   define("lrdl-step", (a) => UI.step({ title: a.getAttribute("title") || "", body: a.getAttribute("body") || "" }));
-  define("lrdl-timeline", (a, kids) => `<div class="timeline">${kids}</div>`);
-  define("lrdl-titem", (a) => UI.titem({ title: a.getAttribute("title") || "", meta: a.getAttribute("meta") || "", now: a.getAttribute("now") === "1" }));
-  define("lrdl-activity", (a) => UI.activity({ items: a.getAttribute("items") || "" }));
-  define("lrdl-chat", (a, kids) => `<div class="chat">${kids}</div>`);
-  define("lrdl-msg", (a) => UI.msg({ name: a.getAttribute("name") || "", text: a.getAttribute("text") || "", me: a.getAttribute("me") === "1", typing: a.getAttribute("typing") === "1" }));
+  define("lrdl-timeline", (a, kids) => `<ol class="timeline" data-lrdl>${kids}</ol>`);
+  define("lrdl-titem", (a) => `<li${a.getAttribute("now") === "1" ? ' class="is-now"' : ""}><b>${esc(a.getAttribute("title") || "")}</b><span>${esc(a.getAttribute("meta") || "")}</span></li>`);
+  define("lrdl-activity", (a) => UI.activity({ items: String(a.getAttribute("items") || "").split(";").map((x) => { const [text, time, now] = x.split("|"); return { text: text || "", time: time || "", now: now === "now" }; }) }));
+  define("lrdl-chat", (a, kids) => `<div class="chat" data-lrdl>${kids}</div>`);
+  define("lrdl-msg", (a) => {
+    const name = a.getAttribute("name") || "", text = a.getAttribute("text") || "";
+    const typing = a.getAttribute("typing") === "1";
+    return `<div class="chat-msg ${a.getAttribute("me") === "1" ? "me" : "them"}">${name ? `<b>${esc(name)}</b>` : ""}${typing ? `<span class="chat-typing" role="status"><span class="sr-only">typing</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span>` : esc(text)}</div>`;
+  });
   define("lrdl-datagrid", (a) => UI.datagrid({ columns: a.getAttribute("columns") || "", rows: a.getAttribute("rows") || "", sum: a.getAttribute("sum") || "", label: a.getAttribute("label") || "Table", wide: a.getAttribute("wide") === "1" }));
   define("lrdl-chart", (a) => UI.chart({ kind: a.getAttribute("kind") || "bars", key: a.getAttribute("key") || "", label: a.getAttribute("label") || "", unit: a.getAttribute("unit") || "", note: a.getAttribute("note") || "Last 12 hours", wide: a.getAttribute("wide") === "1" }));
   define("lrdl-integration", (a) => UI.integration({ key: a.getAttribute("key") || "", service: a.getAttribute("service") || "", icon: a.getAttribute("icon") || "", title: a.getAttribute("title") || "", detail: a.getAttribute("detail") || "", state: a.getAttribute("state") || "idle", href: a.getAttribute("href") || "" }));
@@ -190,5 +199,3 @@
 
   window.LRDLv5 = { version: "5.0.0" };
 })();
-EOF
-echo written; wc -l /share/projects/LRDL/v5/v5.js

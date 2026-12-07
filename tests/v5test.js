@@ -1,0 +1,78 @@
+const { spawn } = require('child_process');
+const PORT = 10123;
+const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v5t-' + Date.now(), '--window-size=1440,1000', 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? '  ' + JSON.stringify(x) : '')); if (!ok) fails++; };
+(async () => {
+  await sleep(4500);
+  const l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
+  const p = l.find(t => t.type === 'page');
+  const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map(); const errs = []; const cons = [];
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+    if (m.method === 'Runtime.exceptionThrown') errs.push(((m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description) || m.params.exceptionDetails.text || '').slice(0, 300));
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') cons.push(m.params.args.map(a => a.value || a.description || '').join(' ').slice(0, 300));
+  };
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  const send = (m, pa = {}) => new Promise((r, j) => { const i = ++id; pend.set(i, x => x.error ? j(new Error(JSON.stringify(x.error))) : r(x.result)); ws.send(JSON.stringify({ id: i, method: m, params: pa })); setTimeout(() => { if (pend.has(i)) { pend.delete(i); j(new Error('t')); } }, 9000); });
+  await send('Page.enable'); await send('Runtime.enable');
+  const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text || ''); return r.result && r.result.value; };
+  const size = async (w, h, m) => { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: !!m }); await sleep(600); };
+  await size(1440, 1000, false);
+  await send('Page.navigate', { url: 'https://lordreset.duckdns.org/test/v5/' });
+  for (let i = 0; i < 60; i++) { if (await ev("document.querySelectorAll('lrdl-btn').length>0 && document.querySelectorAll('.btn').length>0")) break; await sleep(200); }
+  await sleep(1200);
+  const stRaw = await ev(`(function(){var a=document.querySelector('.v5-page');return JSON.stringify({
+    section:a.querySelectorAll('.section').length, hero:a.querySelectorAll('.v4-hero').length,
+    panels:a.querySelectorAll('.panel').length, stickers:a.querySelectorAll('.sticker').length,
+    fields:a.querySelectorAll('.field').length, selects:a.querySelectorAll('.select').length,
+    switches:a.querySelectorAll('.switch').length, checks:a.querySelectorAll('.check').length,
+    tabs:a.querySelectorAll('.tab').length, onpanels:a.querySelectorAll('.tabpanel.on').length,
+    sliders:a.querySelectorAll('[role=slider]').length, metrics:a.querySelectorAll('.metric').length,
+    stat:a.querySelectorAll('.stat').length, quote:a.querySelectorAll('.quote').length,
+    chat:a.querySelectorAll('.chat-msg').length, timeline:a.querySelectorAll('.timeline li').length,
+    counter:a.querySelectorAll('.counter').length, eq:a.querySelectorAll('.eq').length, like:a.querySelectorAll('.like').length,
+    skeleton:a.querySelectorAll('.skeleton').length, avatars:a.querySelectorAll('.avatar-group').length,
+    seg:a.querySelectorAll('.seg').length, swatch:a.querySelectorAll('.swatch').length,
+    fold:a.querySelectorAll('.disc').length, activity:a.querySelectorAll('.activity').length,
+    left:[].slice.call(document.querySelectorAll('*')).filter(function(e){return e.tagName.indexOf('LRDL-')===0 && !e.matches(':defined')}).length
+  })})()`);
+  if (!/^\{/.test(stRaw)) { console.log('RAW', stRaw); process.exit(1); }
+  const st = JSON.parse(stRaw);
+  P('the hero and sections mount', st.hero === 1 && st.section === 4, st);
+  P('surfaces render', st.panels >= 5 && st.stickers === 0 && st.stat === 1 && st.quote === 1, st);
+  P('forms render', st.fields >= 2 && st.selects === 1 && st.switches === 3 && st.checks === 2, st);
+  P('controls render', st.tabs === 2 && st.onpanels === 1 && st.sliders === 2, st);
+  P('data and media render', st.metrics >= 3 && st.chat === 3 && st.timeline === 3 && st.counter === 1 && st.eq === 1 && st.like === 1, st);
+  P('every custom element upgraded', st.left === 0, { left: st.left });
+  P('no page errors', errs.length === 0, errs.slice(0, 3));
+  P('no console errors', cons.length === 0, cons.slice(0, 3));
+
+  // tabs switch
+  const tab = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var tabs=[].slice.call(document.querySelectorAll('.tab'));tabs[1].click();await w(300);
+    return JSON.stringify({sel:tabs.map(function(t){return t.getAttribute('aria-selected')}),shown:[].slice.call(document.querySelectorAll('.tabpanel')).filter(function(p){return p.classList.contains('on')}).map(function(p){return p.getAttribute('data-tabpanel')})});})()`));
+  P('tabs select one panel', tab.sel.join() === 'false,true' && tab.shown.length === 1 && tab.shown[0] === 'b', tab);
+
+  // slider drag
+  const sl = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var s=document.querySelector('[data-slider]');var t=s.querySelector('[role=slider]');
+    var before=t.getAttribute('aria-valuenow');var r=t.getBoundingClientRect();
+    t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+r.width*0.8,clientY:r.top+r.height/2}));
+    document.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:r.left+r.width*0.8,clientY:r.top+r.height/2}));
+    document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:r.left+r.width*0.8,clientY:r.top+r.height/2}));
+    await w(250);return JSON.stringify({before:before,after:t.getAttribute('aria-valuenow'),hidden:s.querySelector('input[type=hidden]').value});})()`));
+  P('the slider drags to a new value', sl.after !== sl.before && sl.after === sl.hidden, sl);
+
+  // responsive
+  let bad = [];
+  for (const w of [320, 390, 600, 768, 900, 1024, 1280, 1440]) {
+    await size(w, 900, w < 760);
+    const o = JSON.parse(await ev("(function(){window.scrollTo(9999,0);var x=window.scrollX;window.scrollTo(0,0);return JSON.stringify({x:x,sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth})})()"));
+    if (o.x > 0) bad.push({ w, ...o });
+  }
+  P('no sideways scroll from 320 to 1440', bad.length === 0, bad);
+
+  console.log('FAILS', fails);
+  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });
