@@ -50,6 +50,50 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('no page errors', errs.length === 0, errs.slice(0, 3));
   P('no console errors', cons.length === 0, cons.slice(0, 3));
 
+  // kitchen sink: every remaining tag in one go
+  const before = errs.length;
+  await ev(`(function(){
+    var d=document.createElement('div'); d.id='v5-all';
+    d.innerHTML = [
+      '<lrdl-block title="Block" text="Body"></lrdl-block>',
+      '<lrdl-cta title="CTA" text="body"><lrdl-btn text="Go"></lrdl-btn></lrdl-cta>',
+      '<lrdl-display title="Display"></lrdl-display>',
+      '<lrdl-icon d="M4 4h16v16H4z" label="box"></lrdl-icon>',
+      '<lrdl-list items="one|two" ordered></lrdl-list>',
+      '<lrdl-masthead label="A / B"></lrdl-masthead>',
+      '<lrdl-spacer size="10px"></lrdl-spacer>',
+      '<lrdl-audio title="Track"></lrdl-audio>',
+      '<lrdl-row label="A row" sub="sub" trail="now"></lrdl-row>',
+      '<lrdl-cluster><lrdl-btn text="x"></lrdl-btn></lrdl-cluster>',
+      '<lrdl-actions><lrdl-btn text="y"></lrdl-btn></lrdl-actions>',
+      '<lrdl-sectionhead title="Head" lead="lead"></lrdl-sectionhead>',
+      '<lrdl-button text="Alias"></lrdl-button>',
+      '<lrdl-modal id="v5-modal" title="Modal"><lrdl-text text="hi"></lrdl-text></lrdl-modal>',
+      '<lrdl-toast text="Saved" tone="ok"></lrdl-toast>',
+      '<lrdl-image src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%2710%27%3E%3Crect width=%2710%27 height=%2710%27 fill=%27%236fc3ff%27/%3E%3C/svg%3E" caption="cap"></lrdl-image>',
+      '<lrdl-bars values="3,5,2,8"></lrdl-bars>',
+      '<lrdl-spark values="1,2,3,4"></lrdl-spark>',
+      '<lrdl-donut value="40" label="done"></lrdl-donut>',
+      '<lrdl-pager pages="3"></lrdl-pager>',
+      '<lrdl-crumbs items="Home|Parts|v5"></lrdl-crumbs>',
+      '<lrdl-integration key="github" state="on" title="GitHub"></lrdl-integration>',
+      '<lrdl-table head="A|B" rows="1|2"></lrdl-table>',
+      '<lrdl-steps items="One:first|Two:second"></lrdl-steps>',
+      '<lrdl-marquee text="One|Two|Three"></lrdl-marquee>',
+      '<lrdl-group title="Group"><lrdl-text text="in group"></lrdl-text></lrdl-group>'
+    ].join('');
+    document.querySelector('.v5-page').appendChild(d);
+    return 'ok';
+  })()`);
+  await sleep(1200);
+  const sink = JSON.parse(await ev(`(function(){var d=document.getElementById('v5-all');return JSON.stringify({
+    tags:d.querySelectorAll('*').length,
+    rendered:d.querySelectorAll('[data-lrdl]').length,
+    unupgraded:[].slice.call(d.querySelectorAll('*')).filter(function(e){return e.tagName.indexOf('LRDL-')===0 && !e.matches(':defined')}).length
+  })})()`));
+  P('the kitchen sink renders every remaining tag', sink.rendered >= 20 && sink.unupgraded === 0, sink);
+  P('the kitchen sink adds no errors', errs.length === before, errs.slice(before, before + 3));
+
   // tabs switch
   const tab = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var tabs=[].slice.call(document.querySelectorAll('.tab'));tabs[1].click();await w(300);

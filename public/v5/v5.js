@@ -90,7 +90,13 @@
     return `<div class="auto-grid${n ? " g" + esc(n) : ""}" data-n="${a.children.length || ""}">${kids}</div>`;
   });
   define("lrdl-stack", (a, kids) => `<div class="stack${attr(a, "tight") === "1" ? " tight" : ""}">${kids}</div>`);
-  define("lrdl-row", (a, kids) => `<div class="cluster">${kids}</div>`);
+  define("lrdl-cluster", (a, kids) => `<div class="cluster">${kids || attr(a, "items")}</div>`);
+  define("lrdl-row", (a, kids) => UI.row({
+    lead: attr(a, "lead"), label: attr(a, "label"), sub: attr(a, "sub"),
+    body: kids, trail: attr(a, "trail"), icon: attr(a, "icon"),
+    glyph: has(a, "glyph"), cls: attr(a, "cls"),
+  }));
+  define("lrdl-actions", (a, kids) => `<div class="hero-actions" data-lrdl>${kids || attr(a, "items")}</div>`);
   define("lrdl-group", (a, kids) => UI.group({
     title: attr(a, "title"), meta: attr(a, "meta"), lead: attr(a, "lead"),
     body: `<div class="auto-grid" data-cols="${esc(attr(a, "cols", "3"))}">${kids}</div>`,
@@ -128,6 +134,8 @@
   define("lrdl-tag", (a) => UI.tag(attr(a, "text") || attr(a, "label"), attr(a, "tone") ? "tag-" + attr(a, "tone") : ""));
   define("lrdl-kbd", (a) => UI.kbd(attr(a, "text")));
   define("lrdl-alert", (a) => UI.alert({ tone: attr(a, "tone", "info"), title: attr(a, "title"), body: attr(a, "text"), icon: attr(a, "icon") }));
+  define("lrdl-block", (a, kids) => UI.block({ id: attr(a, "id"), title: attr(a, "title"), body: kids, actions: attr(a, "actions"), tone: attr(a, "tone"), cls: attr(a, "cls") }));
+  define("lrdl-cta", (a, kids) => UI.cta({ title: attr(a, "title"), body: attr(a, "text"), actions: kids }));
 
   // ── text ──────────────────────────────────────────────────────────────
   define("lrdl-text", (a) => `<p>${esc(attr(a, "text"))}</p>`);
@@ -138,16 +146,33 @@
   define("lrdl-eyebrow", (a) => `<span class="kicker">${esc(attr(a, "text"))}</span>`);
   define("lrdl-code", (a) => UI.code({ lang: attr(a, "lang", "text"), code: attr(a, "text"), copy: attr(a, "copy") !== "0" }));
   define("lrdl-divider", (a) => UI.divider({ subtle: has(a, "subtle"), label: attr(a, "label") }));
+  define("lrdl-display", (a) => UI.display({
+    as: attr(a, "as", "h1"), id: attr(a, "id"), cls: attr(a, "cls"),
+    title: attr(a, "title"), lines: list(attr(a, "lines")).map((text) => ({ text })),
+  }));
+  define("lrdl-masthead", (a) => UI.masthead({ label: attr(a, "label"), parts: list(attr(a, "parts")) }));
+  define("lrdl-sectionhead", (a) => UI.sectionHead({
+    index: attr(a, "num") || attr(a, "index"), kicker: attr(a, "eyebrow"), title: attr(a, "title"),
+    lead: attr(a, "lead"), note: attr(a, "note"), action: attr(a, "action"), heading: attr(a, "heading", "h2"),
+  }));
+  define("lrdl-icon", (a) => UI.icon(
+    attr(a, "path") || (attr(a, "d") ? `<path d="${esc(attr(a, "d"))}"/>` : ""),
+    { size: Number(attr(a, "size")) || 22, label: attr(a, "label") },
+  ));
+  define("lrdl-list", (a) => UI.list({ items: list(attr(a, "items")), ordered: has(a, "ordered") }));
+  define("lrdl-spacer", (a) => UI.spacer({ size: attr(a, "size", "var(--s4)") }));
 
   // ── controls ──────────────────────────────────────────────────────────
-  define("lrdl-btn", (a) => {
+  const button = (a) => {
     const kind = attr(a, "kind");
     const cls = ["btn", kind === "ghost" && "btn-ghost", kind === "sun" && "btn-sun",
       attr(a, "size") === "sm" && "btn-sm", attr(a, "size") === "lg" && "btn-lg", attr(a, "cls")].filter(Boolean).join(" ");
     const label = attr(a, "text") || attr(a, "label");
     const href = attr(a, "href");
     return href ? `<a class="${cls}" href="${esc(href)}">${esc(label)}</a>` : `<button class="${cls}" type="button">${esc(label)}</button>`;
-  });
+  };
+  define("lrdl-btn", button);
+  define("lrdl-button", button);
   define("lrdl-link", (a) => `<a href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "text") || attr(a, "label"))}</a>`);
   define("lrdl-field", (a) => UI.field({
     id: attr(a, "id"), label: attr(a, "label"), name: attr(a, "name"), type: attr(a, "type", "text"),
@@ -197,6 +222,7 @@
   // ── media / data ─────────────────────────────────────────────────────
   define("lrdl-photo", (a) => UI.photoTile({ src: attr(a, "src"), alt: attr(a, "alt", attr(a, "label")), label: attr(a, "label"), meta: attr(a, "meta") }));
   define("lrdl-image", (a) => UI.media({ src: attr(a, "src"), alt: attr(a, "alt"), ratio: attr(a, "ratio", "16 / 9"), caption: attr(a, "caption") }));
+  define("lrdl-audio", (a) => UI.audioPlayer({ src: attr(a, "src"), title: attr(a, "title"), artist: attr(a, "artist"), art: attr(a, "art") }));
   define("lrdl-player", (a) => UI.mediaPlayer({ title: attr(a, "title"), artist: attr(a, "artist"), art: attr(a, "art"), time: attr(a, "time", "0:00"), total: attr(a, "total", "3:00") }));
   define("lrdl-file", (a) => UI.fileViewer({ src: attr(a, "src"), thumb: attr(a, "thumb"), name: attr(a, "name"), kind: attr(a, "kind", "other"), size: attr(a, "size"), note: attr(a, "note") }));
   define("lrdl-gitem", (a) => UI.photoTile({ src: attr(a, "img") || attr(a, "src"), alt: attr(a, "alt", attr(a, "label")), label: attr(a, "label"), meta: attr(a, "meta") }));
