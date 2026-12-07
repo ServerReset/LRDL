@@ -419,6 +419,13 @@
   define("lrdl-loader", (a) => `<span class="v5-loader" role="status"><i aria-hidden="true"></i>${esc(attr(a, "text", "Loading…"))}</span>`);
   define("lrdl-errorpage", (a) => `<div class="v5-errorpage"><b>${esc(attr(a, "code", "404"))}</b><h2 class="h2">${esc(attr(a, "title", "Not found"))}</h2><p>${esc(attr(a, "text"))}</p>${attr(a, "href") ? `<a class="btn" href="${esc(attr(a, "href"))}">${esc(attr(a, "link", "Go home"))}</a>` : ""}</div>`);
 
+  // ── behaviors: theme, copy, print, clock, nav ─────────────────────────
+  define("lrdl-theme-toggle", (a) => `<button class="btn btn-ghost" type="button" data-theme-toggle data-light="${esc(attr(a, "light", "Light mode"))}" data-dark="${esc(attr(a, "dark", "Dark mode"))}">${esc(attr(a, "text", "Theme"))}</button>`);
+  define("lrdl-copy", (a) => `<button class="btn btn-ghost" type="button" data-copy="${esc(attr(a, "text") || attr(a, "value"))}" data-copy-done="${esc(attr(a, "done", "Copied"))}">${esc(attr(a, "label", "Copy"))}</button>`);
+  define("lrdl-print", (a) => `<button class="btn btn-ghost" type="button" data-print>${esc(attr(a, "text", "Print"))}</button>`);
+  define("lrdl-clock", (a) => `<time class="v5-time" data-clock data-format="${esc(attr(a, "format", "time"))}">--:--</time>`);
+  define("lrdl-nav", (a) => `<nav class="v5-nav${has(a, "inline") ? " inline" : ""}" aria-label="${esc(attr(a, "label", "Sections"))}">${pairs(attr(a, "items")).map((r) => r[0] === "-" ? `<span class="v5-nav-sep" aria-hidden="true"></span>` : `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav>`);
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -453,6 +460,49 @@
         if (key === "motion" && window.__dock && __dock.refresh) __dock.refresh();
       });
     });
+    // theme toggle: flips the page theme and remembers it
+    const themeBtns = document.querySelectorAll("[data-theme-toggle]");
+    if (themeBtns.length) {
+      let stored = null;
+      try { stored = localStorage.getItem("v5-theme"); } catch (_) {}
+      if (stored === "dark" || stored === "light") document.documentElement.setAttribute("data-theme", stored);
+      const isDark = () => document.documentElement.getAttribute("data-theme") === "dark"
+        || (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+      const paintTheme = () => themeBtns.forEach((b) => { b.textContent = isDark() ? b.getAttribute("data-light") : b.getAttribute("data-dark"); });
+      themeBtns.forEach((b) => b.addEventListener("click", () => {
+        document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark");
+        try { localStorage.setItem("v5-theme", isDark() ? "dark" : "light"); } catch (_) {}
+        if (window.__dock && __dock.refresh) __dock.refresh();
+        paintTheme();
+      }));
+      paintTheme();
+    }
+    // copy to clipboard
+    document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(b.getAttribute("data-copy") || ""); } catch (_) {}
+      if (window.DS && DS.toast) DS.toast({ text: b.getAttribute("data-copy-done") || "Copied", tone: "ok" });
+    }));
+    // print
+    document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => window.print()));
+    // a live clock (one timer for all of them)
+    const clocks = document.querySelectorAll("[data-clock]");
+    if (clocks.length) {
+      const tick = () => clocks.forEach((c) => {
+        const d = new Date(), f = c.getAttribute("data-format");
+        c.textContent = f === "date" ? d.toLocaleDateString() : f === "both" ? d.toLocaleString() : d.toLocaleTimeString();
+        c.setAttribute("datetime", d.toISOString());
+      });
+      tick();
+      setInterval(tick, 1000);
+    }
+    // the nav marks the section you are on
+    const markNav = () => document.querySelectorAll(".v5-nav a").forEach((link) => {
+      const href = link.getAttribute("href") || "";
+      if (href && href !== "#" && href === location.hash) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    markNav();
+    addEventListener("hashchange", markNav);
     // back to top + share
     document.querySelectorAll("[data-to-top]").forEach((b) => b.addEventListener("click", () => {
       const smooth = !(window.DS && DS.motionOff && DS.motionOff());
