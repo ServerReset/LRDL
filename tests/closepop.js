@@ -20,7 +20,11 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  await ev("document.querySelector('.dock-gear').click()");await sleep(900);
  const rows=JSON.parse(await ev(`(async function(){
    var n=document.querySelector('.dock'),el=document.querySelector('#work .sticker'),rail=document.querySelector('.dock').getBoundingClientRect();
-   function snap(){var r=el.getBoundingClientRect(),nr=n.getBoundingClientRect();return {t:Math.round(performance.now()-t0),x:Math.round(r.left),card:Math.round(nr.width),expanded:n.classList.contains('is-expanded'),inset:Math.round(el.__insetX||0)};}
+   function snap(){var r=el.getBoundingClientRect(),nr=n.getBoundingClientRect();
+     // the layout box, not the painted one: the reflow FLIPs the card from its
+     // old place, so subtract that intended transform
+     var tr=getComputedStyle(el).transform,dx=tr&&tr!=='none'?new DOMMatrixReadOnly(tr).m41:0;
+     return {t:Math.round(performance.now()-t0),x:Math.round(r.left-dx),card:Math.round(nr.width),expanded:n.classList.contains('is-expanded'),inset:Math.round(el.__insetX||0)};}
    var rows=[],t0=performance.now();rows.push(snap());
    window.__dock.close();
    await new Promise(function(res){var i=0;function f(){rows.push(snap());if(++i<70)requestAnimationFrame(f);else res();}requestAnimationFrame(f);});
