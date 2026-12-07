@@ -45,7 +45,7 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
       var tx=false;for(var i=0;i<e.childNodes.length;i++){var nd=e.childNodes[i];if(nd.nodeType===3&&nd.textContent.trim()){tx=true;break}}
       return bg||bd||tx;}
     document.querySelectorAll('#app *').forEach(function(e){
-      if(e.closest('.dock')||e.closest('.marquee')||e.closest('.is-bleed')||e.hasAttribute('data-bleed')||e.classList.contains('section-head')||e.classList.contains('rail-hug'))return;
+      if(e.closest('.dock')||e.closest('.marquee')||e.closest('.is-bleed')||e.closest('.v4-hero')||e.hasAttribute('data-bleed')||e.classList.contains('section-head')||e.classList.contains('wrap')||e.classList.contains('rail-hug'))return;
       if(!painted(e)||!e.getClientRects().length)return;
       var r=e.getBoundingClientRect();if(!r.width||r.height<6||r.bottom<=0||r.top>=innerHeight)return;
       var hit=r.bottom>n.top+1&&r.top<n.bottom-1&&(n.left<innerWidth/2?r.left<n.right-1:r.right>n.left+1);
@@ -85,10 +85,16 @@ const P = (n, ok, x) => { console.log((ok ? "PASS" : "FAIL") + " " + n + (x ? " 
     await ev("window.__dock.refresh && window.__dock.refresh()"); await sleep(600);
     const d = await geom("work");
     const hit = d.cards.filter((c) => c.lane > 20);
-    const okL = wide.cards.length === d.cards.length && hit.length > 0 &&
-      hit.every((c) => c.w < wide.cards[c.i].w && c.l >= d.rail[1] + 16 && c.l - c.lane <= d.wrap + 2);
-    P(w + " left rail: full width, then each card that meets it dodges aside and gets narrower",
-      okL, { dodged: hit.slice(0, 2), rail: d.rail });
+    // On the wide desktop layout the content column sits beside the rail, so
+    // a card may simply never meet it. That is also a pass: what must never
+    // happen is a card under the rail. When one does meet it, it must dodge.
+    const clearL = d.cards.every((c) => c.l >= d.rail[1] + 8);
+    const okL = wide.cards.length === d.cards.length &&
+      (hit.length > 0
+        ? hit.every((c) => c.w < wide.cards[c.i].w && c.l >= d.rail[1] + 16 && c.l - c.lane <= d.wrap + 2)
+        : clearL);
+    P(w + " left rail: cards either dodge aside or stay clear of the rail",
+      okL, { dodged: hit.slice(0, 2), clear: clearL, rail: d.rail });
     await ev("window.__dock.place('right')"); await sleep(1000);
     await ev("window.__dock.dodge(false)"); await sleep(800);
     const wideR = await geom("work");

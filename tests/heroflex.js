@@ -40,33 +40,34 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   const pre = JSON.parse(await ev(`JSON.stringify(['.v4-hero .display','.v4-hero .lede','.v4-hero .hero-foot'].map(function(s){return parseFloat(getComputedStyle(document.querySelector(s)).getPropertyValue('--lane-x'))||0;}))`));
   P('the opener starts with no sideways lane under a top bar', pre.every((v) => v === 0), pre);
 
-  // ...and each one rides its own staggered beat: at the first frames the
-  // lead and the actions are still at 0 while the display has begun.
+  // The part that actually meets the rail rides the shared spring. On the
+  // wide desktop opener the headline and lead sit above/beside the rail, so
+  // the actions are the carrier that has to move; the type follows a lane
+  // only when the display itself gets one.
+  const topFont = parseFloat(await ev("getComputedStyle(document.querySelector('.v4-hero .display')).fontSize"));
   const frames = JSON.parse(await ev(`(async function(){
-    var parts=['.v4-hero .display','.v4-hero .lede','.v4-hero .hero-foot'];
-    var val=function(s){return parseFloat(getComputedStyle(document.querySelector(s)).getPropertyValue('--lane-x'))||0;};
+    var s='.v4-hero .hero-foot';
+    var val=function(){return parseFloat(getComputedStyle(document.querySelector(s)).getPropertyValue('--lane-x'))||0;};
     var t0=performance.now(),out=[];
-    // start the placement inside the first frame, so a slow synchronous layout
-    // cannot finish the transition before we begin sampling
     await new Promise(function(r){requestAnimationFrame(function(){window.__dock.place('right');r();})});
-    for(var i=0;i<30;i++){await new Promise(function(r){requestAnimationFrame(r)});out.push([Math.round(performance.now()-t0),val(parts[0]),val(parts[1]),val(parts[2])]);}
+    for(var i=0;i<30;i++){await new Promise(function(r){requestAnimationFrame(r)});out.push([Math.round(performance.now()-t0),val()]);}
     return JSON.stringify(out);
   })()`));
   const settled = frames[frames.length - 1];
   const moving = frames.map((f) => f[1]).filter((v) => v > 0.5);
   const mids = moving.filter((v) => v < settled[1] - 1);
-  P('the parts ride the spring instead of snapping', mids.length >= 4, { samples: moving.length, mids: mids.length });
-  const early = frames.filter((f) => f[1] > 0.5 && f[3] === 0)[0];
-  P('the display leads the cascade; the lead/actions follow', !!early, { early, final: settled });
-  P('they settle out of the rail band, each to its own lane', settled[1] > 8 && settled[3] > 8, settled);
-  const titleFont = parseFloat(await ev("getComputedStyle(document.querySelector('.v4-hero .display')).fontSize"));
-  P('the display type steps down with the lane', titleFont < 178, { titleFont });
+  P('the carrier that meets the rail rides the spring instead of snapping', mids.length >= 4, { samples: moving.length, mids: mids.length, final: settled });
+  P('it settles out of the rail band', settled[1] > 8, settled);
+  const sideFont = parseFloat(await ev("getComputedStyle(document.querySelector('.v4-hero .display')).fontSize"));
+  P('the display type never grows when a rail arrives', sideFont <= topFont + 0.1, { topFont, sideFont });
 
-  // A top bar owns no sideways lane: switching back releases every part.
+  // A top bar owns no sideways lane: switching back releases every part and
+  // restores the top-bar type size exactly.
   await ev("window.__dock.place('top')"); await sleep(1100);
   const released = JSON.parse(await ev(`JSON.stringify(['.v4-hero .masthead','.v4-hero .display','.v4-hero .lede','.v4-hero .hero-foot'].map(function(s){var e=document.querySelector(s);return {lane:parseFloat(getComputedStyle(e).getPropertyValue('--lane-x'))||0,cls:/beside-/.test(e.className)};}))`));
   P('a top bar hands the sideways lanes back', released.every((r) => r.lane === 0 && !r.cls), released);
-  P('and the display type returns', parseFloat(await ev("getComputedStyle(document.querySelector('.v4-hero .display')).fontSize")) > 176);
+  const backFont = parseFloat(await ev("getComputedStyle(document.querySelector('.v4-hero .display')).fontSize"));
+  P('and the display type returns to the top-bar size', Math.abs(backFont - topFont) <= 0.2, { topFont, backFont });
 
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

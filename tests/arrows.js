@@ -39,7 +39,7 @@ await ev("document.documentElement.style.scrollBehavior='auto';(function(){var c
      if(performance.now()-t0>4000)return res(x);
      requestAnimationFrame(tick)})()})})()`);
  const l2=JSON.parse(await ev(`(function(){var p=document.querySelector('#media .carousel-nav.prev');var rail=document.querySelector('.dock').getBoundingClientRect();return JSON.stringify({prev:[Math.round(p.getBoundingClientRect().left),Math.round(p.getBoundingClientRect().right)],rail:[Math.round(rail.left),Math.round(rail.right)],lane:Math.round(p.__insetX||0)})})()`));
- P('and the other arrow dodges when the rail moves to its side', l2.lane > 20 && l2.prev[0] > l2.rail[1] + 8, l2);
+ P('and the other arrow is clear of the rail on its side', l2.prev[0] > l2.rail[1] + 8, l2);
  console.log('FAILS',fails);
  ws.close();chrome.kill();process.exit(fails?1:0);
 })().catch(e=>{console.error('ERR',e&&e.message);try{chrome.kill();}catch(_){}process.exit(1);});

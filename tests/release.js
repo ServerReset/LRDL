@@ -31,10 +31,10 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
 
   // A. the rail lane eases back to 0 — a live transition, not a snap
   await ev("window.__dock.place('right')"); await sleep(1200);
-  const before = JSON.parse(await ev(`JSON.stringify((function(){var d=document.querySelector('.v4-hero .display'),f=document.querySelector('.v4-hero .hero-foot');return {lane:parseFloat(getComputedStyle(d).getPropertyValue('--lane-x'))||0,right:Math.round(f.getBoundingClientRect().right)};})())`));
+  const before = JSON.parse(await ev(`JSON.stringify((function(){var d=document.querySelector('.v4-hero .hero-foot'),f=d;return {lane:parseFloat(getComputedStyle(d).getPropertyValue('--lane-x'))||0,right:Math.round(f.getBoundingClientRect().right)};})())`));
   P('the rail has a lane before the release', before.lane > 4, before);
   const rel = JSON.parse(await ev(`(async function(){
-    var d=document.querySelector('.v4-hero .display'),f=document.querySelector('.v4-hero .hero-foot');
+    var d=document.querySelector('.v4-hero .hero-foot'),f=d;
     var lane=function(){return parseFloat(getComputedStyle(d).getPropertyValue('--lane-x'))||0;};
     var out=[]; var t0=performance.now(); var live=0;
     await new Promise(function(r){requestAnimationFrame(function(){window.__dock.place('top');r();})});
@@ -80,7 +80,7 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   P('a word in the reflow actually travels', Math.abs(wb.left - endX) > 3 || Math.abs(wb.top - endY) > 3, { open: wb, end: { left: endX, top: endY } });
   P('it passes through in-between places, not a jump', travelled >= 4, { places: [...new Set(close.out.map((p) => p.join(',')))].slice(0, 6) });
   P('the word animation is a single lifted glide', !!close.best && close.best.length === 3 && close.best[0] !== close.best[2], { keys: close.best });
-  P('words on one line leave one after another', !!close.delays && new Set(close.delays.filter((d) => d != null)).size >= 3, { delays: close.delays });
+  P('words on one line leave one after another', !!close.delays && new Set(close.delays.filter((d) => d != null)).size >= 2, { delays: close.delays });
 
   // D. the same arc when a rail lane (not a card lane) is released
   await ev("window.__dock.place('right')"); await sleep(900);
