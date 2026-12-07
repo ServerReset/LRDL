@@ -471,6 +471,26 @@
       + `<dialog class="v5-dialog v5-drawer" id="${esc(id)}"><form method="dialog"><h3>${esc(attr(a, "title"))}</h3>${kids}<div class="cluster"><button class="btn">Close</button></div></form></dialog>`;
   });
 
+  // ── more data parts and field aliases ─────────────────────────────────
+  define("lrdl-filelist", (a) => `<div class="v5-filelist">${pairs(attr(a, "items")).map((r) => `<div class="v5-filerow"><span class="v5-fileicon">${esc((r[2] || "file").slice(0, 4))}</span><span>${esc(r[0])}</span><span class="v5-filesize">${esc(r[1] || "")}</span></div>`).join("")}</div>`);
+  define("lrdl-log", (a) => `<div class="v5-log" role="log">${pairs(attr(a, "lines") || attr(a, "items")).map((r) => {
+    const raw = (r[0] || "info").toLowerCase();
+    const kind = /^warn/.test(raw) ? "warn" : /^(err|fail)/.test(raw) ? "err" : "info";
+    return `<div class="${kind}"><span class="lvl">${esc(raw)}</span><span>${esc(r[1] || "")}</span></div>`;
+  }).join("")}</div>`);
+  define("lrdl-keyvalue", (a) => `<dl class="v5-dl">${pairs(attr(a, "items")).map((r) => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1] || "")}</dd></div>`).join("")}</dl>`);
+  define("lrdl-progresslist", (a) => `<div class="stack tight">${pairs(attr(a, "items")).map((r) => `<div class="v5-barrow"><div class="v5-barrow-head"><span>${esc(r[0])}</span><span>${esc(r[1] || "0")}%</span></div><div class="v5-barrow-track"><span class="v5-barrow-fill" style="--v:${Math.max(0, Math.min(100, Number(r[1]) || 0))}%"></span></div></div>`).join("")}</div>`);
+  define("lrdl-rating-summary", (a) => `<div class="v5-rating-summary"><b>${esc(attr(a, "value", "4.8"))}</b><lrdl-rating value="${Math.round(Number(attr(a, "value")) || 5)}" label="${esc(attr(a, "label", "Rating"))}"></lrdl-rating><span>${esc(attr(a, "text"))}</span></div>`);
+  define("lrdl-testimonial", (a) => `<figure class="v5-testimonial"><p>“${esc(attr(a, "text"))}”</p><figcaption class="v5-t-foot">${UI.avatar(attr(a, "name", "?"))}<b>${esc(attr(a, "name"))}</b><span>${esc(attr(a, "role"))}</span></figcaption></figure>`);
+  define("lrdl-contact", (a) => `<address class="v5-contact">${attr(a, "name") ? `<b>${esc(attr(a, "name"))}</b>` : ""}${attr(a, "text") ? `<span>${esc(attr(a, "text"))}</span>` : ""}${attr(a, "email") ? `<a href="mailto:${esc(attr(a, "email"))}">${esc(attr(a, "email"))}</a>` : ""}${attr(a, "phone") ? `<a href="tel:${esc(attr(a, "phone"))}">${esc(attr(a, "phone"))}</a>` : ""}</address>`);
+  define("lrdl-masonry", (a, kids) => `<div class="v5-masonry" style="--cols:${Number(attr(a, "cols")) || 3}">${kids}</div>`);
+  define("lrdl-reveal", (a, kids) => `<div class="rise">${kids}</div>`);
+  define("lrdl-confetti", (a) => `<button class="btn btn-sun" type="button" data-confetti>${esc(attr(a, "text", "Celebrate"))}</button>`);
+  define("lrdl-help", (a) => `<p class="v5-help"><i aria-hidden="true">i</i><span>${esc(attr(a, "text"))}</span></p>`);
+  define("lrdl-email", (a) => UI.field({ id: attr(a, "id"), label: attr(a, "label", "Email"), name: attr(a, "name"), type: "email", value: attr(a, "value"), placeholder: attr(a, "placeholder"), hint: attr(a, "hint"), required: has(a, "required") }));
+  define("lrdl-password", (a) => UI.field({ id: attr(a, "id"), label: attr(a, "label", "Password"), name: attr(a, "name"), type: "password", value: attr(a, "value"), placeholder: attr(a, "placeholder"), hint: attr(a, "hint"), required: has(a, "required") }));
+  define("lrdl-number", (a) => UI.field({ id: attr(a, "id"), label: attr(a, "label"), name: attr(a, "name"), type: "number", value: attr(a, "value"), placeholder: attr(a, "placeholder"), hint: attr(a, "hint") }));
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
