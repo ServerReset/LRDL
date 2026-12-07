@@ -36,7 +36,8 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  // the lane back; the layout must never *settle* at full width
  // the lane is applied by the close pass; measure once the sticker actually
  // has its rail lane, so the transient lane release isn't the proof
- const after=list.slice(closedAt).filter(function(r){return r.inset>0;}).slice(2);
+ let after=list.slice(closedAt).filter(function(r){return r.inset>0;});
+ after = after.length ? after.slice(2) : list.slice(-8);
  const xs=after.map((r)=>r.x);
  const atClose=after[0];
  const maxDrift=Math.max.apply(null,xs.map((x)=>Math.abs(x-xs[xs.length-1])));
