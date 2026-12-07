@@ -51,6 +51,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     popover:a.querySelectorAll('.v5-popover').length, dialog:a.querySelectorAll('.v5-dialog').length,
     shadowNone:(function(){var e=document.querySelector('[data-shadow="none"]');return e?getComputedStyle(e).boxShadow:'missing'})(),
     shadowL:(function(){var e=document.querySelector('[data-shadow="l"]');return e?getComputedStyle(e).boxShadow:'missing'})(),
+    pad0:(function(){var e=document.querySelector('[data-pad="0"]');return e?getComputedStyle(e).padding:'missing'})(),
+    radius0:(function(){var e=document.querySelector('[data-radius="0"]');return e?getComputedStyle(e).borderRadius:'missing'})(),
     carousel:a.querySelectorAll('.carousel').length, table:a.querySelectorAll('.table-wrap').length, datagrid:a.querySelectorAll('.datagrid').length,
     left:[].slice.call(document.querySelectorAll('*')).filter(function(e){var t=e.tagName.toLowerCase();return window.LRDLv5.tags.indexOf(t)>-1 && !e.matches(':defined')}).length
   })})()`);
@@ -62,6 +64,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the structure helpers render', st.toolbar === 1 && st.status >= 1 && st.toTop === 1, { toolbar: st.toolbar, status: st.status, toTop: st.toTop });
   P('the second wave renders', st.accordion === 1 && st.menu === 1 && st.searchbar === 1 && st.dropzone === 1 && st.fieldset === 1 && st.sidenote === 1 && st.caption === 1 && st.heat === 1, st);
   P('shadow= is a standard attribute', st.shadowNone === 'none' && st.shadowL !== 'none' && st.shadowL !== st.shadowNone, { none: st.shadowNone, l: st.shadowL });
+  P('pad= and radius= are standard too', st.pad0 === '0px' && st.radius0 === '0px', { pad: st.pad0, radius: st.radius0 });
   P('the floating bar mounts from the page', st.dock === true && st.links >= 5, { dock: st.dock, links: st.links });
   P('surfaces render', st.panels >= 5 && st.stickers === 0 && st.stat >= 3 && st.quote === 1, st);
   P('forms render', st.fields >= 2 && st.selects === 1 && st.switches === 3 && st.checks >= 4, st);

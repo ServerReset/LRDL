@@ -54,10 +54,10 @@
         this.innerHTML = html;
         // the standard attributes every tag shares: shadow="none|s|l" and
         // cls="…" reach the rendered root(s), not the invisible host.
-        const shadow = this.getAttribute("shadow");
+        const std = ["shadow", "pad", "radius"];
         const cls = this.getAttribute("cls");
-        if (shadow || cls) [...this.children].forEach((el) => {
-          if (shadow) el.setAttribute("data-shadow", shadow);
+        if (cls || std.some((k) => this.hasAttribute(k))) [...this.children].forEach((el) => {
+          std.forEach((k) => { const v = this.getAttribute(k); if (v) el.setAttribute("data-" + k, v); });
           if (cls) el.classList.add(...cls.split(/\s+/).filter(Boolean));
         });
       }
@@ -455,5 +455,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(wire, 0));
   else setTimeout(wire, 0);
 
-  window.LRDLv5 = { version: "5.0.0", tags: defined };
+  window.LRDLv5 = { version: "5.0.0", tags: defined, standard: ["shadow", "pad", "radius", "cls"] };
 })();

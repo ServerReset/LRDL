@@ -167,6 +167,16 @@
 [data-shadow="s"] { box-shadow: var(--shadow-s) !important; }
 [data-shadow="l"] { box-shadow: var(--shadow-l) !important; }
 
+/* and the same idea for the box itself */
+[data-pad="0"] { padding: 0 !important; }
+[data-pad="s"] { padding: 8px !important; }
+[data-pad="m"] { padding: 16px !important; }
+[data-pad="l"] { padding: 28px !important; }
+[data-radius="0"] { border-radius: 0 !important; }
+[data-radius="s"] { border-radius: var(--r1) !important; }
+[data-radius="m"] { border-radius: var(--r3) !important; }
+[data-radius="pill"] { border-radius: var(--pill) !important; }
+
 /* ══ layout: split, sidebar, scroller ══════════════════════════════════ */
 .v5-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); align-items: start; }
 .v5-split > * { min-width: 0; }
