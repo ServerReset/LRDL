@@ -49,7 +49,11 @@
         parts.forEach((p) => {
           if (!p) return;
           if (!p.trim()) { frag.appendChild(document.createTextNode(p)); return; }
-          const s = document.createElement("span");
+          // a custom inline element, not a <span>: component rules such as
+          // `.stat span` / `.metric span` style the real label, and a span
+          // word wrapper would inherit that 9px label type and hide the
+          // number it was wrapping
+          const s = document.createElement("lrdl-w");
           s.className = "rfw";
           s.textContent = p;
           frag.appendChild(s);
