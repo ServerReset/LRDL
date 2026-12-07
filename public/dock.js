@@ -676,7 +676,7 @@
 
     // The live bar's own fit, in the same shape as measureBarFor's plan. The
     // size cache must keep the tier/item too: a plain {w,h} made a later
-    // orientTo drop is-condensed/is-bare and overflow the labels.
+    // a later edge change drop is-condensed/is-bare and overflow the labels.
     function livePlan() {
       const vertical = nav.classList.contains("is-vertical");
       const item = parseFloat(getComputedStyle(nav).getPropertyValue("--dock-item")) || (vertical ? cfg.railWidth : 46);
@@ -1800,12 +1800,6 @@
       applyBody();
       layoutAlong(true);
       DS.haptic([10, 20, 10]);
-    }
-    function floatOff() {
-      state.floating = false;
-      nav.classList.remove("is-floating");
-      nav.style.removeProperty("--tilt");
-      resetDodge();
     }
     // centre the bar on the pointer, with the grab offset it was picked up
     // with, kept inside the viewport

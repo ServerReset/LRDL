@@ -57,23 +57,23 @@ listed.
     card content is never dodged against itself. Shifts and width changes use
     one shared eased animation (0.38s) whenever the rail/panel/edge changes,
     via the registered `--lane-x` length.
-17. While the bar is in your hand it is **the docked bar on the target edge**,
-    sliding along that edge with the pointer; the perpendicular coordinate is
-    the real slot. The dodge, the hug and the reserved top/bottom band are
-    already the final ones. There is no floating-under-the-finger bar: the
-    preview is the result.
-17b. **The bar shows the real target edge.** Its glass, shadow, buttons, shape
-    and tier are the docked ones; only the `is-dragging` cursor differs. A side
-    target is the rail; a top/bottom target is the real bar, measured against
-    the viewport (condensed or bare if it has to be). Changing the target edge
-    moves/resizes the live bar itself (280 ms); labels collapse by width, no
-    ghost, no opacity crossfade. There is no second preview layer.
+17. While the bar is in your hand it is **centred on the pointer and floats
+    with it on both axes**; it leaves the dock and grows a little over a deeper
+    cast shadow. The dodge, the hug and the reserved top/bottom band are
+    already the final ones for the edge it would drop on.
+17b. **The bar shows the real target edge.** The nearest edge is the target; a
+    side target is the rail, a top/bottom target is the real bar, measured
+    against the viewport (condensed or bare if it has to be). When the target
+    changes, the **live bar itself resizes** to that edge (340 ms width/height,
+    content reflowing, labels collapsing by width). No clone, no ghost, no
+    opacity crossfade, no second preview layer: the shape you hold is the shape
+    that docks.
 17a. A pop-up never takes over the bar's lane: the bar's page space (side lane
     or top/bottom reserve) stays exactly as it was while the pop-up is open, so
     content does not shift on open or collapse back on close.
-18. Dropping does not re-dodge or re-centre: the bar keeps the along-edge
-    position it has, at the target edge, and the page is already laid out for
-    that edge. Nothing moves, resizes or restyles on release.
+18. Dropping **snaps** the live bar into the target edge's slot (one 380 ms
+    motion); the page is already laid out for that edge. Nothing resizes,
+    restyles or changes content on release — only the position settles.
 19. On a phone the settings/contents card is a sheet; the rail's dodge still
     applies to the components under it.
 20. Fixed/sticky elements dodge a horizontal bar.
@@ -96,11 +96,10 @@ listed.
     including by its active item — only moves the bar; it never scrubs or
     slides the page.
 30. While dragging there is always a target edge (the nearest, with a little
-    hysteresis at the midline) and the bar is already there, sliding along it
-    with the pointer. It shows that edge's real shape and content —
-    orientation, label/icon tier and collapse state included — and the page is
-    already laid out for it. No dashed ghost, no floating bar, no preview
-    layer.
+    hysteresis at the midline). The bar floats under the pointer and shows that
+    edge's real shape and content — orientation, label/icon tier and collapse
+    state included — and the page is already laid out for it. No dashed ghost
+    and no preview layer: the floating bar is the only bar.
 31. On a page with only one section, the bar is hidden.
 32. Toasts live in the content area and are offset by it: beside a side rail
     or an open card, above a bottom bar, below a top bar, clear of the safe

@@ -61,7 +61,7 @@
   transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) translate(-50%, -50%)
     rotate(var(--tilt, 0deg)) scale(var(--lift, 1));
   transition: width 0.34s var(--ease), height 0.34s var(--ease),
-    --lift 0.5s var(--bounce), --tilt 0.5s var(--bounce),
+    --lift 0.22s var(--bounce), --tilt 0.4s var(--bounce),
     box-shadow 0.28s var(--ease);
   box-shadow:
     0 1px 1px color-mix(in srgb, var(--ink) 20%, transparent),
