@@ -521,11 +521,6 @@
     return `<pre class="v5-json" aria-label="${esc(attr(a, "label", "JSON"))}">${lines.join("\n")}</pre>`;
   });
   define("lrdl-colors", (a) => `<div class="v5-colors">${pairs(attr(a, "items")).map((r) => `<div class="v5-color"><i style="--c:${esc(r[0])}"></i><b>${esc(r[1] || r[0])}</b><span>${esc(r[0])}</span></div>`).join("")}</div>`);
-  define("lrdl-sheet", (a, kids) => {
-    const id = attr(a, "id") || "v5-sheet-" + Math.random().toString(36).slice(2, 8);
-    return `<button class="btn" type="button" data-open-dialog="${esc(id)}">${esc(attr(a, "text", "Open"))}</button>`
-      + `<dialog class="v5-dialog v5-sheet" id="${esc(id)}"><form method="dialog"><h3>${esc(attr(a, "title"))}</h3>${kids}<div class="cluster"><button class="btn">Close</button></div></form></dialog>`;
-  });
   define("lrdl-copyfield", (a) => `<div class="v5-copyfield"><input readonly value="${esc(attr(a, "value"))}" aria-label="${esc(attr(a, "label", "Value"))}"><button class="btn btn-ghost" type="button" data-copy="${esc(attr(a, "value"))}" data-copy-done="${esc(attr(a, "done", "Copied"))}">${esc(attr(a, "text", "Copy"))}</button></div>`);
 
   // ── page patterns ─────────────────────────────────────────────────────
@@ -576,6 +571,25 @@
       + items.map((r) => `<button class="chip${r[0] === cur ? " is-on" : ""}" type="button" data-palette-id="${esc(r[0])}" aria-pressed="${r[0] === cur}">${esc(r[1] || r[0])}</button>`).join("")
       + `</div>`;
   });
+
+  // ── a pop-up grows out of the button that opened it ───────────────────
+  // (the FLIP is just the two rects: from the trigger's centre and size to
+  // the panel's, then a spring back to its own shape)
+  function morphFrom(trigger, panel) {
+    if (!trigger || !panel || !panel.animate) return;
+    if (window.DS && DS.motionOff && DS.motionOff()) return;
+    const t = trigger.getBoundingClientRect();
+    const p = panel.getBoundingClientRect();
+    if (!p.width || !p.height) return;
+    const dx = t.left + t.width / 2 - (p.left + p.width / 2);
+    const dy = t.top + t.height / 2 - (p.top + p.height / 2);
+    const sx = Math.max(0.15, Math.min(1, t.width / p.width));
+    const sy = Math.max(0.15, Math.min(1, t.height / p.height));
+    panel.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.35, borderRadius: "999px" },
+      { transform: "none", opacity: 1, borderRadius: getComputedStyle(panel).borderRadius },
+    ], { duration: 320, easing: "cubic-bezier(0.26, 1.08, 0.38, 1)" });
+  }
 
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
@@ -724,7 +738,7 @@
     // lightbox
     document.querySelectorAll("[data-lightbox]").forEach((b) => b.addEventListener("click", () => {
       const d = document.getElementById(b.getAttribute("data-lightbox"));
-      if (d && d.showModal) d.showModal();
+      if (d && d.showModal) { d.showModal(); requestAnimationFrame(() => morphFrom(b, d)); }
     }));
     // otp: one digit per box, forward on type, back on delete, paste fills
     document.querySelectorAll("[data-otp]").forEach((box) => {
@@ -809,6 +823,11 @@
         try { localStorage.setItem("v5-palette", id); } catch (_) {}
       }));
     }
+    // native popovers grow out of their invoker
+    document.querySelectorAll("[popovertarget]").forEach((b) => b.addEventListener("click", () => {
+      const target = document.getElementById(b.getAttribute("popovertarget"));
+      if (target) requestAnimationFrame(() => { if (target.matches(":popover-open")) morphFrom(b, target); });
+    }));
     // toast buttons
     document.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => {
       if (window.DS && DS.toast) DS.toast({ text: b.getAttribute("data-toast"), tone: b.getAttribute("data-tone") || "" });
@@ -839,7 +858,7 @@
     // native dialogs open from their own trigger
     document.querySelectorAll("[data-open-dialog]").forEach((b) => b.addEventListener("click", () => {
       const d = document.getElementById(b.getAttribute("data-open-dialog"));
-      if (d && d.showModal) d.showModal();
+      if (d && d.showModal) { d.showModal(); requestAnimationFrame(() => morphFrom(b, d)); }
     }));
     if (window.DS && window.DS.revealRise) requestAnimationFrame(() => window.DS.revealRise());
   }

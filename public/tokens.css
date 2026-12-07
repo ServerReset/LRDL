@@ -27,6 +27,8 @@
   --pal-plum: #3b1f4a;
   --pal-code: #17130d;       /* code / terminal surfaces stay dark */
   --pal-code-ink: #f7f1e4;
+  --pal-on-bright: #15130f;   /* text on the bright fills */
+  --pal-on-accent: #fffdf8;   /* text on the accent fill */
 
   /* ── 2. semantic aliases (do not hand-set these per site) ───────────── */
   --paper: var(--pal-paper);
@@ -44,7 +46,7 @@
 
   /* ── 3. derived (computed — never hand-set) ─────────────────────────── */
   --on-ink: var(--paper);                       /* text on ink fills */
-  --on-bright: #15130f;                         /* text on sun/mint/sky */
+  --on-bright: var(--pal-on-bright);            /* text on sun/mint/sky */
   /* the opaque base a tint is mixed into: pastel cards stay pastel in dark
      mode instead of turning into muddy dark versions of themselves */
   --tint-base: #f8f3e7;
@@ -54,7 +56,7 @@
   --tint-sun: #fcdb8a;
   --tint-sky: #add9f4;
   --tint-rust: #d99679;
-  --on-accent: #fffdf8;                         /* text on accent fills */
+  --on-accent: var(--pal-on-accent);            /* text on accent fills */
   --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
   --hairline-soft: color-mix(in srgb, var(--ink) 9%, transparent);
   --hairline-strong: color-mix(in srgb, var(--ink) 26%, transparent);
@@ -64,8 +66,8 @@
   --scrim: color-mix(in srgb, var(--ink) 18%, transparent);
   --code-line: color-mix(in srgb, var(--code-ink) 20%, transparent);
   --code-muted: color-mix(in srgb, var(--code-ink) 64%, transparent);
-  --sheen: rgba(255, 255, 255, 0.5);
-  --sheen-soft: rgba(255, 255, 255, 0.3);
+  --sheen: color-mix(in srgb, var(--white) 50%, transparent);
+  --sheen-soft: color-mix(in srgb, var(--white) 30%, transparent);
 
   /* tone ramps: light → base → deep, all derived from the palette */
   --sun-1: color-mix(in srgb, var(--sun) 58%, var(--white));
@@ -83,9 +85,9 @@
   --glass-blur: blur(40px) saturate(1.8);
   --glass-sheen: none;
   --blur-bar: blur(22px) saturate(1.7);
-  --drop-1: 0 10px 34px -14px rgba(0, 0, 0, 0.45);
-  --drop-2: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
-  --drop-3: 0 30px 80px -30px rgba(0, 0, 0, 0.55);
+  --drop-1: 0 10px 34px -14px color-mix(in srgb, var(--ink) 45%, transparent);
+  --drop-2: 0 16px 40px -16px color-mix(in srgb, var(--ink) 60%, transparent);
+  --drop-3: 0 30px 80px -30px color-mix(in srgb, var(--ink) 55%, transparent);
 
   /* type */
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
