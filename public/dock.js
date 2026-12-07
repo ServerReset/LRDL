@@ -1732,149 +1732,92 @@
       if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
       settleMorph();
     }
-    let morphShellEl = null;
     function cancelShapeAnim() {
       if (shapeAnim) { try { shapeAnim.cancel(); } catch (_) {} shapeAnim = null; }
-      if (morphShellEl) { try { morphShellEl.remove(); } catch (_) {} morphShellEl = null; }
-      nav.classList.remove("is-shape-morphing", "is-measuring");
-      nav.querySelectorAll(".dock-link, .dock-contents, .dock-gear").forEach((el) => {
-        el.getAnimations().forEach((a) => { if (a.__flip) { try { a.cancel(); } catch (_) {} } });
-      });
+      nav.classList.remove("is-measuring");
     }
-    // the bar's real glass/border/shadow on its own layer behind the live
-    // items: it springs from the old rect to the new one while those items FLIP
-    function makeMorphShell(oldRect, floating, dragging) {
-      const sh = document.createElement("div");
-      sh.className = "dock morph-shell is-ready" + (floating ? " is-floating" : "") + (dragging ? " is-dragging" : "");
-      sh.setAttribute("aria-hidden", "true");
-      sh.style.width = oldRect.width + "px";
-      sh.style.height = oldRect.height + "px";
-      sh.style.transform = `translate(${oldRect.left}px, ${oldRect.top}px)`;
-      document.body.appendChild(sh);
-      morphShellEl = sh;
-      return sh;
-    }
-    // Flip the bar between the bar shape and the rail shape around the
-    // pointer. The size comes from the clone probe; the shell is animated with
-    // one WAAPI spring (size + position), and the drag reference is rebased so
-    // the bar stays under the finger.
-    function orientTo(edge, animate) {
-      if (!edge) { nav.dataset.edge = state.edge; return false; }
+
+    // The bar is a real object in your hand. It follows the pointer, and when
+    // the nearest edge changes the *live bar* resizes to that edge's measured
+    // shape: no clone, no second layer, no crossfade. The thing you see and
+    // hold is the thing that docks, at the size it will be.
+    function shapeTo(edge) {
+      if (!edge || state.previewEdge === edge) return;
+      state.previewEdge = edge;
       const vertical = isVertical(edge);
-      const before = nav.getBoundingClientRect();
-      const curW = parseFloat(getComputedStyle(nav).width) || pos.w;
-      const curH = parseFloat(getComputedStyle(nav).height) || pos.h;
-      const size = measureBarFor(edge);
-      const w = Math.min(size.w, viewport().w - 12);
-      const h = Math.min(size.h, viewport().h - 12);
-      const sameShape = nav.classList.contains("is-vertical") === vertical;
-      // the bar follows the finger; a shape change is centred on the pointer
-      const s = insets();
-      const px = drag ? drag.x : before.left + before.width / 2;
-      const py = drag ? drag.y : before.top + before.height / 2;
-      const nx = clamp(Math.round(px - w / 2), 8 + s.l, Math.max(8 + s.l, viewport().w - w - 8 - s.r));
-      const ny = clamp(Math.round(py - h / 2), 8 + s.t, Math.max(8 + s.t, viewport().h - h - 8 - s.b));
-      if (sameShape) {
-        // orientation did not change: keep the finger's position, only the
-        // real tier/edge change (the page reflow follows)
-        nav.dataset.edge = edge;
-        nav.classList.toggle("is-condensed", !vertical && size.tier === "condensed");
-        nav.classList.toggle("is-bare", size.tier === "bare");
-        nav.style.setProperty("--dock-item", size.item + "px");
-        return false;
-      }
-      const oldItems = new Map();
-      if (animate && !DS.motionOff()) {
-        nav.querySelectorAll(".dock-link, .dock-contents, .dock-gear").forEach((el) => {
-          oldItems.set(el, el.getBoundingClientRect());
-        });
-      }
-      cancelShapeAnim();
+      const plan = measureBarFor(edge);
+      const w = Math.min(plan.w, viewport().w - 16);
+      const h = Math.min(plan.h, viewport().h - 16);
       nav.dataset.edge = edge;
       nav.classList.toggle("is-vertical", vertical);
       nav.classList.toggle("no-subs", vertical);
-      nav.classList.toggle("is-condensed", !vertical && size.tier === "condensed");
-      nav.classList.toggle("is-bare", size.tier === "bare");
-      nav.style.setProperty("--dock-item", size.item + "px");
-      pos = { x: nx, y: ny, w, h };
-      nav.classList.add("no-anim");
+      nav.classList.toggle("is-condensed", plan.tier === "condensed");
+      nav.classList.toggle("is-bare", plan.tier === "bare");
+      nav.style.setProperty("--dock-item", plan.item + "px");
+      pos.w = w; pos.h = h;
+      // `.is-floating` transitions width/height, so the live content reflows
+      // from the old shape to the new one instead of being swapped in
       nav.style.width = w + "px";
       nav.style.height = h + "px";
-      setBox(nx, ny);
-      void nav.offsetWidth;
-      nav.classList.remove("no-anim");
-      moveHighlight(activeNow(), true);
-      if (animate && !DS.motionOff()) {
-        // the real items FLIP from their old places to the new ones, while the
-        // shell (glass/border/shadow) rides the same spring on its own layer.
-        // No clone and no opacity crossfade: the bar itself changes shape.
-        nav.classList.add("is-shape-morphing");
-        const after = nav.getBoundingClientRect();
-        const sh = makeMorphShell(before, nav.classList.contains("is-floating"), nav.classList.contains("is-dragging"));
-        shapeAnim = sh.animate([
-          { width: before.width + "px", height: before.height + "px", transform: `translate(${before.left}px, ${before.top}px)` },
-          { width: after.width + "px", height: after.height + "px", transform: `translate(${after.left}px, ${after.top}px)` },
-        ], { duration: 440, easing: M.soft, fill: "both" });
-        shapeAnim.onfinish = () => {
-          if (shapeAnim) { try { shapeAnim.cancel(); } catch (_) {} }
-          shapeAnim = null;
-          if (morphShellEl) { try { morphShellEl.remove(); } catch (_) {} morphShellEl = null; }
-          nav.classList.remove("is-shape-morphing");
-        };
-        nav.querySelectorAll(".dock-link, .dock-contents, .dock-gear").forEach((el) => {
-          const o = oldItems.get(el);
-          if (!o) return;
-          const n = el.getBoundingClientRect();
-          if (!n.width || !n.height) return;
-          const dx = o.left - n.left, dy = o.top - n.top;
-          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-          const a = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
-            { duration: 440, easing: M.soft, fill: "both" });
-          a.__flip = true;
-          a.finished.then(() => { if (a.__flip) a.cancel(); }).catch(() => {});
-        });
-      }
+      // the grabbed point may now be outside the smaller shape: keep it inside
+      // so the bar stays under the finger that picked it up
       if (drag) {
-        drag.ox = nx - (drag.x - drag.sx);
-        drag.oy = ny - (drag.y - drag.sy);
+        const mx = Math.max(0, w / 2 - 14), my = Math.max(0, h / 2 - 14);
+        drag.gx = clamp(drag.gx, -mx, mx);
+        drag.gy = clamp(drag.gy, -my, my);
       }
-      return true;
-    }
-    // The target edge is not a prediction: it is the real edge the bar would
-    // drop on. The bar morphs to that edge's actual shape, and the page is
-    // laid out for that edge at once. On drop only the bar travels.
-    function preview(e) {
-      if (!e) return;
-      if (state.previewEdge === e) { orientTo(e, true); return; }
-      state.previewEdge = e;
-      orientTo(e, true);
-      DS.haptic(6);
-      hideZone();
-      // applyBody reads liveEdge() while floating, so this updates data-edge,
-      // the side lean, the reserved band and the target rail size in one pass
       applyBody();
       resetDodge();
       animateDodge();
+      DS.haptic(6);
+      hideZone();
     }
 
     /* ── floating (pick-up) ────────────────────────────────────────── */
-    function floatOn() {
+    // In hand the bar is centred on the pointer: --dx/--dy are the centre and
+    // the floating rule translates by -50% of the bar's own size, so a live
+    // change of shape grows/shrinks around the finger instead of jumping.
+    function floatOn(e) {
       state.floating = true;
-      // The edge it would drop on is the edge it came from, until the pointer
-      // picks another. The page keeps exactly the layout that edge needs.
       state.previewEdge = state.edge;
-      applyBody();
-      resetDodge();
+      const r = nav.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      // the grab point is where the *press* was, not where the threshold
+      // firing move is: the bar catches up with the finger instead of keeping
+      // the few pixels it took to start the drag as a permanent offset
+      drag.gx = drag.sx - cx;
+      drag.gy = drag.sy - cy;
+      pos.w = nav.offsetWidth; pos.h = nav.offsetHeight;
+      pos.x = cx - pos.w / 2; pos.y = cy - pos.h / 2;
+      // freeze the start size as a length: the bar rests at `width:auto`, and
+      // an auto → px change is not animatable, so a shape change in the same
+      // task would jump instead of resizing
+      nav.style.width = pos.w + "px";
+      nav.style.height = pos.h + "px";
+      setBox(cx, cy);
       nav.classList.add("is-floating");
+      void nav.offsetWidth;
+      applyBody();
       layoutAlong(true);
-      // the glass/lift already signal the pickup; a transform overshoot here
-      // would own the translate and freeze the follow for 420 ms
+      DS.haptic([10, 20, 10]);
     }
     function floatOff() {
       state.floating = false;
       nav.classList.remove("is-floating");
       nav.style.removeProperty("--tilt");
       resetDodge();
+    }
+    // centre the bar on the pointer, with the grab offset it was picked up
+    // with, kept inside the viewport
+    function placeInHand(e) {
+      const s = insets();
+      const { w: vw, h: vh } = viewport();
+      const hw = pos.w / 2, hh = pos.h / 2;
+      const x = clamp(e.clientX - drag.gx, hw + 8 + s.l, Math.max(hw + 8 + s.l, vw - hw - 8 - s.r));
+      const y = clamp(e.clientY - drag.gy, hh + 8 + s.t, Math.max(hh + 8 + s.t, vh - hh - 8 - s.b));
+      setBox(x, y);
+      pos.x = x - hw;
+      pos.y = y - hh;
     }
 
     /* ── gestures ──────────────────────────────────────────────────── */
@@ -1897,49 +1840,34 @@
 
     function beginDrag(e) {
       drag.moved = true;
+      cancelSnap();
       cancelShapeAnim();
-      // the *logical* box, not the painted one: the pickup bounce scales the
-      // shell for a moment, and a scale must not become the drag origin
-      nav.style.width = pos.w + "px";
-      nav.style.height = pos.h + "px";
-      drag.ox = pos.x;
-      drag.oy = pos.y;
-      drag.x = e.clientX;
-      drag.y = e.clientY;
-      drag.t = performance.now();
       state.dragging = true;
-      cancelShapeAnim();
+      floatOn(e);
       nav.classList.add("is-dragging");
-      floatOn();
-      DS.haptic([10, 20, 10]);
       try { nav.setPointerCapture(e.pointerId); } catch (_) {}
     }
     function dragMove(e) {
-      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       const now = performance.now();
       const dt = now - drag.t;
       if (dt > 0) { drag.vx = (e.clientX - drag.x) / dt; drag.vy = (e.clientY - drag.y) / dt; }
       drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
-      // the bar follows the finger; the nearest edge is the target it will
-      // morph into and drop on
-      const s = insets();
-      const x = clamp(drag.ox + dx, 6 + s.l, viewport().w - pos.w - 6 - s.r);
-      const y = clamp(drag.oy + dy, 6 + s.t, viewport().h - pos.h - 6 - s.b);
-      nav.classList.add("no-anim");
-      setBox(x, y);
-      pos.x = x; pos.y = y;
+      placeInHand(e);
       const nextEdge = chooseEdge(e.clientX, e.clientY);
-      if (nextEdge !== state.previewEdge) preview(nextEdge);
+      if (nextEdge !== state.previewEdge) {
+        shapeTo(nextEdge);
+        placeInHand(e);
+      }
     }
 
     nav.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || state.expanded) return;
       stopFollow();
       cancelSnap();
-      const r = nav.getBoundingClientRect();
       drag = {
         id: e.pointerId, sx: e.clientX, sy: e.clientY,
-        ox: r.left, oy: r.top, x: e.clientX, y: e.clientY,
+        ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY,
+        gx: 0, gy: 0,
         moved: false, touch: e.pointerType === "touch", vx: 0, vy: 0, t: performance.now(),
       };
     });
@@ -1957,17 +1885,64 @@
     document.addEventListener("pointerup", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const moved = drag.moved;
-      const chosen = state.previewEdge || chooseEdge(e.clientX, e.clientY);
+      const edge = state.previewEdge || chooseEdge(e.clientX, e.clientY);
       drag = null;
-      state.dragging = false;
-      nav.classList.remove("is-dragging", "no-anim");
-      floatOff();
-      if (!moved) { state.previewEdge = null; return; }
+      if (!moved) {
+        state.dragging = false;
+        nav.classList.remove("is-dragging");
+        return;
+      }
+      nav.classList.remove("is-dragging");
       suppress = true;
-      setTimeout(() => { suppress = false; }, 200);
-      applyTarget(chosen, true);
+      setTimeout(() => { suppress = false; }, 220);
+      dropSnap(edge);
       DS.haptic([12, 24, 8]);
     });
+
+    // Release: the bar already has the target shape, so the drop is a real
+    // snap — the live bar travels from the hand to its exact slot, and nothing
+    // else about it (size, tier, content) changes.
+    function dropSnap(edge) {
+      const from = nav.getBoundingClientRect();
+      state.dragging = false;
+      state.floating = false;
+      state.previewEdge = null;
+      state.edge = edge;
+      cancelShapeAnim();
+      nav.classList.remove("is-floating", "is-dragging");
+      nav.style.removeProperty("--tilt");
+      nav.dataset.edge = edge;
+      P.set("edge", edge);
+      reflect();
+      // measure the settled docked bar, not the in-hand inline size
+      nav.style.removeProperty("width");
+      nav.style.removeProperty("height");
+      fit();
+      const w = nav.offsetWidth, h = nav.offsetHeight;
+      state.barH = h;
+      sizeCache[isVertical(edge)] = livePlan();
+      const t = targetFor(edge, w, h);
+      pos = { x: t.x, y: t.y, w, h };
+      nav.classList.add("no-anim");
+      setBox(t.x, t.y);
+      void nav.offsetWidth;
+      nav.classList.remove("no-anim");
+      applyBody();
+      resetDodge();
+      animateDodge();
+      queueSpy();
+      if (DS.motionOff() || !from.width) { moveHighlight(activeNow(), true); layoutAlong(true); return; }
+      snapAnim = nav.animate([
+        { width: from.width + "px", height: from.height + "px", transform: `translate(${from.left}px, ${from.top}px)` },
+        { width: w + "px", height: h + "px", transform: `translate(${t.x}px, ${t.y}px)` },
+      ], { duration: 380, easing: M.soft, fill: "both" });
+      snapAnim.onfinish = () => {
+        try { snapAnim.cancel(); } catch (_) {}
+        snapAnim = null;
+        moveHighlight(activeNow(), true);
+        layoutAlong(true);
+      };
+    }
 
     // A cancelled gesture (the OS took the touch — back-swipe, notification
     // shade, app switch) used to leave the bar stranded wherever the finger
@@ -1977,13 +1952,13 @@
       if (!drag) return;
       const moved = drag.moved;
       drag = null;
-      state.dragging = false;
-      cancelShapeAnim();
-      nav.classList.remove("is-dragging", "no-anim");
-      state.previewEdge = state.edge;
-      floatOff();
-      if (moved) applyTarget(state.edge, true);
-      else queueSpy();
+      nav.classList.remove("is-dragging");
+      if (!moved) {
+        state.dragging = false;
+        queueSpy();
+        return;
+      }
+      dropSnap(state.edge);
     }
     document.addEventListener("pointercancel", cancelDrag);
     document.addEventListener("visibilitychange", () => {

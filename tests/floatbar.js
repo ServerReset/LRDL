@@ -23,8 +23,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await send('Page.enable'); await send('Runtime.enable');
   // synthetic pointer events on the bar / document (the same path the real
   // gesture takes; CDP mouse events do not carry a stable pointerId here)
-  const mouse = async (type, x, y, buttons = 1) => {
-    const kind = type === 'mousePressed' ? 'pointerdown' : type === 'mouseMoved' ? 'pointermove' : 'pointerup';
+  const mouse = async (type, x, y) => {
+    const kind = type === 'down' ? 'pointerdown' : type === 'move' ? 'pointermove' : 'pointerup';
     await ev(`(function(){var n=document.querySelector('.dock');
       var e=new PointerEvent('${kind}',{bubbles:true,button:0,buttons:${kind === 'pointerup' ? 0 : 1},pointerId:9,isPrimary:true,pointerType:'mouse',clientX:${x},clientY:${y}});
       (${kind === 'pointerdown' ? 'n' : 'document'}).dispatchEvent(e)})()`);
@@ -34,56 +34,60 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   for (let i = 0; i < 150; i++) { if ((await ev("document.querySelectorAll('#app .section').length")) >= 7) break; await sleep(100); }
   await sleep(1100);
 
-  // the logical box (pos) — the painted rect is scaled by the pickup bounce
   const box = async () => JSON.parse(await ev(`(function(){var n=document.querySelector('.dock');var r=window.__dock.box();
     return JSON.stringify({x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.w),h:Math.round(r.h),
       v:n.classList.contains('is-vertical'),float:n.classList.contains('is-floating'),drag:n.classList.contains('is-dragging'),
-      edge:document.body.dataset.edge})})()`));
+      tier:n.classList.contains('is-bare')?'bare':n.classList.contains('is-condensed')?'condensed':'full',
+      lift:getComputedStyle(n).getPropertyValue('--lift').trim(),
+      edge:document.body.dataset.edge,side:document.body.dataset.lrdlSide||null,
+      padB:getComputedStyle(document.body).paddingBottom})})()`));
+  const centre = (b) => [b.x + b.w / 2, b.y + b.h / 2];
 
   const start = await box();
   P('the bar starts docked, horizontal, on an edge', start.float === false && start.v === false && !!start.edge, start);
 
   // ── pick it up ──────────────────────────────────────────────────
-  const cx = start.x + Math.round(start.w / 2), cy = start.y + Math.round(start.h / 2);
-  await mouse('mousePressed', cx, cy, 1); await sleep(60);
-  for (let i = 1; i <= 6; i++) { await mouse('mouseMoved', cx + i * 10, cy - i * 24, 1); await sleep(30); }
+  const [cx, cy] = centre(start);
+  await mouse('down', cx, cy); await sleep(60);
+  for (let i = 1; i <= 6; i++) { await mouse('move', cx + i * 8, cy + i * 40); await sleep(30); }
   const held = await box();
-  P('it is in hand and follows the pointer along the edge', held.drag === true, held);
-  P('it shows the real shape of the edge it would drop on', held.v === (held.edge === 'left' || held.edge === 'right'), held);
-  const movedAway = Math.abs(held.x - start.x) > 20 || Math.abs(held.y - start.y) > 20;
-  P('the bar follows the finger while you choose', Math.abs(held.x - start.x) > 20 || Math.abs(held.y - start.y) > 20, { from: [start.x, start.y], to: [held.x, held.y] });
+  P('it lifts off the page and is in hand', held.float === true && held.drag === true, held);
+  P('the pickup lifts it (grows visibly)', parseFloat(held.lift) > 1.02, { lift: held.lift });
+  const [hx, hy] = centre(held);
+  P('it follows the pointer, both axes', Math.abs(hx - (cx + 48)) < 14 && Math.abs(hy - (cy + 240)) < 14, { centre: [hx, hy], pointer: [cx + 48, cy + 240] });
 
-  // ── drag into the left edge: the shape flips to the rail ────────
-  const tx = 30, ty = 450;
-  for (let i = 1; i <= 10; i++) { await mouse('mouseMoved', 325 + (tx - 325) * i / 10, 6 + (ty - 6) * i / 10, 1); await sleep(35); }
-  await sleep(400);
+  // ── drag into the left edge: the live bar resizes to the rail ───
+  const tx = 40, ty = 450;
+  for (let i = 1; i <= 10; i++) { await mouse('move', (cx + 48) + (tx - (cx + 48)) * i / 10, (cy + 240) + (ty - (cy + 240)) * i / 10); await sleep(35); }
+  await sleep(700);
   const rail = await box();
-  P('over the left edge the bar becomes the vertical rail', rail.v === true, rail);
-  P('the rail keeps its centre under the finger', Math.abs((rail.x + rail.w / 2) - tx) < 80 && Math.abs((rail.y + rail.h / 2) - ty) < 80, { rail: [rail.x, rail.y, rail.w, rail.h], pointer: [tx, ty] });
+  const [rx, ry] = centre(rail);
+  P('over the left edge the bar becomes the vertical rail', rail.v === true && rail.edge === 'left', rail);
   P('the rail is the measured rail size, not the bar size', rail.w < start.w && rail.h > start.h, { bar: [start.w, start.h], rail: [rail.w, rail.h] });
-  P('the page is already laid out for the left edge', (await ev("document.body.dataset.edge")) === 'left' && (await ev("document.body.dataset.lrdlSide")) === 'left');
+  P('it still floats under the finger', Math.abs(rx - tx) < 40 && Math.abs(ry - ty) < 40, { centre: [rx, ry], pointer: [tx, ty] });
+  P('the page is already laid out for the left edge', rail.side === 'left' && rail.edge === 'left');
 
   // ── drop ────────────────────────────────────────────────────────
-  await mouse('mouseReleased', tx, ty, 0);
-  await sleep(900);
+  await mouse('up', tx, ty); await sleep(900);
   const landed = await box();
-  const strip = await ev("document.body.dataset.edge");
-  P('dropping on the left commits the left edge', strip === 'left' && landed.v === true && landed.float === false && landed.drag === false, { edge: strip, ...landed });
-  P('it lands in its slot, not where the finger let go', Math.abs(landed.x - 14) <= 2 && Math.abs((landed.y + landed.h / 2) - 450) <= 3, { box: [landed.x, landed.y, landed.w, landed.h] });
-  P('the landed size is the rail plan size', landed.w === rail.w && Math.abs(landed.h - rail.h) <= 40, { railSize: [rail.w, rail.h], landed: [landed.w, landed.h] });
+  P('dropping on the left commits the left edge', landed.edge === 'left' && landed.v === true && landed.float === false && landed.drag === false, landed);
+  P('it snaps into its slot, not where the finger let go', Math.abs(landed.x - 14) <= 2 && Math.abs((landed.y + landed.h / 2) - 450) <= 3, { box: [landed.x, landed.y, landed.w, landed.h] });
+  P('the bar you dropped is the bar that landed', landed.w === rail.w && Math.abs(landed.h - rail.h) <= 2, { inHand: [rail.w, rail.h], landed: [landed.w, landed.h] });
 
   // ── second shape flip: back to the bar ─────────────────────────
-  const rcx = landed.x + Math.round(landed.w / 2), rcy = landed.y + Math.round(landed.h / 2);
-  await mouse('mousePressed', rcx, rcy, 1); await sleep(60);
-  for (let i = 1; i <= 6; i++) { await mouse('mouseMoved', rcx + i * 60, rcy + i * 10, 1); await sleep(30); }
-  for (let i = 1; i <= 8; i++) { await mouse('mouseMoved', 700 + i * 20, 860 - i * 4, 1); await sleep(35); }
-  await sleep(350);
+  const [lcx, lcy] = centre(landed);
+  await mouse('down', lcx, lcy); await sleep(60);
+  for (let i = 1; i <= 10; i++) { await mouse('move', lcx + (720 - lcx) * i / 10, lcy + (840 - lcy) * i / 10); await sleep(35); }
+  await sleep(700);
   const barAgain = await box();
-  P('dragging to the bottom edge flips it back to the horizontal bar', barAgain.v === false, barAgain);
-  await mouse('mouseReleased', 700 + 8 * 20, 860 - 8 * 4, 0);
-  await sleep(900);
+  P('dragging to the bottom edge resizes it back to the horizontal bar', barAgain.v === false && barAgain.edge === 'bottom', barAgain);
+  P('and it has the docked bar size while still in hand', Math.abs(barAgain.w - start.w) <= 2 && Math.abs(barAgain.h - start.h) <= 2, { inHand: [barAgain.w, barAgain.h], docked: [start.w, start.h] });
+  P('the page has already reserved the bottom band', parseFloat(barAgain.padB) > 20, barAgain);
+  await mouse('up', 720, 840); await sleep(900);
   const done = await box();
-  P('it lands on the bottom edge with the bar shape', (await ev("document.body.dataset.edge")) === 'bottom' && done.v === false && done.w > done.h, done);
+  P('it lands on the bottom edge with the bar shape', done.edge === 'bottom' && done.v === false && done.w > done.h, done);
+  P('the landed bar is the one that was in hand', done.w === barAgain.w && Math.abs(done.h - barAgain.h) <= 2 && done.tier === barAgain.tier, { inHand: [barAgain.w, barAgain.h, barAgain.tier], landed: [done.w, done.h, done.tier] });
+
   P('no page errors', (await ev("window.__err || 0")) === 0);
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

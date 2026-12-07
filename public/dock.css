@@ -52,10 +52,17 @@
 /* measurement must see the settled bar, not an in-flight label/item morph */
 .dock.is-measuring, .dock.is-measuring * { transition: none !important; }
 .dock.is-dragging { cursor: grabbing; }
-/* picked up: lift + grow, and the reserved lane is gone (page reflows) */
+/* picked up: the bar lifts off the page and is held by the pointer, so it is
+   positioned by its *centre* (--dx/--dy) and translated -50% of its own size.
+   That is what lets it resize live without the centre leaving the finger. */
 .dock.is-floating {
   z-index: 90; cursor: grabbing;
-  --lift: 1;
+  --lift: 1.045;
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) translate(-50%, -50%)
+    rotate(var(--tilt, 0deg)) scale(var(--lift, 1));
+  transition: width 0.34s var(--ease), height 0.34s var(--ease),
+    --lift 0.5s var(--bounce), --tilt 0.5s var(--bounce),
+    box-shadow 0.28s var(--ease);
   box-shadow:
     0 1px 1px color-mix(in srgb, var(--ink) 20%, transparent),
     0 8px 18px -6px color-mix(in srgb, var(--ink) 34%, transparent),
@@ -66,25 +73,10 @@
 .dock.is-scrolling { --lift: 1.012; }
 /* a real pointer over it gets a hair more lift — the object leans toward you */
 @media (hover: hover) {
-  .dock:hover { --lift: 1.01; }
+  .dock:hover:not(.is-floating) { --lift: 1.01; }
 }
 html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 .dock.is-moving { will-change: transform; }
-.dock.is-shape-morphing {
-  overflow: visible;
-  background: transparent !important;
-  background-image: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-/* the real glass/border/shadow of the bar while it changes aspect: a shell
-   that springs from the old rect to the new one, with the live items above it */
-.dock.is-shape-morphing .dock-highlight { opacity: 0; }
-.dock.morph-shell {
-  z-index: 59; pointer-events: none; transition: none !important;
-}
 /* in hand the bar stays glass: you can see the page through it while it
    travels, which is the point of picking it up */
 .dock.is-floating {
