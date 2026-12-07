@@ -670,6 +670,17 @@
       return size;
     }
 
+    // The live bar's own fit, in the same shape as measureBarFor's plan. The
+    // size cache must keep the tier/item too: a plain {w,h} made a later
+    // orientTo drop is-condensed/is-bare and overflow the labels.
+    function livePlan() {
+      const vertical = nav.classList.contains("is-vertical");
+      const item = parseFloat(getComputedStyle(nav).getPropertyValue("--dock-item")) || (vertical ? cfg.railWidth : 46);
+      const tier = nav.classList.contains("is-bare") ? "bare"
+        : nav.classList.contains("is-condensed") ? "condensed" : "full";
+      return { w: nav.offsetWidth, h: nav.offsetHeight, vertical, tier, item };
+    }
+
     /* ── rendering ─────────────────────────────────────────────────── */
     function setBox(x, y) {
       nav.style.setProperty("--dx", x + "px");
@@ -1189,7 +1200,7 @@
       const endRadius = getComputedStyle(nav).borderTopLeftRadius;
       const w = nav.offsetWidth, h = nav.offsetHeight;
       state.barH = h;
-      sizeCache[targetV] = { w, h };
+      sizeCache[targetV] = livePlan();
       const t = targetFor(edge, w, h);
       pos = { x: t.x, y: t.y, w, h };
       const shapeChange = wasV !== targetV;
@@ -1620,7 +1631,7 @@
     function measureBarFor(edge) {
       const vertical = isVertical(edge);
       const cached = sizeCache[vertical];
-      if (cached) return cached;
+      if (cached && cached.tier) return cached;
       const probe = nav.cloneNode(true);
       probe.removeAttribute("id");
       probe.classList.remove("is-expanded", "is-floating", "is-dragging", "is-morphing", "is-animating", "is-settled", "is-closing", "is-ready", "is-shown", "no-anim", "is-bare", "is-condensed", "no-subs", "has-subs");
@@ -2147,7 +2158,7 @@
       const w = nav.offsetWidth, h = nav.offsetHeight;
       state.barH = h;
       lastVisualH = visualBox().h;
-      sizeCache[isVertical()] = { w, h };
+      sizeCache[isVertical()] = livePlan();
       const t = targetFor(state.edge, w, h);
       const sizeChanged = Math.abs(w - pos.w) >= 1 || Math.abs(h - pos.h) >= 1;
       if (sizeChanged && animate && !DS.motionOff()) {
@@ -2226,7 +2237,7 @@
 
     renderNav();
     fit();
-    sizeCache[isVertical()] = { w: nav.offsetWidth, h: nav.offsetHeight };
+    sizeCache[isVertical()] = livePlan();
     sizeCache[!isVertical()] = measureBarFor(isVertical() ? "top" : "left");
     const start = targetFor(state.edge, nav.offsetWidth, nav.offsetHeight);
     pos = { x: start.x, y: start.y, w: nav.offsetWidth, h: nav.offsetHeight };
