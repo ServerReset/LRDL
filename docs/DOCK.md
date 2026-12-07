@@ -60,14 +60,19 @@ listed.
 17. While the bar is in your hand it is **centred on the pointer and floats
     with it on both axes**; it leaves the dock and grows a little over a deeper
     cast shadow. The dodge, the hug and the reserved top/bottom band are
-    already the final ones for the edge it would drop on.
+    already the final ones for the edge it would drop on: a side target hugs
+    the *slot*, not the floating box, so the text is already wrapped where the
+    bar will land and does not re-wrap on release.
 17b. **The bar shows the real target edge.** The nearest edge is the target; a
     side target is the rail, a top/bottom target is the real bar, measured
     against the viewport (condensed or bare if it has to be). When the target
     changes, the **live bar itself resizes** to that edge (340 ms width/height,
     content reflowing, labels collapsing by width). No clone, no ghost, no
     opacity crossfade, no second preview layer: the shape you hold is the shape
-    that docks.
+    that docks. The moving bar uses a translucent fill **without a live
+    backdrop filter** — a moving blur over an animated page repaints the whole
+    document every frame (60fps → 20fps measured); the static cards keep real
+    glass.
 17a. A pop-up never takes over the bar's lane: the bar's page space (side lane
     or top/bottom reserve) stays exactly as it was while the pop-up is open, so
     content does not shift on open or collapse back on close.

@@ -17,9 +17,9 @@ failure.
 | `reflow.js` | a wide side card reserves a page lane (no scrim): the wrap narrows, the content reflows beside it, and closing hands the lane back without a full-width flash |
 | `release.js` | releasing a rail lane runs a live `--lane-x` transition with the margin/width following it; closing a side card glides the words through in-between places (3 keyframes, slight lift, no overshoot) and starts them 7ms apart on the same line |
 | `sheet.js` | both card placements: at 1024 the settings card is a **side column with a page lane and no scrim** (content sits beside it, the sticker keeps its dodge, closing hands the lane back); at 390 it is a bottom sheet with a scrim and the page stays put |
-| `dodgetest.js` | side rail: the page leans toward the rail and **every component that meets it dodges on its own** (moves aside, shrinks by its overlap, animates); nothing sits in the band; Dodge content off returns full width |
+| `dodgetest.js` | side rail: **every component that meets it dodges on its own** (moves aside, shrinks by its overlap, animates); on the wide desktop two-column layout the cards already sit beside the rail, so the test accepts either a dodge or a clear column; nothing sits in the band; Dodge content off returns full width |
 | `dodgeswitch.js` | the real settings switch (`#lrdl-dodge`) turns the dodge off/on (measured on the section number), and reduced motion still lands at the same place |
-| `hugtest.js` | text that already clears the rail is untouched; on the right the heading gets a `rail-push` float and its lines wrap; the push clears while the bar is held (and returns on drop) |
+| `hugtest.js` | text that already clears the rail is untouched; on the right the heading gets a `rail-push` float and its lines wrap; the push holds while the bar is in hand at that edge (the target slot is what the page is laid out for) and stays on drop |
 | `closepop.js` | closing a side card lands the content on its rail-dodged position as the card disappears (never full width, small drift) |
 | `pickup.js` | picking the rail up floats it as glass (in hand), keeps the media safe column exactly where it will be, and the arrows visible; dropping leaves the page untouched |
 | `floatbar.js` | the bar drag: it lifts off the page, follows the finger on both axes, and the live bar **resizes** to the nearest edge's real shape; dropping snaps it into that edge's slot and the bar you held is the bar that lands |
@@ -36,8 +36,9 @@ failure.
 | `anticipate.js` | no prediction: nothing below the rail is pre-shifted anywhere (49 targets checked) |
 | `cardrag.js` | dragging the media strip with the mouse moves it and snaps to the nearest slide; clicks still reach the controls |
 | `railoverflow.js` | side rail at 320–1920: no sideways overflow from the lane |
-| `heroflex.js` | the opener is four separate carriers (eyebrow/display/lead/actions); each rides the staggered spring (display leads), settles at its own lane, the display type steps down, and a top bar hands every sideways lane back |
+| `heroflex.js` | the opener is four separate carriers (eyebrow/display/lead/actions); the carrier that meets the rail rides the real `--lane-x` transition, the display type never grows when a rail arrives, and a top bar hands every sideways lane back and restores the type size |
 | `playful.js` | the counter counts up once on reveal; the equaliser moves and holds under Reduce motion; the heart fills, bursts, ticks the device, adds one, survives a reload and forgets on a second tap |
+| `desktop.js` | 1440/1920/1024: the opener is one horizontal band, the section head is a sticky left column beside the demos (stacked at 1024), the display/title sizes stay sane, work is 3×2 (2 at 1024), the parts library is grouped, the stat/metric numbers render at full size, nothing overflows, and the moving rail has **no live backdrop filter** |
 | `v4test.js` | the library page still has every family, the nine sections (including Play and Live), the three playful components, 8+ dock links, and the built-in settings switches |
 
 `axetest.js` (VM `/tmp`) runs axe on the three pages in light and dark.

@@ -923,8 +923,10 @@
         // the bar's resting footprint, not the panel (the lane handles it)
         box = { left: state.barBox.x, right: state.barBox.x + state.barBox.w, top: state.barBox.y, bottom: state.barBox.y + state.barBox.h };
       } else {
-        const r = nav.getBoundingClientRect();
-        box = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+        // The rail's real target slot, not its painted box: while the bar is
+        // flying from another edge the painted box is mid-flight, and dodging
+        // against it threw a carrier hundreds of px sideways for a frame.
+        box = dodgeBox(side);
       }
       // a panel is a full-height column: parts above the rail's pill must keep
       // their dodge too, or they drift out of line with the cards beside it.
