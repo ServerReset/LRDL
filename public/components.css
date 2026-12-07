@@ -307,7 +307,7 @@ html.no-motion .marquee-track { animation: none; }
   border: var(--line) solid transparent; background: none;
   padding: 4px 7px; border-radius: var(--pill);
   font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--ink); opacity: 0.55;
+  color: var(--ink); opacity: 0.68;
   transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease), transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease);
 }
 .slider-ticks button:hover { opacity: 1; transform: translateY(-1px); }
@@ -361,7 +361,7 @@ html.no-motion .marquee-track { animation: none; }
 .seg-btn b { display: block; font-size: 12.5px; font-weight: 800; text-transform: capitalize; }
 .seg-btn i { display: block; font-style: normal; font-size: 10px; opacity: 0.6; margin-top: 1px; }
 .seg-btn:hover { transform: translateY(-1px); }
-.seg-btn.on { background: var(--sun); box-shadow: var(--shadow-s); transform: translateY(-1px); }
+.seg-btn.on { background: var(--sun); color: var(--on-bright); box-shadow: var(--shadow-s); transform: translateY(-1px); }
 .seg-btn.on:hover { background: var(--sun); }
 .seg-btn.pop { animation: ds-segpop 0.4s var(--spring); }
 @keyframes ds-segpop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
@@ -1122,7 +1122,7 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 /* The bar, pop-ups, cards, menus, modals, steps and toasts all read the
    same --glass/--glass-blur/--glass-sheen tokens, so the material is one
    recipe instead of a different paper/gradient per component. */
-.panel, .disc, .select-menu, .modal, .empty-state, .steps, .callout,
+.panel, .disc, .select-menu, .modal, .empty-state, .steps,
 .brandbar, .table-wrap, .metrics {
   background-color: var(--glass) !important;
   background-image: var(--glass-sheen) !important;
@@ -1458,7 +1458,7 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 .media-player.is-playing .mp-eq i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes mp-eq { 0%, 100% { height: 4px; } 50% { height: 11px; } }
 .mp-body { display: grid; gap: 1px; min-width: 0; }
-.mp-kicker { font: 800 9px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rust); }
+.mp-kicker { font: 800 9px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rust-ink, #b23a14); }
 .mp-title { font: 700 19px/1.08 var(--serif); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mp-artist { font: 600 12px/1.2 var(--sans); color: var(--ink-soft); }
 .mp-bar {
@@ -1533,7 +1533,7 @@ html.no-motion .media-player.is-playing .mp-eq i { animation: none; }
 }
 .fv-kind {
   flex: none; font: 800 8.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--rust); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 7px;
+  color: var(--rust-ink, #b23a14); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 7px;
 }
 .fv-name { font: 700 13px/1.2 var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fv-size { flex: none; font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-left: auto; white-space: nowrap; }

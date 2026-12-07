@@ -144,7 +144,7 @@
   define("lrdl-h3", (a) => `<h3 class="h3">${esc(attr(a, "text") || attr(a, "title"))}</h3>`);
   define("lrdl-title", (a) => `<h2 class="h2">${esc(attr(a, "text"))}</h2>`);
   define("lrdl-eyebrow", (a) => `<span class="kicker">${esc(attr(a, "text"))}</span>`);
-  define("lrdl-code", (a) => UI.code({ lang: attr(a, "lang", "text"), code: attr(a, "text"), copy: attr(a, "copy") !== "0" }));
+  define("lrdl-code", (a) => UI.code({ lang: attr(a, "language", "text"), code: attr(a, "text"), copy: attr(a, "copy") !== "0" }));
   define("lrdl-divider", (a) => UI.divider({ subtle: has(a, "subtle"), label: attr(a, "label") }));
   define("lrdl-display", (a) => UI.display({
     as: attr(a, "as", "h1"), id: attr(a, "id"), cls: attr(a, "cls"),

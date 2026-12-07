@@ -40,5 +40,7 @@ failure.
 | `playful.js` | the counter counts up once on reveal; the equaliser moves and holds under Reduce motion; the heart fills, bursts, ticks the device, adds one, survives a reload and forgets on a second tap |
 | `desktop.js` | 1440/1920/1024: the opener is one horizontal band, the section head is a sticky left column beside the demos (stacked at 1024), the display/title sizes stay sane, work is 3×2 (2 at 1024), the parts library is grouped, the stat/metric numbers render at full size, nothing overflows, and the moving rail has **no live backdrop filter** |
 | `v4test.js` | the library page still has every family, the nine sections (including Play and Live), the three playful components, 8+ dock links, and the built-in settings switches |
+| `wide.js` | 1600/1920/2560/3440/3840: the head/body split, the 4/5/4 column counts, the 6-card shelf at 2560+, the 2200px measure on 4K, no overflow, and the hero split |
+| `v5test.js` | the custom-element layer: the one-import page mounts, every family renders, all tags upgrade, tabs switch, the slider drags, no console errors, no sideways scroll 320-1440, and a kitchen-sink fixture of the remaining tags renders clean |
 
 `axetest.js` (VM `/tmp`) runs axe on the three pages in light and dark.
