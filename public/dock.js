@@ -130,6 +130,19 @@
       };
     }
 
+    // A dragged bar lives on its target edge and follows the finger *along*
+    // that edge; the perpendicular coordinate is the real slot. So the preview
+    // is the docked bar in the docked place, just sliding along the edge.
+    function dockAlong(edge, w, h, px, py) {
+      const t = targetFor(edge, w, h);
+      const s = insets();
+      const { w: vw, h: vh } = viewport();
+      if (isVertical(edge)) {
+        return { x: t.x, y: clamp(Math.round(py - h / 2), 8 + s.t, Math.max(8 + s.t, vh - h - 8 - s.b)) };
+      }
+      return { y: t.y, x: clamp(Math.round(px - w / 2), 8 + s.l, Math.max(8 + s.l, vw - w - 8 - s.r)) };
+    }
+
     /* ── DOM ───────────────────────────────────────────────────────── */
     const nav = document.createElement("nav");
     nav.className = "dock";
@@ -1178,7 +1191,7 @@
     const queueAlong = () => { if (!alongRaf) alongRaf = requestAnimationFrame(() => layoutAlong(true)); };
 
     /* ── placement ─────────────────────────────────────────────────── */
-    function applyTarget(edge, animate) {
+    function applyTarget(edge, animate, keepAlong) {
       if (state.dragging) return;
       cancelShapeAnim();
       stopFollow();
@@ -1205,7 +1218,21 @@
       const w = nav.offsetWidth, h = nav.offsetHeight;
       state.barH = h;
       sizeCache[targetV] = livePlan();
+      const cur = { x: pos.x, y: pos.y, w: pos.w, h: pos.h };
       const t = targetFor(edge, w, h);
+      if (keepAlong) {
+        // dropped from a drag: keep the along-edge position, so the preview
+        // the user was looking at is exactly the result
+        const s = insets();
+        const { w: vw, h: vh } = viewport();
+        if (isVertical(edge)) {
+          const cy = cur.y + cur.h / 2;
+          t.y = clamp(Math.round(cy - h / 2), 8 + s.t, Math.max(8 + s.t, vh - h - 8 - s.b));
+        } else {
+          const cx = cur.x + cur.w / 2;
+          t.x = clamp(Math.round(cx - w / 2), 8 + s.l, Math.max(8 + s.l, vw - w - 8 - s.r));
+        }
+      }
       pos = { x: t.x, y: t.y, w, h };
       const shapeChange = wasV !== targetV;
 
@@ -1767,22 +1794,10 @@
       const size = measureBarFor(edge);
       const w = Math.min(size.w, viewport().w - 12);
       const h = Math.min(size.h, viewport().h - 12);
-      const sameShape = nav.classList.contains("is-vertical") === vertical;
-      // the bar follows the finger; a shape change is centred on the pointer
-      const s = insets();
       const px = drag ? drag.x : before.left + before.width / 2;
       const py = drag ? drag.y : before.top + before.height / 2;
-      const nx = clamp(Math.round(px - w / 2), 8 + s.l, Math.max(8 + s.l, viewport().w - w - 8 - s.r));
-      const ny = clamp(Math.round(py - h / 2), 8 + s.t, Math.max(8 + s.t, viewport().h - h - 8 - s.b));
-      if (sameShape) {
-        // orientation did not change: keep the finger's position, only the
-        // real tier/edge change (the page reflow follows)
-        nav.dataset.edge = edge;
-        nav.classList.toggle("is-condensed", !vertical && size.tier === "condensed");
-        nav.classList.toggle("is-bare", size.tier === "bare");
-        nav.style.setProperty("--dock-item", size.item + "px");
-        return false;
-      }
+      const at = dockAlong(edge, w, h, px, py);
+      const nx = at.x, ny = at.y;
       const oldItems = new Map();
       if (animate && !DS.motionOff()) {
         nav.querySelectorAll(".dock-link, .dock-contents, .dock-gear").forEach((el) => {
@@ -1833,10 +1848,6 @@
           a.__flip = true;
           a.finished.then(() => { if (a.__flip) a.cancel(); }).catch(() => {});
         });
-      }
-      if (drag) {
-        drag.ox = nx - (drag.x - drag.sx);
-        drag.oy = ny - (drag.y - drag.sy);
       }
       return true;
     }
@@ -1920,16 +1931,14 @@
       const dt = now - drag.t;
       if (dt > 0) { drag.vx = (e.clientX - drag.x) / dt; drag.vy = (e.clientY - drag.y) / dt; }
       drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
-      // the bar follows the finger; the nearest edge is the target it will
-      // morph into and drop on
-      const s = insets();
-      const x = clamp(drag.ox + dx, 6 + s.l, viewport().w - pos.w - 6 - s.r);
-      const y = clamp(drag.oy + dy, 6 + s.t, viewport().h - pos.h - 6 - s.b);
-      nav.classList.add("no-anim");
-      setBox(x, y);
-      pos.x = x; pos.y = y;
       const nextEdge = chooseEdge(e.clientX, e.clientY);
       if (nextEdge !== state.previewEdge) preview(nextEdge);
+      // follow the finger along the target edge (the perpendicular is its slot)
+      const edge = state.previewEdge || state.edge;
+      const at = dockAlong(edge, pos.w, pos.h, e.clientX, e.clientY);
+      nav.classList.add("no-anim");
+      setBox(at.x, at.y);
+      pos.x = at.x; pos.y = at.y;
     }
 
     nav.addEventListener("pointerdown", (e) => {
@@ -1965,7 +1974,7 @@
       if (!moved) { state.previewEdge = null; return; }
       suppress = true;
       setTimeout(() => { suppress = false; }, 200);
-      applyTarget(chosen, true);
+      applyTarget(chosen, true, true);
       DS.haptic([12, 24, 8]);
     });
 
