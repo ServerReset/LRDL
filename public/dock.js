@@ -1693,7 +1693,7 @@
     // Shape flips are a rAF morph, not a keyframe: each frame resizes the
     // shell and re-centres it on the pointer, so the bar stays under the finger
     // and its centre never jumps when the box starts at the other size.
-    let shapeAnim = null, morphGhostEl = null, barFadeTimer = 0;
+    let shapeAnim = null, morphGhostEl = null, barFadeTimer = 0, barClearTimer = 0;
     // a cancelled shape morph leaves the bar faded and flagged: the next
     // placement must restore it or the bar renders as an empty pill
     function settleMorph() {
@@ -1754,7 +1754,8 @@
         bar.style.transition = "opacity 0.24s var(--ease)";
         bar.style.opacity = "0";
         barFadeTimer = setTimeout(() => { if (bar) bar.style.opacity = "1"; }, 90);
-        setTimeout(() => { if (bar) { bar.style.transition = ""; bar.style.opacity = ""; } }, 520);
+        clearTimeout(barClearTimer);
+        barClearTimer = setTimeout(() => { if (bar) { bar.style.transition = ""; bar.style.opacity = ""; } }, 520);
       }
     }
 

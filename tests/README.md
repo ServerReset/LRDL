@@ -23,7 +23,7 @@ failure.
 | `closepop.js` | closing a side card lands the content on its rail-dodged position as the card disappears (never full width, small drift) |
 | `pickup.js` | picking the rail up floats it as glass, keeps the target edge's media safe column exactly where it will be on drop (no resize), and the arrows stay visible; dropping leaves the page untouched |
 | `floatbar.js` | the floating bar: pick it up (follows the finger, takes the real shape of the target edge), drag to the left edge (rail, centre under the pointer, page already laid out), drop (lands in the slot), drag to the bottom and land as the real bar |
-| `dragglive.js` | the live drag: glass bar, no ghost, page already at the target edge's wrap/dodge/band, and dropping changes nothing on the page |
+| `dragglive.js` | the live drag: glass bar, no ghost frame, page already at the target edge's wrap/dodge/band; the bar's shell travels through intermediate widths/heights with a fading ghost of the old bar, and dropping changes nothing on the page |
 | `arrows.js` | the two carousel arrows are ordinary absolutely-positioned components and dodge targets: the one beside the rail moves out by the shared lane while the far one stays put |
 | `carousel3.js` | one-item gallery is a plain image; the strip runs behind the rail while the current slide stays clear; the arrows float clear of the rail; scrolling past the end wraps (infinite) |
 | `fontportal.js` | the portal's *Atkinson for all text* switch: body is Atkinson by default, the hero is Fraunces, the switch turns hero/mono/body to Atkinson, off restores Fraunces, and the choice persists |
