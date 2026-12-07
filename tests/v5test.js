@@ -36,15 +36,29 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     seg:a.querySelectorAll('.seg').length, swatch:a.querySelectorAll('.swatch').length,
     fold:a.querySelectorAll('.disc').length, activity:a.querySelectorAll('.activity').length,
     dock:!!window.__dock, links:document.querySelectorAll('.dock-link, .dock-item').length,
+    split:a.querySelectorAll('.v5-split').length, sidebar:a.querySelectorAll('.v5-sidebar').length, toc:a.querySelectorAll('.v5-toc').length,
+    textarea:a.querySelectorAll('.v5-textarea textarea').length, radio:a.querySelectorAll('.v5-radio').length,
+    chip:a.querySelectorAll('.chip').length, pill:a.querySelectorAll('.pill').length,
+    kpi:a.querySelectorAll('.v5-kpi').length, gauge:a.querySelectorAll('.donut').length, meter:a.querySelectorAll('.v5-meter').length,
+    legend:a.querySelectorAll('.v5-legend').length, banner:a.querySelectorAll('.v5-banner').length, snack:a.querySelectorAll('.v5-snackbar').length,
+    tip:a.querySelectorAll('.v5-tip').length, fab:a.querySelectorAll('.v5-fab').length,
+    details:a.querySelectorAll('.v5-details').length, dl:a.querySelectorAll('.v5-dl').length,
+    pagehead:a.querySelectorAll('.v5-pagehead').length, footer:a.querySelectorAll('.v5-footer').length,
+    popover:a.querySelectorAll('.v5-popover').length, dialog:a.querySelectorAll('.v5-dialog').length,
+    shadowNone:(function(){var e=document.querySelector('[data-shadow="none"]');return e?getComputedStyle(e).boxShadow:'missing'})(),
+    shadowL:(function(){var e=document.querySelector('[data-shadow="l"]');return e?getComputedStyle(e).boxShadow:'missing'})(),
     carousel:a.querySelectorAll('.carousel').length, table:a.querySelectorAll('.table-wrap').length, datagrid:a.querySelectorAll('.datagrid').length,
     left:[].slice.call(document.querySelectorAll('*')).filter(function(e){var t=e.tagName.toLowerCase();return window.LRDLv5.tags.indexOf(t)>-1 && !e.matches(':defined')}).length
   })})()`);
   if (!/^\{/.test(stRaw)) { console.log('RAW', stRaw); process.exit(1); }
   const st = JSON.parse(stRaw);
   P('the hero and sections mount', st.hero === 1 && st.section >= 6, st);
+  P('the new families render', st.split === 1 && st.sidebar === 1 && st.toc === 1 && st.textarea === 1 && st.radio === 2 && st.chip >= 3 && st.pill >= 1 && st.kpi === 3 && st.gauge === 1 && st.meter === 1 && st.legend === 1 && st.banner === 1 && st.snack === 1 && st.tip === 1 && st.fab === 1 && st.details === 1 && st.dl === 1, st);
+  P('the page structure renders', st.pagehead === 1 && st.footer === 1 && st.popover === 1 && st.dialog === 1, st);
+  P('shadow= is a standard attribute', st.shadowNone === 'none' && st.shadowL !== 'none' && st.shadowL !== st.shadowNone, { none: st.shadowNone, l: st.shadowL });
   P('the floating bar mounts from the page', st.dock === true && st.links >= 5, { dock: st.dock, links: st.links });
-  P('surfaces render', st.panels >= 5 && st.stickers === 0 && st.stat === 1 && st.quote === 1, st);
-  P('forms render', st.fields >= 2 && st.selects === 1 && st.switches === 3 && st.checks === 2, st);
+  P('surfaces render', st.panels >= 5 && st.stickers === 0 && st.stat >= 3 && st.quote === 1, st);
+  P('forms render', st.fields >= 2 && st.selects === 1 && st.switches === 3 && st.checks >= 4, st);
   P('controls render', st.tabs === 2 && st.onpanels === 1 && st.sliders === 2, st);
   P('data and media render', st.metrics >= 3 && st.chat === 3 && st.timeline === 3 && st.counter === 1 && st.eq === 1 && st.like === 1, st);
   P('the media and data families render', st.carousel === 1 && st.table === 1 && st.datagrid === 1, st);
@@ -53,11 +67,11 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('no console errors', cons.length === 0, cons.slice(0, 3));
 
   // the catalog: every tag is defined once
-  const api = JSON.parse(await ev(`(function(){var want=["lrdl-section", "lrdl-hero", "lrdl-grid", "lrdl-stack", "lrdl-cluster", "lrdl-row", "lrdl-actions", "lrdl-group", "lrdl-marquee", "lrdl-panel", "lrdl-box", "lrdl-card", "lrdl-sticker", "lrdl-callout", "lrdl-quote", "lrdl-stat", "lrdl-metric", "lrdl-metrics", "lrdl-empty", "lrdl-skeleton", "lrdl-avatar", "lrdl-avatars", "lrdl-badge", "lrdl-tag", "lrdl-kbd", "lrdl-alert", "lrdl-block", "lrdl-cta", "lrdl-bottombar", "lrdl-text", "lrdl-lede", "lrdl-meta", "lrdl-h3", "lrdl-title", "lrdl-eyebrow", "lrdl-code", "lrdl-divider", "lrdl-display", "lrdl-masthead", "lrdl-sectionhead", "lrdl-icon", "lrdl-list", "lrdl-spacer", "lrdl-btn", "lrdl-button", "lrdl-link", "lrdl-field", "lrdl-select", "lrdl-switch", "lrdl-check", "lrdl-progress", "lrdl-rating", "lrdl-slider", "lrdl-segmented", "lrdl-tabs", "lrdl-tab", "lrdl-tabpanel", "lrdl-fold", "lrdl-modal", "lrdl-toast", "lrdl-photo", "lrdl-image", "lrdl-audio", "lrdl-player", "lrdl-file", "lrdl-gitem", "lrdl-carousel", "lrdl-gallery", "lrdl-table", "lrdl-steps", "lrdl-step", "lrdl-timeline", "lrdl-titem", "lrdl-activity", "lrdl-chat", "lrdl-msg", "lrdl-datagrid", "lrdl-chart", "lrdl-integration", "lrdl-pager", "lrdl-crumbs", "lrdl-spark", "lrdl-bars", "lrdl-donut", "lrdl-counter", "lrdl-eq", "lrdl-like", "lrdl-swatches"];return JSON.stringify({
+  const api = JSON.parse(await ev(`(function(){var want=["lrdl-section", "lrdl-hero", "lrdl-grid", "lrdl-stack", "lrdl-cluster", "lrdl-row", "lrdl-actions", "lrdl-group", "lrdl-marquee", "lrdl-panel", "lrdl-box", "lrdl-card", "lrdl-sticker", "lrdl-callout", "lrdl-quote", "lrdl-stat", "lrdl-metric", "lrdl-metrics", "lrdl-empty", "lrdl-skeleton", "lrdl-avatar", "lrdl-avatars", "lrdl-badge", "lrdl-tag", "lrdl-kbd", "lrdl-alert", "lrdl-block", "lrdl-cta", "lrdl-bottombar", "lrdl-text", "lrdl-lede", "lrdl-meta", "lrdl-h3", "lrdl-title", "lrdl-eyebrow", "lrdl-code", "lrdl-divider", "lrdl-display", "lrdl-masthead", "lrdl-sectionhead", "lrdl-icon", "lrdl-list", "lrdl-spacer", "lrdl-btn", "lrdl-button", "lrdl-link", "lrdl-field", "lrdl-select", "lrdl-switch", "lrdl-check", "lrdl-progress", "lrdl-rating", "lrdl-slider", "lrdl-segmented", "lrdl-tabs", "lrdl-tab", "lrdl-tabpanel", "lrdl-fold", "lrdl-modal", "lrdl-toast", "lrdl-photo", "lrdl-image", "lrdl-audio", "lrdl-player", "lrdl-file", "lrdl-gitem", "lrdl-carousel", "lrdl-gallery", "lrdl-table", "lrdl-steps", "lrdl-step", "lrdl-timeline", "lrdl-titem", "lrdl-activity", "lrdl-chat", "lrdl-msg", "lrdl-datagrid", "lrdl-chart", "lrdl-integration", "lrdl-pager", "lrdl-crumbs", "lrdl-spark", "lrdl-bars", "lrdl-donut", "lrdl-counter", "lrdl-eq", "lrdl-like", "lrdl-swatches", "lrdl-split", "lrdl-sidebar", "lrdl-scroller", "lrdl-toc", "lrdl-figure", "lrdl-video", "lrdl-details", "lrdl-dl", "lrdl-textarea", "lrdl-radio", "lrdl-chip", "lrdl-pill", "lrdl-fab", "lrdl-tooltip", "lrdl-banner", "lrdl-snackbar", "lrdl-kpi", "lrdl-legend", "lrdl-meter", "lrdl-gauge", "lrdl-pagehead", "lrdl-footer", "lrdl-center", "lrdl-embed", "lrdl-popover", "lrdl-dialog", "lrdl-buttons", "lrdl-tags", "lrdl-stats", "lrdl-links", "lrdl-cards"];return JSON.stringify({
     n:window.LRDLv5.tags.length, dup:window.LRDLv5.tags.filter(function(t,i){return window.LRDLv5.tags.indexOf(t)!==i}).length,
     missing:want.filter(function(t){return !customElements.get(t)}), extra:want.filter(function(t){return window.LRDLv5.tags.indexOf(t)<0})
   })})()`));
-  P('the catalog defines every tag once', api.n === 88 && api.dup === 0 && api.missing.length === 0 && api.extra.length === 0, api);
+  P('the catalog defines every tag once', api.n === 119 && api.dup === 0 && api.missing.length === 0 && api.extra.length === 0, api);
 
   // kitchen sink: every remaining tag in one go
   const before = errs.length;

@@ -284,6 +284,72 @@
   define("lrdl-like", (a) => UI.like({ count: attr(a, "count", "0"), label: attr(a, "label", "Nice"), id: attr(a, "id") }));
   define("lrdl-swatches", (a) => UI.swatches({ colors: list(attr(a, "colors")), note: attr(a, "note") }));
 
+  // ── more layout: split, sidebar, scroller, contents ──────────────────
+  define("lrdl-split", (a, kids) => {
+    const ratio = attr(a, "ratio");
+    return `<div class="v5-split${ratio === "2:1" ? " give-first" : ratio === "1:2" ? " give-last" : ""}">${kids}</div>`;
+  });
+  define("lrdl-sidebar", (a, kids) => `<div class="v5-sidebar${has(a, "flip") ? " flip" : ""}">${kids}</div>`);
+  define("lrdl-scroller", (a, kids) => `<div class="v5-scroller">${kids}</div>`);
+  define("lrdl-toc", (a) => `<nav class="v5-toc" aria-label="${esc(attr(a, "label", attr(a, "title", "Contents")))}"><b>${esc(attr(a, "title", "Contents"))}</b><ol>${pairs(attr(a, "items")).map((r) => `<li><a href="${esc(r[1] || "#")}">${esc(r[0])}</a></li>`).join("")}</ol></nav>`);
+
+  // ── more content: figure, video, details, definition list ────────────
+  define("lrdl-figure", (a) => `<figure class="v5-figure"><img src="${esc(attr(a, "src"))}" alt="${esc(attr(a, "alt"))}" loading="lazy" decoding="async">${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`);
+  define("lrdl-video", (a) => `<figure class="v5-figure"><video controls playsinline preload="metadata"${attr(a, "poster") ? ` poster="${esc(attr(a, "poster"))}"` : ""} src="${esc(attr(a, "src"))}"></video>${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`);
+  define("lrdl-details", (a, kids) => `<details class="v5-details"${has(a, "open") ? " open" : ""}><summary>${esc(attr(a, "title") || attr(a, "text"))}</summary><div class="v5-details-body">${kids}</div></details>`);
+  define("lrdl-dl", (a) => `<dl class="v5-dl">${pairs(attr(a, "items")).map((r) => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1] || "")}</dd></div>`).join("")}</dl>`);
+
+  // ── more controls: textarea, radio, chip, pill, fab ───────────────────
+  define("lrdl-textarea", (a) => `<label class="v5-textarea"><span>${esc(attr(a, "label"))}</span><textarea name="${esc(attr(a, "name"))}" rows="${Number(attr(a, "rows")) || 4}" placeholder="${esc(attr(a, "placeholder"))}">${esc(attr(a, "value"))}</textarea>${attr(a, "hint") ? `<small>${esc(attr(a, "hint"))}</small>` : ""}</label>`);
+  define("lrdl-radio", (a) => `<label class="check v5-radio" data-lrdl><input type="radio" name="${esc(attr(a, "name", "choice"))}"${has(a, "checked") ? " checked" : ""}><span class="check-box" aria-hidden="true"></span><span class="check-text"><b>${esc(attr(a, "label"))}</b>${attr(a, "hint") ? `<small>${esc(attr(a, "hint"))}</small>` : ""}</span></label>`);
+  define("lrdl-chip", (a) => {
+    const label = esc(attr(a, "text") || attr(a, "label"));
+    const cls = `chip${has(a, "on") ? " is-on" : ""}`;
+    return attr(a, "href") ? `<a class="${cls}" href="${esc(attr(a, "href"))}">${label}</a>` : `<button class="${cls}" type="button">${label}</button>`;
+  });
+  define("lrdl-pill", (a) => `<a class="pill" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "text") || attr(a, "label"))}</a>`);
+  define("lrdl-fab", (a) => `<button class="v5-fab${has(a, "inline") ? " inline" : ""}" type="button" aria-label="${esc(attr(a, "label", "Action"))}">${esc(attr(a, "text", "+"))}</button>`);
+
+  // ── more feedback: tooltip, banner, snackbar ──────────────────────────
+  define("lrdl-tooltip", (a) => `<span class="v5-tip" tabindex="0" data-tip="${esc(attr(a, "tip"))}">${esc(attr(a, "text"))}</span>`);
+  define("lrdl-banner", (a) => `<div class="v5-banner" role="status"><span>${esc(attr(a, "text"))}</span>${attr(a, "action") ? `<a class="v5-banner-act" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "action"))}</a>` : ""}</div>`);
+  define("lrdl-snackbar", (a) => `<div class="v5-snackbar" role="status"><span>${esc(attr(a, "text"))}</span>${attr(a, "action") ? `<button type="button">${esc(attr(a, "action"))}</button>` : ""}</div>`);
+
+  // ── more data: kpi, legend, meter, gauge ───────────────────────────────
+  define("lrdl-kpi", (a) => `<div class="v5-kpi"${attr(a, "dir") ? ` data-dir="${esc(attr(a, "dir"))}"` : ""}><small>${esc(attr(a, "label"))}</small><b>${esc(attr(a, "value"))}</b><span>${esc(attr(a, "note"))}</span></div>`);
+  define("lrdl-legend", (a) => `<div class="v5-legend">${pairs(attr(a, "items")).map((r) => `<span><i style="--c:${esc(r[1] || "var(--mint)")}"></i>${esc(r[0])}</span>`).join("")}</div>`);
+  define("lrdl-meter", (a) => `<div class="v5-meter"><div class="v5-meter-head"><span>${esc(attr(a, "label"))}</span><span>${Number(attr(a, "value")) || 0}%</span></div>${UI.progress({ value: Number(attr(a, "value")) || 0, label: attr(a, "label", "Value") })}</div>`);
+  define("lrdl-gauge", (a) => UI.donut({ value: Number(attr(a, "value")) || 0, max: Number(attr(a, "max")) || 100, label: attr(a, "label"), unit: attr(a, "unit", "%") }));
+
+  // ── page structure: head, footer, center, embed ───────────────────────
+  define("lrdl-pagehead", (a) => `<header class="v5-pagehead${has(a, "sticky") ? " sticky" : ""}"><a class="v5-brand" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "brand"))}</a><nav aria-label="Primary">${pairs(attr(a, "links")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav></header>`);
+  define("lrdl-footer", (a) => `<footer class="v5-footer"><b>${esc(attr(a, "brand"))}</b><small>${esc(attr(a, "note"))}</small><nav aria-label="Footer">${pairs(attr(a, "links")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav></footer>`);
+  define("lrdl-center", (a, kids) => `<div class="v5-center"${attr(a, "width") ? ` style="max-width:${esc(attr(a, "width"))};margin-inline:auto"` : ""}>${kids}</div>`);
+  define("lrdl-embed", (a) => `<figure class="v5-embed"${attr(a, "ratio") ? ` style="--ar:${esc(attr(a, "ratio"))}"` : ""}><iframe src="${esc(attr(a, "src"))}" title="${esc(attr(a, "title", "Embedded content"))}" loading="lazy" allowfullscreen></iframe>${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`);
+
+  // ── native popover + dialog (one tag, trigger included) ───────────────
+  define("lrdl-popover", (a) => {
+    const id = attr(a, "id") || "v5-pop-" + Math.random().toString(36).slice(2, 8);
+    return `<button class="btn btn-ghost" type="button" popovertarget="${esc(id)}">${esc(attr(a, "text", "Open"))}</button>`
+      + `<div class="v5-popover" id="${esc(id)}" popover>${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}${attr(a, "body") ? `<p>${esc(attr(a, "body"))}</p>` : ""}</div>`;
+  });
+  define("lrdl-dialog", (a, kids) => {
+    const id = attr(a, "id") || "v5-dlg-" + Math.random().toString(36).slice(2, 8);
+    return `<button class="btn" type="button" data-open-dialog="${esc(id)}">${esc(attr(a, "text", "Open"))}</button>`
+      + `<dialog class="v5-dialog" id="${esc(id)}"><form method="dialog"><h3>${esc(attr(a, "title"))}</h3>${kids || (attr(a, "body") ? `<p>${esc(attr(a, "body"))}</p>` : "")}<div class="cluster"><button class="btn" value="ok">Done</button><button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button></div></form></dialog>`;
+  });
+
+  // ── plurals: one tag, a row of the same part ────────────────────────────
+  define("lrdl-buttons", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => {
+    const kind = r[1] || "";
+    const cls = ["btn", kind === "ghost" && "btn-ghost", kind === "sun" && "btn-sun"].filter(Boolean).join(" ");
+    return `<button class="${cls}" type="button">${esc(r[0])}</button>`;
+  }).join("")}</div>`);
+  define("lrdl-tags", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => UI.tag(r[0], r[1] ? "tag-" + r[1] : "")).join("")}</div>`);
+  define("lrdl-stats", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => UI.stat({ value: r[0], label: r[1] || "", tone: r[2] || "mint" })).join("")}</div>`);
+  define("lrdl-links", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => `<a class="pill" href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</div>`);
+  define("lrdl-cards", (a) => `<div class="auto-grid">${pairs(attr(a, "items")).map((r) => UI.card({ variant: "surface", title: r[0], body: r[1] || "" })).join("")}</div>`);
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -318,6 +384,11 @@
         if (key === "motion" && window.__dock && __dock.refresh) __dock.refresh();
       });
     });
+    // native dialogs open from their own trigger
+    document.querySelectorAll("[data-open-dialog]").forEach((b) => b.addEventListener("click", () => {
+      const d = document.getElementById(b.getAttribute("data-open-dialog"));
+      if (d && d.showModal) d.showModal();
+    }));
     if (window.DS && window.DS.revealRise) requestAnimationFrame(() => window.DS.revealRise());
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(wire, 0));
