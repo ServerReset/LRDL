@@ -118,7 +118,10 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
   padding: 12px 18px; min-height: 48px; border-radius: var(--pill);
   border: 0; background: none; color: var(--ink); text-decoration: none;
   font: 700 15px/1.2 var(--sans); white-space: nowrap; cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--spring);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+    transform var(--dur) var(--spring), padding 0.34s var(--bounce-soft),
+    gap 0.34s var(--bounce-soft), min-width 0.34s var(--bounce-soft),
+    min-height 0.34s var(--bounce-soft), border-radius 0.34s var(--bounce-soft);
 }
 .dock-link:hover, .dock-gear:hover, .dock-contents:hover { background: var(--sun); color: var(--on-bright); }
 .dock-link:active, .dock-gear:active, .dock-contents:active { transform: scale(var(--press)); }
@@ -212,7 +215,7 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 }
 .dock.is-vertical .dock-link, .dock.is-vertical .dock-gear,
 .dock.is-vertical .dock-contents { gap: 0;
-  width: var(--dock-item, 40px); height: var(--dock-item, 40px);
+  width: auto; height: auto;
   min-width: var(--dock-item, 40px); min-height: var(--dock-item, 40px);
   padding: 0; border-radius: 50%; background: transparent;
 }
@@ -227,7 +230,7 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 .dock.is-condensed .dock-link,
 .dock.is-condensed .dock-gear,
 .dock.is-condensed .dock-contents {
-  width: var(--dock-item, 40px); height: var(--dock-item, 40px);
+  width: auto; height: auto;
   min-width: var(--dock-item, 40px); min-height: var(--dock-item, 40px);
   padding: 0; border-radius: 50%; background: transparent;
 }
