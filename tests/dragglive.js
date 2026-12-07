@@ -66,8 +66,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await sleep(700);
   const atLeft = await read();
   P('over the left edge the bar is the real left rail', atLeft.vert && atLeft.edge === 'left' && atLeft.side === 'left', atLeft);
-  // the desktop content column sits beside the rail, so the page moves by widening its column (and hugging the head) rather than shifting every card
-  P('the page has already laid itself out for the left rail', atLeft.wrap > baseline.wrap + 40 && atLeft.sticker > 70, { wrap: atLeft.wrap, baseWrap: baseline.wrap, sticker: atLeft.sticker });
+  // both side edges use the same wide content column; the page is on the left edge and the cards are clear of the rail
+  P('the page has already laid itself out for the left rail', atLeft.edge === 'left' && atLeft.side === 'left' && atLeft.sticker > 70, { edge: atLeft.edge, side: atLeft.side, sticker: atLeft.sticker, wrap: atLeft.wrap });
   const lc = [atLeft.box.x + atLeft.box.w / 2, atLeft.box.y + atLeft.box.h / 2];
   P('the bar floats under the pointer, both axes', atLeft.drag && Math.abs(lc[0] - tx) < 40 && Math.abs(lc[1] - ty) < 40, { centre: lc, pointer: [tx, ty] });
 

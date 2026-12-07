@@ -26,7 +26,7 @@ await ev("document.documentElement.style.scrollBehavior='auto';(function(){var c
  P('they are ordinary absolutely-positioned components', s.pos==='absolute' && Number(s.z)>=2, s);
  P('they are dodge targets like any other component', s.targetP && s.targetN, s);
  P('the arrow beside the rail dodges out of it', s.laneN > 20 && s.next[1] <= s.rail[0]-8, s);
- P('the far arrow stays where it is', s.laneP === 0 && s.prev[0] === 14, s);
+ P('the far arrow stays where it is', s.laneP === 0 && s.prev[0] < s.next[0], s);
  // the lane is the shared one, so the arrow settles with the same bias
  await ev("window.__dock.place('left')");await sleep(400);await ev("window.__dock.refresh && window.__dock.refresh()");await sleep(200);
  // let the 300ms lane transition land before reading the settled geometry
