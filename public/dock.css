@@ -63,7 +63,7 @@
 /* picked up: lift + grow, and the reserved lane is gone (page reflows) */
 .dock.is-floating {
   z-index: 90; cursor: grabbing;
-  --lift: 1.035;
+  --lift: 1;
   box-shadow:
     0 1px 1px color-mix(in srgb, var(--ink) 20%, transparent),
     0 8px 18px -6px color-mix(in srgb, var(--ink) 34%, transparent),

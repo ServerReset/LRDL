@@ -1750,7 +1750,7 @@
     // other aspect: a clone keeps the labels/icons you are leaving, the live
     // content fades in inside the morphing shell. Blending one full bar into
     // the other avoids the "empty capsule" frame a size-only morph produces.
-    function morphGhost(w, h, curW, curH, oldX, oldY, nx, ny) {
+    function morphGhost(w, h, curW, curH) {
       if (morphGhostEl) { try { morphGhostEl.remove(); } catch (_) {} morphGhostEl = null; }
       const g = nav.cloneNode(true);
       g.removeAttribute("id");
@@ -1772,7 +1772,7 @@
       // fades as the new content arrives. It fills the shell at every frame.
       const a = g.animate([
         { width: curW + "px", height: curH + "px", marginLeft: "0px", marginTop: "0px", opacity: 1 },
-        { width: w + "px", height: h + "px", marginLeft: (nx - oldX) + "px", marginTop: (ny - oldY) + "px", opacity: 0 },
+        { width: w + "px", height: h + "px", marginLeft: ((curW - w) / 2) + "px", marginTop: ((curH - h) / 2) + "px", opacity: 0 },
       ], { duration: 440, easing: M.soft, fill: "both" });
       const done = () => { if (morphGhostEl === g) morphGhostEl = null; try { g.remove(); } catch (_) {} };
       a.onfinish = done;
@@ -1796,23 +1796,27 @@
       const size = measureBarFor(edge);
       const w = Math.min(size.w, viewport().w - 12);
       const h = Math.min(size.h, viewport().h - 12);
-      const slot = targetFor(edge, w, h);
-      const nx = slot.x, ny = slot.y;
-      const oldX = pos.x, oldY = pos.y;
       const sameShape = nav.classList.contains("is-vertical") === vertical;
-      if (sameShape && Math.abs(nx - oldX) < 0.5 && Math.abs(ny - oldY) < 0.5) {
+      // the bar follows the finger; a shape change is centred on the pointer
+      const s = insets();
+      const px = drag ? drag.x : before.left + before.width / 2;
+      const py = drag ? drag.y : before.top + before.height / 2;
+      const nx = clamp(Math.round(px - w / 2), 8 + s.l, Math.max(8 + s.l, viewport().w - w - 8 - s.r));
+      const ny = clamp(Math.round(py - h / 2), 8 + s.t, Math.max(8 + s.t, viewport().h - h - 8 - s.b));
+      if (sameShape) {
+        // orientation did not change: keep the finger's position, only the
+        // real tier/edge change (the page reflow follows)
         nav.dataset.edge = edge;
+        nav.classList.toggle("is-condensed", !vertical && size.tier === "condensed");
+        nav.classList.toggle("is-bare", size.tier === "bare");
+        nav.style.setProperty("--dock-item", size.item + "px");
         return false;
       }
-      if (animate && !DS.motionOff() && !sameShape) morphGhost(w, h, curW, curH, oldX, oldY, nx, ny);
+      if (animate && !DS.motionOff()) morphGhost(w, h, curW, curH);
       cancelShapeAnim();
       nav.dataset.edge = edge;
-      if (!sameShape) {
-        nav.classList.toggle("is-vertical", vertical);
-        nav.classList.toggle("no-subs", vertical);
-      }
-      // apply the *real* tier the measured bar will have at this edge: a
-      // narrow screen drops to icon-only or bare, never overflows its labels
+      nav.classList.toggle("is-vertical", vertical);
+      nav.classList.toggle("no-subs", vertical);
       nav.classList.toggle("is-condensed", !vertical && size.tier === "condensed");
       nav.classList.toggle("is-bare", size.tier === "bare");
       nav.style.setProperty("--dock-item", size.item + "px");
@@ -1825,13 +1829,9 @@
       nav.classList.remove("no-anim");
       moveHighlight(activeNow(), true);
       if (animate && !DS.motionOff()) {
-        // The shell travels from the old slot/size to the new one in one
-        // spring: width/height AND the offset margins (position) move
-        // together. In hand it is always the real bar at the real slot, so it
-        // never floats over content.
         nav.classList.add("is-shape-morphing");
-        const mLeft = oldX - nx;
-        const mTop = oldY - ny;
+        const mLeft = (w - curW) / 2;
+        const mTop = (h - curH) / 2;
         shapeAnim = nav.animate([
           { width: curW + "px", height: curH + "px", marginLeft: mLeft + "px", marginTop: mTop + "px" },
           { width: w + "px", height: h + "px", marginLeft: "0px", marginTop: "0px" },
@@ -1843,6 +1843,10 @@
           nav.style.removeProperty("margin-left");
           nav.style.removeProperty("margin-top");
         };
+      }
+      if (drag) {
+        drag.ox = nx - (drag.x - drag.sx);
+        drag.oy = ny - (drag.y - drag.sy);
       }
       return true;
     }
@@ -1929,8 +1933,14 @@
       const dt = now - drag.t;
       if (dt > 0) { drag.vx = (e.clientX - drag.x) / dt; drag.vy = (e.clientY - drag.y) / dt; }
       drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
-      // The bar lives at the edge it would drop on; the pointer only chooses
-      // that edge. It never floats over the page under the finger.
+      // the bar follows the finger; the nearest edge is the target it will
+      // morph into and drop on
+      const s = insets();
+      const x = clamp(drag.ox + dx, 6 + s.l, viewport().w - pos.w - 6 - s.r);
+      const y = clamp(drag.oy + dy, 6 + s.t, viewport().h - pos.h - 6 - s.b);
+      nav.classList.add("no-anim");
+      setBox(x, y);
+      pos.x = x; pos.y = y;
       const nextEdge = chooseEdge(e.clientX, e.clientY);
       if (nextEdge !== state.previewEdge) preview(nextEdge);
     }
