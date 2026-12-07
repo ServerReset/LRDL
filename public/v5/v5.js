@@ -568,6 +568,15 @@
       + `<figcaption><b>${esc(title)}</b><a href="${esc(src)}" download>Download</a></figcaption></figure>`;
   });
 
+  // ── the palette switch: one row, the whole page re-skins ══════════════
+  define("lrdl-palette-switch", (a) => {
+    const items = pairs(attr(a, "options", "default|Default;blueprint|Blueprint;newsprint|Newsprint;sunset|Sunset;forest|Forest;candy|Candy"));
+    const cur = document.documentElement.getAttribute("data-palette") || "default";
+    return `<div class="v5-paletteswitch" data-palette-switch role="group" aria-label="${esc(attr(a, "label", "Palette"))}">`
+      + items.map((r) => `<button class="chip${r[0] === cur ? " is-on" : ""}" type="button" data-palette-id="${esc(r[0])}" aria-pressed="${r[0] === cur}">${esc(r[1] || r[0])}</button>`).join("")
+      + `</div>`;
+  });
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -778,6 +787,27 @@
       });
       paintAgo();
       setInterval(paintAgo, 60000);
+    }
+    // palette switch: one block of tokens, every colour follows
+    const paletteBtns = document.querySelectorAll("[data-palette-id]");
+    if (paletteBtns.length) {
+      const applyPalette = (id) => {
+        if (!id || id === "default") document.documentElement.removeAttribute("data-palette");
+        else document.documentElement.setAttribute("data-palette", id);
+        paletteBtns.forEach((b) => {
+          const on = b.getAttribute("data-palette-id") === id;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+      };
+      let stored = null;
+      try { stored = localStorage.getItem("v5-palette"); } catch (_) {}
+      if (stored) applyPalette(stored);
+      paletteBtns.forEach((b) => b.addEventListener("click", () => {
+        const id = b.getAttribute("data-palette-id");
+        applyPalette(id);
+        try { localStorage.setItem("v5-palette", id); } catch (_) {}
+      }));
     }
     // toast buttons
     document.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => {

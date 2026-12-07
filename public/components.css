@@ -210,7 +210,10 @@ button.row:hover .row-sub { color: var(--on-bright); }
   padding: 9px 20px; white-space: nowrap; color: var(--on-bright);
 }
 .mq-set span:nth-child(even), .marquee-track > span:nth-child(even) {
-  font-style: normal; font-weight: 800; color: #8a2c10;
+  /* the band is always bright, so the accent is anchored to the always-dark
+     on-bright ink instead of following the theme */
+  font-style: normal; font-weight: 800;
+  color: color-mix(in srgb, var(--rust) 55%, var(--on-bright));
 }
 @keyframes ds-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
@@ -402,8 +405,8 @@ body[data-edge="top"] .lrdl-toasts {
 }
 .lrdl-toast.tone-ok { --tt: var(--mint); --tt-ink: var(--on-bright); }
 .lrdl-toast.tone-warn { --tt: var(--sun); --tt-ink: var(--on-bright); }
-.lrdl-toast.tone-bad { --tt: var(--rust); --tt-ink: #fff7f1; }
-.lrdl-toast.tone-info { --tt: var(--sky); --tt-ink: #08191f; }
+.lrdl-toast.tone-bad { --tt: var(--rust); --tt-ink: var(--on-accent); }
+.lrdl-toast.tone-info { --tt: var(--sky); --tt-ink: var(--on-bright); }
 .lrdl-toast.collapsing { grid-template-rows: 0fr; margin-top: 0; }
 
 .toast-inner {
@@ -1229,8 +1232,8 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .photo-tile:hover img { transform: scale(1.045); }
 .photo-tile figcaption {
   position: absolute; inset: auto 0 0 0; display: grid; gap: 2px;
-  padding: 34px 16px 14px; color: #fff;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62));
+  padding: 34px 16px 14px; color: var(--paper);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ink) 62%, transparent));
 }
 .photo-tile figcaption b { font: 700 15px/1.2 var(--sans); letter-spacing: -0.01em; }
 .photo-tile figcaption span { font: 600 11px/1.2 var(--sans); opacity: 0.78; }
@@ -1263,8 +1266,8 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .carousel-slide figcaption {
   position: absolute; inset: auto 0 0 0; display: grid; gap: 2px;
-  padding: 34px 14px 12px; color: #fff;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.6));
+  padding: 34px 14px 12px; color: var(--paper);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ink) 60%, transparent));
 }
 .carousel-slide figcaption b { font: 700 14px/1.2 var(--sans); }
 .carousel-slide figcaption span { font: 600 10.5px/1.2 var(--sans); opacity: 0.78; }
@@ -1459,7 +1462,7 @@ body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
 .media-player.is-playing .mp-eq i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes mp-eq { 0%, 100% { height: 4px; } 50% { height: 11px; } }
 .mp-body { display: grid; gap: 1px; min-width: 0; }
-.mp-kicker { font: 800 9px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rust-ink, #b23a14); }
+.mp-kicker { font: 800 9px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rust-ink); }
 .mp-title { font: 700 19px/1.08 var(--serif); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mp-artist { font: 600 12px/1.2 var(--sans); color: var(--ink-soft); }
 .mp-bar {
@@ -1534,7 +1537,7 @@ html.no-motion .media-player.is-playing .mp-eq i { animation: none; }
 }
 .fv-kind {
   flex: none; font: 800 8.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--rust-ink, #b23a14); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 7px;
+  color: var(--rust-ink); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 7px;
 }
 .fv-name { font: 700 13px/1.2 var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fv-size { flex: none; font: 700 10px/1 var(--sans); color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
@@ -1558,7 +1561,7 @@ html.no-motion .media-player.is-playing .mp-eq i { animation: none; }
 }
 .fv-page .fv-thumb {
   width: 100%; height: 220px; object-fit: cover; object-position: top center;
-  display: block; border-radius: 10px; background: #fff;
+  display: block; border-radius: 10px; background: var(--white);
   box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--ink) 55%, transparent);
 }
 .fv-page.is-image { padding: 0; background: none; border: 0; }

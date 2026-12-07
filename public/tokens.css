@@ -208,7 +208,12 @@ html[data-theme="light"] {
 /* ── alternate palettes: `html[data-palette="…"]` ─────────────────────── */
 /* Same components, completely different look. Add your own block here and
    set data-palette on <html> (or on a section, to re-skin part of a page). */
-html[data-palette="blueprint"] {
+/* ── example palettes: `[data-palette="…"]` on <html> or any element ─────
+   A palette is a complete look: it sets the core colours and the few values
+   that cannot be derived (the text on a bright fill, the toned surfaces).
+   Everything else follows through the semantic + derived layers above. */
+[data-palette="blueprint"] {
+  color-scheme: light;
   --pal-paper: #eef4fb;
   --pal-paper-raised: #ffffff;
   --pal-ink: #0d2137;
@@ -219,8 +224,16 @@ html[data-palette="blueprint"] {
   --pal-sky: #8fd0ff;
   --pal-mint: #9be6c4;
   --pal-plum: #1b2a4a;
+  --pal-code: #0b1a2b;
+  --pal-code-ink: #eaf2ff;
+  --tint-base: #ffffff;
+  --tint-mint: #c8f1df;
+  --tint-sun: #ffe5a4;
+  --tint-sky: #c1e5ff;
+  --tint-rust: #84b0f4;
 }
-html[data-palette="newsprint"] {
+[data-palette="newsprint"] {
+  color-scheme: light;
   --pal-paper: #f4f1e8;
   --pal-paper-raised: #fffefb;
   --pal-ink: #171512;
@@ -231,6 +244,73 @@ html[data-palette="newsprint"] {
   --pal-sky: #a8c7dd;
   --pal-mint: #b7d8b1;
   --pal-plum: #2d2433;
+  --pal-code: #171512;
+  --pal-code-ink: #f4f1e8;
+  --tint-base: #fffefb;
+  --tint-mint: #d7e9d2;
+  --tint-sun: #f8e19b;
+  --tint-sky: #cfe0ea;
+  --tint-rust: #d58781;
+}
+[data-palette="sunset"] {
+  color-scheme: light;
+  --pal-paper: #fff1e6;
+  --pal-paper-raised: #fffaf5;
+  --pal-ink: #2b1210;
+  --pal-ink-soft: #5c3a33;
+  --pal-accent: #d94b2b;
+  --pal-accent-deep: #9e2f14;
+  --pal-sun: #ffb44d;
+  --pal-sky: #9ecbff;
+  --pal-mint: #ffd9a8;
+  --pal-plum: #4a1d2f;
+  --pal-code: #1c0d0a;
+  --pal-code-ink: #ffeede;
+  --tint-base: #fffaf5;
+  --tint-mint: #ffe8cb;
+  --tint-sun: #ffd499;
+  --tint-sky: #cae0fa;
+  --tint-rust: #ea9a86;
+}
+[data-palette="forest"] {
+  color-scheme: light;
+  --pal-paper: #f2f7ee;
+  --pal-paper-raised: #fbfdf8;
+  --pal-ink: #10251a;
+  --pal-ink-soft: #34523f;
+  --pal-accent: #2f6b3a;
+  --pal-accent-deep: #1d4a27;
+  --pal-sun: #e3c95a;
+  --pal-sky: #a9d6e8;
+  --pal-mint: #b7e4c7;
+  --pal-plum: #2b1f3a;
+  --pal-code: #0d1a12;
+  --pal-code-ink: #eaf5ec;
+  --tint-base: #fbfdf8;
+  --tint-mint: #d6efdd;
+  --tint-sun: #eee0a1;
+  --tint-sky: #cee8ef;
+  --tint-rust: #8bad90;
+}
+[data-palette="candy"] {
+  color-scheme: light;
+  --pal-paper: #fff2f7;
+  --pal-paper-raised: #fffafd;
+  --pal-ink: #2a1220;
+  --pal-ink-soft: #5e3a4b;
+  --pal-accent: #d6336c;
+  --pal-accent-deep: #a11f4f;
+  --pal-sun: #ffd166;
+  --pal-sky: #a5d8ff;
+  --pal-mint: #c3f0ca;
+  --pal-plum: #5b2a6e;
+  --pal-code: #1e0a14;
+  --pal-code-ink: #ffeef5;
+  --tint-base: #fffafd;
+  --tint-mint: #def4e1;
+  --tint-sun: #ffe3aa;
+  --tint-sky: #cee7fe;
+  --tint-rust: #e88dad;
 }
 
 html.standard-fonts { --serif: var(--sans); --mono: var(--sans); }

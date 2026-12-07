@@ -13,7 +13,9 @@ Because layer 3 is computed, changing one palette value re-skins the whole
 system — glass, hairlines, gradients, text on fills, focus rings, shadows — in
 both light and dark themes.
 
-## The palette (10 values)
+## The palette
+
+The core is ten hues; the rest are the few values that cannot be derived.
 
 | token | what it is |
 |---|---|
@@ -27,6 +29,14 @@ both light and dark themes.
 | `--pal-sky` | info |
 | `--pal-mint` | success |
 | `--pal-plum` | deep neutral (avatars, code) |
+| `--pal-code` / `--pal-code-ink` | terminal and code surfaces |
+| `--pal-on-bright` | text on sun/mint/sky (usually near-black) |
+| `--pal-on-accent` | text on the accent fill |
+| `--pal-tint-base` + `--tint-mint/-sun/-sky/-rust` | the soft toned surfaces |
+
+Every other colour - hairlines, glass, gradients, shadows, focus rings, the
+dock, the code block, the stickers - is computed from these with `color-mix`,
+so it follows the palette automatically.
 
 ## Re-skin one site
 
@@ -54,15 +64,20 @@ Nothing else. Two sites can share the components and look completely different.
 Add a block to `tokens.css` and switch it with one attribute:
 
 ```css
-html[data-palette="blueprint"] { --pal-paper: …; --pal-ink: …; /* … */ }
+[data-palette="blueprint"] { --pal-paper: …; --pal-ink: …; /* … */ }
 ```
 
 ```html
 <html data-palette="blueprint">
 ```
 
-`blueprint` and `newsprint` ship as examples. The attribute can also go on a
-`<section>` to re-skin part of a page.
+`blueprint`, `newsprint`, `sunset`, `forest` and `candy` ship as examples. The
+attribute works on any element, so a `<section data-palette="sunset">` re-skins
+just that part of the page (the v5 page shows five of them side by side).
+
+In v5, `<lrdl-palette-switch>` is a one-line switcher for the page palette
+(it writes `data-palette` on `<html>` and remembers the choice), and
+`<lrdl-palette name="sunset">` scopes a palette to its children.
 
 The shared dock exposes the same switch in **Settings → Palette** (Default /
 Blueprint / Newsprint), persisted in `DS.prefs` (`palette`) and re-applied on
