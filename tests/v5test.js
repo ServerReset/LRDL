@@ -23,7 +23,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   for (let i = 0; i < 60; i++) { if (await ev("document.querySelectorAll('lrdl-btn').length>0 && document.querySelectorAll('.btn').length>0")) break; await sleep(200); }
   await sleep(1200);
   const stRaw = await ev(`(function(){var a=document.querySelector('.v5-page');return JSON.stringify({
-    section:a.querySelectorAll('.section').length, hero:a.querySelectorAll('.v4-hero').length,
+    section:a.querySelectorAll('.section').length, hero:a.querySelectorAll('.v5-hero').length,
     panels:a.querySelectorAll('.panel').length, stickers:a.querySelectorAll('.sticker').length,
     fields:a.querySelectorAll('.field').length, selects:a.querySelectorAll('.select').length,
     switches:a.querySelectorAll('.switch').length, checks:a.querySelectorAll('.check').length,
@@ -35,15 +35,17 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     skeleton:a.querySelectorAll('.skeleton').length, avatars:a.querySelectorAll('.avatar-group').length,
     seg:a.querySelectorAll('.seg').length, swatch:a.querySelectorAll('.swatch').length,
     fold:a.querySelectorAll('.disc').length, activity:a.querySelectorAll('.activity').length,
+    carousel:a.querySelectorAll('.carousel').length, table:a.querySelectorAll('.table-wrap').length, datagrid:a.querySelectorAll('.datagrid').length,
     left:[].slice.call(document.querySelectorAll('*')).filter(function(e){return e.tagName.indexOf('LRDL-')===0 && !e.matches(':defined')}).length
   })})()`);
   if (!/^\{/.test(stRaw)) { console.log('RAW', stRaw); process.exit(1); }
   const st = JSON.parse(stRaw);
-  P('the hero and sections mount', st.hero === 1 && st.section === 4, st);
+  P('the hero and sections mount', st.hero === 1 && st.section >= 6, st);
   P('surfaces render', st.panels >= 5 && st.stickers === 0 && st.stat === 1 && st.quote === 1, st);
   P('forms render', st.fields >= 2 && st.selects === 1 && st.switches === 3 && st.checks === 2, st);
   P('controls render', st.tabs === 2 && st.onpanels === 1 && st.sliders === 2, st);
   P('data and media render', st.metrics >= 3 && st.chat === 3 && st.timeline === 3 && st.counter === 1 && st.eq === 1 && st.like === 1, st);
+  P('the media and data families render', st.carousel === 1 && st.table === 1 && st.datagrid === 1, st);
   P('every custom element upgraded', st.left === 0, { left: st.left });
   P('no page errors', errs.length === 0, errs.slice(0, 3));
   P('no console errors', cons.length === 0, cons.slice(0, 3));

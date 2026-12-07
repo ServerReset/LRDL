@@ -1,10 +1,95 @@
-/* LRDL v5 — page glue for the custom-element components. The look lives in
-   tokens.css + base.css + layout.css + components.css; this file only adds the
-   small bits a one-line page needs (the section rhythm and the card shadow). */
-.v5-page { padding: clamp(40px, 4vw, 64px) 0; }
-.v5-page .wrap { max-width: var(--wrap); margin-inline: auto; padding-inline: 20px; }
-#app .panel, #app .sticker, #app .callout, #app .code, #app .table-wrap,
-#app .photo-tile, #app .media-player, #app .file-viewer, #app .stat,
-#app .cta, #app .empty-state, #app .steps, #app .carousel-slide,
-#app .metrics { box-shadow: 6px 6px 0 var(--ink); }
-#app .panel:hover, #app .sticker:hover { box-shadow: 10px 10px 0 var(--ink); }
+/* LRDL v5 - page glue for the custom-element components.
+   The look lives in tokens.css + base.css + layout.css + components.css;
+   this file only adds the small bits a one-line page needs. */
+
+/* Before the runtime upgrades a tag, hide it (its attributes and children
+   are not a layout). Once upgraded it is display: contents, so nothing of
+   the host itself ever paints. */
+  lrdl-section:not(:defined),
+  lrdl-hero:not(:defined),
+  lrdl-grid:not(:defined),
+  lrdl-stack:not(:defined),
+  lrdl-row:not(:defined),
+  lrdl-group:not(:defined),
+  lrdl-marquee:not(:defined),
+  lrdl-panel:not(:defined),
+  lrdl-box:not(:defined),
+  lrdl-card:not(:defined),
+  lrdl-sticker:not(:defined),
+  lrdl-callout:not(:defined),
+  lrdl-quote:not(:defined),
+  lrdl-stat:not(:defined),
+  lrdl-metric:not(:defined),
+  lrdl-metrics:not(:defined),
+  lrdl-empty:not(:defined),
+  lrdl-skeleton:not(:defined),
+  lrdl-avatar:not(:defined),
+  lrdl-avatars:not(:defined),
+  lrdl-badge:not(:defined),
+  lrdl-tag:not(:defined),
+  lrdl-kbd:not(:defined),
+  lrdl-alert:not(:defined),
+  lrdl-text:not(:defined),
+  lrdl-lede:not(:defined),
+  lrdl-meta:not(:defined),
+  lrdl-h3:not(:defined),
+  lrdl-title:not(:defined),
+  lrdl-eyebrow:not(:defined),
+  lrdl-code:not(:defined),
+  lrdl-divider:not(:defined),
+  lrdl-btn:not(:defined),
+  lrdl-link:not(:defined),
+  lrdl-field:not(:defined),
+  lrdl-select:not(:defined),
+  lrdl-switch:not(:defined),
+  lrdl-check:not(:defined),
+  lrdl-progress:not(:defined),
+  lrdl-rating:not(:defined),
+  lrdl-slider:not(:defined),
+  lrdl-segmented:not(:defined),
+  lrdl-tabs:not(:defined),
+  lrdl-tab:not(:defined),
+  lrdl-tabpanel:not(:defined),
+  lrdl-fold:not(:defined),
+  lrdl-modal:not(:defined),
+  lrdl-toast:not(:defined),
+  lrdl-photo:not(:defined),
+  lrdl-image:not(:defined),
+  lrdl-player:not(:defined),
+  lrdl-file:not(:defined),
+  lrdl-gitem:not(:defined),
+  lrdl-carousel:not(:defined),
+  lrdl-gallery:not(:defined),
+  lrdl-table:not(:defined),
+  lrdl-steps:not(:defined),
+  lrdl-step:not(:defined),
+  lrdl-timeline:not(:defined),
+  lrdl-titem:not(:defined),
+  lrdl-activity:not(:defined),
+  lrdl-chat:not(:defined),
+  lrdl-msg:not(:defined),
+  lrdl-datagrid:not(:defined),
+  lrdl-chart:not(:defined),
+  lrdl-integration:not(:defined),
+  lrdl-pager:not(:defined),
+  lrdl-crumbs:not(:defined),
+  lrdl-spark:not(:defined),
+  lrdl-bars:not(:defined),
+  lrdl-donut:not(:defined),
+  lrdl-counter:not(:defined),
+  lrdl-eq:not(:defined),
+  lrdl-like:not(:defined),
+  lrdl-swatches:not(:defined) {
+  display: none;
+}
+
+/* the hero band */
+.v5-hero { padding-top: clamp(48px, 6vw, 96px); }
+.v5-hero .display { margin: 10px 0 18px; max-width: 16ch; }
+.v5-hero .lede { max-width: 58ch; }
+.v5-hero .cluster { margin-top: 28px; }
+
+/* a callout tone, when one is asked for */
+.callout[data-tone="mint"] { background: var(--mint, #8fe3b1); }
+.callout[data-tone="sun"] { background: var(--sun, #ffc83d); }
+.callout[data-tone="sky"] { background: var(--sky, #6fc3ff); }
