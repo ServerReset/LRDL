@@ -3,6 +3,10 @@
 
 /* ── section: the vertical rhythm of a page ───────────────────────────── */
 .section { padding: clamp(40px, 4.4vw, 64px) 0 0; }
+/* A page is hundreds of carriers long; off-screen sections need not be
+   painted (or blurred) every frame while the reader scrolls. The intrinsic
+   size keeps the scrollbar honest until a section is actually rendered. */
+.section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .section > .wrap { position: relative; }
 
 /* A section opens like a chapter: a rule, a huge index, the title and the lead.

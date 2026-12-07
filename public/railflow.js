@@ -16,6 +16,7 @@
   let raf = 0;
   let lastBand = "";
   let scrollingUntil = 0;
+  let lastApply = 0;
 
   function band() {
     const n = document.querySelector(".dock");
@@ -109,7 +110,12 @@
   }
 
   function schedule() {
-    if (!raf) raf = requestAnimationFrame(() => apply(false));
+    // The hug re-runs on every scroll frame by design, but a 40px blur on
+    // the cards already costs enough; throttling the spacer pass to every
+    // other frame keeps the text glued to the rail without a per-frame walk
+    // of every text block on the page.
+    if (performance.now() - lastApply < 30) return;
+    if (!raf) raf = requestAnimationFrame(() => { lastApply = performance.now(); apply(false); });
   }
 
   window.addEventListener("scroll", () => {

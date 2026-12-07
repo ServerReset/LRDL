@@ -2104,7 +2104,15 @@
       scrollPulseT = setTimeout(() => nav.classList.remove("is-scrolling"), 180);
     }, { passive: true });
     document.addEventListener("scroll", queueSpy, { passive: true, capture: true });
-    document.addEventListener("scroll", queueAlong, { passive: true, capture: true });
+    // the dodge pass measures every visible carrier; running it on every
+    // scroll event is the main cost of scrolling a wide page. Coalesce to
+    // every other frame (the lane only moves a few px per scroll tick).
+    let alongScrollT = 0;
+    document.addEventListener("scroll", () => {
+      if (performance.now() - alongScrollT < 28) return;
+      alongScrollT = performance.now();
+      queueAlong();
+    }, { passive: true, capture: true });
     // a view that rebuilds itself on a frame (the carousel's slides/arrows)
     // replaces its nodes: re-collect the carriers and dodge the new ones
     let frameRaf = 0, frameTimer = 0;

@@ -275,14 +275,19 @@
 
   // keep the remembered positions near the reader, so a window resize (which
   // the observer below cannot capture in advance) reflows from where things are
-  let scT = 0;
+  let scT = 0, lastScrollMeasure = 0;
   function onScroll() {
     clearTimeout(scT);
     scT = setTimeout(() => {
       if (performance.now() - lastPlay < 700) return;
+      // the words do not move while you scroll (they rewrap only when the
+      // column changes), so re-measuring 2000 of them every 170ms while the
+      // reader flicks through the page was pure jank
+      if (performance.now() - lastScrollMeasure < 450) return;
+      lastScrollMeasure = performance.now();
       splitWords();
       cache = measure();
-    }, 170);
+    }, 450);
   }
 
   // a width change nobody captured (a window resize) still reflows gracefully

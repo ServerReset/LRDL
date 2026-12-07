@@ -260,3 +260,15 @@ section[id] { scroll-margin-top: 112px; }
   #media .auto-grid { grid-template-columns: repeat(3, minmax(0, 420px)); }
   #play .auto-grid { grid-template-columns: repeat(3, minmax(0, 440px)); }
 }
+
+/* ── the library page's cards are glass, but 40px of blur on thirty of them
+   repainted every scroll frame (the marquee and the equaliser keep the
+   animations moving, so the blur never rested). 16px is still frosted and
+   costs a fraction. The portal keeps the full 40px: its cards are static. */
+#app .panel, #app .sticker, #app .callout, #app .code, #app .table-wrap,
+#app .photo-tile, #app .media-player, #app .file-viewer, #app .stat,
+#app .cta, #app .disc, #app .steps, #app .carousel-slide,
+#app .empty-state, #app .metrics {
+  -webkit-backdrop-filter: blur(16px) saturate(1.4) !important;
+  backdrop-filter: blur(16px) saturate(1.4) !important;
+}
