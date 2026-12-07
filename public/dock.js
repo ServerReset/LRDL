@@ -1593,8 +1593,6 @@
           if (performance.now() - settleStart < 560) requestAnimationFrame(settleDodge);
         };
         requestAnimationFrame(settleDodge);
-        // the bar lands with the same little bounce it uses on an edge change
-        DS.overshoot(nav);
         // the page has reflowed to its final width here; anything that measures
         // a position (a chapter jump) must wait for this, not the first frame
         if (typeof then === "function") then();
@@ -1734,13 +1732,27 @@
       if (snapAnim) { try { snapAnim.cancel(); } catch (_) {} snapAnim = null; }
       settleMorph();
     }
+    let morphShellEl = null;
     function cancelShapeAnim() {
       if (shapeAnim) { try { shapeAnim.cancel(); } catch (_) {} shapeAnim = null; }
-      // the explicit size is only a scaffold for a shape flip: clear it even
-      // when no animation was running, or the bar would keep that size
-      nav.style.removeProperty("width");
-      nav.style.removeProperty("height");
-      nav.classList.remove("is-shape-morphing");
+      if (morphShellEl) { try { morphShellEl.remove(); } catch (_) {} morphShellEl = null; }
+      nav.classList.remove("is-shape-morphing", "is-measuring");
+      nav.querySelectorAll(".dock-link, .dock-contents, .dock-gear").forEach((el) => {
+        el.getAnimations().forEach((a) => { if (a.__flip) { try { a.cancel(); } catch (_) {} } });
+      });
+    }
+    // the bar's real glass/border/shadow on its own layer behind the live
+    // items: it springs from the old rect to the new one while those items FLIP
+    function makeMorphShell(oldRect, floating, dragging) {
+      const sh = document.createElement("div");
+      sh.className = "dock morph-shell is-ready" + (floating ? " is-floating" : "") + (dragging ? " is-dragging" : "");
+      sh.setAttribute("aria-hidden", "true");
+      sh.style.width = oldRect.width + "px";
+      sh.style.height = oldRect.height + "px";
+      sh.style.transform = `translate(${oldRect.left}px, ${oldRect.top}px)`;
+      document.body.appendChild(sh);
+      morphShellEl = sh;
+      return sh;
     }
     // Flip the bar between the bar shape and the rail shape around the
     // pointer. The size comes from the clone probe; the shell is animated with
@@ -1771,6 +1783,12 @@
         nav.style.setProperty("--dock-item", size.item + "px");
         return false;
       }
+      const oldItems = new Map();
+      if (animate && !DS.motionOff()) {
+        nav.querySelectorAll(".dock-link, .dock-contents, .dock-gear").forEach((el) => {
+          oldItems.set(el, el.getBoundingClientRect());
+        });
+      }
       cancelShapeAnim();
       nav.dataset.edge = edge;
       nav.classList.toggle("is-vertical", vertical);
@@ -1787,20 +1805,34 @@
       nav.classList.remove("no-anim");
       moveHighlight(activeNow(), true);
       if (animate && !DS.motionOff()) {
+        // the real items FLIP from their old places to the new ones, while the
+        // shell (glass/border/shadow) rides the same spring on its own layer.
+        // No clone and no opacity crossfade: the bar itself changes shape.
         nav.classList.add("is-shape-morphing");
-        const mLeft = (w - curW) / 2;
-        const mTop = (h - curH) / 2;
-        shapeAnim = nav.animate([
-          { width: curW + "px", height: curH + "px", marginLeft: mLeft + "px", marginTop: mTop + "px" },
-          { width: w + "px", height: h + "px", marginLeft: "0px", marginTop: "0px" },
+        const after = nav.getBoundingClientRect();
+        const sh = makeMorphShell(before, nav.classList.contains("is-floating"), nav.classList.contains("is-dragging"));
+        shapeAnim = sh.animate([
+          { width: before.width + "px", height: before.height + "px", transform: `translate(${before.left}px, ${before.top}px)` },
+          { width: after.width + "px", height: after.height + "px", transform: `translate(${after.left}px, ${after.top}px)` },
         ], { duration: 440, easing: M.soft, fill: "both" });
         shapeAnim.onfinish = () => {
           if (shapeAnim) { try { shapeAnim.cancel(); } catch (_) {} }
           shapeAnim = null;
+          if (morphShellEl) { try { morphShellEl.remove(); } catch (_) {} morphShellEl = null; }
           nav.classList.remove("is-shape-morphing");
-          nav.style.removeProperty("margin-left");
-          nav.style.removeProperty("margin-top");
         };
+        nav.querySelectorAll(".dock-link, .dock-contents, .dock-gear").forEach((el) => {
+          const o = oldItems.get(el);
+          if (!o) return;
+          const n = el.getBoundingClientRect();
+          if (!n.width || !n.height) return;
+          const dx = o.left - n.left, dy = o.top - n.top;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+          const a = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+            { duration: 440, easing: M.soft, fill: "both" });
+          a.__flip = true;
+          a.finished.then(() => { if (a.__flip) a.cancel(); }).catch(() => {});
+        });
       }
       if (drag) {
         drag.ox = nx - (drag.x - drag.sx);
@@ -1835,11 +1867,8 @@
       resetDodge();
       nav.classList.add("is-floating");
       layoutAlong(true);
-      // a rail stays a rail in your hand. It used to flip to the wide
-      // horizontal bar the moment you picked it up, which on a phone is wider
-      // than the screen and just got clipped — the shape only changes when you
-      // actually preview an edge, never in open space.
-      DS.overshoot(nav);
+      // the glass/lift already signal the pickup; a transform overshoot here
+      // would own the translate and freeze the follow for 420 ms
     }
     function floatOff() {
       state.floating = false;

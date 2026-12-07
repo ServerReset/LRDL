@@ -77,7 +77,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await mouse('pointerdown', b.x + Math.round(b.w / 2), b.y + Math.round(b.h / 2)); await sleep(80);
   // record every frame across the whole drag: the shape change starts when
   // the target edge flips, which can be between pointer moves
-  await ev("window.__morphLog=[];(function(){var t0=performance.now();function f(){var n=document.querySelector('.dock');var r=n.getBoundingClientRect();var b=n.querySelector('.dock-bar');window.__morphLog.push([Math.round(r.width),Math.round(r.height),!!document.querySelector('.dock-ghost'),b?(b.style.opacity||'1'):'1']);if(performance.now()-t0<1800)requestAnimationFrame(f);}requestAnimationFrame(f);})()");
+  await ev("window.__morphLog=[];(function(){var t0=performance.now();function f(){var n=document.querySelector('.dock');var sh=document.querySelector('.dock.morph-shell');var r=(sh||n).getBoundingClientRect();var b=n.querySelector('.dock-bar');window.__morphLog.push([Math.round(r.width),Math.round(r.height),!!document.querySelector('.dock-ghost'),b?(b.style.opacity||'1'):'1',!!sh]);if(performance.now()-t0<1800)requestAnimationFrame(f);}requestAnimationFrame(f);})()");
   for (let i = 1; i <= 8; i++) { await mouse('pointermove', 200 + i * 90, 300 + i * 55); await sleep(45); }
   await sleep(700);
   const morph = JSON.parse(await ev("JSON.stringify({log:window.__morphLog})")).log;
@@ -88,6 +88,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const ops = [...new Set(morph.map((x) => x[3]))];
   P('the shell travels through intermediate widths', Math.max(...ws2) - Math.min(...ws2) > 200 && new Set(ws2).size >= 4, { widths: [...new Set(ws2)].slice(0, 10) });
   P('and through intermediate heights: the aspect actually morphs', Math.max(...hs) - Math.min(...hs) > 100 && new Set(hs).size >= 4, { heights: [...new Set(hs)].slice(0, 10) });
+  const shells = morph.filter((x) => x[4]).length;
+  P('the shell actually travels during the morph', shells > 0, { frames: shells });
   P('the morph is the real bar, with no crossfade ghost', ghosts === 0, { frames: ghosts });
   P('the content is never faded', ops.every((o) => o === '1'), { ops: ops.slice(0, 5) });
   P('the page has already reserved the bottom band', parseFloat(atBottom.barH) > 20 && parseFloat(atBottom.padBottom) > 20, atBottom);

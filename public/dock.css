@@ -78,7 +78,21 @@
 }
 html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 .dock.is-moving { will-change: transform; }
-.dock.is-shape-morphing { overflow: hidden; justify-content: center; }
+.dock.is-shape-morphing {
+  overflow: visible;
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* the real glass/border/shadow of the bar while it changes aspect: a shell
+   that springs from the old rect to the new one, with the live items above it */
+.dock.is-shape-morphing .dock-highlight { opacity: 0; }
+.dock.morph-shell {
+  z-index: 59; pointer-events: none; transition: none !important;
+}
 /* in hand the bar stays glass: you can see the page through it while it
    travels, which is the point of picking it up */
 .dock.is-dragging, .dock.is-floating {
