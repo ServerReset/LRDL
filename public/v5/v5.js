@@ -24,6 +24,7 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const attr = (el, name, fallback = "") => el.getAttribute(name) ?? fallback;
   const has = (el, name) => el.hasAttribute(name);
+  const rich = (v) => esc(v).replace(/\*([^*]+)\*/g, "<em>$1</em>");
   const list = (v) => String(v ?? "").split("|").map((x) => x.trim()).filter(Boolean);
   const pairs = (v) => String(v ?? "").split(";").map((r) => r.split("|").map((c) => c.trim())).filter((r) => r.length && r[0] !== "");
 
@@ -66,6 +67,21 @@
     defined.push(tag);
   }
 
+  // a small built-in set, so a section can say icon="parts" instead of
+  // carrying raw SVG path markup in an attribute
+  const NAV_ICONS = {
+    top: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    parts: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    forms: '<path d="M4 6h16M4 12h10M4 18h7"/>',
+    lang: '<path d="m8 5 4 14M4 9h12M14 5l4 14M10 15h8"/>',
+    media: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+    data: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+    heart: '<path d="M12 20S4 14.5 4 9.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8 3.5C20 14.5 12 20 12 20z"/>',
+  };
+  const navIcon = (v) => NAV_ICONS[v] || v;
+
   // ── layout ─────────────────────────────────────────────────────────────
   define("lrdl-section", (a, kids) => {
     const index = attr(a, "num") || attr(a, "index");
@@ -78,6 +94,7 @@
       nav: attr(a, "nav") || title,
       action: attr(a, "action"),
       note: attr(a, "note"),
+      icon: navIcon(attr(a, "icon")),
     });
   });
 
@@ -85,9 +102,9 @@
     const eyebrow = attr(a, "eyebrow");
     const display = attr(a, "display") || attr(a, "title");
     const lead = attr(a, "lead");
-    return `<section class="section v5-hero"${attr(a, "id") ? ` id="${esc(attr(a, "id"))}"` : ""} data-nav="Top"><div class="wrap">`
+    return `<section class="section v5-hero"${attr(a, "id") ? ` id="${esc(attr(a, "id"))}"` : ""} data-nav="Top"${attr(a, "icon") ? ` data-icon="${esc(navIcon(attr(a, "icon")))}"` : ""}><div class="wrap">`
       + (eyebrow ? `<p class="masthead" data-lrdl><span class="masthead-dot" aria-hidden="true"></span>${esc(eyebrow)}</p>` : "")
-      + `<h1 class="display" data-lrdl>${display}</h1>`
+      + `<h1 class="display" data-lrdl>${rich(display)}</h1>`
       + (lead ? `<p class="lede" data-lrdl>${esc(lead)}</p>` : "")
       + (kids ? `<div class="cluster" data-lrdl>${kids}</div>` : "")
       + `</div></section>`;

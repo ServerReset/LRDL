@@ -219,7 +219,16 @@
   lrdl-newsletter:not(:defined),
   lrdl-signin:not(:defined),
   lrdl-statband:not(:defined),
-  lrdl-timeago:not(:defined)
+  lrdl-timeago:not(:defined),
+  lrdl-anchor:not(:defined),
+  lrdl-pullquote:not(:defined),
+  lrdl-gallery-grid:not(:defined),
+  lrdl-toastbutton:not(:defined),
+  lrdl-chipset:not(:defined),
+  lrdl-checkgroup:not(:defined),
+  lrdl-radiogroup:not(:defined),
+  lrdl-footnotes:not(:defined),
+  lrdl-tabbar:not(:defined)
 }
 
 /* the hero band */
