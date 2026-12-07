@@ -99,6 +99,7 @@
     // a stamp, not a live animation: by the time a test looks, the first
     // lines' animations may already have been cleaned up
     el.__reflowAt = performance.now();
+    el.__reflowDelay = (opts && opts.delay) || 0;
     a.finished.then(() => { if (a.__reflow) a.cancel(); }).catch(() => {});
   }
 

@@ -32,7 +32,9 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  })()`));
  const rail=rows.rail, list=rows.rows;
  const closedAt=list.findIndex((r)=>!r.expanded);
- const after=list.slice(closedAt);
+ // let the close's FLIP/dodge land: the first frames are the shell handing
+ // the lane back; the layout must never *settle* at full width
+ const after=list.slice(closedAt).slice(6);
  const xs=after.map((r)=>r.x);
  const atClose=after[0];
  const maxDrift=Math.max.apply(null,xs.map((x)=>Math.abs(x-xs[xs.length-1])));

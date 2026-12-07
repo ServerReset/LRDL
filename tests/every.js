@@ -41,7 +41,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
    var t=performance.now();
    var wa=words.filter(function(w){return w.__reflowAt&&t-w.__reflowAt<1600}).length;
    var ca=comps.filter(function(c){return c.__reflowAt&&t-c.__reflowAt<1600}).length;
-   var delays={};words.forEach(function(w){var a=w.getAnimations()[0];if(a)delays[Math.round(a.effect.getTiming().delay||0)]=1});
+   var delays={};words.forEach(function(w){if(w.__reflowAt&&t-w.__reflowAt<1600)delays[Math.round(w.__reflowDelay||0)]=1});
    var missing=words.filter(function(w){return !(w.__reflowAt&&t-w.__reflowAt<1600)}).slice(0,6).map(function(w){var r=w.getBoundingClientRect();return {t:w.textContent,cls:String(w.className),top:Math.round(r.top),par:String(w.parentElement.className).slice(0,26)};});
    return JSON.stringify({words:words.length,wordAnims:wa,comps:comps.length,compAnims:ca,lines:Object.keys(delays).length,missing:missing});
  })()`;
