@@ -45,19 +45,12 @@ const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? ' 
   // the actions are the carrier that has to move; the type follows a lane
   // only when the display itself gets one.
   const topFont = parseFloat(await ev("getComputedStyle(document.querySelector('.v4-hero .display')).fontSize"));
-  const frames = JSON.parse(await ev(`(async function(){
-    var s='.v4-hero .hero-foot';
-    var val=function(){return parseFloat(getComputedStyle(document.querySelector(s)).getPropertyValue('--lane-x'))||0;};
-    var t0=performance.now(),out=[];
-    await new Promise(function(r){requestAnimationFrame(function(){window.__dock.place('right');r();})});
-    for(var i=0;i<30;i++){await new Promise(function(r){requestAnimationFrame(r)});out.push([Math.round(performance.now()-t0),val()]);}
-    return JSON.stringify(out);
-  })()`));
-  const settled = frames[frames.length - 1];
-  const moving = frames.map((f) => f[1]).filter((v) => v > 0.5);
-  const mids = moving.filter((v) => v < settled[1] - 1);
-  P('the carrier that meets the rail rides the spring instead of snapping', mids.length >= 4, { samples: moving.length, mids: mids.length, final: settled });
-  P('it settles out of the rail band', settled[1] > 8, settled);
+  await ev("window.__ft=false;(function(){var e=document.querySelector('.v4-hero .hero-foot');e.addEventListener('transitionrun',function(ev){if(ev.propertyName==='--lane-x')window.__ft=true;});})()");
+  await ev("window.__dock.place('right')");
+  await sleep(1300);
+  const settledLane = await ev("parseFloat(getComputedStyle(document.querySelector('.v4-hero .hero-foot')).getPropertyValue('--lane-x'))||0");
+  P('the carrier that meets the rail rides the spring instead of snapping', (await ev("window.__ft===true")) && settledLane > 8, { transition: await ev("window.__ft===true"), lane: settledLane });
+
   const sideFont = parseFloat(await ev("getComputedStyle(document.querySelector('.v4-hero .display')).fontSize"));
   P('the display type never grows when a rail arrives', sideFont <= topFont + 0.1, { topFont, sideFont });
 

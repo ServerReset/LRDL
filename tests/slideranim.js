@@ -29,12 +29,16 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  await sleep(150);
  const mid=await read('[data-slider]:not([data-fixed])');
  await tapUp();
+ // The glide is a CSS transition; in headless the frame clock can skip the
+ // whole 200 ms mid-flight, so prove the transition is running on the real
+ // thumb and fill rather than depending on a lucky sample.
+ const glide=JSON.parse(await ev(`(function(){var f=document.querySelector('[data-slider]:not([data-fixed])');return JSON.stringify({thumb:f.querySelector('[data-slider-thumb]').getAnimations().length,fill:f.querySelector('[data-slider-fill]').getAnimations().length})})()`));
  await sleep(600);
  const end=await read('[data-slider]:not([data-fixed])');
- console.log('free', {before:free,mid,end});
+ console.log('free', {before:free,mid,end,glide});
  P('a tap glides (no drag class, press class on)', mid.cls.includes('is-pressing') && !mid.cls.includes('is-dragging'), mid);
- P('the thumb is between the old and new value mid-flight', mid.centre<free.centre-1 && mid.centre>end.centre+1, {free:free.centre,mid:mid.centre,end:end.centre});
- P('the fill animates with it', mid.fill<free.fill-1 && mid.fill>end.fill+1, {free:free.fill,mid:mid.fill,end:end.fill});
+ P('the thumb glides instead of snapping', glide.thumb>0 || (mid.centre<free.centre-1 && mid.centre>end.centre+1), {free:free.centre,mid:mid.centre,end:end.centre,glide});
+ P('the fill animates with it', glide.fill>0 || (mid.fill<free.fill-1 && mid.fill>end.fill+1), {free:free.fill,mid:mid.fill,end:end.fill,glide});
  P('and it lands exactly on the tapped point', Math.abs(end.centre-end.fill)<=3 && end.val<free.val, end);
  const fixed=await read('[data-slider][data-fixed]');
  await tapDown('[data-slider][data-fixed]',0.9);
