@@ -697,44 +697,51 @@
       });
     }
 
+    // The edge the page should be laid out for right now: while the bar is in
+    // your hand that is the edge it would drop on, not the edge it left.
+    function liveEdge() {
+      return state.floating ? (state.previewEdge || state.edge) : state.edge;
+    }
+
     function applyBody() {
       const body = document.body;
       const { w, h } = pos;
-      const v = isVertical();
+      const edge = liveEdge();
+      const v = isVertical(edge);
+      // the real bar at that edge has its own size: the page is laid out for
+      // the bar that is about to be there, not for the floating shell
+      const target = state.floating ? measureBarFor(edge) : { w, h };
+      const tw = target.w, th = target.h;
       const s = insets();
-      body.dataset.edge = state.edge;
-      document.documentElement.dataset.edge = state.edge;
-      body.style.setProperty("--dock-w", w + "px");
-      body.style.setProperty("--dock-h", h + "px");
-      body.style.setProperty("--dock-clear-x", v ? w + 14 + (state.edge === "left" ? s.l : s.r) + "px" : "0px");
-      body.style.setProperty("--dock-clear-y", v ? "0px" : h + 14 + (state.edge === "top" ? s.t : s.b) + "px");
-      body.style.setProperty("--dock-clear-top", state.edge === "top" ? h + 14 + s.t + "px" : "0px");
-      body.style.setProperty("--dock-clear-bottom", state.edge === "bottom" ? h + 14 + s.b + "px" : "0px");
+      body.dataset.edge = edge;
+      document.documentElement.dataset.edge = edge;
+      body.style.setProperty("--dock-w", tw + "px");
+      body.style.setProperty("--dock-h", th + "px");
+      body.style.setProperty("--dock-clear-x", v ? tw + 14 + (edge === "left" ? s.l : s.r) + "px" : "0px");
+      body.style.setProperty("--dock-clear-y", v ? "0px" : th + 14 + (edge === "top" ? s.t : s.b) + "px");
+      body.style.setProperty("--dock-clear-top", edge === "top" ? th + 14 + s.t + "px" : "0px");
+      body.style.setProperty("--dock-clear-bottom", edge === "bottom" ? th + 14 + s.b + "px" : "0px");
       if (v) body.style.setProperty("--rail-lane", cfg.railWidth + 10 + border() + "px");
       else body.style.removeProperty("--rail-lane");
-      body.style.setProperty("--bar-h", (state.barH || h) + "px");
+      body.style.setProperty("--bar-h", th + "px");
 
-      // toasts live in the content area: the lane of a side rail or an open
-      // card, the height of a top/bottom bar, and the safe insets
+      // toasts live in the content area: the lane of the target rail, the
+      // height of the target bar, and the safe insets
       const railW = cfg.railWidth + 10 + border();
       const cardSide = state.expanded ? state.cardSide : null;
-      // a bar in your hand owns no edge: the free strip gets the whole page
-      // back the moment it is picked up (the media bar resizes at once)
-      const held = !!state.floating;
-      const leftLane = held ? 0 : cardSide === "left" ? pos.w + 28
-        : (state.edge === "left" ? (state.expanded ? railW : w) + 28 : 0);
-      const rightLane = held ? 0 : cardSide === "right" ? pos.w + 28
-        : (state.edge === "right" ? (state.expanded ? railW : w) + 28 : 0);
-      const topBar = held ? 0 : state.edge === "top" ? (state.barH || h) + 14 : 0;
-      const bottomBar = held ? 0 : state.edge === "bottom" ? (state.barH || h) + 14 : 0;
+      const leftLane = cardSide === "left" ? pos.w + 28
+        : (edge === "left" ? (state.expanded ? railW : tw) + 28 : 0);
+      const rightLane = cardSide === "right" ? pos.w + 28
+        : (edge === "right" ? (state.expanded ? railW : tw) + 28 : 0);
+      const topBar = edge === "top" ? th + 14 : 0;
+      const bottomBar = edge === "bottom" ? th + 14 : 0;
       body.style.setProperty("--toast-l", (leftLane + s.l) + "px");
       body.style.setProperty("--toast-r", (rightLane + s.r) + "px");
       body.style.setProperty("--toast-t", (topBar + s.t) + "px");
       body.style.setProperty("--toast-b", (bottomBar + s.b) + "px");
       // the bar's band is always reserved, so anchors/landing never pop
-      const barH = state.barH || h;
-      document.documentElement.style.scrollPaddingTop = state.edge === "top" ? (barH + 14 + s.t) + "px" : "0px";
-      document.documentElement.style.scrollPaddingBottom = state.edge === "bottom" ? (barH + 14 + s.b) + "px" : "0px";
+      document.documentElement.style.scrollPaddingTop = edge === "top" ? (th + 14 + s.t) + "px" : "0px";
+      document.documentElement.style.scrollPaddingBottom = edge === "bottom" ? (th + 14 + s.b) + "px" : "0px";
       // A docked *panel* is a column and takes its room out of the page (one
       // lane, eased). A side *rail* does not: the page stays full width and
       // every component dodges on its own. The two combine: while a panel is
@@ -742,7 +749,7 @@
       // full-width page, so opening/closing is only the lane easing — the
       // dodge itself never changes, so nothing flashes or snaps.
       const nextLane = state.expanded && state.cardSide ? state.cardSide : null;
-      const nextSide = !state.floating && v ? state.edge : null;
+      const nextSide = v ? edge : null;
       const wrapEl = document.querySelector(".wrap");
       let reflowChange = false;
       const laneChanged = (body.dataset.lrdlLane || null) !== nextLane;
@@ -753,7 +760,7 @@
         // animation can widen it in step with the dodge
         wrapAnimFrom = wrapEl.getBoundingClientRect().width;
         reflowChange = true;
-        if (DS.reflow && !state.settling) DS.reflow.capture();
+        if (DS.reflow && !state.settling && !state.dragging) DS.reflow.capture();
       }
       if (nextLane) {
         clearTimeout(laneOffTimer);
@@ -781,8 +788,8 @@
         predictDodge(prevLanePx, prevLaneSide);
         document.querySelectorAll(".wrap").forEach((w) => { void w.offsetWidth; });
       }
-      if (reflowChange && laneChanged && !state.settling) snapAndReflow();
-      else if (reflowChange && DS.reflow && !state.settling) DS.reflow.play();
+      if (reflowChange && !state.dragging && laneChanged && !state.settling) snapAndReflow();
+      else if (reflowChange && !state.dragging && DS.reflow && !state.settling) DS.reflow.play();
       if (window.UI && window.UI.measureBottombar) window.UI.measureBottombar();
       // the free strip just moved: media that keys off it (the carousel's safe
       // column) listens for this instead of polling the dock
@@ -873,8 +880,16 @@
     // The box that must be cleared for the current state, or null when nothing
     // dodges (off, in your hand, or a panel lane that already clears the page).
     function dodgeTarget() {
+      if (!dodgeOn()) return null;
+      if (state.floating) {
+        // in your hand, the page is laid out for the edge it would drop on:
+        // a side rail dodges the components, a top/bottom bar reserves its
+        // band through applyBody and no component needs a sideways lane
+        const e = liveEdge();
+        if (!isVertical(e)) return null;
+        return { kind: "side", side: e, box: dodgeBox(e) };
+      }
       const previewSide = state.previewEdge && isVertical(state.previewEdge) ? state.previewEdge : null;
-      if (!dodgeOn() || (state.floating && !previewSide)) return null;
       // a sheet (a pop-up) is an overlay: the page behind it keeps exactly the
       // layout it had, so nothing moves under the scrim. A side column is a
       // lane and the content moves beside it.
@@ -1157,6 +1172,7 @@
         return;
       }
       state.edge = edge;
+      state.previewEdge = null;
       nav.dataset.edge = edge;
       if (animate) P.set("edge", edge);
       reflect();
@@ -1749,24 +1765,19 @@
       }
       return true;
     }
-    function preview(e, keepShape) {
-      if (state.previewEdge === e) {
-        if (e) orientTo(e, true);
-        return;
-      }
+    // The target edge is not a prediction: it is the real edge the bar would
+    // drop on. The bar morphs to that edge's actual shape, and the page is
+    // laid out for that edge at once. On drop only the bar travels.
+    function preview(e) {
+      if (!e) return;
+      if (state.previewEdge === e) { orientTo(e, true); return; }
       state.previewEdge = e;
-      // on drop the shape is already the target's: don't flip back to the
-      // floating bar for the frame between release and the snap
-      if (state.dragging && !keepShape) orientTo(e, true);
-      else if (!keepShape) nav.dataset.edge = state.edge;
-      if (e) showZone(e); else hideZone();
-      // the page must already be full width for a side preview, exactly as it
-      // will be after the drop, or the rail sits in the page margin and there
-      // is nothing to dodge (and the dodge pops in on release)
-      const w = document.querySelector(".wrap");
-      if (w) wrapAnimFrom = w.getBoundingClientRect().width;
-      if (e && isVertical(e)) document.body.dataset.lrdlSide = e;
-      else if (!state.expanded) delete document.body.dataset.lrdlSide;
+      orientTo(e, true);
+      DS.haptic(6);
+      hideZone();
+      // applyBody reads liveEdge() while floating, so this updates data-edge,
+      // the side lean, the reserved band and the target rail size in one pass
+      applyBody();
       resetDodge();
       animateDodge();
     }
@@ -1774,20 +1785,12 @@
     /* ── floating (pick-up) ────────────────────────────────────────── */
     function floatOn() {
       state.floating = true;
-      // keep the side lane while the bar is in your hand: the content must not
-      // expand under the floating bar only to snap back on drop
-      document.body.style.removeProperty("--lrdl-lane");
-      delete document.body.dataset.lrdlLane;
-      // the page is widening right now: tell the views that key off the free
-      // strip (the carousel) immediately, not on the drop
+      // The edge it would drop on is the edge it came from, until the pointer
+      // picks another. The page keeps exactly the layout that edge needs.
+      state.previewEdge = state.edge;
       applyBody();
-      // keep the settled side dodge while the bar is in your hand: the page
-      // must not expand and snap back the moment you pick the rail up. The
-      // preview edge takes over as soon as you move toward another edge.
       resetDodge();
       nav.classList.add("is-floating");
-      // the bar is off its edge now: let the page widen as it leaves, instead
-      // of staying compressed until the drop
       layoutAlong(true);
       // a rail stays a rail in your hand. It used to flip to the wide
       // horizontal bar the moment you picked it up, which on a phone is wider
@@ -1812,12 +1815,11 @@
         left: x - s.l,
         right: vw - s.r - x,
       };
-      const nearest = Object.keys(gaps).sort((a, b) => gaps[a] - gaps[b])[0];
-      if (gaps[nearest] < 60 + (s.t + s.b + s.l + s.r) / 4) return nearest;
-      const speed = drag ? Math.hypot(drag.vx, drag.vy) : 0;
-      if (speed > 0.35 && drag) {
-        return Math.abs(drag.vx) > Math.abs(drag.vy) ? (drag.vx > 0 ? "right" : "left") : (drag.vy > 0 ? "bottom" : "top");
-      }
+      let nearest = Object.keys(gaps).sort((a, b) => gaps[a] - gaps[b])[0];
+      // hysteresis: once an edge is the target, it takes a clear move past the
+      // middle to pick another, or the page would flip at the boundary
+      const keep = state.previewEdge || state.edge;
+      if (keep && gaps[keep] != null && gaps[keep] - gaps[nearest] < 26) nearest = keep;
       return nearest;
     }
 
@@ -1856,7 +1858,7 @@
       nav.classList.add("no-anim");
       setBox(x, y);
       pos.x = x; pos.y = y;
-      const nextEdge = edgeUnder(e.clientX, e.clientY);
+      const nextEdge = chooseEdge(e.clientX, e.clientY);
       if (nextEdge !== state.previewEdge) preview(nextEdge);
     }
 
@@ -1890,8 +1892,7 @@
       state.dragging = false;
       nav.classList.remove("is-dragging", "no-anim");
       floatOff();
-      preview(null, moved);
-      if (!moved) return;
+      if (!moved) { state.previewEdge = null; return; }
       suppress = true;
       setTimeout(() => { suppress = false; }, 200);
       applyTarget(chosen, true);
@@ -1909,8 +1910,8 @@
       state.dragging = false;
       cancelShapeAnim();
       nav.classList.remove("is-dragging", "no-anim");
+      state.previewEdge = state.edge;
       floatOff();
-      preview(null, moved);
       if (moved) applyTarget(state.edge, true);
       else queueSpy();
     }

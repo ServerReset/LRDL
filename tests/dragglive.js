@@ -1,0 +1,91 @@
+const { spawn } = require('child_process');
+const PORT = 12015;
+const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/dgl-' + Date.now(), '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? '  ' + JSON.stringify(x) : '')); if (!ok) fails++; };
+(async () => {
+  await sleep(2500);
+  const l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
+  const p = l.find((t) => t.type === 'page');
+  const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map();
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } };
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  const send = (m, pa = {}) => new Promise((r, j) => {
+    const i = ++id; pend.set(i, (x) => (x.error ? j(new Error(JSON.stringify(x.error))) : r(x.result)));
+    ws.send(JSON.stringify({ id: i, method: m, params: pa }));
+    setTimeout(() => { if (pend.has(i)) { pend.delete(i); j(new Error('timeout ' + m)); } }, 12000);
+  });
+  const ev = async (x) => {
+    const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || '');
+    return r.result && r.result.value;
+  };
+  await send('Page.enable'); await send('Runtime.enable');
+  const mouse = async (type, x, y) => {
+    const kind = type === 'pointerdown' ? 'pointerdown' : type === 'pointermove' ? 'pointermove' : 'pointerup';
+    await ev(`(function(){var n=document.querySelector('.dock');
+      var e=new PointerEvent('${kind}',{bubbles:true,button:0,buttons:${kind === 'pointerup' ? 0 : 1},pointerId:11,isPrimary:true,pointerType:'mouse',clientX:${x},clientY:${y}});
+      (${kind === 'pointerdown' ? 'n' : 'document'}).dispatchEvent(e)})()`);
+  };
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: 'https://lordreset.duckdns.org/test/' });
+  for (let i = 0; i < 150; i++) { if ((await ev("document.querySelectorAll('#app .section').length")) >= 7) break; await sleep(100); }
+  await sleep(1000);
+  await ev("window.__dock.place('right')"); await sleep(1200);
+  await ev("document.documentElement.style.scrollBehavior='auto';(function(){var s=document.getElementById('work');window.scrollTo(0,s.getBoundingClientRect().top+scrollY-120)})()"); await sleep(700);
+
+  const read = async () => JSON.parse(await ev(`(function(){
+    var d=document.querySelector('.dock'),n=d.getBoundingClientRect(),b=document.body;
+    var wrap=document.querySelector('#work .wrap').getBoundingClientRect();
+    var s=document.querySelector('#work .sticker'),sr=s.getBoundingClientRect();
+    var cs=getComputedStyle(d);
+    return JSON.stringify({
+      edge:b.dataset.edge||null,side:b.dataset.lrdlSide||null,float:d.classList.contains('is-floating'),
+      vert:d.classList.contains('is-vertical'),w:Math.round(n.width),h:Math.round(n.height),
+      wrap:Math.round(wrap.width),sticker:Math.round(sr.left),lane:Math.round(s.__insetX||0),
+      barH:getComputedStyle(b).getPropertyValue('--bar-h'),
+      padTop:getComputedStyle(b).paddingTop,padBottom:getComputedStyle(b).paddingBottom,
+      bg:cs.backgroundColor,zone:!document.querySelector('.dock-zone').hidden,
+      box:window.__dock.box(),scroll:Math.round(scrollY)});})()`));
+
+  const baseline = await read();
+  P('starting on the right, the rail is vertical', baseline.edge === 'right' && baseline.vert && baseline.side === 'right', baseline);
+  const cx = baseline.box.x + Math.round(baseline.box.w / 2), cy = baseline.box.y + Math.round(baseline.box.h / 2);
+  await mouse('pointerdown', cx, cy); await mouse('pointermove', cx - 18, cy - 12); await sleep(120);
+  const picked = await read();
+  P('picking it up floats it', picked.float === true, picked);
+  P('the bar stays glass while in your hand', /\/ 0\.\d+\)$/.test(picked.bg) || /rgba\([^)]*,\s*0\.\d+\)$/.test(picked.bg), { bg: picked.bg });
+  P('no ghost frame is shown', picked.zone === false, picked);
+  P('the page keeps the edge layout it came from', picked.edge === 'right' && picked.side === 'right' && Math.abs(picked.sticker - baseline.sticker) <= 2, { picked, baseline });
+
+  // drag to the left edge: the real left layout should already be on the page
+  const tx = 30, ty = 430;
+  await mouse('pointermove', 500, 360); await sleep(60);
+  await mouse('pointermove', 200, 400); await sleep(60);
+  await mouse('pointermove', tx, ty); await sleep(700);
+  const atLeft = await read();
+  P('over the left edge the bar is the real left rail', atLeft.vert && atLeft.edge === 'left' && atLeft.side === 'left', atLeft);
+  P('the page has already moved the components for the left rail', atLeft.lane > 20 && atLeft.sticker > 40, atLeft);
+  P('the floating bar still follows the pointer', atLeft.float && Math.abs((atLeft.box.x + atLeft.box.w / 2) - tx) < 90, { box: atLeft.box, pointer: [tx, ty] });
+
+  await mouse('pointerup', tx, ty); await sleep(900);
+  const droppedLeft = await read();
+  P('dropping on the left only moves the bar', Math.abs(droppedLeft.sticker - atLeft.sticker) <= 2 && Math.abs(droppedLeft.wrap - atLeft.wrap) <= 1 && Math.abs(droppedLeft.lane - atLeft.lane) <= 2, { atLeft, droppedLeft });
+  P('and the bar lands in its left slot', droppedLeft.edge === 'left' && droppedLeft.vert && !droppedLeft.float && droppedLeft.box.x <= 16, droppedLeft);
+
+  // drag to the bottom: the page band must already be reserved
+  const b = droppedLeft.box;
+  await mouse('pointerdown', b.x + Math.round(b.w / 2), b.y + Math.round(b.h / 2)); await sleep(80);
+  for (let i = 1; i <= 8; i++) { await mouse('pointermove', 200 + i * 90, 300 + i * 55); await sleep(45); }
+  await sleep(600);
+  const atBottom = await read();
+  P('over the bottom the bar is the real horizontal bar', !atBottom.vert && atBottom.edge === 'bottom', atBottom);
+  P('the page has already reserved the bottom band', parseFloat(atBottom.barH) > 20 && parseFloat(atBottom.padBottom) > 20, atBottom);
+  await mouse('pointerup', 920, 740); await sleep(900);
+  const droppedBottom = await read();
+  P('dropping bottom does not reflow the page', Math.abs(droppedBottom.sticker - atBottom.sticker) <= 2 && Math.abs(parseFloat(droppedBottom.padBottom) - parseFloat(atBottom.padBottom)) <= 2, { atBottom, droppedBottom });
+  P('and the bar lands on the bottom edge', droppedBottom.edge === 'bottom' && !droppedBottom.vert && !droppedBottom.float, droppedBottom);
+
+  console.log('FAILS', fails);
+  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error('ERR', e.message); try { chrome.kill(); } catch (_) {} process.exit(1); });

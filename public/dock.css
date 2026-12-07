@@ -77,12 +77,13 @@
 html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 .dock.is-moving { will-change: transform; }
 .dock.is-shape-morphing { overflow: hidden; }
-/* in hand: the bar moves every frame, so a live blur over the page is the most
-   expensive thing on screen — swap it for a solid paper fill while dragging */
+/* in hand the bar stays glass: you can see the page through it while it
+   travels, which is the point of picking it up */
 .dock.is-dragging, .dock.is-floating {
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-  background: color-mix(in srgb, var(--paper) 96%, transparent);
-  background-image: none;
+  background: color-mix(in srgb, var(--glass) 82%, transparent);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 .dock.is-morphing { overflow: hidden; }
 

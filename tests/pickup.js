@@ -29,13 +29,13 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  console.log('box',box);
  const during=await read(); console.log('during',during);
  P('picking the bar up floats it', during.floating===true, during);
- P('the side lane is released', during.lane===null, during);
- P('the strip resizes while the bar is in hand', during.safe !== before.safe, {before:before.safe,during:during.safe});
+ P('the page keeps the edge it would drop on', during.side==='left' && during.lane===null, during);
+ P('the strip keeps its target layout while the bar is in hand', during.safe === before.safe, {before:before.safe,during:during.safe});
  P('the arrows stay visible', during.arrows==='1', during);
  await ev("(function(){var e=new PointerEvent('pointerup',{bubbles:true,button:0,buttons:1,pointerId:7,clientX:"+(box.x+30)+",clientY:"+(box.y+10)+",pointerType:'mouse',isPrimary:true});document.dispatchEvent(e)})()");
  await sleep(900);
  const after=await read(); console.log('after',after);
- P('dropping restores the rail lane', after.side==='left' && after.safe===before.safe, {after,before:before.safe});
+ P('dropping leaves the page exactly where it was', after.side==='left' && after.safe===during.safe, {after,during:during.safe});
  P('the arrows are still there after the drop', after.arrows==='1', after);
  console.log('FAILS',fails);ws.close();chrome.kill();process.exit(fails?1:0);
 })().catch(e=>{console.error('ERR',e&&e.message);try{chrome.kill();}catch(_){}process.exit(1);});

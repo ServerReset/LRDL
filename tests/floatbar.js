@@ -49,7 +49,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   for (let i = 1; i <= 6; i++) { await mouse('mouseMoved', cx + i * 10, cy - i * 24, 1); await sleep(30); }
   const held = await box();
   P('it floats and follows the pointer', held.float === true && held.drag === true, held);
-  P('the size it was picked up at is frozen while it moves', Math.abs(held.w - start.w) <= 1 && Math.abs(held.h - start.h) <= 1, { was: [start.w, start.h], now: [held.w, held.h] });
+  P('it shows the real shape of the edge it would drop on', held.v === (held.edge === 'left' || held.edge === 'right'), held);
   const movedAway = Math.abs(held.x - start.x) > 20 || Math.abs(held.y - start.y) > 20;
   P('the body moved with the finger', movedAway, { from: [start.x, start.y], to: [held.x, held.y] });
 
@@ -61,6 +61,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('over the left edge the bar becomes the vertical rail', rail.v === true, rail);
   P('the rail keeps its centre under the finger', Math.abs((rail.x + rail.w / 2) - tx) < 70 && Math.abs((rail.y + rail.h / 2) - ty) < 70, { rail: [rail.x, rail.y, rail.w, rail.h], pointer: [tx, ty] });
   P('the rail is the measured rail size, not the bar size', rail.w < start.w && rail.h > start.h, { bar: [start.w, start.h], rail: [rail.w, rail.h] });
+  P('the page is already laid out for the left edge', (await ev("document.body.dataset.edge")) === 'left' && (await ev("document.body.dataset.lrdlSide")) === 'left');
 
   // ── drop ────────────────────────────────────────────────────────
   await mouse('mouseReleased', tx, ty, 0);
