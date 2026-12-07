@@ -373,6 +373,27 @@
     return `<div class="v5-heat" role="img" style="--cols:${Number(attr(a, "cols")) || 12}" aria-label="${esc(attr(a, "label", "Heatmap"))}">${values.map((v) => `<i style="--v:${Math.max(0, Math.min(1, v / max)).toFixed(2)}"></i>`).join("")}</div>`;
   });
 
+  // ── structure helpers and small facts ─────────────────────────────────
+  define("lrdl-prose", (a, kids) => `<div class="v5-prose">${kids}</div>`);
+  define("lrdl-columns", (a, kids) => `<div class="v5-columns" style="--cols:${Number(attr(a, "cols")) || 2}">${kids}</div>`);
+  define("lrdl-aspect", (a, kids) => `<div class="v5-aspect" style="--ar:${esc(attr(a, "ratio", "16 / 9"))}">${kids}</div>`);
+  define("lrdl-sticky", (a, kids) => `<div class="v5-sticky" style="--top:${esc(attr(a, "top", "16px"))}">${kids}</div>`);
+  define("lrdl-toolbar", (a, kids) => `<div class="v5-toolbar" role="toolbar" aria-label="${esc(attr(a, "label", "Toolbar"))}">${kids}</div>`);
+  define("lrdl-toolsep", () => `<span class="v5-toolbar-sep" aria-hidden="true"></span>`);
+  define("lrdl-end", (a, kids) => `<span class="v5-toolbar-end">${kids}</span>`);
+  define("lrdl-status", (a) => `<span class="v5-status"${attr(a, "state") ? ` data-state="${esc(attr(a, "state"))}"` : ""}><i aria-hidden="true"></i>${esc(attr(a, "text") || attr(a, "label"))}</span>`);
+  define("lrdl-dot", (a) => `<span class="v5-dot" role="img" style="--dot:var(--${esc(attr(a, "tone", "mint"))})" aria-label="${esc(attr(a, "label", "Status"))}"></span>`);
+  define("lrdl-time", (a) => `<time class="v5-time"${attr(a, "datetime") ? ` datetime="${esc(attr(a, "datetime"))}"` : ""}>${esc(attr(a, "text") || attr(a, "datetime"))}</time>`);
+  define("lrdl-address", (a) => `<address class="v5-address">${attr(a, "name") ? `<b>${esc(attr(a, "name"))}</b>` : ""}${esc(attr(a, "text"))}</address>`);
+
+  // ── two behaviors: back to top, share ──────────────────────────────────
+  define("lrdl-backtotop", (a) => `<button class="btn btn-ghost" type="button" data-to-top>${esc(attr(a, "text", "Back to top"))}</button>`);
+  define("lrdl-share", (a) => `<button class="btn btn-ghost" type="button" data-share data-title="${esc(attr(a, "title", document.title))}" data-url="${esc(attr(a, "url", ""))}">${esc(attr(a, "text", "Share"))}</button>`);
+
+  // ── scoped looks: a theme or palette on one part of the page ───────────
+  define("lrdl-theme", (a, kids) => `<div data-theme="${esc(attr(a, "name", "dark"))}">${kids}</div>`);
+  define("lrdl-palette", (a, kids) => `<div data-palette="${esc(attr(a, "name"))}">${kids}</div>`);
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -407,6 +428,19 @@
         if (key === "motion" && window.__dock && __dock.refresh) __dock.refresh();
       });
     });
+    // back to top + share
+    document.querySelectorAll("[data-to-top]").forEach((b) => b.addEventListener("click", () => {
+      const smooth = !(window.DS && DS.motionOff && DS.motionOff());
+      window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+    }));
+    document.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", async () => {
+      const url = b.getAttribute("data-url") || location.href;
+      const title = b.getAttribute("data-title") || document.title;
+      try {
+        if (navigator.share) await navigator.share({ title, url });
+        else if (navigator.clipboard) { await navigator.clipboard.writeText(url); if (window.DS && DS.toast) DS.toast({ text: "Link copied", tone: "ok" }); }
+      } catch (_) {}
+    }));
     // modals open from their own trigger
     document.querySelectorAll("[data-open-modal]").forEach((b) => b.addEventListener("click", () => {
       if (UI.openModal) UI.openModal(b.getAttribute("data-open-modal"));
