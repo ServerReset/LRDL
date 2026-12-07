@@ -796,3 +796,37 @@
 .v5-statband > div:first-child { border-left: 0; }
 .v5-statband b { display: block; font: 800 22px/1 var(--serif); }
 .v5-statband span { font: 700 10px/1.5 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.6; }
+
+/* ══ editorial + groups: anchor, pullquote, photo grid, footnotes ══════ */
+.v5-anchor {
+  margin-left: 6px; font: 700 0.5em/1 var(--sans); opacity: 0;
+  text-decoration: none; vertical-align: middle; transition: opacity var(--dur) var(--ease);
+}
+h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:focus-visible { opacity: 0.6; }
+.v5-anchor:hover { opacity: 1 !important; }
+.v5-pullquote {
+  margin: 0; padding: 4px 0 4px 18px; border-left: 6px solid var(--sun);
+  font: 700 clamp(20px, 2.4vw, 28px)/1.25 var(--serif); letter-spacing: -0.02em;
+}
+.v5-pullquote cite { display: block; margin-top: 10px; font: 700 12px/1 var(--sans); font-style: normal; opacity: 0.65; }
+.v5-photogrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.v5-footnotes { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 12.5px; color: var(--ink-soft); }
+.v5-footnotes li::marker { font-weight: 800; color: var(--ink); }
+.v5-footnotes a { color: inherit; }
+
+/* ══ groups and a tab bar ══════════════════════════════════════════════ */
+.v5-chipset { display: flex; flex-wrap: wrap; gap: 8px; }
+.v5-checkgroup, .v5-radiogroup { display: grid; gap: 2px; }
+.v5-tabbar {
+  display: flex; gap: 4px; padding: 5px;
+  border: var(--line) solid var(--ink); border-radius: var(--pill);
+  background: var(--glass); box-shadow: var(--shadow-s);
+}
+.v5-tabbar a {
+  flex: 1; display: grid; justify-items: center; gap: 3px;
+  padding: 8px 10px; border-radius: var(--pill); text-decoration: none;
+  font: 700 10px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.v5-tabbar a i { font-style: normal; font-size: 17px; line-height: 1; }
+.v5-tabbar a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.v5-tabbar a[aria-current="page"] { background: var(--ink); color: var(--paper); }

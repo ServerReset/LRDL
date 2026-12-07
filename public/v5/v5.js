@@ -524,6 +524,24 @@
   define("lrdl-statband", (a) => `<div class="v5-statband">${pairs(attr(a, "items")).map((r) => `<div><b>${esc(r[0])}</b><span>${esc(r[1] || "")}</span></div>`).join("")}</div>`);
   define("lrdl-timeago", (a) => `<time class="v5-time" data-timeago="${esc(attr(a, "at"))}">--</time>`);
 
+  // ── editorial, groups, tab bar ────────────────────────────────────────
+  define("lrdl-anchor", (a) => {
+    const id = attr(a, "id") || "v5-h-" + Math.random().toString(36).slice(2, 7);
+    return `<h3 class="h3" id="${esc(id)}">${esc(attr(a, "text"))}<a class="v5-anchor" href="#${esc(id)}" aria-label="Link to this section">#</a></h3>`;
+  });
+  define("lrdl-pullquote", (a) => `<blockquote class="v5-pullquote">${esc(attr(a, "text"))}${attr(a, "cite") ? `<cite>${esc(attr(a, "cite"))}</cite>` : ""}</blockquote>`);
+  define("lrdl-gallery-grid", (a) => `<div class="v5-photogrid">${pairs(attr(a, "items")).map((r) => UI.photoTile({ src: r[0], label: r[1] || "", alt: r[1] || "" })).join("")}</div>`);
+  define("lrdl-toastbutton", (a) => `<button class="btn btn-ghost" type="button" data-toast="${esc(attr(a, "text", "Saved"))}" data-tone="${esc(attr(a, "tone", "ok"))}">${esc(attr(a, "label", "Show a toast"))}</button>`);
+  define("lrdl-chipset", (a) => `<div class="v5-chipset" data-chipset>${pairs(attr(a, "items")).map((r) => `<button class="chip${r[1] === "on" ? " is-on" : ""}" type="button" aria-pressed="${r[1] === "on"}">${esc(r[0])}</button>`).join("")}</div>`);
+  define("lrdl-checkgroup", (a) => `<div class="v5-checkgroup">${pairs(attr(a, "items")).map((r) => UI.checkbox({ label: r[0], checked: r[1] === "on" })).join("")}</div>`);
+  define("lrdl-radiogroup", (a) => {
+    const items = pairs(attr(a, "items"));
+    const anyOn = items.some((x) => x[1] === "on");
+    return `<div class="v5-radiogroup" role="radiogroup" aria-label="${esc(attr(a, "label", "Options"))}">${items.map((r, i) => `<label class="check v5-radio" data-lrdl><input type="radio" name="${esc(attr(a, "name", "rg"))}"${r[1] === "on" || (!anyOn && i === 0) ? " checked" : ""}><span class="check-box" aria-hidden="true"></span><span class="check-text"><b>${esc(r[0])}</b>${r[2] ? `<small>${esc(r[2])}</small>` : ""}</span></label>`).join("")}</div>`;
+  });
+  define("lrdl-footnotes", (a) => `<ol class="v5-footnotes">${pairs(attr(a, "items")).map((r) => `<li>${esc(r[0])}${r[1] ? ` <a href="${esc(r[1])}">${esc(r[1])}</a>` : ""}</li>`).join("")}</ol>`);
+  define("lrdl-tabbar", (a) => `<nav class="v5-tabbar" aria-label="${esc(attr(a, "label", "Sections"))}">${pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}"><i aria-hidden="true">${esc(r[2] || "•")}</i>${esc(r[0])}</a>`).join("")}</nav>`);
+
   // ── wire the interactive parts once everything is connected ───────────
   function wire() {
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
@@ -594,7 +612,7 @@
       setInterval(tick, 1000);
     }
     // the nav marks the section you are on
-    const markNav = () => document.querySelectorAll(".v5-nav a").forEach((link) => {
+    const markNav = () => document.querySelectorAll(".v5-nav a, .v5-tabbar a").forEach((link) => {
       const href = link.getAttribute("href") || "";
       if (href && href !== "#" && href === location.hash) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -726,6 +744,16 @@
       paintAgo();
       setInterval(paintAgo, 60000);
     }
+    // toast buttons
+    document.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => {
+      if (window.DS && DS.toast) DS.toast({ text: b.getAttribute("data-toast"), tone: b.getAttribute("data-tone") || "" });
+    }));
+    // chips toggle themselves
+    document.querySelectorAll("[data-chipset] .chip").forEach((c) => c.addEventListener("click", () => {
+      const on = !c.classList.contains("is-on");
+      c.classList.toggle("is-on", on);
+      c.setAttribute("aria-pressed", String(on));
+    }));
     // back to top + share
     document.querySelectorAll("[data-to-top]").forEach((b) => b.addEventListener("click", () => {
       const smooth = !(window.DS && DS.motionOff && DS.motionOff());
