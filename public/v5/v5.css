@@ -259,7 +259,7 @@
   background: var(--ink); color: var(--paper); border-radius: var(--r2);
   padding: 10px 14px; box-shadow: var(--shadow-s); font-weight: 600;
 }
-.v5-snackbar a, .v5-snackbar button { margin-left: auto; color: var(--sun); font-weight: 800; background: none; border: 0; cursor: pointer; font-size: inherit; }
+.v5-snackbar a, .v5-snackbar button { margin-left: auto; color: var(--ink); font-weight: 800; background: var(--paper); border: 0; border-radius: var(--pill); padding: 5px 11px; cursor: pointer; font-size: 12px; text-decoration: none; }
 
 /* ══ data: kpi, legend, meter ══════════════════════════════════════════ */
 .v5-kpi {
@@ -270,8 +270,8 @@
 .v5-kpi small { display: block; font: 800 10px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
 .v5-kpi b { display: block; font: 800 clamp(24px, 3vw, 34px)/1 var(--serif); margin: 8px 0 4px; }
 .v5-kpi span { font: 700 12px/1 var(--sans); color: var(--ink-soft); }
-.v5-kpi[data-dir="down"] span { color: var(--rust-ink, #b23a14); }
-.v5-kpi[data-dir="up"] span { color: var(--mint-ink, #146b3a); }
+.v5-kpi[data-dir="down"] span { color: color-mix(in srgb, var(--rust) 60%, var(--ink)); }
+.v5-kpi[data-dir="up"] span { color: color-mix(in srgb, var(--mint) 35%, var(--ink)); }
 
 .v5-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; font-weight: 600; }
 .v5-legend span { display: inline-flex; align-items: center; }
