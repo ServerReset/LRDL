@@ -49,6 +49,8 @@
 /* the expanded card sits above the brand bar and page chrome */
 .dock.is-expanded, .dock.is-settings { z-index: 75; }
 .dock.no-anim { transition: none; }
+/* measurement must see the settled bar, not an in-flight label/item morph */
+.dock.is-measuring, .dock.is-measuring * { transition: none !important; }
 .dock.is-dragging { cursor: grabbing; }
 /* in hand: one wide, soft projection is cheaper than three and still reads
    as a shadow cast on the page */

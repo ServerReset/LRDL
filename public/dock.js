@@ -636,6 +636,9 @@
       return max;
     }
     function fit() {
+      // measure the *settled* bar: a label/item transition from the previous
+      // shape must not become the size we freeze into pos/targetFor
+      nav.classList.add("is-measuring");
       const v = isVertical();
       const { w: vw, h: vh } = viewport();
       const s = insets();
@@ -667,6 +670,7 @@
       }
       state.tier = nav.classList.contains("is-bare") ? "bare"
         : nav.classList.contains("no-subs") ? "subs-hidden" : "full";
+      nav.classList.remove("is-measuring");
       return size;
     }
 
