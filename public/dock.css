@@ -52,14 +52,6 @@
 /* measurement must see the settled bar, not an in-flight label/item morph */
 .dock.is-measuring, .dock.is-measuring * { transition: none !important; }
 .dock.is-dragging { cursor: grabbing; }
-/* in hand: one wide, soft projection is cheaper than three and still reads
-   as a shadow cast on the page */
-.dock.is-dragging {
-  box-shadow:
-    0 2px 3px color-mix(in srgb, var(--ink) 20%, transparent),
-    0 10px 18px -6px color-mix(in srgb, var(--ink) 34%, transparent),
-    0 34px 54px -16px color-mix(in srgb, var(--ink) 48%, transparent);
-}
 /* picked up: lift + grow, and the reserved lane is gone (page reflows) */
 .dock.is-floating {
   z-index: 90; cursor: grabbing;
@@ -95,7 +87,7 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 }
 /* in hand the bar stays glass: you can see the page through it while it
    travels, which is the point of picking it up */
-.dock.is-dragging, .dock.is-floating {
+.dock.is-floating {
   background: color-mix(in srgb, var(--glass) 82%, transparent);
   background-image: var(--glass-sheen);
   -webkit-backdrop-filter: var(--glass-blur);

@@ -40,7 +40,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var s=document.querySelector('#work .sticker'),sr=s.getBoundingClientRect();
     var cs=getComputedStyle(d);
     return JSON.stringify({
-      edge:b.dataset.edge||null,side:b.dataset.lrdlSide||null,float:d.classList.contains('is-floating'),
+      edge:b.dataset.edge||null,side:b.dataset.lrdlSide||null,float:d.classList.contains('is-floating'),drag:d.classList.contains('is-dragging'),
       vert:d.classList.contains('is-vertical'),w:Math.round(n.width),h:Math.round(n.height),
       wrap:Math.round(wrap.width),sticker:Math.round(sr.left),lane:Math.round(s.__insetX||0),
       barH:getComputedStyle(b).getPropertyValue('--bar-h'),
@@ -53,7 +53,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const cx = baseline.box.x + Math.round(baseline.box.w / 2), cy = baseline.box.y + Math.round(baseline.box.h / 2);
   await mouse('pointerdown', cx, cy); await mouse('pointermove', cx - 18, cy - 12); await sleep(120);
   const picked = await read();
-  P('picking it up floats it', picked.float === true, picked);
+  P('picking it up puts it in hand', picked.drag === true, picked);
   P('the bar stays glass while in your hand', /\/ 0\.\d+\)$/.test(picked.bg) || /rgba\([^)]*,\s*0\.\d+\)$/.test(picked.bg), { bg: picked.bg });
   P('no ghost frame is shown', picked.zone === false, picked);
   P('the page keeps the edge layout it came from', picked.edge === 'right' && picked.side === 'right' && Math.abs(picked.sticker - baseline.sticker) <= 2, { picked, baseline });
@@ -65,7 +65,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const atLeft = await read();
   P('over the left edge the bar is the real left rail', atLeft.vert && atLeft.edge === 'left' && atLeft.side === 'left', atLeft);
   P('the page has already moved the components for the left rail', atLeft.lane > 20 && atLeft.sticker > 40, atLeft);
-  P('the floating bar still follows the pointer', atLeft.float && Math.abs((atLeft.box.x + atLeft.box.w / 2) - tx) < 90, { box: atLeft.box, pointer: [tx, ty] });
+  P('the bar follows the pointer along the edge', atLeft.drag && Math.abs((atLeft.box.y + atLeft.box.h / 2) - ty) < 90, { box: atLeft.box, pointer: [tx, ty] });
 
   await mouse('pointerup', tx, ty); await sleep(900);
   const droppedLeft = await read();
@@ -89,7 +89,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the shell travels through intermediate widths', Math.max(...ws2) - Math.min(...ws2) > 200 && new Set(ws2).size >= 4, { widths: [...new Set(ws2)].slice(0, 10) });
   P('and through intermediate heights: the aspect actually morphs', Math.max(...hs) - Math.min(...hs) > 100 && new Set(hs).size >= 4, { heights: [...new Set(hs)].slice(0, 10) });
   const shells = morph.filter((x) => x[4]).length;
-  P('the shell actually travels during the morph', shells > 0, { frames: shells });
+  P('the live bar travels during the morph', shells === 0, { frames: shells });
   P('the morph is the real bar, with no crossfade ghost', ghosts === 0, { frames: ghosts });
   P('the content is never faded', ops.every((o) => o === '1'), { ops: ops.slice(0, 5) });
   P('the page has already reserved the bottom band', parseFloat(atBottom.barH) > 20 && parseFloat(atBottom.padBottom) > 20, atBottom);

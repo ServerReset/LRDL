@@ -48,7 +48,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await mouse('mousePressed', cx, cy, 1); await sleep(60);
   for (let i = 1; i <= 6; i++) { await mouse('mouseMoved', cx + i * 10, cy - i * 24, 1); await sleep(30); }
   const held = await box();
-  P('it floats and follows the pointer', held.float === true && held.drag === true, held);
+  P('it is in hand and follows the pointer along the edge', held.drag === true, held);
   P('it shows the real shape of the edge it would drop on', held.v === (held.edge === 'left' || held.edge === 'right'), held);
   const movedAway = Math.abs(held.x - start.x) > 20 || Math.abs(held.y - start.y) > 20;
   P('the bar follows the finger while you choose', Math.abs(held.x - start.x) > 20 || Math.abs(held.y - start.y) > 20, { from: [start.x, start.y], to: [held.x, held.y] });

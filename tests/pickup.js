@@ -28,7 +28,7 @@ let fails=0;const P=(n,ok,x)=>{console.log((ok?'PASS':'FAIL')+' '+n+(x?'  '+JSON
  console.log('probe', await ev("JSON.stringify({pd:window.__pd,cls:document.querySelector('.dock').className})"));
  console.log('box',box);
  const during=await read(); console.log('during',during);
- P('picking the bar up floats it', during.floating===true, during);
+ P('picking the bar up puts it in hand', during.dragging===true, during);
  P('the page keeps the edge it would drop on', during.side==='left' && during.lane===null, during);
  P('the strip keeps its target layout while the bar is in hand', during.safe === before.safe, {before:before.safe,during:during.safe});
  P('the arrows stay visible', during.arrows==='1', during);
