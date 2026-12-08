@@ -318,6 +318,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({btn:!!btn,box:!!box,ready:!!(box&&box.classList.contains('is-ready'))})})()`));
   P('a form submit ticks the check', fsub.btn === true && fsub.box === true && fsub.ready === true, fsub);
 
+
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);
