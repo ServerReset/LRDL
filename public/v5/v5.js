@@ -1432,7 +1432,9 @@
       + " .v5-fab, .v5-dl, .v5-address, .v5-heat, .v5-swatches, .v5-menu, .v5-dropzone,"
       + " .v5-sidenote, .v5-caption, .v5-pullquote, .v5-anchor, .v5-footnotes, .v5-log,"
       + " .v5-kv, .v5-progresslist, .v5-filelist, .v5-tree, .v5-diff, .v5-otp, .v5-date,"
-      + " .v5-stepper, .v5-readingtime, .tags, .cluster";
+      + " .v5-stepper, .v5-readingtime, .tags, .cluster,"
+      + " .v5-hero .masthead, .v5-hero .display, .v5-hero .lede, .v5-hero .cluster,"
+      + " .v5-entry, .code";
     // never inside the bar or an overlay (those have their own motion), and
     // never nested: the outermost group is the one that enters
     const all = new Set([...document.querySelectorAll(sel)]
@@ -1442,16 +1444,34 @@
       return true;
     });
     if (!els.length) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      const el = e.target;
-      el.__revealed = true;
-      el.animate([
-        { opacity: 0, translate: "0 14px" },
-        { opacity: 1, translate: "0 0" },
-      ], { duration: 420, easing: "cubic-bezier(0.25, 1.12, 0.35, 1)", fill: "backwards" });
-    }), { rootMargin: "0px 0px -40px 0px" });
+    const io = new IntersectionObserver((es) => {
+      const hits = es.filter((e) => e.isIntersecting);
+      if (!hits.length) return;
+      hits.forEach((h) => io.unobserve(h.target));
+      // a batch enters in reading order, not all at once
+      hits.sort((x, y) => els.indexOf(x.target) - els.indexOf(y.target));
+      hits.forEach((h, i) => {
+        const el = h.target;
+        el.__revealed = true;
+        el.animate([
+          { opacity: 0, translate: "0 14px" },
+          { opacity: 1, translate: "0 0" },
+        ], {
+          duration: 420, delay: Math.min(i, 6) * 55, fill: "backwards",
+          easing: "cubic-bezier(0.25, 1.12, 0.35, 1)",
+        });
+        // inside a group, the small parts follow it in: swatches, avatars,
+        // badges, chips - never more than a handful
+        [...el.querySelectorAll(".swatch, .avatar, .badge, .chip, .tag, .pill")].slice(0, 8)
+          .forEach((k, j) => k.animate([
+            { opacity: 0, scale: "0.86" },
+            { opacity: 1, scale: "1" },
+          ], {
+            duration: 260, delay: 140 + Math.min(i, 6) * 55 + j * 40, fill: "backwards",
+            easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+          }));
+      });
+    }, { rootMargin: "0px 0px -40px 0px" });
     els.forEach((el) => io.observe(el));
   }
 
