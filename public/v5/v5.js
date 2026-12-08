@@ -1461,15 +1461,20 @@
           easing: "cubic-bezier(0.25, 1.12, 0.35, 1)",
         });
         // inside a group, the small parts follow it in: swatches, avatars,
-        // badges, chips - never more than a handful
-        [...el.querySelectorAll(".swatch, .avatar, .badge, .chip, .tag, .pill, tr, .list li")].slice(0, 8)
-          .forEach((k, j) => k.animate([
-            { opacity: 0, scale: "0.86" },
-            { opacity: 1, scale: "1" },
-          ], {
-            duration: 260, delay: 140 + Math.min(i, 6) * 55 + j * 40, fill: "backwards",
+        // badges, chips, rows, captions, transports, bars, dots - never more
+        // than a handful
+        const micro = ".swatch, .avatar, .badge, .chip, .tag, .pill, tr, .list li,"
+          + " .carousel-slide figcaption, .slide-transport, .bars i, .steps li, .v5-stepper > *";
+        [...el.querySelectorAll(micro)].slice(0, 8).forEach((k, j) => {
+          const grows = k.matches(".bars i");
+          k.animate(grows
+            ? [{ scale: "1 0.15" }, { scale: "1 1" }]
+            : [{ opacity: 0, scale: "0.86" }, { opacity: 1, scale: "1" }], {
+            duration: grows ? 420 : 260,
+            delay: 140 + Math.min(i, 6) * 55 + j * 40, fill: "backwards",
             easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-          }));
+          });
+        });
       });
     }, { rootMargin: "0px 0px -40px 0px" });
     els.forEach((el) => io.observe(el));

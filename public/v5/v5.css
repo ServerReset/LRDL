@@ -901,6 +901,8 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 }
 .like { position: relative; }
 .v5-lottie-inline { flex: none; }
+/* bars grow from their baseline when a group enters */
+.bars i { transform-origin: bottom center; }
 
 /* ══ a real PDF reader: pages drawn to a canvas by pdf.js ══════════════ */
 .v5-pdf {
