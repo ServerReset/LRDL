@@ -305,10 +305,19 @@
 .v5-split.give-first { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .v5-split.give-last { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 @media (max-width: 900px) { .v5-split, .v5-split.give-first, .v5-split.give-last { grid-template-columns: 1fr; } }
+/* the same decision, made by the component's own column: a split in a narrow
+   sidebar stacks even on a wide screen, and one in a wide column stays beside
+   itself on a small one. The viewport rule above is the fallback. */
+@container (max-width: 760px) {
+  .v5-split, .v5-split.give-first, .v5-split.give-last { grid-template-columns: 1fr; }
+}
 
 .v5-sidebar { display: grid; grid-template-columns: minmax(190px, 270px) minmax(0, 1fr); gap: var(--s5); align-items: start; }
 .v5-sidebar.flip { grid-template-columns: minmax(0, 1fr) minmax(190px, 270px); }
 @media (max-width: 860px) { .v5-sidebar, .v5-sidebar.flip { grid-template-columns: 1fr; } }
+@container (max-width: 700px) {
+  .v5-sidebar, .v5-sidebar.flip { grid-template-columns: 1fr; }
+}
 
 .v5-scroller {
   display: flex; gap: var(--s4); overflow-x: auto; padding: 4px 2px 14px;
