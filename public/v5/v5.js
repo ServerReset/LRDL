@@ -658,7 +658,7 @@
       + `<button class="v5-model-btn" type="button" data-model-spin aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate">${ico("M20 11a8 8 0 1 0-.7 4M20 5v6h-6")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-reset aria-label="Reset view" title="Reset view">${ico("M4 12a8 8 0 1 0 2.7-6M4 4v5h5")}</button>`
       + `</div>`
-      + `<span class="v5-model-hint" aria-hidden="true">drag · scroll</span>`
+      + `<span class="v5-model-hint" aria-hidden="true"><span class="hint-fine">drag · scroll</span><span class="hint-coarse">drag · pinch</span></span>`
       + `</div>`
       + (cap ? `<figcaption class="v5-model-cap">${esc(cap)}</figcaption>` : "")
       + `</figure>`;
@@ -994,13 +994,21 @@
     const measure = () => {
       const vw = document.documentElement.clientWidth;
       heads.forEach((h) => {
-        const r = h.getBoundingClientRect();
+        // the page column, not the head: a head that the bar dodges is
+        // shifted, and the rule should still start at the screen edge
+        const r = (h.closest(".wrap") || h).getBoundingClientRect();
         h.style.setProperty("--rule-l", Math.max(0, Math.round(r.left)) + "px");
         h.style.setProperty("--rule-r", Math.max(0, Math.round(vw - r.right)) + "px");
       });
     };
     measure();
     addEventListener("resize", measure, { passive: true });
+    // the bar can dodge a head after load (margin + max-width change), which
+    // moves the edge the rule starts from: watch the box, not just the window
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(measure);
+      heads.forEach((h) => ro.observe(h));
+    }
   }
 
   // fill the chips from the palette actually in force where they sit, so an

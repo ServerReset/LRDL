@@ -1242,7 +1242,7 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .carousel { position: relative; min-width: 0; max-width: 100%; container-type: inline-size; }
 /* an inline-size container has no intrinsic width: as a centred grid/flex
    item it would collapse to its padding. Query containers take their column. */
-.carousel, .media-player, .file-viewer, .photo-tile { width: 100%; }
+.carousel, .media-player, .file-viewer, .photo-tile, .media { width: 100%; }
 .carousel-track {
   display: flex; align-items: center; gap: 12px; overflow-x: auto;
   overscroll-behavior-x: contain;

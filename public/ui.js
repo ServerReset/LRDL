@@ -1369,8 +1369,10 @@
 
   // UI.media — framed image or an empty tinted frame for a skeleton
   UI.media = ({ src = "", alt = "", ratio = "16 / 9", caption = "", cls = "" } = {}) =>
-    `<figure class="media ${cls}" style="aspect-ratio:${esc(ratio)}" data-lrdl>
-      <div class="media-frame">${src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : ""}</div>
+    // the ratio belongs to the media itself, not to the figure: a caption
+    // adds a row under it instead of squeezing the frame
+    `<figure class="media ${cls}" data-lrdl>
+      <div class="media-frame" style="aspect-ratio:${esc(ratio)}">${src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : ""}</div>
       ${caption ? `<figcaption class="media-cap">${esc(caption)}</figcaption>` : ""}
     </figure>`;
 

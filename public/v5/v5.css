@@ -970,6 +970,11 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
   font: 700 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
   color: color-mix(in srgb, var(--ink-soft) 80%, transparent);
 }
+.v5-model-hint .hint-coarse { display: none; }
+@media (pointer: coarse) {
+  .v5-model-hint .hint-fine { display: none; }
+  .v5-model-hint .hint-coarse { display: inline; }
+}
 .v5-model-note {
   position: absolute; inset: 0; margin: 0; display: grid; place-items: center;
   font: 600 12px/1.4 var(--sans); color: var(--ink-soft); text-align: center; padding: 16px;
