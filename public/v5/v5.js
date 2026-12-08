@@ -677,7 +677,6 @@
       + `<button class="v5-model-btn" type="button" data-model-wire aria-pressed="false" aria-label="Wireframe" title="Wireframe">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9M8 5.4v13.2M16 5.4v13.2")}</button>`
       + `<a class="v5-model-btn v5-model-dl" href="${esc(src)}" download aria-label="Download the model file" title="Download STL">${ico("M12 4v12m0 0 5-5m-5 5-5-5M5 20h14")}</a>`
       + `</div>`
-      + `<button class="v5-model-btn v5-model-home" type="button" data-model-home aria-label="Home view" title="Home view">${ico("M4 11.5 12 4l8 7.5M6.5 10v9h11v-9")}</button>`
       + `<span class="v5-model-hint" aria-hidden="true"><span class="hint-fine">drag · scroll</span><span class="hint-coarse">drag · pinch</span></span>`
       + `</div>`
       + (cap ? `<figcaption class="v5-model-cap">${esc(cap)}</figcaption>` : "")
@@ -857,7 +856,6 @@
       const isoBtn = root.querySelector("[data-model-iso]");
       const projBtn = root.querySelector("[data-model-proj]");
       const wireBtn = root.querySelector("[data-model-wire]");
-      const homeBtn = root.querySelector("[data-model-home]");
       const fail = (msg) => { root.classList.add("is-error"); note.hidden = false; note.textContent = msg; };
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
       loadThree().then(async (THREE) => {
@@ -977,7 +975,7 @@
         const gl = new THREE.DirectionalLight(0xffffff, 1.8);
         gl.position.set(2, 3, 4);
         gScene.add(gl);
-        const gsize = () => Math.max(62, Math.min(92, stage.clientWidth * 0.16));
+        const gsize = () => Math.max(71, Math.min(106, stage.clientWidth * 0.184));
         const drawCube = () => {
           const s = gsize(), w = stage.clientWidth, h = stage.clientHeight;
           renderer.autoClear = false;
@@ -992,7 +990,6 @@
           renderer.setScissorTest(false);
           renderer.setViewport(0, 0, w, h);
           renderer.autoClear = true;
-          homeBtn.style.bottom = (s + 18) + "px";
         };
 
         // a view is a quaternion: any orientation is reachable
@@ -1181,7 +1178,6 @@
           wireBtn.setAttribute("aria-pressed", String(mat.wireframe));
           dirty = true; kick();
         });
-        homeBtn.addEventListener("click", reset);
         // no battery spent drawing a model that is off screen
         let onScreen = true;
         if ("IntersectionObserver" in window) {
@@ -1346,9 +1342,32 @@
     } else boxes.forEach(start);
   }
 
+  // meters and bar rows fill from zero the first time they are seen
+  function wireBarFills() {
+    const fills = document.querySelectorAll(".v5-barrow-fill, .progress > span");
+    if (!fills.length) return;
+    const grow = (el) => {
+      if (el.__grown) return;
+      el.__grown = true;
+      if (window.DS && DS.motionOff && DS.motionOff()) return;
+      if (!el.animate) return;
+      const to = getComputedStyle(el).width;
+      if (!to || to === "0px") return;
+      el.animate([{ width: "0px" }, { width: to }],
+        { duration: 520, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
+    };
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { io.unobserve(e.target); grow(e.target); }
+      }), { rootMargin: "80px" });
+      fills.forEach((f) => io.observe(f));
+    } else fills.forEach(grow);
+  }
+
   function wire() {
     wirePdf();
     wireLottie();
+    wireBarFills();
     wireModels();
     wireCarousels();
     wireRules();

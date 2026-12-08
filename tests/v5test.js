@@ -256,6 +256,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({running:n, tiles:m.querySelectorAll('.v5-pal-tile').length, items:m.querySelectorAll('.v5-pal-item').length})})()`));
   P('the palette ledger animates in on first view', palAnim.running >= 5 && palAnim.tiles === 3 && palAnim.items >= 10, palAnim);
 
+  // meters fill from zero the first time they are seen
+  const bars = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var f=document.querySelector('.v5-barrow-fill'); f.scrollIntoView({block:'center',behavior:'instant'}); await w(250);
+    var all=document.querySelectorAll('.v5-barrow-fill');
+    var g=[].filter.call(all,function(e){return e.__grown}).length;
+    return JSON.stringify({all:all.length,grown:g,width:getComputedStyle(f).width})})()`));
+  P('bar fills grow in on first view', bars.grown >= 1 && parseFloat(bars.width) > 0, bars);
+
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);

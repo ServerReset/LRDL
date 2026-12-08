@@ -55,6 +55,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     }
     var lines = Object.keys(issues).sort(function(a,b){return issues[b].length - issues[a].length}).slice(0, 40)
       .map(function(k){ return k + ' x' + issues[k].length + '  ' + JSON.stringify(issues[k].slice(0,2)) + (issues[k].__e || ''); });
+    var fig = document.querySelector('.media'); var fdet = null;
+    if (fig) {
+      var fr = fig.getBoundingClientRect();
+      fdet = { fig: [Math.round(fr.width), Math.round(fr.height), fig.clientHeight, fig.scrollHeight],
+        kids: [].map.call(fig.querySelectorAll('*'), function(k){ var r = k.getBoundingClientRect();
+          return [k.tagName + '.' + String(k.className).slice(0,14), Math.round(r.top - fr.top), Math.round(r.height), k.clientHeight, k.scrollHeight]; }).slice(0, 6) };
+    }
     var first = document.querySelectorAll('.v5-entry-demo');
     var det = [];
     for (var q = 0; q < first.length && det.length < 2; q++) {
@@ -64,7 +71,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         kids: [].map.call(d.querySelectorAll('*'), function(k){ var cs = getComputedStyle(k), r = k.getBoundingClientRect(); var dr = d.getBoundingClientRect();
           return [k.tagName + '.' + String(k.className).slice(0, 18), Math.round(r.top - dr.top), Math.round(r.height), cs.transform.slice(0,24), cs.opacity]; }).slice(0, 4) });
     }
-    return JSON.stringify({ vw: vw, n: all.length, issues: lines, det: det }, null, 1);
+    return JSON.stringify({ vw: vw, n: all.length, issues: lines, det: det, fig: fdet }, null, 1);
   })()`);
   console.log('W=' + W, PATH);
   console.log(out);
