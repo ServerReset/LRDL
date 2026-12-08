@@ -894,6 +894,12 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 }
 .v5-lottie svg { display: block; width: 100% !important; height: 100% !important; }
 .v5-lottie.is-error { border: var(--line) dashed color-mix(in srgb, var(--ink) 35%, transparent); border-radius: var(--r2); }
+/* a one-shot animation over the control that caused it */
+.v5-lottie-burst {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  pointer-events: none; z-index: 3;
+}
+.like { position: relative; }
 
 /* ══ a real PDF reader: pages drawn to a canvas by pdf.js ══════════════ */
 .v5-pdf {

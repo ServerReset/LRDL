@@ -1316,30 +1316,77 @@
     return lottieLib;
   }
 
+  // one box, one animation: the lazy viewers and the one-shot bursts share it
+  function playLottie(box, { loop = true, once = false } = {}) {
+    if (!box || box.__lottie) return null;
+    box.__lottie = true;
+    const src = box.getAttribute("data-src");
+    const autoplay = !(window.DS && DS.motionOff && DS.motionOff());
+    return Promise.all([loadLottie(), fetch(src).then((r) => r.json())])
+      .then(([lottie, animationData]) => {
+        const anim = lottie.loadAnimation({ container: box, renderer: "svg", loop, autoplay, animationData });
+        box.__anim = anim;
+        box.classList.add("is-ready");
+        if (once) {
+          const drop = () => { try { anim.destroy(); } catch (_) {} box.remove(); };
+          anim.addEventListener("complete", drop);
+          setTimeout(() => { if (box.isConnected) drop(); }, 2600);
+        }
+        return anim;
+      })
+      .catch(() => box.classList.add("is-error"));
+  }
+
   function wireLottie() {
     const boxes = document.querySelectorAll("[data-lottie]");
     if (!boxes.length) return;
-    const start = (box) => {
-      if (box.__lottie) return;
-      box.__lottie = true;
-      const src = box.getAttribute("data-src");
-      Promise.all([loadLottie(), fetch(src).then((r) => r.json())])
-        .then(([lottie, animationData]) => {
-          box.__anim = lottie.loadAnimation({
-            container: box, renderer: "svg", loop: true,
-            autoplay: !(window.DS && DS.motionOff && DS.motionOff()),
-            animationData,
-          });
-          box.classList.add("is-ready");
-        })
-        .catch(() => box.classList.add("is-error"));
-    };
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting) { io.unobserve(e.target); start(e.target); }
+        if (e.isIntersecting) { io.unobserve(e.target); playLottie(e.target); }
       }), { rootMargin: "200px" });
       boxes.forEach((b) => io.observe(b));
-    } else boxes.forEach(start);
+    } else boxes.forEach((b) => playLottie(b));
+  }
+
+  // the shipped animations on the components that mean them: a heart when a
+  // like turns on, a check when a toast says something worked
+  function wireLottieMoments() {
+    const burst = (host, name, size) => {
+      if (!host || !host.appendChild) return;
+      if (window.DS && DS.motionOff && DS.motionOff()) return;
+      const box = document.createElement("span");
+      box.className = "v5-lottie v5-lottie-burst";
+      box.setAttribute("data-src", LOTTIE_NAMES[name]);
+      box.setAttribute("aria-hidden", "true");
+      box.style.setProperty("--size", size);
+      host.appendChild(box);
+      playLottie(box, { loop: false, once: true });
+    };
+    document.addEventListener("click", (e) => {
+      const like = e.target.closest && e.target.closest(".like");
+      if (!like) return;
+      const on = like.classList.contains("is-on") || like.classList.contains("active")
+        || like.getAttribute("aria-pressed") === "true";
+      if (on) burst(like, "heart", "54px");
+    });
+    const check = (toast) => {
+      if (!toast || toast.__check || toast.hasAttribute("data-lottie")) return;
+      if (toast.matches(".tone-bad, .bad, .error, [data-tone=bad]")) return;
+      toast.__check = true;
+      const box = document.createElement("span");
+      box.className = "v5-lottie";
+      box.setAttribute("data-src", LOTTIE_NAMES.check);
+      box.setAttribute("aria-hidden", "true");
+      box.style.setProperty("--size", "18px");
+      toast.prepend(box);
+      playLottie(box);
+    };
+    document.querySelectorAll(".toast").forEach(check);
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+      if (n.nodeType !== 1) return;
+      if (n.matches && n.matches(".toast")) check(n);
+      else if (n.querySelectorAll) n.querySelectorAll(".toast").forEach(check);
+    }))).observe(document.body, { childList: true, subtree: true });
   }
 
   // meters and bar rows fill from zero the first time they are seen
@@ -1367,6 +1414,7 @@
   function wire() {
     wirePdf();
     wireLottie();
+    wireLottieMoments();
     wireBarFills();
     wireModels();
     wireCarousels();

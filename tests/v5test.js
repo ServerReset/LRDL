@@ -264,6 +264,19 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({all:all.length,grown:g,width:getComputedStyle(f).width})})()`));
   P('bar fills grow in on first view', bars.grown >= 1 && parseFloat(bars.width) > 0, bars);
 
+  // the shipped animations on the moments: a like bursts a heart, a toast ticks
+  const moments = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var like=document.querySelector('.like');
+    like.click(); await w(800);
+    var burst=like.querySelector('.v5-lottie-burst');
+    var burstReady=!!(burst&&burst.classList.contains('is-ready'));
+    await w(2800);
+    var gone=!like.querySelector('.v5-lottie-burst');
+    var tb=document.querySelector('[data-toast]'); if(tb) tb.click(); await w(1000);
+    var t=document.querySelector('.toast .v5-lottie');
+    return JSON.stringify({burst:burstReady,gone:gone,toast:!!(t&&t.classList.contains('is-ready'))})})()`));
+  P('a like bursts the heart and a toast ticks the check', moments.burst && moments.gone && moments.toast, moments);
+
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);
