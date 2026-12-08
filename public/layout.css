@@ -39,7 +39,7 @@
 .section-head .kicker {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 0; background: none; color: var(--rust-ink, var(--rust));
-  font: 800 9.5px/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase;
+  font: 800 10px/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase;
 }
 .section-head .kicker::before { content: ""; width: 26px; height: 2px; background: var(--rust); }
 .section-head .h2 { width: 100%; font-size: clamp(30px, min(3.4vw, 4.2cqi), 50px); margin-top: 8px; }
@@ -224,7 +224,7 @@
   margin: 0 0 6px; padding-top: 2px;
 }
 .group-no {
-  font: 800 9.5px/1 var(--sans); letter-spacing: 0.12em;
+  font: 800 10px/1 var(--sans); letter-spacing: 0.12em;
   color: var(--rust); font-variant-numeric: tabular-nums;
   min-width: 22px; padding-top: 2px;
 }
@@ -232,7 +232,7 @@
 .group-title { margin: 0; font-size: clamp(23px, 2.3vw, 28px); }
 .group-rule { flex: 1 1 auto; height: 2px; background: color-mix(in srgb, var(--ink) 15%, transparent); align-self: center; }
 .group-meta {
-  font: 800 8.5px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
+  font: 800 10px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--ink-soft); white-space: nowrap; padding-top: 2px;
 }
 .group-lead { margin: 0 0 18px 34px; max-width: 60ch; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }

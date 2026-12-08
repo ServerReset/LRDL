@@ -622,9 +622,11 @@
     const dy = t.top + t.height / 2 - (p.top + p.height / 2);
     const sx = Math.max(0.15, Math.min(1, t.width / p.width));
     const sy = Math.max(0.15, Math.min(1, t.height / p.height));
+    const from = getComputedStyle(trigger).borderRadius;
+    const to = getComputedStyle(panel).borderRadius;
     panel.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.35, borderRadius: "999px" },
-      { transform: "none", opacity: 1, borderRadius: getComputedStyle(panel).borderRadius },
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.25, borderRadius: from },
+      { transform: "none", opacity: 1, borderRadius: to },
     ], { duration: 320, easing: "cubic-bezier(0.26, 1.08, 0.38, 1)" });
   }
 
@@ -748,8 +750,10 @@
         const r = el.parentElement.getBoundingClientRect();
         const side = el.getAttribute("data-side") === "left" ? "left" : "right";
         const room = side === "left" ? r.left : vw - r.right;
-        // never bleed under the rail itself
-        el.style.setProperty("--edge-bleed", Math.max(0, Math.round(vertical && edge === side ? 0 : room)) + "px");
+        // the image runs rail-to-screen only when a rail stands opposite it;
+        // otherwise it stays in its column (never bleed under the rail)
+        const bleed = vertical && edge !== side ? room : 0;
+        el.style.setProperty("--edge-bleed", Math.max(0, Math.round(bleed)) + "px");
       });
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(measure); };
