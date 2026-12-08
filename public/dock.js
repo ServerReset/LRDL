@@ -151,7 +151,7 @@
       : esc(brand.icon || (brand.text ? brand.text.slice(0, 1) : ""));
     const brandHTML = (brand.logo || brand.icon || brand.text)
       ? `<a class="dock-brand" href="${esc(brand.href || "#")}" aria-label="${esc(brand.label || brand.text || "Home")}">`
-        + `<span class="dock-brand-mark" aria-hidden="true">${brandMark}</span>`
+        + `<span class="dock-brand-mark${brand.logo ? " has-logo" : ""}" aria-hidden="true">${brandMark}</span>`
         + (brand.text ? `<span class="dock-brand-text">${esc(brand.text)}</span>` : "")
         + `</a>`
       : "";
@@ -1501,7 +1501,9 @@
         ], { duration: 320, easing: M.soft, fill: "both" });
         // the shell grows first; the card's own blocks arrive once it has
         // landed, so nothing is ever shown as a clipped slice of text
-        settledTimer = setTimeout(() => nav.classList.add("is-settled", "is-shown"), 240);
+        // the content starts arriving while the shell is still growing: a
+        // 240ms wait made the open read as empty box → full box → text
+        settledTimer = setTimeout(() => nav.classList.add("is-settled", "is-shown"), 130);
         if (mode === "outline") {
           outlineTimer = setTimeout(() => { markCurrent(); updateEdgeFades(); }, 360);
         }

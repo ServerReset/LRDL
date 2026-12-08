@@ -41,6 +41,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       if (!inScroller(el) && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) add('clipped-x', el, [Math.round(el.clientWidth), Math.round(el.scrollWidth)]);
       // off the right edge
       if (r.right > vw + 2 && !inScroller(el)) add('off-right', el, [Math.round(r.left), Math.round(r.right), vw]);
+      // a box with no rounding at all
+      if (r.width > 24 && r.height > 14 && cs.borderRadius === '0px' && !el.closest('.marquee, .dock, svg') &&
+          (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0)) add('sharp', el, [Math.round(r.width), Math.round(r.height), cs.backgroundColor]);
       // tiny type
       var fs = parseFloat(cs.fontSize);
       if (fs && fs < 10 && el.textContent.trim()) add('tiny-text', el, cs.fontSize);

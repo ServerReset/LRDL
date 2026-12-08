@@ -52,6 +52,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     islandPapers:[].slice.call(document.querySelectorAll('[data-palette] .panel')).map(function(e){return getComputedStyle(e).backgroundColor}).filter(function(v,i,arr){return arr.indexOf(v)===i}).length,
     favicon:(document.querySelector('link[rel=icon]')||{}).href, pdf:a.querySelectorAll('.v5-pdf canvas').length,
     wrap:a.querySelectorAll('.v5-carousel-wrap').length, wrapFloat:(function(){var e=a.querySelector('.v5-carousel-wrap');return e?getComputedStyle(e).float:''})(),
+    bleed:(function(){var c=a.querySelector('.carousel.is-bleed');if(!c)return null;var r=c.getBoundingClientRect();return [Math.round(r.left),Math.round(r.right),document.documentElement.clientWidth]})(),
     brand:document.querySelectorAll('.dock-brand').length, brandLogo:document.querySelectorAll('.dock-brand-mark img').length,
     brandText:(document.querySelector('.dock-brand-text')||{}).textContent,
     logo:a.querySelectorAll('.v5-logo').length, posts:a.querySelectorAll('.v5-post').length, events:a.querySelectorAll('.v5-event').length,
@@ -96,6 +97,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the page has its favicon', /favicon\.svg$/.test(st.favicon || ''), st.favicon);
   P('the PDF reader is a canvas, not an embed', st.pdf >= 1, st.pdf);
   P('the wrapping carousel floats in the prose', st.wrap === 1 && st.wrapFloat === 'right', { wrap: st.wrap, float: st.wrapFloat });
+  P('the media strip runs edge to edge', !!st.bleed && st.bleed[0] <= 1 && st.bleed[1] >= st.bleed[2] - 1, st.bleed);
   // the reader really renders pages: wait for page 1, then turn to page 2
   const pdf = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var root=document.querySelector('[data-pdf]');if(!root)return JSON.stringify({none:true});

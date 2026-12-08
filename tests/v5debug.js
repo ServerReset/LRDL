@@ -55,7 +55,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       brand:Math.round((d.querySelector('.dock-brand')||{getBoundingClientRect:function(){return{width:-1}}}).getBoundingClientRect().width)})})()`));
   console.log('axe', await ev(`axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } }).then(function(r){ return JSON.stringify(r.violations.map(function(v){ return v.nodes.map(function(n){ return { t: n.target, d: n.any[0] && n.any[0].data }; }); })); })`));
   if (SCROLL) { await ev(`document.querySelector('${SCROLL}').scrollIntoView()`); await sleep(800); }
-  const shot = await send('Page.captureScreenshot', { format: 'png' });
+  var shotParams = { format: 'png' };
+  if (process.env.CLIP) {
+    var clip = JSON.parse(await ev(`(function(){var d=document.querySelector('.dock');if(!d)return 'null';var r=d.getBoundingClientRect();
+      return JSON.stringify({x:Math.max(0,r.left-10),y:Math.max(0,r.top-10),width:Math.min(innerWidth,r.width+20),height:Math.min(innerHeight,r.height+20),scale:2})})()`));
+    if (clip) shotParams.clip = clip;
+  }
+  const shot = await send('Page.captureScreenshot', shotParams);
   fs.writeFileSync(OUT, Buffer.from(shot.data, 'base64'));
   console.log('errs', errs);
   ws.close(); chrome.kill(); process.exit(0);

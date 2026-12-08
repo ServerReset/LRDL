@@ -1396,6 +1396,9 @@ body:not([data-lrdl-lane]) .carousel.is-bleed {
   margin-left: calc(-1 * var(--bl, 0px));
   margin-right: calc(-1 * var(--br, 0px));
   max-width: none;
+  /* auto, not 100%: the negative margins are what stretch the strip to the
+     viewport edges (a fixed 100% width would stop at the column) */
+  width: auto;
 }
 body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
   padding-left: max(var(--bl, 0px), 14px);
@@ -1571,7 +1574,7 @@ html.no-motion .media-player.is-playing .mp-eq i { animation: none; }
 .fv-page.is-image { padding: 0; background: none; border: 0; }
 .fv-page.is-image img { width: 100%; height: auto; max-height: 300px; object-fit: contain; display: block; border-radius: 12px; }
 .fv-page.is-frame { padding: 0; }
-.fv-page.is-frame iframe { width: 100%; height: 220px; border: 0; display: block; background: var(--paper); }
+.fv-page.is-frame iframe { width: 100%; height: 220px; border: 0; display: block; background: var(--paper); border-radius: 10px; }
 .fv-page.is-audio { padding: 8px; }
 .fv-page.is-audio audio { width: 100%; display: block; accent-color: var(--ink); }
 .fv-page.is-blank { display: flex; align-items: center; gap: 10px; padding: 18px 12px; color: var(--ink-soft); }

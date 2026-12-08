@@ -143,9 +143,11 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
   border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright);
   font: 800 15px/1 var(--serif);
 }
-/* the favicon is a rounded square: contain it inside the circle instead of
-   cropping its corners */
+/* the favicon is already a rounded-square logo: show it as itself - no
+   circle, border or tint behind it - just its own shape at the rail size */
+.dock-brand-mark.has-logo { border: 0; background: none; border-radius: 9px; }
 .dock-brand-mark img { width: 100%; height: 100%; object-fit: contain; padding: 2px; display: block; }
+.dock-brand-mark.has-logo img { padding: 0; }
 .dock-brand-text {
   font: 800 15px/1 var(--serif); letter-spacing: -0.01em; white-space: nowrap;
   overflow: hidden; max-width: 150px;
@@ -351,7 +353,8 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
 /* during the close it stays readable for the first beat, then fades */
 .dock.is-expanded.is-closing .dock-card { opacity: 1; transform: none; }
 .dock.is-expanded.is-settled.is-closing .dock-card {
-  opacity: 0; transition: opacity 0.12s var(--ease);
+  /* fade across the whole collapse, so the shrinking shell is never empty */
+  opacity: 0; transition: opacity 0.2s var(--ease);
 }
 
 /* The card is laid out once at its final size and clipped by the animating
@@ -362,8 +365,8 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
   width: var(--card-w, 360px); height: var(--card-h, 480px);
   display: none; overflow: auto; overscroll-behavior: contain;
   padding: 0;
-  opacity: 0; transform: translateY(10px) scale(0.99);
-  transition: opacity 0.18s var(--ease), transform 0.4s var(--spring);
+  opacity: 0; transform: none;
+  transition: opacity 0.18s var(--ease);
   -webkit-overflow-scrolling: touch;
 }
 .dock-card[hidden] { display: none !important; }
