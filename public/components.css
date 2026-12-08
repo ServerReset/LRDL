@@ -1257,7 +1257,9 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .carousel-slide {
   --h: var(--car-h, clamp(210px, 34vh, 400px));
   flex: 0 0 auto;
-  width: min(calc(var(--h) * var(--ar, 1.6)), var(--safe-w, 86vw));
+  /* the photo may run under a side rail; only its caption keeps the safe
+     column (see figcaption below), so the strip is edge to edge */
+  width: min(calc(var(--h) * var(--ar, 1.6)), calc(100vw - 12px));
   height: auto;
   aspect-ratio: var(--ar, 1.6);
   margin: 0; position: relative; overflow: hidden;
@@ -1270,7 +1272,9 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .carousel-slide figcaption {
   position: absolute; inset: auto 0 0 0; display: grid; gap: 2px;
-  padding: 34px 14px 12px; color: var(--paper);
+  /* text is the part that must never hide under the bar */
+  padding: 34px calc(14px + var(--safe-r, 0px)) 12px calc(14px + var(--safe-l, 0px));
+  color: var(--paper);
   background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ink) 60%, transparent));
 }
 .carousel-slide figcaption b { font: 700 14px/1.2 var(--sans); }
@@ -1403,8 +1407,9 @@ body:not([data-lrdl-lane]) .carousel.is-bleed {
 body:not([data-lrdl-lane]) .carousel.is-bleed .carousel-track {
   padding-left: max(var(--bl, 0px), 14px);
   padding-right: max(var(--br, 0px), 14px);
-  /* snapping happens in the safe column, not at the viewport edge */
-  scroll-padding-inline: max(var(--safe-l, 0px), 14px) max(var(--safe-r, 0px), 14px);
+  /* snap at the page edge: the photo runs under a side rail, the caption
+     inside it keeps the safe column */
+  scroll-padding-inline: max(var(--bl, 0px), 14px) max(var(--br, 0px), 14px);
 }
 /* the strip pulls in and out with the bar, and the slides follow it */
 @property --bl { syntax: "<length>"; inherits: true; initial-value: 0px; }

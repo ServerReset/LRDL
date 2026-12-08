@@ -20,10 +20,21 @@
   row-gap: 8px;
   align-items: start;
   padding: clamp(14px, 1.6vw, 20px) 0 clamp(18px, 2vw, 26px);
-  border-top: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
+  border-top: 2px solid transparent;   /* the rule is drawn full width */
+  border-bottom: 2px solid transparent;
   margin-bottom: clamp(22px, 2.4vw, 34px);
+  position: relative;
 }
+/* The chapter rules are the page's, not the column's: they run edge to edge
+   and pass under a floating bar. The gutters are measured (v5 wireRules), so
+   the line is exact even beside a rail or a sticky column. */
+.section-head::before, .section-head::after {
+  content: ""; position: absolute; height: 2px; background: var(--ink);
+  left: calc(-1 * var(--rule-l, 0px)); right: calc(-1 * var(--rule-r, 0px));
+  pointer-events: none;
+}
+.section-head::before { top: -2px; }
+.section-head::after { bottom: -2px; }
 .section-no {
   grid-row: 1 / span 3;
   font-family: var(--serif);

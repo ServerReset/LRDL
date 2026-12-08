@@ -765,9 +765,29 @@
     addEventListener("resize", schedule, { passive: true });
   }
 
+  // the chapter rules reach the page edges: the bar floats over them, so a
+  // line that stops at the column looks like a stray stroke under the rail
+  function wireRules() {
+    const heads = [...document.querySelectorAll(".section-head")]
+      // a section shown inside a demo cell keeps its column-width rule
+      .filter((h) => !h.closest(".v5-entry, .demo, .panel"));
+    if (!heads.length) return;
+    const measure = () => {
+      const vw = document.documentElement.clientWidth;
+      heads.forEach((h) => {
+        const r = h.getBoundingClientRect();
+        h.style.setProperty("--rule-l", Math.max(0, Math.round(r.left)) + "px");
+        h.style.setProperty("--rule-r", Math.max(0, Math.round(vw - r.right)) + "px");
+      });
+    };
+    measure();
+    addEventListener("resize", measure, { passive: true });
+  }
+
   function wire() {
     wirePdf();
     wireCarousels();
+    wireRules();
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
     if (UI.wireMarquee) { try { UI.wireMarquee(); } catch (_) {} }
     if (UI.wireCounter) { try { UI.wireCounter(); } catch (_) {} }
