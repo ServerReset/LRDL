@@ -821,6 +821,7 @@
   function wireModels() {
     const roots = document.querySelectorAll("[data-model]");
     if (!roots.length) return;
+    const still = window.DS && DS.motionOff && DS.motionOff();
     const start = (root) => {
       if (root.__model) return;
       root.__model = true;
@@ -833,10 +834,25 @@
       const fail = (msg) => { root.classList.add("is-error"); note.hidden = false; note.textContent = msg; };
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
       loadThree().then(async (THREE) => {
+        // bytes, with a progress count when the server sends a length
         const res = await fetch(src);
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const pos = stlPositions(await res.arrayBuffer());
+        const total = Number(res.headers.get("content-length")) || 0;
+        const chunks = [];
+        let got = 0;
+        if (res.body && res.body.getReader) {
+          const reader = res.body.getReader();
+          for (;;) {
+            const step = await reader.read();
+            if (step.done) break;
+            chunks.push(step.value);
+            got += step.value.length;
+            if (total) note.textContent = "Loading model… " + Math.round((got / total) * 100) + "%";
+          }
+        } else chunks.push(new Uint8Array(await res.arrayBuffer()));
+        const pos = stlPositions(await new Blob(chunks).arrayBuffer());
         if (!pos.length) throw new Error("no triangles");
+
         const geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
         geo.computeVertexNormals();
@@ -844,54 +860,95 @@
         const bb = geo.boundingBox, ctr = new THREE.Vector3(), size = new THREE.Vector3();
         bb.getCenter(ctr); bb.getSize(size);
         geo.translate(-ctr.x, -ctr.y, -ctr.z);
-        const R = Math.max(size.x, size.y, size.z) / 2;
+        const R = Math.max(size.x, size.y, size.z) / 2 || 1;
 
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(34, 1, R * 0.05, R * 60);
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x3c3c4c, 2.2));
-        const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(1.4, 1.8, 1.2); scene.add(key);
-        const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(-1.6, 0.6, -1.4); scene.add(rim);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x3c3c4c, 1.9));
+        const key = new THREE.DirectionalLight(0xffffff, 2.6);
+        key.position.set(1.4, 2.2, 1.2);
+        key.castShadow = true;
+        key.shadow.mapSize.set(1024, 1024);
+        Object.assign(key.shadow.camera, { left: -R * 1.7, right: R * 1.7, top: R * 1.7, bottom: -R * 1.7, near: R * 0.1, far: R * 14 });
+        key.shadow.camera.updateProjectionMatrix();
+        scene.add(key);
+        const rim = new THREE.DirectionalLight(0xffffff, 1.1);
+        rim.position.set(-1.6, 0.8, -1.4);
+        scene.add(rim);
+
         const mat = new THREE.MeshStandardMaterial({
           color: new THREE.Color(tok("--accent", "#3fae8c")),
-          roughness: 0.42, metalness: 0.18,
+          roughness: 0.46, metalness: 0.12,
         });
-        scene.add(new THREE.Mesh(geo, mat));
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        scene.add(mesh);
 
-        const home = { th: 0.55, ph: 1.22, d: R * 4.0 };
-        const still = window.DS && DS.motionOff && DS.motionOff();
-        let th = home.th, ph = home.ph, d = home.d;
+        // soft contact shadow: the model reads as an object, not a sticker
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(R * 12, R * 12),
+          new THREE.ShadowMaterial({ opacity: 0.16 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -size.y / 2 - R * 0.015;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        const home = { th: 0.55, ph: 1.18 };
+        let th = home.th, ph = home.ph, zoom = 1, base = 0;
         let spin = root.getAttribute("data-spin") === "1" && !still;
-        let raf = 0, dirty = true;
+        let raf = 0, dirty = true, vth = 0, vph = 0;
+        // fit the whole model: vertical fov, or the horizontal one on wide stages
+        const fitBase = () => {
+          const fv = camera.fov * Math.PI / 180;
+          const fh = 2 * Math.atan(Math.tan(fv / 2) * camera.aspect);
+          base = R / Math.sin(Math.min(fv, fh) / 2) * 1.12;
+        };
         const place = () => {
+          const d = base * zoom;
           camera.position.set(d * Math.sin(ph) * Math.sin(th), d * Math.cos(ph), d * Math.sin(ph) * Math.cos(th));
           camera.lookAt(0, 0, 0);
         };
+        const moving = () => spin || Math.abs(vth) > 1e-4 || Math.abs(vph) > 1e-4;
         const frame = () => {
           raf = 0;
           if (spin) { th += 0.006; dirty = true; }
+          if (Math.abs(vth) > 1e-4 || Math.abs(vph) > 1e-4) {
+            th += vth;
+            ph = Math.min(1.5, Math.max(0.08, ph + vph));
+            vth *= 0.93; vph *= 0.93;
+            dirty = true;
+          }
           if (dirty) { dirty = false; place(); renderer.render(scene, camera); }
-          if (spin) raf = requestAnimationFrame(frame);
+          if (moving()) raf = requestAnimationFrame(frame);
         };
         const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-        const fit = () => {
+        const resize = () => {
           const w = stage.clientWidth, h = stage.clientHeight;
           if (!w || !h) return;
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
+          fitBase();
           dirty = true; kick();
         };
-        if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
-        fit();
+        if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
+        resize();
 
+        const reset = () => { th = home.th; ph = home.ph; zoom = 1; vth = vph = 0; dirty = true; kick(); };
         const pointers = new Map();
         let pinch = 0;
         canvas.addEventListener("pointerdown", (e) => {
           canvas.setPointerCapture(e.pointerId);
           pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           root.classList.add("is-grabbing");
+          vth = vph = 0;
           if (pointers.size === 2) { const [p, q] = [...pointers.values()]; pinch = Math.hypot(p.x - q.x, p.y - q.y); }
         });
         canvas.addEventListener("pointermove", (e) => {
@@ -902,11 +959,13 @@
           if (pointers.size === 2) {
             const [q, w] = [...pointers.values()];
             const gap = Math.hypot(q.x - w.x, q.y - w.y);
-            if (pinch && gap) d = Math.min(R * 14, Math.max(R * 1.4, d * (pinch / gap)));
+            if (pinch && gap) zoom = Math.min(3, Math.max(0.45, zoom * (pinch / gap)));
             pinch = gap;
           } else {
             th -= dx * 0.0085;
-            ph = Math.min(Math.PI - 0.06, Math.max(0.06, ph - dy * 0.0085));
+            ph = Math.min(1.5, Math.max(0.08, ph - dy * 0.0085));
+            vth = -dx * 0.0085 * 0.55;
+            vph = -dy * 0.0085 * 0.55;
           }
           dirty = true; kick();
         });
@@ -919,17 +978,18 @@
         canvas.addEventListener("pointercancel", lift);
         canvas.addEventListener("wheel", (e) => {
           e.preventDefault();
-          d = Math.min(R * 14, Math.max(R * 1.4, d * (1 + Math.sign(e.deltaY) * 0.09)));
+          zoom = Math.min(3, Math.max(0.45, zoom * (1 + Math.sign(e.deltaY) * 0.1)));
           dirty = true; kick();
         }, { passive: false });
+        canvas.addEventListener("dblclick", reset);
         canvas.addEventListener("keydown", (e) => {
-          const step = 0.12;
+          const step = 0.1;
           if (e.key === "ArrowLeft") th -= step;
           else if (e.key === "ArrowRight") th += step;
-          else if (e.key === "ArrowUp") ph = Math.max(0.06, ph - step);
-          else if (e.key === "ArrowDown") ph = Math.min(Math.PI - 0.06, ph + step);
-          else if (e.key === "+" || e.key === "=") d = Math.max(R * 1.4, d * 0.9);
-          else if (e.key === "-" || e.key === "_") d = Math.min(R * 14, d * 1.1);
+          else if (e.key === "ArrowUp") ph = Math.max(0.08, ph - step);
+          else if (e.key === "ArrowDown") ph = Math.min(1.5, ph + step);
+          else if (e.key === "+" || e.key === "=") zoom = Math.max(0.45, zoom * 0.9);
+          else if (e.key === "-" || e.key === "_") zoom = Math.min(3, zoom * 1.1);
           else return;
           e.preventDefault(); dirty = true; kick();
         });
@@ -939,7 +999,7 @@
           root.classList.toggle("is-spinning", spin);
           kick();
         });
-        resetBtn.addEventListener("click", () => { th = home.th; ph = home.ph; d = home.d; dirty = true; kick(); });
+        resetBtn.addEventListener("click", reset);
         if (spin) { spinBtn.setAttribute("aria-pressed", "true"); root.classList.add("is-spinning"); }
         note.hidden = true;
         root.classList.add("is-ready");
