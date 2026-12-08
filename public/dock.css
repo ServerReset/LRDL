@@ -153,12 +153,15 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
   overflow: hidden; max-width: 150px;
   transition: max-width 0.3s var(--bounce-soft), margin 0.3s var(--bounce-soft);
 }
-/* in the rail the brand is a rail item: same 40px square, same centre line */
+/* in the rail the brand is a rail item: same 40px square, same centre line.
+   The name is gone entirely (not just zero-width), or its gap pushes the
+   mark half a gap off the centre the other items share. */
 .dock.is-vertical .dock-brand {
   width: var(--dock-item, 40px); height: var(--dock-item, 40px);
-  padding: 0; margin: 0 auto; justify-content: center;
+  padding: 0; margin: 0 auto; justify-content: center; gap: 0;
 }
-.dock.is-vertical .dock-brand-mark { width: 30px; height: 30px; }
+.dock.is-vertical .dock-brand-text { display: none; }
+.dock.is-vertical .dock-brand-mark { width: 26px; height: 26px; }
 .dock.is-vertical .dock-brand-text,
 .dock.is-condensed .dock-brand-text,
 .dock.is-bare .dock-brand-text { max-width: 0; }

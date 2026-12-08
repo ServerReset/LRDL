@@ -57,6 +57,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     return JSON.stringify({cls:d.className,w:Math.round(r.width),h:Math.round(r.height),vw:innerWidth,
       links:d.querySelectorAll('.dock-link').length,subs:d.querySelectorAll('.dock-sub').length,
       brand:Math.round((d.querySelector('.dock-brand')||{getBoundingClientRect:function(){return{width:-1}}}).getBoundingClientRect().width)})})()`));
+  console.log('brandalign', await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    window.__dock.place('left'); await w(1300);
+    var mid=function(el){var r=el.getBoundingClientRect();return [Math.round(r.left+r.width/2),Math.round(r.width)]};
+    var mark=document.querySelector('.dock-brand-mark'), brand=document.querySelector('.dock-brand');
+    var link=document.querySelector('.dock-link'), gear=document.querySelector('.dock-gear');
+    var txt=document.querySelector('.dock-brand-text');
+    return JSON.stringify({mark:mark?mid(mark):null,brand:brand?mid(brand):null,link:link?mid(link):null,gear:gear?mid(gear):null,
+      txt:txt?getComputedStyle(txt).maxWidth:null,gap:brand?getComputedStyle(brand).gap:null,
+      markBorder:mark?getComputedStyle(mark).borderTopWidth:null,markBg:mark?getComputedStyle(mark).backgroundColor:null,
+      img:mark&&mark.querySelector('img')?[Math.round(mark.querySelector('img').getBoundingClientRect().width),mark.querySelector('img').getAttribute('src')]:null})})()`));
   console.log('axe', await ev(`axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } }).then(function(r){ return JSON.stringify(r.violations.map(function(v){ return v.nodes.map(function(n){ return { t: n.target, d: n.any[0] && n.any[0].data }; }); })); })`));
   if (SCROLL) { await ev(`document.querySelector('${SCROLL}').scrollIntoView()`); await sleep(800); }
   var shotParams = { format: 'png' };
