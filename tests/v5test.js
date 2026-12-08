@@ -54,6 +54,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     wrap:a.querySelectorAll('.v5-carousel-wrap').length, wrapFloat:(function(){var e=a.querySelector('.v5-carousel-wrap');return e?getComputedStyle(e).float:''})(),
     bleed:(function(){var c=a.querySelector('.carousel.is-bleed');if(!c)return null;var r=c.getBoundingClientRect();return [Math.round(r.left),Math.round(r.right),document.documentElement.clientWidth]})(),
     brand:document.querySelectorAll('.dock-brand').length, brandLogo:document.querySelectorAll('.dock-brand-mark img').length,
+    brandMarkBorder:(function(){var m=document.querySelector('.dock-brand-mark');return m?getComputedStyle(m).borderTopWidth+'|'+getComputedStyle(m).backgroundImage+'|'+getComputedStyle(m).backgroundColor:''})(),
     brandText:(document.querySelector('.dock-brand-text')||{}).textContent,
     logo:a.querySelectorAll('.v5-logo').length, posts:a.querySelectorAll('.v5-post').length, events:a.querySelectorAll('.v5-event').length,
     team:a.querySelectorAll('.v5-team').length, faq:a.querySelectorAll('.v5-faq').length, nl:a.querySelectorAll('.v5-newsletter').length,
@@ -111,6 +112,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({ready:root.classList.contains('is-ready'),first:first,second:second,w:w1,h:h1})})()`));
   P('the PDF reader draws real pages', pdf.ready === true && pdf.first === '1 / 3' && pdf.second === '2 / 3' && pdf.w > 100 && pdf.h > 100, pdf);
   P('the bar has a brand slot with the logo', st.brand === 1 && st.brandLogo === 1 && st.brandText === 'LRDL', { brand: st.brand, logo: st.brandLogo, text: st.brandText });
+  P('the logo wears no extra circle chrome', /^0px\|none\|/.test(st.brandMarkBorder), st.brandMarkBorder);
   P('the page patterns render', st.logo === 1 && st.posts === 2 && st.events === 2 && st.team === 1 && st.faq === 1 && st.nl === 1 && st.signin === 1 && st.statband === 1 && st.timeago !== '--', { logo: st.logo, posts: st.posts, events: st.events, team: st.team, faq: st.faq, nl: st.nl, signin: st.signin, statband: st.statband, timeago: st.timeago });
   P('the page furniture renders', st.skip === 1 && st.glow === 1 && st.json === 1 && st.colors === 1 && st.copyfield === 1, { skip: st.skip, glow: st.glow, json: st.json, colors: st.colors, sheet: st.sheet, copyfield: st.copyfield });
   P('the data parts render', st.filelist === 1 && st.log === 1 && st.kv >= 2 && st.progresslist >= 4 && st.testimonial === 1 && st.contact === 1, { filelist: st.filelist, log: st.log, kv: st.kv, progresslist: st.progresslist, testimonial: st.testimonial, contact: st.contact });
@@ -241,6 +243,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     document.querySelector('[data-palette-id="default"]').click();await w(200);
     return JSON.stringify({before:before,after:after,attr:attr,reset:document.documentElement.getAttribute('data-palette'),back:paper()})})()`));
   P('the palette switch re-skins the page', pal.after !== pal.before && pal.attr === 'sunset' && pal.reset === null && pal.back === pal.before, pal);
+
+  // the page's last section is clear of the floating bar
+  const bottom = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}); await w(500);
+    var s=[].slice.call(document.querySelectorAll('.v5-page .section')).pop();
+    var d=document.querySelector('.dock');
+    return JSON.stringify({sec:Math.round(s.getBoundingClientRect().bottom), bar:Math.round(d.getBoundingClientRect().top), vh:innerHeight})})()`));
+  P('the last section clears the bar', bottom.sec <= bottom.bar - 8, bottom);
 
   // the brand slot keeps the logo when the bar becomes a rail
   const brandRail = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));window.__dock.place('left');await w(1000);
