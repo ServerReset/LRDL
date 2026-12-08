@@ -228,6 +228,13 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     document.querySelector('[data-confirm]').click();await w(200);
     return JSON.stringify({action:window.__confirmed})})()`));
   P('the popconfirm confirms', pc.action === 'confirm', pc);
+  // the palette ledger arrives in order the first time it is seen
+  const palAnim = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var m=document.querySelector('.v5-pal'); m.scrollIntoView({block:'center',behavior:'instant'}); await w(140);
+    var n=[].reduce.call(m.querySelectorAll('*'),function(a,e){return a+e.getAnimations().length},0);
+    return JSON.stringify({running:n, tiles:m.querySelectorAll('.v5-pal-tile').length, items:m.querySelectorAll('.v5-pal-item').length})})()`));
+  P('the palette ledger animates in on first view', palAnim.running >= 5 && palAnim.tiles === 3 && palAnim.items >= 10, palAnim);
+
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);

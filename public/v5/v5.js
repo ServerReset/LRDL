@@ -1087,7 +1087,34 @@
         const v = cs.getPropertyValue(el.getAttribute("data-pal-value")).trim();
         if (v) el.textContent = v;
       });
+      queueLedger(map);
     });
+  }
+
+  // the ledger arrives once, in order: tiles first, then the lines, never
+  // replaying when the palette switch repaints it
+  const ledgerSeen = new WeakSet();
+  let ledgerIO = null;
+  function queueLedger(map) {
+    if (ledgerSeen.has(map)) return;
+    if (!("IntersectionObserver" in window)) { animateLedger(map); return; }
+    if (!ledgerIO) ledgerIO = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { ledgerIO.unobserve(e.target); animateLedger(e.target); }
+    }), { rootMargin: "100px" });
+    ledgerIO.observe(map);
+  }
+  function animateLedger(map) {
+    if (ledgerSeen.has(map)) return;
+    ledgerSeen.add(map);
+    if (window.DS && DS.motionOff && DS.motionOff()) return;
+    const items = [...map.querySelectorAll(".v5-pal-tile, .v5-pal-item")];
+    items.forEach((el, i) => el.animate([
+      { opacity: 0, transform: "translateY(7px)" },
+      { opacity: 1, transform: "none" },
+    ], {
+      duration: 260, delay: Math.min(i, 10) * 35, fill: "backwards",
+      easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+    }));
   }
 
   function wire() {
