@@ -1419,7 +1419,10 @@
     const sel = ".section-head, .v5-post, .v5-event, .v5-team, .v5-faq, .v5-newsletter,"
       + " .v5-signin, .v5-statband, .v5-profile, .v5-comment, .v5-testimonial, .v5-contact,"
       + " .v5-changelog, .v5-statuspage, .v5-pdf, .v5-figure, .v5-photogrid, .v5-photo,"
-      + " .v5-pricing, .v5-feature, .v5-terminal, .v5-json";
+      + " .v5-pricing, .v5-feature, .v5-terminal, .v5-json,"
+      // the remaining groups: data tables, media strips and forms
+      + " .table-wrap, .datagrid, .carousel, .v5-scroller, .v5-fieldset, .v5-toolbar,"
+      + " .v5-searchbar, .v5-checkgroup, .v5-radiogroup, .v5-chipset";
     const els = [...document.querySelectorAll(sel)];
     if (!els.length) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => {
