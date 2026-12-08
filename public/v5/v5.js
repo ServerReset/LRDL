@@ -272,8 +272,12 @@
       poster: attr(g, "poster"), ratio: Number(attr(g, "ratio")) || 1.6,
       label: attr(g, "label"), meta: attr(g, "meta"),
     }));
-    const items = fromKids.length ? fromKids : list(attr(a, "items")).map((src) => ({ src }));
-    return UI.photoCarousel({ id: attr(a, "id"), items, label: attr(a, "label", "Media") });
+    const ratio = Number(attr(a, "ratio")) || 0;
+    const items = (fromKids.length ? fromKids : list(attr(a, "items")).map((src) => ({ src })))
+      .map((it) => ({ ...it, ratio: it.ratio || ratio || undefined }));
+    const html = UI.photoCarousel({ id: attr(a, "id"), items, label: attr(a, "label", "Media") });
+    // inline: keep the carousel in the text flow instead of full-bleed
+    return has(a, "inline") ? `<div class="v5-carousel-inline">${html}</div>` : html;
   };
   define("lrdl-carousel", carousel);
   define("lrdl-gallery", carousel);

@@ -900,3 +900,31 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 /* the page needs room under its last section: the floating bar sits over the
    bottom edge, and a cut-off card is worse than a little empty paper */
 .v5-page { padding-bottom: calc(clamp(72px, 9vw, 140px) + var(--safe-bottom)); }
+
+/* ══ the accent face: Fraunces italic ══════════════════════════════════ */
+.script, .v5-hero .display em, .v5-pullquote, .v5-testimonial p {
+  font-family: var(--serif); font-style: italic;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+.v5-hero .display em { font-weight: 500; letter-spacing: -0.03em; }
+
+/* an inline carousel keeps the column width instead of running full-bleed */
+.v5-carousel-inline { max-width: min(100%, 560px); }
+.v5-carousel-inline .carousel { max-width: 100%; }
+
+/* ══ small screens: more air between parts ═════════════════════════════ */
+@media (max-width: 640px) {
+  .v5-page .stack { gap: var(--s5); }
+  .v5-page .auto-grid { gap: var(--s4); }
+  .v5-page .section { padding-top: 44px; }
+  .v5-page .section-head { margin-bottom: var(--s4); }
+  .v5-split, .v5-sidebar, .v5-switcher { gap: var(--s4); }
+  .v5-pricing, .v5-newsletter, .v5-signin, .v5-post-body { padding: 16px; }
+  .v5-toolbar { gap: 6px; }
+  .v5-toolbar .btn { padding: 8px 12px; }
+  .v5-otp { gap: 6px; }
+  .v5-otp input { width: 38px; height: 46px; font-size: 17px; }
+  .v5-json, .v5-diff, .v5-terminal pre, .v5-log { font-size: 11.5px; }
+  .v5-change { grid-template-columns: 1fr; gap: 2px; }
+  .v5-entry-demo { min-height: 80px; padding: 12px; }
+}
