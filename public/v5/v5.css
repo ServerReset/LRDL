@@ -727,8 +727,8 @@
   background: var(--glass); overflow: auto; font: 12px/1.7 var(--mono);
 }
 .v5-diff span { display: block; padding: 1px 12px; white-space: pre-wrap; }
-.v5-diff .add { background: color-mix(in srgb, var(--mint) 45%, transparent); }
-.v5-diff .del { background: color-mix(in srgb, var(--rust) 30%, transparent); }
+.v5-diff .add { background: color-mix(in srgb, var(--mint) 45%, transparent); border-radius: 5px; }
+.v5-diff .del { background: color-mix(in srgb, var(--rust) 30%, transparent); border-radius: 5px; }
 
 .v5-tree {
   list-style: none; margin: 0; padding: 6px 8px;
