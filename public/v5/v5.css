@@ -896,3 +896,7 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 380px));
   justify-content: start;
 }
+
+/* the page needs room under its last section: the floating bar sits over the
+   bottom edge, and a cut-off card is worse than a little empty paper */
+.v5-page { padding-bottom: calc(clamp(72px, 9vw, 140px) + var(--safe-bottom)); }
