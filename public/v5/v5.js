@@ -1422,7 +1422,7 @@
     const sel = ".section-head, .v5-post, .v5-event, .v5-team, .v5-faq, .v5-newsletter,"
       + " .v5-signin, .v5-statband, .v5-profile, .v5-comment, .v5-testimonial, .v5-contact,"
       + " .v5-changelog, .v5-statuspage, .v5-pdf, .v5-figure, .v5-photogrid, .v5-photo,"
-      + " .v5-pricing, .v5-feature, .v5-terminal, .v5-json,"
+      + " .v5-pricing, .v5-feature, .v5-terminal, .v5-json, .media-player, .file-viewer,"
       + " .table-wrap, .datagrid, .carousel, .v5-scroller, .v5-fieldset, .v5-toolbar,"
       + " .v5-searchbar, .v5-checkgroup, .v5-radiogroup, .v5-chipset,"
       // the rest of the page's groups: editorial, data, feedback, controls
@@ -1464,7 +1464,8 @@
         // badges, chips, rows, captions, transports, bars, dots - never more
         // than a handful
         const micro = ".swatch, .avatar, .badge, .chip, .tag, .pill, tr, .list li,"
-          + " .carousel-slide figcaption, .slide-transport, .bars i, .steps li, .v5-stepper > *";
+          + " .carousel-slide figcaption, .slide-transport, .bars i, .steps li, .v5-stepper > *,"
+          + " .mp-btn, .mp-cover, .timeline li, .pager button, .dg-row";
         [...el.querySelectorAll(micro)].slice(0, 8).forEach((k, j) => {
           const grows = k.matches(".bars i");
           k.animate(grows
