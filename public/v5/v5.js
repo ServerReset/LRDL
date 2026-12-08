@@ -276,8 +276,13 @@
     const items = (fromKids.length ? fromKids : list(attr(a, "items")).map((src) => ({ src })))
       .map((it) => ({ ...it, ratio: it.ratio || ratio || undefined }));
     const html = UI.photoCarousel({ id: attr(a, "id"), items, label: attr(a, "label", "Media") });
+    // wrap: float it in the prose so the text flows around it
+    if (has(a, "wrap")) {
+      return `<div class="v5-carousel-inline v5-carousel-wrap" data-inline data-side="${esc(attr(a, "side", "right"))}"`
+        + `${attr(a, "width") ? ` style="--wrap-w:${esc(attr(a, "width"))}"` : ""}>${html}</div>`;
+    }
     // inline: keep the carousel in the text flow instead of full-bleed
-    return has(a, "inline") ? `<div class="v5-carousel-inline">${html}</div>` : html;
+    return has(a, "inline") ? `<div class="v5-carousel-inline" data-inline>${html}</div>` : html;
   };
   define("lrdl-carousel", carousel);
   define("lrdl-gallery", carousel);
@@ -566,13 +571,33 @@
   define("lrdl-footnotes", (a) => `<ol class="v5-footnotes">${pairs(attr(a, "items")).map((r) => `<li>${esc(r[0])}${r[1] ? ` <a href="${esc(r[1])}">${esc(r[1])}</a>` : ""}</li>`).join("")}</ol>`);
   define("lrdl-tabbar", (a) => `<nav class="v5-tabbar" aria-label="${esc(attr(a, "label", "Sections"))}">${pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}"><i aria-hidden="true">${esc(r[2] || "•")}</i>${esc(r[0])}</a>`).join("")}</nav>`);
 
-  // ── a real PDF viewer (the browser's) ─────────────────────────────────
+  // ── a real PDF reader: pages drawn by pdf.js ──────────────────────────
+  // The engine is vendored under /lrdl/vendor/pdfjs (no CDN at runtime) and
+  // imported the first time a viewer is near the viewport.
+  let pdfEngine = null;
+  function loadPdfEngine() {
+    if (!pdfEngine) pdfEngine = import("/lrdl/vendor/pdfjs/pdf.min.js").then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = "/lrdl/vendor/pdfjs/pdf.worker.min.js";
+      return lib;
+    }).catch((e) => { pdfEngine = null; throw e; });
+    return pdfEngine;
+  }
+
   define("lrdl-pdf", (a) => {
     const src = attr(a, "src"), title = attr(a, "title", "PDF");
-    return `<figure class="v5-pdf" style="--h:${esc(attr(a, "height", "520px"))}">`
-      + `<object data="${esc(src)}" type="application/pdf" aria-label="${esc(title)}">`
-      + `<iframe src="${esc(src)}" title="${esc(title)}" loading="lazy"></iframe></object>`
-      + `<figcaption><b>${esc(title)}</b><a href="${esc(src)}" download>Download</a></figcaption></figure>`;
+    const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    return `<figure class="v5-pdf" data-pdf data-src="${esc(src)}" data-title="${esc(title)}" style="--h:${esc(attr(a, "height", "520px"))}">`
+      + `<div class="v5-pdf-bar"><b class="v5-pdf-name">${esc(title)}</b>`
+      + `<span class="v5-pdf-count" data-pdf-count aria-live="polite">– / –</span>`
+      + `<div class="v5-pdf-tools">`
+      + `<button class="v5-pdf-btn" type="button" data-pdf-prev aria-label="Previous page" disabled>${ico("M15 5 8 12l7 7")}</button>`
+      + `<button class="v5-pdf-btn" type="button" data-pdf-next aria-label="Next page" disabled>${ico("m9 5 7 7-7 7")}</button>`
+      + `<span class="v5-pdf-zoom"><button class="v5-pdf-btn" type="button" data-pdf-out aria-label="Zoom out">−</button><span data-pdf-scale>100%</span><button class="v5-pdf-btn" type="button" data-pdf-in aria-label="Zoom in">+</button></span>`
+      + `<a class="v5-pdf-dl" href="${esc(src)}" download aria-label="Download PDF">${ico("M12 4v12m0 0 5-5m-5 5-5-5M5 20h14")}</a>`
+      + `</div></div>`
+      + `<div class="v5-pdf-stage" data-pdf-stage><canvas data-pdf-canvas role="img" aria-label="${esc(title)}"></canvas>`
+      + `<p class="v5-pdf-note" data-pdf-note>Loading PDF…</p></div>`
+      + `</figure>`;
   });
 
   // ── the palette switch: one row, the whole page re-skins ══════════════
@@ -603,8 +628,138 @@
     ], { duration: 320, easing: "cubic-bezier(0.26, 1.08, 0.38, 1)" });
   }
 
+  // ── after the shell, the content arrives in order ─────────────────────
+  // A pop-up used to be: empty box → full box → every word at once. Now the
+  // box morphs out of the trigger and its parts follow in a short stagger,
+  // starting while the shell is still growing.
+  function choreograph(panel) {
+    if (!panel || !panel.animate) return;
+    if (window.DS && DS.motionOff && DS.motionOff()) return;
+    const targets = [];
+    const walk = (root, depth) => {
+      [...root.children].forEach((el) => {
+        if (targets.length >= 9) return;
+        if (el.matches("input, select, textarea, canvas, svg, script, style, [popover], .v5-pdf-stage")) return;
+        const cs = getComputedStyle(el);
+        if (cs.display === "none" || cs.position === "fixed") return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        targets.push(el);
+        if (depth < 1) walk(el, depth + 1);
+      });
+    };
+    walk(panel, 0);
+    targets.forEach((el, i) => {
+      el.animate([
+        { opacity: 0, transform: "translateY(7px)" },
+        { opacity: 1, transform: "none" },
+      ], {
+        duration: 240, delay: 90 + i * 40, fill: "backwards",
+        easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+      });
+    });
+  }
+
   // ── wire the interactive parts once everything is connected ───────────
+  function wirePdf() {
+    const roots = document.querySelectorAll("[data-pdf]");
+    if (!roots.length) return;
+    const start = (root) => {
+      if (root.__pdf) return;
+      root.__pdf = true;
+      const src = root.getAttribute("data-src");
+      const title = root.getAttribute("data-title") || "PDF";
+      const canvas = root.querySelector("[data-pdf-canvas]");
+      const stage = root.querySelector("[data-pdf-stage]");
+      const note = root.querySelector("[data-pdf-note]");
+      const count = root.querySelector("[data-pdf-count]");
+      const prev = root.querySelector("[data-pdf-prev]");
+      const next = root.querySelector("[data-pdf-next]");
+      const zin = root.querySelector("[data-pdf-in]");
+      const zout = root.querySelector("[data-pdf-out]");
+      const scaleOut = root.querySelector("[data-pdf-scale]");
+      let doc = null, page = 1, zoom = 1, busy = false;
+      const fail = (msg) => {
+        root.classList.add("is-error");
+        note.hidden = false;
+        note.textContent = msg;
+      };
+      const render = async () => {
+        if (!doc || busy) return;
+        busy = true;
+        try {
+          const p = await doc.getPage(page);
+          const base = Math.max(120, stage.clientWidth - 24) / p.getViewport({ scale: 1 }).width;
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          const vp = p.getViewport({ scale: base * zoom * dpr });
+          canvas.width = Math.max(1, Math.floor(vp.width));
+          canvas.height = Math.max(1, Math.floor(vp.height));
+          canvas.style.width = Math.floor(vp.width / dpr) + "px";
+          canvas.style.height = Math.floor(vp.height / dpr) + "px";
+          canvas.setAttribute("aria-label", `${title} - page ${page} of ${doc.numPages}`);
+          await p.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+          count.textContent = `${page} / ${doc.numPages}`;
+          prev.disabled = page <= 1;
+          next.disabled = page >= doc.numPages;
+          scaleOut.textContent = Math.round(zoom * 100) + "%";
+          note.hidden = true;
+          root.classList.add("is-ready");
+        } catch (_) {
+          fail("This page could not be drawn.");
+        } finally { busy = false; }
+      };
+      prev.addEventListener("click", () => { if (page > 1) { page--; render(); } });
+      next.addEventListener("click", () => { if (doc && page < doc.numPages) { page++; render(); } });
+      zin.addEventListener("click", () => { zoom = Math.min(3, zoom + 0.25); render(); });
+      zout.addEventListener("click", () => { zoom = Math.max(0.5, zoom - 0.25); render(); });
+      let settle = 0;
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(() => { clearTimeout(settle); settle = setTimeout(render, 150); }).observe(stage);
+      }
+      loadPdfEngine()
+        .then((lib) => lib.getDocument({ url: src, useSystemFonts: true }).promise)
+        .then((d) => { doc = d; return render(); })
+        .catch((e) => {
+          root.setAttribute("data-pdf-error", String((e && e.message) || e).slice(0, 160));
+          fail("This PDF could not be opened. Use the download link.");
+        });
+    };
+    // the engine is ~1.7 MB: only start when the viewer is near the viewport
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { io.unobserve(e.target); start(e.target); }
+      }), { rootMargin: "300px" });
+      roots.forEach((r) => io.observe(r));
+    } else roots.forEach(start);
+  }
+
+  // the wrapping carousel reaches the screen edge on the side away from the
+  // rail: measure the gutter from its column to the viewport, once per resize
+  function wireCarousels() {
+    const wraps = document.querySelectorAll(".v5-carousel-wrap");
+    if (!wraps.length) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const vw = document.documentElement.clientWidth;
+      const edge = document.body.dataset.edge || "";
+      const vertical = parseFloat(getComputedStyle(document.body).getPropertyValue("--dock-clear-x")) > 0;
+      wraps.forEach((el) => {
+        const r = el.parentElement.getBoundingClientRect();
+        const side = el.getAttribute("data-side") === "left" ? "left" : "right";
+        const room = side === "left" ? r.left : vw - r.right;
+        // never bleed under the rail itself
+        el.style.setProperty("--edge-bleed", Math.max(0, Math.round(vertical && edge === side ? 0 : room)) + "px");
+      });
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    schedule();
+    addEventListener("resize", schedule, { passive: true });
+  }
+
   function wire() {
+    wirePdf();
+    wireCarousels();
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
     if (UI.wireMarquee) { try { UI.wireMarquee(); } catch (_) {} }
     if (UI.wireCounter) { try { UI.wireCounter(); } catch (_) {} }
@@ -750,7 +905,7 @@
     // lightbox
     document.querySelectorAll("[data-lightbox]").forEach((b) => b.addEventListener("click", () => {
       const d = document.getElementById(b.getAttribute("data-lightbox"));
-      if (d && d.showModal) { d.showModal(); requestAnimationFrame(() => morphFrom(b, d)); }
+      if (d && d.showModal) { d.showModal(); requestAnimationFrame(() => { morphFrom(b, d); choreograph(d); }); }
     }));
     // otp: one digit per box, forward on type, back on delete, paste fills
     document.querySelectorAll("[data-otp]").forEach((box) => {
@@ -838,7 +993,7 @@
     // native popovers grow out of their invoker
     document.querySelectorAll("[popovertarget]").forEach((b) => b.addEventListener("click", () => {
       const target = document.getElementById(b.getAttribute("popovertarget"));
-      if (target) requestAnimationFrame(() => { if (target.matches(":popover-open")) morphFrom(b, target); });
+      if (target) requestAnimationFrame(() => { if (target.matches(":popover-open")) { morphFrom(b, target); choreograph(target); } });
     }));
     // toast buttons
     document.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => {
@@ -870,7 +1025,7 @@
     // native dialogs open from their own trigger
     document.querySelectorAll("[data-open-dialog]").forEach((b) => b.addEventListener("click", () => {
       const d = document.getElementById(b.getAttribute("data-open-dialog"));
-      if (d && d.showModal) { d.showModal(); requestAnimationFrame(() => morphFrom(b, d)); }
+      if (d && d.showModal) { d.showModal(); requestAnimationFrame(() => { morphFrom(b, d); choreograph(d); }); }
     }));
     if (window.DS && window.DS.revealRise) requestAnimationFrame(() => window.DS.revealRise());
   }

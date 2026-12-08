@@ -50,7 +50,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     tabbar:a.querySelectorAll('.v5-tabbar a').length, toastBtn:a.querySelectorAll('[data-toast]').length,
     paletteIslands:a.querySelectorAll('[data-palette]').length, paletteBtns:a.querySelectorAll('[data-palette-id]').length,
     islandPapers:[].slice.call(document.querySelectorAll('[data-palette] .panel')).map(function(e){return getComputedStyle(e).backgroundColor}).filter(function(v,i,arr){return arr.indexOf(v)===i}).length,
-    favicon:(document.querySelector('link[rel=icon]')||{}).href, pdf:a.querySelectorAll('.v5-pdf object, .v5-pdf iframe').length,
+    favicon:(document.querySelector('link[rel=icon]')||{}).href, pdf:a.querySelectorAll('.v5-pdf canvas').length,
+    wrap:a.querySelectorAll('.v5-carousel-wrap').length, wrapFloat:(function(){var e=a.querySelector('.v5-carousel-wrap');return e?getComputedStyle(e).float:''})(),
     brand:document.querySelectorAll('.dock-brand').length, brandLogo:document.querySelectorAll('.dock-brand-mark img').length,
     brandText:(document.querySelector('.dock-brand-text')||{}).textContent,
     logo:a.querySelectorAll('.v5-logo').length, posts:a.querySelectorAll('.v5-post').length, events:a.querySelectorAll('.v5-event').length,
@@ -93,7 +94,20 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the palette islands render', st.paletteIslands >= 5 && st.paletteBtns >= 6, { islands: st.paletteIslands, buttons: st.paletteBtns });
   P('each palette island resolves its own paper', st.islandPapers >= 4, st.islandPapers);
   P('the page has its favicon', /favicon\.svg$/.test(st.favicon || ''), st.favicon);
-  P('the PDF viewer embeds the browser viewer', st.pdf >= 1, st.pdf);
+  P('the PDF reader is a canvas, not an embed', st.pdf >= 1, st.pdf);
+  P('the wrapping carousel floats in the prose', st.wrap === 1 && st.wrapFloat === 'right', { wrap: st.wrap, float: st.wrapFloat });
+  // the reader really renders pages: wait for page 1, then turn to page 2
+  const pdf = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var root=document.querySelector('[data-pdf]');if(!root)return JSON.stringify({none:true});
+    root.scrollIntoView({block:"center"}); await w(300);
+    var c=root.querySelector('canvas');
+    for(var i=0;i<24;i++){ if(root.classList.contains("is-ready")) break; await w(250); }
+    var first=root.querySelector('[data-pdf-count]').textContent;
+    var w1=c.width,h1=c.height;
+    root.querySelector('[data-pdf-next]').click(); await w(800);
+    var second=root.querySelector('[data-pdf-count]').textContent;
+    return JSON.stringify({ready:root.classList.contains('is-ready'),first:first,second:second,w:w1,h:h1})})()`));
+  P('the PDF reader draws real pages', pdf.ready === true && pdf.first === '1 / 3' && pdf.second === '2 / 3' && pdf.w > 100 && pdf.h > 100, pdf);
   P('the bar has a brand slot with the logo', st.brand === 1 && st.brandLogo === 1 && st.brandText === 'LRDL', { brand: st.brand, logo: st.brandLogo, text: st.brandText });
   P('the page patterns render', st.logo === 1 && st.posts === 2 && st.events === 2 && st.team === 1 && st.faq === 1 && st.nl === 1 && st.signin === 1 && st.statband === 1 && st.timeago !== '--', { logo: st.logo, posts: st.posts, events: st.events, team: st.team, faq: st.faq, nl: st.nl, signin: st.signin, statband: st.statband, timeago: st.timeago });
   P('the page furniture renders', st.skip === 1 && st.glow === 1 && st.json === 1 && st.colors === 1 && st.copyfield === 1, { skip: st.skip, glow: st.glow, json: st.json, colors: st.colors, sheet: st.sheet, copyfield: st.copyfield });
@@ -111,7 +125,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('forms render', st.fields >= 2 && st.selects === 1 && st.switches === 3 && st.checks >= 4, st);
   P('controls render', st.tabs === 2 && st.onpanels === 1 && st.sliders === 2, st);
   P('data and media render', st.metrics >= 3 && st.chat === 3 && st.timeline === 3 && st.counter === 1 && st.eq === 1 && st.like === 1, st);
-  P('the media and data families render', st.carousel === 1 && st.table === 1 && st.datagrid === 1, st);
+  P('the media and data families render', st.carousel === 2 && st.table === 1 && st.datagrid === 1, { carousel: st.carousel, table: st.table, datagrid: st.datagrid });
   P('every custom element upgraded', st.left === 0, { left: st.left });
   P('no page errors', errs.length === 0, errs.slice(0, 3));
   P('no console errors', cons.length === 0, cons.slice(0, 3));
@@ -213,8 +227,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);
-    var d=document.querySelector('.v5-drawer');var open=d.open;var anims=d.getAnimations().length;d.close();return JSON.stringify({open:open,anims:anims})})()`));
-  P('the drawer opens and morphs out of its button', dr.open === true && dr.anims >= 1, dr);
+    var d=document.querySelector('.v5-drawer');var open=d.open;var anims=d.getAnimations({subtree:true}).length;d.close();return JSON.stringify({open:open,anims:anims})})()`));
+  P('the drawer opens, morphs, and its content follows', dr.open === true && dr.anims >= 3, dr);
 
   // the palette switch re-skins the whole page
   const pal = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));

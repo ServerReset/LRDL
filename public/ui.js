@@ -1587,8 +1587,12 @@
       // if the dock already dodged it before this ran, drop that stale shift
       car.classList.remove("beside-left", "beside-right", "lrdl-lane-target");
       car.style.removeProperty("--lane-x");
-      bleed();
-      try { window.dispatchEvent(new Event("scroll")); } catch (_) {}
+      // an inline or wrapping carousel stays in its column: a full-bleed
+      // strip would break out of the float it lives in
+      if (!car.closest("[data-inline]")) {
+        bleed();
+        try { window.dispatchEvent(new Event("scroll")); } catch (_) {}
+      }
 
       // every photo gets its own width: read the file's real ratio and box the
       // slide to it (a portrait stays narrow, a panorama stays wide)
