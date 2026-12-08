@@ -613,6 +613,20 @@
       + `</div>`;
   });
 
+  // ── the palette as a hierarchy of chips ───────────────────────────────
+  const PALETTE_GROUPS = [
+    ["Paper & ink", [["paper", "--pal-paper"], ["raised", "--pal-paper-raised"], ["ink", "--pal-ink"], ["ink soft", "--pal-ink-soft"]]],
+    ["Accent", [["accent", "--pal-accent"], ["accent deep", "--pal-accent-deep"]]],
+    ["Support", [["sun", "--pal-sun"], ["sky", "--pal-sky"], ["mint", "--pal-mint"], ["plum", "--pal-plum"]]],
+    ["Surfaces", [["code", "--pal-code"], ["code ink", "--pal-code-ink"], ["on bright", "--pal-on-bright"], ["on accent", "--pal-on-accent"]]],
+    ["Tints", [["mint", "--tint-mint"], ["sun", "--tint-sun"], ["sky", "--tint-sky"], ["rust", "--tint-rust"]]],
+  ];
+  define("lrdl-palette-chips", () => `<div class="v5-palmap">`
+    + PALETTE_GROUPS.map(([group, items]) => `<div class="v5-palmap-group"><b>${esc(group)}</b><div class="v5-palmap-flow">`
+      + items.map(([label, token]) => `<span class="v5-palmap-chip"><i data-pal-token="${token}" aria-hidden="true"></i><span><b>${esc(label)}</b><small data-pal-value="${token}">–</small></span></span>`).join("")
+      + `</div></div>`).join("")
+    + `</div>`);
+
   // ── a pop-up grows out of the button that opened it ───────────────────
   // (the FLIP is just the two rects: from the trigger's centre and size to
   // the panel's, then a spring back to its own shape)
@@ -784,10 +798,28 @@
     addEventListener("resize", measure, { passive: true });
   }
 
+  // fill the chips from the palette actually in force where they sit, so an
+  // island shows its own colours and the page shows the current one
+  function wirePaletteMaps() {
+    document.querySelectorAll(".v5-palmap").forEach((map) => {
+      const scope = map.closest("[data-palette]") || document.documentElement;
+      const cs = getComputedStyle(scope);
+      map.querySelectorAll("[data-pal-token]").forEach((el) => {
+        const v = cs.getPropertyValue(el.getAttribute("data-pal-token")).trim();
+        if (v) el.style.background = v;
+      });
+      map.querySelectorAll("[data-pal-value]").forEach((el) => {
+        const v = cs.getPropertyValue(el.getAttribute("data-pal-value")).trim();
+        if (v) el.textContent = v;
+      });
+    });
+  }
+
   function wire() {
     wirePdf();
     wireCarousels();
     wireRules();
+    wirePaletteMaps();
     if (UI.wireMedia) { try { UI.wireMedia(); } catch (_) {} }
     if (UI.wireMarquee) { try { UI.wireMarquee(); } catch (_) {} }
     if (UI.wireCounter) { try { UI.wireCounter(); } catch (_) {} }
@@ -1015,6 +1047,7 @@
       paletteBtns.forEach((b) => b.addEventListener("click", () => {
         const id = b.getAttribute("data-palette-id");
         applyPalette(id);
+        wirePaletteMaps();
         try { localStorage.setItem("v5-palette", id); } catch (_) {}
       }));
     }
