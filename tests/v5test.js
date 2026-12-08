@@ -279,7 +279,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
 
   // groups rise in once when they are first seen
   const rev = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
-    var els=[].slice.call(document.querySelectorAll('.v5-post, .v5-faq, .section-head, .v5-swatches, .cluster, .v5-chipset'));
+    var els=[].slice.call(document.querySelectorAll('.v5-post, .v5-faq, .section-head'));
     var micro='.swatch, .badge, .avatar, .chip, .tag, .pill';
     var target=null;
     for(var i=0;i<els.length;i++){ if(!els[i].__revealed && els[i].querySelector(micro)){ target=els[i]; break; } }

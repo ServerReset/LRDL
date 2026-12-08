@@ -637,6 +637,20 @@ html.lrdl-dodge-anim .lrdl-lane-target { transition: --lane-x var(--dodge-dur) v
 .edge-fade.is-bottom { bottom: 0; --edge-dir: 0deg; }
 .edge-fade.is-on { opacity: 1; }
 
+/* the card's rows arrive after the shell, in order */
+.dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row) {
+  animation: dock-row-in 0.3s var(--ease) both;
+}
+.dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row):nth-child(2) { animation-delay: 0.04s; }
+.dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row):nth-child(3) { animation-delay: 0.08s; }
+.dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row):nth-child(4) { animation-delay: 0.12s; }
+.dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row):nth-child(5) { animation-delay: 0.16s; }
+.dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row):nth-child(6) { animation-delay: 0.2s; }
+.dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row):nth-child(7) { animation-delay: 0.24s; }
+.dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row):nth-child(n+8) { animation-delay: 0.28s; }
+@keyframes dock-row-in { from { opacity: 0; translate: 0 5px; } }
+html.no-motion .dock.is-expanded.is-shown .dock-card :is(.outline-row, .set-group, .set-row) { animation: none; }
+
 /* ── settings: the same pane shell, editorial sections ────────────────── */
 .settings-scroll { padding: 18px 18px 20px; }
 .dock-settings .settings-head { padding-right: 58px; margin-bottom: 12px; }

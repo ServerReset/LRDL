@@ -1462,7 +1462,7 @@
         });
         // inside a group, the small parts follow it in: swatches, avatars,
         // badges, chips - never more than a handful
-        [...el.querySelectorAll(".swatch, .avatar, .badge, .chip, .tag, .pill")].slice(0, 8)
+        [...el.querySelectorAll(".swatch, .avatar, .badge, .chip, .tag, .pill, tr, .list li")].slice(0, 8)
           .forEach((k, j) => k.animate([
             { opacity: 0, scale: "0.86" },
             { opacity: 1, scale: "1" },
