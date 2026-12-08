@@ -41,6 +41,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       if (!inScroller(el) && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) add('clipped-x', el, [Math.round(el.clientWidth), Math.round(el.scrollWidth)]);
       // off the right edge
       if (r.right > vw + 2 && !inScroller(el)) add('off-right', el, [Math.round(r.left), Math.round(r.right), vw]);
+      // content taller than its box, with the overflow hidden (a cut bottom)
+      if (cs.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 3 && el.clientHeight > 8)
+        add('clipped-y', el, [Math.round(el.clientHeight), Math.round(el.scrollHeight), cs.height, cs.minHeight, cs.alignContent, cs.gridTemplateRows.slice(0,24), el.firstElementChild ? Math.round(el.firstElementChild.getBoundingClientRect().height) : 0]);
       // a box with no rounding at all
       if (r.width > 24 && r.height > 14 && cs.borderRadius === '0px' && !el.closest('.marquee, .dock, svg') &&
           (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0)) add('sharp', el, [Math.round(r.width), Math.round(r.height), cs.backgroundColor]);
@@ -52,7 +55,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     }
     var lines = Object.keys(issues).sort(function(a,b){return issues[b].length - issues[a].length}).slice(0, 40)
       .map(function(k){ return k + ' x' + issues[k].length + '  ' + JSON.stringify(issues[k].slice(0,2)) + (issues[k].__e || ''); });
-    return JSON.stringify({ vw: vw, n: all.length, issues: lines }, null, 1);
+    var first = document.querySelectorAll('.v5-entry-demo');
+    var det = [];
+    for (var q = 0; q < first.length && det.length < 2; q++) {
+      var d = first[q]; if (d.scrollHeight <= d.clientHeight + 3) continue;
+      det.push({ html: d.innerHTML.slice(0, 180),
+        cell: [Math.round(d.clientHeight), Math.round(d.scrollHeight)],
+        kids: [].map.call(d.querySelectorAll('*'), function(k){ var cs = getComputedStyle(k), r = k.getBoundingClientRect(); var dr = d.getBoundingClientRect();
+          return [k.tagName + '.' + String(k.className).slice(0, 18), Math.round(r.top - dr.top), Math.round(r.height), cs.transform.slice(0,24), cs.opacity]; }).slice(0, 4) });
+    }
+    return JSON.stringify({ vw: vw, n: all.length, issues: lines, det: det }, null, 1);
   })()`);
   console.log('W=' + W, PATH);
   console.log(out);
