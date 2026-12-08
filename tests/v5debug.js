@@ -35,15 +35,6 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   await ev('document.querySelectorAll(".rise").forEach(function(e){e.classList.add("in");e.style.transition="none";e.style.opacity="1";e.style.transform="none"}); if(document.getAnimations){document.getAnimations().forEach(function(a){try{a.finish()}catch(_){}})}');
   await sleep(500);
   await sleep(6000);
-  console.log('pdfdbg', await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
-    var root=document.querySelector('[data-pdf]');if(!root)return 'none';
-    root.scrollIntoView({block:'center'}); await w(400);
-    for(var i=0;i<30;i++){ if(root.classList.contains('is-ready')||root.getAttribute('data-pdf-error')) break; await w(250); }
-    var note=root.querySelector('[data-pdf-note]');
-    var direct = await (async function(){ try { var lib = await import('/lrdl/vendor/pdfjs/pdf.min.js'); lib.GlobalWorkerOptions.workerSrc='/lrdl/vendor/pdfjs/pdf.worker.min.js'; var d = await lib.getDocument({url:'/test/media/sample.pdf', useSystemFonts:true}).promise; return 'ok pages='+d.numPages; } catch(e){ return 'ERR '+(e&&e.message||e); } })();
-    var rr=root.getBoundingClientRect();
-    return JSON.stringify({started:!!root.__pdf,scrollY:Math.round(scrollY),rect:[Math.round(rr.top),Math.round(rr.left),Math.round(rr.width),Math.round(rr.height)],io:typeof IntersectionObserver,cls:root.className,err:root.getAttribute('data-pdf-error'),note:note.textContent,hidden:note.hidden,direct:direct,
-      canvas:[root.querySelector('canvas').width,root.querySelector('canvas').height]})})()`));
   console.log('pal', await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var paper=function(){return getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()};
     var before=paper();

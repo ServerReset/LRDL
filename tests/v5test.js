@@ -99,7 +99,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   // the reader really renders pages: wait for page 1, then turn to page 2
   const pdf = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var root=document.querySelector('[data-pdf]');if(!root)return JSON.stringify({none:true});
-    root.scrollIntoView({block:"center"}); await w(300);
+    root.scrollIntoView({block:"center",behavior:"instant"}); await w(500);
     var c=root.querySelector('canvas');
     for(var i=0;i<24;i++){ if(root.classList.contains("is-ready")) break; await w(250); }
     var first=root.querySelector('[data-pdf-count]').textContent;
