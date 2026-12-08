@@ -28,6 +28,15 @@
   const list = (v) => String(v ?? "").split("|").map((x) => x.trim()).filter(Boolean);
   const pairs = (v) => String(v ?? "").split(";").map((r) => r.split("|").map((c) => c.trim())).filter((r) => r.length && r[0] !== "");
 
+  // the animations that ship with the library: `name` picks one, `src` takes
+  // any other JSON. Declared before the first tag: a define() can upgrade an
+  // element already on the page synchronously, which reads this.
+  const LOTTIE_NAMES = {
+    pulse: "/lrdl/lottie/pulse.json", spin: "/lrdl/lottie/spin.json",
+    heart: "/lrdl/lottie/heart.json", check: "/lrdl/lottie/check.json",
+    wave: "/lrdl/lottie/wave.json",
+  };
+
   // ── base element: renders once, keeps children as the slot ─────────────
   const defined = [];
   function define(tag, render) {
@@ -454,7 +463,7 @@
   define("lrdl-barrow", (a) => `<div class="v5-barrow"><div class="v5-barrow-head"><span>${esc(attr(a, "label"))}</span><span>${esc(attr(a, "value"))}</span></div><div class="v5-barrow-track"><span class="v5-barrow-fill" style="--v:${Math.max(0, Math.min(100, Number(attr(a, "percent")) || 0))}%"></span></div></div>`);
   define("lrdl-delta", (a) => `<span class="v5-delta" data-dir="${esc(attr(a, "dir", "up"))}">${attr(a, "dir", "up") === "up" ? "↑" : "↓"} ${esc(attr(a, "text"))}</span>`);
   define("lrdl-bignum", (a) => `<div class="v5-bignum"><b>${esc(attr(a, "value"))}</b><span>${esc(attr(a, "label"))}</span></div>`);
-  define("lrdl-loader", (a) => `<span class="v5-loader" role="status"><i aria-hidden="true"></i>${esc(attr(a, "text", "Loading…"))}</span>`);
+  define("lrdl-loader", (a) => `<span class="v5-loader" role="status"><span class="v5-lottie" data-lottie data-src="${LOTTIE_NAMES.spin}" style="--size:20px" aria-hidden="true"></span>${esc(attr(a, "text", "Loading…"))}</span>`);
   define("lrdl-errorpage", (a) => `<div class="v5-errorpage"><b>${esc(attr(a, "code", "404"))}</b><h2 class="h2">${esc(attr(a, "title", "Not found"))}</h2><p>${esc(attr(a, "text"))}</p>${attr(a, "href") ? `<a class="btn" href="${esc(attr(a, "href"))}">${esc(attr(a, "link", "Go home"))}</a>` : ""}</div>`);
 
   // ── behaviors: theme, copy, print, clock, nav ─────────────────────────
@@ -588,8 +597,11 @@
   }
 
   // ── Lottie: the animations are JSON, played by a vendored player ──────
-  define("lrdl-lottie", (a) => `<div class="v5-lottie" data-lottie data-src="${esc(attr(a, "src"))}"`
-    + ` style="--size:${esc(attr(a, "size", "120px"))}" role="img" aria-label="${esc(attr(a, "label", "Animation"))}"></div>`);
+  define("lrdl-lottie", (a) => {
+    const src = attr(a, "src") || LOTTIE_NAMES[attr(a, "name", "pulse")] || LOTTIE_NAMES.pulse;
+    return `<div class="v5-lottie" data-lottie data-src="${esc(src)}"`
+      + ` style="--size:${esc(attr(a, "size", "120px"))}" role="img" aria-label="${esc(attr(a, "label", "Animation"))}"></div>`;
+  });
 
   define("lrdl-pdf", (a) => {
     const src = attr(a, "src"), title = attr(a, "title", "PDF");
@@ -662,6 +674,7 @@
       + `<button class="v5-model-btn" type="button" data-model-spin aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate">${ico("M20 11a8 8 0 1 0-.7 4M20 5v6h-6")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-iso aria-label="Three-quarter view" title="Three-quarter view">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-proj aria-pressed="false" aria-label="Orthographic projection" title="Perspective - click for orthographic">${ico("M9 4h6l3 16H6zM9 4v16M15 4v16")}</button>`
+      + `<button class="v5-model-btn" type="button" data-model-wire aria-pressed="false" aria-label="Wireframe" title="Wireframe">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9M8 5.4v13.2M16 5.4v13.2")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-reset aria-label="Reset view" title="Reset view">${ico("M4 12a8 8 0 1 0 2.7-6M4 4v5h5")}</button>`
       + `<a class="v5-model-btn v5-model-dl" href="${esc(src)}" download aria-label="Download the model file" title="Download STL">${ico("M12 4v12m0 0 5-5m-5 5-5-5M5 20h14")}</a>`
       + `</div>`
@@ -824,7 +837,9 @@
     } else roots.forEach(start);
   }
 
-  // ── the 3D viewer: full orbit, zoom, pinch, keys ═════════════════════
+  // ── the 3D viewer: free orbit, zoom, pinch, keys ═════════════════════
+  // Rotation is a quaternion, not angles: drag it any way you like, over the
+  // poles included, even upside down. There is no gimbal to hit.
   function wireModels() {
     const roots = document.querySelectorAll("[data-model]");
     if (!roots.length) return;
@@ -839,6 +854,7 @@
       const spinBtn = root.querySelector("[data-model-spin]");
       const isoBtn = root.querySelector("[data-model-iso]");
       const projBtn = root.querySelector("[data-model-proj]");
+      const wireBtn = root.querySelector("[data-model-wire]");
       const resetBtn = root.querySelector("[data-model-reset]");
       const fail = (msg) => { root.classList.add("is-error"); note.hidden = false; note.textContent = msg; };
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
@@ -911,12 +927,17 @@
         ground.receiveShadow = true;
         scene.add(ground);
 
-        const home = { th: 0.55, ph: 1.18 };
-        const iso = { th: Math.PI / 4, ph: Math.acos(1 / Math.sqrt(3)) };
-        const near = (a, b) => Math.abs(a - b) < 1e-6;
-        let th = home.th, ph = home.ph, zoom = 1, base = 0;
+        // a view is a quaternion: any orientation is reachable
+        const target = new THREE.Vector3(0, 0, 0);
+        const sphPos = (th, ph) => new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
+        const qFromPos = (p) => new THREE.Quaternion().setFromRotationMatrix(
+          new THREE.Matrix4().lookAt(p, target, new THREE.Vector3(0, 1, 0)));
+        const home = qFromPos(sphPos(0.55, 1.18));
+        const iso = qFromPos(sphPos(Math.PI / 4, Math.acos(1 / Math.sqrt(3))));
+        const camQ = home.clone();
+        let zoom = 1, base = 0;
         let spin = root.getAttribute("data-spin") === "1" && !still;
-        let raf = 0, dirty = true, vth = 0, vph = 0, tween = null;
+        let raf = 0, dirty = true, vdx = 0, vdy = 0, tween = null;
         // fit the whole model: vertical fov, or the horizontal one on wide stages
         const fitBase = () => {
           const fv = persp.fov * Math.PI / 180;
@@ -932,36 +953,43 @@
         };
         const place = () => {
           const d = base * zoom;
-          cam.position.set(d * Math.sin(ph) * Math.sin(th), d * Math.cos(ph), d * Math.sin(ph) * Math.cos(th));
-          cam.lookAt(0, 0, 0);
-          ground.visible = ph < Math.PI / 2 - 0.03;
+          cam.position.set(0, 0, 1).applyQuaternion(camQ).multiplyScalar(d);
+          cam.up.set(0, 1, 0).applyQuaternion(camQ);
+          cam.lookAt(target);
+          ground.visible = cam.position.y > 0;
         };
-        const moving = () => spin || tween || Math.abs(vth) > 1e-4 || Math.abs(vph) > 1e-4;
+        // one drag step, in the camera's own frame: the model follows the finger
+        const turn = (dx, dy, k = 0.0085) => {
+          const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(camQ);
+          const ay = new THREE.Vector3(0, 1, 0).applyQuaternion(camQ);
+          camQ.premultiply(new THREE.Quaternion().setFromAxisAngle(ay, -dx * k));
+          camQ.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, -dy * k));
+        };
+        const moving = () => spin || tween || Math.abs(vdx) > 1e-4 || Math.abs(vdy) > 1e-4;
         const frame = (now) => {
           raf = 0;
-          if (spin) { th += 0.006; dirty = true; }
-          if (Math.abs(vth) > 1e-4 || Math.abs(vph) > 1e-4) {
-            th += vth;
-            ph = Math.min(Math.PI - 0.05, Math.max(0.05, ph + vph));
-            vth *= 0.93; vph *= 0.93;
+          if (spin) {
+            camQ.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.006));
+            dirty = true;
+          }
+          if (Math.abs(vdx) > 1e-4 || Math.abs(vdy) > 1e-4) {
+            turn(vdx, vdy);
+            vdx *= 0.93; vdy *= 0.93;
             dirty = true;
           }
           if (tween) {
             const k = Math.min(1, (now - tween.t0) / tween.dur);
             const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-            th = tween.th0 + (tween.th1 - tween.th0) * e;
-            ph = tween.ph0 + (tween.ph1 - tween.ph0) * e;
+            camQ.slerpQuaternions(tween.q0, tween.q1, e);
             if (k >= 1) tween = null;
             dirty = true;
           }
           if (dirty) { dirty = false; place(); renderer.render(scene, cam); }
-          if (moving()) raf = requestAnimationFrame(frame);
+          if (moving() && onScreen) raf = requestAnimationFrame(frame);
         };
         const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
         const glide = (to) => {
-          // unwind theta the short way round
-          const t1 = to.th + Math.round((th - to.th) / (Math.PI * 2)) * Math.PI * 2;
-          tween = { th0: th, ph0: ph, th1: t1, ph1: to.ph, t0: performance.now(), dur: still ? 1 : 380 };
+          tween = { q0: camQ.clone(), q1: to.clone(), t0: performance.now(), dur: still ? 1 : 380 };
           kick();
         };
         const resize = () => {
@@ -977,14 +1005,20 @@
         if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
         resize();
 
-        const reset = () => { zoom = 1; vth = vph = 0; glide(home); };
+        const reset = () => { zoom = 1; vdx = vdy = 0; glide(home); };
         const pointers = new Map();
         let pinch = 0;
         canvas.addEventListener("pointerdown", (e) => {
           canvas.setPointerCapture(e.pointerId);
           pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           root.classList.add("is-grabbing");
-          vth = vph = 0; tween = null;
+          vdx = vdy = 0; tween = null;
+          // touching it takes over: the spin waits for the button again
+          if (spin) {
+            spin = false;
+            spinBtn.setAttribute("aria-pressed", "false");
+            root.classList.remove("is-spinning");
+          }
           if (pointers.size === 2) { const [p, q] = [...pointers.values()]; pinch = Math.hypot(p.x - q.x, p.y - q.y); }
         });
         canvas.addEventListener("pointermove", (e) => {
@@ -999,10 +1033,8 @@
             pinch = gap;
             project();
           } else {
-            th -= dx * 0.0085;
-            ph = Math.min(Math.PI - 0.05, Math.max(0.05, ph - dy * 0.0085));
-            vth = -dx * 0.0085 * 0.55;
-            vph = -dy * 0.0085 * 0.55;
+            turn(dx, dy);
+            vdx = dx * 0.55; vdy = dy * 0.55;
           }
           dirty = true; kick();
         });
@@ -1021,11 +1053,11 @@
         }, { passive: false });
         canvas.addEventListener("dblclick", reset);
         canvas.addEventListener("keydown", (e) => {
-          const step = 0.1;
-          if (e.key === "ArrowLeft") th -= step;
-          else if (e.key === "ArrowRight") th += step;
-          else if (e.key === "ArrowUp") ph = Math.max(0.05, ph - step);
-          else if (e.key === "ArrowDown") ph = Math.min(Math.PI - 0.05, ph + step);
+          const step = 14;
+          if (e.key === "ArrowLeft") turn(-step, 0);
+          else if (e.key === "ArrowRight") turn(step, 0);
+          else if (e.key === "ArrowUp") turn(0, -step);
+          else if (e.key === "ArrowDown") turn(0, step);
           else if (e.key === "+" || e.key === "=") { zoom = Math.max(0.45, zoom * 0.9); project(); }
           else if (e.key === "-" || e.key === "_") { zoom = Math.min(3, zoom * 1.1); project(); }
           else if (e.key === "r" || e.key === "R") reset();
@@ -1038,7 +1070,7 @@
           root.classList.toggle("is-spinning", spin);
           kick();
         });
-        isoBtn.addEventListener("click", () => { vth = vph = 0; glide(iso); });
+        isoBtn.addEventListener("click", () => { vdx = vdy = 0; glide(iso); });
         projBtn.addEventListener("click", () => {
           isOrtho = !isOrtho;
           cam = isOrtho ? ortho : persp;
@@ -1047,7 +1079,20 @@
           if (isOrtho) project();
           dirty = true; kick();
         });
+        wireBtn.addEventListener("click", () => {
+          mat.wireframe = !mat.wireframe;
+          wireBtn.setAttribute("aria-pressed", String(mat.wireframe));
+          dirty = true; kick();
+        });
         resetBtn.addEventListener("click", reset);
+        // no battery spent drawing a model that is off screen
+        let onScreen = true;
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver((es) => es.forEach((en) => {
+            onScreen = en.isIntersecting;
+            if (onScreen) kick();
+          })).observe(stage);
+        }
         if (spin) { spinBtn.setAttribute("aria-pressed", "true"); root.classList.add("is-spinning"); }
         note.hidden = true;
         root.classList.add("is-ready");

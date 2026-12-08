@@ -240,6 +240,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({ready:box.classList.contains('is-ready'),svg:!!svg,moved:a1!==a2,from:a1,to:a2,
       paused:box.__anim?box.__anim.isPaused:null,dir:box.__anim?box.__anim.playDirection:null})})()`));
   P('the Lottie animation loads and moves', lot.ready === true && lot.svg === true && lot.moved === true, lot);
+  // the whole animation set starts when the media section is in view
+  const lots = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    document.querySelector('#media').scrollIntoView({block:'start',behavior:'instant'}); await w(2600);
+    var all=document.querySelectorAll('#media [data-lottie]');
+    var ok=document.querySelectorAll('#media [data-lottie].is-ready');
+    var svg=0; all.forEach(function(b){ if(b.querySelector('svg')) svg++; });
+    return JSON.stringify({total:all.length,ready:ok.length,svg:svg})})()`));
+  P('all five Lottie animations load', lots.total === 5 && lots.ready === 5 && lots.svg === 5, lots);
 
   // the palette ledger arrives in order the first time it is seen
   const palAnim = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
