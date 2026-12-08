@@ -77,11 +77,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ruleL:hs.getPropertyValue('--rule-l'),ruleR:hs.getPropertyValue('--rule-r'),before:[b.left,b.right,b.width],
       rail:[Math.round(rail.left),Math.round(rail.right)],slide:sr?[Math.round(sr.left),Math.round(sr.right)]:null,
       capPad:cap?getComputedStyle(cap).paddingLeft+'/'+getComputedStyle(cap).paddingRight:null})})()`));
+  console.log('palmeasure', await ev(`(function(){var o=[];
+    document.querySelectorAll('#palettes .v5-pal, #palettes .v5-pal *').forEach(function(el){
+      if(!/^(SPAN|I|SMALL|B)$/.test(el.tagName))return; var r=el.getBoundingClientRect();
+      if(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1) o.push([el.tagName+'.'+String(el.className).split(' ')[0],Math.round(r.width),el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight,(el.textContent||'').trim().slice(0,22)]);
+    });
+    var t=document.querySelector('#palettes .v5-pal-tile'); var tr=t?t.getBoundingClientRect():null;
+    return JSON.stringify({tile:tr?[Math.round(tr.width),Math.round(tr.height)]:null,cut:o.slice(0,14)})})()`));
   console.log('axe', await ev(`axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } }).then(function(r){ return JSON.stringify(r.violations.map(function(v){ return v.nodes.map(function(n){ return { t: n.target, d: n.any[0] && n.any[0].data }; }); })); })`));
-  if (SCROLL) { await ev(`document.querySelector('${SCROLL}').scrollIntoView()`); await sleep(800); }
+  if (SCROLL) { await ev(`document.querySelector('${SCROLL}').scrollIntoView({behavior:'instant',block:'start'})`); await sleep(800); }
   var shotParams = { format: 'png' };
   if (process.env.CLIP) {
-    var clip = JSON.parse(await ev(`(function(){var d=document.querySelector('.dock');if(!d)return 'null';var r=d.getBoundingClientRect();
+    var clip = JSON.parse(await ev(`(function(){var d=document.querySelector('${process.env.CLIP_SEL || ".dock"}');if(!d)return 'null';var r=d.getBoundingClientRect();
       return JSON.stringify({x:Math.max(0,r.left-10),y:Math.max(0,r.top-10),width:Math.min(innerWidth,r.width+20),height:Math.min(innerHeight,r.height+20),scale:2})})()`));
     if (clip) shotParams.clip = clip;
   }

@@ -604,6 +604,66 @@
       + `</figure>`;
   });
 
+  // ── a 3D model you can spin: STL drawn by three.js ───────────────────
+  // three is vendored under /lrdl/vendor/three (no CDN at runtime) and
+  // imported the first time a model is near the viewport.
+  let threeEngine = null;
+  function loadThree() {
+    if (!threeEngine) threeEngine = import("/lrdl/vendor/three/three.module.js")
+      .catch((e) => { threeEngine = null; throw e; });
+    return threeEngine;
+  }
+
+  // STL -> flat triangle soup. Binary or ascii, no loader dependency.
+  function stlPositions(buf) {
+    const dv = new DataView(buf);
+    let binary = buf.byteLength >= 84;
+    if (binary) {
+      const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(80, buf.byteLength)));
+      // an ascii file starts with "solid" and never matches the binary size
+      if (/^\s*solid/.test(head) && buf.byteLength !== 84 + dv.getUint32(80, true) * 50) binary = false;
+    }
+    if (binary) {
+      const n = dv.getUint32(80, true);
+      const pos = new Float32Array(n * 9);
+      let o = 84, k = 0;
+      for (let i = 0; i < n; i++) {
+        o += 12;                                   // facet normal
+        for (let v = 0; v < 3; v++) {
+          pos[k++] = dv.getFloat32(o, true);
+          pos[k++] = dv.getFloat32(o + 4, true);
+          pos[k++] = dv.getFloat32(o + 8, true);
+          o += 12;
+        }
+        o += 2;                                    // attribute byte count
+      }
+      return pos;
+    }
+    const text = new TextDecoder().decode(buf);
+    const out = [];
+    const re = /vertex\s+(-?[\d.eE+-]+)\s+(-?[\d.eE+-]+)\s+(-?[\d.eE+-]+)/g;
+    let m;
+    while ((m = re.exec(text))) out.push(+m[1], +m[2], +m[3]);
+    return new Float32Array(out);
+  }
+
+  define("lrdl-model", (a) => {
+    const src = attr(a, "src"), alt = attr(a, "alt", "3D model"), cap = attr(a, "caption");
+    const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    return `<figure class="v5-model" data-model data-src="${esc(src)}" style="--h:${esc(attr(a, "height", "420px"))}"${has(a, "autorotate") ? ' data-spin="1"' : ""}>`
+      + `<div class="v5-model-stage" data-model-stage>`
+      + `<canvas data-model-canvas tabindex="0" role="img" aria-label="${esc(alt)}"></canvas>`
+      + `<p class="v5-model-note" data-model-note>Loading model…</p>`
+      + `<div class="v5-model-tools">`
+      + `<button class="v5-model-btn" type="button" data-model-spin aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate">${ico("M20 11a8 8 0 1 0-.7 4M20 5v6h-6")}</button>`
+      + `<button class="v5-model-btn" type="button" data-model-reset aria-label="Reset view" title="Reset view">${ico("M4 12a8 8 0 1 0 2.7-6M4 4v5h5")}</button>`
+      + `</div>`
+      + `<span class="v5-model-hint" aria-hidden="true">drag · scroll</span>`
+      + `</div>`
+      + (cap ? `<figcaption class="v5-model-cap">${esc(cap)}</figcaption>` : "")
+      + `</figure>`;
+  });
+
   // ── the palette switch: one row, the whole page re-skins ══════════════
   define("lrdl-palette-switch", (a) => {
     const items = pairs(attr(a, "options", "default|Default;blueprint|Blueprint;newsprint|Newsprint;sunset|Sunset;forest|Forest;candy|Candy"));
@@ -757,6 +817,147 @@
     } else roots.forEach(start);
   }
 
+  // ── the 3D viewer: orbit, zoom, pinch, keys ═══════════════════════════
+  function wireModels() {
+    const roots = document.querySelectorAll("[data-model]");
+    if (!roots.length) return;
+    const start = (root) => {
+      if (root.__model) return;
+      root.__model = true;
+      const src = root.getAttribute("data-src");
+      const stage = root.querySelector("[data-model-stage]");
+      const canvas = root.querySelector("[data-model-canvas]");
+      const note = root.querySelector("[data-model-note]");
+      const spinBtn = root.querySelector("[data-model-spin]");
+      const resetBtn = root.querySelector("[data-model-reset]");
+      const fail = (msg) => { root.classList.add("is-error"); note.hidden = false; note.textContent = msg; };
+      const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+      loadThree().then(async (THREE) => {
+        const res = await fetch(src);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const pos = stlPositions(await res.arrayBuffer());
+        if (!pos.length) throw new Error("no triangles");
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        geo.computeVertexNormals();
+        geo.computeBoundingBox();
+        const bb = geo.boundingBox, ctr = new THREE.Vector3(), size = new THREE.Vector3();
+        bb.getCenter(ctr); bb.getSize(size);
+        geo.translate(-ctr.x, -ctr.y, -ctr.z);
+        const R = Math.max(size.x, size.y, size.z) / 2;
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(34, 1, R * 0.05, R * 60);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x3c3c4c, 2.2));
+        const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(1.4, 1.8, 1.2); scene.add(key);
+        const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(-1.6, 0.6, -1.4); scene.add(rim);
+        const mat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(tok("--accent", "#3fae8c")),
+          roughness: 0.42, metalness: 0.18,
+        });
+        scene.add(new THREE.Mesh(geo, mat));
+
+        const home = { th: 0.55, ph: 1.22, d: R * 4.0 };
+        const still = window.DS && DS.motionOff && DS.motionOff();
+        let th = home.th, ph = home.ph, d = home.d;
+        let spin = root.getAttribute("data-spin") === "1" && !still;
+        let raf = 0, dirty = true;
+        const place = () => {
+          camera.position.set(d * Math.sin(ph) * Math.sin(th), d * Math.cos(ph), d * Math.sin(ph) * Math.cos(th));
+          camera.lookAt(0, 0, 0);
+        };
+        const frame = () => {
+          raf = 0;
+          if (spin) { th += 0.006; dirty = true; }
+          if (dirty) { dirty = false; place(); renderer.render(scene, camera); }
+          if (spin) raf = requestAnimationFrame(frame);
+        };
+        const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+        const fit = () => {
+          const w = stage.clientWidth, h = stage.clientHeight;
+          if (!w || !h) return;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          dirty = true; kick();
+        };
+        if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+        fit();
+
+        const pointers = new Map();
+        let pinch = 0;
+        canvas.addEventListener("pointerdown", (e) => {
+          canvas.setPointerCapture(e.pointerId);
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          root.classList.add("is-grabbing");
+          if (pointers.size === 2) { const [p, q] = [...pointers.values()]; pinch = Math.hypot(p.x - q.x, p.y - q.y); }
+        });
+        canvas.addEventListener("pointermove", (e) => {
+          const p = pointers.get(e.pointerId);
+          if (!p) return;
+          const dx = e.clientX - p.x, dy = e.clientY - p.y;
+          p.x = e.clientX; p.y = e.clientY;
+          if (pointers.size === 2) {
+            const [q, w] = [...pointers.values()];
+            const gap = Math.hypot(q.x - w.x, q.y - w.y);
+            if (pinch && gap) d = Math.min(R * 14, Math.max(R * 1.4, d * (pinch / gap)));
+            pinch = gap;
+          } else {
+            th -= dx * 0.0085;
+            ph = Math.min(Math.PI - 0.06, Math.max(0.06, ph - dy * 0.0085));
+          }
+          dirty = true; kick();
+        });
+        const lift = (e) => {
+          pointers.delete(e.pointerId);
+          pinch = 0;
+          if (!pointers.size) root.classList.remove("is-grabbing");
+        };
+        canvas.addEventListener("pointerup", lift);
+        canvas.addEventListener("pointercancel", lift);
+        canvas.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          d = Math.min(R * 14, Math.max(R * 1.4, d * (1 + Math.sign(e.deltaY) * 0.09)));
+          dirty = true; kick();
+        }, { passive: false });
+        canvas.addEventListener("keydown", (e) => {
+          const step = 0.12;
+          if (e.key === "ArrowLeft") th -= step;
+          else if (e.key === "ArrowRight") th += step;
+          else if (e.key === "ArrowUp") ph = Math.max(0.06, ph - step);
+          else if (e.key === "ArrowDown") ph = Math.min(Math.PI - 0.06, ph + step);
+          else if (e.key === "+" || e.key === "=") d = Math.max(R * 1.4, d * 0.9);
+          else if (e.key === "-" || e.key === "_") d = Math.min(R * 14, d * 1.1);
+          else return;
+          e.preventDefault(); dirty = true; kick();
+        });
+        spinBtn.addEventListener("click", () => {
+          spin = !spin;
+          spinBtn.setAttribute("aria-pressed", String(spin));
+          root.classList.toggle("is-spinning", spin);
+          kick();
+        });
+        resetBtn.addEventListener("click", () => { th = home.th; ph = home.ph; d = home.d; dirty = true; kick(); });
+        if (spin) { spinBtn.setAttribute("aria-pressed", "true"); root.classList.add("is-spinning"); }
+        note.hidden = true;
+        root.classList.add("is-ready");
+        kick();
+      }).catch((e) => {
+        root.setAttribute("data-model-error", String((e && e.message) || e).slice(0, 160));
+        fail("This model could not be shown.");
+      });
+    };
+    // three is ~1.7 MB: only start when the model is near the viewport
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { io.unobserve(e.target); start(e.target); }
+      }), { rootMargin: "300px" });
+      roots.forEach((r) => io.observe(r));
+    } else roots.forEach(start);
+  }
+
   // the wrapping carousel reaches the screen edge on the side away from the
   // rail: measure the gutter from its column to the viewport, once per resize
   function wireCarousels() {
@@ -823,6 +1024,7 @@
 
   function wire() {
     wirePdf();
+    wireModels();
     wireCarousels();
     wireRules();
     wirePaletteMaps();
