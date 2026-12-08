@@ -663,6 +663,7 @@
       + `<button class="v5-model-btn" type="button" data-model-iso aria-label="Three-quarter view" title="Three-quarter view">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-proj aria-pressed="false" aria-label="Orthographic projection" title="Perspective - click for orthographic">${ico("M9 4h6l3 16H6zM9 4v16M15 4v16")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-reset aria-label="Reset view" title="Reset view">${ico("M4 12a8 8 0 1 0 2.7-6M4 4v5h5")}</button>`
+      + `<a class="v5-model-btn v5-model-dl" href="${esc(src)}" download aria-label="Download the model file" title="Download STL">${ico("M12 4v12m0 0 5-5m-5 5-5-5M5 20h14")}</a>`
       + `</div>`
       + `<span class="v5-model-hint" aria-hidden="true"><span class="hint-fine">drag · scroll</span><span class="hint-coarse">drag · pinch</span></span>`
       + `</div>`
