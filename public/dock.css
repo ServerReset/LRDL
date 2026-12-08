@@ -151,7 +151,12 @@ html.no-motion .dock { --lift: 1 !important; --tilt: 0deg !important; }
   overflow: hidden; max-width: 150px;
   transition: max-width 0.3s var(--bounce-soft), margin 0.3s var(--bounce-soft);
 }
-.dock.is-vertical .dock-brand { padding: 5px; }
+/* in the rail the brand is a rail item: same 40px square, same centre line */
+.dock.is-vertical .dock-brand {
+  width: var(--dock-item, 40px); height: var(--dock-item, 40px);
+  padding: 0; margin: 0 auto; justify-content: center;
+}
+.dock.is-vertical .dock-brand-mark { width: 30px; height: 30px; }
 .dock.is-vertical .dock-brand-text,
 .dock.is-condensed .dock-brand-text,
 .dock.is-bare .dock-brand-text { max-width: 0; }
