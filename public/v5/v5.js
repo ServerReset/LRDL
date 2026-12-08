@@ -614,16 +614,18 @@
   });
 
   // ── the palette as a hierarchy of chips ───────────────────────────────
+  // rank 3 = the colours a page is built on, 1 = the quiet ones: the chip's
+  // swatch grows with it, so the hierarchy is the size, not a caption
   const PALETTE_GROUPS = [
-    ["Paper & ink", [["paper", "--pal-paper"], ["raised", "--pal-paper-raised"], ["ink", "--pal-ink"], ["ink soft", "--pal-ink-soft"]]],
-    ["Accent", [["accent", "--pal-accent"], ["accent deep", "--pal-accent-deep"]]],
-    ["Support", [["sun", "--pal-sun"], ["sky", "--pal-sky"], ["mint", "--pal-mint"], ["plum", "--pal-plum"]]],
-    ["Surfaces", [["code", "--pal-code"], ["code ink", "--pal-code-ink"], ["on bright", "--pal-on-bright"], ["on accent", "--pal-on-accent"]]],
-    ["Tints", [["mint", "--tint-mint"], ["sun", "--tint-sun"], ["sky", "--tint-sky"], ["rust", "--tint-rust"]]],
+    ["Paper & ink", 3, [["paper", "--pal-paper"], ["raised", "--pal-paper-raised"], ["ink", "--pal-ink"], ["ink soft", "--pal-ink-soft"]]],
+    ["Accent", 3, [["accent", "--pal-accent"], ["accent deep", "--pal-accent-deep"]]],
+    ["Support", 2, [["sun", "--pal-sun"], ["sky", "--pal-sky"], ["mint", "--pal-mint"], ["plum", "--pal-plum"]]],
+    ["Surfaces", 1, [["code", "--pal-code"], ["code ink", "--pal-code-ink"], ["on bright", "--pal-on-bright"], ["on accent", "--pal-on-accent"]]],
+    ["Tints", 1, [["mint", "--tint-mint"], ["sun", "--tint-sun"], ["sky", "--tint-sky"], ["rust", "--tint-rust"]]],
   ];
   define("lrdl-palette-chips", () => `<div class="v5-palmap">`
-    + PALETTE_GROUPS.map(([group, items]) => `<div class="v5-palmap-group"><b>${esc(group)}</b><div class="v5-palmap-flow">`
-      + items.map(([label, token]) => `<span class="v5-palmap-chip"><i data-pal-token="${token}" aria-hidden="true"></i><span><b>${esc(label)}</b><small data-pal-value="${token}">–</small></span></span>`).join("")
+    + PALETTE_GROUPS.map(([group, rank, items]) => `<div class="v5-palmap-group"><b>${esc(group)}</b><div class="v5-palmap-flow">`
+      + items.map(([label, token]) => `<span class="v5-palmap-chip" style="--rank:${rank}"><i data-pal-token="${token}" aria-hidden="true"></i><span><b>${esc(label)}</b><small data-pal-value="${token}">–</small></span></span>`).join("")
       + `</div></div>`).join("")
     + `</div>`);
 
@@ -806,7 +808,9 @@
       const cs = getComputedStyle(scope);
       map.querySelectorAll("[data-pal-token]").forEach((el) => {
         const v = cs.getPropertyValue(el.getAttribute("data-pal-token")).trim();
-        if (v) el.style.background = v;
+        // a vertical fade does the work: the colour at full strength on top,
+        // settling into the page's paper at the bottom
+        if (v) el.style.background = `linear-gradient(180deg, ${v} 0%, ${v} 46%, color-mix(in srgb, ${v} 34%, var(--paper)) 100%)`;
       });
       map.querySelectorAll("[data-pal-value]").forEach((el) => {
         const v = cs.getPropertyValue(el.getAttribute("data-pal-value")).trim();
@@ -844,6 +848,9 @@
         },
       });
       setTimeout(() => { try { window.__dock.refresh(); } catch (_) {} }, 60);
+      // once the bar has settled, the page's clearance eases instead of
+      // snapping when a resize moves the bar to another edge
+      setTimeout(() => document.documentElement.classList.add("dock-settled"), 600);
       // the page is on screen now: split it into words so the bar can dodge
       setTimeout(() => { try { if (window.DS && DS.reflow) { DS.reflow.split(); DS.reflow.capture(); } } catch (_) {} }, 120);
     }

@@ -335,18 +335,22 @@
   color: var(--ink); background: var(--paper);
   display: inline-block; padding: 3px 7px; border-radius: 6px;
 }
-.v5-palmap-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 126px), 1fr)); gap: 6px; }
+/* real cards, not slivers: one per row until there is room for two */
+.v5-palmap-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 8px; }
 .v5-palmap-chip {
-  display: flex; align-items: center; gap: 8px; min-width: 0;
-  padding: 5px 8px 5px 5px; border-radius: 10px;
-  border: var(--line) solid color-mix(in srgb, var(--ink) 22%, transparent);
+  display: block; min-width: 0; overflow: hidden; padding: 0;
+  border-radius: 12px;
+  border: var(--line) solid color-mix(in srgb, var(--ink) 26%, transparent);
   background: var(--paper); color: var(--ink);
 }
-.v5-palmap-chip i { width: 22px; height: 22px; flex: none; border-radius: 7px; border: var(--line) solid var(--ink); }
-.v5-palmap-chip > span { min-width: 0; }
-.v5-palmap-chip b { display: block; font: 700 11px/1.1 var(--sans); }
-.v5-palmap-chip small { display: block; font: 600 10px/1.3 var(--mono); color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.v5-palmap-chip b { color: var(--ink); }
+/* the swatch is the card's face; its height is the colour's rank */
+.v5-palmap-chip i {
+  display: block; width: 100%; height: calc(30px + var(--rank, 1) * 12px);
+  border-bottom: var(--line) solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.v5-palmap-chip > span { display: block; padding: 6px 9px 8px; }
+.v5-palmap-chip b { display: block; font: 700 11.5px/1.15 var(--sans); color: var(--ink); }
+.v5-palmap-chip small { display: block; font: 600 10px/1.35 var(--mono); color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ══ contents ══════════════════════════════════════════════════════════ */
 .v5-toc {
@@ -985,6 +989,12 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
   padding-top: var(--dock-clear-top, 0px);
   padding-bottom: calc(var(--dock-clear-bottom, 0px) + 28px + var(--safe-bottom, 0px));
 }
+/* a resize that moves the bar to another edge eases the page over instead of
+   shifting every word in one frame (enabled once the bar has settled) */
+html.dock-settled .v5-page {
+  transition: padding-top 0.32s var(--ease), padding-bottom 0.32s var(--ease);
+}
+html.no-motion.dock-settled .v5-page { transition: none; }
 
 /* ══ the accent face: Fraunces italic ══════════════════════════════════ */
 .script, .v5-hero .display em, .v5-pullquote, .v5-testimonial p {
