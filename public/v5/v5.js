@@ -837,9 +837,11 @@
     } else roots.forEach(start);
   }
 
-  // ── the 3D viewer: free orbit, zoom, pinch, keys ═════════════════════
+  // ── the 3D viewer: free orbit, zoom, pinch, keys, view cube ══════════
   // Rotation is a quaternion, not angles: drag it any way you like, over the
-  // poles included, even upside down. There is no gimbal to hit.
+  // poles included, even upside down. There is no gimbal to hit. A small
+  // view cube in the corner mirrors the orbit - click a face, edge or corner
+  // to fly to that view.
   function wireModels() {
     const roots = document.querySelectorAll("[data-model]");
     if (!roots.length) return;
@@ -927,11 +929,53 @@
         ground.receiveShadow = true;
         scene.add(ground);
 
+        // ── the view cube: a little labelled box that mirrors the orbit ──
+        const gScene = new THREE.Scene();
+        const gCam = new THREE.OrthographicCamera(-1.6, 1.6, 1.6, -1.6, 0.1, 30);
+        const faceMat = (text) => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 128;
+          const g = c.getContext("2d");
+          g.fillStyle = tok("--paper-raised", "#f4f1ea"); g.fillRect(0, 0, 128, 128);
+          g.strokeStyle = tok("--ink", "#1b1b1b"); g.lineWidth = 7; g.strokeRect(4, 4, 120, 120);
+          g.fillStyle = tok("--ink", "#1b1b1b");
+          g.font = "700 30px ui-monospace, monospace";
+          g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText(text, 64, 66);
+          const tx = new THREE.CanvasTexture(c);
+          tx.colorSpace = THREE.SRGBColorSpace;
+          return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9, metalness: 0.0 });
+        };
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), [
+          faceMat("R"), faceMat("L"), faceMat("T"), faceMat("B"), faceMat("F"), faceMat("BK"),
+        ]);
+        gScene.add(cube);
+        gScene.add(new THREE.AmbientLight(0xffffff, 1.6));
+        const gl = new THREE.DirectionalLight(0xffffff, 1.8);
+        gl.position.set(2, 3, 4);
+        gScene.add(gl);
+        const gsize = () => Math.max(62, Math.min(92, stage.clientWidth * 0.16));
+        const drawCube = () => {
+          const s = gsize(), w = stage.clientWidth, h = stage.clientHeight;
+          renderer.autoClear = false;
+          renderer.clearDepth();
+          renderer.setScissorTest(true);
+          renderer.setViewport(w - s - 10, 10, s, s);
+          renderer.setScissor(w - s - 10, 10, s, s);
+          gCam.position.set(0, 0, 8).applyQuaternion(camQ);
+          gCam.up.set(0, 1, 0).applyQuaternion(camQ);
+          gCam.lookAt(0, 0, 0);
+          renderer.render(gScene, gCam);
+          renderer.setScissorTest(false);
+          renderer.setViewport(0, 0, w, h);
+          renderer.autoClear = true;
+        };
+
         // a view is a quaternion: any orientation is reachable
         const target = new THREE.Vector3(0, 0, 0);
         const sphPos = (th, ph) => new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
-        const qFromPos = (p) => new THREE.Quaternion().setFromRotationMatrix(
-          new THREE.Matrix4().lookAt(p, target, new THREE.Vector3(0, 1, 0)));
+        const qFromPos = (p, up = new THREE.Vector3(0, 1, 0)) => new THREE.Quaternion().setFromRotationMatrix(
+          new THREE.Matrix4().lookAt(p, target, up));
         const home = qFromPos(sphPos(0.55, 1.18));
         const iso = qFromPos(sphPos(Math.PI / 4, Math.acos(1 / Math.sqrt(3))));
         const camQ = home.clone();
@@ -984,7 +1028,7 @@
             if (k >= 1) tween = null;
             dirty = true;
           }
-          if (dirty) { dirty = false; place(); renderer.render(scene, cam); }
+          if (dirty) { dirty = false; place(); renderer.render(scene, cam); drawCube(); }
           if (moving() && onScreen) raf = requestAnimationFrame(frame);
         };
         const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -1009,6 +1053,30 @@
         const pointers = new Map();
         let pinch = 0;
         canvas.addEventListener("pointerdown", (e) => {
+          // a click on the view cube flies to that view instead of orbiting
+          const s = gsize();
+          const box = stage.getBoundingClientRect();
+          const lx = e.clientX - box.left, ly = e.clientY - box.top;
+          if (lx > box.width - s - 10 && ly > box.height - s - 10) {
+            const ndc = new THREE.Vector2(((lx - (box.width - s - 10)) / s) * 2 - 1, -(((ly - (box.height - s - 10)) / s) * 2 - 1));
+            const ray = new THREE.Raycaster();
+            ray.setFromCamera(ndc, gCam);
+            const hit = ray.intersectObject(cube)[0];
+            if (hit) {
+              const l = cube.worldToLocal(hit.point.clone());
+              const dir = new THREE.Vector3(
+                Math.abs(l.x) > 0.62 ? Math.sign(l.x) : 0,
+                Math.abs(l.y) > 0.62 ? Math.sign(l.y) : 0,
+                Math.abs(l.z) > 0.62 ? Math.sign(l.z) : 0);
+              if (dir.lengthSq()) {
+                dir.normalize();
+                const up = Math.abs(dir.y) > 0.99 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+                vdx = vdy = 0;
+                glide(qFromPos(dir.multiplyScalar(3), up));
+              }
+            }
+            return;
+          }
           canvas.setPointerCapture(e.pointerId);
           pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           root.classList.add("is-grabbing");
