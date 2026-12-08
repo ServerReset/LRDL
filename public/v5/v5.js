@@ -660,6 +660,8 @@
       + `<p class="v5-model-note" data-model-note>Loading model…</p>`
       + `<div class="v5-model-tools">`
       + `<button class="v5-model-btn" type="button" data-model-spin aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate">${ico("M20 11a8 8 0 1 0-.7 4M20 5v6h-6")}</button>`
+      + `<button class="v5-model-btn" type="button" data-model-iso aria-label="Three-quarter view" title="Three-quarter view">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9")}</button>`
+      + `<button class="v5-model-btn" type="button" data-model-proj aria-pressed="false" aria-label="Orthographic projection" title="Perspective - click for orthographic">${ico("M9 4h6l3 16H6zM9 4v16M15 4v16")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-reset aria-label="Reset view" title="Reset view">${ico("M4 12a8 8 0 1 0 2.7-6M4 4v5h5")}</button>`
       + `</div>`
       + `<span class="v5-model-hint" aria-hidden="true"><span class="hint-fine">drag · scroll</span><span class="hint-coarse">drag · pinch</span></span>`
@@ -821,7 +823,7 @@
     } else roots.forEach(start);
   }
 
-  // ── the 3D viewer: orbit, zoom, pinch, keys ═══════════════════════════
+  // ── the 3D viewer: full orbit, zoom, pinch, keys ═════════════════════
   function wireModels() {
     const roots = document.querySelectorAll("[data-model]");
     if (!roots.length) return;
@@ -834,6 +836,8 @@
       const canvas = root.querySelector("[data-model-canvas]");
       const note = root.querySelector("[data-model-note]");
       const spinBtn = root.querySelector("[data-model-spin]");
+      const isoBtn = root.querySelector("[data-model-iso]");
+      const projBtn = root.querySelector("[data-model-proj]");
       const resetBtn = root.querySelector("[data-model-reset]");
       const fail = (msg) => { root.classList.add("is-error"); note.hidden = false; note.textContent = msg; };
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
@@ -873,7 +877,9 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFShadowMap;
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(34, 1, R * 0.05, R * 60);
+        const persp = new THREE.PerspectiveCamera(34, 1, R * 0.05, R * 60);
+        const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, R * 0.01, R * 80);
+        let cam = persp, isOrtho = false;
         scene.add(new THREE.HemisphereLight(0xffffff, 0x3c3c4c, 1.9));
         const key = new THREE.DirectionalLight(0xffffff, 2.6);
         key.position.set(1.4, 2.2, 1.2);
@@ -905,54 +911,79 @@
         scene.add(ground);
 
         const home = { th: 0.55, ph: 1.18 };
+        const iso = { th: Math.PI / 4, ph: Math.acos(1 / Math.sqrt(3)) };
+        const near = (a, b) => Math.abs(a - b) < 1e-6;
         let th = home.th, ph = home.ph, zoom = 1, base = 0;
         let spin = root.getAttribute("data-spin") === "1" && !still;
-        let raf = 0, dirty = true, vth = 0, vph = 0;
+        let raf = 0, dirty = true, vth = 0, vph = 0, tween = null;
         // fit the whole model: vertical fov, or the horizontal one on wide stages
         const fitBase = () => {
-          const fv = camera.fov * Math.PI / 180;
-          const fh = 2 * Math.atan(Math.tan(fv / 2) * camera.aspect);
+          const fv = persp.fov * Math.PI / 180;
+          const fh = 2 * Math.atan(Math.tan(fv / 2) * persp.aspect);
           base = R / Math.sin(Math.min(fv, fh) / 2) * 1.12;
+        };
+        const project = () => {
+          const d = base * zoom;
+          const hh = Math.tan((persp.fov * Math.PI / 180) / 2) * d;
+          const hw = hh * persp.aspect;
+          ortho.left = -hw; ortho.right = hw; ortho.top = hh; ortho.bottom = -hh;
+          ortho.updateProjectionMatrix();
         };
         const place = () => {
           const d = base * zoom;
-          camera.position.set(d * Math.sin(ph) * Math.sin(th), d * Math.cos(ph), d * Math.sin(ph) * Math.cos(th));
-          camera.lookAt(0, 0, 0);
+          cam.position.set(d * Math.sin(ph) * Math.sin(th), d * Math.cos(ph), d * Math.sin(ph) * Math.cos(th));
+          cam.lookAt(0, 0, 0);
+          ground.visible = ph < Math.PI / 2 - 0.03;
         };
-        const moving = () => spin || Math.abs(vth) > 1e-4 || Math.abs(vph) > 1e-4;
-        const frame = () => {
+        const moving = () => spin || tween || Math.abs(vth) > 1e-4 || Math.abs(vph) > 1e-4;
+        const frame = (now) => {
           raf = 0;
           if (spin) { th += 0.006; dirty = true; }
           if (Math.abs(vth) > 1e-4 || Math.abs(vph) > 1e-4) {
             th += vth;
-            ph = Math.min(1.5, Math.max(0.08, ph + vph));
+            ph = Math.min(Math.PI - 0.05, Math.max(0.05, ph + vph));
             vth *= 0.93; vph *= 0.93;
             dirty = true;
           }
-          if (dirty) { dirty = false; place(); renderer.render(scene, camera); }
+          if (tween) {
+            const k = Math.min(1, (now - tween.t0) / tween.dur);
+            const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            th = tween.th0 + (tween.th1 - tween.th0) * e;
+            ph = tween.ph0 + (tween.ph1 - tween.ph0) * e;
+            if (k >= 1) tween = null;
+            dirty = true;
+          }
+          if (dirty) { dirty = false; place(); renderer.render(scene, cam); }
           if (moving()) raf = requestAnimationFrame(frame);
         };
         const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+        const glide = (to) => {
+          // unwind theta the short way round
+          const t1 = to.th + Math.round((th - to.th) / (Math.PI * 2)) * Math.PI * 2;
+          tween = { th0: th, ph0: ph, th1: t1, ph1: to.ph, t0: performance.now(), dur: still ? 1 : 380 };
+          kick();
+        };
         const resize = () => {
           const w = stage.clientWidth, h = stage.clientHeight;
           if (!w || !h) return;
           renderer.setSize(w, h, false);
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
+          persp.aspect = w / h;
+          persp.updateProjectionMatrix();
           fitBase();
+          project();
           dirty = true; kick();
         };
         if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
         resize();
 
-        const reset = () => { th = home.th; ph = home.ph; zoom = 1; vth = vph = 0; dirty = true; kick(); };
+        const reset = () => { zoom = 1; vth = vph = 0; glide(home); };
         const pointers = new Map();
         let pinch = 0;
         canvas.addEventListener("pointerdown", (e) => {
           canvas.setPointerCapture(e.pointerId);
           pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           root.classList.add("is-grabbing");
-          vth = vph = 0;
+          vth = vph = 0; tween = null;
           if (pointers.size === 2) { const [p, q] = [...pointers.values()]; pinch = Math.hypot(p.x - q.x, p.y - q.y); }
         });
         canvas.addEventListener("pointermove", (e) => {
@@ -965,9 +996,10 @@
             const gap = Math.hypot(q.x - w.x, q.y - w.y);
             if (pinch && gap) zoom = Math.min(3, Math.max(0.45, zoom * (pinch / gap)));
             pinch = gap;
+            project();
           } else {
             th -= dx * 0.0085;
-            ph = Math.min(1.5, Math.max(0.08, ph - dy * 0.0085));
+            ph = Math.min(Math.PI - 0.05, Math.max(0.05, ph - dy * 0.0085));
             vth = -dx * 0.0085 * 0.55;
             vph = -dy * 0.0085 * 0.55;
           }
@@ -983,6 +1015,7 @@
         canvas.addEventListener("wheel", (e) => {
           e.preventDefault();
           zoom = Math.min(3, Math.max(0.45, zoom * (1 + Math.sign(e.deltaY) * 0.1)));
+          project();
           dirty = true; kick();
         }, { passive: false });
         canvas.addEventListener("dblclick", reset);
@@ -990,18 +1023,28 @@
           const step = 0.1;
           if (e.key === "ArrowLeft") th -= step;
           else if (e.key === "ArrowRight") th += step;
-          else if (e.key === "ArrowUp") ph = Math.max(0.08, ph - step);
-          else if (e.key === "ArrowDown") ph = Math.min(1.5, ph + step);
-          else if (e.key === "+" || e.key === "=") zoom = Math.max(0.45, zoom * 0.9);
-          else if (e.key === "-" || e.key === "_") zoom = Math.min(3, zoom * 1.1);
+          else if (e.key === "ArrowUp") ph = Math.max(0.05, ph - step);
+          else if (e.key === "ArrowDown") ph = Math.min(Math.PI - 0.05, ph + step);
+          else if (e.key === "+" || e.key === "=") { zoom = Math.max(0.45, zoom * 0.9); project(); }
+          else if (e.key === "-" || e.key === "_") { zoom = Math.min(3, zoom * 1.1); project(); }
+          else if (e.key === "r" || e.key === "R") reset();
           else return;
-          e.preventDefault(); dirty = true; kick();
+          e.preventDefault(); tween = null; dirty = true; kick();
         });
         spinBtn.addEventListener("click", () => {
           spin = !spin;
           spinBtn.setAttribute("aria-pressed", String(spin));
           root.classList.toggle("is-spinning", spin);
           kick();
+        });
+        isoBtn.addEventListener("click", () => { vth = vph = 0; glide(iso); });
+        projBtn.addEventListener("click", () => {
+          isOrtho = !isOrtho;
+          cam = isOrtho ? ortho : persp;
+          projBtn.setAttribute("aria-pressed", String(isOrtho));
+          projBtn.title = isOrtho ? "Orthographic - click for perspective" : "Perspective - click for orthographic";
+          if (isOrtho) project();
+          dirty = true; kick();
         });
         resetBtn.addEventListener("click", reset);
         if (spin) { spinBtn.setAttribute("aria-pressed", "true"); root.classList.add("is-spinning"); }
