@@ -1411,10 +1411,35 @@
     } else fills.forEach(grow);
   }
 
+  // one-shot entrance for the page's groups: each element rises once the
+  // first time it is seen, then it is done - leaving never replays it
+  function wireReveals() {
+    if (!("IntersectionObserver" in window) || !Element.prototype.animate) return;
+    if (window.DS && DS.motionOff && DS.motionOff()) return;
+    const sel = ".section-head, .v5-post, .v5-event, .v5-team, .v5-faq, .v5-newsletter,"
+      + " .v5-signin, .v5-statband, .v5-profile, .v5-comment, .v5-testimonial, .v5-contact,"
+      + " .v5-changelog, .v5-statuspage, .v5-pdf, .v5-figure, .v5-photogrid, .v5-photo,"
+      + " .v5-pricing, .v5-feature, .v5-terminal, .v5-json";
+    const els = [...document.querySelectorAll(sel)];
+    if (!els.length) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const el = e.target;
+      el.__revealed = true;
+      el.animate([
+        { opacity: 0, translate: "0 14px" },
+        { opacity: 1, translate: "0 0" },
+      ], { duration: 420, easing: "cubic-bezier(0.25, 1.12, 0.35, 1)", fill: "backwards" });
+    }), { rootMargin: "0px 0px -40px 0px" });
+    els.forEach((el) => io.observe(el));
+  }
+
   function wire() {
     wirePdf();
     wireLottie();
     wireLottieMoments();
+    wireReveals();
     wireBarFills();
     wireModels();
     wireCarousels();

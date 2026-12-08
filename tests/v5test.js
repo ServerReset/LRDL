@@ -277,6 +277,17 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({burst:burstReady,gone:gone,toast:!!(t&&t.classList.contains('is-ready'))})})()`));
   P('a like bursts the heart and a toast ticks the check', moments.burst && moments.gone && moments.toast, moments);
 
+  // groups rise in once when they are first seen
+  const rev = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var els=[].slice.call(document.querySelectorAll('.v5-post, .v5-faq, .section-head'));
+    var target=null;
+    for(var i=0;i<els.length;i++){ if(!els[i].__revealed){ target=els[i]; break; } }
+    var anims=0;
+    if(target){ target.scrollIntoView({block:'center',behavior:'instant'}); await w(120); anims=target.getAnimations().length; }
+    var revealed=els.filter(function(e){return e.__revealed}).length;
+    return JSON.stringify({total:els.length,revealed:revealed,anims:anims})})()`));
+  P('component groups rise in once when seen', rev.revealed >= 1 && (rev.anims >= 1 || rev.revealed === rev.total), rev);
+
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);
