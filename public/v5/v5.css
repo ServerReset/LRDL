@@ -887,6 +887,14 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 .v5-tabbar a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .v5-tabbar a[aria-current="page"] { background: var(--ink); color: var(--paper); }
 
+/* ══ Lottie: a JSON animation in a square that scales ═══════════════════ */
+.v5-lottie {
+  width: min(var(--size, 120px), 100%); aspect-ratio: 1; flex: none;
+  display: grid; place-items: center;
+}
+.v5-lottie svg { display: block; width: 100% !important; height: 100% !important; }
+.v5-lottie.is-error { border: var(--line) dashed color-mix(in srgb, var(--ink) 35%, transparent); border-radius: var(--r2); }
+
 /* ══ a real PDF reader: pages drawn to a canvas by pdf.js ══════════════ */
 .v5-pdf {
   margin: 0; border: var(--line-3) solid var(--ink); border-radius: var(--r3);

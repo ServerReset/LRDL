@@ -587,6 +587,10 @@
     return pdfEngine;
   }
 
+  // ── Lottie: the animations are JSON, played by a vendored player ──────
+  define("lrdl-lottie", (a) => `<div class="v5-lottie" data-lottie data-src="${esc(attr(a, "src"))}"`
+    + ` style="--size:${esc(attr(a, "size", "120px"))}" role="img" aria-label="${esc(attr(a, "label", "Animation"))}"></div>`);
+
   define("lrdl-pdf", (a) => {
     const src = attr(a, "src"), title = attr(a, "title", "PDF");
     const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -1117,8 +1121,48 @@
     }));
   }
 
+  let lottieLib = null;
+  function loadLottie() {
+    if (!lottieLib) lottieLib = new Promise((resolve, reject) => {
+      if (window.lottie) { resolve(window.lottie); return; }
+      const s = document.createElement("script");
+      s.src = "/lrdl/vendor/lottie/lottie_light.min.js";
+      s.onload = () => (window.lottie ? resolve(window.lottie) : reject(new Error("lottie missing")));
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return lottieLib;
+  }
+
+  function wireLottie() {
+    const boxes = document.querySelectorAll("[data-lottie]");
+    if (!boxes.length) return;
+    const start = (box) => {
+      if (box.__lottie) return;
+      box.__lottie = true;
+      const src = box.getAttribute("data-src");
+      Promise.all([loadLottie(), fetch(src).then((r) => r.json())])
+        .then(([lottie, animationData]) => {
+          box.__anim = lottie.loadAnimation({
+            container: box, renderer: "svg", loop: true,
+            autoplay: !(window.DS && DS.motionOff && DS.motionOff()),
+            animationData,
+          });
+          box.classList.add("is-ready");
+        })
+        .catch(() => box.classList.add("is-error"));
+    };
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { io.unobserve(e.target); start(e.target); }
+      }), { rootMargin: "200px" });
+      boxes.forEach((b) => io.observe(b));
+    } else boxes.forEach(start);
+  }
+
   function wire() {
     wirePdf();
+    wireLottie();
     wireModels();
     wireCarousels();
     wireRules();

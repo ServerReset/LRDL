@@ -965,7 +965,7 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
 
 /* ── media ────────────────────────────────────────────────────────────── */
 .media {
-  margin: 0; display: grid; grid-template-rows: 1fr auto; overflow: hidden;
+  margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(min-content, auto); overflow: hidden;
   border: var(--line) solid var(--ink); border-radius: var(--r3);
   background: var(--tint); box-shadow: var(--shadow);
 }
@@ -982,9 +982,15 @@ body[data-lrdl-lane] .hero, body[data-lrdl-lane] .header { grid-template-columns
   text-transform: uppercase; color: var(--ink-soft); opacity: 0.7;
 }
 .media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* with a caption the figure's own grid decides the height: the frame fills
+   its row instead of insisting on the ratio and pushing under the caption */
+.media:has(.media-cap) .media-frame { aspect-ratio: auto; }
 .media-cap {
   padding: 8px 12px; border-top: var(--line) solid var(--ink);
   font: 700 11px/1.35 var(--sans); color: var(--ink-soft); background: var(--glass-strong);
+  /* the caption's words are inline-blocks: in a flex row their box is the
+     row's height, so a descender can never fall outside the figure */
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px;
 }
 
 /* ── meta line ────────────────────────────────────────────────────────── */
