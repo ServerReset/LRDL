@@ -297,6 +297,17 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({box:!!box,ready:!!(box&&box.classList.contains('is-ready'))})})()`));
   P('a copy button ticks the check', cp.box === true && cp.ready === true, cp);
 
+  // a form answers in place on submit
+  const fsub = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var f=document.querySelector('[data-v5-form]'); if(!f) return JSON.stringify({none:true});
+    f.scrollIntoView({block:'center',behavior:'instant'}); await w(120);
+    var btn=f.querySelector('[type=submit]')||f.querySelector('.btn');
+    if(f.requestSubmit) f.requestSubmit(btn); else f.dispatchEvent(new Event('submit',{cancelable:true}));
+    await w(700);
+    var box=btn.querySelector('.v5-lottie-inline');
+    return JSON.stringify({btn:!!btn,box:!!box,ready:!!(box&&box.classList.contains('is-ready'))})})()`));
+  P('a form submit ticks the check', fsub.btn === true && fsub.box === true && fsub.ready === true, fsub);
+
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);

@@ -488,7 +488,7 @@
     return `<button class="v5-lightbox" type="button" data-lightbox="${esc(id)}"><img src="${esc(attr(a, "src"))}" alt="${esc(attr(a, "alt"))}" loading="lazy"></button>`
       + `<dialog class="v5-dialog v5-lightbox-dialog" id="${esc(id)}"><img src="${esc(attr(a, "full") || attr(a, "src"))}" alt="${esc(attr(a, "alt"))}"><form method="dialog"><button class="btn">Close</button></form></dialog>`;
   });
-  define("lrdl-form", (a, kids) => `<form class="stack" action="${esc(attr(a, "action", "#"))}" method="${esc(attr(a, "method", "get"))}">${kids}</form>`);
+  define("lrdl-form", (a, kids) => `<form class="stack" data-v5-form="${esc(attr(a, "sent", "Sent"))}" action="${esc(attr(a, "action", "#"))}" method="${esc(attr(a, "method", "get"))}">${kids}</form>`);
   define("lrdl-submit", (a) => `<button class="btn" type="submit">${esc(attr(a, "text", "Submit"))}</button>`);
 
   // ── terminal, status page, changelog ──────────────────────────────────
@@ -1526,6 +1526,14 @@
       }));
       paintTheme();
     }
+    // a form that is a demo (not a search) answers in place: the button
+    // ticks, the toast says it was sent
+    document.querySelectorAll("[data-v5-form]").forEach((form) => form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('[type="submit"]') || form.querySelector(".btn");
+      lottieMoment(btn, "check", "16px", true);
+      if (window.DS && DS.toast) DS.toast({ text: form.getAttribute("data-v5-form") || "Sent", tone: "ok" });
+    }));
     // copy to clipboard
     document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(b.getAttribute("data-copy") || ""); } catch (_) {}
