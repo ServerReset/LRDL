@@ -831,7 +831,7 @@
 .v5-team { display: flex; flex-wrap: wrap; gap: 14px; }
 .v5-member { display: grid; justify-items: center; gap: 6px; min-width: 86px; text-align: center; }
 .v5-member b { font: 800 12px/1.2 var(--sans); }
-.v5-member span { font-size: 11px; opacity: 0.65; }
+.v5-member span { font: 600 12px/1.3 var(--sans); color: var(--ink); background: var(--paper); padding: 1px 6px; border-radius: 6px; }
 
 .v5-faq { display: grid; gap: 14px; }
 .v5-faq > h3 { margin: 0; }
@@ -1100,9 +1100,13 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 }
 .v5-pal-tile b { display: block; font: 700 11.5px/1.15 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
 .v5-pal-tile small { display: block; font: 600 9.5px/1.3 var(--mono); color: var(--ink-soft); }
+/* each group is its own piece of paper: the ledger can sit on any surface
+   (an island panel, the catalog cell, a dark page) and stays readable */
 .v5-pal-line {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
-  padding-top: 9px;
+  padding: 9px 10px 10px;
+  border-radius: 10px;
+  background: var(--paper);
   border-top: 1px dashed color-mix(in srgb, var(--ink) 24%, transparent);
 }
 .v5-pal-line > b {
