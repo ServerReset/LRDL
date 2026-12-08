@@ -25,9 +25,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     var rail=document.querySelector('.dock').getBoundingClientRect();
     var sig=function(el){var c=(el.className&&typeof el.className==='string')?el.className.split(/\\s+/).filter(Boolean).slice(0,2).join('.'):'';return el.tagName.toLowerCase()+(c?'.'+c:'')};
     var seen=new Map();
-    var step=480, max=document.documentElement.scrollHeight-innerHeight;
+    var step=700, max=document.documentElement.scrollHeight-innerHeight;
     for(var y=0;y<=max;y+=step){
-      scrollTo({top:y,behavior:'instant'}); await w(430);
+      scrollTo({top:y,behavior:"instant"}); await w(900);
       var all=document.querySelectorAll('.v5-page *');
       for(var i=0;i<all.length;i++){
         var el=all[i],cs=getComputedStyle(el);
@@ -40,7 +40,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         if(!ownText&&!bg)continue;
         if(el.closest('.dock'))continue;
         var ov=rail.right-r.left;
-        if(ov>3){
+        if(ov>3&&r.bottom>rail.top&&r.top<rail.bottom){
           var k=sig(el), cur=seen.get(k)||{n:0,ov:0,txt:ownText};
           cur.n++; if(ov>cur.ov)cur.ov=Math.round(ov); if(!cur.txt)cur.txt=ownText;
           seen.set(k,cur);
@@ -54,7 +54,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       return {tag:el.tagName+'.'+String(el.className).split(' ').slice(0,2).join('.'), left:Math.round(r.left), cls:el.className,
         inset:Math.round(el.__insetX||0), lane:cs.getPropertyValue('--lane-x'), ml:cs.marginLeft, maxw:cs.maxWidth, dodge:!!window.__dock};
     });
-    return JSON.stringify({rail:[Math.round(rail.left),Math.round(rail.right)],vw:document.documentElement.clientWidth,scrollable:max,rows:rows,probe:probe},null,1)})()`);
+    var dbg = window.__dock ? {on:__dock.dodgeOn(), d:__dock._dbg(), audit:__dock._auditDetail()} : null;
+    return JSON.stringify({rail:[Math.round(rail.left),Math.round(rail.right)],vw:document.documentElement.clientWidth,scrollable:max,rows:rows,probe:probe.slice(0,4),dbg:dbg},null,1)})()`);
   console.log('W=' + W, out);
   ws.close(); chrome.kill(); process.exit(0);
 })().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });

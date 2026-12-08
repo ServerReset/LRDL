@@ -65,7 +65,11 @@
         // cls="…" reach the rendered root(s), not the invisible host.
         const std = ["shadow", "pad", "radius"];
         const cls = this.getAttribute("cls");
-        if (cls || std.some((k) => this.hasAttribute(k))) [...this.children].forEach((el) => {
+        [...this.children].forEach((el) => {
+          // the real box behind a display:contents host: the floating bar
+          // dodges these, so every component is a carrier, not just the ones
+          // the older factories stamped with data-lrdl
+          el.setAttribute("data-v5-root", "");
           std.forEach((k) => { const v = this.getAttribute(k); if (v) el.setAttribute("data-" + k, v); });
           if (cls) el.classList.add(...cls.split(/\s+/).filter(Boolean));
         });
@@ -430,7 +434,7 @@
 
   // ── layout primitives ────────────────────────────────────────────────
   define("lrdl-container", (a, kids) => `<div class="v5-container" style="--w:${esc(attr(a, "width", "var(--wrap)"))}">${kids}</div>`);
-  define("lrdl-bleed", (a, kids) => `<div class="v5-bleed">${kids}</div>`);
+  define("lrdl-bleed", (a, kids) => `<div class="v5-bleed" data-bleed>${kids}</div>`);
   define("lrdl-cover", (a, kids) => `<div class="v5-cover" style="--h:${esc(attr(a, "height", "60vh"))}">${kids}</div>`);
   define("lrdl-flow", (a, kids) => `<div class="v5-flow" style="--flow:${esc(attr(a, "gap", "1em"))}">${kids}</div>`);
   define("lrdl-imposter", (a, kids) => `<div class="v5-imposter${has(a, "fixed") ? " fixed" : ""}">${kids}</div>`);

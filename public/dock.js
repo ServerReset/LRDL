@@ -861,7 +861,7 @@
        0 puts it back exactly where it belongs — no release timers, no class
        choreography, no second pass to settle.
     ─────────────────────────────────────────────────────────────────── */
-    const DODGE_SEL = "[data-lrdl], .section-no, .eyebrow, .kicker, .group-head, .group-lead, .demo-head, .masthead, .actions, .cluster, .btns, .tags, .field-row, .carousel-nav";
+    const DODGE_SEL = "[data-lrdl], [data-v5-root], .section-no, .eyebrow, .kicker, .group-head, .group-lead, .demo-head, .masthead, .actions, .cluster, .btns, .tags, .field-row, .carousel-nav";
     const LANE_PAD = 24;          // air between the bar and the content
     let componentEls = [];        // outermost carriers only
     let dodgeActive = false;
@@ -874,7 +874,8 @@
     // children with it, so a nested target is never moved twice.
     function refreshComponents() {
       const all = [...new Set([...document.querySelectorAll(DODGE_SEL)])]
-        .filter((el) => !nav.contains(el) && !el.hasAttribute("data-bleed")
+        .filter((el) => !nav.contains(el)
+          && (!el.closest("[data-bleed]") || el.matches(".carousel-nav"))
           && (!el.closest(".is-bleed") || el.matches(".carousel-nav")));
       const set = new Set(all);
       const carriers = all.filter((el) => {

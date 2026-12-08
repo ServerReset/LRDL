@@ -587,7 +587,9 @@
 .v5-imposter { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; }
 .v5-imposter.fixed { position: fixed; z-index: 40; }
 .v5-switcher { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: start; }
-.v5-switcher > * { flex: 1 1 var(--threshold, 18rem); min-width: 0; }
+/* never squeeze a card below its threshold: it wraps to the next row
+   instead of shrinking until its text spills under its neighbour */
+.v5-switcher > * { flex: 1 1 var(--threshold, 18rem); min-width: min(100%, var(--threshold, 18rem)); }
 
 /* ══ composite parts: profile, comments, pricing, feature, article ═════ */
 .v5-profile { display: flex; align-items: center; gap: 14px; }
@@ -937,6 +939,13 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 
 /* ══ the palette switch ═══════════════════════════════════════════════ */
 .v5-paletteswitch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* an island is a palette on show: its surfaces read as that palette's paper,
+   not as 72% frosted glass over whatever the page behind is */
+[data-palette] .panel {
+  background: linear-gradient(170deg, var(--white), var(--paper) 62%);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
 
 /* ══ scaling: one card size, more columns ══════════════════════════════
    auto-fit stretched three cards across a 1920 column (640px each). Capping
