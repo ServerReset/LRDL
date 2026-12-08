@@ -1434,7 +1434,7 @@
       + " .v5-kv, .v5-progresslist, .v5-filelist, .v5-tree, .v5-diff, .v5-otp, .v5-date,"
       + " .v5-stepper, .v5-readingtime, .tags, .cluster,"
       + " .v5-hero .masthead, .v5-hero .display, .v5-hero .lede, .v5-hero .cluster,"
-      + " .v5-entry, .code";
+      + " .v5-entry, .code, .field, .switch, .seg, .slider-field, .select, .empty-state";
     // never inside the bar or an overlay (those have their own motion), and
     // never nested: the outermost group is the one that enters
     const all = new Set([...document.querySelectorAll(sel)]
@@ -1465,7 +1465,8 @@
         // than a handful
         const micro = ".swatch, .avatar, .badge, .chip, .tag, .pill, tr, .list li,"
           + " .carousel-slide figcaption, .slide-transport, .bars i, .steps li, .v5-stepper > *,"
-          + " .mp-btn, .mp-cover, .timeline li, .pager button, .dg-row";
+          + " .mp-btn, .mp-cover, .timeline li, .pager button, .dg-row,"
+          + " .check-box, .seg-btn, .slider-thumb, .switch i, .empty-icon";
         [...el.querySelectorAll(micro)].slice(0, 8).forEach((k, j) => {
           const grows = k.matches(".bars i");
           k.animate(grows
