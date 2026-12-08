@@ -675,9 +675,9 @@
       + `<button class="v5-model-btn" type="button" data-model-iso aria-label="Three-quarter view" title="Three-quarter view">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-proj aria-pressed="false" aria-label="Orthographic projection" title="Perspective - click for orthographic">${ico("M9 4h6l3 16H6zM9 4v16M15 4v16")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-wire aria-pressed="false" aria-label="Wireframe" title="Wireframe">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9M8 5.4v13.2M16 5.4v13.2")}</button>`
-      + `<button class="v5-model-btn" type="button" data-model-reset aria-label="Reset view" title="Reset view">${ico("M4 12a8 8 0 1 0 2.7-6M4 4v5h5")}</button>`
       + `<a class="v5-model-btn v5-model-dl" href="${esc(src)}" download aria-label="Download the model file" title="Download STL">${ico("M12 4v12m0 0 5-5m-5 5-5-5M5 20h14")}</a>`
       + `</div>`
+      + `<button class="v5-model-btn v5-model-home" type="button" data-model-home aria-label="Home view" title="Home view">${ico("M4 11.5 12 4l8 7.5M6.5 10v9h11v-9")}</button>`
       + `<span class="v5-model-hint" aria-hidden="true"><span class="hint-fine">drag · scroll</span><span class="hint-coarse">drag · pinch</span></span>`
       + `</div>`
       + (cap ? `<figcaption class="v5-model-cap">${esc(cap)}</figcaption>` : "")
@@ -857,7 +857,7 @@
       const isoBtn = root.querySelector("[data-model-iso]");
       const projBtn = root.querySelector("[data-model-proj]");
       const wireBtn = root.querySelector("[data-model-wire]");
-      const resetBtn = root.querySelector("[data-model-reset]");
+      const homeBtn = root.querySelector("[data-model-home]");
       const fail = (msg) => { root.classList.add("is-error"); note.hidden = false; note.textContent = msg; };
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
       loadThree().then(async (THREE) => {
@@ -882,6 +882,7 @@
 
         const geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        geo.applyMatrix4(new THREE.Matrix4().makeRotationX(-Math.PI / 2));   // z-up -> y-up
         geo.computeVertexNormals();
         geo.computeBoundingBox();
         const bb = geo.boundingBox, ctr = new THREE.Vector3(), size = new THREE.Vector3();
@@ -944,12 +945,34 @@
           g.fillText(text, 64, 66);
           const tx = new THREE.CanvasTexture(c);
           tx.colorSpace = THREE.SRGBColorSpace;
-          return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9, metalness: 0.0 });
+          return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9, metalness: 0.0, transparent: true, opacity: 0.62, depthWrite: false });
         };
-        const cube = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), [
+        const bev = 0.24;
+        const bgeo = new THREE.BoxGeometry(2, 2, 2, 8, 8, 8);
+        const gp = bgeo.attributes.position, gv = new THREE.Vector3(), gq = new THREE.Vector3();
+        for (let i = 0; i < gp.count; i++) {
+          gv.fromBufferAttribute(gp, i);
+          gq.set(
+            Math.max(-1 + bev, Math.min(1 - bev, gv.x)),
+            Math.max(-1 + bev, Math.min(1 - bev, gv.y)),
+            Math.max(-1 + bev, Math.min(1 - bev, gv.z)));
+          gv.sub(gq).normalize().multiplyScalar(bev).add(gq);
+          gp.setXYZ(i, gv.x, gv.y, gv.z);
+        }
+        bgeo.computeVertexNormals();
+        const cube = new THREE.Mesh(bgeo, [
           faceMat("R"), faceMat("L"), faceMat("T"), faceMat("B"), faceMat("F"), faceMat("BK"),
         ]);
         gScene.add(cube);
+        const gizInk = new THREE.Color(tok("--accent", "#3fae8c"));
+        const edgeMat = new THREE.LineBasicMaterial({ color: gizInk, transparent: true, opacity: 0.95 });
+        gScene.add(new THREE.LineSegments(new THREE.EdgesGeometry(bgeo, 25), edgeMat));
+        const dotMat = new THREE.MeshBasicMaterial({ color: gizInk, transparent: true, opacity: 0.95 });
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), dotMat);
+          dot.position.set(sx * (1 - bev * 0.2), sy * (1 - bev * 0.2), sz * (1 - bev * 0.2));
+          gScene.add(dot);
+        }
         gScene.add(new THREE.AmbientLight(0xffffff, 1.6));
         const gl = new THREE.DirectionalLight(0xffffff, 1.8);
         gl.position.set(2, 3, 4);
@@ -969,6 +992,7 @@
           renderer.setScissorTest(false);
           renderer.setViewport(0, 0, w, h);
           renderer.autoClear = true;
+          homeBtn.style.bottom = (s + 18) + "px";
         };
 
         // a view is a quaternion: any orientation is reachable
@@ -1075,6 +1099,11 @@
                 glide(qFromPos(dir.multiplyScalar(3), up));
               }
             }
+            if (spin) {
+              spin = false;
+              spinBtn.setAttribute("aria-pressed", "false");
+              root.classList.remove("is-spinning");
+            }
             return;
           }
           canvas.setPointerCapture(e.pointerId);
@@ -1152,7 +1181,7 @@
           wireBtn.setAttribute("aria-pressed", String(mat.wireframe));
           dirty = true; kick();
         });
-        resetBtn.addEventListener("click", reset);
+        homeBtn.addEventListener("click", reset);
         // no battery spent drawing a model that is off screen
         let onScreen = true;
         if ("IntersectionObserver" in window) {
