@@ -1547,12 +1547,25 @@
       if (stored === "dark" || stored === "light") document.documentElement.setAttribute("data-theme", stored);
       const isDark = () => document.documentElement.getAttribute("data-theme") === "dark"
         || (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
-      const paintTheme = () => themeBtns.forEach((b) => { b.textContent = isDark() ? b.getAttribute("data-light") : b.getAttribute("data-dark"); });
+      // the label swaps with a small morph instead of blinking
+      const paintTheme = (morph) => themeBtns.forEach((b) => {
+        const next = isDark() ? b.getAttribute("data-light") : b.getAttribute("data-dark");
+        if (!morph || next === b.textContent || !b.animate || (window.DS && DS.motionOff && DS.motionOff())) {
+          b.textContent = next;
+          return;
+        }
+        const out = b.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 -5px" }], { duration: 110, easing: "ease-in" });
+        out.onfinish = () => {
+          b.textContent = next;
+          b.animate([{ opacity: 0, translate: "0 5px" }, { opacity: 1, translate: "0 0" }],
+            { duration: 190, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+        };
+      });
       themeBtns.forEach((b) => b.addEventListener("click", () => {
         document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark");
         try { localStorage.setItem("v5-theme", isDark() ? "dark" : "light"); } catch (_) {}
         if (window.__dock && __dock.refresh) __dock.refresh();
-        paintTheme();
+        paintTheme(true);
       }));
       paintTheme();
     }
@@ -1580,6 +1593,8 @@
         const d = new Date(), f = c.getAttribute("data-format");
         c.textContent = f === "date" ? d.toLocaleDateString() : f === "both" ? d.toLocaleString() : d.toLocaleTimeString();
         c.setAttribute("datetime", d.toISOString());
+        // the tick is a breath, not a jump
+        if (c.animate && !(window.DS && DS.motionOff && DS.motionOff())) c.animate([{ opacity: 0.5 }, { opacity: 1 }], { duration: 220 });
       });
       tick();
       setInterval(tick, 1000);
@@ -1628,6 +1643,7 @@
         if (!left) { el.textContent = "now"; return; }
         const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
         el.textContent = (d ? d + "d " : "") + [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+        if (el.animate && !(window.DS && DS.motionOff && DS.motionOff())) el.animate([{ opacity: 0.5 }, { opacity: 1 }], { duration: 260 });
       });
       tickDown();
       setInterval(tickDown, 1000);
