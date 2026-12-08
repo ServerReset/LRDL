@@ -613,20 +613,22 @@
       + `</div>`;
   });
 
-  // ── the palette as a hierarchy of chips ───────────────────────────────
-  // rank 3 = the colours a page is built on, 1 = the quiet ones: the chip's
-  // swatch grows with it, so the hierarchy is the size, not a caption
-  const PALETTE_GROUPS = [
-    ["Paper & ink", 3, [["paper", "--pal-paper"], ["raised", "--pal-paper-raised"], ["ink", "--pal-ink"], ["ink soft", "--pal-ink-soft"]]],
-    ["Accent", 3, [["accent", "--pal-accent"], ["accent deep", "--pal-accent-deep"]]],
-    ["Support", 2, [["sun", "--pal-sun"], ["sky", "--pal-sky"], ["mint", "--pal-mint"], ["plum", "--pal-plum"]]],
-    ["Surfaces", 1, [["code", "--pal-code"], ["code ink", "--pal-code-ink"], ["on bright", "--pal-on-bright"], ["on accent", "--pal-on-accent"]]],
-    ["Tints", 1, [["mint", "--tint-mint"], ["sun", "--tint-sun"], ["sky", "--tint-sky"], ["rust", "--tint-rust"]]],
+  // ── the palette as a ledger ───────────────────────────────────────────
+  // The three colours a page is built on get a tile each; the rest are lines,
+  // grouped like the token layers. Values are read where the chips sit, so an
+  // island shows its own palette.
+  const PALETTE_LEAD = [["paper", "--pal-paper"], ["ink", "--pal-ink"], ["accent", "--pal-accent"]];
+  const PALETTE_REST = [
+    ["Support", [["sun", "--pal-sun"], ["sky", "--pal-sky"], ["mint", "--pal-mint"], ["plum", "--pal-plum"]]],
+    ["Surfaces", [["raised", "--pal-paper-raised"], ["ink soft", "--pal-ink-soft"], ["accent deep", "--pal-accent-deep"], ["code", "--pal-code"], ["code ink", "--pal-code-ink"], ["on bright", "--pal-on-bright"], ["on accent", "--pal-on-accent"]]],
+    ["Tints", [["mint", "--tint-mint"], ["sun", "--tint-sun"], ["sky", "--tint-sky"], ["rust", "--tint-rust"]]],
   ];
-  define("lrdl-palette-chips", () => `<div class="v5-palmap">`
-    + PALETTE_GROUPS.map(([group, rank, items]) => `<div class="v5-palmap-group"><b>${esc(group)}</b><div class="v5-palmap-flow">`
-      + items.map(([label, token]) => `<span class="v5-palmap-chip" style="--rank:${rank}"><i data-pal-token="${token}" aria-hidden="true"></i><span><b>${esc(label)}</b><small data-pal-value="${token}">–</small></span></span>`).join("")
-      + `</div></div>`).join("")
+  define("lrdl-palette-chips", () => `<div class="v5-pal">`
+    + `<div class="v5-pal-lead">` + PALETTE_LEAD.map(([label, token]) =>
+      `<span class="v5-pal-tile"><i data-pal-token="${token}" aria-hidden="true"></i><span><b>${esc(label)}</b><small data-pal-value="${token}">–</small></span></span>`).join("") + `</div>`
+    + PALETTE_REST.map(([group, items]) => `<div class="v5-pal-line"><b>${esc(group)}</b>`
+      + items.map(([label, token]) => `<span class="v5-pal-item"><i data-pal-token="${token}" aria-hidden="true"></i><span>${esc(label)}</span><small data-pal-value="${token}">–</small></span>`).join("")
+      + `</div>`).join("")
     + `</div>`);
 
   // ── a pop-up grows out of the button that opened it ───────────────────
@@ -803,14 +805,14 @@
   // fill the chips from the palette actually in force where they sit, so an
   // island shows its own colours and the page shows the current one
   function wirePaletteMaps() {
-    document.querySelectorAll(".v5-palmap").forEach((map) => {
+    document.querySelectorAll(".v5-pal").forEach((map) => {
       const scope = map.closest("[data-palette]") || document.documentElement;
       const cs = getComputedStyle(scope);
       map.querySelectorAll("[data-pal-token]").forEach((el) => {
         const v = cs.getPropertyValue(el.getAttribute("data-pal-token")).trim();
-        // a vertical fade does the work: the colour at full strength on top,
-        // settling into the page's paper at the bottom
-        if (v) el.style.background = `linear-gradient(180deg, ${v} 0%, ${v} 46%, color-mix(in srgb, ${v} 34%, var(--paper)) 100%)`;
+        // the gradient does the work: full colour at the top, settling into
+        // the page's paper at the bottom
+        if (v) el.style.background = `linear-gradient(180deg, ${v} 0%, ${v} 55%, color-mix(in srgb, ${v} 38%, var(--paper)) 100%)`;
       });
       map.querySelectorAll("[data-pal-value]").forEach((el) => {
         const v = cs.getPropertyValue(el.getAttribute("data-pal-value")).trim();

@@ -327,31 +327,6 @@
 }
 .v5-scroller > * { min-width: 0; }
 
-/* ══ a palette, read as a hierarchy of chips ═════════════════════════════ */
-.v5-palmap { display: grid; gap: 14px; width: 100%; }
-.v5-palmap-group > b {
-  display: block; margin-bottom: 7px;
-  font: 800 10px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--ink); background: var(--paper);
-  display: inline-block; padding: 3px 7px; border-radius: 6px;
-}
-/* real cards, not slivers: one per row until there is room for two */
-.v5-palmap-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 8px; }
-.v5-palmap-chip {
-  display: block; min-width: 0; overflow: hidden; padding: 0;
-  border-radius: 12px;
-  border: var(--line) solid color-mix(in srgb, var(--ink) 26%, transparent);
-  background: var(--paper); color: var(--ink);
-}
-/* the swatch is the card's face; its height is the colour's rank */
-.v5-palmap-chip i {
-  display: block; width: 100%; height: calc(30px + var(--rank, 1) * 12px);
-  border-bottom: var(--line) solid color-mix(in srgb, var(--ink) 16%, transparent);
-}
-.v5-palmap-chip > span { display: block; padding: 6px 9px 8px; }
-.v5-palmap-chip b { display: block; font: 700 11.5px/1.15 var(--sans); color: var(--ink); }
-.v5-palmap-chip small { display: block; font: 600 10px/1.35 var(--mono); color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 /* ══ contents ══════════════════════════════════════════════════════════ */
 .v5-toc {
   border: var(--line) solid var(--ink); border-radius: var(--r3);
@@ -1045,3 +1020,33 @@ html.no-motion.dock-settled .v5-page { transition: none; }
   .v5-change { grid-template-columns: 1fr; gap: 2px; }
   .v5-entry-demo { min-height: 80px; padding: 12px; }
 }
+
+/* ══ a palette, as a ledger ═════════════════════════════════════════════
+   The three colours a page is built on are big gradient tiles; everything
+   else is a compact line, grouped the way the token layers are. */
+.v5-pal { display: grid; gap: 12px; width: 100%; }
+.v5-pal-lead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr)); gap: 8px; }
+.v5-pal-tile {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 108px; overflow: hidden;
+  border: var(--line) solid var(--ink); border-radius: 12px;
+}
+.v5-pal-tile i { position: absolute; inset: 0; }
+.v5-pal-tile > span {
+  position: relative; z-index: 1; margin: 6px; padding: 4px 6px 5px; border-radius: 6px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+}
+.v5-pal-tile b { display: block; font: 700 11px/1.1 var(--sans); color: var(--ink); }
+.v5-pal-tile small { display: block; font: 600 9.5px/1.3 var(--mono); color: var(--ink-soft); }
+.v5-pal-line {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  padding-top: 9px;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.v5-pal-line > b {
+  flex: 0 0 100%; margin-bottom: 2px;
+  font: 800 10px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
+}
+.v5-pal-item { display: inline-flex; align-items: center; gap: 5px; min-width: 0; font: 700 10.5px/1 var(--sans); color: var(--ink); }
+.v5-pal-item i { width: 13px; height: 13px; flex: none; border-radius: 4px; border: 1.5px solid var(--ink); }
+.v5-pal-item small { font: 600 9.5px/1 var(--mono); color: var(--ink-soft); }
