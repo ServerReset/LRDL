@@ -37,7 +37,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   await sleep(6000);
   console.log('bottom', await ev(`(function(){var m=document.querySelector('main');var last=m.lastElementChild;var kids=[].slice.call(m.children).map(function(e){var r=e.getBoundingClientRect();return [e.tagName+'.'+String(e.className).split(' ')[0],Math.round(r.top+scrollY),Math.round(r.height)]});
     var pr=m.getBoundingClientRect();var cs=getComputedStyle(m);
-    return JSON.stringify({docH:document.documentElement.scrollHeight,mainH:Math.round(pr.height),padB:cs.paddingBottom,kids:kids.slice(-6)})})()`));
+    var dr=document.querySelector('.dock').getBoundingClientRect();return JSON.stringify({docH:document.documentElement.scrollHeight,mainH:Math.round(pr.height),padB:cs.paddingBottom,edge:document.body.dataset.edge,clearB:getComputedStyle(document.body).getPropertyValue('--dock-clear-bottom'),dock:[Math.round(dr.top),Math.round(dr.height)],kids:kids.slice(-6)})})()`));
   console.log('pal', await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var paper=function(){return getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()};
     var before=paper();

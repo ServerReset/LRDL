@@ -948,7 +948,11 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 
 /* the page needs room under its last section: the floating bar sits over the
    bottom edge, and a cut-off card is worse than a little empty paper */
-.v5-page { padding-bottom: calc(var(--dock-clear-bottom, 0px) + 28px + var(--safe-bottom, 0px)); }
+.v5-page {
+  /* room for the bar on whichever edge it sits, so a section is never cut */
+  padding-top: var(--dock-clear-top, 0px);
+  padding-bottom: calc(var(--dock-clear-bottom, 0px) + 28px + var(--safe-bottom, 0px));
+}
 
 /* ══ the accent face: Fraunces italic ══════════════════════════════════ */
 .script, .v5-hero .display em, .v5-pullquote, .v5-testimonial p {

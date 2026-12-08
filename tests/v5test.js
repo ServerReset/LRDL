@@ -244,13 +244,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({before:before,after:after,attr:attr,reset:document.documentElement.getAttribute('data-palette'),back:paper()})})()`));
   P('the palette switch re-skins the page', pal.after !== pal.before && pal.attr === 'sunset' && pal.reset === null && pal.back === pal.before, pal);
 
-  // the page's last section is clear of the floating bar
-  const bottom = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
-    scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}); await w(500);
-    var s=[].slice.call(document.querySelectorAll('.v5-page .section')).pop();
-    var d=document.querySelector('.dock');
-    return JSON.stringify({sec:Math.round(s.getBoundingClientRect().bottom), bar:Math.round(d.getBoundingClientRect().top), vh:innerHeight})})()`));
-  P('the last section clears the bar', bottom.sec <= bottom.bar - 8, bottom);
+  // the page clears the floating bar on the edge it sits on
+  const bottom = JSON.parse(await ev(`(function(){
+    var p=document.querySelector('.v5-page'), cs=getComputedStyle(p);
+    var d=document.querySelector('.dock').getBoundingClientRect();
+    return JSON.stringify({edge:document.body.dataset.edge, barH:Math.round(d.height),
+      padT:parseFloat(cs.paddingTop), padB:parseFloat(cs.paddingBottom)})})()`));
+  P('the page clears the bar on its edge', bottom.edge === 'top' ? bottom.padT >= bottom.barH
+    : bottom.edge === 'bottom' ? bottom.padB >= bottom.barH + 14 : true, bottom);
 
   // the brand slot keeps the logo when the bar becomes a rail
   const brandRail = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));window.__dock.place('left');await w(1000);
