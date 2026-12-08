@@ -1420,10 +1420,24 @@
       + " .v5-signin, .v5-statband, .v5-profile, .v5-comment, .v5-testimonial, .v5-contact,"
       + " .v5-changelog, .v5-statuspage, .v5-pdf, .v5-figure, .v5-photogrid, .v5-photo,"
       + " .v5-pricing, .v5-feature, .v5-terminal, .v5-json,"
-      // the remaining groups: data tables, media strips and forms
       + " .table-wrap, .datagrid, .carousel, .v5-scroller, .v5-fieldset, .v5-toolbar,"
-      + " .v5-searchbar, .v5-checkgroup, .v5-radiogroup, .v5-chipset";
-    const els = [...document.querySelectorAll(sel)];
+      + " .v5-searchbar, .v5-checkgroup, .v5-radiogroup, .v5-chipset,"
+      // the rest of the page's groups: editorial, data, feedback, controls
+      + " .v5-toc, .v5-tabbar, .v5-footer, .v5-pagehead, .v5-steps, .v5-timeline,"
+      + " .v5-activity, .v5-chat, .v5-accordion, .v5-details, .v5-pager, .v5-crumbs,"
+      + " .v5-chart, .v5-kpi, .v5-legend, .v5-meter, .v5-alert, .v5-banner, .v5-snackbar,"
+      + " .v5-fab, .v5-dl, .v5-address, .v5-heat, .v5-swatches, .v5-menu, .v5-dropzone,"
+      + " .v5-sidenote, .v5-caption, .v5-pullquote, .v5-anchor, .v5-footnotes, .v5-log,"
+      + " .v5-kv, .v5-progresslist, .v5-filelist, .v5-tree, .v5-diff, .v5-otp, .v5-date,"
+      + " .v5-stepper, .v5-readingtime, .tags, .cluster";
+    // never inside the bar or an overlay (those have their own motion), and
+    // never nested: the outermost group is the one that enters
+    const all = new Set([...document.querySelectorAll(sel)]
+      .filter((el) => !el.closest(".dock, dialog, [popover], .toast, .modal")));
+    const els = [...all].filter((el) => {
+      for (let p = el.parentElement; p; p = p.parentElement) if (all.has(p)) return false;
+      return true;
+    });
     if (!els.length) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
