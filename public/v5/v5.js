@@ -1348,20 +1348,23 @@
     } else boxes.forEach((b) => playLottie(b));
   }
 
+  // one shipped animation, played once, where the thing happened
+  function lottieMoment(host, name, size, inline) {
+    if (!host || !host.appendChild) return;
+    if (window.DS && DS.motionOff && DS.motionOff()) return;
+    const box = document.createElement("span");
+    box.className = "v5-lottie" + (inline ? " v5-lottie-inline" : " v5-lottie-burst");
+    box.setAttribute("data-src", LOTTIE_NAMES[name]);
+    box.setAttribute("aria-hidden", "true");
+    box.style.setProperty("--size", size);
+    host.appendChild(box);
+    playLottie(box, { loop: false, once: true });
+  }
+
   // the shipped animations on the components that mean them: a heart when a
   // like turns on, a check when a toast says something worked
   function wireLottieMoments() {
-    const burst = (host, name, size) => {
-      if (!host || !host.appendChild) return;
-      if (window.DS && DS.motionOff && DS.motionOff()) return;
-      const box = document.createElement("span");
-      box.className = "v5-lottie v5-lottie-burst";
-      box.setAttribute("data-src", LOTTIE_NAMES[name]);
-      box.setAttribute("aria-hidden", "true");
-      box.style.setProperty("--size", size);
-      host.appendChild(box);
-      playLottie(box, { loop: false, once: true });
-    };
+    const burst = (host, name, size) => lottieMoment(host, name, size, false);
     document.addEventListener("click", (e) => {
       const like = e.target.closest && e.target.closest(".like");
       if (!like) return;
@@ -1527,6 +1530,8 @@
     document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(b.getAttribute("data-copy") || ""); } catch (_) {}
       if (window.DS && DS.toast) DS.toast({ text: b.getAttribute("data-copy-done") || "Copied", tone: "ok" });
+      // the button itself shows the check, not just the toast
+      lottieMoment(b, "check", "15px", true);
     }));
     // print
     document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => window.print()));

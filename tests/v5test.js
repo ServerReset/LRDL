@@ -288,6 +288,15 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({total:els.length,revealed:revealed,anims:anims})})()`));
   P('component groups rise in once when seen', rev.revealed >= 1 && (rev.anims >= 1 || rev.revealed === rev.total), rev);
 
+  // a copy button answers with the check, in place
+  const cp = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var b=document.querySelector('[data-copy]'); if(!b) return JSON.stringify({none:true});
+    b.scrollIntoView({block:'center',behavior:'instant'}); await w(120);
+    b.click(); await w(600);
+    var box=b.querySelector('.v5-lottie-inline');
+    return JSON.stringify({box:!!box,ready:!!(box&&box.classList.contains('is-ready'))})})()`));
+  P('a copy button ticks the check', cp.box === true && cp.ready === true, cp);
+
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var b=document.querySelector('.v5-drawer').parentElement.querySelector('[data-open-dialog]');b.click();await w(80);
