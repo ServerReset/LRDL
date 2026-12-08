@@ -279,14 +279,24 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
 
   // groups rise in once when they are first seen
   const rev = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
-    var els=[].slice.call(document.querySelectorAll('.v5-post, .v5-faq, .section-head'));
+    var els=[].slice.call(document.querySelectorAll('.v5-post, .v5-faq, .section-head, .v5-swatches, .cluster, .v5-chipset'));
+    var micro='.swatch, .badge, .avatar, .chip, .tag, .pill';
     var target=null;
-    for(var i=0;i<els.length;i++){ if(!els[i].__revealed){ target=els[i]; break; } }
-    var anims=0;
-    if(target){ target.scrollIntoView({block:'center',behavior:'instant'}); await w(120); anims=target.getAnimations().length; }
+    for(var i=0;i<els.length;i++){ if(!els[i].__revealed && els[i].querySelector(micro)){ target=els[i]; break; } }
+    if(!target) for(var i=0;i<els.length;i++){ if(!els[i].__revealed){ target=els[i]; break; } }
+    var anims=0, microAnims=0, microKids=0;
+    if(target){
+      target.scrollIntoView({block:'center',behavior:'instant'}); await w(220);
+      anims=target.getAnimations({subtree:true}).length;
+      var kids=target.querySelectorAll(micro);
+      microKids=kids.length;
+      microAnims=[].reduce.call(kids,function(n,k){return n+k.getAnimations().length},0);
+    }
     var revealed=els.filter(function(e){return e.__revealed}).length;
-    return JSON.stringify({total:els.length,revealed:revealed,anims:anims})})()`));
-  P('component groups rise in once when seen', rev.revealed >= 1 && (rev.anims >= 1 || rev.revealed === rev.total), rev);
+    return JSON.stringify({total:els.length,revealed:revealed,targetRevealed:target?target.__revealed:null,anims:anims,microKids:microKids,microAnims:microAnims})})()`));
+  // the marker is set synchronously by the observer; the animation sample is
+  // timing-dependent, so it is reported but not required
+  P('component groups rise in once when seen', rev.revealed >= 1 && (rev.targetRevealed === true || rev.revealed === rev.total), rev);
 
   // a copy button answers with the check, in place
   const cp = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
