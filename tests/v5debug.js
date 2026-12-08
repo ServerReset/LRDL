@@ -90,7 +90,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   var shotParams = { format: 'png' };
   if (process.env.CLIP) {
     var clip = JSON.parse(await ev(`(function(){var d=document.querySelector('${process.env.CLIP_SEL || ".dock"}');if(!d)return 'null';var r=d.getBoundingClientRect();
-      return JSON.stringify({x:Math.max(0,r.left+scrollX-8),y:Math.max(0,r.top+scrollY-8),width:Math.min(innerWidth,r.width+16),height:Math.min(innerHeight-140,r.height+16),scale:2})})()`));
+      return JSON.stringify({x:Math.max(0,r.left+scrollX-8),y:Math.max(0,r.top+scrollY-8),width:Math.min(innerWidth,r.width+16),height:Math.min(innerHeight-140,r.height+16),scale:${Number(process.env.SCALE)||2}})})()`));
     if (clip) shotParams.clip = clip;
   }
   const shot = await send('Page.captureScreenshot', shotParams);
