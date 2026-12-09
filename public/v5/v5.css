@@ -850,7 +850,7 @@
 .v5-statband > div { flex: 1 1 120px; padding: 12px 16px; border-left: 1px dashed color-mix(in srgb, var(--ink) 20%, transparent); }
 .v5-statband > div:first-child { border-left: 0; }
 .v5-statband b { display: block; font: 800 22px/1 var(--serif); }
-.v5-statband span { font: 700 10px/1.5 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.6; }
+.v5-statband span { font: 700 10px/1.5 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
 
 /* ══ editorial + groups: anchor, pullquote, photo grid, footnotes ══════ */
 .v5-anchor {
