@@ -1015,9 +1015,18 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 }
 /* wide: the stage bleeds out to the viewport edges */
 .v5-model[data-wide] {
-  width: 100vw; margin-left: calc(50% - 50vw);
+  width: calc(100vw - var(--v5-sbw, 0px));
+  margin-left: calc(50% - (100vw - var(--v5-sbw, 0px)) / 2);
   border-left: 0; border-right: 0; border-radius: 0;
 }
+/* full screen without the Fullscreen API (iPhone Safari): the page stays,
+   the model takes the screen */
+.v5-model.is-full {
+  position: fixed; inset: 0; z-index: 120; width: auto; margin: 0;
+  border: 0; border-radius: 0; background: var(--paper);
+}
+.v5-model.is-full .v5-model-stage { height: 100vh; height: 100dvh; aspect-ratio: auto; max-height: none; }
+.v5-model.is-full .v5-model-cap { display: none; }
 .v5-model[data-wide] .v5-model-stage { width: 100%; margin-left: 0; max-height: 78svh; }
 .v5-model[data-fixed] .v5-model-stage { height: var(--h); aspect-ratio: auto; }
 /* full screen: the stage alone, edge to edge */

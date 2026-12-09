@@ -1259,14 +1259,23 @@
           wireBtn.setAttribute("aria-pressed", String(mat.wireframe));
           dirty = true; kick();
         });
-        fullBtn.addEventListener("click", () => {
-          if (document.fullscreenElement) document.exitFullscreen();
-          else if (stage.requestFullscreen) stage.requestFullscreen();
+        // iPhone Safari has no element fullscreen: fall back to a fixed stage
+        const cssFull = () => root.classList.contains("is-full");
+        const syncFull = () => fullBtn.setAttribute("aria-pressed",
+          String(document.fullscreenElement === stage || cssFull()));
+        fullBtn.addEventListener("click", async () => {
+          if (document.fullscreenElement) { document.exitFullscreen(); return; }
+          if (cssFull()) { root.classList.remove("is-full"); syncFull(); return; }
+          if (stage.requestFullscreen) {
+            try { await stage.requestFullscreen(); } catch (_) { root.classList.add("is-full"); }
+          } else root.classList.add("is-full");
+          syncFull();
         });
-        document.addEventListener("fullscreenchange", () => {
-          const on = document.fullscreenElement === stage;
-          fullBtn.setAttribute("aria-pressed", String(on));
-          root.classList.toggle("is-full", on);
+        document.addEventListener("fullscreenchange", syncFull);
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape" || !cssFull()) return;
+          root.classList.remove("is-full");
+          syncFull();
         });
         // no battery spent drawing a model that is off screen
         let onScreen = true;
@@ -1292,6 +1301,17 @@
       }), { rootMargin: "300px" });
       roots.forEach((r) => io.observe(r));
     } else roots.forEach(start);
+  }
+
+  // a classic scrollbar is part of 100vw but not of the page: publish its
+  // width so full-bleed elements span exactly the visible area
+  function wireViewportVar() {
+    const set = () => {
+      const w = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+      document.documentElement.style.setProperty("--v5-sbw", w + "px");
+    };
+    set();
+    addEventListener("resize", set, { passive: true });
   }
 
   // the wrapping carousel reaches the screen edge on the side away from the
@@ -1581,6 +1601,7 @@
     wireLottieMoments();
     wireReveals();
     wireBarFills();
+    wireViewportVar();
     wireModels();
     wireCarousels();
     wireRules();
