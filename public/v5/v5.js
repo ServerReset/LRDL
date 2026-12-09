@@ -664,9 +664,10 @@
   }
 
   define("lrdl-model", (a) => {
-    const src = attr(a, "src"), alt = attr(a, "alt", "3D model"), cap = attr(a, "caption");
+    const srcs = String(attr(a, "src")).split("|").map((x) => x.trim()).filter(Boolean);
+    const src = srcs[0] || "", alt = attr(a, "alt", "3D model"), cap = attr(a, "caption");
     const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    return `<figure class="v5-model" data-model data-src="${esc(src)}" style="--h:${esc(attr(a, "height", "420px"))}"${has(a, "autorotate") ? ' data-spin="1"' : ""}${has(a, "wide") ? " data-wide" : ""}>`
+    return `<figure class="v5-model" data-model data-src="${esc(src)}" data-srcs="${esc(srcs.join("|"))}" style="--h:${esc(attr(a, "height", "420px"))}"${has(a, "autorotate") ? ' data-spin="1"' : ""}${has(a, "wide") ? " data-wide" : ""}>`
       + `<div class="v5-model-stage" data-model-stage>`
       + `<canvas data-model-canvas tabindex="0" role="img" aria-label="${esc(alt)}"></canvas>`
       + `<p class="v5-model-note" data-model-note>Loading model…</p>`
@@ -678,6 +679,7 @@
       + `<button class="v5-model-btn" type="button" data-model-full aria-pressed="false" aria-label="Full screen" title="Full screen">${ico("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")}</button>`
       + `<a class="v5-model-btn v5-model-dl" href="${esc(src)}" download aria-label="Download the model file" title="Download STL">${ico("M12 4v12m0 0 5-5m-5 5-5-5M5 20h14")}</a>`
       + `</div>`
+      + (srcs.length > 1 ? `<div class="v5-model-pager"><button class="v5-model-btn" type="button" data-model-prev aria-label="Previous model">${ico("m15 5-7 7 7 7")}</button><span data-model-count>1 / ${srcs.length}</span><button class="v5-model-btn" type="button" data-model-next aria-label="Next model">${ico("m9 5 7 7-7 7")}</button></div>` : "")
       + `<span class="v5-model-hint" aria-hidden="true"><span class="hint-fine">drag · scroll</span><span class="hint-coarse">drag · pinch</span></span>`
       + `</div>`
       + (cap ? `<figcaption class="v5-model-cap">${esc(cap)}</figcaption>` : "")
@@ -771,7 +773,8 @@
     const start = (root) => {
       if (root.__pdf) return;
       root.__pdf = true;
-      const src = root.getAttribute("data-src");
+      const srcs = (root.getAttribute("data-srcs") || root.getAttribute("data-src")).split("|");
+      let idx = 0;
       const title = root.getAttribute("data-title") || "PDF";
       const canvas = root.querySelector("[data-pdf-canvas]");
       const stage = root.querySelector("[data-pdf-stage]");
@@ -849,7 +852,8 @@
     const start = (root) => {
       if (root.__model) return;
       root.__model = true;
-      const src = root.getAttribute("data-src");
+      const srcs = (root.getAttribute("data-srcs") || root.getAttribute("data-src")).split("|");
+      let idx = 0;
       const stage = root.querySelector("[data-model-stage]");
       const canvas = root.querySelector("[data-model-canvas]");
       const note = root.querySelector("[data-model-note]");
@@ -862,39 +866,41 @@
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
       loadThree().then(async (THREE) => {
         // bytes, with a progress count when the server sends a length
-        const res = await fetch(src);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const total = Number(res.headers.get("content-length")) || 0;
-        const chunks = [];
-        let got = 0;
-        if (res.body && res.body.getReader) {
-          const reader = res.body.getReader();
-          for (;;) {
-            const step = await reader.read();
-            if (step.done) break;
-            chunks.push(step.value);
-            got += step.value.length;
-            if (total) note.textContent = "Loading model… " + Math.round((got / total) * 100) + "%";
+        const readModel = async (url) => {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const total = Number(res.headers.get("content-length")) || 0;
+          const chunks = [];
+          let got = 0;
+          if (res.body && res.body.getReader) {
+            const reader = res.body.getReader();
+            for (;;) {
+              const step = await reader.read();
+              if (step.done) break;
+              chunks.push(step.value);
+              got += step.value.length;
+              if (total) note.textContent = "Loading model… " + Math.round((got / total) * 100) + "%";
+            }
+          } else chunks.push(new Uint8Array(await res.arrayBuffer()));
+          const pos = stlPositions(await new Blob(chunks).arrayBuffer());
+          if (!pos.length) throw new Error("no triangles");
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+          geo.applyMatrix4(new THREE.Matrix4().makeRotationX(-Math.PI / 2));   // z-up -> y-up
+          geo.computeVertexNormals();
+          geo.computeBoundingBox();
+          const bb = geo.boundingBox, ctr = new THREE.Vector3(), size = new THREE.Vector3();
+          bb.getCenter(ctr); bb.getSize(size);
+          geo.translate(-ctr.x, -ctr.y, -ctr.z);
+          // the real bounding sphere: no clipping from any angle
+          let R2 = 0;
+          for (let i = 0; i < pos.length; i += 3) {
+            const q = pos[i] * pos[i] + pos[i + 1] * pos[i + 1] + pos[i + 2] * pos[i + 2];
+            if (q > R2) R2 = q;
           }
-        } else chunks.push(new Uint8Array(await res.arrayBuffer()));
-        const pos = stlPositions(await new Blob(chunks).arrayBuffer());
-        if (!pos.length) throw new Error("no triangles");
-
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-        geo.applyMatrix4(new THREE.Matrix4().makeRotationX(-Math.PI / 2));   // z-up -> y-up
-        geo.computeVertexNormals();
-        geo.computeBoundingBox();
-        const bb = geo.boundingBox, ctr = new THREE.Vector3(), size = new THREE.Vector3();
-        bb.getCenter(ctr); bb.getSize(size);
-        geo.translate(-ctr.x, -ctr.y, -ctr.z);
-        // the real bounding sphere: no clipping from any angle
-        let R2 = 0;
-        for (let i = 0; i < pos.length; i += 3) {
-          const q = pos[i] * pos[i] + pos[i + 1] * pos[i + 1] + pos[i + 2] * pos[i + 2];
-          if (q > R2) R2 = q;
-        }
-        const R = Math.sqrt(R2) || 1;
+          return { geo, size, R: Math.sqrt(R2) || 1 };
+        };
+        let { geo, size, R } = await readModel(srcs[0]);
 
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -935,6 +941,41 @@
         ground.position.y = -size.y / 2 - R * 0.015;
         ground.receiveShadow = true;
         scene.add(ground);
+
+        // a src list pages through models in one viewer
+        const prevBtn = root.querySelector("[data-model-prev]");
+        const nextBtn = root.querySelector("[data-model-next]");
+        const countEl = root.querySelector("[data-model-count]");
+        const dlLink = root.querySelector(".v5-model-dl");
+        const rebuild = () => {
+          setCorners();
+          ground.geometry.dispose();
+          ground.geometry = new THREE.PlaneGeometry(R * 12, R * 12);
+          ground.position.y = -size.y / 2 - R * 0.015;
+          fitBase();
+          project();
+          dirty = true; kick();
+        };
+        const swap = async (step) => {
+          if (root.__busy) return;
+          root.__busy = true;
+          idx = (idx + step + srcs.length) % srcs.length;
+          note.hidden = false; note.textContent = "Loading model…";
+          try {
+            const next = await readModel(srcs[idx]);
+            mesh.geometry.dispose();
+            mesh.geometry = next.geo;
+            size = next.size; R = next.R;
+            if (countEl) countEl.textContent = (idx + 1) + " / " + srcs.length;
+            if (dlLink) dlLink.href = srcs[idx];
+            rebuild();
+            note.hidden = true;
+          } catch (e) {
+            fail("This model could not be shown.");
+          } finally { root.__busy = false; }
+        };
+        if (prevBtn) prevBtn.addEventListener("click", () => swap(-1));
+        if (nextBtn) nextBtn.addEventListener("click", () => swap(1));
 
         // ── the view cube: a little labelled box that mirrors the orbit ──
         const gScene = new THREE.Scene();
@@ -1014,8 +1055,12 @@
         // exact fit: project the box corners for this orientation and aspect,
         // so nothing clips and nothing is wasted
         const corners = [];
-        for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1])
-          corners.push(new THREE.Vector3(sx * size.x / 2, sy * size.y / 2, sz * size.z / 2));
+        const setCorners = () => {
+          corners.length = 0;
+          for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1])
+            corners.push(new THREE.Vector3(sx * size.x / 2, sy * size.y / 2, sz * size.z / 2));
+        };
+        setCorners();
         const fitBase = () => {
           const inv = camQ.clone().invert();
           const fv = persp.fov * Math.PI / 180;

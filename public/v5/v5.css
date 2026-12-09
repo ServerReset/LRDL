@@ -983,6 +983,8 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 .v5-model-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .v5-model-btn:hover, .v5-model-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .v5-model-dl { text-decoration: none; }
+.v5-model-pager { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 4px; }
+.v5-model-pager > span { min-width: 38px; text-align: center; font: 700 10.5px/1 var(--mono); color: var(--ink-soft); }
 .v5-model-hint {
   position: absolute; left: 12px; bottom: 10px; pointer-events: none;
   font: 700 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
