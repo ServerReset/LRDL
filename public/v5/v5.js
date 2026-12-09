@@ -596,6 +596,14 @@
     return pdfEngine;
   }
 
+  // click a value to rename it: Enter or blur saves, Escape cancels
+  define("lrdl-inline-edit", (a) => {
+    const v = attr(a, "value", "");
+    return `<span class="v5-inline-edit" data-inline-edit data-value="${esc(v)}">`
+      + `<button class="v5-ie-view" type="button" aria-label="${esc(attr(a, "label", "Edit"))}: ${esc(v)}">${esc(v)}</button>`
+      + `<input class="v5-ie-input" type="text" value="${esc(v)}" aria-label="${esc(attr(a, "label", "Edit value"))}" hidden></span>`;
+  });
+
   // a sticky save bar: the change, and the two answers to it
   define("lrdl-savebar", (a) => `<div class="v5-savebar" data-savebar role="region" aria-label="${esc(attr(a, "label", "Unsaved changes"))}">`
     + `<span class="v5-sb-text">${esc(attr(a, "text", "You have unsaved changes"))}</span>`
@@ -1818,6 +1826,34 @@
       tick();
       setInterval(tick, 1000);
     }
+    // inline edits: click to rename, Enter or blur saves, Escape cancels
+    document.querySelectorAll("[data-inline-edit]").forEach((box) => {
+      const view = box.querySelector(".v5-ie-view");
+      const input = box.querySelector(".v5-ie-input");
+      if (!view || !input) return;
+      let original = box.getAttribute("data-value") || view.textContent;
+      const open = () => {
+        original = box.getAttribute("data-value") || view.textContent;
+        input.value = original;
+        view.hidden = true; input.hidden = false;
+        input.focus(); input.select();
+      };
+      const close = (commit) => {
+        if (commit && input.value.trim()) {
+          box.setAttribute("data-value", input.value.trim());
+          view.textContent = input.value.trim();
+        } else {
+          input.value = original;
+        }
+        input.hidden = true; view.hidden = false; view.focus();
+      };
+      view.addEventListener("click", open);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); close(true); }
+        else if (e.key === "Escape") { e.preventDefault(); close(false); }
+      });
+      input.addEventListener("blur", () => { if (!input.hidden) close(true); });
+    });
     // save bars: save ticks and settles, discard puts it away
     document.querySelectorAll("[data-savebar]").forEach((bar) => {
       const text = bar.querySelector(".v5-sb-text");

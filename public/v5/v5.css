@@ -1294,3 +1294,18 @@ html.no-motion.dock-settled .v5-page { transition: none; }
   .v5-savebar { border-radius: var(--r2); flex-wrap: wrap; }
   .v5-sb-actions { width: 100%; justify-content: flex-end; }
 }
+
+/* ══ inline edit ════════════════════════════════════════════════════════ */
+.v5-inline-edit { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; padding: 2px 4px; }
+.v5-ie-view {
+  padding: 0; margin: 0; border: 0; border-radius: 6px; cursor: text;
+  background: transparent; color: inherit; font: inherit; text-align: start;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.v5-ie-view:hover, .v5-ie-view:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
+.v5-ie-input {
+  width: min(22ch, 100%); padding: 6px 9px; border-radius: 8px;
+  border: var(--line) solid var(--ink); background: var(--paper); color: var(--ink);
+  font: inherit; outline: none;
+}
+.v5-ie-input:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rust) 30%, transparent); }
