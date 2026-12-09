@@ -4,8 +4,13 @@ const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? '  ' + JSON.stringify(x) : '')); if (!ok) fails++; };
 (async () => {
-  await sleep(4500);
-  const l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
+  // chrome can be slow to open its debug port on a loaded machine: retry
+  let l = null;
+  for (let i = 0; i < 30 && !l; i++) {
+    await sleep(1000);
+    try { l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json(); } catch (_) {}
+  }
+  if (!l) throw new Error('chrome devtools did not start on ' + PORT);
   const p = l.find(t => t.type === 'page');
   const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map(); const errs = []; const cons = [];
   ws.onmessage = e => {
@@ -14,7 +19,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') cons.push(m.params.args.map(a => a.value || a.description || '').join(' ').slice(0, 300));
   };
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-  const send = (m, pa = {}) => new Promise((r, j) => { const i = ++id; pend.set(i, x => x.error ? j(new Error(JSON.stringify(x.error))) : r(x.result)); ws.send(JSON.stringify({ id: i, method: m, params: pa })); setTimeout(() => { if (pend.has(i)) { pend.delete(i); j(new Error('t')); } }, 9000); });
+  const send = (m, pa = {}) => new Promise((r, j) => { const i = ++id; pend.set(i, x => x.error ? j(new Error(JSON.stringify(x.error))) : r(x.result)); ws.send(JSON.stringify({ id: i, method: m, params: pa })); setTimeout(() => { if (pend.has(i)) { pend.delete(i); j(new Error('timeout: ' + m)); } }, 30000); });
   await send('Page.enable'); await send('Runtime.enable');
   const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text || ''); return r.result && r.result.value; };
   const size = async (w, h, m) => { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: !!m }); await sleep(600); };

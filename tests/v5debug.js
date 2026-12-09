@@ -1,6 +1,6 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
-const PORT = 10124;
+const PORT = 10137;
 const W = Number(process.env.W) || 1440;
 const DARK = process.env.DARK === '1';
 const SCROLL = process.env.SCROLL || '';
@@ -8,7 +8,7 @@ const OUT = process.env.OUT || '/tmp/v5dbg.png';
 const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v5d-' + Date.now(), `--window-size=${W},1000`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 (async () => {
-  await sleep(4500);
+  await sleep(9000);
   const l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
   const p = l.find(t => t.type === 'page');
   const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map(); const errs = [];
