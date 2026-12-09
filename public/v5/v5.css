@@ -1015,11 +1015,11 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
   .v5-model-hint { display: none; }
 }
 /* wide: the stage bleeds out to the viewport edges */
-.v5-model[data-wide] { border-left: 0; border-right: 0; border-radius: 0; }
-.v5-model[data-wide] .v5-model-stage {
+.v5-model[data-wide] {
   width: 100vw; margin-left: calc(50% - 50vw);
-  height: calc(var(--h, 420px) * 1.15);
+  border-left: 0; border-right: 0; border-radius: 0;
 }
+.v5-model[data-wide] .v5-model-stage { width: 100%; margin-left: 0; height: calc(var(--h, 420px) * 1.15); }
 /* full screen: the stage alone, edge to edge */
 .v5-model-stage:fullscreen {
   width: 100vw; height: 100vh; border-radius: 0;
