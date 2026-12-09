@@ -596,6 +596,14 @@
     return pdfEngine;
   }
 
+  // a sticky save bar: the change, and the two answers to it
+  define("lrdl-savebar", (a) => `<div class="v5-savebar" data-savebar role="region" aria-label="${esc(attr(a, "label", "Unsaved changes"))}">`
+    + `<span class="v5-sb-text">${esc(attr(a, "text", "You have unsaved changes"))}</span>`
+    + `<span class="v5-sb-actions">`
+    + `<button class="btn btn-ghost" type="button" data-sb="discard">${esc(attr(a, "discard", "Discard"))}</button>`
+    + `<button class="btn" type="button" data-sb="save">${esc(attr(a, "save", "Save"))}</button>`
+    + `</span></div>`);
+
   // a shortcut list: the key on the right, what it does on the left
   define("lrdl-keymap", (a) => `<div class="v5-keymap">`
     + pairs(attr(a, "items")).map((r) => `<div class="v5-km-row"><span>${esc(r[1] || "")}</span>`
@@ -1810,6 +1818,23 @@
       tick();
       setInterval(tick, 1000);
     }
+    // save bars: save ticks and settles, discard puts it away
+    document.querySelectorAll("[data-savebar]").forEach((bar) => {
+      const text = bar.querySelector(".v5-sb-text");
+      const save = bar.querySelector('[data-sb="save"]');
+      const discard = bar.querySelector('[data-sb="discard"]');
+      if (save) save.addEventListener("click", () => {
+        lottieMoment(save, "check", "15px", true);
+        if (text) text.textContent = "Saved";
+        bar.classList.add("is-saved");
+        if (save) save.disabled = true;
+        if (discard) discard.disabled = true;
+      });
+      if (discard) discard.addEventListener("click", () => {
+        bar.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 10px" }], { duration: 220, fill: "forwards" })
+          .onfinish = () => { bar.hidden = true; };
+      });
+    });
     // code tabs: one language at a time, the copy button follows it
     document.querySelectorAll("[data-codetabs]").forEach((box) => {
       const tabs = [...box.querySelectorAll("[data-ct]")];
