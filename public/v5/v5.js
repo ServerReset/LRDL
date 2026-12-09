@@ -1831,8 +1831,12 @@
         if (discard) discard.disabled = true;
       });
       if (discard) discard.addEventListener("click", () => {
-        bar.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 10px" }], { duration: 220, fill: "forwards" })
-          .onfinish = () => { bar.hidden = true; };
+        const hide = () => { bar.hidden = true; };
+        if (!bar.animate || (window.DS && DS.motionOff && DS.motionOff())) { hide(); return; }
+        // the animation is decoration: hiding must not depend on it finishing
+        // (a background tab, or a paused animation, would never fire onfinish)
+        bar.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 10px" }], { duration: 220, fill: "forwards" });
+        setTimeout(hide, 240);
       });
     });
     // code tabs: one language at a time, the copy button follows it
