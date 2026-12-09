@@ -1218,3 +1218,31 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 .v5-poll-opt small { position: relative; z-index: 1; font: 700 11px/1 var(--mono); color: var(--ink-soft); }
 .v5-poll-opt.is-picked { border-color: var(--ink); }
 .v5-poll .btn { justify-self: start; }
+
+/* ══ segmented code tabs ════════════════════════════════════════════════ */
+.v5-codetabs {
+  margin: 0; width: 100%; max-width: 100%; min-width: 0; overflow: hidden;
+  border: var(--line-3) solid var(--ink); border-radius: var(--r2);
+  background: var(--code-bg); color: var(--code-ink);
+}
+.v5-ct-bar {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  padding: 6px 8px; border-bottom: 1px solid var(--code-line);
+}
+.v5-ct-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.v5-ct-tab {
+  padding: 6px 10px; border: 0; border-radius: 8px; cursor: pointer;
+  background: transparent; color: inherit; opacity: 0.6;
+  font: 800 10px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.v5-ct-tab:hover { opacity: 0.9; }
+.v5-ct-tab.is-on { opacity: 1; background: color-mix(in srgb, var(--code-ink) 14%, transparent); }
+.v5-ct-copy {
+  margin-left: auto; padding: 6px 10px; min-height: 0;
+  border: var(--line) solid currentColor; border-radius: 8px; cursor: pointer;
+  background: transparent; color: inherit;
+  font: 800 10px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.v5-codetabs pre { margin: 0; padding: 14px 16px; overflow: auto; font: 12.5px/1.6 var(--mono); }
+.v5-codetabs pre[hidden] { display: none; }
+.v5-codetabs code { white-space: pre; }

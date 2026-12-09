@@ -596,6 +596,21 @@
     return pdfEngine;
   }
 
+  // segmented language tabs over one code block, with copy
+  define("lrdl-codetabs", (a) => {
+    const items = pairs(attr(a, "items"));   // "HTML|<p>Hi</p>;CSS|.a{…}"
+    const first = Math.max(0, items.findIndex((r) => r[0] === attr(a, "active")));
+    return `<figure class="v5-codetabs" data-codetabs>`
+      + `<div class="v5-ct-bar">`
+      + `<div class="v5-ct-tabs" role="tablist" aria-label="${esc(attr(a, "label", "Code"))}">`
+      + items.map((r, i) => `<button class="v5-ct-tab${i === first ? " is-on" : ""}" type="button" role="tab" aria-selected="${i === first}" data-ct="${i}">${esc(r[0])}</button>`).join("")
+      + `</div>`
+      + `<button class="v5-ct-copy" type="button" data-copy="${esc((items[first] || [])[1] || "")}" data-copy-done="Copied" aria-label="Copy">Copy</button>`
+      + `</div>`
+      + items.map((r, i) => `<pre data-ct-panel="${i}"${i === first ? "" : " hidden"}><code>${esc(r[1] || "")}</code></pre>`).join("")
+      + `</figure>`;
+  });
+
   // a poll: pick an option, vote, the bars re-tally
   define("lrdl-poll", (a) => {
     const items = pairs(attr(a, "items"));   // "Label|votes;…"
@@ -1775,6 +1790,17 @@
       tick();
       setInterval(tick, 1000);
     }
+    // code tabs: one language at a time, the copy button follows it
+    document.querySelectorAll("[data-codetabs]").forEach((box) => {
+      const tabs = [...box.querySelectorAll("[data-ct]")];
+      const panels = [...box.querySelectorAll("[data-ct-panel]")];
+      const copy = box.querySelector("[data-copy]");
+      tabs.forEach((tab, i) => tab.addEventListener("click", () => {
+        tabs.forEach((t, j) => { t.classList.toggle("is-on", j === i); t.setAttribute("aria-selected", String(j === i)); });
+        panels.forEach((p, j) => { p.hidden = j !== i; });
+        if (copy) copy.setAttribute("data-copy", (panels[i] && panels[i].textContent) || "");
+      }));
+    });
     // polls: one vote, then the bars re-tally
     document.querySelectorAll("[data-poll]").forEach((poll) => {
       const opts = [...poll.querySelectorAll(".v5-poll-opt")];
