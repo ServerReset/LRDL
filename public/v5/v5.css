@@ -1028,6 +1028,11 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
     var(--paper);
 }
 .v5-model-stage:fullscreen .v5-model-hint { font-size: 12px; left: 18px; bottom: 16px; }
+/* phones: the wide stage keeps the smaller height (this must come after the
+   wide rule above, or equal specificity lets the wide height win) */
+@media (max-width: 520px) {
+  .v5-model[data-wide] .v5-model-stage { height: calc(var(--h, 420px) * 0.8); }
+}
 
 /* ══ the palette switch ═══════════════════════════════════════════════ */
 .v5-paletteswitch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
