@@ -596,6 +596,12 @@
     return pdfEngine;
   }
 
+  // a filter row with a live count and a clear: the catalog's own filter
+  define("lrdl-filterbar", (a) => `<div class="v5-filterbar" data-filterbar data-target="${esc(attr(a, "target", ""))}">`
+    + `<input class="v5-fb-input" type="search" placeholder="${esc(attr(a, "placeholder", "Filter…"))}" aria-label="${esc(attr(a, "label", "Filter"))}">`
+    + `<span class="v5-fb-count" aria-live="polite"></span>`
+    + `<button class="v5-fb-clear btn btn-ghost" type="button" hidden>${esc(attr(a, "clear", "Clear"))}</button></div>`);
+
   // click a value to rename it: Enter or blur saves, Escape cancels
   define("lrdl-inline-edit", (a) => {
     const v = attr(a, "value", "");
@@ -1826,6 +1832,29 @@
       tick();
       setInterval(tick, 1000);
     }
+    // filter bars: narrow a list and say how much is left
+    document.querySelectorAll("[data-filterbar]").forEach((bar) => {
+      const target = document.querySelector(bar.getAttribute("data-target"));
+      const input = bar.querySelector(".v5-fb-input");
+      const count = bar.querySelector(".v5-fb-count");
+      const clear = bar.querySelector(".v5-fb-clear");
+      if (!target || !input) return;
+      const items = [...target.children];
+      const apply = () => {
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        items.forEach((el) => {
+          const hide = !!q && !el.textContent.toLowerCase().includes(q);
+          el.style.display = hide ? "none" : (el.tagName.indexOf("LRDL-") === 0 ? "contents" : "");
+          if (!hide) shown++;
+        });
+        if (count) count.textContent = shown + " / " + items.length;
+        if (clear) clear.hidden = !q;
+      };
+      input.addEventListener("input", apply);
+      if (clear) clear.addEventListener("click", () => { input.value = ""; apply(); input.focus(); });
+      apply();
+    });
     // inline edits: click to rename, Enter or blur saves, Escape cancels
     document.querySelectorAll("[data-inline-edit]").forEach((box) => {
       const view = box.querySelector(".v5-ie-view");
