@@ -600,6 +600,11 @@ body[data-edge="top"] .lrdl-toasts {
 .stat, .callout, .sticker { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 
 /* ── divider ─────────────────────────────────────────────────────────── */
+/* a divider is a line, not a row filler: as a grid/flex item it must not
+   stretch to a neighbour's height (that made a 2px line a 38px box) */
+.divider { align-self: center; }
+/* with no label the line is continuous, not two segments around a hole */
+.divider:empty { gap: 0; }
 .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--ink-soft);
   font: 800 10px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.14em; }
 .divider::before, .divider::after { content: ""; height: 2px; flex: 1; background: color-mix(in srgb, var(--ink) 18%, transparent); }
