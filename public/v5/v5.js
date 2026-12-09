@@ -1278,24 +1278,28 @@
           wireBtn.setAttribute("aria-pressed", String(mat.wireframe));
           dirty = true; kick();
         });
-        // iPhone Safari has no element fullscreen: fall back to a fixed stage
-        const cssFull = () => root.classList.contains("is-full");
+        // iPhone Safari has no element fullscreen: a popover puts the figure
+        // in the top layer, which fills the screen from any column
+        const popFull = () => root.hasAttribute("popover") && root.matches(":popover-open");
         const syncFull = () => fullBtn.setAttribute("aria-pressed",
-          String(document.fullscreenElement === stage || cssFull()));
+          String(document.fullscreenElement === stage || popFull()));
+        const popIn = () => {
+          if (!root.showPopover) return false;
+          if (!root.hasAttribute("popover")) root.setAttribute("popover", "");
+          root.showPopover();
+          return true;
+        };
         fullBtn.addEventListener("click", async () => {
           if (document.fullscreenElement) { document.exitFullscreen(); return; }
-          if (cssFull()) { root.classList.remove("is-full"); syncFull(); return; }
+          if (popFull()) { root.hidePopover(); syncFull(); return; }
           if (stage.requestFullscreen) {
-            try { await stage.requestFullscreen(); } catch (_) { root.classList.add("is-full"); }
-          } else root.classList.add("is-full");
+            try { await stage.requestFullscreen(); } catch (_) { popIn(); }
+          } else popIn();
           syncFull();
         });
         document.addEventListener("fullscreenchange", syncFull);
-        document.addEventListener("keydown", (e) => {
-          if (e.key !== "Escape" || !cssFull()) return;
-          root.classList.remove("is-full");
-          syncFull();
-        });
+        // Escape light-dismisses the popover: keep the button in step
+        root.addEventListener("toggle", (e) => { if (e.target === root) syncFull(); });
         // no battery spent drawing a model that is off screen
         let onScreen = true;
         if ("IntersectionObserver" in window) {
