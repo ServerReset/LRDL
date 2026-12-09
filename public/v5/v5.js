@@ -878,6 +878,28 @@
         if (!root.classList.contains("is-ready")) fail("The model is taking too long - check the connection.");
       }, 20000);
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+      // iPhone Safari has no element fullscreen: a popover puts the figure
+      // in the top layer, which fills the screen from any column
+      const popFull = () => root.hasAttribute("popover") && root.matches(":popover-open");
+      const syncFull = () => fullBtn.setAttribute("aria-pressed",
+        String(document.fullscreenElement === stage || popFull()));
+      const popIn = () => {
+        if (!root.showPopover) return false;
+        if (!root.hasAttribute("popover")) root.setAttribute("popover", "");
+        root.showPopover();
+        return true;
+      };
+      fullBtn.addEventListener("click", async () => {
+        if (document.fullscreenElement) { document.exitFullscreen(); return; }
+        if (popFull()) { root.hidePopover(); syncFull(); return; }
+        if (stage.requestFullscreen) {
+          try { await stage.requestFullscreen(); } catch (_) { popIn(); }
+        } else popIn();
+        syncFull();
+      });
+      document.addEventListener("fullscreenchange", syncFull);
+      // Escape light-dismisses the popover: keep the button in step
+      root.addEventListener("toggle", (e) => { if (e.target === root) syncFull(); });
       loadThree().then(async (THREE) => {
         // bytes, with a progress count when the server sends a length
         const readModel = async (url) => {
@@ -1278,28 +1300,6 @@
           wireBtn.setAttribute("aria-pressed", String(mat.wireframe));
           dirty = true; kick();
         });
-        // iPhone Safari has no element fullscreen: a popover puts the figure
-        // in the top layer, which fills the screen from any column
-        const popFull = () => root.hasAttribute("popover") && root.matches(":popover-open");
-        const syncFull = () => fullBtn.setAttribute("aria-pressed",
-          String(document.fullscreenElement === stage || popFull()));
-        const popIn = () => {
-          if (!root.showPopover) return false;
-          if (!root.hasAttribute("popover")) root.setAttribute("popover", "");
-          root.showPopover();
-          return true;
-        };
-        fullBtn.addEventListener("click", async () => {
-          if (document.fullscreenElement) { document.exitFullscreen(); return; }
-          if (popFull()) { root.hidePopover(); syncFull(); return; }
-          if (stage.requestFullscreen) {
-            try { await stage.requestFullscreen(); } catch (_) { popIn(); }
-          } else popIn();
-          syncFull();
-        });
-        document.addEventListener("fullscreenchange", syncFull);
-        // Escape light-dismisses the popover: keep the button in step
-        root.addEventListener("toggle", (e) => { if (e.target === root) syncFull(); });
         // no battery spent drawing a model that is off screen
         let onScreen = true;
         if ("IntersectionObserver" in window) {
