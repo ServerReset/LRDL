@@ -1176,3 +1176,21 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 .v5-page .photo-tile:not([data-shadow]) {
   box-shadow: none;
 }
+
+/* ══ a code block with its copy button ═════════════════════════════════ */
+.v5-copycode {
+  margin: 0; overflow: hidden;
+  border: var(--line-3) solid var(--ink); border-radius: var(--r2);
+  background: var(--code-bg); color: var(--code-ink);
+}
+.v5-cc-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--code-line);
+  font: 800 10px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.v5-cc-bar .btn {
+  min-height: 0; padding: 6px 10px; font-size: 10px;
+  background: transparent; color: inherit; border-color: currentColor; box-shadow: none;
+}
+.v5-copycode pre { margin: 0; padding: 14px 16px; overflow: auto; font: 12.5px/1.6 var(--mono); }
+.v5-copycode code { white-space: pre; }

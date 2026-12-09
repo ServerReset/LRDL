@@ -596,6 +596,15 @@
     return pdfEngine;
   }
 
+  // a code block with its own copy button (the copy handler ticks it)
+  define("lrdl-copycode", (a) => {
+    const text = attr(a, "text");
+    return `<figure class="v5-copycode">`
+      + `<div class="v5-cc-bar"><span>${esc(attr(a, "language", "code"))}</span>`
+      + `<button class="btn btn-ghost" type="button" data-copy="${esc(text)}" data-copy-done="Copied">${esc(attr(a, "label", "Copy"))}</button></div>`
+      + `<pre><code>${esc(text)}</code></pre></figure>`;
+  });
+
   // ── Lottie: the animations are JSON, played by a vendored player ──────
   define("lrdl-lottie", (a) => {
     const src = attr(a, "src") || LOTTIE_NAMES[attr(a, "name", "pulse")] || LOTTIE_NAMES.pulse;
