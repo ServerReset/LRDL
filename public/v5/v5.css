@@ -1015,8 +1015,10 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 }
 /* wide: the stage bleeds out to the viewport edges */
 .v5-model[data-wide] {
-  width: calc(100vw - var(--v5-sbw, 0px));
-  margin-left: calc(50% - (100vw - var(--v5-sbw, 0px)) / 2);
+  /* --wide-l/--wide-w come from wireWideModels(): the figure's natural left
+     edge and the visible viewport width */
+  width: var(--wide-w, 100%);
+  margin-left: calc(-1 * var(--wide-l, 0px));
   border-left: 0; border-right: 0; border-radius: 0;
 }
 /* full screen without the Fullscreen API (iPhone Safari): the page stays,

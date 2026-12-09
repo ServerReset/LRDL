@@ -1303,15 +1303,29 @@
     } else roots.forEach(start);
   }
 
-  // a classic scrollbar is part of 100vw but not of the page: publish its
-  // width so full-bleed elements span exactly the visible area
-  function wireViewportVar() {
-    const set = () => {
-      const w = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-      document.documentElement.style.setProperty("--v5-sbw", w + "px");
+  // a wide model spans the visible viewport: its column can sit off-centre
+  // (a rail dodges the page), so measure where the figure would start and
+  // pull it to the edge instead of guessing from 50% - 50vw
+  function wireWideModels() {
+    const figs = [...document.querySelectorAll(".v5-model[data-wide]")];
+    if (!figs.length) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const vw = document.documentElement.clientWidth;
+      figs.forEach((fig) => {
+        fig.style.setProperty("--wide-l", "0px");
+        fig.style.setProperty("--wide-w", vw + "px");
+        const left = fig.getBoundingClientRect().left;
+        fig.style.setProperty("--wide-l", Math.round(left) + "px");
+      });
     };
-    set();
-    addEventListener("resize", set, { passive: true });
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    // measure now, not only on rAF: a background tab never runs the frame
+    measure();
+    addEventListener("resize", schedule, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure).catch(() => {});
+    if ("ResizeObserver" in window) figs.forEach((f) => new ResizeObserver(measure).observe(f.parentElement));
   }
 
   // the wrapping carousel reaches the screen edge on the side away from the
@@ -1601,8 +1615,8 @@
     wireLottieMoments();
     wireReveals();
     wireBarFills();
-    wireViewportVar();
     wireModels();
+    wireWideModels();
     wireCarousels();
     wireRules();
     wirePaletteMaps();

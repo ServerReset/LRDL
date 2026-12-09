@@ -6,7 +6,7 @@ const W = Number(process.env.W) || 390;
 const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v5e-' + Date.now(), `--window-size=${W},1000`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 (async () => {
-  await sleep(4500);
+  await sleep(8000);
   const l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
   const p = l.find(t => t.type === 'page');
   const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map();
@@ -28,10 +28,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       if(!root) return;
       var br=entry.getBoundingClientRect();
       var probe=document.createElement("span");
-      probe.style.cssText="display:block;max-width:none;white-space:nowrap";
+      probe.style.cssText="display:block;max-width:none";
       probe.textContent=word;
       root.appendChild(probe);
-      var over=entry.scrollWidth - entry.clientWidth;
+      var over=root.scrollWidth - root.clientWidth;
       var vr=probe.getBoundingClientRect();
       var code=(entry.querySelector(".v5-entry-code")||{}).textContent||"";
       if(over>2) { var k=sig(root); (bad[k]=bad[k]||{n:0,line:code.trim().slice(0,50),over:0}); bad[k].n++; bad[k].over=Math.max(bad[k].over,Math.round(over)); }
