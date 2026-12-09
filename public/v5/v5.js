@@ -666,7 +666,7 @@
   define("lrdl-model", (a) => {
     const src = attr(a, "src"), alt = attr(a, "alt", "3D model"), cap = attr(a, "caption");
     const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    return `<figure class="v5-model" data-model data-src="${esc(src)}" style="--h:${esc(attr(a, "height", "420px"))}"${has(a, "autorotate") ? ' data-spin="1"' : ""}>`
+    return `<figure class="v5-model" data-model data-src="${esc(src)}" style="--h:${esc(attr(a, "height", "420px"))}"${has(a, "autorotate") ? ' data-spin="1"' : ""}${has(a, "wide") ? " data-wide" : ""}>`
       + `<div class="v5-model-stage" data-model-stage>`
       + `<canvas data-model-canvas tabindex="0" role="img" aria-label="${esc(alt)}"></canvas>`
       + `<p class="v5-model-note" data-model-note>Loading model…</p>`
@@ -1011,11 +1011,24 @@
         let zoom = 1, base = 0;
         let spin = root.getAttribute("data-spin") === "1" && !still;
         let raf = 0, dirty = true, vdx = 0, vdy = 0, tween = null;
-        // fit the whole model: vertical fov, or the horizontal one on wide stages
+        // exact fit: project the box corners for this orientation and aspect,
+        // so nothing clips and nothing is wasted
+        const corners = [];
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1])
+          corners.push(new THREE.Vector3(sx * size.x / 2, sy * size.y / 2, sz * size.z / 2));
         const fitBase = () => {
+          const inv = camQ.clone().invert();
           const fv = persp.fov * Math.PI / 180;
           const fh = 2 * Math.atan(Math.tan(fv / 2) * persp.aspect);
-          base = R / Math.sin(Math.min(fv, fh) / 2) * 1.12;
+          const v = new THREE.Vector3();
+          let d = 0;
+          for (const c of corners) {
+            v.copy(c).applyQuaternion(inv);
+            d = Math.max(d,
+              v.z + Math.abs(v.y) / Math.tan(fv / 2),
+              v.z + Math.abs(v.x) / Math.tan(fh / 2));
+          }
+          base = Math.max(d, R * 1.2) * 1.06;
         };
         const project = () => {
           const d = base * zoom;
