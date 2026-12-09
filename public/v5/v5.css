@@ -889,7 +889,9 @@ h1:hover > .v5-anchor, h2:hover > .v5-anchor, h3:hover > .v5-anchor, .v5-anchor:
 
 /* ══ Lottie: a JSON animation in a square that scales ═══════════════════ */
 .v5-lottie {
-  width: min(var(--size, 120px), 100%); aspect-ratio: 1; flex: none;
+  /* max-width, not min(): a percentage inside min() is cyclic during
+     intrinsic sizing and contributes 0, so a parent sized itself without it */
+  width: var(--size, 120px); max-width: 100%; aspect-ratio: 1; flex: none;
   display: grid; place-items: center;
 }
 .v5-lottie svg { display: block; width: 100% !important; height: 100% !important; }
