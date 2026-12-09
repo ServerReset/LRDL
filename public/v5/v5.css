@@ -1089,8 +1089,11 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 /* ══ a palette, as a ledger ═════════════════════════════════════════════
    The three colours a page is built on are big gradient tiles; everything
    else is a compact line, grouped the way the token layers are. */
-.v5-pal { display: grid; gap: 12px; width: 100%; }
-.v5-pal-lead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 8px; }
+.v5-pal { display: grid; gap: 12px; width: 100%; min-width: 0; }
+/* an island is a card: it takes its row instead of shrinking to a sliver */
+[data-palette] { min-width: min(100%, 232px); }
+.v5-pal-lead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: 8px; min-width: 0; }
+.v5-pal-tile { min-width: 0; }
 .v5-pal-tile {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end;
   min-height: 118px; overflow: hidden;
@@ -1120,3 +1123,16 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 .v5-pal-item span, .v5-pal-item small { white-space: nowrap; }
 .v5-pal-item i { width: 13px; height: 13px; flex: none; border-radius: 4px; border: 1.5px solid var(--ink); }
 .v5-pal-item small { font: 600 9.5px/1 var(--mono); color: var(--ink-soft); }
+
+/* the same elevation hierarchy, last word (v5.css loads after components):
+   a demo that asks for shadow=none|l keeps its answer via [data-shadow] */
+.v5-page .v5-details, .v5-page input, .v5-page textarea, .v5-page select,
+.v5-page .v5-kpi, .v5-page .chip, .v5-page .photo-tag, .v5-page .photo-tile {
+  box-shadow: none;
+}
+.v5-page .v5-details:not([data-shadow]), .v5-page input:not([data-shadow]),
+.v5-page textarea:not([data-shadow]), .v5-page select:not([data-shadow]),
+.v5-page .v5-kpi:not([data-shadow]), .v5-page .chip:not([data-shadow]),
+.v5-page .photo-tile:not([data-shadow]) {
+  box-shadow: none;
+}

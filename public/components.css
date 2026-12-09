@@ -2061,3 +2061,20 @@ html.no-motion .like.is-bursting .like-burst i,
 html.no-motion .like.is-liked .like-heart,
 html.no-motion .counter-num.is-landed { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .counter-num.is-landed { animation: none; } }
+
+/* ── elevation is a hierarchy, not a default ───────────────────────────
+   Content sits on the paper. Only what floats over the page (overlays,
+   menus, toasts, the bar) or lifts under the pointer casts a shadow. */
+.panel, .stat, .sticker, .callout, .cta, .code, .table-wrap, .empty-state,
+.brandbar, .disc, .media-player, .file-viewer, .carousel-slide, .v5-pdf,
+.v5-details, .v5-json, .v5-terminal, .v5-post, .v5-pricing, .v5-feature,
+.v5-newsletter, .v5-signin, .v5-kpi, .v5-toc, .v5-tabbar, .v5-toolbar,
+.v5-comment, .v5-testimonial, .v5-contact, .v5-changelog, .v5-statuspage,
+.v5-event, .v5-team, .v5-faq, .v5-statband, .v5-block, .v5-entry,
+.btn, .seg, .field, input, textarea, select {
+  box-shadow: none;
+}
+/* the ones that should lift do it only while raised */
+.panel:hover, .stat:hover, .sticker:hover, .btn:hover, .carousel-slide:hover {
+  box-shadow: var(--shadow-l);
+}

@@ -1267,7 +1267,7 @@
         const v = cs.getPropertyValue(el.getAttribute("data-pal-token")).trim();
         // the gradient does the work: full colour at the top, settling into
         // the page's paper at the bottom
-        if (v) el.style.background = `linear-gradient(180deg, ${v} 0%, ${v} 55%, color-mix(in srgb, ${v} 38%, var(--paper)) 100%)`;
+        if (v) el.style.background = `linear-gradient(180deg, ${v} 0%, ${v} 62%, color-mix(in srgb, ${v} 22%, var(--paper)) 100%)`;
       });
       map.querySelectorAll("[data-pal-value]").forEach((el) => {
         const v = cs.getPropertyValue(el.getAttribute("data-pal-value")).trim();
