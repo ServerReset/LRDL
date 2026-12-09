@@ -27,7 +27,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
 
   const at = async (w) => {
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: 1200, deviceScaleFactor: 1, mobile: false });
-    await sleep(600);
+    // the rise spring overshoots for ~1s; measuring inside it reads a
+    // scaled rect, so let the entrance settle before taking widths
+    await sleep(1400);
     return JSON.parse(await ev(`(function(){
       var wrap=document.querySelector('#work .wrap').getBoundingClientRect();
       var head=document.querySelector('#work .section-head').getBoundingClientRect();
