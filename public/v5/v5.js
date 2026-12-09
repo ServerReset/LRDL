@@ -596,6 +596,19 @@
     return pdfEngine;
   }
 
+  // a poll: pick an option, vote, the bars re-tally
+  define("lrdl-poll", (a) => {
+    const items = pairs(attr(a, "items"));   // "Label|votes;…"
+    const name = "v5-poll-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="v5-poll" data-poll>
+      <b class="v5-poll-q">${esc(attr(a, "title", "Which one?"))}</b>`
+      + items.map((r, i) => `<label class="v5-poll-opt"><input type="radio" name="${name}" value="${i}">`
+        + `<span class="v5-poll-label">${esc(r[0])}</span>`
+        + `<span class="v5-poll-bar" aria-hidden="true" style="--v:0%"><i></i></span>`
+        + `<small>${Number(r[1]) || 0}</small></label>`).join("")
+      + `<button class="btn" type="button" data-poll-vote>${esc(attr(a, "button", "Vote"))}</button></div>`;
+  });
+
   // a code block with its own copy button (the copy handler ticks it)
   define("lrdl-copycode", (a) => {
     const text = attr(a, "text");
@@ -1762,6 +1775,32 @@
       tick();
       setInterval(tick, 1000);
     }
+    // polls: one vote, then the bars re-tally
+    document.querySelectorAll("[data-poll]").forEach((poll) => {
+      const opts = [...poll.querySelectorAll(".v5-poll-opt")];
+      const tally = () => {
+        const votes = opts.map((o) => Number(o.querySelector("small").textContent) || 0);
+        const total = votes.reduce((x, y) => x + y, 0) || 1;
+        opts.forEach((o, i) => o.querySelector(".v5-poll-bar").style.setProperty("--v", (votes[i] / total * 100).toFixed(1) + "%"));
+      };
+      tally();
+      const btn = poll.querySelector("[data-poll-vote]");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const picked = poll.querySelector("input:checked");
+        if (!picked) {
+          btn.animate([{ translate: "-3px 0" }, { translate: "3px 0" }, { translate: "0 0" }], { duration: 200 });
+          return;
+        }
+        const opt = picked.closest(".v5-poll-opt");
+        const small = opt.querySelector("small");
+        small.textContent = String((Number(small.textContent) || 0) + 1);
+        opt.classList.add("is-picked");
+        poll.querySelectorAll("input").forEach((i) => { i.disabled = true; });
+        btn.textContent = "Voted"; btn.disabled = true;
+        tally();
+      });
+    });
     // the nav marks the section you are on
     const markNav = () => document.querySelectorAll(".v5-nav a, .v5-tabbar a").forEach((link) => {
       const href = link.getAttribute("href") || "";

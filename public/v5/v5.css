@@ -1196,3 +1196,25 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 }
 .v5-copycode pre { margin: 0; padding: 14px 16px; overflow: auto; font: 12.5px/1.6 var(--mono); }
 .v5-copycode code { white-space: pre; }
+
+/* ══ a poll ═════════════════════════════════════════════════════════════ */
+.v5-poll {
+  display: grid; gap: 8px; padding: 16px;
+  border: var(--line-3) solid var(--ink); border-radius: var(--r2);
+  background: var(--glass); min-width: 0;
+}
+.v5-poll-q { font: 800 15px/1.2 var(--serif); }
+.v5-poll-opt {
+  position: relative; display: grid; align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px;
+  padding: 9px 12px; border-radius: 10px; cursor: pointer;
+  border: var(--line) solid color-mix(in srgb, var(--ink) 22%, transparent);
+  overflow: hidden; min-width: 0;
+}
+.v5-poll-opt input { accent-color: var(--rust); margin: 0; }
+.v5-poll-label { position: relative; z-index: 1; font: 700 13px/1.2 var(--sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v5-poll-bar { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.v5-poll-bar i { display: block; height: 100%; width: var(--v, 0%); background: color-mix(in srgb, var(--mint) 45%, transparent); transition: width var(--dur-slow) var(--spring); }
+.v5-poll-opt small { position: relative; z-index: 1; font: 700 11px/1 var(--mono); color: var(--ink-soft); }
+.v5-poll-opt.is-picked { border-color: var(--ink); }
+.v5-poll .btn { justify-self: start; }
