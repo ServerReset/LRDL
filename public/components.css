@@ -2080,3 +2080,15 @@ html.no-motion .counter-num.is-landed { animation: none !important; }
 .panel:hover, .stat:hover, .sticker:hover, .btn:hover, .carousel-slide:hover {
   box-shadow: var(--shadow-l);
 }
+
+/* ── unbreakable content is contained everywhere ────────────────────────
+   a 48-character word with no spaces must wrap or clip inside its box,
+   never paint over its neighbours. */
+.metric, .quote, .empty-state, .seg, .rating, .media-player,
+.carousel-slide figcaption, .v5-post, .activity li, .timeline li {
+  min-width: 0; overflow-wrap: anywhere;
+}
+.avatar { overflow: hidden; }
+.carousel-slide figcaption { overflow: hidden; }
+.seg-btn, .rating button, .mp-title, .carousel-slide figcaption b,
+.carousel-slide figcaption span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
