@@ -667,7 +667,8 @@
     const srcs = String(attr(a, "src")).split("|").map((x) => x.trim()).filter(Boolean);
     const src = srcs[0] || "", alt = attr(a, "alt", "3D model"), cap = attr(a, "caption");
     const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    return `<figure class="v5-model" data-model data-src="${esc(src)}" data-srcs="${esc(srcs.join("|"))}" style="--h:${esc(attr(a, "height", "420px"))}"${has(a, "autorotate") ? ' data-spin="1"' : ""}${has(a, "wide") ? " data-wide" : ""}>`
+    const h = attr(a, "height"), ar = attr(a, "ratio", "4 / 3").replace(/\s*\/\s*/, " / ");
+    return `<figure class="v5-model" data-model data-src="${esc(src)}" data-srcs="${esc(srcs.join("|"))}" style="--ar:${esc(ar)}${h ? `;--h:${esc(h)}` : ""}"${h ? " data-fixed" : ""}${has(a, "autorotate") ? ' data-spin="1"' : ""}${has(a, "wide") ? " data-wide" : ""}>`
       + `<div class="v5-model-stage" data-model-stage>`
       + `<canvas data-model-canvas tabindex="0" role="img" aria-label="${esc(alt)}"></canvas>`
       + `<p class="v5-model-note" data-model-note>Loading model…</p>`

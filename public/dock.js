@@ -1349,10 +1349,15 @@
         p.style.height = "";
         p.style.display = "";
         p.hidden = wasHidden;
-        const maxH = Math.round(Math.min(vh - s.t - s.b - 24, vh * 0.86));
+        // the sheet lives in the space the bar leaves: under a top bar,
+        // above a bottom one - never half off the screen
+        const bar = nav.getBoundingClientRect();
+        const topEdge = liveEdge() === "top";
+        const room = topEdge ? vh - bar.bottom - s.b - 20 : vh - s.t - 24;
+        const maxH = Math.round(Math.max(240, Math.min(room, vh * 0.86)));
         h = Math.round(Math.max(240, Math.min(maxH, natural + 2)));
         x = s.l + (vw - s.l - s.r - w) / 2;
-        y = vh - s.b - h - 12;
+        y = topEdge ? Math.max(s.t + 8, bar.bottom + 10) : vh - s.b - h - 12;
       }
       return {
         x: clamp(x, s.l + 8, Math.max(s.l + 8, vw - s.r - w - 8)),
@@ -1508,7 +1513,9 @@
         if (mode === "outline") {
           outlineTimer = setTimeout(() => { markCurrent(); updateEdgeFades(); }, 360);
         }
+        let openWatch = 0;
         cardAnim.onfinish = () => {
+          clearTimeout(openWatch);
           try { cardAnim.cancel(); } catch (_) {}
           try { cardMove.cancel(); } catch (_) {}
           cardAnim = cardMove = null;
@@ -1517,6 +1524,19 @@
           applyBody();
           layoutAlong();
         };
+        // the shell must always land: if the animation never finishes (a
+        // throttled frame, a competing animation), settle it anyway so the
+        // card can never stay bar-sized with its content hanging off-screen
+        openWatch = setTimeout(() => {
+          if (!nav.classList.contains("is-expanded") || !nav.classList.contains("is-animating")) return;
+          try { cardAnim && cardAnim.cancel(); } catch (_) {}
+          try { cardMove && cardMove.cancel(); } catch (_) {}
+          cardAnim = cardMove = null;
+          nav.classList.remove("is-animating");
+          nav.classList.add("is-settled", "is-shown");
+          applyBody();
+          layoutAlong();
+        }, 700);
         motion = cardAnim;
       }
       // the page column eases to its new width on the same beat as the shell
