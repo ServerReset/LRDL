@@ -307,17 +307,22 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({box:!!box,ready:!!(box&&box.classList.contains('is-ready'))})})()`));
   P('a copy button ticks the check', cp.box === true && cp.ready === true, cp);
 
-  // a form answers in place on submit
+  // a form answers in place on submit - only when it is valid
   const fsub = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
     var f=document.querySelector('[data-v5-form]'); if(!f) return JSON.stringify({none:true});
     f.scrollIntoView({block:'center',behavior:'instant'}); await w(120);
+    var email=f.querySelector('input[type=email]');
     var btn=f.querySelector('[type=submit]')||f.querySelector('.btn');
-    if(f.requestSubmit) f.requestSubmit(btn); else f.dispatchEvent(new Event('submit',{cancelable:true}));
-    await w(700);
+    var submit=async function(){ if(f.requestSubmit) f.requestSubmit(btn); else f.dispatchEvent(new Event('submit',{cancelable:true})); await w(650) };
+    if(email){ email.value='nope'; email.dispatchEvent(new Event('input',{bubbles:true})); }
+    await submit();
+    var invalidBox=btn.querySelector('.v5-lottie-inline');
+    var flagged=email?email.matches(':invalid'):null;
+    if(email){ email.value='a@b.co'; email.dispatchEvent(new Event('input',{bubbles:true})); }
+    await submit();
     var box=btn.querySelector('.v5-lottie-inline');
-    return JSON.stringify({btn:!!btn,box:!!box,ready:!!(box&&box.classList.contains('is-ready'))})})()`));
-  P('a form submit ticks the check', fsub.btn === true && fsub.box === true && fsub.ready === true, fsub);
-
+    return JSON.stringify({btn:!!btn,invalidBox:!!invalidBox,flagged:flagged,box:!!box,ready:!!(box&&box.classList.contains('is-ready'))})})()`));
+  P('a form submit ticks the check only when valid', fsub.btn === true && fsub.flagged === true && fsub.invalidBox === false && fsub.box === true && fsub.ready === true, fsub);
 
   // the drawer opens
   const dr = JSON.parse(await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));

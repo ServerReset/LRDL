@@ -1724,6 +1724,9 @@
     // ticks, the toast says it was sent
     document.querySelectorAll("[data-v5-form]").forEach((form) => form.addEventListener("submit", (e) => {
       e.preventDefault();
+      // an invalid field is the browser's to flag, not something to
+      // celebrate with a check (submit normally never fires when invalid)
+      if (form.checkValidity && !form.checkValidity()) { form.reportValidity(); return; }
       const btn = form.querySelector('[type="submit"]') || form.querySelector(".btn");
       lottieMoment(btn, "check", "16px", true);
       if (window.DS && DS.toast) DS.toast({ text: form.getAttribute("data-v5-form") || "Sent", tone: "ok" });
