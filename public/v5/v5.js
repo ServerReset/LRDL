@@ -849,6 +849,14 @@
   function wireModels() {
     const roots = document.querySelectorAll("[data-model]");
     if (!roots.length) return;
+    // a browser without WebGL can never show a model: say so instead of
+    // sitting on "Loading model…" forever
+    const webglOk = () => {
+      try {
+        const c = document.createElement("canvas");
+        return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl")));
+      } catch (_) { return false; }
+    };
     const still = window.DS && DS.motionOff && DS.motionOff();
     const start = (root) => {
       if (root.__model) return;
@@ -864,6 +872,11 @@
       const wireBtn = root.querySelector("[data-model-wire]");
       const fullBtn = root.querySelector("[data-model-full]");
       const fail = (msg) => { root.classList.add("is-error"); note.hidden = false; note.textContent = msg; };
+      if (!webglOk()) { fail("3D is not available in this browser."); return; }
+      // if the network stalls, the note should say so instead of spinning
+      const watchdog = setTimeout(() => {
+        if (!root.classList.contains("is-ready")) fail("The model is taking too long - check the connection.");
+      }, 20000);
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
       loadThree().then(async (THREE) => {
         // bytes, with a progress count when the server sends a length
@@ -903,7 +916,13 @@
         };
         let { geo, size, R } = await readModel(srcs[0]);
 
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        } catch (e) {
+          fail("3D could not start on this device.");
+          throw e;
+        }
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.05;
@@ -1286,10 +1305,13 @@
           })).observe(stage);
         }
         if (spin) { spinBtn.setAttribute("aria-pressed", "true"); root.classList.add("is-spinning"); }
+        clearTimeout(watchdog);
         note.hidden = true;
+        root.classList.remove("is-error");
         root.classList.add("is-ready");
         kick();
       }).catch((e) => {
+        clearTimeout(watchdog);
         root.setAttribute("data-model-error", String((e && e.message) || e).slice(0, 160));
         fail("This model could not be shown.");
       });

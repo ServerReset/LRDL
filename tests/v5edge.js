@@ -1,7 +1,7 @@
 // Edge-case audit: push unbreakable content into every component in the
 // catalog and see which ones overflow their card.
 const { spawn } = require('child_process');
-const PORT = 10128;
+const PORT = Number(process.env.PORT) || 10128;
 const W = Number(process.env.W) || 390;
 const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v5e-' + Date.now(), `--window-size=${W},1000`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
