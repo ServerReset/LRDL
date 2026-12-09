@@ -1246,3 +1246,19 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 .v5-codetabs pre { margin: 0; padding: 14px 16px; overflow: auto; font: 12.5px/1.6 var(--mono); }
 .v5-codetabs pre[hidden] { display: none; }
 .v5-codetabs code { white-space: pre; }
+
+/* ══ a diff summary ═════════════════════════════════════════════════════ */
+.v5-diffstat {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 10px 14px; border-radius: var(--r2);
+  border: var(--line) solid color-mix(in srgb, var(--ink) 24%, transparent);
+  background: var(--glass); font: 700 12px/1 var(--sans);
+}
+.v5-ds-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v5-ds-bar { display: flex; flex: 1 1 80px; min-width: 40px; height: 10px; border-radius: var(--pill); overflow: hidden; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.v5-ds-add, .v5-ds-del { display: block; height: 100%; width: var(--v, 0%); }
+.v5-ds-add { background: var(--mint); }
+.v5-ds-del { background: var(--rust); }
+.v5-ds-n { display: inline-flex; gap: 8px; flex: none; font: 800 11.5px/1 var(--mono); }
+.v5-ds-n b { color: color-mix(in srgb, var(--mint) 45%, var(--ink)); }
+.v5-ds-n i { color: color-mix(in srgb, var(--rust) 65%, var(--ink)); font-style: normal; }

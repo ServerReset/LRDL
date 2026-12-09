@@ -596,6 +596,19 @@
     return pdfEngine;
   }
 
+  // a diff summary: how much was added and removed, at a glance
+  define("lrdl-diffstat", (a) => {
+    const add = Math.max(0, Number(attr(a, "added")) || 0);
+    const del = Math.max(0, Number(attr(a, "removed")) || 0);
+    const total = add + del || 1;
+    return `<div class="v5-diffstat" role="img" aria-label="${esc(attr(a, "label", "Changes"))}: plus ${add}, minus ${del}">`
+      + (attr(a, "label") ? `<b class="v5-ds-label">${esc(attr(a, "label"))}</b>` : "")
+      + `<span class="v5-ds-bar" aria-hidden="true">`
+      + `<i class="v5-ds-add" style="--v:${(add / total * 100).toFixed(1)}%"></i>`
+      + `<i class="v5-ds-del" style="--v:${(del / total * 100).toFixed(1)}%"></i></span>`
+      + `<span class="v5-ds-n"><b>+${add}</b><i>-${del}</i></span></div>`;
+  });
+
   // segmented language tabs over one code block, with copy
   define("lrdl-codetabs", (a) => {
     const items = pairs(attr(a, "items"));   // "HTML|<p>Hi</p>;CSS|.a{…}"
