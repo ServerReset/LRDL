@@ -1262,3 +1262,18 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 .v5-ds-n { display: inline-flex; gap: 8px; flex: none; font: 800 11.5px/1 var(--mono); }
 .v5-ds-n b { color: color-mix(in srgb, var(--mint) 45%, var(--ink)); }
 .v5-ds-n i { color: color-mix(in srgb, var(--rust) 65%, var(--ink)); font-style: normal; }
+
+/* ══ a shortcut list ════════════════════════════════════════════════════ */
+.v5-keymap {
+  display: grid; gap: 0; padding: 8px 14px; min-width: 0;
+  border-radius: var(--r2); border: var(--line) solid color-mix(in srgb, var(--ink) 24%, transparent);
+  background: var(--glass);
+}
+.v5-km-row {
+  display: flex; align-items: center; gap: 6px; padding: 7px 0; min-width: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+  font: 600 12.5px/1.3 var(--sans);
+}
+.v5-km-row:first-child { border-top: 0; }
+.v5-km-row > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v5-km-row .kbd { flex: none; }

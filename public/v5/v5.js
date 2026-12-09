@@ -596,6 +596,12 @@
     return pdfEngine;
   }
 
+  // a shortcut list: the key on the right, what it does on the left
+  define("lrdl-keymap", (a) => `<div class="v5-keymap">`
+    + pairs(attr(a, "items")).map((r) => `<div class="v5-km-row"><span>${esc(r[1] || "")}</span>`
+      + String(r[0] || "").split("+").map((k) => `<kbd class="kbd">${esc(k.trim())}</kbd>`).join("").replace(/</g, "<") + `</div>`).join("")
+    + `</div>`);
+
   // a diff summary: how much was added and removed, at a glance
   define("lrdl-diffstat", (a) => {
     const add = Math.max(0, Number(attr(a, "added")) || 0);
