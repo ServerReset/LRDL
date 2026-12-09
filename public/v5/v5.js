@@ -675,6 +675,7 @@
       + `<button class="v5-model-btn" type="button" data-model-iso aria-label="Three-quarter view" title="Three-quarter view">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-proj aria-pressed="false" aria-label="Orthographic projection" title="Perspective - click for orthographic">${ico("M9 4h6l3 16H6zM9 4v16M15 4v16")}</button>`
       + `<button class="v5-model-btn" type="button" data-model-wire aria-pressed="false" aria-label="Wireframe" title="Wireframe">${ico("M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9M8 5.4v13.2M16 5.4v13.2")}</button>`
+      + `<button class="v5-model-btn" type="button" data-model-full aria-pressed="false" aria-label="Full screen" title="Full screen">${ico("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")}</button>`
       + `<a class="v5-model-btn v5-model-dl" href="${esc(src)}" download aria-label="Download the model file" title="Download STL">${ico("M12 4v12m0 0 5-5m-5 5-5-5M5 20h14")}</a>`
       + `</div>`
       + `<span class="v5-model-hint" aria-hidden="true"><span class="hint-fine">drag · scroll</span><span class="hint-coarse">drag · pinch</span></span>`
@@ -856,6 +857,7 @@
       const isoBtn = root.querySelector("[data-model-iso]");
       const projBtn = root.querySelector("[data-model-proj]");
       const wireBtn = root.querySelector("[data-model-wire]");
+      const fullBtn = root.querySelector("[data-model-full]");
       const fail = (msg) => { root.classList.add("is-error"); note.hidden = false; note.textContent = msg; };
       const tok = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
       loadThree().then(async (THREE) => {
@@ -886,7 +888,13 @@
         const bb = geo.boundingBox, ctr = new THREE.Vector3(), size = new THREE.Vector3();
         bb.getCenter(ctr); bb.getSize(size);
         geo.translate(-ctr.x, -ctr.y, -ctr.z);
-        const R = Math.max(size.x, size.y, size.z) / 2 || 1;
+        // the real bounding sphere: no clipping from any angle
+        let R2 = 0;
+        for (let i = 0; i < pos.length; i += 3) {
+          const q = pos[i] * pos[i] + pos[i + 1] * pos[i + 1] + pos[i + 2] * pos[i + 2];
+          if (q > R2) R2 = q;
+        }
+        const R = Math.sqrt(R2) || 1;
 
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -1146,6 +1154,17 @@
           dirty = true; kick();
         }, { passive: false });
         canvas.addEventListener("dblclick", reset);
+        let lastTap = 0, lastX = 0, lastY = 0;
+        canvas.addEventListener("pointerup", (e) => {
+          if (e.pointerType === "mouse") return;
+          const now = performance.now();
+          if (now - lastTap < 320 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 30) {
+            reset();
+            lastTap = 0;
+          } else {
+            lastTap = now; lastX = e.clientX; lastY = e.clientY;
+          }
+        });
         canvas.addEventListener("keydown", (e) => {
           const step = 14;
           if (e.key === "ArrowLeft") turn(-step, 0);
@@ -1155,6 +1174,9 @@
           else if (e.key === "+" || e.key === "=") { zoom = Math.max(0.45, zoom * 0.9); project(); }
           else if (e.key === "-" || e.key === "_") { zoom = Math.min(3, zoom * 1.1); project(); }
           else if (e.key === "r" || e.key === "R") reset();
+          else if (e.key === "o" || e.key === "O") projBtn.click();
+          else if (e.key === "w" || e.key === "W") wireBtn.click();
+          else if (e.key === "f" || e.key === "F") fullBtn.click();
           else return;
           e.preventDefault(); tween = null; dirty = true; kick();
         });
@@ -1177,6 +1199,15 @@
           mat.wireframe = !mat.wireframe;
           wireBtn.setAttribute("aria-pressed", String(mat.wireframe));
           dirty = true; kick();
+        });
+        fullBtn.addEventListener("click", () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (stage.requestFullscreen) stage.requestFullscreen();
+        });
+        document.addEventListener("fullscreenchange", () => {
+          const on = document.fullscreenElement === stage;
+          fullBtn.setAttribute("aria-pressed", String(on));
+          root.classList.toggle("is-full", on);
         });
         // no battery spent drawing a model that is off screen
         let onScreen = true;
