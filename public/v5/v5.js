@@ -613,14 +613,15 @@
   define("lrdl-codetabs", (a) => {
     const items = pairs(attr(a, "items"));   // "HTML|<p>Hi</p>;CSS|.a{…}"
     const first = Math.max(0, items.findIndex((r) => r[0] === attr(a, "active")));
+    const id = attr(a, "id") || "v5-ct-" + Math.random().toString(36).slice(2, 7);
     return `<figure class="v5-codetabs" data-codetabs>`
       + `<div class="v5-ct-bar">`
       + `<div class="v5-ct-tabs" role="tablist" aria-label="${esc(attr(a, "label", "Code"))}">`
-      + items.map((r, i) => `<button class="v5-ct-tab${i === first ? " is-on" : ""}" type="button" role="tab" aria-selected="${i === first}" data-ct="${i}">${esc(r[0])}</button>`).join("")
+      + items.map((r, i) => `<button class="v5-ct-tab${i === first ? " is-on" : ""}" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" tabindex="${i === first ? 0 : -1}" type="button" role="tab" aria-selected="${i === first}" data-ct="${i}">${esc(r[0])}</button>`).join("")
       + `</div>`
       + `<button class="v5-ct-copy" type="button" data-copy="${esc((items[first] || [])[1] || "")}" data-copy-done="Copied" aria-label="Copy">Copy</button>`
       + `</div>`
-      + items.map((r, i) => `<pre data-ct-panel="${i}"${i === first ? "" : " hidden"}><code>${esc(r[1] || "")}</code></pre>`).join("")
+      + items.map((r, i) => `<pre id="${id}-panel-${i}" role="tabpanel" aria-labelledby="${id}-tab-${i}" data-ct-panel="${i}"${i === first ? "" : " hidden"}><code>${esc(r[1] || "")}</code></pre>`).join("")
       + `</figure>`;
   });
 
@@ -1808,11 +1809,29 @@
       const tabs = [...box.querySelectorAll("[data-ct]")];
       const panels = [...box.querySelectorAll("[data-ct-panel]")];
       const copy = box.querySelector("[data-copy]");
-      tabs.forEach((tab, i) => tab.addEventListener("click", () => {
-        tabs.forEach((t, j) => { t.classList.toggle("is-on", j === i); t.setAttribute("aria-selected", String(j === i)); });
+      const choose = (i) => {
+        tabs.forEach((t, j) => {
+          t.classList.toggle("is-on", j === i);
+          t.setAttribute("aria-selected", String(j === i));
+          t.tabIndex = j === i ? 0 : -1;
+        });
         panels.forEach((p, j) => { p.hidden = j !== i; });
         if (copy) copy.setAttribute("data-copy", (panels[i] && panels[i].textContent) || "");
-      }));
+      };
+      tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () => choose(i));
+        // the tablist is one stop: arrows move between tabs
+        tab.addEventListener("keydown", (e) => {
+          const last = tabs.length - 1;
+          const to = e.key === "ArrowRight" ? (i === last ? 0 : i + 1)
+            : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1)
+            : e.key === "Home" ? 0 : e.key === "End" ? last : -1;
+          if (to < 0) return;
+          e.preventDefault();
+          choose(to);
+          tabs[to].focus();
+        });
+      });
     });
     // polls: one vote, then the bars re-tally
     document.querySelectorAll("[data-poll]").forEach((poll) => {
