@@ -825,7 +825,7 @@
         new ResizeObserver(() => { clearTimeout(settle); settle = setTimeout(render, 150); }).observe(stage);
       }
       loadPdfEngine()
-        .then((lib) => lib.getDocument({ url: src, useSystemFonts: true }).promise)
+        .then((lib) => lib.getDocument({ url: srcs[idx], useSystemFonts: true }).promise)
         .then((d) => { doc = d; return render(); })
         .catch((e) => {
           root.setAttribute("data-pdf-error", String((e && e.message) || e).slice(0, 160));

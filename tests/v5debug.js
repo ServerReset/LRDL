@@ -93,6 +93,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     var boxes=[].slice.call(document.querySelectorAll('[data-lottie]'));
     var paused=boxes.filter(function(b){return b.__anim && b.__anim.isPaused}).length;
     return JSON.stringify({motionOff:off,anims:anims,boxes:boxes.length,paused:paused})})()`));
+  console.log('pdfstate', await ev(`(async function(){var w=ms=>new Promise(r=>setTimeout(r,ms));
+    var box=document.querySelector('[data-pdf]'); box.scrollIntoView({block:'center',behavior:'instant'}); await w(3000);
+    var n=box.querySelector('[data-pdf-note]');
+    return JSON.stringify({started:!!box.__pdf, err:box.getAttribute('data-pdf-error'), note:n&&n.textContent, c:[box.querySelector('canvas').width,box.querySelector('canvas').height]})})()`));
   console.log('axe', await ev(`axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } }).then(function(r){ return JSON.stringify(r.violations.map(function(v){ return v.nodes.map(function(n){ return { t: n.target, d: n.any[0] && n.any[0].data }; }); })); })`));
   if (SCROLL) { await ev(`document.querySelector('${SCROLL}').scrollIntoView({behavior:'instant',block:'start'})`); await sleep(800); }
   var shotParams = { format: 'png' };
