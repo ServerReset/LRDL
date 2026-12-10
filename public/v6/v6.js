@@ -90,6 +90,57 @@
     + `</tbody></table></div>`);
   define("lrdl-avatar", (a) => `<span class="avatar" title="${esc(attr(a, "name"))}">${esc((attr(a, "name") || "?").slice(0, 1).toUpperCase())}</span>`);
 
+  define("lrdl-aspect", (a, kids) => `<div class="aspect" style="--ar:${esc(attr(a, "ratio", "16 / 9"))};--tint:${esc(attr(a, "tint", "var(--sky)"))}">${kids}</div>`);
+  define("lrdl-columns", (a, kids) => `<div class="columns" style="--cols:${Number(attr(a, "cols")) || 2}">${kids}</div>`);
+  define("lrdl-sticky", (a, kids) => `<div class="sticky" style="--top:${esc(attr(a, "top", "16px"))}">${kids}</div>`);
+  define("lrdl-toolbar", (a, kids) => `<div class="toolbar" role="toolbar" aria-label="${esc(attr(a, "label", "Toolbar"))}">${kids}</div>`);
+  define("lrdl-toolsep", () => `<span class="sep" aria-hidden="true"></span>`);
+  define("lrdl-end", (a, kids) => `<span class="end">${kids}</span>`);
+  define("lrdl-fieldset", (a, kids) => `<fieldset class="fieldset"><legend>${esc(attr(a, "title") || attr(a, "legend"))}</legend>${kids}</fieldset>`);
+  define("lrdl-sidenote", (a) => `<aside class="sidenote">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b> ` : ""}${esc(attr(a, "text"))}</aside>`);
+  define("lrdl-embed", (a) => `<figure class="embed" style="--ar:${esc(attr(a, "ratio", "16 / 9"))}"><iframe src="${esc(attr(a, "src"))}" title="${esc(attr(a, "title", "Embedded content"))}" loading="lazy"></iframe>${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`);
+  define("lrdl-crumbs", (a) => {
+    const items = list(attr(a, "items"));
+    return `<nav class="crumbs" aria-label="Breadcrumb">` + items.map((x, i) => `<a href="#">${esc(x)}</a>${i < items.length - 1 ? `<i aria-hidden="true">/</i>` : ""}`).join("") + `</nav>`;
+  });
+  define("lrdl-pager", (a) => {
+    const pages = Number(attr(a, "pages")) || 5, page = Number(attr(a, "page")) || 1;
+    return `<nav class="pager" aria-label="${esc(attr(a, "label", "Pages"))}">` + Array.from({ length: pages }, (_, i) => i + 1)
+      .map((n) => `<a href="#"${n === page ? ' aria-current="page"' : ""}>${n}</a>`).join("") + `</nav>`;
+  });
+  define("lrdl-metric", (a) => `<div class="metric"><b>${esc(attr(a, "value"))}</b><span>${esc(attr(a, "label"))}</span></div>`);
+  define("lrdl-metrics", (a, kids) => `<div class="metrics">${kids}</div>`);
+  define("lrdl-kpi", (a) => `<div class="kpi"><small>${esc(attr(a, "label"))}</small><b>${esc(attr(a, "value"))}</b><span>${esc(attr(a, "note"))}</span></div>`);
+  define("lrdl-legend", (a) => `<div class="legend">${pairs(attr(a, "items")).map((r) => `<span><i style="--c:${esc(r[1] || "var(--mint)")}"></i>${esc(r[0])}</span>`).join("")}</div>`);
+  define("lrdl-gauge", (a) => `<lrdl-donut value="${Number(attr(a, "value")) || 0}" label="${esc(attr(a, "label"))}"></lrdl-donut>`);
+
+  define("lrdl-chat", (a, kids) => `<div class="chat">${kids}</div>`);
+  define("lrdl-msg", (a, kids) => `<div class="chat-msg${has(a, "me") ? " me" : ""}">`
+    + `${attr(a, "name") ? `<b>${esc(attr(a, "name"))}</b>` : ""}`
+    + `${a.innerHTML.trim() ? kids : esc(attr(a, "text"))}</div>`);
+  define("lrdl-timeline", (a) => `<ol class="timeline">${pairs(attr(a, "items")).map((r) => `<li${r[2] === "now" ? ' class="is-now"' : ""}>`
+    + `<b>${esc(r[0])}</b>${r[1] ? `<span>${esc(r[1])}</span>` : ""}</li>`).join("")}</ol>`);
+  define("lrdl-steps", (a) => `<div class="steps">${pairs(attr(a, "items")).map((r) => `<div class="step${r[2] === "now" ? " is-now" : ""}">`
+    + `<div><b>${esc(r[0])}</b>${r[1] ? `<p>${esc(r[1])}</p>` : ""}</div></div>`).join("")}</div>`);
+  define("lrdl-comments", (a) => `<div class="comments">${pairs(attr(a, "items")).map((r) => `<lrdl-comment name="${esc(r[0])}" text="${esc(r[1] || "")}" when="${esc(r[2] || "")}"></lrdl-comment>`).join("")}</div>`);
+
+  define("lrdl-popover", (a) => {
+    const id = attr(a, "id") || "v6-pop-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" popovertarget="${esc(id)}">${esc(attr(a, "text", "Open"))}</button>`
+      + `<div class="popover" id="${esc(id)}" popover>${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}`
+      + `${attr(a, "body") ? `<p>${esc(attr(a, "body"))}</p>` : ""}</div>`;
+  });
+  define("lrdl-menu", (a) => {
+    const id = attr(a, "id") || "v6-menu-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn ghost" type="button" popovertarget="${esc(id)}" aria-haspopup="menu">${esc(attr(a, "text", "Menu"))}</button>`
+      + `<div class="menu" id="${esc(id)}" popover role="menu">`
+      + pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}" role="menuitem">${esc(r[0])}</a>`).join("") + `</div>`;
+  });
+  define("lrdl-toast", (a) => `<div class="toast${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}" role="status">${esc(attr(a, "text"))}</div>`);
+  define("lrdl-tooltip", (a) => `<span class="tip" tabindex="0" data-tip="${esc(attr(a, "tip"))}">${esc(attr(a, "text"))}</span>`);
+  define("lrdl-chip", (a) => `<button class="chip${has(a, "on") ? " is-on" : ""}" type="button" aria-pressed="${has(a, "on")}">${esc(attr(a, "text"))}</button>`);
+  define("lrdl-pill", (a) => `<a class="pill" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "text"))}</a>`);
+
   define("lrdl-progress", (a) => {
     const v = Math.max(0, Math.min(100, Number(attr(a, "value")) || 0));
     return `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${esc(attr(a, "label", "Progress"))}"><span style="--v:${v}%"></span></div>`;
@@ -202,6 +253,12 @@
       + (brand ? `<span class="bar-brand">${esc(brand)}</span>` : "")
       + pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}"${r[2] === "now" ? ' aria-current="page"' : ""}>${esc(r[0])}</a>`).join("")
       + `<button type="button" data-open-drawer aria-label="${esc(attr(a, "drawerLabel", "Menu"))}" aria-haspopup="dialog">${esc(attr(a, "drawerText", "Menu"))}</button>`
+      + `<button type="button" data-open-settings aria-label="Settings" aria-haspopup="dialog">&#9881;</button>`
+      + `<div class="bar-settings" id="v6-settings" popover aria-label="Settings">`
+      + `<b>Settings</b><div class="cluster">`
+      + `<button class="chip" type="button" data-theme-toggle aria-pressed="false">Dark</button>`
+      + ["default", "blueprint", "newsprint", "forest"].map((n) => `<button class="chip" type="button" data-palette-choice="${n}">${n}</button>`).join("")
+      + `</div></div>`
       + `</nav>`;
   });
   define("lrdl-drawer", (a, kids) => `<dialog class="drawer" id="${esc(attr(a, "id") || "v6-drawer")}" aria-label="${esc(attr(a, "title", "Menu"))}">`
@@ -219,6 +276,16 @@
   });
 
   // the runtime: open and close, no framework
+  const toast = (text, tone) => {
+    let region = document.querySelector(".toast-region");
+    if (!region) { region = document.createElement("div"); region.className = "toast-region"; region.setAttribute("aria-live", "polite"); document.body.appendChild(region); }
+    const el = document.createElement("div");
+    el.className = "toast" + (tone ? " " + tone : "");
+    el.setAttribute("role", "status");
+    el.textContent = text;
+    region.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  };
   const open = (id) => { const d = document.getElementById(id); if (d && d.showModal) d.showModal(); };
   // carousels: arrows move a slide, disabled at the ends
   document.querySelectorAll("[data-v6-carousel]").forEach((car) => {
@@ -291,7 +358,35 @@
     const to = e.key === "ArrowRight" ? (i === last ? 0 : i + 1) : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1) : e.key === "Home" ? 0 : last;
     e.preventDefault(); tabs[to].click(); tabs[to].focus();
   });
+  // theme and palette, remembered like the v5 bar does
+  const root = document.documentElement;
+  try {
+    const th = localStorage.getItem("v6-theme"), pa = localStorage.getItem("v6-palette");
+    if (th === "dark" || th === "light") root.dataset.theme = th;
+    if (pa && pa !== "default") root.dataset.palette = pa;
+  } catch (_) {}
   document.addEventListener("click", (e) => {
+    const sbtn = e.target.closest && e.target.closest("[data-open-settings]");
+    if (sbtn) { const pane = document.getElementById("v6-settings"); if (pane && pane.showPopover) pane.showPopover(); else if (pane) pane.toggleAttribute("open"); }
+    const tbtn = e.target.closest && e.target.closest("[data-theme-toggle]");
+    if (tbtn) {
+      const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      root.dataset.theme = dark ? "light" : "dark";
+      tbtn.setAttribute("aria-pressed", String(!dark));
+      tbtn.textContent = dark ? "Dark" : "Light";
+      try { localStorage.setItem("v6-theme", root.dataset.theme); } catch (_) {}
+    }
+    const pbtn = e.target.closest && e.target.closest("[data-palette-choice]");
+    if (pbtn) {
+      const name = pbtn.getAttribute("data-palette-choice");
+      if (name === "default") delete root.dataset.palette; else root.dataset.palette = name;
+      document.querySelectorAll("[data-palette-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-palette-choice") === name)));
+      try { localStorage.setItem("v6-palette", name); } catch (_) {}
+    }
+    const chip = e.target.closest && e.target.closest(".chip");
+    // the theme and palette chips keep their own state
+    if (chip && !chip.matches("[data-theme-toggle], [data-palette-choice]"))
+      chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
     const t = e.target.closest && e.target.closest("[data-open-drawer], [data-open-dialog], [data-close-drawer]");
     if (!t) return;
     if (t.hasAttribute("data-open-drawer")) open(t.getAttribute("data-drawer") || "v6-drawer");
@@ -302,5 +397,83 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireTabs, { once: true });
   else setTimeout(wireTabs, 0);
 
-  window.LRDLv6 = { version: "6.0.0", tags: defined };
+  // ── media engines: loaded once, on first use ──────────────────────────
+  const loadScript = (src, ready) => new Promise((resolve, reject) => {
+    if (ready()) return resolve(ready());
+    const el = document.createElement("script");
+    el.src = src;
+    el.onload = () => (ready() ? resolve(ready()) : reject(new Error(src)));
+    el.onerror = reject;
+    document.head.appendChild(el);
+  });
+  let pdfLib = null, lottieLib = null;
+  const loadPdf = () => (pdfLib = pdfLib || loadScript("/lrdl/vendor/pdfjs/pdf.min.js", () => window.pdfjsLib))
+    .then((lib) => { lib.GlobalWorkerOptions.workerSrc = "/lrdl/vendor/pdfjs/pdf.worker.min.js"; return lib; });
+  const loadLottie = () => (lottieLib = lottieLib || loadScript("/lrdl/vendor/lottie/lottie_light.min.js", () => window.lottie));
+
+  define("lrdl-pdf", (a) => `<figure class="pdf" data-pdf data-src="${esc(attr(a, "src"))}" data-title="${esc(attr(a, "title", "PDF"))}" style="--h:${esc(attr(a, "height", "480px"))}">`
+    + `<div class="pdf-bar"><b class="pdf-name">${esc(attr(a, "title", "PDF"))}</b><span class="pdf-count" data-pdf-count aria-live="polite">– / –</span>`
+    + `<div class="pdf-tools">`
+    + `<button class="pdf-btn" type="button" data-pdf-prev aria-label="Previous page" disabled>&#8249;</button>`
+    + `<button class="pdf-btn" type="button" data-pdf-next aria-label="Next page" disabled>&#8250;</button>`
+    + `<button class="pdf-btn" type="button" data-pdf-out aria-label="Zoom out">&minus;</button>`
+    + `<span class="pdf-scale" data-pdf-scale>100%</span>`
+    + `<button class="pdf-btn" type="button" data-pdf-in aria-label="Zoom in">+</button>`
+    + `<a class="pdf-btn" href="${esc(attr(a, "src"))}" download aria-label="Download">&#8595;</a>`
+    + `</div></div>`
+    + `<div class="pdf-stage" data-pdf-stage><canvas data-pdf-canvas role="img" aria-label="${esc(attr(a, "title", "PDF"))}"></canvas>`
+    + `<p class="pdf-note" data-pdf-note>Loading PDF…</p></div></figure>`);
+
+  define("lrdl-lottie", (a) => `<div class="lottie" data-lottie data-src="${esc(attr(a, "src"))}" style="--size:${esc(attr(a, "size", "96px"))}" role="img" aria-label="${esc(attr(a, "label", "Animation"))}"></div>`);
+
+  function wireMedia() {
+    document.querySelectorAll("[data-pdf]").forEach((root) => {
+      if (root.__pdf) return;
+      root.__pdf = true;
+      const canvas = root.querySelector("[data-pdf-canvas]");
+      const stage = root.querySelector("[data-pdf-stage]");
+      const note = root.querySelector("[data-pdf-note]");
+      const count = root.querySelector("[data-pdf-count]");
+      const prev = root.querySelector("[data-pdf-prev]"), next = root.querySelector("[data-pdf-next]");
+      let doc = null, page = 1, zoom = 1;
+      const fail = (msg) => { note.hidden = false; note.textContent = msg; };
+      const draw = async () => {
+        if (!doc) return;
+        const p = await doc.getPage(page);
+        const base = Math.max(120, stage.clientWidth - 24) / p.getViewport({ scale: 1 }).width;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const vp = p.getViewport({ scale: base * zoom * dpr });
+        canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+        canvas.style.width = Math.floor(vp.width / dpr) + "px";
+        canvas.style.height = Math.floor(vp.height / dpr) + "px";
+        canvas.setAttribute("aria-label", `${root.dataset.title} - page ${page} of ${doc.numPages}`);
+        await p.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+        count.textContent = `${page} / ${doc.numPages}`;
+        prev.disabled = page <= 1; next.disabled = page >= doc.numPages;
+        root.querySelector("[data-pdf-scale]").textContent = Math.round(zoom * 100) + "%";
+        note.hidden = true;
+      };
+      prev.addEventListener("click", () => { if (page > 1) { page--; draw(); } });
+      next.addEventListener("click", () => { if (doc && page < doc.numPages) { page++; draw(); } });
+      root.querySelector("[data-pdf-in]").addEventListener("click", () => { zoom = Math.min(3, zoom + 0.25); draw(); });
+      root.querySelector("[data-pdf-out]").addEventListener("click", () => { zoom = Math.max(0.5, zoom - 0.25); draw(); });
+      loadPdf().then((lib) => lib.getDocument({ url: root.dataset.src, useSystemFonts: true }).promise)
+        .then((d) => { doc = d; return draw(); })
+        .catch(() => fail("This PDF could not be opened."));
+    });
+    document.querySelectorAll("[data-lottie]").forEach((box) => {
+      if (box.__lot) return;
+      box.__lot = true;
+      Promise.all([loadLottie(), fetch(box.dataset.src).then((r) => r.json())])
+        .then(([lottie, data]) => {
+          box.__anim = lottie.loadAnimation({ container: box, renderer: "svg", loop: true, autoplay: true, animationData: data });
+          box.classList.add("is-ready");
+        })
+        .catch(() => box.classList.add("is-error"));
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireMedia, { once: true });
+  else setTimeout(wireMedia, 0);
+
+  window.LRDLv6 = { version: "6.0.0", tags: defined, toast };
 })();

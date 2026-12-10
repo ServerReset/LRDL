@@ -61,7 +61,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --pal-paper: #14110d;
     --pal-paper-raised: #1d1913;
     --pal-ink: #fbf6ec;
@@ -73,6 +73,20 @@
     --code-bg: #0c0a07;
     --code-ink: #f7f1e4;
   }
+}
+
+/* the explicit choice wins over the system one */
+:root[data-theme="dark"] {
+  --pal-paper: #14110d;
+  --pal-paper-raised: #1d1913;
+  --pal-ink: #fbf6ec;
+  --pal-ink-soft: #d8d0bf;
+  --pal-accent-deep: #ff9a78;
+  --pal-plum: #2a1638;
+  --on-bright: #15130f;
+  --on-accent: #fffdf8;
+  --code-bg: #0c0a07;
+  --code-ink: #f7f1e4;
 }
 
 /* alternate looks: [data-palette="name"] on any element */
