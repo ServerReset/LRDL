@@ -248,14 +248,24 @@
       + `<circle class="bg" cx="46" cy="46" r="${R}"/>`
       + `<circle class="fg" cx="46" cy="46" r="${R}" stroke-dasharray="${(v / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 46 46)"/></svg></span>`;
   });
-  define("lrdl-carousel", (a) => {
-    const items = pairs(attr(a, "items"));   // "Label|image|tint;…"
-    return `<div class="carousel" data-v6-carousel><div class="car-track" role="region" aria-label="${esc(attr(a, "label", "Carousel"))}" tabindex="0">`
-      + items.map((r) => `<div class="car-slide" style="--tint:${esc(r[2] || "var(--sky)")}">`
-        + (r[1] && /^(https?:|\/)/.test(r[1]) ? `<img src="${esc(r[1])}" alt="${esc(r[0])}" loading="lazy">` : esc(r[1] || r[0]))
-        + `</div>`).join("")
-      + `</div><button class="car-nav prev" type="button" data-car-prev aria-label="Previous">&#8249;</button>`
-      + `<button class="car-nav next" type="button" data-car-next aria-label="Next">&#8250;</button></div>`;
+  define("lrdl-carousel", (a, kids) => {
+    const items = pairs(attr(a, "items"));   // "Label|media|tint" - media may be video:… / audio:…
+    const hasKids = a.innerHTML.trim().length > 0;
+    const one = hasKids ? a.children.length === 1 : items.length === 1;
+    const media = (m, label) => {
+      if (!m) return "";
+      if (/^video:/.test(m)) return `<video class="car-media" controls playsinline preload="metadata" src="${esc(m.slice(6))}"></video>`;
+      if (/^audio:/.test(m)) return `<audio class="car-media" controls preload="metadata" src="${esc(m.slice(6))}"></audio>`;
+      if (/^(https?:|\/|data:)/.test(m)) return `<img src="${esc(m)}" alt="${esc(label)}" loading="lazy">`;
+      return esc(m);
+    };
+    const slides = hasKids ? kids : items.map((r) => `<div class="car-slide" style="--tint:${esc(r[2] || "var(--sky)")}">${media(r[1], r[0]) || esc(r[0])}</div>`).join("");
+    const inner = `<div class="carousel${one ? " solo" : ""}" data-v6-carousel><div class="car-track" role="region" aria-label="${esc(attr(a, "label", "Carousel"))}" tabindex="0"${attr(a, "ratio") ? ` style="--ar:${esc(attr(a, "ratio"))}"` : ""}>${slides}</div>`
+      + (one ? "" : `<button class="car-nav prev" type="button" data-car-prev aria-label="Previous">&#8249;</button>`
+        + `<button class="car-nav next" type="button" data-car-next aria-label="Next">&#8250;</button>`)
+      + `</div>`;
+    if (has(a, "wrap")) return `<div class="car-wrap" data-side="${esc(attr(a, "side", "right"))}"${attr(a, "width") ? ` style="--wrap-w:${esc(attr(a, "width"))}"` : ""}>${inner}</div>`;
+    return has(a, "inline") ? `<div class="car-inline">${inner}</div>` : inner;
   });
   define("lrdl-datagrid", (a) => {
     const head = list(attr(a, "head")), rows = pairs(attr(a, "rows"));
@@ -529,9 +539,14 @@
   define("lrdl-postlist", (a) => `<div class="grid">${pairs(attr(a, "items")).map((r) => `<lrdl-post title="${esc(r[0])}" text="${esc(r[1] || "")}" date="${esc(r[2] || "")}"></lrdl-post>`).join("")}</div>`);
   define("lrdl-step", () => null);
   define("lrdl-titem", () => null);
-  define("lrdl-gitem", (a) => `<figure class="gitem"${attr(a, "ratio") ? ` style="--ar:${esc(attr(a, "ratio"))}"` : ""}>`
-    + `<span class="gitem-frame"${attr(a, "img") || attr(a, "src") ? ` style="background-image:url('${esc(attr(a, "img") || attr(a, "src"))}')"` : ""} aria-hidden="true"></span>`
-    + `${attr(a, "label") ? `<figcaption>${esc(attr(a, "label"))}${attr(a, "meta") ? ` · ${esc(attr(a, "meta"))}` : ""}</figcaption>` : ""}</figure>`);
+  define("lrdl-gitem", (a) => {
+    const src = attr(a, "img") || attr(a, "src"), vid = attr(a, "video"), aud = attr(a, "audio");
+    const body = vid ? `<video class="gitem-media" controls playsinline preload="metadata"${attr(a, "poster") ? ` poster="${esc(attr(a, "poster"))}"` : ""} src="${esc(vid)}"></video>`
+      : aud ? `<audio class="gitem-media" controls preload="metadata" src="${esc(aud)}"></audio>`
+      : `<span class="gitem-frame"${src ? ` style="background-image:url('${esc(src)}')"` : ""} aria-hidden="true"></span>`;
+    return `<figure class="gitem"${attr(a, "ratio") ? ` style="--ar:${esc(attr(a, "ratio"))}"` : ""}>${body}`
+      + `${attr(a, "label") ? `<figcaption>${esc(attr(a, "label"))}${attr(a, "meta") ? ` · ${esc(attr(a, "meta"))}` : ""}</figcaption>` : ""}</figure>`;
+  });
   define("lrdl-gallery", (a, kids) => `<div class="gallery">${kids}</div>`);
   define("lrdl-masonry", (a, kids) => `<div class="masonry" style="--cols:${Number(attr(a, "cols")) || 3}">${kids}</div>`);
   define("lrdl-image", (a) => `<figure class="image"${attr(a, "ratio") ? ` style="--ar:${esc(attr(a, "ratio"))}"` : ""}>`
@@ -689,6 +704,22 @@
     const track = car.querySelector(".car-track");
     const prev = car.querySelector("[data-car-prev]"), next = car.querySelector("[data-car-next]");
     if (!track) return;
+    // author nodes (a gitem, a custom block) each become one slide
+    [...track.children].forEach((ch) => {
+      if (ch.classList.contains("car-slide")) return;
+      const wrap = document.createElement("div");
+      wrap.className = "car-slide is-node";
+      ch.replaceWith(wrap);
+      wrap.appendChild(ch);
+    });
+    // a floating carousel reaches the screen edge on its far side
+    const float = car.closest(".car-wrap");
+    if (float) {
+      const host = car.closest(".wrap") || car.parentElement;
+      const r = host.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      float.style.setProperty("--edge-bleed", Math.max(0, float.dataset.side === "left" ? r.left : vw - r.right) + "px");
+    }
     const step = () => { const sl = track.querySelector(".car-slide"); return sl ? sl.getBoundingClientRect().width + 12 : track.clientWidth * 0.8; };
     const sync = () => {
       if (prev) prev.disabled = track.scrollLeft <= 2;

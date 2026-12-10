@@ -133,6 +133,20 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({rendered:note?note.hidden:null, note:note?note.textContent:null, canvas:c?[c.width,c.height]:null})})()`));
   P('the 3D model renders or says why', mod.none || mod.rendered === true || /not available|could not/.test(mod.note || ''), mod);
 
+  // the carousel: media kinds, inline, wrap, solo
+  const car = JSON.parse(await ev(`(function(){
+    var wrap=document.querySelector('.car-wrap');
+    var solo=document.querySelector('.carousel.solo');
+    return JSON.stringify({ wrap:!!wrap, bleed:wrap?wrap.style.getPropertyValue('--edge-bleed'):null,
+      side:wrap?wrap.getAttribute('data-side'):null, solo:!!solo, soloNav:solo?!!solo.querySelector('.car-nav'):null,
+      video:!!document.querySelector('.car-track video'), audio:!!document.querySelector('.car-track audio'),
+      nodeSlides:document.querySelectorAll('.car-slide.is-node').length,
+      inline:!!document.querySelector('.car-inline') })})()`));
+  P('the carousel wraps prose and reaches the screen edge', car.wrap === true && car.side === 'right' && parseFloat(car.bleed) > 0, car);
+  P('a solo carousel is just the media', car.solo === true && car.soloNav === false, car);
+  P('the carousel holds video and audio', car.video === true && car.audio === true, car);
+  P('author nodes become slides', car.nodeSlides >= 2 && car.inline === true, car);
+
   const tabs = JSON.parse(await ev(`(async function(){try{var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var box=document.querySelector('[data-v6-tabs]'); var tabs=[].slice.call(box.querySelectorAll('.tab')); var panels=[].slice.call(box.querySelectorAll('.tabpanel'));
     var rel=tabs.map(function(t,i){return [t.id, t.getAttribute('aria-controls'), panels[i]?panels[i].id:null, panels[i]?panels[i].getAttribute('aria-labelledby'):null]});
