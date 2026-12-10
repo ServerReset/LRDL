@@ -74,7 +74,7 @@
 .kbd {
   display: inline-block; padding: 2px 7px; border-radius: var(--r1);
   border: 2px solid var(--ink); border-bottom-width: 3px; background: var(--raised);
-  font: 700 11px/1.5 var(--mono);
+  font: 500 11px/1.5 var(--mono);
 }
 
 .quote { max-width: 52ch; border-left: 3px solid var(--accent); padding-left: var(--s4); font: 500 clamp(18px, 2vw, 24px)/1.4 var(--serif); font-style: italic; }
@@ -1150,4 +1150,18 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .bar-settings .chip:focus-visible, .tabbar a:focus-visible, .bottombar a:focus-visible, .crumbs a:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* motion and colour where components read flat */
+.feature, .integration, .pricing, .file-viewer { transition: transform var(--dur-slow) var(--spring), box-shadow var(--dur-slow) var(--ease), background var(--dur) var(--ease); }
+.feature:hover, .integration:hover, .pricing:hover { transform: translateY(-2px); box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.feature .ico { transition: rotate var(--dur-slow) var(--spring), scale var(--dur-slow) var(--spring); }
+.feature:hover .ico { rotate: -8deg; scale: 1.06; }
+.integration .int-ico { transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.integration:hover .int-ico { background: var(--sun); color: var(--on-bright); }
+.quote { transition: border-color var(--dur) var(--ease); }
+.quote:hover { border-left-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .feature:hover, .integration:hover, .pricing:hover { transform: none; }
+  .feature:hover .ico { rotate: none; scale: none; }
 }
