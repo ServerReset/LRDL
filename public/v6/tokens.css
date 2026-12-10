@@ -1,0 +1,96 @@
+/* LRDL v6 - tokens. The palette is the only place colour is written. */
+@import url("../fonts.css");
+
+:root {
+  /* 1. palette */
+  --pal-paper: #fbf6ec;
+  --pal-paper-raised: #fffdf8;
+  --pal-ink: #15130f;
+  --pal-ink-soft: #514c42;
+  --pal-accent: #e2552b;
+  --pal-accent-deep: #a63d12;
+  --pal-sun: #ffc83d;
+  --pal-sky: #6fc3ff;
+  --pal-mint: #8fe3b1;
+  --pal-plum: #2a1638;
+  --pal-code: #17130d;
+  --pal-code-ink: #f7f1e4;
+
+  /* 2. semantic */
+  --paper: var(--pal-paper);
+  --raised: var(--pal-paper-raised);
+  --ink: var(--pal-ink);
+  --ink-soft: var(--pal-ink-soft);
+  --accent: var(--pal-accent);
+  --accent-deep: var(--pal-accent-deep);
+  --sun: var(--pal-sun);
+  --sky: var(--pal-sky);
+  --mint: var(--pal-mint);
+  --plum: var(--pal-plum);
+  --on-bright: #15130f;
+  --on-accent: #fffdf8;
+  --code-bg: var(--pal-code);
+  --code-ink: var(--pal-code-ink);
+
+  /* 3. derived */
+  --hairline: color-mix(in srgb, var(--ink) 18%, transparent);
+  --glass: color-mix(in srgb, var(--raised) 72%, transparent);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 42%, transparent);
+
+  /* type */
+  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --sans: "Roboto Flex", "Roboto", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+
+  /* shape */
+  --r1: 8px; --r2: 14px; --r3: 20px; --r4: 28px; --pill: 999px;
+  --line: 1.5px;
+  --shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+
+  /* page */
+  --wrap: min(1180px, 100% - 40px);
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.26, 1.08, 0.38, 1);
+  --dur: 0.24s;
+  --dur-slow: 0.4s;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pal-paper: #14110d;
+    --pal-paper-raised: #1d1913;
+    --pal-ink: #fbf6ec;
+    --pal-ink-soft: #d8d0bf;
+    --pal-accent-deep: #ff9a78;
+    --pal-plum: #2a1638;
+    --on-bright: #15130f;
+    --on-accent: #fffdf8;
+    --code-bg: #0c0a07;
+    --code-ink: #f7f1e4;
+  }
+}
+
+/* alternate looks: [data-palette="name"] on any element */
+[data-palette="blueprint"] {
+  color-scheme: light;
+  --pal-paper: #eef4fb; --pal-paper-raised: #ffffff; --pal-ink: #0d2137;
+  --pal-ink-soft: #33506d; --pal-accent: #1f6feb; --pal-accent-deep: #144fae;
+  --pal-sun: #ffd05a; --pal-sky: #8fd0ff; --pal-mint: #9be6c4; --pal-plum: #1b2a4a;
+}
+[data-palette="newsprint"] {
+  color-scheme: light;
+  --pal-paper: #f4f1e8; --pal-paper-raised: #fffefb; --pal-ink: #171512;
+  --pal-ink-soft: #4a453c; --pal-accent: #b3261e; --pal-accent-deep: #8a1c16;
+  --pal-sun: #f2c94c; --pal-sky: #a8c7dd; --pal-mint: #b7d8b1; --pal-plum: #2d2433;
+}
+[data-palette="forest"] {
+  color-scheme: light;
+  --pal-paper: #f2f7ee; --pal-paper-raised: #fbfdf8; --pal-ink: #10251a;
+  --pal-ink-soft: #34523f; --pal-accent: #2f6b3a; --pal-accent-deep: #1d4a27;
+  --pal-sun: #e3c95a; --pal-sky: #a9d6e8; --pal-mint: #b7e4c7; --pal-plum: #2b1f3a;
+}
