@@ -66,6 +66,45 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the layout tools render', allTrue(fam.tools), fam.tools);
   P('the new sections fit the width', fam.wide.every((w) => w[1] === true), fam.wide);
 
+  // batch 2: code, time, forms, lists, scoped islands
+  const b2 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var out={};
+    out.code={copy:!!document.querySelector('.copyfield'), copycode:!!document.querySelector('.copycode'), json:!!document.querySelector('.json'),
+      diffstat:!!document.querySelector('.diffstat'), keymap:!!document.querySelector('.keymap'), cmdlist:!!document.querySelector('.cmdlist'),
+      codetabs:!!document.querySelector('.codetabs'), kv:document.querySelectorAll('.dl').length>0};
+    var ct=document.querySelector('[data-codetabs]');
+    if(ct){var tabs=[].slice.call(ct.querySelectorAll('.ct-tab')); tabs[1].click(); await w(100);
+      out.codetabsSwitch={sel:tabs.map(function(t){return t.getAttribute('aria-selected')}), vis:[].slice.call(ct.querySelectorAll('[data-ct-panel]')).filter(function(p){return !p.hidden}).length};}
+    out.time={clock:!!document.querySelector('[data-clock]'), clockText:(document.querySelector('[data-clock]')||{}).textContent,
+      ago:(document.querySelector('[data-timeago]')||{}).textContent, reading:!!document.querySelector('[data-readingtime]')};
+    out.forms={email:!!document.querySelector('lrdl-email .input[type=email]'), password:!!document.querySelector('lrdl-password input[type=password]'),
+      chipset:!!document.querySelector('.chipset'), checkgroup:!!document.querySelector('.checkgroup'), radiogroup:!!document.querySelector('.radiogroup'),
+      poll:!!document.querySelector('.poll'), savebar:!!document.querySelector('.savebar')};
+    var poll=document.querySelector('[data-poll]');
+    if(poll){poll.querySelector('input').checked=true; poll.querySelector('[data-poll-vote]').click(); await w(100);
+      out.pollVote={voted:poll.classList.contains('is-voted'), bars:[].slice.call(poll.querySelectorAll('.poll-bar i')).map(function(b){return b.style.width})};}
+    out.lists={integration:!!document.querySelector('.integration'), activity:!!document.querySelector('.activity'),
+      gallery:!!document.querySelector('.gallery'), masonry:!!document.querySelector('.masonry'), image:!!document.querySelector('.image')};
+    var fb=document.querySelector('[data-filterbar]');
+    if(fb){var inp=fb.querySelector('.filterbar-input'); inp.value='mint'; inp.dispatchEvent(new Event('input',{bubbles:true})); await w(50);
+      out.filter={count:(fb.querySelector('.filterbar-count')||{}).textContent, shown:[].slice.call(document.querySelectorAll('#gallery-demo > *')).filter(function(x){return !x.hidden}).length};}
+    var isl=document.querySelector('[data-theme="dark"] .panel');
+    out.island=isl?getComputedStyle(isl).backgroundColor:null;
+    var fr=document.querySelector('[data-palette="forest"] .panel');
+    out.forest=fr?getComputedStyle(fr).backgroundColor:null;
+    var rootPaper=getComputedStyle(document.body).backgroundColor;
+    out.islandDiffers=out.island && out.island!==rootPaper;
+    out.forestDiffers=out.forest && out.forest!==rootPaper;
+    return JSON.stringify(out)})()`));
+  P('the code and key bits render', allTrue(b2.code), b2.code);
+  P('code tabs switch', b2.codetabsSwitch && b2.codetabsSwitch.sel.filter((x) => x === 'true').length === 1 && b2.codetabsSwitch.sel[1] === 'true' && b2.codetabsSwitch.vis === 1, b2.codetabsSwitch);
+  P('the clock and time-ago tick', !!(b2.time && b2.time.clock && /\d/.test(b2.time.clockText || '') && /ago/.test(b2.time.ago || '') && b2.time.reading), b2.time);
+  P('the form family renders', allTrue(b2.forms), b2.forms);
+  P('a poll vote re-tallies', b2.pollVote && b2.pollVote.voted && b2.pollVote.bars.some((b) => b && b !== '0%'), b2.pollVote);
+  P('the list and media bits render', allTrue(b2.lists), b2.lists);
+  P('the filterbar narrows its target', b2.filter && b2.filter.shown === 1, b2.filter);
+  P('scoped islands repaint', b2.islandDiffers === true && b2.forestDiffers === true, { dark: b2.island, forest: b2.forest });
+
   const tabs = JSON.parse(await ev(`(async function(){try{var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var box=document.querySelector('[data-v6-tabs]'); var tabs=[].slice.call(box.querySelectorAll('.tab')); var panels=[].slice.call(box.querySelectorAll('.tabpanel'));
     var rel=tabs.map(function(t,i){return [t.id, t.getAttribute('aria-controls'), panels[i]?panels[i].id:null, panels[i]?panels[i].getAttribute('aria-labelledby'):null]});

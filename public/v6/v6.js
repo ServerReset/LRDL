@@ -382,16 +382,16 @@
   define("lrdl-inline", (a, kids) => `<span class="inline${has(a, "tight") ? " tight" : ""}">${kids}</span>`);
   define("lrdl-row", (a, kids) => `<div class="row${has(a, "between") ? " between" : ""}">`
     + `${attr(a, "icon") ? `<span class="row-ico" aria-hidden="true">${esc(attr(a, "icon"))}</span>` : ""}`
-    + `<span class="row-text">${attr(a, "label") ? `<b class="row-label">${esc(attr(a, "label"))}</b>` : ""}${attr(a, "sub") ? `<small>${esc(attr(a, "sub"))}</small>` : ""}${kids || esc(attr(a, "body"))}</span>`
+    + `<span class="row-text">${attr(a, "label") ? `<b class="row-label">${esc(attr(a, "label"))}</b>` : ""}${attr(a, "sub") ? `<small>${esc(attr(a, "sub"))}</small>` : ""}${a.innerHTML.trim() ? kids : esc(attr(a, "body"))}</span>`
     + `${attr(a, "trail") ? `<span class="row-trail">${esc(attr(a, "trail"))}</span>` : ""}</div>`);
   define("lrdl-block", (a, kids) => `<section class="block${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}">`
-    + `${attr(a, "title") ? `<h3 class="h3">${esc(attr(a, "title"))}</h3>` : ""}${kids || (attr(a, "body") ? `<p>${esc(attr(a, "body"))}</p>` : "")}`
+    + `${attr(a, "title") ? `<h3 class="h3">${esc(attr(a, "title"))}</h3>` : ""}${a.innerHTML.trim() ? kids : (attr(a, "body") ? `<p>${esc(attr(a, "body"))}</p>` : "")}`
     + `${attr(a, "actions") ? `<div class="cluster">${esc(attr(a, "actions"))}</div>` : ""}</section>`);
   define("lrdl-box", (a, kids) => `<div class="panel">${attr(a, "title") ? `<h3 class="panel-title">${esc(attr(a, "title"))}</h3>` : ""}${attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : ""}${kids}</div>`);
   define("lrdl-group", (a, kids) => `<section class="group"><header class="group-head"><h3 class="h3">${esc(attr(a, "title"))}</h3>`
     + `<span class="group-rule" aria-hidden="true"></span>${attr(a, "meta") ? `<span class="meta">${esc(attr(a, "meta"))}</span>` : ""}</header>`
     + `${attr(a, "lead") ? `<p class="lead">${esc(attr(a, "lead"))}</p>` : ""}${kids}</section>`);
-  define("lrdl-actions", (a, kids) => `<div class="cluster actions">${kids || attr(a, "items")}</div>`);
+  define("lrdl-actions", (a, kids) => `<div class="cluster actions">${a.innerHTML.trim() ? kids : attr(a, "items")}</div>`);
   define("lrdl-cover", (a, kids) => `<div class="cover" style="--h:${esc(attr(a, "height", "60vh"))}">${kids}</div>`);
   define("lrdl-imposter", (a, kids) => `<div class="imposter${has(a, "fixed") ? " fixed" : ""}"><div>${kids}</div></div>`);
 
@@ -404,6 +404,148 @@
   define("lrdl-bottombar", (a) => `<nav class="bottombar" aria-label="${esc(attr(a, "label", "App"))}">`
     + `${attr(a, "brand") ? `<a class="bottombar-brand" href="${esc(attr(a, "href", "#"))}"><b>${esc(attr(a, "brand"))}</b>${attr(a, "accent") ? `<span>${esc(attr(a, "accent"))}</span>` : ""}</a>` : ""}`
     + `<div class="bottombar-actions">${pairs(attr(a, "actions")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</div></nav>`);
+
+  // ── copy, code, keys ────────────────────────────────────────────────
+  define("lrdl-copy", (a) => `<button class="btn ghost" type="button" data-copy="${esc(attr(a, "text") || attr(a, "value"))}" data-copy-done="${esc(attr(a, "done", "Copied"))}">${esc(attr(a, "label", "Copy"))}</button>`);
+  define("lrdl-copyfield", (a) => `<div class="copyfield"><input readonly value="${esc(attr(a, "value"))}" aria-label="${esc(attr(a, "label", "Value"))}">`
+    + `<button class="btn ghost" type="button" data-copy="${esc(attr(a, "value"))}" data-copy-done="${esc(attr(a, "done", "Copied"))}">${esc(attr(a, "text", "Copy"))}</button></div>`);
+  define("lrdl-copycode", (a) => `<figure class="copycode"><div class="copycode-bar"><span>${esc(attr(a, "language", "code"))}</span>`
+    + `<button class="btn ghost" type="button" data-copy="${esc(attr(a, "text"))}" data-copy-done="Copied">${esc(attr(a, "label", "Copy"))}</button></div>`
+    + `<pre><code>${esc(attr(a, "text"))}</code></pre></figure>`);
+  define("lrdl-json", (a) => {
+    let pretty = String(attr(a, "text"));
+    try { pretty = JSON.stringify(JSON.parse(pretty), null, 2); } catch (_) {}
+    const hl = esc(pretty)
+      .replace(/(&quot;.*?&quot;)(\s*:)/g, '<span class="k">$1</span>$2')
+      .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="s">$1</span>')
+      .replace(/:\s*(-?\d+(?:\.\d+)?)/g, ': <span class="n">$1</span>')
+      .replace(/:\s*(true|false|null)/g, ': <span class="b">$1</span>');
+    return `<pre class="json"><code>${hl}</code></pre>`;
+  });
+  define("lrdl-diffstat", (a) => {
+    const add = Math.max(0, Number(attr(a, "added")) || 0);
+    const del = Math.max(0, Number(attr(a, "removed")) || 0);
+    const total = add + del || 1;
+    return `<div class="diffstat" role="img" aria-label="${esc(attr(a, "label", "Changes"))}: plus ${add}, minus ${del}">`
+      + (attr(a, "label") ? `<b class="ds-label">${esc(attr(a, "label"))}</b>` : "")
+      + `<span class="ds-bar" aria-hidden="true"><i class="ds-add" style="--v:${(add / total * 100).toFixed(1)}%"></i><i class="ds-del" style="--v:${(del / total * 100).toFixed(1)}%"></i></span>`
+      + `<span class="ds-n"><b>+${add}</b><i>-${del}</i></span></div>`;
+  });
+  define("lrdl-keymap", (a) => `<div class="keymap">${pairs(attr(a, "items")).map((r) => `<div class="km-row"><span>${esc(r[1] || "")}</span>`
+    + `<span class="km-keys">${String(r[0] || "").split("+").map((k) => `<kbd class="kbd">${esc(k.trim())}</kbd>`).join("")}</span></div>`).join("")}</div>`);
+  define("lrdl-commandlist", (a) => {
+    const items = pairs(attr(a, "items"));
+    const groups = [];
+    items.forEach((r) => {
+      const [g, label] = String(r[0] || "").split(">").map((x) => x.trim());
+      const name = label === undefined ? "Actions" : g;
+      const text = label === undefined ? g : label;
+      let grp = groups.find((x) => x.name === name);
+      if (!grp) groups.push((grp = { name, rows: [] }));
+      grp.rows.push([text, r[1] || ""]);
+    });
+    return `<div class="cmdlist" data-cmdlist><input class="cl-input" type="search" placeholder="${esc(attr(a, "placeholder", "Type a command…"))}" aria-label="${esc(attr(a, "label", "Commands"))}">`
+      + `<div class="cl-list" role="listbox" aria-label="${esc(attr(a, "label", "Commands"))}">`
+      + groups.map((g) => `<div class="cl-group"><b>${esc(g.name)}</b>`
+        + g.rows.map(([text, hint]) => `<button class="cl-row" type="button" role="option" aria-selected="false"><span>${esc(text)}</span>${hint ? `<kbd class="kbd">${esc(hint)}</kbd>` : ""}</button>`).join("")
+        + `</div>`).join("")
+      + `<p class="cl-empty" hidden>No matches</p></div></div>`;
+  });
+  define("lrdl-keyvalue", (a) => `<dl class="dl">${pairs(attr(a, "items")).map((r) => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1] || "")}</dd></div>`).join("")}</dl>`);
+  define("lrdl-codetabs", (a) => {
+    const items = pairs(attr(a, "items"));
+    const first = Math.max(0, items.findIndex((r) => r[0] === attr(a, "active")));
+    const id = attr(a, "id") || "v6-ct-" + Math.random().toString(36).slice(2, 7);
+    return `<figure class="codetabs" data-codetabs><div class="ct-bar"><div class="ct-tabs" role="tablist" aria-label="${esc(attr(a, "label", "Code"))}">`
+      + items.map((r, i) => `<button class="ct-tab${i === first ? " is-on" : ""}" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" tabindex="${i === first ? 0 : -1}" type="button" role="tab" aria-selected="${i === first}" data-ct="${i}">${esc(r[0])}</button>`).join("")
+      + `</div><button class="ct-copy" type="button" data-copy="${esc((items[first] || [])[1] || "")}" data-copy-done="Copied" aria-label="Copy">Copy</button></div>`
+      + items.map((r, i) => `<pre id="${id}-panel-${i}" role="tabpanel" aria-labelledby="${id}-tab-${i}" data-ct-panel="${i}"${i === first ? "" : " hidden"}><code>${esc(r[1] || "")}</code></pre>`).join("")
+      + `</figure>`;
+  });
+
+  // ── time, dates, reading ────────────────────────────────────────────
+  define("lrdl-time", (a) => `<time class="time"${attr(a, "datetime") ? ` datetime="${esc(attr(a, "datetime"))}"` : ""}>${esc(attr(a, "text") || attr(a, "datetime"))}</time>`);
+  define("lrdl-date", (a) => `<label class="field"><span>${esc(attr(a, "label", "Date"))}</span><input class="input" type="date" name="${esc(attr(a, "name"))}" value="${esc(attr(a, "value"))}"></label>`);
+  define("lrdl-clock", (a) => `<time class="time" data-clock data-format="${esc(attr(a, "format", "time"))}">--:--</time>`);
+  define("lrdl-timeago", (a) => `<time class="time" data-timeago="${esc(attr(a, "at"))}">--</time>`);
+  define("lrdl-readingtime", (a) => `<span class="readingtime" data-readingtime data-target="${esc(attr(a, "target"))}" data-wpm="${Number(attr(a, "wpm")) || 200}" data-label="${esc(attr(a, "label", "min read"))}">– ${esc(attr(a, "label", "min read"))}</span>`);
+  define("lrdl-address", (a) => `<address class="address">${attr(a, "name") ? `<b>${esc(attr(a, "name"))}</b>` : ""}${esc(attr(a, "text"))}</address>`);
+
+  // ── forms ──────────────────────────────────────────────────────────
+  define("lrdl-field", (a, kids) => `<label class="field"><span>${esc(attr(a, "label", "Field"))}</span>`
+    + `${a.innerHTML.trim() ? kids : `<input class="input" type="${esc(attr(a, "type", "text"))}" name="${esc(attr(a, "name"))}" placeholder="${esc(attr(a, "placeholder"))}" value="${esc(attr(a, "value"))}">`}`
+    + `${attr(a, "hint") ? `<small class="field-hint">${esc(attr(a, "hint"))}</small>` : ""}</label>`);
+  define("lrdl-email", (a) => `<lrdl-field label="${esc(attr(a, "label", "Email"))}" name="${esc(attr(a, "name"))}" type="email" placeholder="${esc(attr(a, "placeholder", "you@example.com"))}" hint="${esc(attr(a, "hint"))}"></lrdl-field>`);
+  define("lrdl-password", (a) => `<lrdl-field label="${esc(attr(a, "label", "Password"))}" name="${esc(attr(a, "name"))}" type="password" placeholder="${esc(attr(a, "placeholder"))}" hint="${esc(attr(a, "hint"))}"></lrdl-field>`);
+  define("lrdl-number", (a) => `<lrdl-field label="${esc(attr(a, "label", "Number"))}" name="${esc(attr(a, "name"))}" type="number" placeholder="${esc(attr(a, "placeholder"))}" hint="${esc(attr(a, "hint"))}"></lrdl-field>`);
+  define("lrdl-form", (a, kids) => `<form class="stack" data-v6-form="${esc(attr(a, "sent", "Sent"))}" action="${esc(attr(a, "action", "#"))}" method="${esc(attr(a, "method", "get"))}">${kids}</form>`);
+  define("lrdl-submit", (a) => `<button class="btn" type="submit">${esc(attr(a, "text", "Submit"))}</button>`);
+
+  // ── groups, polls, confirms ─────────────────────────────────────────
+  define("lrdl-chipset", (a) => `<div class="chipset" data-chipset>${pairs(attr(a, "items")).map((r) => `<button class="chip${r[1] === "on" ? " is-on" : ""}" type="button" aria-pressed="${r[1] === "on"}">${esc(r[0])}</button>`).join("")}</div>`);
+  define("lrdl-checkgroup", (a) => `<div class="checkgroup">${pairs(attr(a, "items")).map((r) => `<lrdl-check text="${esc(r[0])}"${r[1] === "on" ? " checked" : ""}></lrdl-check>`).join("")}</div>`);
+  define("lrdl-radiogroup", (a) => {
+    const name = attr(a, "name") || "v6-radio-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="radiogroup" role="radiogroup" aria-label="${esc(attr(a, "label", "Choose"))}">${pairs(attr(a, "items")).map((r) => `<lrdl-radio name="${name}" label="${esc(r[0])}"${r[1] === "on" ? " checked" : ""}></lrdl-radio>`).join("")}</div>`;
+  });
+  define("lrdl-footnotes", (a) => `<ol class="footnotes">${pairs(attr(a, "items")).map((r) => `<li>${esc(r[0])}${r[1] ? ` <a href="${esc(r[1])}">${esc(r[1])}</a>` : ""}</li>`).join("")}</ol>`);
+  define("lrdl-poll", (a) => {
+    const items = pairs(attr(a, "items"));
+    const name = "v6-poll-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="poll" data-poll><b class="poll-q">${esc(attr(a, "title", "Which one?"))}</b>`
+      + items.map((r, i) => `<label class="poll-opt"><input type="radio" name="${name}" value="${i}">`
+        + `<span class="poll-label">${esc(r[0])}</span><span class="poll-bar" aria-hidden="true"><i></i></span><small>${Number(r[1]) || 0}</small></label>`).join("")
+      + `<button class="btn" type="button" data-poll-vote>${esc(attr(a, "button", "Vote"))}</button></div>`;
+  });
+  define("lrdl-popconfirm", (a) => {
+    const id = attr(a, "id") || "v6-pc-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn ghost" type="button" popovertarget="${esc(id)}">${esc(attr(a, "text", "Delete"))}</button>`
+      + `<div class="popover popconfirm" id="${esc(id)}" popover><b>${esc(attr(a, "title", "Are you sure?"))}</b>${attr(a, "body") ? `<p>${esc(attr(a, "body"))}</p>` : ""}`
+      + `<div class="cluster"><button class="btn" type="button" data-confirm="${esc(attr(a, "action", "confirm"))}" data-confirm-id="${esc(id)}">${esc(attr(a, "confirm", "Yes"))}</button>`
+      + `<button class="btn ghost" type="button" data-cancel="${esc(id)}">${esc(attr(a, "cancel", "No"))}</button></div></div>`;
+  });
+  define("lrdl-savebar", (a) => `<div class="savebar" data-savebar role="region" aria-label="${esc(attr(a, "label", "Unsaved changes"))}"><span>${esc(attr(a, "text", "You have unsaved changes."))}</span>`
+    + `<div class="cluster"><button class="btn" type="button" data-save>${esc(attr(a, "save", "Save"))}</button>`
+    + `<button class="btn ghost" type="button" data-discard>${esc(attr(a, "discard", "Discard"))}</button></div></div>`);
+  define("lrdl-toastbutton", (a) => `<button class="btn ghost" type="button" data-toast="${esc(attr(a, "text", "Saved"))}" data-tone="${esc(attr(a, "tone", "ok"))}">${esc(attr(a, "label", "Show a toast"))}</button>`);
+
+  // ── filter, spy, anchors, article ───────────────────────────────────
+  define("lrdl-filter", (a) => `<label class="searchbar filter"><input class="input" type="search" placeholder="${esc(attr(a, "placeholder", "Filter…"))}" aria-label="${esc(attr(a, "label", "Filter"))}" data-filter="${esc(attr(a, "target"))}"></label>`);
+  define("lrdl-filterbar", (a) => `<div class="filterbar" data-filterbar data-target="${esc(attr(a, "target", ""))}">`
+    + `<input class="filterbar-input" type="search" placeholder="${esc(attr(a, "placeholder", "Filter…"))}" aria-label="${esc(attr(a, "label", "Filter"))}">`
+    + `<span class="filterbar-count" aria-live="polite"></span><button class="filterbar-clear btn ghost" type="button" hidden>${esc(attr(a, "clear", "Clear"))}</button></div>`);
+  define("lrdl-spy", (a) => `<nav class="nav" data-spy aria-label="${esc(attr(a, "label", "Sections"))}">${pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav>`);
+  define("lrdl-anchor", (a) => `<a class="anchor" id="${esc(attr(a, "id"))}" href="#${esc(attr(a, "id"))}" aria-label="Link to this section">${esc(attr(a, "text", "#"))}</a>`);
+  define("lrdl-article", (a, kids) => `<article class="article"><h2 class="h2">${esc(attr(a, "title"))}</h2>`
+    + `${attr(a, "author") || attr(a, "date") ? `<lrdl-byline name="${esc(attr(a, "author"))}" note="${esc(attr(a, "date"))}${attr(a, "read") ? " · " + esc(attr(a, "read")) : ""}"></lrdl-byline>` : ""}`
+    + `<div class="prose">${kids}</div></article>`);
+
+  // ── lists, media, integrations ──────────────────────────────────────
+  define("lrdl-integration", (a) => `<div class="integration"${attr(a, "state") ? ` data-state="${esc(attr(a, "state"))}"` : ""}>`
+    + `<span class="int-ico" aria-hidden="true">${esc(attr(a, "icon", "◆"))}</span><span class="int-text"><b>${esc(attr(a, "title") || attr(a, "service"))}</b>${attr(a, "detail") ? `<small>${esc(attr(a, "detail"))}</small>` : ""}</span>`
+    + `${attr(a, "value") ? `<span class="int-val">${esc(attr(a, "value"))}</span>` : ""}${attr(a, "href") ? `<a class="int-link" href="${esc(attr(a, "href"))}">Open</a>` : ""}</div>`);
+  define("lrdl-activity", (a) => `<ol class="activity">${pairs(attr(a, "items")).map((r) => `<li${r[2] === "now" ? ' class="is-now"' : ""}><span>${esc(r[0])}</span><time>${esc(r[1] || "")}</time></li>`).join("")}</ol>`);
+  define("lrdl-events", (a) => `<div>${pairs(attr(a, "items")).map((r) => `<lrdl-event day="${esc(r[0])}" title="${esc(r[1])}" month="${esc(r[2] || "")}"></lrdl-event>`).join("")}</div>`);
+  define("lrdl-postlist", (a) => `<div class="grid">${pairs(attr(a, "items")).map((r) => `<lrdl-post title="${esc(r[0])}" text="${esc(r[1] || "")}" date="${esc(r[2] || "")}"></lrdl-post>`).join("")}</div>`);
+  define("lrdl-step", () => null);
+  define("lrdl-titem", () => null);
+  define("lrdl-gitem", (a) => `<figure class="gitem"${attr(a, "ratio") ? ` style="--ar:${esc(attr(a, "ratio"))}"` : ""}>`
+    + `<span class="gitem-frame"${attr(a, "img") || attr(a, "src") ? ` style="background-image:url('${esc(attr(a, "img") || attr(a, "src"))}')"` : ""} aria-hidden="true"></span>`
+    + `${attr(a, "label") ? `<figcaption>${esc(attr(a, "label"))}${attr(a, "meta") ? ` · ${esc(attr(a, "meta"))}` : ""}</figcaption>` : ""}</figure>`);
+  define("lrdl-gallery", (a, kids) => `<div class="gallery">${kids}</div>`);
+  define("lrdl-masonry", (a, kids) => `<div class="masonry" style="--cols:${Number(attr(a, "cols")) || 3}">${kids}</div>`);
+  define("lrdl-image", (a) => `<figure class="image"${attr(a, "ratio") ? ` style="--ar:${esc(attr(a, "ratio"))}"` : ""}>`
+    + `${attr(a, "src") ? `<img src="${esc(attr(a, "src"))}" alt="${esc(attr(a, "alt"))}" loading="lazy">` : `<span class="image-frame" aria-hidden="true"></span>`}`
+    + `${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`);
+  define("lrdl-icon", (a) => {
+    const path = attr(a, "path"), label = attr(a, "label");
+    if (path) return `<svg class="icon" viewBox="0 0 24 24" role="img" aria-label="${esc(label)}" style="--size:${esc(attr(a, "size", "22px"))}"><path d="${esc(path)}"/></svg>`;
+    return `<span class="icon glyph" aria-hidden="true" style="--size:${esc(attr(a, "size", "22px"))}">${esc(attr(a, "name", "✦"))}</span>`;
+  });
+  define("lrdl-reveal", (a, kids) => `<div class="reveal">${kids}</div>`);
+  define("lrdl-theme", (a, kids) => `<div data-theme="${esc(attr(a, "name", "dark"))}">${kids}</div>`);
+  define("lrdl-palette", (a, kids) => `<div data-palette="${esc(attr(a, "name"))}">${kids}</div>`);
+  define("lrdl-colors", (a) => `<div class="colors">${pairs(attr(a, "items")).map((r) => `<div class="color"><i style="--c:${esc(r[0])}"></i><b>${esc(r[1] || r[0])}</b><span>${esc(r[0])}</span></div>`).join("")}</div>`);
 
   define("lrdl-bar", (a) => {
     const brand = attr(a, "brand", "");
@@ -760,7 +902,7 @@
       });
     });
   }
-  function wireBits() { wireMarquee(); wireFolds(); }
+  function wireBits() { wireMarquee(); wireFolds(); wireFilters(); wireCmd(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireBits, { once: true });
   else setTimeout(wireBits, 0);
 
@@ -780,6 +922,152 @@
   });
   addEventListener("scroll", tickProgress, { passive: true });
   tickProgress();
+
+  // copy: clipboard with a quiet fallback, then the button says it worked
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest && e.target.closest("[data-copy]");
+    if (!c) return;
+    const text = c.getAttribute("data-copy") || "";
+    const done = () => {
+      if (c.__orig == null) c.__orig = c.innerHTML;
+      c.innerHTML = esc(c.getAttribute("data-copy-done") || "Copied");
+      clearTimeout(c.__t); c.__t = setTimeout(() => { c.innerHTML = c.__orig; c.__orig = null; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+    else {
+      const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      t.remove(); done();
+    }
+  });
+  // code tabs: one panel at a time, the copy button follows
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest && e.target.closest(".ct-tab");
+    if (!tab) return;
+    const box = tab.closest("[data-codetabs]");
+    const tabs = [...box.querySelectorAll(".ct-tab")], panels = [...box.querySelectorAll("[data-ct-panel]")];
+    const i = tabs.indexOf(tab);
+    tabs.forEach((t, j) => { t.classList.toggle("is-on", j === i); t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+    panels.forEach((p, j) => { p.hidden = j !== i; });
+    const copy = box.querySelector(".ct-copy");
+    if (copy) copy.setAttribute("data-copy", panels[i] ? panels[i].textContent : "");
+  });
+  // the poll: one vote, the bars re-tally
+  document.addEventListener("click", (e) => {
+    const v = e.target.closest && e.target.closest("[data-poll-vote]");
+    if (!v) return;
+    const box = v.closest("[data-poll]");
+    const picked = box.querySelector("input:checked");
+    if (!picked) { toast("Pick an option first"); return; }
+    const opts = [...box.querySelectorAll(".poll-opt")];
+    const counts = opts.map((o) => Number(o.querySelector("small").textContent) || 0);
+    counts[opts.indexOf(picked.closest(".poll-opt"))]++;
+    const total = counts.reduce((x, y) => x + y, 0) || 1;
+    opts.forEach((o, i) => {
+      o.querySelector("small").textContent = counts[i];
+      const bar = o.querySelector(".poll-bar i");
+      if (bar) bar.style.width = (counts[i] / total * 100).toFixed(1) + "%";
+    });
+    box.classList.add("is-voted");
+    v.disabled = true;
+  });
+  // popconfirm + savebar + toast buttons
+  document.addEventListener("click", (e) => {
+    const ok = e.target.closest && e.target.closest("[data-confirm-id]");
+    const no = e.target.closest && e.target.closest("[data-cancel]");
+    if (ok || no) {
+      const id = ok ? ok.getAttribute("data-confirm-id") : no.getAttribute("data-cancel");
+      const pop = document.getElementById(id);
+      if (pop) { if (pop.hidePopover) pop.hidePopover(); else pop.removeAttribute("open"); }
+      if (ok) toast(ok.getAttribute("data-confirm"));
+    }
+    const s = e.target.closest && e.target.closest("[data-save]");
+    const d = e.target.closest && e.target.closest("[data-discard]");
+    if (s) { toast("Saved"); const bar = s.closest("[data-savebar]"); if (bar) bar.hidden = true; }
+    if (d) { const bar = d.closest("[data-savebar]"); if (bar) bar.hidden = true; }
+    const tb = e.target.closest && e.target.closest("[data-toast]");
+    if (tb) toast(tb.getAttribute("data-toast"), tb.getAttribute("data-tone") === "ok" ? "" : tb.getAttribute("data-tone"));
+  });
+  // a filter narrows a target list and counts what is left
+  function wireFilters() {
+    document.querySelectorAll("[data-filterbar]").forEach((box) => {
+      if (box.__f) return;
+      box.__f = true;
+      const input = box.querySelector(".filterbar-input"), count = box.querySelector(".filterbar-count"), clear = box.querySelector(".filterbar-clear");
+      const target = box.getAttribute("data-target") ? document.querySelector(box.getAttribute("data-target")) : null;
+      if (!input || !target) return;
+      const items = [...target.children];
+      const apply = () => {
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        items.forEach((it) => { const hit = !q || it.textContent.toLowerCase().includes(q); it.hidden = !hit; if (hit) shown++; });
+        if (count) count.textContent = q ? shown + " / " + items.length : "";
+        if (clear) clear.hidden = !q;
+      };
+      input.addEventListener("input", apply);
+      if (clear) clear.addEventListener("click", () => { input.value = ""; apply(); input.focus(); });
+    });
+    document.querySelectorAll("[data-filter]").forEach((input) => {
+      if (input.__f) return;
+      input.__f = true;
+      const target = document.querySelector(input.getAttribute("data-filter"));
+      if (!target) return;
+      const items = [...target.children];
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        items.forEach((it) => { it.hidden = !!q && !it.textContent.toLowerCase().includes(q); });
+      });
+    });
+  }
+  // the command list narrows as you type
+  function wireCmd() {
+    document.querySelectorAll("[data-cmdlist]").forEach((box) => {
+      if (box.__c) return;
+      box.__c = true;
+      const input = box.querySelector(".cl-input"), rows = [...box.querySelectorAll(".cl-row")], empty = box.querySelector(".cl-empty");
+      if (!input) return;
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        rows.forEach((r) => { const hit = !q || r.textContent.toLowerCase().includes(q); r.hidden = !hit; if (hit) shown++; });
+        box.querySelectorAll(".cl-group").forEach((g) => { g.hidden = ![...g.querySelectorAll(".cl-row")].some((r) => !r.hidden); });
+        if (empty) empty.hidden = shown > 0;
+      });
+      rows.forEach((r) => r.addEventListener("click", () => r.setAttribute("aria-selected", "true")));
+    });
+  }
+  // a demo form answers instead of navigating
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest && e.target.closest("[data-v6-form]");
+    if (!f) return;
+    e.preventDefault();
+    toast(f.getAttribute("data-v6-form") || "Sent");
+    f.reset();
+  });
+  // clocks, time-ago and reading time
+  const tickTimes = () => {
+    document.querySelectorAll("[data-clock]").forEach((el) => {
+      const d = new Date(), fmt = el.getAttribute("data-format");
+      el.textContent = fmt === "date" ? d.toLocaleDateString() : fmt === "both" ? d.toLocaleString() : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    });
+    document.querySelectorAll("[data-timeago]").forEach((el) => {
+      const at = el.getAttribute("data-timeago");
+      if (!at) return;
+      const then = new Date(at.replace(" ", "T")).getTime();
+      if (isNaN(then)) return;
+      const s = Math.max(0, (Date.now() - then) / 1000);
+      el.textContent = s < 60 ? Math.round(s) + "s ago" : s < 3600 ? Math.round(s / 60) + "m ago" : s < 86400 ? Math.round(s / 3600) + "h ago"
+        : s < 2592000 ? Math.round(s / 86400) + "d ago" : s < 31536000 ? Math.round(s / 2592000) + "mo ago" : Math.round(s / 31536000) + "y ago";
+    });
+    document.querySelectorAll("[data-readingtime]").forEach((el) => {
+      const target = el.getAttribute("data-target") ? document.querySelector(el.getAttribute("data-target")) : null;
+      const words = ((target ? target.textContent : "").trim().match(/\S+/g) || []).length;
+      const wpm = Number(el.getAttribute("data-wpm")) || 200;
+      el.textContent = (words ? Math.max(1, Math.round(words / wpm)) : "–") + " " + (el.getAttribute("data-label") || "min read");
+    });
+  };
+  tickTimes();
+  setInterval(tickTimes, 1000);
 
   window.LRDLv6 = { version: "6.0.0", tags: defined, toast };
 })();

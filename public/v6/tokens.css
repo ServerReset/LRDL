@@ -75,17 +75,35 @@
   }
 }
 
-/* the explicit choice wins over the system one */
-:root[data-theme="dark"] {
+/* the explicit choice wins over the system one - and the same switch works
+   on any element, so one section can be dark without the rest */
+:root[data-theme="dark"], [data-theme="dark"] {
   --pal-paper: #14110d;
   --pal-paper-raised: #1d1913;
   --pal-ink: #fbf6ec;
   --pal-ink-soft: #d8d0bf;
   --pal-accent-deep: #ff9a78;
   --pal-plum: #2a1638;
+  --pal-code: #0c0a07;
+  --pal-code-ink: #f7f1e4;
   --on-bright: #15130f;
   --on-accent: #fffdf8;
   --code-bg: #0c0a07;
+  --code-ink: #f7f1e4;
+}
+/* a light island inside a dark page gets the light palette back */
+[data-theme="light"] {
+  --pal-paper: #fbf6ec;
+  --pal-paper-raised: #fffdf8;
+  --pal-ink: #15130f;
+  --pal-ink-soft: #514c42;
+  --pal-accent-deep: #a63d12;
+  --pal-plum: #2a1638;
+  --pal-code: #17130d;
+  --pal-code-ink: #f7f1e4;
+  --on-bright: #15130f;
+  --on-accent: #fffdf8;
+  --code-bg: #17130d;
   --code-ink: #f7f1e4;
 }
 
@@ -107,4 +125,25 @@
   --pal-paper: #f2f7ee; --pal-paper-raised: #fbfdf8; --pal-ink: #10251a;
   --pal-ink-soft: #34523f; --pal-accent: #2f6b3a; --pal-accent-deep: #1d4a27;
   --pal-sun: #e3c95a; --pal-sky: #a9d6e8; --pal-mint: #b7e4c7; --pal-plum: #2b1f3a;
+}
+
+/* an island that switches the palette or the theme must re-map the semantics
+   on that element too - custom properties inherit resolved, so --paper would
+   otherwise keep the root's colour. */
+[data-palette], [data-theme] {
+  --paper: var(--pal-paper);
+  --raised: var(--pal-paper-raised);
+  --ink: var(--pal-ink);
+  --ink-soft: var(--pal-ink-soft);
+  --accent: var(--pal-accent);
+  --accent-deep: var(--pal-accent-deep);
+  --sun: var(--pal-sun);
+  --sky: var(--pal-sky);
+  --mint: var(--pal-mint);
+  --plum: var(--pal-plum);
+  --code-bg: var(--pal-code);
+  --code-ink: var(--pal-code-ink);
+  --hairline: color-mix(in srgb, var(--ink) 18%, transparent);
+  --glass: color-mix(in srgb, var(--raised) 72%, transparent);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 42%, transparent);
 }
