@@ -1865,7 +1865,10 @@
         const q = input.value.trim().toLowerCase();
         let shown = 0;
         rows.forEach((r) => {
-          const hit = !q || r.textContent.toLowerCase().includes(q);
+          // the group's name is part of what you can search for
+          const g = r.closest(".v5-cl-group");
+          const hay = ((g && g.querySelector("b") ? g.querySelector("b").textContent : "") + " " + r.textContent).toLowerCase();
+          const hit = !q || hay.includes(q);
           r.hidden = !hit;
           if (hit) shown++;
         });
