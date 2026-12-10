@@ -25,6 +25,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   await sleep(3500);
   const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); return r.result && r.result.value; };
   await ev('document.getAnimations && document.getAnimations().forEach(function(a){ try { a.finish() } catch (_) {} }); true');
+  if (process.env.PRE) { await ev(process.env.PRE); await sleep(500); }
   for (let i = 0; i < SHOTS.length; i++) {
     const sel = SHOTS[i];
     await ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)}); if(e) e.scrollIntoView({block:'start'}); return true})()`);

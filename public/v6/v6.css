@@ -100,7 +100,7 @@
 
 .callout {
   border: var(--line-3) solid var(--ink); border-radius: var(--r3); padding: var(--s4) var(--s5);
-  background: color-mix(in srgb, var(--sun) 55%, var(--raised)); max-width: 64ch;
+  background: var(--sun); color: var(--on-bright); max-width: 64ch;
 }
 .callout b { display: block; margin-bottom: 6px; }
 
@@ -1114,11 +1114,19 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 .quote:hover, .pullquote:hover { border-left-color: var(--ink); }
 
 /* more colour, from the same palette */
-.callout.mint { background: color-mix(in srgb, var(--mint) 32%, var(--raised)); }
-.callout.sun { background: color-mix(in srgb, var(--sun) 32%, var(--raised)); }
-.callout.sky { background: color-mix(in srgb, var(--sky) 30%, var(--raised)); }
-.callout.rust { background: color-mix(in srgb, var(--accent) 22%, var(--raised)); }
+.callout.mint { background: var(--mint); color: var(--on-bright); }
+.callout.sun { background: var(--sun); color: var(--on-bright); }
+.callout.sky { background: var(--sky); color: var(--on-bright); }
+.callout.rust { background: var(--accent); color: var(--on-bright); }
 .panel.mint { background: color-mix(in srgb, var(--mint) 16%, var(--raised)); }
 .panel.sun { background: color-mix(in srgb, var(--sun) 18%, var(--raised)); }
 .panel.sky { background: color-mix(in srgb, var(--sky) 16%, var(--raised)); }
 .panel.rust { background: color-mix(in srgb, var(--accent) 14%, var(--raised)); }
+
+/* a rail on a side edge reserves its lane, so it never sits on the text */
+body:has(.bar[data-edge="left"]) { padding-left: calc(86px + env(safe-area-inset-left, 0px)); }
+body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-inset-right, 0px)); }
+@media (max-width: 560px) {
+  body:has(.bar[data-edge="left"]) { padding-left: calc(78px + env(safe-area-inset-left, 0px)); }
+  body:has(.bar[data-edge="right"]) { padding-right: calc(78px + env(safe-area-inset-right, 0px)); }
+}
