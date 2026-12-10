@@ -14,12 +14,14 @@ The Pi keeps a local checkout at **`/share/projects/LRDL`**. nginx serves it at
 **`https://lordreset.duckdns.org/lrdl/*`**. Every site just links it:
 
 ```html
-<link rel="stylesheet" href="/lrdl/tokens.css">
-<link rel="stylesheet" href="/lrdl/fonts.css">
-<link rel="stylesheet" href="/lrdl/base.css">
-<link rel="stylesheet" href="/lrdl/components.css">
-<script src="/lrdl/ui.js" defer></script>
+<link rel="stylesheet" href="/lrdl/v5/lrdl.css">
+<script type="module" src="/lrdl/v5/lrdl.js"></script>
 ```
+
+That is the whole import: `lrdl.css` pulls in the design system (fonts,
+tokens, base, layout, components, dock) plus the v5 glue, and `lrdl.js` loads
+the runtime (`ui.js`, `reflow.js`, `dock.js`) and the v5 component tags.
+[`docs/V5.md`](docs/V5.md) is the page-making guide.
 
 Then compose with the factory (or the CSS classes directly):
 
