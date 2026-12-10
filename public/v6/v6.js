@@ -117,6 +117,33 @@
     + `<select class="select-native" name="${esc(attr(a, "name"))}">${pairs(attr(a, "options")).map((r) => `<option value="${esc(r[0])}">${esc(r[1] || r[0])}</option>`).join("")}</select></label>`);
   define("lrdl-searchbar", (a) => `<form class="searchbar" role="search"><input class="input" type="search" placeholder="${esc(attr(a, "placeholder", "Search…"))}" aria-label="${esc(attr(a, "label", "Search"))}"><button class="btn" type="submit">${esc(attr(a, "text", "Search"))}</button></form>`);
 
+  define("lrdl-donut", (a) => {
+    const v = Math.max(0, Math.min(100, Number(attr(a, "value")) || 0));
+    const R = 38, C = 2 * Math.PI * R;
+    return `<span class="donut-wrap"><svg class="donut" viewBox="0 0 92 92" role="img" aria-label="${esc(attr(a, "label", "Value"))}: ${v}${esc(attr(a, "unit", "%"))}">`
+      + `<circle class="bg" cx="46" cy="46" r="${R}"/>`
+      + `<circle class="fg" cx="46" cy="46" r="${R}" stroke-dasharray="${(v / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 46 46)"/></svg></span>`;
+  });
+  define("lrdl-carousel", (a) => {
+    const items = pairs(attr(a, "items"));   // "Label|image|tint;…"
+    return `<div class="carousel" data-v6-carousel><div class="car-track" role="region" aria-label="${esc(attr(a, "label", "Carousel"))}" tabindex="0">`
+      + items.map((r) => `<div class="car-slide" style="--tint:${esc(r[2] || "var(--sky)")}">`
+        + (r[1] && /^(https?:|\/)/.test(r[1]) ? `<img src="${esc(r[1])}" alt="${esc(r[0])}" loading="lazy">` : esc(r[1] || r[0]))
+        + `</div>`).join("")
+      + `</div><button class="car-nav prev" type="button" data-car-prev aria-label="Previous">&#8249;</button>`
+      + `<button class="car-nav next" type="button" data-car-next aria-label="Next">&#8250;</button></div>`;
+  });
+  define("lrdl-datagrid", (a) => {
+    const head = list(attr(a, "head")), rows = pairs(attr(a, "rows"));
+    return `<div class="datagrid" data-v6-dg><div class="dg-search">`
+      + `<input type="search" placeholder="${esc(attr(a, "search", "Filter rows…"))}" aria-label="Filter rows"></div>`
+      + `<div class="dg-scroll"><table class="dg"><thead><tr>`
+      + head.map((h, i) => `<th scope="col" data-col="${i}" tabindex="0">${esc(h)}</th>`).join("")
+      + `</tr></thead><tbody>`
+      + rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")
+      + `</tbody></table></div><div class="dg-foot"><span>${rows.length} rows</span><span>${head.length} columns</span></div></div>`;
+  });
+
   define("lrdl-hero", (a, kids) => `<section class="hero"${attr(a, "id") ? ` id="${esc(attr(a, "id"))}"` : ""}><div class="wrap stack">`
     + (attr(a, "eyebrow") ? `<p class="masthead"><span class="masthead-dot" aria-hidden="true"></span>${esc(attr(a, "eyebrow"))}</p>` : "")
     + `<h1 class="h1 display">${rich(attr(a, "display") || attr(a, "title"))}</h1>`
@@ -193,6 +220,42 @@
 
   // the runtime: open and close, no framework
   const open = (id) => { const d = document.getElementById(id); if (d && d.showModal) d.showModal(); };
+  // carousels: arrows move a slide, disabled at the ends
+  document.querySelectorAll("[data-v6-carousel]").forEach((car) => {
+    const track = car.querySelector(".car-track");
+    const prev = car.querySelector("[data-car-prev]"), next = car.querySelector("[data-car-next]");
+    if (!track) return;
+    const step = () => { const sl = track.querySelector(".car-slide"); return sl ? sl.getBoundingClientRect().width + 12 : track.clientWidth * 0.8; };
+    const sync = () => {
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+    };
+    if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+    if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+    track.addEventListener("scroll", sync, { passive: true });
+    sync();
+  });
+  // data grids: the search narrows, a header sorts
+  document.querySelectorAll("[data-v6-dg]").forEach((box) => {
+    const table = box.querySelector(".dg"), tbody = table.querySelector("tbody");
+    const input = box.querySelector(".dg-search input");
+    const rows = [...tbody.rows];
+    if (input) input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      rows.forEach((r) => { r.hidden = !!q && !r.textContent.toLowerCase().includes(q); });
+    });
+    [...table.querySelectorAll("th")].forEach((th, i) => th.addEventListener("click", () => {
+      const asc = th.getAttribute("aria-sort") !== "ascending";
+      table.querySelectorAll("th").forEach((h) => h.removeAttribute("aria-sort"));
+      th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+      rows.slice().sort((x, y) => {
+        const av = (x.cells[i] || {}).textContent || "", bv = (y.cells[i] || {}).textContent || "";
+        const na = parseFloat(av), nb = parseFloat(bv);
+        const cmp = !isNaN(na) && !isNaN(nb) ? na - nb : av.localeCompare(bv);
+        return asc ? cmp : -cmp;
+      }).forEach((r) => tbody.appendChild(r));
+    }));
+  });
   // tabs: give each set unique ids, then keep one selected
   function wireTabs() {
     document.querySelectorAll("[data-v6-tabs]").forEach((box, n) => {
