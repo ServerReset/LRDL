@@ -60,7 +60,8 @@
   background: var(--paper); color: var(--ink);
   max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.badge { background: var(--sun); color: var(--on-bright); }
+.badge { background: var(--glass); color: var(--ink); }
+.badge.sun { background: var(--sun); color: var(--on-bright); }
 .tag.mint, .badge.mint { background: var(--mint); color: var(--on-bright); }
 .tag.sky, .badge.sky { background: var(--sky); color: var(--on-bright); }
 .tag.rust, .badge.rust { background: var(--accent); color: var(--on-accent); }
@@ -429,7 +430,7 @@
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 8px 12px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; font: 700 12.5px/1 var(--sans); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
 .chip:hover { background: color-mix(in srgb, var(--ink) 6%, var(--paper)); }
 .chip[aria-pressed="true"], .chip.is-on { background: var(--ink); color: var(--paper); }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; font: 700 13px/1.2 var(--sans); }
+.pill { display: inline-flex; align-items: center; gap: 6px; line-height: 1; padding: 7px 13px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; font: 700 13px/1.2 var(--sans); }
 .pill:hover { background: var(--sun); color: var(--on-bright); }
 
 /* ══ chat, timeline, steps, comments ════════════════════════════════════ */
@@ -1139,3 +1140,14 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
   }
 }
 @keyframes v6-rise { from { translate: 0 20px; } }
+
+/* polish: every control shows the same focus ring */
+.btn:focus-visible, .chip:focus-visible, .pill:focus-visible, .tab:focus-visible, .car-nav:focus-visible,
+.bar a:focus-visible, .bar button:focus-visible, .nav a:focus-visible, .pager a:focus-visible,
+.menu a:focus-visible, .cl-row:focus-visible, .ct-tab:focus-visible, .filterbar-input:focus-visible,
+.model-btn:focus-visible, .pdf-btn:focus-visible, .swatch:focus-visible, .segmented button:focus-visible,
+.stepper button:focus-visible, .copycode button:focus-visible, .like:focus-visible, .rating button:focus-visible,
+.bar-settings .chip:focus-visible, .tabbar a:focus-visible, .bottombar a:focus-visible, .crumbs a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

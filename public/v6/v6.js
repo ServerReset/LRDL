@@ -606,6 +606,8 @@
       + `<canvas data-model-canvas tabindex="0" role="img" aria-label="${esc(attr(a, "alt", "3D model"))}"></canvas>`
       + `<p class="model-note" data-model-note>Loading model…</p>`
       + `<div class="model-tools">`
+      + `<button class="model-btn" type="button" data-model-zoomout aria-label="Zoom out" title="Zoom out">−</button>`
+      + `<button class="model-btn" type="button" data-model-zoomin aria-label="Zoom in" title="Zoom in">+</button>`
       + `<button class="model-btn" type="button" data-model-spin aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate">↻</button>`
       + `<button class="model-btn" type="button" data-model-iso aria-label="Three-quarter view" title="Three-quarter view">◆</button>`
       + `<button class="model-btn" type="button" data-model-wire aria-pressed="false" aria-label="Wireframe" title="Wireframe">▦</button>`
@@ -1088,16 +1090,30 @@
           const start = () => { if (!raf && spin && on) raf = requestAnimationFrame(loop); };
           if (window.ResizeObserver) new ResizeObserver(draw).observe(stage);
           if ("IntersectionObserver" in window) new IntersectionObserver((es) => es.forEach((e) => { on = e.isIntersecting; if (on) start(); })).observe(stage);
-          let drag = null;
-          canvas.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+          let drag = null, pinch = 0;
+          const live = new Map();
+          canvas.addEventListener("pointerdown", (e) => {
+            live.set(e.pointerId, [e.clientX, e.clientY]);
+            drag = [e.clientX, e.clientY];
+            canvas.setPointerCapture(e.pointerId);
+          });
           canvas.addEventListener("pointermove", (e) => {
+            if (!live.has(e.pointerId)) return;
+            live.set(e.pointerId, [e.clientX, e.clientY]);
+            if (live.size === 2) {
+              const [[x1, y1], [x2, y2]] = [...live.values()];
+              const d = Math.hypot(x2 - x1, y2 - y1);
+              if (pinch && d > 0) { cam.position.multiplyScalar(pinch / d); draw(); }
+              pinch = d;
+              return;
+            }
             if (!drag) return;
             ry += (e.clientX - drag[0]) * 0.011;
             rx = Math.max(-1.45, Math.min(1.45, rx + (e.clientY - drag[1]) * 0.011));
             drag = [e.clientX, e.clientY];
             draw();
           });
-          const stop = () => { drag = null; };
+          const stop = (e) => { live.delete(e.pointerId); pinch = 0; drag = null; };
           canvas.addEventListener("pointerup", stop);
           canvas.addEventListener("pointercancel", stop);
           canvas.addEventListener("wheel", (e) => {
@@ -1118,6 +1134,12 @@
           if (spinBtn) spinBtn.addEventListener("click", () => { spin = !spin; spinBtn.setAttribute("aria-pressed", String(spin)); start(); });
           const isoBtn = fig.querySelector("[data-model-iso]");
           if (isoBtn) isoBtn.addEventListener("click", () => { rx = 0.35; ry = 0.7; draw(); });
+          const zoomBy = (f) => { cam.position.multiplyScalar(f); draw(); };
+          const zin = fig.querySelector("[data-model-zoomin]");
+          if (zin) zin.addEventListener("click", () => zoomBy(0.85));
+          const zout = fig.querySelector("[data-model-zoomout]");
+          if (zout) zout.addEventListener("click", () => zoomBy(1.18));
+          canvas.addEventListener("dblclick", () => zoomBy(0.8));
           const wireBtn = fig.querySelector("[data-model-wire]");
           if (wireBtn) wireBtn.addEventListener("click", () => { mat.wireframe = !mat.wireframe; wireBtn.setAttribute("aria-pressed", String(mat.wireframe)); draw(); });
           const fullBtn = fig.querySelector("[data-model-full]");
