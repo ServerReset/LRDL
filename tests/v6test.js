@@ -37,7 +37,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('every host upgraded', st.unup === 0, st.unup);
   P('the paper is the palette', st.paper === 'rgb(251, 246, 236)', st.paper);
   P('the bar fits', st.barFits === true, st.bar);
-  P('the divider is a line, not a row filler', st.divider && st.divider[1] === 2 && st.divider[0] > 200, st.divider);
+  P('the divider is a line, not a row filler', st.divider && st.divider[1] <= 24 && st.divider[0] > 200, st.divider);
   P('data and feedback render', !!st.table && !!st.alert && !!st.avatar, { table: st.table, alert: st.alert, avatar: st.avatar });
 
   // the next family batch: band, folds, furniture, numbers, tools
