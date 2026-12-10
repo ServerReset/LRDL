@@ -704,6 +704,23 @@
       { transform: "none", opacity: 1 }
     ], { duration: 340, easing: "cubic-bezier(.2,.9,.25,1)" });
   };
+  // the float's far edge is the screen, not the centred column: measure it
+  function syncCarBleed() {
+    document.querySelectorAll(".car-wrap").forEach((float) => {
+      if (!float.isConnected) return;
+      const host = float.closest(".wrap") || float.parentElement;
+      if (!host) return;
+      const r = host.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      float.style.setProperty("--edge-bleed", Math.max(0, float.dataset.side === "left" ? r.left : vw - r.right) + "px");
+    });
+  }
+  let carBleedBound = false;
+  function bindCarBleed() {
+    if (carBleedBound) return;
+    carBleedBound = true;
+    addEventListener("resize", syncCarBleed, { passive: true });
+  }
   // carousels: arrows move a slide, disabled at the ends
   function wireCarousels(root = document) { root.querySelectorAll("[data-v6-carousel]").forEach((car) => {
     if (car.__car) return; car.__car = true;
@@ -718,14 +735,10 @@
       ch.replaceWith(wrap);
       wrap.appendChild(ch);
     });
-    // a floating carousel reaches the screen edge on its far side
-    const float = car.closest(".car-wrap");
-    if (float) {
-      const host = car.closest(".wrap") || car.parentElement;
-      const r = host.getBoundingClientRect();
-      const vw = document.documentElement.clientWidth;
-      float.style.setProperty("--edge-bleed", Math.max(0, float.dataset.side === "left" ? r.left : vw - r.right) + "px");
-    }
+    // a floating carousel reaches the screen edge on its far side, and the
+    // measurement is redone whenever the viewport changes
+    bindCarBleed();
+    syncCarBleed();
     const step = () => { const sl = track.querySelector(".car-slide"); return sl ? sl.getBoundingClientRect().width + 12 : track.clientWidth * 0.8; };
     const sync = () => {
       if (prev) prev.disabled = track.scrollLeft <= 2;
