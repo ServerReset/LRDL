@@ -596,6 +596,14 @@
     return pdfEngine;
   }
 
+  // the big answer: one huge word with its offset shadow, and the why under it
+  define("lrdl-biganswer", (a, kids) => {
+    const hadKids = a.innerHTML.trim().length > 0;
+    return `<div class="v5-biganswer">`
+      + `<span class="v5-ba-word" aria-hidden="true">${esc(attr(a, "text", "NO."))}</span>`
+      + `<p class="v5-ba-body">${hadKids ? kids : esc(attr(a, "body"))}</p></div>`;
+  });
+
   // a command list: grouped rows, a kbd hint each, narrowed as you type
   define("lrdl-commandlist", (a) => {
     const items = pairs(attr(a, "items"));   // "Group>Label|hint;…"

@@ -1354,3 +1354,17 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 .v5-cl-row:hover, .v5-cl-row[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .v5-cl-row .kbd { flex: none; }
 .v5-cl-empty { margin: 6px 8px 8px; font: 600 12.5px/1.3 var(--sans); color: var(--ink-soft); }
+
+/* ══ the big answer ═════════════════════════════════════════════════════ */
+.v5-biganswer { display: grid; gap: 6px; min-width: 0; }
+.v5-ba-word {
+  display: block; margin: 6px 0 10px;
+  font-family: var(--serif); font-weight: 800;
+  font-size: clamp(56px, 12vw, 148px); line-height: 0.82;
+  letter-spacing: -0.045em; color: var(--ink);
+  /* the rust copy sits behind and to the right, like a misregistered print */
+  text-shadow: 0.055em 0.06em 0 var(--rust);
+  font-variation-settings: "opsz" 144, "WONK" 1;
+}
+.v5-ba-body { margin: 0; max-width: 46ch; font: 500 14.5px/1.55 var(--sans); color: var(--ink-soft); }
+@media (max-width: 520px) { .v5-ba-word { font-size: clamp(48px, 18vw, 80px); } }
