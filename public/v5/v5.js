@@ -596,6 +596,9 @@
     return pdfEngine;
   }
 
+  // a shelf: a row that scrolls sideways, snaps, and can be dragged
+  define("lrdl-shelf", (a, kids) => `<div class="v5-shelf" data-shelf role="region" tabindex="0" aria-label="${esc(attr(a, "label", "Shelf"))}">${kids}</div>`);
+
   // the big answer: one huge word with its offset shadow, and the why under it
   define("lrdl-biganswer", (a, kids) => {
     const hadKids = a.innerHTML.trim().length > 0;
@@ -1862,6 +1865,31 @@
       tick();
       setInterval(tick, 1000);
     }
+    // shelves: wheel/touch scroll natively; a mouse can drag the row
+    document.querySelectorAll("[data-shelf]").forEach((shelf) => {
+      if (shelf.__shelf) return;
+      shelf.__shelf = true;
+      let down = false, x0 = 0, s0 = 0, moved = 0;
+      shelf.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse") return;
+        down = true; x0 = e.clientX; s0 = shelf.scrollLeft; moved = 0;
+        shelf.classList.add("is-grabbing");
+        try { shelf.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      shelf.addEventListener("pointermove", (e) => {
+        if (!down) return;
+        const dx = e.clientX - x0;
+        moved = Math.max(moved, Math.abs(dx));
+        shelf.scrollLeft = s0 - dx;
+      });
+      const up = () => { if (!down) return; down = false; shelf.classList.remove("is-grabbing"); };
+      shelf.addEventListener("pointerup", up);
+      shelf.addEventListener("pointercancel", up);
+      // a drag is not a tap: swallow the click it would leave behind
+      shelf.addEventListener("click", (e) => {
+        if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; }
+      }, true);
+    });
     // command lists: typing narrows rows, a group with no rows goes away
     document.querySelectorAll("[data-cmdlist]").forEach((box) => {
       const input = box.querySelector(".v5-cl-input");

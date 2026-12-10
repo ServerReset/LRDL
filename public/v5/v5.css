@@ -1368,3 +1368,18 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 }
 .v5-ba-body { margin: 0; max-width: 46ch; font: 500 14.5px/1.55 var(--sans); color: var(--ink-soft); }
 @media (max-width: 520px) { .v5-ba-word { font-size: clamp(48px, 18vw, 80px); } }
+
+/* ══ a shelf ════════════════════════════════════════════════════════════ */
+.v5-shelf {
+  display: flex; gap: var(--s4); align-items: stretch;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; scroll-padding-inline: 2px;
+  padding: 4px 2px 14px; cursor: grab;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.v5-shelf::-webkit-scrollbar { display: none; }
+.v5-shelf > * { flex: 0 0 auto; scroll-snap-align: start; max-width: min(86%, 420px); }
+.v5-shelf.is-grabbing { cursor: grabbing; scroll-snap-type: none; }
+.v5-shelf.is-grabbing * { pointer-events: none; }
