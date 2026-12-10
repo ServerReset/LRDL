@@ -583,6 +583,21 @@
   define("lrdl-biganswer", (a, kids) => `<div class="biganswer"><span class="ba-word" aria-hidden="true">${esc(attr(a, "text", "NO."))}</span>`
     + `<p class="ba-body">${a.innerHTML.trim() ? kids : esc(attr(a, "body"))}</p></div>`);
   define("lrdl-tabpanel", () => null);
+  define("lrdl-model", (a) => {
+    const srcs = String(attr(a, "src")).split("|").map((x) => x.trim()).filter(Boolean);
+    const src = srcs[0] || "";
+    return `<figure class="model" data-model data-src="${esc(src)}" data-srcs="${esc(srcs.join("|"))}" style="--ar:${esc(attr(a, "ratio", "4 / 3"))}${attr(a, "height") ? `;--h:${esc(attr(a, "height"))}` : ""}">`
+      + `<div class="model-stage" data-model-stage>`
+      + `<canvas data-model-canvas tabindex="0" role="img" aria-label="${esc(attr(a, "alt", "3D model"))}"></canvas>`
+      + `<p class="model-note" data-model-note>Loading model…</p>`
+      + `<div class="model-tools">`
+      + `<button class="model-btn" type="button" data-model-spin aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate">↻</button>`
+      + `<button class="model-btn" type="button" data-model-iso aria-label="Three-quarter view" title="Three-quarter view">◆</button>`
+      + `<button class="model-btn" type="button" data-model-wire aria-pressed="false" aria-label="Wireframe" title="Wireframe">▦</button>`
+      + `<button class="model-btn" type="button" data-model-full aria-pressed="false" aria-label="Full screen" title="Full screen">⛶</button>`
+      + `${src ? `<a class="model-btn" href="${esc(src)}" download aria-label="Download the model file" title="Download STL">↓</a>` : ""}`
+      + `</div></div>${attr(a, "caption") ? `<figcaption class="model-cap">${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`;
+  });
   define("lrdl-file", (a) => {
     const raw = attr(a, "kind", "other"), src = attr(a, "src"), name = attr(a, "name");
     const k = ["image", "audio", "pdf", "text", "video"].includes(raw) ? raw : "other";
@@ -669,7 +684,8 @@
     ], { duration: 340, easing: "cubic-bezier(.2,.9,.25,1)" });
   };
   // carousels: arrows move a slide, disabled at the ends
-  document.querySelectorAll("[data-v6-carousel]").forEach((car) => {
+  function wireCarousels(root = document) { root.querySelectorAll("[data-v6-carousel]").forEach((car) => {
+    if (car.__car) return; car.__car = true;
     const track = car.querySelector(".car-track");
     const prev = car.querySelector("[data-car-prev]"), next = car.querySelector("[data-car-next]");
     if (!track) return;
@@ -682,9 +698,10 @@
     if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
     track.addEventListener("scroll", sync, { passive: true });
     sync();
-  });
+  }); }
   // data grids: the search narrows, a header sorts
-  document.querySelectorAll("[data-v6-dg]").forEach((box) => {
+  function wireGrids(root = document) { root.querySelectorAll("[data-v6-dg]").forEach((box) => {
+    if (box.__dg) return; box.__dg = true;
     const table = box.querySelector(".dg"), tbody = table.querySelector("tbody");
     const input = box.querySelector(".dg-search input");
     const rows = [...tbody.rows];
@@ -703,11 +720,13 @@
         return asc ? cmp : -cmp;
       }).forEach((r) => tbody.appendChild(r));
     }));
-  });
+  }); }
   // tabs: give each set unique ids, then keep one selected
-  function wireTabs() {
-    document.querySelectorAll("[data-v6-tabs]").forEach((box, n) => {
-      const base = "v6tabs-" + n;
+  let tabSet = 0;
+  function wireTabs(root = document) {
+    root.querySelectorAll("[data-v6-tabs]").forEach((box) => {
+      if (box.__tabs) return; box.__tabs = true;
+      const base = "v6tabs-" + (tabSet++);
       const tabs = [...box.querySelectorAll(".tab")], panels = [...box.querySelectorAll(".tabpanel")];
       tabs.forEach((t, i) => { t.id = base + "-t" + i; t.setAttribute("aria-controls", base + "-p" + i); });
       panels.forEach((p, i) => {
@@ -826,8 +845,8 @@
     else { const d = t.closest("dialog"); if (d) d.close(); }
   });
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireTabs, { once: true });
-  else setTimeout(wireTabs, 0);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => wireAll(), { once: true });
+  else setTimeout(() => wireAll(), 0);
 
   // ── media engines: loaded once, on first use ──────────────────────────
   const loadScript = (src, ready) => new Promise((resolve, reject) => {
@@ -858,8 +877,8 @@
 
   define("lrdl-lottie", (a) => `<div class="lottie" data-lottie data-src="${esc(attr(a, "src"))}" style="--size:${esc(attr(a, "size", "96px"))}" role="img" aria-label="${esc(attr(a, "label", "Animation"))}"></div>`);
 
-  function wireMedia() {
-    document.querySelectorAll("[data-pdf]").forEach((root) => {
+  function wireMedia(scope = document) {
+    scope.querySelectorAll("[data-pdf]").forEach((root) => {
       if (root.__pdf) return;
       root.__pdf = true;
       const canvas = root.querySelector("[data-pdf-canvas]");
@@ -893,7 +912,7 @@
         .then((d) => { doc = d; return draw(); })
         .catch(() => fail("This PDF could not be opened."));
     });
-    document.querySelectorAll("[data-lottie]").forEach((box) => {
+    scope.querySelectorAll("[data-lottie]").forEach((box) => {
       if (box.__lot) return;
       box.__lot = true;
       Promise.all([loadLottie(), fetch(box.dataset.src).then((r) => r.json())])
@@ -904,12 +923,142 @@
         .catch(() => box.classList.add("is-error"));
     });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireMedia, { once: true });
-  else setTimeout(wireMedia, 0);
+
+  // ── 3D models: three.js loaded on first use, STL parsed by hand ───────
+  let threeLib = null;
+  const loadThree = () => (threeLib = threeLib || import("/lrdl/vendor/three/three.module.js"));
+  function parseSTL(buf) {
+    const dv = new DataView(buf);
+    if (buf.byteLength >= 84) {
+      const n = dv.getUint32(80, true);
+      if (n > 0 && 84 + n * 50 === buf.byteLength) {
+        const pos = new Float32Array(n * 9);
+        let o = 84, p = 0;
+        for (let i = 0; i < n; i++) {
+          o += 12;
+          for (let v = 0; v < 3; v++) {
+            pos[p++] = dv.getFloat32(o, true); pos[p++] = dv.getFloat32(o + 4, true); pos[p++] = dv.getFloat32(o + 8, true);
+            o += 12;
+          }
+          o += 2;
+        }
+        return pos;
+      }
+    }
+    const text = new TextDecoder().decode(buf);
+    const nums = [];
+    const re = /vertex\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)/g;
+    let m;
+    while ((m = re.exec(text))) nums.push(+m[1], +m[2], +m[3]);
+    return new Float32Array(nums);
+  }
+  function wireModels(scope = document) {
+    scope.querySelectorAll("[data-model]").forEach((fig) => {
+      if (fig.__m) return;
+      fig.__m = true;
+      const stage = fig.querySelector("[data-model-stage]");
+      const canvas = fig.querySelector("[data-model-canvas]");
+      const note = fig.querySelector("[data-model-note]");
+      const src = fig.dataset.src;
+      if (!stage || !canvas) return;
+      if (!src) { if (note) note.textContent = "No model file."; return; }
+      Promise.all([loadThree(), fetch(src).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })])
+        .then(([THREE, buf]) => {
+          const pos = parseSTL(buf);
+          if (!pos.length) throw new Error("empty STL");
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+          geo.computeVertexNormals();
+          geo.center();
+          geo.computeBoundingSphere();
+          const R = geo.boundingSphere.radius || 1;
+          const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+          const scene = new THREE.Scene();
+          const cam = new THREE.PerspectiveCamera(36, 1, R / 100, R * 40);
+          const dist = R * 3.1;
+          cam.position.set(dist * 0.55, dist * 0.42, dist * 0.72);
+          cam.lookAt(0, 0, 0);
+          scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+          const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 5, 4); scene.add(key);
+          const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(-4, -2, -3); scene.add(rim);
+          const read = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#8fe3b1";
+          const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(read("--mint")), roughness: 0.5, metalness: 0.15, flatShading: true });
+          const mesh = new THREE.Mesh(geo, mat);
+          const group = new THREE.Group();
+          group.add(mesh);
+          scene.add(group);
+          let rx = 0.35, ry = 0.7, spin = false, raf = 0, on = true;
+          const draw = () => {
+            const w = stage.clientWidth, h = stage.clientHeight;
+            if (!w || !h) return;
+            renderer.setSize(w, h, false);
+            cam.aspect = w / h;
+            cam.updateProjectionMatrix();
+            group.rotation.set(rx, ry, 0);
+            renderer.render(scene, cam);
+          };
+          const loop = () => { if (!on || !spin) { raf = 0; return; } ry += 0.012; draw(); raf = requestAnimationFrame(loop); };
+          const start = () => { if (!raf && spin && on) raf = requestAnimationFrame(loop); };
+          if (window.ResizeObserver) new ResizeObserver(draw).observe(stage);
+          if ("IntersectionObserver" in window) new IntersectionObserver((es) => es.forEach((e) => { on = e.isIntersecting; if (on) start(); })).observe(stage);
+          let drag = null;
+          canvas.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+          canvas.addEventListener("pointermove", (e) => {
+            if (!drag) return;
+            ry += (e.clientX - drag[0]) * 0.011;
+            rx = Math.max(-1.45, Math.min(1.45, rx + (e.clientY - drag[1]) * 0.011));
+            drag = [e.clientX, e.clientY];
+            draw();
+          });
+          const stop = () => { drag = null; };
+          canvas.addEventListener("pointerup", stop);
+          canvas.addEventListener("pointercancel", stop);
+          canvas.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            cam.position.multiplyScalar(e.deltaY > 0 ? 1.08 : 0.92);
+            draw();
+          }, { passive: false });
+          canvas.addEventListener("keydown", (e) => {
+            const step = 0.12;
+            if (e.key === "ArrowLeft") ry -= step;
+            else if (e.key === "ArrowRight") ry += step;
+            else if (e.key === "ArrowUp") rx = Math.max(-1.45, rx - step);
+            else if (e.key === "ArrowDown") rx = Math.min(1.45, rx + step);
+            else return;
+            e.preventDefault(); draw();
+          });
+          const spinBtn = fig.querySelector("[data-model-spin]");
+          if (spinBtn) spinBtn.addEventListener("click", () => { spin = !spin; spinBtn.setAttribute("aria-pressed", String(spin)); start(); });
+          const isoBtn = fig.querySelector("[data-model-iso]");
+          if (isoBtn) isoBtn.addEventListener("click", () => { rx = 0.35; ry = 0.7; draw(); });
+          const wireBtn = fig.querySelector("[data-model-wire]");
+          if (wireBtn) wireBtn.addEventListener("click", () => { mat.wireframe = !mat.wireframe; wireBtn.setAttribute("aria-pressed", String(mat.wireframe)); draw(); });
+          const fullBtn = fig.querySelector("[data-model-full]");
+          if (fullBtn) fullBtn.addEventListener("click", () => {
+            if (document.fullscreenElement) document.exitFullscreen();
+            else if (stage.requestFullscreen) stage.requestFullscreen();
+          });
+          document.addEventListener("fullscreenchange", () => {
+            if (fullBtn) fullBtn.setAttribute("aria-pressed", String(document.fullscreenElement === stage));
+            setTimeout(draw, 60);
+          });
+          if (note) note.hidden = true;
+          draw();
+        })
+        .catch((err) => {
+          if (note) {
+            note.hidden = false;
+            note.textContent = /webgl|context/i.test(String(err)) ? "3D is not available in this browser." : "This model could not be opened.";
+          }
+        });
+    });
+  }
+
 
   // ── marquee: constant speed, no frames while off screen ──────────────
-  function wireMarquee() {
-    document.querySelectorAll(".marquee").forEach((m) => {
+  function wireMarquee(root = document) {
+    root.querySelectorAll(".marquee").forEach((m) => {
       if (m.__mq) return;
       m.__mq = true;
       const set = m.querySelector(".mq-set");
@@ -928,8 +1077,8 @@
     });
   }
   // ── folds: <details> with a real height animation ─────────────────────
-  function wireFolds() {
-    document.querySelectorAll("details.fold, details.details-native").forEach((d) => {
+  function wireFolds(root = document) {
+    root.querySelectorAll("details.fold, details.details-native").forEach((d) => {
       if (d.__fold) return;
       d.__fold = true;
       const sum = d.querySelector("summary");
@@ -957,9 +1106,10 @@
       });
     });
   }
-  function wireBits() { wireMarquee(); wireFolds(); wireFilters(); wireCmd(); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireBits, { once: true });
-  else setTimeout(wireBits, 0);
+  function wireBits(root = document) { wireMarquee(root); wireFolds(root); wireFilters(root); wireCmd(root); }
+  // one entry point for content that arrives after load
+  function wireAll(root = document) { wireTabs(root); wireCarousels(root); wireGrids(root); wireMedia(root); wireModels(root); wireBits(root); }
+
 
   // little buttons: to the top, dismiss a snackbar, fill the reading progress
   document.addEventListener("click", (e) => {
@@ -1044,8 +1194,8 @@
     if (tb) toast(tb.getAttribute("data-toast"), tb.getAttribute("data-tone") === "ok" ? "" : tb.getAttribute("data-tone"));
   });
   // a filter narrows a target list and counts what is left
-  function wireFilters() {
-    document.querySelectorAll("[data-filterbar]").forEach((box) => {
+  function wireFilters(root = document) {
+    root.querySelectorAll("[data-filterbar]").forEach((box) => {
       if (box.__f) return;
       box.__f = true;
       const input = box.querySelector(".filterbar-input"), count = box.querySelector(".filterbar-count"), clear = box.querySelector(".filterbar-clear");
@@ -1062,7 +1212,7 @@
       input.addEventListener("input", apply);
       if (clear) clear.addEventListener("click", () => { input.value = ""; apply(); input.focus(); });
     });
-    document.querySelectorAll("[data-filter]").forEach((input) => {
+    root.querySelectorAll("[data-filter]").forEach((input) => {
       if (input.__f) return;
       input.__f = true;
       const target = document.querySelector(input.getAttribute("data-filter"));
@@ -1075,8 +1225,8 @@
     });
   }
   // the command list narrows as you type
-  function wireCmd() {
-    document.querySelectorAll("[data-cmdlist]").forEach((box) => {
+  function wireCmd(root = document) {
+    root.querySelectorAll("[data-cmdlist]").forEach((box) => {
       if (box.__c) return;
       box.__c = true;
       const input = box.querySelector(".cl-input"), rows = [...box.querySelectorAll(".cl-row")], empty = box.querySelector(".cl-empty");
@@ -1156,5 +1306,5 @@
   tickTimes();
   setInterval(tickTimes, 1000);
 
-  window.LRDLv6 = { version: "6.0.0", tags: defined, toast };
+  window.LRDLv6 = { version: "6.0.0", tags: defined, toast, wire: (root) => wireAll(root || document) };
 })();

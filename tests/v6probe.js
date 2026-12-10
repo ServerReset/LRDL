@@ -7,8 +7,12 @@ const EXPR = process.env.EXPR || 'document.title';
 const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v6p-' + Date.now(), '--window-size=' + W + ',1000', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 (async () => {
-  await sleep(8000);
-  const l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
+  // the VM can be loaded: wait for the debug port instead of assuming 8s
+  let l = null;
+  for (let i = 0; i < 24 && !l; i++) {
+    try { l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json(); } catch (_) { await sleep(1500); }
+  }
+  if (!l) throw new Error('chrome did not start');
   const p = l.find(t => t.type === 'page');
   const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map();
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } };

@@ -5,8 +5,12 @@ const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x ? '  ' + JSON.stringify(x) : '')); if (!ok) fails++; };
 (async () => {
-  await sleep(8000);
-  const l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
+  // the VM can be loaded: wait for the debug port instead of assuming 8s
+  let l = null;
+  for (let i = 0; i < 24 && !l; i++) {
+    try { l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json(); } catch (_) { await sleep(1500); }
+  }
+  if (!l) throw new Error('chrome did not start');
   const p = l.find(t => t.type === 'page');
   const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map(); const errs = [];
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
@@ -111,6 +115,24 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     tags:document.querySelectorAll('lrdl-tags .tag').length>=3, tabsInert:document.querySelector('lrdl-tabpanel')!==null})})()`));
   P('the last family names render', Object.entries(last).filter(([k]) => k !== 'tabsInert').every(([, v]) => v === true), last);
 
+  // the media engines: a real PDF page and real Lottie SVGs
+  const eng = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    for(var i=0;i<40;i++){var c=document.querySelector('[data-pdf] canvas'); if(c && c.width>400) break; await w(300);}
+    var c=document.querySelector('[data-pdf] canvas'), note=document.querySelector('[data-pdf-note]');
+    return JSON.stringify({pdf:c?[c.width,c.height]:null, noteHidden:note?note.hidden:null,
+      scale:(document.querySelector('[data-pdf-scale]')||{}).textContent, count:(document.querySelector('[data-pdf-count]')||{}).textContent,
+      lottie:document.querySelectorAll('.lottie svg').length})})()`));
+  P('the PDF renders a real page', eng.pdf && eng.pdf[0] > 400 && eng.noteHidden === true, eng);
+  P('the Lottie player renders every animation', eng.lottie >= 3, eng);
+
+  // the 3D model: it renders, or it says why (WebGL is a browser feature)
+  const mod = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var fig=document.querySelector('[data-model]'); if(!fig) return JSON.stringify({none:true});
+    for(var i=0;i<40;i++){var n=fig.querySelector('[data-model-note]'); if(n && n.hidden) break; await w(300);}
+    var note=fig.querySelector('[data-model-note]'), c=fig.querySelector('canvas');
+    return JSON.stringify({rendered:note?note.hidden:null, note:note?note.textContent:null, canvas:c?[c.width,c.height]:null})})()`));
+  P('the 3D model renders or says why', mod.none || mod.rendered === true || /not available|could not/.test(mod.note || ''), mod);
+
   const tabs = JSON.parse(await ev(`(async function(){try{var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var box=document.querySelector('[data-v6-tabs]'); var tabs=[].slice.call(box.querySelectorAll('.tab')); var panels=[].slice.call(box.querySelectorAll('.tabpanel'));
     var rel=tabs.map(function(t,i){return [t.id, t.getAttribute('aria-controls'), panels[i]?panels[i].id:null, panels[i]?panels[i].getAttribute('aria-labelledby'):null]});
@@ -138,8 +160,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the modal fits', ov.modal === true, ov.modal);
 
   await size(320, 700);
-  const small = JSON.parse(await ev(`(function(){var fits=function(s){var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2};return JSON.stringify({bar:fits('.bar')})})()`));
-  P('the bar fits a phone', small.bar === true, small);
+  const small = JSON.parse(await ev(`(function(){var fits=function(s){var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2};var bar=document.querySelector('.bar');var kids=bar?[].every.call(bar.children,function(c){var r=c.getBoundingClientRect();return r.width===0||(r.left>=-1&&r.right<=innerWidth+2)}):null;return JSON.stringify({bar:fits('.bar'),kids:kids})})()`));
+  P('the bar fits a phone', small.bar === true && small.kids === true, small);
 
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);
