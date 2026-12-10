@@ -1165,3 +1165,13 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
   .feature:hover, .integration:hover, .pricing:hover { transform: none; }
   .feature:hover .ico { rotate: none; scale: none; }
 }
+
+/* the small parts answer too */
+.alert, .status, .tag, .badge, .snackbar, .banner { transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.alert:hover, .banner:hover { border-color: var(--ink); }
+
+/* more of the palette, where a component is neutral by default */
+.feature.mint, .integration.mint { background: color-mix(in srgb, var(--mint) 18%, var(--raised)); }
+.feature.sun, .integration.sun { background: color-mix(in srgb, var(--sun) 20%, var(--raised)); }
+.feature.sky, .integration.sky { background: color-mix(in srgb, var(--sky) 18%, var(--raised)); }
+.feature.rust, .integration.rust { background: color-mix(in srgb, var(--accent) 14%, var(--raised)); }
