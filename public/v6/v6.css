@@ -1005,3 +1005,7 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 @media (max-width: 640px) {
   .car-wrap, .car-wrap[data-side="left"] { float: none; width: 100%; margin: 0 0 var(--s4); }
 }
+
+/* the model pager: one file at a time, in the same scene */
+.model-pager { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.model-count { font: 700 10.5px/1 var(--mono); color: var(--ink-soft); background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--pill); padding: 5px 8px; }

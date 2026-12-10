@@ -611,7 +611,13 @@
       + `<button class="model-btn" type="button" data-model-wire aria-pressed="false" aria-label="Wireframe" title="Wireframe">▦</button>`
       + `<button class="model-btn" type="button" data-model-full aria-pressed="false" aria-label="Full screen" title="Full screen">⛶</button>`
       + `${src ? `<a class="model-btn" href="${esc(src)}" download aria-label="Download the model file" title="Download STL">↓</a>` : ""}`
-      + `</div></div>${attr(a, "caption") ? `<figcaption class="model-cap">${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`;
+      + `</div>`
+      + (srcs.length > 1
+        ? `<div class="model-pager"><button class="model-btn" type="button" data-model-prev aria-label="Previous model">&#8249;</button>`
+          + `<span class="model-count" data-model-count aria-live="polite">1 / ${srcs.length}</span>`
+          + `<button class="model-btn" type="button" data-model-next aria-label="Next model">&#8250;</button></div>`
+        : "")
+      + `</div>${attr(a, "caption") ? `<figcaption class="model-cap">${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`;
   });
   define("lrdl-file", (a) => {
     const raw = attr(a, "kind", "other"), src = attr(a, "src"), name = attr(a, "name");
@@ -1003,14 +1009,18 @@
           geo.computeVertexNormals();
           geo.center();
           geo.computeBoundingSphere();
-          const R = geo.boundingSphere.radius || 1;
           const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
           renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
           const scene = new THREE.Scene();
-          const cam = new THREE.PerspectiveCamera(36, 1, R / 100, R * 40);
-          const dist = R * 3.1;
-          cam.position.set(dist * 0.55, dist * 0.42, dist * 0.72);
-          cam.lookAt(0, 0, 0);
+          const cam = new THREE.PerspectiveCamera(36, 1, 0.01, 1000);
+          const dir = new THREE.Vector3(0.55, 0.42, 0.72).normalize();
+          const fitCam = (R) => {
+            cam.position.copy(dir).multiplyScalar(R * 3.1);
+            cam.near = R / 100; cam.far = R * 40;
+            cam.updateProjectionMatrix();
+            cam.lookAt(0, 0, 0);
+          };
+          fitCam(geo.boundingSphere.radius || 1);
           scene.add(new THREE.AmbientLight(0xffffff, 1.5));
           const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 5, 4); scene.add(key);
           const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(-4, -2, -3); scene.add(rim);
@@ -1020,6 +1030,34 @@
           const group = new THREE.Group();
           group.add(mesh);
           scene.add(group);
+          // a model may be several files: the pager swaps the geometry in place
+          const srcs = (fig.dataset.srcs || src).split("|").filter(Boolean);
+          let at = 0;
+          const count = fig.querySelector("[data-model-count]");
+          const pager = fig.querySelector(".model-pager");
+          const show = (i) => {
+            at = (i + srcs.length) % srcs.length;
+            return fetch(srcs[at]).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then((buf) => {
+              const pos = parseSTL(buf);
+              if (!pos.length) throw new Error("empty STL");
+              const g = new THREE.BufferGeometry();
+              g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+              g.computeVertexNormals();
+              g.center();
+              g.computeBoundingSphere();
+              mesh.geometry.dispose();
+              mesh.geometry = g;
+              fitCam(g.boundingSphere.radius || 1);
+              if (count) count.textContent = (at + 1) + " / " + srcs.length;
+              canvas.setAttribute("aria-label", (fig.querySelector(".model-cap") ? fig.querySelector(".model-cap").textContent : "3D model") + " - " + (at + 1) + " of " + srcs.length);
+              draw();
+            }).catch(() => { if (note) { note.hidden = false; note.textContent = "This model could not be opened."; } });
+          };
+          if (pager) {
+            const prev = fig.querySelector("[data-model-prev]"), next = fig.querySelector("[data-model-next]");
+            if (prev) prev.addEventListener("click", () => show(at - 1));
+            if (next) next.addEventListener("click", () => show(at + 1));
+          }
           let rx = 0.35, ry = 0.7, spin = false, raf = 0, on = true;
           const draw = () => {
             const w = stage.clientWidth, h = stage.clientHeight;
