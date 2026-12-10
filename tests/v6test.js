@@ -56,7 +56,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     out.tools={row:!!document.querySelector('.row'), block:!!document.querySelector('.block'), group:!!document.querySelector('.group'),
       inline:!!document.querySelector('.inline'), cover:!!document.querySelector('.cover'), imposter:!!document.querySelector('.imposter'),
       spacer:!!document.querySelector('.spacer')};
-    out.wide = ['#family','#furniture','#tools'].map(function(id){var e=document.getElementById(id); if(!e) return [id,null]; var r=e.getBoundingClientRect(); return [id, r.right<=innerWidth+2 && r.left>=-1]});
+    out.wide = ['family','furniture','tools'].map(function(id){var e=document.getElementById(id); if(!e) return [id,null]; var r=e.getBoundingClientRect(); return [id, r.right<=innerWidth+2 && r.left>=-1]});
     return JSON.stringify(out)})()`));
   P('the marquee has two sets and a measured speed', fam.marquee && fam.marquee.sets === 2 && !!fam.marquee.dur, fam.marquee);
   P('the accordion animates open and closed', fam.fold && fam.fold.opened && fam.fold.closed, fam.fold);
@@ -84,10 +84,13 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var b=document.querySelector('[data-open-drawer]'); b.click(); await w(600);
     var dr=document.querySelector('.drawer[open]'); out.drawer=dr?fits(dr):null; if(dr)dr.close(); await w(250);
     var g=document.querySelector('[data-open-dialog]'); g.click(); await w(500);
-    var dg=document.querySelector('dialog.dialog[open]'); out.dialog=dg?fits(dg):null; if(dg)dg.close();
+    var dg=document.querySelector('dialog.dialog[open]'); out.dialog=dg?fits(dg):null; if(dg)dg.close(); await w(250);
+    var mb=[].slice.call(document.querySelectorAll('[data-open-dialog]')).find(function(b){return b.getAttribute('data-open-dialog').indexOf('v6-modal-')===0});
+    if(mb){mb.click(); await w(500); var md=document.querySelector('dialog.modal[open]'); out.modal=md?fits(md):null; if(md)md.close();}
     return JSON.stringify(out)})()`));
   P('the slideout fits', ov.drawer === true, ov.drawer);
   P('the pop-up fits', ov.dialog === true, ov.dialog);
+  P('the modal fits', ov.modal === true, ov.modal);
 
   await size(320, 700);
   const small = JSON.parse(await ev(`(function(){var fits=function(s){var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2};return JSON.stringify({bar:fits('.bar')})})()`));
