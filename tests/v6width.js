@@ -42,6 +42,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var shown = function(e){ if(!e.getClientRects().length) return false; var cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)===0) return false; if(e.closest('dialog:not([open]),[popover]:not(:popover-open)')) return false; return true; };
     var offenders=[];
     var wide = [];
+    var tall = [];
     [].forEach.call(document.querySelectorAll('body *'), function(e){
       if(!shown(e)) return;
       var r=e.getBoundingClientRect();
@@ -51,9 +52,12 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       var cs=getComputedStyle(e);
       // the marquee is a moving band: wider than its window on purpose
       if (!e.closest('.marquee') && (cs.overflowX==='hidden'||cs.overflowX==='clip') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 40) wide.push([name(e), e.clientWidth, e.scrollWidth]);
+      // text cut off vertically inside a fixed-height box
+      var oy=cs.overflowY;
+      if ((oy==='hidden'||oy==='clip') && e.clientHeight > 24 && e.scrollHeight > e.clientHeight + 4 && !e.closest('.marquee')) tall.push([name(e), e.clientHeight, e.scrollHeight]);
     });
     return JSON.stringify({ vw: vw, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth,
-      offenders: offenders.slice(0, 12), nOff: offenders.length, wide: wide.slice(0, 10), nWide: wide.length });
+      offenders: offenders.slice(0, 12), nOff: offenders.length, wide: wide.slice(0, 10), nWide: wide.length, tall: tall.slice(0, 10), nTall: tall.length });
   })()`;
   const theme = async (t) => { await ev(`document.documentElement.dataset.theme='${t}'`); await sleep(350); };
   for (const t of ['light', 'dark']) {
@@ -65,6 +69,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       P(`${t} ${w}px: no sideways scroll`, noScroll, { doc: r.doc, vw: r.vw });
       P(`${t} ${w}px: nothing sticks out`, r.nOff === 0, r.nOff ? r.offenders : 0);
       P(`${t} ${w}px: nothing cut inside its box`, r.nWide === 0, r.nWide ? r.wide : 0);
+      P(`${t} ${w}px: nothing cut off vertically`, r.nTall === 0, r.nTall ? r.tall : 0);
     }
   }
   P('no page errors', errs.length === 0, errs);
