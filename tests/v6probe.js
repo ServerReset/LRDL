@@ -17,7 +17,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   await send('Page.enable'); await send('Runtime.enable');
   const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || ''); return r.result && r.result.value; };
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: 1000, deviceScaleFactor: 1, mobile: W < 760 });
-  await send('Page.navigate', { url: 'https://lordreset.duckdns.org/test/v6/' });
+  await send('Page.navigate', { url: process.env.URL || 'https://lordreset.duckdns.org/test/v6/' });
   await sleep(3000);
   const out = await ev(`(async function(){ ${EXPR} })()`);
   console.log(typeof out === 'string' ? out : JSON.stringify(out, null, 2));

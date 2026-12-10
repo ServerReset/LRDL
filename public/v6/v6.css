@@ -962,3 +962,6 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 .savebar .btn { border-color: var(--on-bright); }
 .savebar .btn:not(.ghost) { background: var(--on-bright); color: var(--sun); }
 .savebar .btn.ghost { color: var(--on-bright); }
+
+/* dark bands keep one ink in every theme: --paper flips, a band's text does not */
+.bottombar, .snackbar { color: var(--on-accent); }

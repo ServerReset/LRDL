@@ -21,7 +21,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || ''); return r.result && r.result.value; };
   const size = async (w, h) => { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 760 }); await sleep(500); };
   await size(1440, 1000);
-  await send('Page.navigate', { url: 'https://lordreset.duckdns.org/test/v6/' });
+  await send('Page.navigate', { url: process.env.URL || 'https://lordreset.duckdns.org/test/v6/' });
   await sleep(3500);
 
   // the probe: page overflow, offenders, and sections whose content is cut

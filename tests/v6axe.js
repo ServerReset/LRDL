@@ -20,7 +20,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || ''); return r.result && r.result.value; };
   const run = async (w, theme) => {
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: 1000, deviceScaleFactor: 1, mobile: w < 760 });
-    await send('Page.navigate', { url: 'https://lordreset.duckdns.org/test/v6/' });
+    await send('Page.navigate', { url: process.env.URL || 'https://lordreset.duckdns.org/test/v6/' });
     for (let i = 0; i < 40; i++) { if (await ev('!!window.LRDLv6 && !!document.querySelector(".bar")')) break; await sleep(250); }
     await ev(`document.documentElement.dataset.theme='${theme}'; document.getAnimations && document.getAnimations().forEach(function(a){ try { a.finish() } catch (_) {} })`);
     await sleep(900);
