@@ -70,7 +70,7 @@
   define("lrdl-toc", (a) => `<nav class="toc" aria-label="${esc(attr(a, "title", "Contents"))}"><b>${esc(attr(a, "title", "Contents"))}</b><ol>`
     + pairs(attr(a, "items")).map((r) => `<li><a href="${esc(r[1] || "#")}">${esc(r[0])}</a></li>`).join("") + `</ol></nav>`);
   define("lrdl-callout", (a, kids) => `<div class="callout">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}${attr(a, "text") ? `<span>${esc(attr(a, "text"))}</span>` : ""}${kids}</div>`);
-  define("lrdl-code", (a, kids) => `<div class="code"><pre><code>${attr(a, "text") ? esc(attr(a, "text")) : kids}</code></pre></div>`);
+  define("lrdl-code", (a, kids) => `<div class="code"><pre tabindex="0"><code>${attr(a, "text") ? esc(attr(a, "text")) : kids}</code></pre></div>`);
   define("lrdl-footer", (a) => `<footer class="footer wrap"><b>${esc(attr(a, "brand"))}</b><span class="meta">${esc(attr(a, "note"))}</span>`
     + `<nav aria-label="Footer">${pairs(attr(a, "links")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav></footer>`);
 
@@ -84,7 +84,7 @@
   define("lrdl-check", (a) => `<label class="check"><input type="checkbox"${has(a, "checked") ? " checked" : ""}>${esc(attr(a, "text"))}</label>`);
   define("lrdl-alert", (a) => `<div class="alert${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}" role="status">`
     + `${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}<span>${esc(attr(a, "text"))}</span></div>`);
-  define("lrdl-table", (a) => `<div class="table-wrap"><table class="table"><thead><tr>`
+  define("lrdl-table", (a) => `<div class="table-wrap" tabindex="0"><table class="table"><thead><tr>`
     + list(attr(a, "head")).map((h) => `<th>${esc(h)}</th>`).join("") + `</tr></thead><tbody>`
     + pairs(attr(a, "rows")).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")
     + `</tbody></table></div>`);
@@ -101,12 +101,12 @@
     return `<div class="heat" role="img" style="--cols:${Number(attr(a, "cols")) || 12}" aria-label="${esc(attr(a, "label", "Heatmap"))}">`
       + vals.map((v) => `<i style="--v:${(v / max).toFixed(2)}"></i>`).join("") + `</div>`;
   });
-  define("lrdl-diff", (a) => `<div class="diff">${String(attr(a, "lines")).split(";").filter(Boolean).map((l) => {
+  define("lrdl-diff", (a) => `<div class="diff" tabindex="0">${String(attr(a, "lines")).split(";").filter(Boolean).map((l) => {
     const kind = l[0] === "+" ? "add" : l[0] === "-" ? "del" : "ctx";
     return `<span class="${kind}">${esc(l.trim())}</span>`;
   }).join("")}</div>`);
-  define("lrdl-tree", (a) => `<div class="tree">${pairs(attr(a, "items")).map((r) => `<div style="--d:${Number(r[0]) || 0}"><b>${esc(r[1] || r[0])}</b></div>`).join("")}</div>`);
-  define("lrdl-terminal", (a) => `<div class="terminal"><header aria-hidden="true"><i></i><i></i><i></i></header><pre>${esc(attr(a, "text"))}</pre></div>`);
+  define("lrdl-tree", (a) => `<div class="tree" tabindex="0">${pairs(attr(a, "items")).map((r) => `<div style="--d:${Number(r[0]) || 0}"><b>${esc(r[1] || r[0])}</b></div>`).join("")}</div>`);
+  define("lrdl-terminal", (a) => `<div class="terminal"><header aria-hidden="true"><i></i><i></i><i></i></header><pre tabindex="0">${esc(attr(a, "text"))}</pre></div>`);
   define("lrdl-log", (a) => `<div class="log">${pairs(attr(a, "items")).map((r) => `<div class="${esc(r[0])}"><span class="lvl">${esc(r[0])}</span><span>${esc(r[1] || "")}</span></div>`).join("")}</div>`);
   define("lrdl-kv", (a) => `<dl class="kv">${pairs(attr(a, "items")).map((r) => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1] || "")}</dd></div>`).join("")}</dl>`);
   define("lrdl-progresslist", (a) => `<div class="progresslist">${pairs(attr(a, "items")).map((r) => `<div class="plrow"><div class="plrow-head"><span>${esc(r[0])}</span><span>${Number(r[1]) || 0}%</span></div><lrdl-progress value="${Number(r[1]) || 0}" label="${esc(r[0])}"></lrdl-progress></div>`).join("")}</div>`);
@@ -127,7 +127,7 @@
   define("lrdl-toolsep", () => `<span class="sep" aria-hidden="true"></span>`);
   define("lrdl-end", (a, kids) => `<span class="end">${kids}</span>`);
   define("lrdl-fieldset", (a, kids) => `<fieldset class="fieldset"><legend>${esc(attr(a, "title") || attr(a, "legend"))}</legend>${kids}</fieldset>`);
-  define("lrdl-sidenote", (a) => `<aside class="sidenote">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b> ` : ""}${esc(attr(a, "text"))}</aside>`);
+  define("lrdl-sidenote", (a) => `<div class="sidenote" role="note">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b> ` : ""}${esc(attr(a, "text"))}</div>`);
   define("lrdl-embed", (a) => `<figure class="embed" style="--ar:${esc(attr(a, "ratio", "16 / 9"))}"><iframe src="${esc(attr(a, "src"))}" title="${esc(attr(a, "title", "Embedded content"))}" loading="lazy"></iframe>${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`);
   define("lrdl-crumbs", (a) => {
     const items = list(attr(a, "items"));
@@ -261,7 +261,7 @@
     const head = list(attr(a, "head")), rows = pairs(attr(a, "rows"));
     return `<div class="datagrid" data-v6-dg><div class="dg-search">`
       + `<input type="search" placeholder="${esc(attr(a, "search", "Filter rows…"))}" aria-label="Filter rows"></div>`
-      + `<div class="dg-scroll"><table class="dg"><thead><tr>`
+      + `<div class="dg-scroll" tabindex="0"><table class="dg"><thead><tr>`
       + head.map((h, i) => `<th scope="col" data-col="${i}" tabindex="0">${esc(h)}</th>`).join("")
       + `</tr></thead><tbody>`
       + rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")
@@ -275,7 +275,7 @@
   define("lrdl-switcher", (a, kids) => `<div class="switcher" style="--threshold:${esc(attr(a, "threshold", "18rem"))}">${kids}</div>`);
   define("lrdl-split", (a, kids) => `<div class="split-lay">${kids}</div>`);
   define("lrdl-sidebar", (a, kids) => `<div class="sidebar-lay${has(a, "flip") ? " flip" : ""}">${kids}</div>`);
-  define("lrdl-scroller", (a, kids) => `<div class="scroller">${kids}</div>`);
+  define("lrdl-scroller", (a, kids) => `<div class="scroller" tabindex="0" role="region" aria-label="${esc(attr(a, "label", "Scroller"))}">${kids}</div>`);
   define("lrdl-details", (a, kids) => `<details class="details-native"><summary>${esc(attr(a, "title") || attr(a, "text"))}</summary><div class="answer">${kids}</div></details>`);
   define("lrdl-dl", (a) => `<dl class="dl">${pairs(attr(a, "items")).map((r) => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1] || "")}</dd></div>`).join("")}</dl>`);
 
@@ -399,7 +399,7 @@
   define("lrdl-logo", (a) => `<a class="logo" href="${esc(attr(a, "href", "#"))}"><span class="logo-mark" aria-hidden="true">${esc(attr(a, "mark", "◆"))}</span>${esc(attr(a, "text", "LRDL"))}</a>`);
   define("lrdl-nav", (a) => `<nav class="nav${has(a, "inline") ? " inline" : ""}" aria-label="${esc(attr(a, "label", "Sections"))}">`
     + pairs(attr(a, "items")).map((r) => r[0] === "-" ? `<span class="nav-sep" aria-hidden="true"></span>` : `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("") + `</nav>`);
-  define("lrdl-tabbar", (a) => `<nav class="tabbar" aria-label="${esc(attr(a, "label", "Sections"))}">`
+  define("lrdl-tabbar", (a) => `<nav class="tabbar" aria-label="${esc(attr(a, "label", "Quick links"))}">`
     + pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}"><i aria-hidden="true">${esc(r[2] || "•")}</i>${esc(r[0])}</a>`).join("") + `</nav>`);
   define("lrdl-bottombar", (a) => `<nav class="bottombar" aria-label="${esc(attr(a, "label", "App"))}">`
     + `${attr(a, "brand") ? `<a class="bottombar-brand" href="${esc(attr(a, "href", "#"))}"><b>${esc(attr(a, "brand"))}</b>${attr(a, "accent") ? `<span>${esc(attr(a, "accent"))}</span>` : ""}</a>` : ""}`
@@ -411,7 +411,7 @@
     + `<button class="btn ghost" type="button" data-copy="${esc(attr(a, "value"))}" data-copy-done="${esc(attr(a, "done", "Copied"))}">${esc(attr(a, "text", "Copy"))}</button></div>`);
   define("lrdl-copycode", (a) => `<figure class="copycode"><div class="copycode-bar"><span>${esc(attr(a, "language", "code"))}</span>`
     + `<button class="btn ghost" type="button" data-copy="${esc(attr(a, "text"))}" data-copy-done="Copied">${esc(attr(a, "label", "Copy"))}</button></div>`
-    + `<pre><code>${esc(attr(a, "text"))}</code></pre></figure>`);
+    + `<pre tabindex="0"><code>${esc(attr(a, "text"))}</code></pre></figure>`);
   define("lrdl-json", (a) => {
     let pretty = String(attr(a, "text"));
     try { pretty = JSON.stringify(JSON.parse(pretty), null, 2); } catch (_) {}
@@ -420,7 +420,7 @@
       .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="s">$1</span>')
       .replace(/:\s*(-?\d+(?:\.\d+)?)/g, ': <span class="n">$1</span>')
       .replace(/:\s*(true|false|null)/g, ': <span class="b">$1</span>');
-    return `<pre class="json"><code>${hl}</code></pre>`;
+    return `<pre class="json" tabindex="0"><code>${hl}</code></pre>`;
   });
   define("lrdl-diffstat", (a) => {
     const add = Math.max(0, Number(attr(a, "added")) || 0);
@@ -459,7 +459,7 @@
     return `<figure class="codetabs" data-codetabs><div class="ct-bar"><div class="ct-tabs" role="tablist" aria-label="${esc(attr(a, "label", "Code"))}">`
       + items.map((r, i) => `<button class="ct-tab${i === first ? " is-on" : ""}" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" tabindex="${i === first ? 0 : -1}" type="button" role="tab" aria-selected="${i === first}" data-ct="${i}">${esc(r[0])}</button>`).join("")
       + `</div><button class="ct-copy" type="button" data-copy="${esc((items[first] || [])[1] || "")}" data-copy-done="Copied" aria-label="Copy">Copy</button></div>`
-      + items.map((r, i) => `<pre id="${id}-panel-${i}" role="tabpanel" aria-labelledby="${id}-tab-${i}" data-ct-panel="${i}"${i === first ? "" : " hidden"}><code>${esc(r[1] || "")}</code></pre>`).join("")
+      + items.map((r, i) => `<pre id="${id}-panel-${i}" tabindex="0" role="tabpanel" aria-labelledby="${id}-tab-${i}" data-ct-panel="${i}"${i === first ? "" : " hidden"}><code>${esc(r[1] || "")}</code></pre>`).join("")
       + `</figure>`;
   });
 
@@ -514,7 +514,7 @@
   define("lrdl-filterbar", (a) => `<div class="filterbar" data-filterbar data-target="${esc(attr(a, "target", ""))}">`
     + `<input class="filterbar-input" type="search" placeholder="${esc(attr(a, "placeholder", "Filter…"))}" aria-label="${esc(attr(a, "label", "Filter"))}">`
     + `<span class="filterbar-count" aria-live="polite"></span><button class="filterbar-clear btn ghost" type="button" hidden>${esc(attr(a, "clear", "Clear"))}</button></div>`);
-  define("lrdl-spy", (a) => `<nav class="nav" data-spy aria-label="${esc(attr(a, "label", "Sections"))}">${pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav>`);
+  define("lrdl-spy", (a) => `<nav class="nav" data-spy aria-label="${esc(attr(a, "label", "On this page"))}">${pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav>`);
   define("lrdl-anchor", (a) => `<a class="anchor" id="${esc(attr(a, "id"))}" href="#${esc(attr(a, "id"))}" aria-label="Link to this section">${esc(attr(a, "text", "#"))}</a>`);
   define("lrdl-article", (a, kids) => `<article class="article"><h2 class="h2">${esc(attr(a, "title"))}</h2>`
     + `${attr(a, "author") || attr(a, "date") ? `<lrdl-byline name="${esc(attr(a, "author"))}" note="${esc(attr(a, "date"))}${attr(a, "read") ? " · " + esc(attr(a, "read")) : ""}"></lrdl-byline>` : ""}`

@@ -131,6 +131,8 @@
    on that element too - custom properties inherit resolved, so --paper would
    otherwise keep the root's colour. */
 [data-palette], [data-theme] {
+  color: var(--ink);
+  background-color: var(--paper);
   --paper: var(--pal-paper);
   --raised: var(--pal-paper-raised);
   --ink: var(--pal-ink);

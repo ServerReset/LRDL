@@ -45,7 +45,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       if ((r.right > vw + 1 || r.left < -1) && !scrolls(e)) offenders.push([name(e), Math.round(r.left), Math.round(r.right), Math.round(r.width)]);
       // a component whose own children are wider than itself and that hides the overflow
       var cs=getComputedStyle(e);
-      if ((cs.overflowX==='hidden'||cs.overflowX==='clip') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 40) wide.push([name(e), e.clientWidth, e.scrollWidth]);
+      // the marquee is a moving band: wider than its window on purpose
+      if (!e.closest('.marquee') && (cs.overflowX==='hidden'||cs.overflowX==='clip') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 40) wide.push([name(e), e.clientWidth, e.scrollWidth]);
     });
     return JSON.stringify({ vw: vw, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth,
       offenders: offenders.slice(0, 12), nOff: offenders.length, wide: wide.slice(0, 10), nWide: wide.length });
