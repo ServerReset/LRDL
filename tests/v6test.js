@@ -187,6 +187,23 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the bar fits a phone', small.bar === true && small.kids === true, small);
   P('the bar hides on scroll down and comes back up', small.hidden === true && small.shown === true, small);
 
+  // the bar is carried: it follows the pointer and snaps to the nearest edge
+  const dockDrag = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
+    var before=bar.dataset.edge;
+    var fire=function(type,x,y){grip.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7}))};
+    var r=grip.getBoundingClientRect();
+    fire('pointerdown', r.left+4, r.top+4); await w(60);
+    var carrying=bar.classList.contains('is-dragging');
+    fire('pointermove', 15, 350); await w(60);
+    fire('pointerup', 15, 350); await w(300);
+    var after=bar.dataset.edge;
+    bar.dataset.edge='bottom';
+    try { localStorage.removeItem('v6-bar-edge'); } catch (_) {}
+    await w(200);
+    return JSON.stringify({before:before, carrying:carrying, after:after, back:bar.dataset.edge})})()`));
+  P('the bar is carried and snaps to the dropped edge', dockDrag.carrying === true && dockDrag.after === 'left' && dockDrag.back === 'bottom', dockDrag);
+
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

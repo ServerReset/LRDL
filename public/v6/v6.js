@@ -1217,7 +1217,7 @@
           e.preventDefault();
           const r = bar.getBoundingClientRect();
           drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
-          grip.setPointerCapture(e.pointerId);
+          try { grip.setPointerCapture(e.pointerId); } catch (_) {}
           bar.classList.add("is-dragging");
           bar.style.left = r.left + "px";
           bar.style.top = r.top + "px";
