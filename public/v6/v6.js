@@ -547,6 +547,61 @@
   define("lrdl-palette", (a, kids) => `<div data-palette="${esc(attr(a, "name"))}">${kids}</div>`);
   define("lrdl-colors", (a) => `<div class="colors">${pairs(attr(a, "items")).map((r) => `<div class="color"><i style="--c:${esc(r[0])}"></i><b>${esc(r[1] || r[0])}</b><span>${esc(r[0])}</span></div>`).join("")}</div>`);
 
+  // ── the last v5 family names: cards, lists, links, plurals ──────────
+  define("lrdl-button", (a) => {
+    const kind = attr(a, "kind");
+    const cls = ["btn", kind === "ghost" && "ghost", kind === "sun" && "sun", attr(a, "size") === "sm" && "sm", attr(a, "size") === "lg" && "lg"].filter(Boolean).join(" ");
+    const label = esc(attr(a, "text") || attr(a, "label"));
+    const href = attr(a, "href");
+    return href ? `<a class="${cls}" href="${esc(href)}">${label}</a>` : `<button class="${cls}" type="button">${label}</button>`;
+  });
+  define("lrdl-buttons", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => {
+    const kind = r[1] || "";
+    return `<button class="btn${kind === "ghost" ? " ghost" : kind === "sun" ? " sun" : ""}" type="button">${esc(r[0])}</button>`;
+  }).join("")}</div>`);
+  define("lrdl-card", (a, kids) => `<article class="card">${attr(a, "title") ? `<h3 class="panel-title">${esc(attr(a, "title"))}</h3>` : ""}${attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : ""}${kids}</article>`);
+  define("lrdl-cards", (a) => `<div class="grid">${pairs(attr(a, "items")).map((r) => `<lrdl-card title="${esc(r[0])}" text="${esc(r[1] || "")}"></lrdl-card>`).join("")}</div>`);
+  define("lrdl-sticker", (a) => `<article class="sticker"><span class="num" aria-hidden="true">${esc(attr(a, "num"))}</span>`
+    + `${attr(a, "title") ? `<h3 class="h3">${esc(attr(a, "title"))}</h3>` : ""}${attr(a, "text") || attr(a, "body") ? `<p>${esc(attr(a, "text") || attr(a, "body"))}</p>` : ""}`
+    + `${attr(a, "href") ? `<a class="pill" href="${esc(attr(a, "href"))}">${esc(attr(a, "link", "Open"))}</a>` : ""}</article>`);
+  define("lrdl-tags", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => `<lrdl-tag text="${esc(r[0])}"${r[1] ? ` tone="${esc(r[1])}"` : ""}></lrdl-tag>`).join("")}</div>`);
+  define("lrdl-link", (a) => `<a class="text-link" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "text") || attr(a, "label"))}</a>`);
+  define("lrdl-links", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => `<a class="pill" href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</div>`);
+  define("lrdl-list", (a) => {
+    const tag = has(a, "ordered") ? "ol" : "ul";
+    return `<${tag} class="list">${list(attr(a, "items")).map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
+  });
+  define("lrdl-loader", (a) => `<span class="loader" role="status"><span class="loader-ring" aria-hidden="true"></span>${esc(attr(a, "text", "Loading…"))}</span>`);
+  define("lrdl-eq", (a) => `<span class="eq" role="img" aria-label="${esc(attr(a, "label", "Level"))}" style="--bars:${Number(attr(a, "bars")) || 7}">`
+    + Array.from({ length: Number(attr(a, "bars")) || 7 }, () => `<i></i>`).join("") + `</span>`);
+  define("lrdl-glow", () => `<div class="glow" aria-hidden="true"></div>`);
+  define("lrdl-features", (a) => `<div class="grid">${pairs(attr(a, "items")).map((r) => `<div class="feature"><b class="h3">${esc(r[0])}</b><p>${esc(r[1] || "")}</p></div>`).join("")}</div>`);
+  define("lrdl-cta", (a, kids) => `<section class="cta"><div><b class="h2">${esc(attr(a, "title"))}</b>${attr(a, "text") ? `<p class="lead">${esc(attr(a, "text"))}</p>` : ""}</div>${a.innerHTML.trim() ? `<div class="cluster">${kids}</div>` : ""}</section>`);
+  define("lrdl-print", (a) => `<button class="btn ghost" type="button" data-print>${esc(attr(a, "text", "Print"))}</button>`);
+  define("lrdl-share", (a) => `<button class="btn ghost" type="button" data-share data-title="${esc(attr(a, "title", ""))}" data-url="${esc(attr(a, "url", ""))}">${esc(attr(a, "text", "Share"))}</button>`);
+  define("lrdl-confetti", (a) => `<button class="btn sun" type="button" data-confetti>${esc(attr(a, "text", "Celebrate"))}</button>`);
+  define("lrdl-biganswer", (a, kids) => `<div class="biganswer"><span class="ba-word" aria-hidden="true">${esc(attr(a, "text", "NO."))}</span>`
+    + `<p class="ba-body">${a.innerHTML.trim() ? kids : esc(attr(a, "body"))}</p></div>`);
+  define("lrdl-tabpanel", () => null);
+  define("lrdl-file", (a) => {
+    const raw = attr(a, "kind", "other"), src = attr(a, "src"), name = attr(a, "name");
+    const k = ["image", "audio", "pdf", "text", "video"].includes(raw) ? raw : "other";
+    const stage = k === "image"
+      ? `<a class="fv-page is-image" href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(name)}" loading="lazy"></a>`
+      : k === "audio"
+        ? `<div class="fv-page is-audio"><audio controls preload="metadata" src="${esc(src)}"></audio></div>`
+        : k === "video"
+          ? `<video class="fv-video" controls playsinline preload="metadata" src="${esc(src)}"></video>`
+          : (k === "pdf" || k === "text") && attr(a, "thumb")
+            ? `<a class="fv-page" href="${esc(src)}" target="_blank" rel="noopener"><img class="fv-thumb" src="${esc(attr(a, "thumb"))}" alt="${esc(name)} page 1" loading="lazy"><span class="fv-page-chip">Page 1</span></a>`
+            : `<div class="fv-page is-blank"><span class="fv-mark" aria-hidden="true">${esc(k === "pdf" ? "PDF" : k === "text" ? "TXT" : "◇")}</span><b>${esc(name)}</b>`
+              + `${src ? `<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">Open the file</a>` : ""}</div>`;
+    return `<div class="file-viewer is-${k}"><div class="fv-top"><span class="fv-kind">${esc(k)}</span><b class="fv-name">${esc(name)}</b>`
+      + `${attr(a, "size") ? `<span class="fv-size">${esc(attr(a, "size"))}</span>` : ""}`
+      + `${src ? `<a class="fv-open" href="${esc(src)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`
+      + `<div class="fv-stage">${stage}</div>${attr(a, "note") ? `<p class="fv-note">${esc(attr(a, "note"))}</p>` : ""}</div>`;
+  });
+
   define("lrdl-bar", (a) => {
     const brand = attr(a, "brand", "");
     return `<nav class="bar" aria-label="${esc(attr(a, "label", "Site"))}">`
@@ -1044,6 +1099,38 @@
     toast(f.getAttribute("data-v6-form") || "Sent");
     f.reset();
   });
+  // print, share, celebrate
+  document.addEventListener("click", (e) => {
+    const pr = e.target.closest && e.target.closest("[data-print]");
+    if (pr) { window.print(); return; }
+    const sh = e.target.closest && e.target.closest("[data-share]");
+    if (sh) {
+      const data = { title: sh.getAttribute("data-title") || document.title, url: sh.getAttribute("data-url") || location.href };
+      if (navigator.share) navigator.share(data).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(() => toast("Link copied"), () => {});
+      return;
+    }
+    const cf = e.target.closest && e.target.closest("[data-confetti]");
+    if (cf) burst(cf);
+  });
+  function burst(from) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { toast("Celebrated"); return; }
+    const r = from.getBoundingClientRect();
+    const colors = ["var(--sun)", "var(--mint)", "var(--sky)", "var(--accent)"];
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement("i");
+      p.className = "confetti-bit";
+      p.style.setProperty("--x", (r.left + r.width / 2) + "px");
+      p.style.setProperty("--y", (r.top + r.height / 2) + "px");
+      p.style.setProperty("--dx", (Math.random() * 240 - 120).toFixed(0) + "px");
+      p.style.setProperty("--dy", (-Math.random() * 160 - 40).toFixed(0) + "px");
+      p.style.setProperty("--r", (Math.random() * 360).toFixed(0) + "deg");
+      p.style.setProperty("--c", colors[i % colors.length]);
+      p.style.setProperty("--d", (Math.random() * 120).toFixed(0) + "ms");
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1200);
+    }
+  }
   // clocks, time-ago and reading time
   const tickTimes = () => {
     document.querySelectorAll("[data-clock]").forEach((el) => {

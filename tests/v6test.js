@@ -105,6 +105,12 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the filterbar narrows its target', b2.filter && b2.filter.shown === 1, b2.filter);
   P('scoped islands repaint', b2.islandDiffers === true && b2.forestDiffers === true, { dark: b2.island, forest: b2.forest });
 
+  const last = JSON.parse(await ev(`(function(){var has=function(s){return !!document.querySelector(s)};return JSON.stringify({
+    card:has('.card'), sticker:has('.sticker'), list:document.querySelectorAll('.list').length===2, loader:has('.loader'), eq:has('.eq'),
+    glow:has('.glow'), cta:has('.cta'), biganswer:has('.biganswer'), buttons:document.querySelectorAll('lrdl-buttons .btn').length>=3,
+    tags:document.querySelectorAll('lrdl-tags .tag').length>=3, tabsInert:document.querySelector('lrdl-tabpanel')!==null})})()`));
+  P('the last family names render', Object.entries(last).filter(([k]) => k !== 'tabsInert').every(([, v]) => v === true), last);
+
   const tabs = JSON.parse(await ev(`(async function(){try{var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var box=document.querySelector('[data-v6-tabs]'); var tabs=[].slice.call(box.querySelectorAll('.tab')); var panels=[].slice.call(box.querySelectorAll('.tabpanel'));
     var rel=tabs.map(function(t,i){return [t.id, t.getAttribute('aria-controls'), panels[i]?panels[i].id:null, panels[i]?panels[i].getAttribute('aria-labelledby'):null]});
