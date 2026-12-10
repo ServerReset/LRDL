@@ -40,12 +40,15 @@
     defined.push(tag);
   }
 
-  define("lrdl-section", (a, kids) => `<section class="section"${attr(a, "id") ? ` id="${esc(attr(a, "id"))}"` : ""}>`
+  define("lrdl-section", (a, kids) => {
+    const lv = Math.min(6, Math.max(1, Number(attr(a, "level")) || 2));
+    return `<section class="section"${attr(a, "id") ? ` id="${esc(attr(a, "id"))}"` : ""}>`
     + `<div class="wrap stack">`
     + `<div class="section-head">${attr(a, "eyebrow") ? `<span class="kicker">${esc(attr(a, "eyebrow"))}</span>` : ""}`
-    + `${attr(a, "title") ? `<h2 class="h2">${rich(attr(a, "title"))}</h2>` : ""}`
+    + `${attr(a, "title") ? `<h${lv} class="h${lv}">${rich(attr(a, "title"))}</h${lv}>` : ""}`
     + `${attr(a, "lead") ? `<p class="lead">${esc(attr(a, "lead"))}</p>` : ""}</div>`
-    + `${kids}</div></section>`);
+    + `${kids}</div></section>`;
+  });
   define("lrdl-stack", (a, kids) => `<div class="stack${has(a, "tight") ? " tight" : ""}">${kids}</div>`);
   define("lrdl-cluster", (a, kids) => `<div class="cluster">${kids}</div>`);
   define("lrdl-grid", (a, kids) => `<div class="grid">${kids}</div>`);
@@ -70,6 +73,22 @@
   define("lrdl-code", (a, kids) => `<div class="code"><pre><code>${attr(a, "text") ? esc(attr(a, "text")) : kids}</code></pre></div>`);
   define("lrdl-footer", (a) => `<footer class="footer wrap"><b>${esc(attr(a, "brand"))}</b><span class="meta">${esc(attr(a, "note"))}</span>`
     + `<nav aria-label="Footer">${pairs(attr(a, "links")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav></footer>`);
+
+  define("lrdl-input", (a, kids) => `<label class="field"><span>${esc(attr(a, "label", "Text"))}</span>`
+    + (a.innerHTML.trim() ? kids : `<input class="input" type="${esc(attr(a, "type", "text"))}" name="${esc(attr(a, "name"))}" placeholder="${esc(attr(a, "placeholder"))}"${has(a, "required") ? " required" : ""}>`)
+    + `</label>`);
+  define("lrdl-textarea", (a) => `<label class="field"><span>${esc(attr(a, "label", "Text"))}</span>`
+    + `<textarea rows="${Number(attr(a, "rows")) || 4}" placeholder="${esc(attr(a, "placeholder"))}">${esc(attr(a, "value"))}</textarea></label>`);
+  define("lrdl-switch", (a) => `<label class="switch"><input type="checkbox"${has(a, "checked") ? " checked" : ""}>`
+    + `<span class="switch-track" aria-hidden="true"></span>${esc(attr(a, "text"))}</label>`);
+  define("lrdl-check", (a) => `<label class="check"><input type="checkbox"${has(a, "checked") ? " checked" : ""}>${esc(attr(a, "text"))}</label>`);
+  define("lrdl-alert", (a) => `<div class="alert${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}" role="status">`
+    + `${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}<span>${esc(attr(a, "text"))}</span></div>`);
+  define("lrdl-table", (a) => `<div class="table-wrap"><table class="table"><thead><tr>`
+    + list(attr(a, "head")).map((h) => `<th>${esc(h)}</th>`).join("") + `</tr></thead><tbody>`
+    + pairs(attr(a, "rows")).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")
+    + `</tbody></table></div>`);
+  define("lrdl-avatar", (a) => `<span class="avatar" title="${esc(attr(a, "name"))}">${esc((attr(a, "name") || "?").slice(0, 1).toUpperCase())}</span>`);
 
   define("lrdl-bar", (a) => {
     const brand = attr(a, "brand", "");
