@@ -117,6 +117,41 @@
     + `<select class="select-native" name="${esc(attr(a, "name"))}">${pairs(attr(a, "options")).map((r) => `<option value="${esc(r[0])}">${esc(r[1] || r[0])}</option>`).join("")}</select></label>`);
   define("lrdl-searchbar", (a) => `<form class="searchbar" role="search"><input class="input" type="search" placeholder="${esc(attr(a, "placeholder", "Search…"))}" aria-label="${esc(attr(a, "label", "Search"))}"><button class="btn" type="submit">${esc(attr(a, "text", "Search"))}</button></form>`);
 
+  define("lrdl-hero", (a, kids) => `<section class="hero"${attr(a, "id") ? ` id="${esc(attr(a, "id"))}"` : ""}><div class="wrap stack">`
+    + (attr(a, "eyebrow") ? `<p class="masthead"><span class="masthead-dot" aria-hidden="true"></span>${esc(attr(a, "eyebrow"))}</p>` : "")
+    + `<h1 class="h1 display">${rich(attr(a, "display") || attr(a, "title"))}</h1>`
+    + (attr(a, "lead") ? `<p class="lead lede">${esc(attr(a, "lead"))}</p>` : "")
+    + (kids ? `<div class="cluster">${kids}</div>` : "")
+    + `</div></section>`);
+  define("lrdl-shelf", (a, kids) => `<div class="shelf" role="region" aria-label="${esc(attr(a, "label", "Shelf"))}" tabindex="0">${kids}</div>`);
+  define("lrdl-figure", (a) => `<figure class="figure" style="--ar:${esc(attr(a, "ratio", "16 / 9"))};--tint:${esc(attr(a, "tint", "var(--mint)"))}">`
+    + `<div class="frame" aria-hidden="true"></div><figcaption>${esc(attr(a, "caption"))}</figcaption></figure>`);
+  define("lrdl-pricing", (a) => `<div class="pricing"><b>${esc(attr(a, "title", "Pro"))}</b>`
+    + `<div class="price">${esc(attr(a, "price", "$9"))} <small>${esc(attr(a, "per", "/ month"))}</small></div>`
+    + `<ul>${list(attr(a, "features")).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+    + `<a class="btn" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "button", "Choose"))}</a></div>`);
+  define("lrdl-feature", (a) => `<div class="feature"><span class="ico" aria-hidden="true">${esc(attr(a, "icon", "✦"))}</span>`
+    + `<b class="h3">${esc(attr(a, "title"))}</b><p>${esc(attr(a, "text"))}</p></div>`);
+  define("lrdl-profile", (a) => `<div class="profile"><lrdl-avatar name="${esc(attr(a, "name"))}"></lrdl-avatar>`
+    + `<div><b>${esc(attr(a, "name"))}</b><span>${esc(attr(a, "note"))}</span></div></div>`);
+  define("lrdl-newsletter", (a) => `<div class="newsletter"><b>${esc(attr(a, "title", "Stay in the loop"))}</b>`
+    + `<p>${esc(attr(a, "text"))}</p><div class="cluster"><lrdl-input label="Email" name="email" type="email"></lrdl-input>`
+    + `<lrdl-btn text="${esc(attr(a, "button", "Subscribe"))}"></lrdl-btn></div></div>`);
+  define("lrdl-signin", (a) => `<div class="signin"><b>${esc(attr(a, "title", "Sign in"))}</b><p>${esc(attr(a, "text"))}</p>`
+    + `<lrdl-input label="Email" name="email" type="email"></lrdl-input><lrdl-input label="Password" name="password" type="password"></lrdl-input>`
+    + `<lrdl-btn text="${esc(attr(a, "button", "Continue"))}"></lrdl-btn></div>`);
+  define("lrdl-team", (a) => `<div class="team">${pairs(attr(a, "items")).map((r) => `<div class="member">`
+    + `<lrdl-avatar name="${esc(r[0])}"></lrdl-avatar><b>${esc(r[0])}</b><span>${esc(r[1] || "")}</span></div>`).join("")}</div>`);
+  define("lrdl-testimonial", (a) => `<blockquote class="testimonial">${esc(attr(a, "text"))}`
+    + `<footer><lrdl-avatar name="${esc(attr(a, "name"))}"></lrdl-avatar>${esc(attr(a, "name"))} · ${esc(attr(a, "note"))}</footer></blockquote>`);
+  define("lrdl-contact", (a) => `<div class="contact"><lrdl-input label="Name" name="name"></lrdl-input>`
+    + `<lrdl-input label="Email" name="email" type="email"></lrdl-input><lrdl-textarea label="Message" rows="3"></lrdl-textarea>`
+    + `<lrdl-btn text="${esc(attr(a, "button", "Send"))}"></lrdl-btn></div>`);
+  define("lrdl-statuspage", (a) => `<div class="statuspage">${pairs(attr(a, "items")).map((r) => `<div class="status-row"${r[1] === "down" ? ' data-state="down"' : ""}>`
+    + `<i aria-hidden="true"></i><b>${esc(r[0])}</b><span>${esc(r[1] || "up")}</span></div>`).join("")}</div>`);
+  define("lrdl-changelog", (a) => `<div class="changelog">${pairs(attr(a, "items")).map((r) => `<div class="change">`
+    + `<time>${esc(r[0])}</time><b>${esc(r[1])}</b>${r[2] ? `<p>${esc(r[2])}</p>` : ""}</div>`).join("")}</div>`);
+
   define("lrdl-tabs", (a, kids) => `<div class="tabs" data-v6-tabs>
     <div class="tablist" role="tablist" aria-label="${esc(attr(a, "label", "Tabs"))}">`
       + pairs(attr(a, "items")).map((r, i) => `<button class="tab" type="button" role="tab" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>${esc(r[0])}</button>`).join("")
