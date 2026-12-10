@@ -90,6 +90,36 @@
     + `</tbody></table></div>`);
   define("lrdl-avatar", (a) => `<span class="avatar" title="${esc(attr(a, "name"))}">${esc((attr(a, "name") || "?").slice(0, 1).toUpperCase())}</span>`);
 
+  define("lrdl-otp", (a) => `<div class="otp" role="group" aria-label="${esc(attr(a, "label", "One-time code"))}">${Array.from({ length: Number(attr(a, "length")) || 6 }, (_, i) => `<input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit ${i + 1}">`).join("")}</div>`);
+  define("lrdl-stepper", (a) => `<div class="stepper"><button type="button" data-step="-1" aria-label="Less">&minus;</button>`
+    + `<input type="number" value="${Number(attr(a, "value")) || 1}" min="0" max="99" aria-label="${esc(attr(a, "label", "Count"))}">`
+    + `<button type="button" data-step="1" aria-label="More">+</button></div>`);
+  define("lrdl-countdown", (a) => `<time class="countdown" data-countdown="${esc(attr(a, "to"))}">–</time>`);
+  define("lrdl-heat", (a) => {
+    const vals = String(attr(a, "values")).split(",").map(Number).filter((n) => !isNaN(n));
+    const max = Math.max(1, ...vals);
+    return `<div class="heat" role="img" style="--cols:${Number(attr(a, "cols")) || 12}" aria-label="${esc(attr(a, "label", "Heatmap"))}">`
+      + vals.map((v) => `<i style="--v:${(v / max).toFixed(2)}"></i>`).join("") + `</div>`;
+  });
+  define("lrdl-diff", (a) => `<div class="diff">${String(attr(a, "lines")).split(";").filter(Boolean).map((l) => {
+    const kind = l[0] === "+" ? "add" : l[0] === "-" ? "del" : "ctx";
+    return `<span class="${kind}">${esc(l.trim())}</span>`;
+  }).join("")}</div>`);
+  define("lrdl-tree", (a) => `<div class="tree">${pairs(attr(a, "items")).map((r) => `<div style="--d:${Number(r[0]) || 0}"><b>${esc(r[1] || r[0])}</b></div>`).join("")}</div>`);
+  define("lrdl-terminal", (a) => `<div class="terminal"><header aria-hidden="true"><i></i><i></i><i></i></header><pre>${esc(attr(a, "text"))}</pre></div>`);
+  define("lrdl-log", (a) => `<div class="log">${pairs(attr(a, "items")).map((r) => `<div class="${esc(r[0])}"><span class="lvl">${esc(r[0])}</span><span>${esc(r[1] || "")}</span></div>`).join("")}</div>`);
+  define("lrdl-kv", (a) => `<dl class="kv">${pairs(attr(a, "items")).map((r) => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1] || "")}</dd></div>`).join("")}</dl>`);
+  define("lrdl-progresslist", (a) => `<div class="progresslist">${pairs(attr(a, "items")).map((r) => `<div class="plrow"><div class="plrow-head"><span>${esc(r[0])}</span><span>${Number(r[1]) || 0}%</span></div><lrdl-progress value="${Number(r[1]) || 0}" label="${esc(r[0])}"></lrdl-progress></div>`).join("")}</div>`);
+  define("lrdl-filelist", (a) => `<div class="filelist">${pairs(attr(a, "items")).map((r) => `<div class="file-row"><span class="file-ico" aria-hidden="true">${esc((r[2] || "file").slice(0, 4))}</span><span>${esc(r[0])}</span><small>${esc(r[1] || "")}</small></div>`).join("")}</div>`);
+  define("lrdl-dropzone", (a) => `<label class="dropzone"><input type="file"${has(a, "multiple") ? " multiple" : ""}><b>${esc(attr(a, "title", "Drop a file"))}</b><span>${esc(attr(a, "text", "or click to choose"))}</span></label>`);
+  define("lrdl-lightbox", (a) => {
+    const id = attr(a, "id") || "v6-lb-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" data-open-dialog="${esc(id)}">${esc(attr(a, "text", "Open the image"))}</button>`
+      + `<dialog class="lightbox" id="${esc(id)}" aria-label="${esc(attr(a, "title", "Image"))}">`
+      + `<div class="lb-frame" aria-hidden="true">${esc(attr(a, "mark", "✦"))}</div>`
+      + `<div class="lb-cap"><span>${esc(attr(a, "caption"))}</span><button class="btn ghost" type="button" data-close-drawer>Close</button></div></dialog>`;
+  });
+
   define("lrdl-aspect", (a, kids) => `<div class="aspect" style="--ar:${esc(attr(a, "ratio", "16 / 9"))};--tint:${esc(attr(a, "tint", "var(--sky)"))}">${kids}</div>`);
   define("lrdl-columns", (a, kids) => `<div class="columns" style="--cols:${Number(attr(a, "cols")) || 2}">${kids}</div>`);
   define("lrdl-sticky", (a, kids) => `<div class="sticky" style="--top:${esc(attr(a, "top", "16px"))}">${kids}</div>`);
@@ -358,6 +388,29 @@
     const to = e.key === "ArrowRight" ? (i === last ? 0 : i + 1) : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1) : e.key === "Home" ? 0 : last;
     e.preventDefault(); tabs[to].click(); tabs[to].focus();
   });
+  // codes, counts and the little clock
+  document.addEventListener("input", (e) => {
+    const o = e.target.closest && e.target.closest(".otp");
+    if (!o) return;
+    const cells = [...o.querySelectorAll("input")];
+    const i = cells.indexOf(e.target);
+    e.target.value = (e.target.value.match(/\d/) || [""])[0];
+    if (e.target.value && i < cells.length - 1) cells[i + 1].focus();
+    if (cells.every((c) => c.value)) o.dispatchEvent(new CustomEvent("otp:complete", { bubbles: true, detail: cells.map((c) => c.value).join("") }));
+  });
+  document.addEventListener("click", (e) => {
+    const st = e.target.closest && e.target.closest(".stepper [data-step]");
+    if (st) { const inp = st.parentElement.querySelector("input"); const n = (Number(inp.value) || 0) + Number(st.dataset.step); inp.value = Math.max(Number(inp.min) || 0, Math.min(Number(inp.max) || 99, n)); }
+  });
+  const tickClock = () => document.querySelectorAll("[data-countdown]").forEach((el) => {
+    const to = new Date(el.getAttribute("data-countdown").replace(" ", "T")).getTime();
+    const left = Math.max(0, to - Date.now());
+    const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+    el.textContent = left ? (d ? d + "d " : "") + [h, m, s].map((n) => String(n).padStart(2, "0")).join(":") : "now";
+  });
+  tickClock();
+  setInterval(tickClock, 1000);
+
   // theme and palette, remembered like the v5 bar does
   const root = document.documentElement;
   try {
