@@ -174,8 +174,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the modal fits', ov.modal === true, ov.modal);
 
   await size(320, 700);
-  const small = JSON.parse(await ev(`(function(){var fits=function(s){var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2};var bar=document.querySelector('.bar');var kids=bar?[].every.call(bar.children,function(c){var r=c.getBoundingClientRect();return r.width===0||(r.left>=-1&&r.right<=innerWidth+2)}):null;return JSON.stringify({bar:fits('.bar'),kids:kids})})()`));
+  const small = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var fits=function(s){var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2};
+    var bar=document.querySelector('.bar');
+    window.scrollTo(0,100); await w(350);
+    window.scrollTo(0,1200); await w(450);
+    var hidden=bar.getAttribute('data-hidden')==='true';
+    window.scrollTo(0,200); await w(450);
+    var shown=bar.getAttribute('data-hidden')!=='true';
+    var kids=bar?[].every.call(bar.children,function(c){var r=c.getBoundingClientRect();return r.width===0||(r.left>=-1&&r.right<=innerWidth+2)}):null;
+    return JSON.stringify({bar:fits('.bar'),kids:kids,hidden:hidden,shown:shown})})()`));
   P('the bar fits a phone', small.bar === true && small.kids === true, small);
+  P('the bar hides on scroll down and comes back up', small.hidden === true && small.shown === true, small);
 
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);

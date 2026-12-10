@@ -52,7 +52,7 @@
   define("lrdl-stack", (a, kids) => `<div class="stack${has(a, "tight") ? " tight" : ""}">${kids}</div>`);
   define("lrdl-cluster", (a, kids) => `<div class="cluster">${kids}</div>`);
   define("lrdl-grid", (a, kids) => `<div class="grid">${kids}</div>`);
-  define("lrdl-panel", (a, kids) => `<div class="panel">${attr(a, "title") ? `<h3 class="panel-title">${esc(attr(a, "title"))}</h3>` : ""}${attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : ""}${kids}</div>`);
+  define("lrdl-panel", (a, kids) => `<div class="panel${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}">${attr(a, "title") ? `<h3 class="panel-title">${esc(attr(a, "title"))}</h3>` : ""}${attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : ""}${kids}</div>`);
   define("lrdl-btn", (a) => `<a class="btn${has(a, "ghost") ? " ghost" : ""}" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "text"))}</a>`);
   define("lrdl-text", (a, kids) => `<p class="text">${attr(a, "text") ? esc(attr(a, "text")) : kids}</p>`);
   define("lrdl-prose", (a, kids) => `<div class="prose">${kids}</div>`);
@@ -69,7 +69,7 @@
   define("lrdl-stat", (a) => `<div class="stat${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}"><b>${esc(attr(a, "value"))}</b><span>${esc(attr(a, "label"))}</span></div>`);
   define("lrdl-toc", (a) => `<nav class="toc" aria-label="${esc(attr(a, "title", "Contents"))}"><b>${esc(attr(a, "title", "Contents"))}</b><ol>`
     + pairs(attr(a, "items")).map((r) => `<li><a href="${esc(r[1] || "#")}">${esc(r[0])}</a></li>`).join("") + `</ol></nav>`);
-  define("lrdl-callout", (a, kids) => `<div class="callout">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}${attr(a, "text") ? `<span>${esc(attr(a, "text"))}</span>` : ""}${kids}</div>`);
+  define("lrdl-callout", (a, kids) => `<div class="callout${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}${attr(a, "text") ? `<span>${esc(attr(a, "text"))}</span>` : ""}${kids}</div>`);
   define("lrdl-code", (a, kids) => `<div class="code"><pre tabindex="0"><code>${attr(a, "text") ? esc(attr(a, "text")) : kids}</code></pre></div>`);
   define("lrdl-footer", (a) => `<footer class="footer wrap"><b>${esc(attr(a, "brand"))}</b><span class="meta">${esc(attr(a, "note"))}</span>`
     + `<nav aria-label="Footer">${pairs(attr(a, "links")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav></footer>`);

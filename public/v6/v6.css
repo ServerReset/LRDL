@@ -1048,3 +1048,77 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 
 /* on a bright band the pill reads with the band's ink, not the page's */
 .sticker .pill, .banner .pill, .cta .pill, .stat .pill { color: var(--on-bright); border-color: var(--on-bright); }
+
+/* ══ the floating bar as a dock: any edge, carried, hidden, expanded ════ */
+.bar {
+  transition: transform var(--dur-slow) var(--spring), background var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease), backdrop-filter var(--dur) var(--ease);
+  flex-wrap: wrap; justify-content: center;
+  /* left:50% leaves only half the viewport as "available": size to content */
+  width: max-content; height: max-content;
+}
+.bar[data-edge="top"] { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
+.bar[data-edge="left"], .bar[data-edge="right"] {
+  top: 50%; bottom: auto; translate: 0 -50%;
+  flex-direction: column; flex-wrap: nowrap;
+  max-height: calc(100dvh - 20px); overflow-y: auto; scrollbar-width: none;
+}
+.bar[data-edge="left"] { left: calc(10px + env(safe-area-inset-left, 0px)); }
+.bar[data-edge="right"] { right: calc(10px + env(safe-area-inset-right, 0px)); left: auto; }
+.bar[data-edge="left"]::-webkit-scrollbar, .bar[data-edge="right"]::-webkit-scrollbar { display: none; }
+/* out past its own edge */
+.bar[data-hidden="true"] { pointer-events: none; }
+.bar[data-hidden="true"][data-edge="bottom"] { transform: translateY(calc(100% + 26px)); }
+.bar[data-hidden="true"][data-edge="top"] { transform: translateY(calc(-100% - 26px)); }
+.bar[data-hidden="true"][data-edge="left"] { transform: translateX(calc(-100% - 26px)); }
+.bar[data-hidden="true"][data-edge="right"] { transform: translateX(calc(100% + 26px)); }
+/* in hand: it lifts, loses the blur and follows the pointer */
+.bar.is-dragging {
+  transition: none; translate: none; transform: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: color-mix(in srgb, var(--raised) 88%, transparent);
+  box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--ink) 40%, transparent);
+  z-index: 75;
+}
+.bar.is-dragging * { cursor: grabbing !important; }
+.bar-grip { cursor: grab; opacity: 0.55; letter-spacing: 0; }
+.bar-grip:hover { opacity: 1; }
+.bar-more { display: none; }
+@media (max-width: 560px) {
+  .bar[data-expanded="true"] > a { display: inline-flex; }
+  .bar[data-expanded="true"] { max-height: calc(100dvh - 40px); overflow-y: auto; }
+  .bar-more { display: inline-flex; }
+}
+/* the settings pane follows the bar's edge */
+.bar[data-edge="top"] .bar-settings { inset: calc(84px + env(safe-area-inset-top, 0px)) auto auto 0; margin-inline: auto; }
+.bar[data-edge="left"] .bar-settings { inset: auto auto auto calc(84px + env(safe-area-inset-left, 0px)); margin-block: auto; }
+.bar[data-edge="right"] .bar-settings { inset: auto calc(84px + env(safe-area-inset-right, 0px)) auto auto; margin-block: auto; }
+.bar[data-edge="left"] .bar-settings, .bar[data-edge="right"] .bar-settings { width: min(320px, 86vw); }
+
+/* ══ polish: everything answers a pointer ══════════════════════════════ */
+.btn, .chip, .pill, .tab, .car-nav, .pager a, .crumbs a, .menu a, .nav a, .bar a, .bar button {
+  transition: transform var(--dur) var(--spring), background var(--dur) var(--ease),
+              color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.btn:active, .chip:active, .pill:active, .tab:active { transform: scale(0.97); }
+.panel, .card, .pricing, .feature, .integration, .metric, .kpi, .post, .toc, .poll, .file-viewer {
+  transition: transform var(--dur-slow) var(--spring), box-shadow var(--dur-slow) var(--ease);
+}
+.panel:hover, .card:hover, .metric:hover, .kpi:hover, .post:hover {
+  transform: translateY(-2px);
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.sticker { transition: rotate var(--dur-slow) var(--spring), transform var(--dur-slow) var(--spring); }
+.sticker:hover { rotate: 0deg; transform: translateY(-2px); }
+.quote, .pullquote, .testimonial { transition: border-color var(--dur) var(--ease); }
+.quote:hover, .pullquote:hover { border-left-color: var(--ink); }
+
+/* more colour, from the same palette */
+.callout.mint { background: color-mix(in srgb, var(--mint) 32%, var(--raised)); }
+.callout.sun { background: color-mix(in srgb, var(--sun) 32%, var(--raised)); }
+.callout.sky { background: color-mix(in srgb, var(--sky) 30%, var(--raised)); }
+.callout.rust { background: color-mix(in srgb, var(--accent) 22%, var(--raised)); }
+.panel.mint { background: color-mix(in srgb, var(--mint) 16%, var(--raised)); }
+.panel.sun { background: color-mix(in srgb, var(--sun) 18%, var(--raised)); }
+.panel.sky { background: color-mix(in srgb, var(--sky) 16%, var(--raised)); }
+.panel.rust { background: color-mix(in srgb, var(--accent) 14%, var(--raised)); }
