@@ -92,7 +92,7 @@
 
   define("lrdl-tabs", (a, kids) => `<div class="tabs" data-v6-tabs>
     <div class="tablist" role="tablist" aria-label="${esc(attr(a, "label", "Tabs"))}">`
-      + pairs(attr(a, "items")).map((r, i) => `<button class="tab" type="button" role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>${esc(r[0])}</button>`).join("")
+      + pairs(attr(a, "items")).map((r, i) => `<button class="tab" type="button" role="tab" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>${esc(r[0])}</button>`).join("")
       + `</div>${kids}</div>`);
   define("lrdl-tab", (a, kids) => `<div class="tabpanel" role="tabpanel"${has(a, "active") ? "" : " hidden"}>${kids}</div>`);
   define("lrdl-fold", (a, kids) => `<details class="fold"${has(a, "open") ? " open" : ""}><summary>${esc(attr(a, "title") || attr(a, "text"))}</summary><div class="fold-body">${kids}</div></details>`);
@@ -131,6 +131,21 @@
 
   // the runtime: open and close, no framework
   const open = (id) => { const d = document.getElementById(id); if (d && d.showModal) d.showModal(); };
+  // tabs: give each set unique ids, then keep one selected
+  function wireTabs() {
+    document.querySelectorAll("[data-v6-tabs]").forEach((box, n) => {
+      const base = "v6tabs-" + n;
+      const tabs = [...box.querySelectorAll(".tab")], panels = [...box.querySelectorAll(".tabpanel")];
+      tabs.forEach((t, i) => { t.id = base + "-t" + i; t.setAttribute("aria-controls", base + "-p" + i); });
+      panels.forEach((p, i) => {
+        p.id = base + "-p" + i;
+        p.setAttribute("role", "tabpanel");
+        p.setAttribute("aria-labelledby", base + "-t" + i);
+        p.hidden = i !== 0;
+      });
+      if (tabs[0]) { tabs[0].setAttribute("aria-selected", "true"); tabs[0].tabIndex = 0; }
+    });
+  }
   // tabs: one selected, the rest hidden; arrows move between them
   document.addEventListener("click", (e) => {
     const tab = e.target.closest && e.target.closest("[data-v6-tabs] .tab");
@@ -158,6 +173,9 @@
     else if (t.hasAttribute("data-open-dialog")) open(t.getAttribute("data-open-dialog"));
     else { const d = t.closest("dialog"); if (d) d.close(); }
   });
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireTabs, { once: true });
+  else setTimeout(wireTabs, 0);
 
   window.LRDLv6 = { version: "6.0.0", tags: defined };
 })();
