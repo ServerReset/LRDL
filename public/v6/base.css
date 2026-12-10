@@ -3,7 +3,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
-  font: 400 16px/1.6 var(--sans);
+  font: 400 17.5px/1.55 var(--sans);
   text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
 }
 img, svg, video, canvas { max-width: 100%; }

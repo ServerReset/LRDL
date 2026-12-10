@@ -8,16 +8,24 @@
 .section + .section { border-top: var(--line) solid var(--hairline); }
 .section-head { display: grid; gap: var(--s3); max-width: 62ch; margin-bottom: var(--s5); }
 .kicker {
-  display: inline-flex; align-items: center; gap: 10px;
-  font: 800 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--accent-deep);
+  display: inline-flex; align-items: center;
+  font: 800 10.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper);
+  padding: 6px 11px; border-radius: var(--pill);
 }
-.kicker::before { content: ""; width: 24px; height: 2px; background: currentColor; border-radius: 2px; }
-.h1 { font-size: clamp(40px, 7vw, 96px); }
-.h2 { font-size: clamp(28px, 3.6vw, 46px); }
-.h3 { font-size: clamp(18px, 1.6vw, 22px); }
-.h2 em, .h1 em, .display em { font-style: italic; font-weight: 500; font-variation-settings: "SOFT" 100, "WONK" 1; }
-.lead { max-width: 64ch; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.55; color: var(--ink-soft); }
+.h1 {
+  font-weight: 900; line-height: 0.86; letter-spacing: -0.045em;
+  font-size: clamp(44px, min(7.4vw, 8.8cqi), 124px);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+}
+.h2 {
+  font-family: var(--sans); font-weight: 800; line-height: 0.95; letter-spacing: -0.025em;
+  font-size: clamp(38px, min(5.6vw, 6.9cqi), 88px);
+}
+.h3 { font-family: var(--sans); font-weight: 800; font-size: 27px; line-height: 1.05; letter-spacing: -0.01em; }
+.h2 em, .h1 em, .display em { font-style: italic; font-weight: 400; }
+.display em { font-weight: 300; color: var(--accent); }
+.lead { max-width: 58ch; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; color: var(--ink-soft); }
 .text { max-width: 68ch; }
 .text strong { font-weight: 800; }
 .meta { font: 600 12.5px/1.4 var(--mono); color: var(--ink-soft); letter-spacing: 0.02em; }
@@ -272,7 +280,7 @@
 
 /* ══ hero, shelf, figure and the page patterns ══════════════════════════ */
 .hero { padding: clamp(48px, 7vw, 110px) 0 clamp(28px, 4vw, 56px); }
-.hero .display { font-size: clamp(40px, 7vw, 96px); max-width: 18ch; }
+.hero .display { max-width: 16ch; }
 .hero .lede { margin-top: var(--s4); }
 .hero .cluster { margin-top: var(--s5); }
 .masthead { display: inline-flex; align-items: center; gap: 8px; font: 800 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep); }

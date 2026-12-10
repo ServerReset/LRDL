@@ -39,7 +39,7 @@
 
   /* type */
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --sans: "Roboto Flex", "Roboto", system-ui, -apple-system, sans-serif;
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* space */
@@ -47,7 +47,8 @@
 
   /* shape */
   --r1: 8px; --r2: 14px; --r3: 20px; --r4: 28px; --pill: 999px;
-  --line: 1.5px;
+  --line: 2px;
+  --line-3: 3px;
   --shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 12%, transparent);
 
   /* page */
