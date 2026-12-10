@@ -596,6 +596,28 @@
     return pdfEngine;
   }
 
+  // a command list: grouped rows, a kbd hint each, narrowed as you type
+  define("lrdl-commandlist", (a) => {
+    const items = pairs(attr(a, "items"));   // "Group>Label|hint;…"
+    const groups = [];
+    items.forEach((r) => {
+      const [g, label] = String(r[0] || "").split(">").map((x) => x.trim());
+      const name = label === undefined ? "Actions" : g;
+      const text = label === undefined ? g : label;
+      let grp = groups.find((x) => x.name === name);
+      if (!grp) groups.push((grp = { name, rows: [] }));
+      grp.rows.push([text, r[1] || ""]);
+    });
+    return `<div class="v5-cmdlist" data-cmdlist>`
+      + `<input class="v5-cl-input" type="search" placeholder="${esc(attr(a, "placeholder", "Type a command…"))}" aria-label="${esc(attr(a, "label", "Commands"))}">`
+      + `<div class="v5-cl-list" role="listbox" aria-label="${esc(attr(a, "label", "Commands"))}">`
+      + groups.map((g) => `<div class="v5-cl-group"><b>${esc(g.name)}</b>`
+        + g.rows.map(([text, hint]) => `<button class="v5-cl-row" type="button" role="option" aria-selected="false">`
+          + `<span>${esc(text)}</span>${hint ? `<kbd class="kbd">${esc(hint)}</kbd>` : ""}</button>`).join("")
+        + `</div>`).join("")
+      + `<p class="v5-cl-empty" hidden>No matches</p></div></div>`;
+  });
+
   // a filter row with a live count and a clear: the catalog's own filter
   define("lrdl-filterbar", (a) => `<div class="v5-filterbar" data-filterbar data-target="${esc(attr(a, "target", ""))}">`
     + `<input class="v5-fb-input" type="search" placeholder="${esc(attr(a, "placeholder", "Filter…"))}" aria-label="${esc(attr(a, "label", "Filter"))}">`
@@ -1832,6 +1854,32 @@
       tick();
       setInterval(tick, 1000);
     }
+    // command lists: typing narrows rows, a group with no rows goes away
+    document.querySelectorAll("[data-cmdlist]").forEach((box) => {
+      const input = box.querySelector(".v5-cl-input");
+      const rows = [...box.querySelectorAll(".v5-cl-row")];
+      const groups = [...box.querySelectorAll(".v5-cl-group")];
+      const empty = box.querySelector(".v5-cl-empty");
+      if (!input) return;
+      const apply = () => {
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        rows.forEach((r) => {
+          const hit = !q || r.textContent.toLowerCase().includes(q);
+          r.hidden = !hit;
+          if (hit) shown++;
+        });
+        groups.forEach((g) => { g.hidden = ![...g.querySelectorAll(".v5-cl-row")].some((r) => !r.hidden); });
+        if (empty) empty.hidden = shown > 0;
+      };
+      input.addEventListener("input", apply);
+      input.addEventListener("keydown", (e) => { if (e.key === "Escape") { input.value = ""; apply(); } });
+      rows.forEach((r) => r.addEventListener("click", () => {
+        rows.forEach((x) => x.setAttribute("aria-selected", "false"));
+        r.setAttribute("aria-selected", "true");
+      }));
+      apply();
+    });
     // filter bars: narrow a list and say how much is left
     document.querySelectorAll("[data-filterbar]").forEach((bar) => {
       const target = document.querySelector(bar.getAttribute("data-target"));

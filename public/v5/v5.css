@@ -1324,3 +1324,33 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 .v5-fb-count { flex: none; font: 700 10.5px/1 var(--mono); color: var(--ink-soft); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
 .v5-fb-clear { flex: none; min-height: 0; padding: 6px 10px; font-size: 11px; }
 .v5-fb-clear[hidden] { display: none; }
+
+/* ══ a command list ═════════════════════════════════════════════════════ */
+.v5-cmdlist {
+  display: grid; gap: 6px; padding: 10px; min-width: 0;
+  border: var(--line-3) solid var(--ink); border-radius: var(--r2);
+  background: var(--paper-raised, var(--paper)); box-shadow: var(--shadow-s);
+}
+.v5-cl-input {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: var(--line) solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: var(--paper); color: var(--ink); font: 600 13px/1.2 var(--sans); outline: none;
+}
+.v5-cl-input:focus { border-color: var(--ink); }
+.v5-cl-list { display: grid; gap: 2px; max-height: 260px; overflow: auto; }
+.v5-cl-group { display: grid; gap: 2px; }
+.v5-cl-group > b {
+  padding: 8px 8px 4px; font: 800 10px/1 var(--sans);
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+}
+.v5-cl-group[hidden], .v5-cl-row[hidden] { display: none; }
+.v5-cl-row {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  padding: 9px 10px; border: 0; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--ink); text-align: start;
+  font: 600 13px/1.2 var(--sans);
+}
+.v5-cl-row > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v5-cl-row:hover, .v5-cl-row[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.v5-cl-row .kbd { flex: none; }
+.v5-cl-empty { margin: 6px 8px 8px; font: 600 12.5px/1.3 var(--sans); color: var(--ink-soft); }
