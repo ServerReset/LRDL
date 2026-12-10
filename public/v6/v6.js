@@ -90,6 +90,23 @@
     + `</tbody></table></div>`);
   define("lrdl-avatar", (a) => `<span class="avatar" title="${esc(attr(a, "name"))}">${esc((attr(a, "name") || "?").slice(0, 1).toUpperCase())}</span>`);
 
+  define("lrdl-tabs", (a, kids) => `<div class="tabs" data-v6-tabs>
+    <div class="tablist" role="tablist" aria-label="${esc(attr(a, "label", "Tabs"))}">`
+      + pairs(attr(a, "items")).map((r, i) => `<button class="tab" type="button" role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>${esc(r[0])}</button>`).join("")
+      + `</div>${kids}</div>`);
+  define("lrdl-tab", (a, kids) => `<div class="tabpanel" role="tabpanel"${has(a, "active") ? "" : " hidden"}>${kids}</div>`);
+  define("lrdl-fold", (a, kids) => `<details class="fold"${has(a, "open") ? " open" : ""}><summary>${esc(attr(a, "title") || attr(a, "text"))}</summary><div class="fold-body">${kids}</div></details>`);
+  define("lrdl-pullquote", (a) => `<blockquote class="pullquote">${esc(attr(a, "text"))}${attr(a, "cite") ? `<cite>${esc(attr(a, "cite"))}</cite>` : ""}</blockquote>`);
+  define("lrdl-byline", (a) => `<div class="byline"><lrdl-avatar name="${esc(attr(a, "name"))}"></lrdl-avatar><span><b>${esc(attr(a, "name"))}</b> · ${esc(attr(a, "note"))}</span></div>`);
+  define("lrdl-comment", (a) => `<div class="comment"><lrdl-avatar name="${esc(attr(a, "name"))}"></lrdl-avatar><div class="comment-body"><b>${esc(attr(a, "name"))}</b><p>${esc(attr(a, "text"))}</p><time>${esc(attr(a, "when"))}</time></div></div>`);
+  define("lrdl-post", (a) => `<article class="post"><div class="post-media" aria-hidden="true">${esc(attr(a, "mark", "✦"))}</div><div class="post-body">`
+    + `<div class="post-meta"><span>${esc(attr(a, "date"))}</span><span>${esc(attr(a, "read"))}</span></div>`
+    + `<b>${esc(attr(a, "title"))}</b><p>${esc(attr(a, "text"))}</p>`
+    + `${attr(a, "href") ? `<a class="btn" href="${esc(attr(a, "href"))}">${esc(attr(a, "link", "Read"))}</a>` : ""}</div></article>`);
+  define("lrdl-event", (a) => `<div class="event"><div class="event-date"><span>${esc(attr(a, "month"))}</span><b>${esc(attr(a, "day"))}</b></div><div><h3>${esc(attr(a, "title"))}</h3><p>${esc(attr(a, "text"))}</p></div></div>`);
+  define("lrdl-faq", (a) => `<div class="stack tight">${attr(a, "title") ? `<h3 class="h3">${esc(attr(a, "title"))}</h3>` : ""}`
+    + pairs(attr(a, "items")).map((r) => `<lrdl-fold title="${esc(r[0])}"><p>${esc(r[1] || "")}</p></lrdl-fold>`).join("") + `</div>`);
+
   define("lrdl-bar", (a) => {
     const brand = attr(a, "brand", "");
     return `<nav class="bar" aria-label="${esc(attr(a, "label", "Site"))}">`
@@ -114,6 +131,26 @@
 
   // the runtime: open and close, no framework
   const open = (id) => { const d = document.getElementById(id); if (d && d.showModal) d.showModal(); };
+  // tabs: one selected, the rest hidden; arrows move between them
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest && e.target.closest("[data-v6-tabs] .tab");
+    if (tab) {
+      const box = tab.closest("[data-v6-tabs]");
+      const tabs = [...box.querySelectorAll(".tab")], panels = [...box.querySelectorAll(".tabpanel")];
+      const i = tabs.indexOf(tab);
+      tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+      panels.forEach((p, j) => { p.hidden = j !== i; });
+      return;
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    const tab = e.target.closest && e.target.closest("[data-v6-tabs] .tab");
+    if (!tab || !["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    const tabs = [...tab.closest("[data-v6-tabs]").querySelectorAll(".tab")];
+    const i = tabs.indexOf(tab), last = tabs.length - 1;
+    const to = e.key === "ArrowRight" ? (i === last ? 0 : i + 1) : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1) : e.key === "Home" ? 0 : last;
+    e.preventDefault(); tabs[to].click(); tabs[to].focus();
+  });
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-open-drawer], [data-open-dialog], [data-close-drawer]");
     if (!t) return;
