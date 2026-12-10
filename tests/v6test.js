@@ -36,14 +36,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the divider is a line, not a row filler', st.divider && st.divider[1] === 2 && st.divider[0] > 200, st.divider);
   P('data and feedback render', !!st.table && !!st.alert && !!st.avatar, { table: st.table, alert: st.alert, avatar: st.avatar });
 
-  const tabs = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+  const tabs = JSON.parse(await ev(`(async function(){try{var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var box=document.querySelector('[data-v6-tabs]'); var tabs=[].slice.call(box.querySelectorAll('.tab')); var panels=[].slice.call(box.querySelectorAll('.tabpanel'));
-    var rel=tabs.map(function(t,i){return [t.id, t.getAttribute('aria-controls'), panels[i].id, panels[i].getAttribute('aria-labelledby')]});
-    tabs[1].click(); await w(120);
+    var rel=tabs.map(function(t,i){return [t.id, t.getAttribute('aria-controls'), panels[i]?panels[i].id:null, panels[i]?panels[i].getAttribute('aria-labelledby'):null]});
+    (tabs[1]||tabs[0]).click(); await w(120);
     var after={ sel: tabs.map(function(t){return t.getAttribute('aria-selected')}), vis: panels.filter(function(p){return !p.hidden}).map(function(p){return p.textContent.trim().slice(0,18)}) };
     tabs[0].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})); await w(120);
-    var keys={ sel: tabs.map(function(t){return t.getAttribute('aria-selected')}), focus: document.activeElement===tabs[1] };
-    return JSON.stringify({rel:rel, after:after, keys:keys})})()`));
+    var keys={ sel: tabs.map(function(t){return t.getAttribute('aria-selected')}), focus: document.activeElement===(tabs[1]||tabs[0]) };
+    return JSON.stringify({rel:rel, after:after, keys:keys})}catch(e){return JSON.stringify({err:String(e), tabs:document.querySelectorAll('[data-v6-tabs] .tab').length, panels:document.querySelectorAll('[data-v6-tabs] .tabpanel').length})}})()`));
   const wired = tabs.rel.every(r => r[0] && r[0] === r[3] && r[1] && r[1] === r[2]);
   P('tabs are wired to their panels', wired, tabs.rel[0]);
   P('tabs switch on click and arrows', tabs.after.sel.join() === 'false,true' && tabs.keys.sel.join() === 'false,true' && tabs.keys.focus === true, { after: tabs.after, keys: tabs.keys });
