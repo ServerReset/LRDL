@@ -225,6 +225,17 @@
       + `</tbody></table></div><div class="dg-foot"><span>${rows.length} rows</span><span>${head.length} columns</span></div></div>`;
   });
 
+  define("lrdl-container", (a, kids) => `<div class="container" style="--wrap:${esc(attr(a, "width", "1180px"))}">${kids}</div>`);
+  define("lrdl-center", (a, kids) => `<div class="center" style="--max:${esc(attr(a, "max", "64ch"))}">${kids}</div>`);
+  define("lrdl-bleed", (a, kids) => `<div class="bleed">${kids}</div>`);
+  define("lrdl-flow", (a, kids) => `<div class="flow" style="--flow:${esc(attr(a, "gap", "var(--s4)"))}">${kids}</div>`);
+  define("lrdl-switcher", (a, kids) => `<div class="switcher" style="--threshold:${esc(attr(a, "threshold", "18rem"))}">${kids}</div>`);
+  define("lrdl-split", (a, kids) => `<div class="split-lay">${kids}</div>`);
+  define("lrdl-sidebar", (a, kids) => `<div class="sidebar-lay${has(a, "flip") ? " flip" : ""}">${kids}</div>`);
+  define("lrdl-scroller", (a, kids) => `<div class="scroller">${kids}</div>`);
+  define("lrdl-details", (a, kids) => `<details class="details-native"><summary>${esc(attr(a, "title") || attr(a, "text"))}</summary><div class="answer">${kids}</div></details>`);
+  define("lrdl-dl", (a) => `<dl class="dl">${pairs(attr(a, "items")).map((r) => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1] || "")}</dd></div>`).join("")}</dl>`);
+
   define("lrdl-hero", (a, kids) => `<section class="hero"${attr(a, "id") ? ` id="${esc(attr(a, "id"))}"` : ""}><div class="wrap stack">`
     + (attr(a, "eyebrow") ? `<p class="masthead"><span class="masthead-dot" aria-hidden="true"></span>${esc(attr(a, "eyebrow"))}</p>` : "")
     + `<h1 class="h1 display">${rich(attr(a, "display") || attr(a, "title"))}</h1>`
