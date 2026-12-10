@@ -71,5 +71,37 @@
   define("lrdl-footer", (a) => `<footer class="footer wrap"><b>${esc(attr(a, "brand"))}</b><span class="meta">${esc(attr(a, "note"))}</span>`
     + `<nav aria-label="Footer">${pairs(attr(a, "links")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav></footer>`);
 
+  define("lrdl-bar", (a) => {
+    const brand = attr(a, "brand", "");
+    return `<nav class="bar" aria-label="${esc(attr(a, "label", "Site"))}">`
+      + (brand ? `<span class="bar-brand">${esc(brand)}</span>` : "")
+      + pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}"${r[2] === "now" ? ' aria-current="page"' : ""}>${esc(r[0])}</a>`).join("")
+      + `<button type="button" data-open-drawer aria-label="${esc(attr(a, "drawerLabel", "Menu"))}" aria-haspopup="dialog">${esc(attr(a, "drawerText", "Menu"))}</button>`
+      + `</nav>`;
+  });
+  define("lrdl-drawer", (a, kids) => `<dialog class="drawer" id="${esc(attr(a, "id") || "v6-drawer")}" aria-label="${esc(attr(a, "title", "Menu"))}">`
+    + `<div class="drawer-head"><b>${esc(attr(a, "title", "Menu"))}</b>`
+    + `<button class="drawer-close" type="button" data-close-drawer aria-label="Close">&times;</button></div>`
+    + `${kids}</dialog>`);
+  define("lrdl-dialog", (a, kids) => {
+    const id = attr(a, "id") || "v6-dialog-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" data-open-dialog="${esc(id)}">${esc(attr(a, "text", "Open"))}</button>`
+      + `<dialog class="dialog" id="${esc(id)}" aria-label="${esc(attr(a, "title", "Dialog"))}">`
+      + (attr(a, "title") ? `<h3 class="h3">${esc(attr(a, "title"))}</h3>` : "")
+      + `${kids}`
+      + `<div class="cluster" style="margin-top:var(--s4)"><form method="dialog"><button class="btn" value="ok">Done</button></form></div>`
+      + `</dialog>`;
+  });
+
+  // the runtime: open and close, no framework
+  const open = (id) => { const d = document.getElementById(id); if (d && d.showModal) d.showModal(); };
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-open-drawer], [data-open-dialog], [data-close-drawer]");
+    if (!t) return;
+    if (t.hasAttribute("data-open-drawer")) open(t.getAttribute("data-drawer") || "v6-drawer");
+    else if (t.hasAttribute("data-open-dialog")) open(t.getAttribute("data-open-dialog"));
+    else { const d = t.closest("dialog"); if (d) d.close(); }
+  });
+
   window.LRDLv6 = { version: "6.0.0", tags: defined };
 })();
