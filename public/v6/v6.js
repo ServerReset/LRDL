@@ -90,6 +90,33 @@
     + `</tbody></table></div>`);
   define("lrdl-avatar", (a) => `<span class="avatar" title="${esc(attr(a, "name"))}">${esc((attr(a, "name") || "?").slice(0, 1).toUpperCase())}</span>`);
 
+  define("lrdl-progress", (a) => {
+    const v = Math.max(0, Math.min(100, Number(attr(a, "value")) || 0));
+    return `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${esc(attr(a, "label", "Progress"))}"><span style="--v:${v}%"></span></div>`;
+  });
+  define("lrdl-rating", (a) => {
+    const n = Number(attr(a, "value")) || 0, max = Number(attr(a, "max")) || 5;
+    return `<div class="rating" role="group" aria-label="${n} of ${max} stars">`
+      + Array.from({ length: max }, (_, i) => `<button type="button" class="${i < n ? "is-on" : ""}" aria-label="${i + 1} star${i ? "s" : ""}">★</button>`).join("") + `</div>`;
+  });
+  define("lrdl-spark", (a) => {
+    const vals = String(attr(a, "values")).split(",").map(Number).filter((n) => !isNaN(n));
+    const max = Math.max(1, ...vals);
+    const pts = vals.map((v, i) => `${(i / Math.max(1, vals.length - 1) * 100).toFixed(1)},${(40 - (v / max) * 36).toFixed(1)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="${esc(attr(a, "label", "Trend"))}"><polyline points="${pts}"/></svg>`;
+  });
+  define("lrdl-bars", (a) => {
+    const vals = String(attr(a, "values")).split(",").map(Number).filter((n) => !isNaN(n));
+    const max = Math.max(1, ...vals);
+    return `<div class="bars" role="img" aria-label="${esc(attr(a, "label", "Bars"))}">` + vals.map((v) => `<i style="--v:${(v / max).toFixed(2)}"></i>`).join("") + `</div>`;
+  });
+  define("lrdl-skeleton", (a) => `<div class="skeleton" style="width:${esc(attr(a, "width", "100%"))}" aria-hidden="true"></div>`);
+  define("lrdl-avatars", (a) => `<span class="avatar-group">${list(attr(a, "names")).map((n) => `<lrdl-avatar name="${esc(n)}"></lrdl-avatar>`).join("")}</span>`);
+  define("lrdl-toast", (a) => `<div class="toast${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}" role="status">${esc(attr(a, "text"))}</div>`);
+  define("lrdl-select", (a) => `<label class="field"><span>${esc(attr(a, "label", "Choose"))}</span>`
+    + `<select class="select-native" name="${esc(attr(a, "name"))}">${pairs(attr(a, "options")).map((r) => `<option value="${esc(r[0])}">${esc(r[1] || r[0])}</option>`).join("")}</select></label>`);
+  define("lrdl-searchbar", (a) => `<form class="searchbar" role="search"><input class="input" type="search" placeholder="${esc(attr(a, "placeholder", "Search…"))}" aria-label="${esc(attr(a, "label", "Search"))}"><button class="btn" type="submit">${esc(attr(a, "text", "Search"))}</button></form>`);
+
   define("lrdl-tabs", (a, kids) => `<div class="tabs" data-v6-tabs>
     <div class="tablist" role="tablist" aria-label="${esc(attr(a, "label", "Tabs"))}">`
       + pairs(attr(a, "items")).map((r, i) => `<button class="tab" type="button" role="tab" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>${esc(r[0])}</button>`).join("")
