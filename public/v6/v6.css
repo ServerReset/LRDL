@@ -43,10 +43,10 @@
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 11px 18px;
+  min-height: 44px; padding: 12px 20px;
   border: var(--line) solid var(--ink); border-radius: var(--pill);
   background: var(--ink); color: var(--paper); cursor: pointer;
-  font: 700 14px/1 var(--sans); text-decoration: none;
+  font: 700 14.5px/1 var(--sans); text-decoration: none;
   transition: transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
 }
 .btn:hover { transform: translateY(-2px); box-shadow: 4px 4px 0 color-mix(in srgb, var(--ink) 18%, transparent); }
@@ -99,8 +99,8 @@
 .toc a:hover { color: var(--accent-deep); text-decoration: underline; }
 
 .callout {
-  border: var(--line) solid var(--ink); border-radius: var(--r2); padding: var(--s4) var(--s5);
-  background: color-mix(in srgb, var(--sun) 26%, var(--raised)); max-width: 64ch;
+  border: var(--line-3) solid var(--ink); border-radius: var(--r3); padding: var(--s4) var(--s5);
+  background: color-mix(in srgb, var(--sun) 55%, var(--raised)); max-width: 64ch;
 }
 .callout b { display: block; margin-bottom: 6px; }
 
@@ -188,8 +188,8 @@
 
 /* ══ feedback ═══════════════════════════════════════════════════════════ */
 .alert {
-  display: flex; gap: 10px; align-items: start;
-  padding: 12px 14px; border-radius: var(--r1);
+  display: flex; gap: 12px; align-items: start;
+  padding: 13px 16px; border-radius: var(--r2);
   border: var(--line) solid var(--ink);
   background: color-mix(in srgb, var(--sun) 30%, var(--raised));
   max-width: 100%; overflow-wrap: anywhere;
@@ -206,7 +206,7 @@
   font: 800 10.5px/1.2 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; }
 .avatar {
   width: 34px; height: 34px; flex: none; border-radius: 50%;
-  display: inline-grid; place-items: center; overflow: hidden;
+  display: inline-grid; place-items: center; overflow: hidden; font-size: 15px;
   border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright);
   font: 800 13px/1 var(--serif);
 }
