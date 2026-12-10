@@ -985,7 +985,7 @@
     }
     const text = new TextDecoder().decode(buf);
     const nums = [];
-    const re = /vertex\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)/g;
+    const re = /vertex\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
     let m;
     while ((m = re.exec(text))) nums.push(+m[1], +m[2], +m[3]);
     return new Float32Array(nums);
