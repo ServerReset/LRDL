@@ -640,9 +640,12 @@
 
   define("lrdl-bar", (a) => {
     const brand = attr(a, "brand", "");
-    return `<nav class="bar" aria-label="${esc(attr(a, "label", "Site"))}">`
+    const items = pairs(attr(a, "items"));
+    return `<nav class="bar" data-v6-dock aria-label="${esc(attr(a, "label", "Site"))}">`
+      + `<button class="bar-grip" type="button" data-bar-grip aria-label="Move the bar" title="Drag the bar to another edge">⠿</button>`
       + (brand ? `<span class="bar-brand">${esc(brand)}</span>` : "")
-      + pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}"${r[2] === "now" ? ' aria-current="page"' : ""}>${esc(r[0])}</a>`).join("")
+      + items.map((r) => `<a href="${esc(r[1] || "#")}"${r[2] === "now" ? ' aria-current="page"' : ""}>${esc(r[0])}</a>`).join("")
+      + (items.length ? `<button class="bar-more" type="button" data-bar-more aria-expanded="false" aria-label="More links">•••</button>` : "")
       + `<button type="button" data-open-drawer aria-label="${esc(attr(a, "drawerLabel", "Menu"))}" aria-haspopup="dialog">${esc(attr(a, "drawerText", "Menu"))}</button>`
       + `<button type="button" data-open-settings aria-label="Settings" aria-haspopup="dialog">&#9881;</button>`
       + `<div class="bar-settings" id="v6-settings" popover aria-label="Settings">`
@@ -1191,9 +1194,78 @@
   }
   function wireBits(root = document) { wireMarquee(root); wireFolds(root); wireFilters(root); wireCmd(root); }
   // one entry point for content that arrives after load
-  function wireAll(root = document) { wireTabs(root); wireCarousels(root); wireGrids(root); wireMedia(root); wireModels(root); wireBits(root); }
+  function wireAll(root = document) { wireDock(); wireTabs(root); wireCarousels(root); wireGrids(root); wireMedia(root); wireModels(root); wireBits(root); }
 
 
+  // ── the floating bar: drag it to any edge, it snaps, hides, stays put ──
+  function wireDock() {
+    document.querySelectorAll("[data-v6-dock]").forEach((bar) => {
+      if (bar.__dock) return;
+      bar.__dock = true;
+      const setEdge = (edge) => {
+        bar.dataset.edge = edge;
+        try { localStorage.setItem("v6-bar-edge", edge); } catch (_) {}
+      };
+      try { const e = localStorage.getItem("v6-bar-edge"); if (e) bar.dataset.edge = e; } catch (_) {}
+      if (!bar.dataset.edge) bar.dataset.edge = "bottom";
+
+      // the grip carries it, the drop picks the nearest edge
+      const grip = bar.querySelector("[data-bar-grip]");
+      if (grip) {
+        let drag = null;
+        grip.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          const r = bar.getBoundingClientRect();
+          drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+          grip.setPointerCapture(e.pointerId);
+          bar.classList.add("is-dragging");
+          bar.style.left = r.left + "px";
+          bar.style.top = r.top + "px";
+          bar.style.bottom = "auto";
+        });
+        grip.addEventListener("pointermove", (e) => {
+          if (!drag) return;
+          const r = bar.getBoundingClientRect();
+          bar.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, e.clientX - drag.dx)) + "px";
+          bar.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, e.clientY - drag.dy)) + "px";
+        });
+        const drop = () => {
+          if (!drag) return;
+          drag = null;
+          const r = bar.getBoundingClientRect();
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          const d = { left: cx, right: innerWidth - cx, top: cy, bottom: innerHeight - cy };
+          setEdge(Object.keys(d).sort((x, y) => d[x] - d[y])[0]);
+          bar.classList.remove("is-dragging");
+          bar.style.left = bar.style.top = bar.style.bottom = "";
+        };
+        grip.addEventListener("pointerup", drop);
+        grip.addEventListener("pointercancel", drop);
+      }
+
+      // down the page it steps aside; up it comes back
+      let last = scrollY;
+      const show = () => bar.removeAttribute("data-hidden");
+      const hide = () => {
+        if (bar.getAttribute("data-expanded") === "true" || bar.classList.contains("is-dragging") || document.querySelector("dialog[open]")) return;
+        bar.setAttribute("data-hidden", "true");
+      };
+      addEventListener("scroll", () => {
+        const y = scrollY, dy = y - last; last = y;
+        if (y < 120) return show();
+        if (dy > 10) hide();
+        else if (dy < -10) show();
+      }, { passive: true });
+
+      // the links fold out in place (they are hidden on a phone otherwise)
+      const more = bar.querySelector("[data-bar-more]");
+      if (more) more.addEventListener("click", () => {
+        const on = bar.getAttribute("data-expanded") !== "true";
+        bar.setAttribute("data-expanded", String(on));
+        more.setAttribute("aria-expanded", String(on));
+      });
+    });
+  }
   // little buttons: to the top, dismiss a snackbar, fill the reading progress
   document.addEventListener("click", (e) => {
     const top = e.target.closest && e.target.closest("[data-to-top]");
