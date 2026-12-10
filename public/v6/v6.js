@@ -858,7 +858,8 @@
     document.head.appendChild(el);
   });
   let pdfLib = null, lottieLib = null;
-  const loadPdf = () => (pdfLib = pdfLib || loadScript("/lrdl/vendor/pdfjs/pdf.min.js", () => window.pdfjsLib))
+  // the vendored pdf.js is the ESM build (renamed .js): import it, never a script tag
+  const loadPdf = () => (pdfLib = pdfLib || import("/lrdl/vendor/pdfjs/pdf.min.js"))
     .then((lib) => { lib.GlobalWorkerOptions.workerSrc = "/lrdl/vendor/pdfjs/pdf.worker.min.js"; return lib; });
   const loadLottie = () => (lottieLib = lottieLib || loadScript("/lrdl/vendor/lottie/lottie_light.min.js", () => window.lottie));
 
@@ -872,7 +873,7 @@
     + `<button class="pdf-btn" type="button" data-pdf-in aria-label="Zoom in">+</button>`
     + `<a class="pdf-btn" href="${esc(attr(a, "src"))}" download aria-label="Download">&#8595;</a>`
     + `</div></div>`
-    + `<div class="pdf-stage" data-pdf-stage><canvas data-pdf-canvas role="img" aria-label="${esc(attr(a, "title", "PDF"))}"></canvas>`
+    + `<div class="pdf-stage" data-pdf-stage tabindex="0" role="region" aria-label="${esc(attr(a, "title", "PDF"))} pages"><canvas data-pdf-canvas role="img" aria-label="${esc(attr(a, "title", "PDF"))}"></canvas>`
     + `<p class="pdf-note" data-pdf-note>Loading PDF…</p></div></figure>`);
 
   define("lrdl-lottie", (a) => `<div class="lottie" data-lottie data-src="${esc(attr(a, "src"))}" style="--size:${esc(attr(a, "size", "96px"))}" role="img" aria-label="${esc(attr(a, "label", "Animation"))}"></div>`);

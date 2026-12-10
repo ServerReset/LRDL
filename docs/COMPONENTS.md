@@ -1,3 +1,9 @@
+> **v6 is the current layer.** This file describes the v5-era factory API
+> (`window.DS.UI`). In v6 a page is plain tags - `<lrdl-panel>`, not
+> `UI.panel()` - with one import. Read [`V6.md`](V6.md) for the tag set,
+> the standard attributes, islands and the page recipe; this file stays as the
+> reference for what each component is.
+
 # Components
 
 Everything on a page is an LRDL component. Build pages by placing components,
