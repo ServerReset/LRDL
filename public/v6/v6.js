@@ -198,6 +198,49 @@
     + `<select class="select-native" name="${esc(attr(a, "name"))}">${pairs(attr(a, "options")).map((r) => `<option value="${esc(r[0])}">${esc(r[1] || r[0])}</option>`).join("")}</select></label>`);
   define("lrdl-searchbar", (a) => `<form class="searchbar" role="search"><input class="input" type="search" placeholder="${esc(attr(a, "placeholder", "Search…"))}" aria-label="${esc(attr(a, "label", "Search"))}"><button class="btn" type="submit">${esc(attr(a, "text", "Search"))}</button></form>`);
 
+  define("lrdl-slider", (a) => {
+    const v = Number(attr(a, "value")) || 40, min = Number(attr(a, "min")) || 0, max = Number(attr(a, "max")) || 100;
+    const pct = ((v - min) / Math.max(1, max - min) * 100).toFixed(1);
+    return `<label class="slider-field"><span class="slider-head"><b>${esc(attr(a, "label", "Value"))}</b><span data-slider-out>${v}</span></span>`
+      + `<input class="slider" type="range" min="${min}" max="${max}" value="${v}" style="--p:${pct}%" aria-label="${esc(attr(a, "label", "Value"))}"></label>`;
+  });
+  define("lrdl-segmented", (a) => {
+    const items = pairs(attr(a, "items"));
+    const on = items.findIndex((r) => r[1] === "on");
+    return `<div class="segmented" role="group" aria-label="${esc(attr(a, "label", "Options"))}">`
+      + items.map((r, i) => `<button type="button" aria-pressed="${i === (on < 0 ? 0 : on)}">${esc(r[0])}</button>`).join("") + `</div>`;
+  });
+  define("lrdl-radio", (a) => `<label class="radio"><input type="radio" name="${esc(attr(a, "name", "choice"))}"${has(a, "checked") ? " checked" : ""}>${esc(attr(a, "label"))}</label>`);
+  define("lrdl-chart", (a) => {
+    const vals = String(attr(a, "values") || "3,6,4,8,5,9,7").split(",").map(Number).filter((n) => !isNaN(n));
+    const max = Math.max(1, ...vals);
+    const line = attr(a, "kind") === "line";
+    const bw = 100 / vals.length;
+    const pts = vals.map((v, i) => `${(i * bw + bw / 2).toFixed(2)},${(40 - (v / max) * 34).toFixed(2)}`).join(" ");
+    return `<svg class="chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="${esc(attr(a, "label", "Chart"))}">`
+      + (line ? `<polyline points="${pts}"/>`
+        : vals.map((v, i) => `<rect x="${(i * bw + 0.5).toFixed(2)}" y="${(40 - (v / max) * 36).toFixed(2)}" width="${(bw - 1).toFixed(2)}" height="${((v / max) * 36).toFixed(2)}" rx="0.5"/>`).join(""))
+      + `</svg>`;
+  });
+  define("lrdl-counter", (a) => `<span class="counter">${Number(attr(a, "value")) || 0}<small>${esc(attr(a, "label"))}</small></span>`);
+  define("lrdl-like", (a) => `<button class="like" type="button" aria-pressed="false" data-like>`
+    + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 7a4 4 0 0 1 7 3.7C19 15.6 12 20 12 20z"/></svg>`
+    + `<span data-like-n>${Number(attr(a, "count")) || 0}</span></button>`);
+  define("lrdl-swatches", (a) => `<div class="swatches" role="group" aria-label="Colours">`
+    + list(attr(a, "colors")).map((c) => `<button class="swatch" type="button" style="--c:${esc(c)}" data-copy="${esc(c)}" aria-label="${esc(c)}"></button>`).join("")
+    + (attr(a, "note") ? `<span class="swatches-note">${esc(attr(a, "note"))}</span>` : "") + `</div>`);
+  define("lrdl-photo", (a) => `<figure class="photo" style="--tint:${esc(attr(a, "tint", "var(--mint)"))}">`
+    + (attr(a, "src") ? `<img src="${esc(attr(a, "src"))}" alt="${esc(attr(a, "alt"))}" loading="lazy">` : "")
+    + (attr(a, "label") ? `<figcaption>${esc(attr(a, "label"))}${attr(a, "meta") ? ` - ${esc(attr(a, "meta"))}` : ""}</figcaption>` : "")
+    + `</figure>`);
+  define("lrdl-audio", (a) => `<div class="player-audio"><button type="button" data-audio-toggle aria-label="Play">&#9654;</button>`
+    + `<audio src="${esc(attr(a, "src"))}" preload="metadata"></audio><input type="range" min="0" max="1000" value="0" aria-label="Seek">`
+    + `<span class="time">${esc(attr(a, "time", "0:00"))}</span></div>`);
+  define("lrdl-player", (a) => `<div class="player-media"><div class="pm-top"><span class="pm-art" aria-hidden="true"></span>`
+    + `<div><b>${esc(attr(a, "title"))}</b><br><small>${esc(attr(a, "artist"))}</small></div></div>`
+    + `<div class="pm-bar" style="--p:${esc(attr(a, "progress", "32%"))}"><i></i></div></div>`);
+  define("lrdl-video", (a) => `<video class="video" controls playsinline preload="metadata"${attr(a, "poster") ? ` poster="${esc(attr(a, "poster"))}"` : ""} src="${esc(attr(a, "src"))}"></video>`);
+
   define("lrdl-donut", (a) => {
     const v = Math.max(0, Math.min(100, Number(attr(a, "value")) || 0));
     const R = 38, C = 2 * Math.PI * R;
@@ -398,6 +441,34 @@
     const i = tabs.indexOf(tab), last = tabs.length - 1;
     const to = e.key === "ArrowRight" ? (i === last ? 0 : i + 1) : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1) : e.key === "Home" ? 0 : last;
     e.preventDefault(); tabs[to].click(); tabs[to].focus();
+  });
+  // controls that answer: the slider, the segmented, the like, the audio
+  document.addEventListener("input", (e) => {
+    const sl = e.target.closest && e.target.closest(".slider");
+    if (!sl) return;
+    const pct = ((sl.value - sl.min) / Math.max(1, sl.max - sl.min) * 100).toFixed(1);
+    sl.style.setProperty("--p", pct + "%");
+    const out = sl.parentElement.querySelector("[data-slider-out]");
+    if (out) out.textContent = sl.value;
+  });
+  document.addEventListener("click", (e) => {
+    const seg = e.target.closest && e.target.closest(".segmented button");
+    if (seg) seg.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === seg)));
+    const like = e.target.closest && e.target.closest("[data-like]");
+    if (like) {
+      const on = like.getAttribute("aria-pressed") !== "true";
+      like.setAttribute("aria-pressed", String(on));
+      const n = like.querySelector("[data-like-n]");
+      if (n) n.textContent = String((Number(n.textContent) || 0) + (on ? 1 : -1));
+    }
+    const ab = e.target.closest && e.target.closest("[data-audio-toggle]");
+    if (ab) {
+      const audio = ab.parentElement.querySelector("audio");
+      if (audio) {
+        if (audio.paused) { audio.play().catch(() => {}); ab.innerHTML = "&#10074;&#10074;"; ab.setAttribute("aria-label", "Pause"); }
+        else { audio.pause(); ab.innerHTML = "&#9654;"; ab.setAttribute("aria-label", "Play"); }
+      }
+    }
   });
   // codes, counts and the little clock
   document.addEventListener("input", (e) => {
