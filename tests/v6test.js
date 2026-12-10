@@ -29,12 +29,42 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       bar: m('.bar'), barFits: fits('.bar'), paper: getComputedStyle(document.body).backgroundColor,
       divider: div?[Math.round(div.getBoundingClientRect().width),Math.round(div.getBoundingClientRect().height)]:null,
       table: m('.table-wrap'), alert: m('.alert'), avatar: m('.avatar') })})()`));
-  P('the v6 page mounts', st.v === '6.0.0' && st.tags >= 30, { version: st.v, tags: st.tags });
+  P('the v6 page mounts', st.v === '6.0.0' && st.tags >= 60, { version: st.v, tags: st.tags });
   P('every host upgraded', st.unup === 0, st.unup);
   P('the paper is the palette', st.paper === 'rgb(251, 246, 236)', st.paper);
   P('the bar fits', st.barFits === true, st.bar);
   P('the divider is a line, not a row filler', st.divider && st.divider[1] === 2 && st.divider[0] > 200, st.divider);
   P('data and feedback render', !!st.table && !!st.alert && !!st.avatar, { table: st.table, alert: st.alert, avatar: st.avatar });
+
+  // the next family batch: band, folds, furniture, numbers, tools
+  const fam = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var box=function(s){var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),fits:r.left>=-1&&r.right<=innerWidth+2}};
+    var out={};
+    var mq=document.querySelector('.marquee');
+    out.marquee = mq ? {sets: mq.querySelectorAll('.mq-set').length, dur: mq.style.getPropertyValue('--mq-dur'), box: box('.marquee')} : null;
+    var acc=document.querySelector('.accordion details.fold');
+    if(acc){var sum=acc.querySelector('summary'); var b=acc.querySelector('.fold-body');
+      sum.click(); await w(420); var opened=acc.open && b.getBoundingClientRect().height>10;
+      sum.click(); await w(420); var closed=!acc.open;
+      out.fold={opened:opened, closed:closed};}
+    out.bits={status:!!document.querySelector('.status'), dot:!!document.querySelector('.dot'), delta:!!document.querySelector('.delta'),
+      bignum:!!document.querySelector('.bignum'), statband:!!document.querySelector('.statband'), barrow:!!document.querySelector('.barrow'),
+      meter:!!document.querySelector('.meter'), progress:!!document.querySelector('.scrollprogress')};
+    out.furniture={pagehead:!!document.querySelector('.pagehead'), logo:!!document.querySelector('.logo'), nav:!!document.querySelector('.nav'),
+      tabbar:!!document.querySelector('.tabbar'), bottombar:!!document.querySelector('.bottombar'), banner:!!document.querySelector('.banner'),
+      snackbar:!!document.querySelector('.snackbar'), empty:!!document.querySelector('.empty'), errorpage:!!document.querySelector('.errorpage')};
+    out.tools={row:!!document.querySelector('.row'), block:!!document.querySelector('.block'), group:!!document.querySelector('.group'),
+      inline:!!document.querySelector('.inline'), cover:!!document.querySelector('.cover'), imposter:!!document.querySelector('.imposter'),
+      spacer:!!document.querySelector('.spacer')};
+    out.wide = ['#family','#furniture','#tools'].map(function(id){var e=document.getElementById(id); if(!e) return [id,null]; var r=e.getBoundingClientRect(); return [id, r.right<=innerWidth+2 && r.left>=-1]});
+    return JSON.stringify(out)})()`));
+  P('the marquee has two sets and a measured speed', fam.marquee && fam.marquee.sets === 2 && !!fam.marquee.dur, fam.marquee);
+  P('the accordion animates open and closed', fam.fold && fam.fold.opened && fam.fold.closed, fam.fold);
+  const allTrue = (o) => o && Object.values(o).every(Boolean);
+  P('the status and number bits render', allTrue(fam.bits), fam.bits);
+  P('the furniture renders', allTrue(fam.furniture), fam.furniture);
+  P('the layout tools render', allTrue(fam.tools), fam.tools);
+  P('the new sections fit the width', fam.wide.every((w) => w[1] === true), fam.wide);
 
   const tabs = JSON.parse(await ev(`(async function(){try{var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var box=document.querySelector('[data-v6-tabs]'); var tabs=[].slice.call(box.querySelectorAll('.tab')); var panels=[].slice.call(box.querySelectorAll('.tabpanel'));

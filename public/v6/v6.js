@@ -331,6 +331,80 @@
   define("lrdl-faq", (a) => `<div class="stack tight">${attr(a, "title") ? `<h3 class="h3">${esc(attr(a, "title"))}</h3>` : ""}`
     + pairs(attr(a, "items")).map((r) => `<lrdl-fold title="${esc(r[0])}"><p>${esc(r[1] || "")}</p></lrdl-fold>`).join("") + `</div>`);
 
+  // ── band, folds ─────────────────────────────────────────────────────
+  define("lrdl-marquee", (a) => {
+    const set = list(attr(a, "text")).map((w) => `<span>${esc(w)}</span>`).join("");
+    return `<div class="marquee" aria-hidden="true"><div class="marquee-track"><div class="mq-set">${set}</div><div class="mq-set">${set}</div></div></div>`;
+  });
+  define("lrdl-accordion", (a) => `<div class="accordion">${pairs(attr(a, "items")).map((r) => `<details class="fold"${r[2] === "open" ? " open" : ""}><summary>${esc(r[0])}</summary><div class="fold-body"><p>${esc(r[1] || "")}</p></div></details>`).join("")}</div>`);
+
+  // ── page furniture ──────────────────────────────────────────────────
+  define("lrdl-title", (a) => `<h2 class="h2">${rich(attr(a, "text"))}</h2>`);
+  define("lrdl-eyebrow", (a) => `<span class="kicker">${esc(attr(a, "text"))}</span>`);
+  define("lrdl-lede", (a) => `<p class="lead">${esc(attr(a, "text"))}</p>`);
+  define("lrdl-caption", (a) => `<p class="caption">${esc(attr(a, "text"))}</p>`);
+  define("lrdl-display", (a) => `<h1 class="display h1">${rich(attr(a, "text") || attr(a, "title"))}</h1>`);
+  define("lrdl-masthead", (a) => `<header class="masthead-bar"><span class="masthead-label">${esc(attr(a, "label"))}</span>`
+    + `<span class="masthead-parts">${list(attr(a, "parts")).map((p) => `<span>${esc(p)}</span>`).join("")}</span></header>`);
+  define("lrdl-pagehead", (a) => `<header class="pagehead${has(a, "sticky") ? " is-sticky" : ""}">`
+    + `<a class="pagehead-brand" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "brand"))}</a>`
+    + `<nav aria-label="Primary">${pairs(attr(a, "links")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav></header>`);
+  define("lrdl-sectionhead", (a) => `<header class="section-head">${attr(a, "kicker") || attr(a, "eyebrow") ? `<span class="kicker">${esc(attr(a, "kicker") || attr(a, "eyebrow"))}</span>` : ""}`
+    + `<h2 class="h2">${rich(attr(a, "title"))}</h2>${attr(a, "lead") ? `<p class="lead">${esc(attr(a, "lead"))}</p>` : ""}</header>`);
+
+  // ── status + numbers ────────────────────────────────────────────────
+  define("lrdl-status", (a) => `<span class="status"${attr(a, "state") ? ` data-state="${esc(attr(a, "state"))}"` : ""}><i aria-hidden="true"></i>${esc(attr(a, "text") || attr(a, "label"))}</span>`);
+  define("lrdl-dot", (a) => `<span class="dot" role="img" style="--dot:var(--${esc(attr(a, "tone", "mint"))})" aria-label="${esc(attr(a, "label", "Status"))}"></span>`);
+  define("lrdl-delta", (a) => `<span class="delta" data-dir="${esc(attr(a, "dir", "up"))}">${attr(a, "dir", "up") === "up" ? "↑" : "↓"} ${esc(attr(a, "text"))}</span>`);
+  define("lrdl-bignum", (a) => `<div class="bignum"><b>${esc(attr(a, "value"))}</b><span>${esc(attr(a, "label"))}</span></div>`);
+  define("lrdl-statband", (a) => `<div class="statband">${pairs(attr(a, "items")).map((r) => `<div><b>${esc(r[0])}</b><span>${esc(r[1] || "")}</span></div>`).join("")}</div>`);
+  define("lrdl-stats", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => `<lrdl-stat value="${esc(r[0])}" label="${esc(r[1] || "")}"></lrdl-stat>`).join("")}</div>`);
+  define("lrdl-barrow", (a) => `<div class="barrow"><div class="barrow-head"><span>${esc(attr(a, "label"))}</span><span>${esc(attr(a, "value"))}</span></div>`
+    + `<div class="barrow-track"><span style="--v:${Math.max(0, Math.min(100, Number(attr(a, "percent")) || 0))}%"></span></div></div>`);
+  define("lrdl-meter", (a) => `<div class="meter"><div class="meter-head"><span>${esc(attr(a, "label"))}</span><span>${Number(attr(a, "value")) || 0}%</span></div>`
+    + `<lrdl-progress value="${Number(attr(a, "value")) || 0}" label="${esc(attr(a, "label", "Value"))}"></lrdl-progress></div>`);
+
+  // ── notices, empties, little buttons ─────────────────────────────────
+  define("lrdl-banner", (a) => `<div class="banner" role="status"><span>${esc(attr(a, "text"))}</span>${attr(a, "action") ? `<a class="banner-act" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "action"))}</a>` : ""}</div>`);
+  define("lrdl-snackbar", (a) => `<div class="snackbar" role="status"><span>${esc(attr(a, "text"))}</span>${attr(a, "action") ? `<button type="button" data-snack="${esc(attr(a, "action"))}">${esc(attr(a, "action"))}</button>` : ""}</div>`);
+  define("lrdl-empty", (a) => `<div class="empty"><span class="empty-ico" aria-hidden="true">${esc(attr(a, "icon", "∅"))}</span><b>${esc(attr(a, "title", "Nothing here"))}</b>`
+    + `${attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : ""}${attr(a, "action") ? `<a class="btn" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "action"))}</a>` : ""}</div>`);
+  define("lrdl-errorpage", (a) => `<div class="errorpage"><b>${esc(attr(a, "code", "404"))}</b><h2 class="h2">${esc(attr(a, "title", "Not found"))}</h2><p>${esc(attr(a, "text"))}</p>`
+    + `${attr(a, "href") ? `<a class="btn" href="${esc(attr(a, "href"))}">${esc(attr(a, "link", "Go home"))}</a>` : ""}</div>`);
+  define("lrdl-help", (a) => `<p class="help"><i aria-hidden="true">i</i><span>${esc(attr(a, "text"))}</span></p>`);
+  define("lrdl-fab", (a) => `<button class="fab${has(a, "inline") ? " inline" : ""}" type="button" aria-label="${esc(attr(a, "label", "Action"))}">${esc(attr(a, "text", "+"))}</button>`);
+  define("lrdl-backtotop", (a) => `<button class="btn ghost" type="button" data-to-top>${esc(attr(a, "text", "Back to top"))}</button>`);
+  define("lrdl-scrollprogress", (a) => `<div class="scrollprogress" role="progressbar" aria-label="${esc(attr(a, "label", "Page progress"))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>`);
+  define("lrdl-skip", (a) => `<a class="skip" href="${esc(attr(a, "href", "#main"))}">${esc(attr(a, "text", "Skip to content"))}</a>`);
+
+  // ── layout utilities ────────────────────────────────────────────────
+  define("lrdl-spacer", (a) => `<span class="spacer" style="--size:${esc(attr(a, "size", "var(--s4)"))}" aria-hidden="true"></span>`);
+  define("lrdl-inline", (a, kids) => `<span class="inline${has(a, "tight") ? " tight" : ""}">${kids}</span>`);
+  define("lrdl-row", (a, kids) => `<div class="row${has(a, "between") ? " between" : ""}">`
+    + `${attr(a, "icon") ? `<span class="row-ico" aria-hidden="true">${esc(attr(a, "icon"))}</span>` : ""}`
+    + `<span class="row-text">${attr(a, "label") ? `<b class="row-label">${esc(attr(a, "label"))}</b>` : ""}${attr(a, "sub") ? `<small>${esc(attr(a, "sub"))}</small>` : ""}${kids || esc(attr(a, "body"))}</span>`
+    + `${attr(a, "trail") ? `<span class="row-trail">${esc(attr(a, "trail"))}</span>` : ""}</div>`);
+  define("lrdl-block", (a, kids) => `<section class="block${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}">`
+    + `${attr(a, "title") ? `<h3 class="h3">${esc(attr(a, "title"))}</h3>` : ""}${kids || (attr(a, "body") ? `<p>${esc(attr(a, "body"))}</p>` : "")}`
+    + `${attr(a, "actions") ? `<div class="cluster">${esc(attr(a, "actions"))}</div>` : ""}</section>`);
+  define("lrdl-box", (a, kids) => `<div class="panel">${attr(a, "title") ? `<h3 class="panel-title">${esc(attr(a, "title"))}</h3>` : ""}${attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : ""}${kids}</div>`);
+  define("lrdl-group", (a, kids) => `<section class="group"><header class="group-head"><h3 class="h3">${esc(attr(a, "title"))}</h3>`
+    + `<span class="group-rule" aria-hidden="true"></span>${attr(a, "meta") ? `<span class="meta">${esc(attr(a, "meta"))}</span>` : ""}</header>`
+    + `${attr(a, "lead") ? `<p class="lead">${esc(attr(a, "lead"))}</p>` : ""}${kids}</section>`);
+  define("lrdl-actions", (a, kids) => `<div class="cluster actions">${kids || attr(a, "items")}</div>`);
+  define("lrdl-cover", (a, kids) => `<div class="cover" style="--h:${esc(attr(a, "height", "60vh"))}">${kids}</div>`);
+  define("lrdl-imposter", (a, kids) => `<div class="imposter${has(a, "fixed") ? " fixed" : ""}"><div>${kids}</div></div>`);
+
+  // ── nav pieces ──────────────────────────────────────────────────────
+  define("lrdl-logo", (a) => `<a class="logo" href="${esc(attr(a, "href", "#"))}"><span class="logo-mark" aria-hidden="true">${esc(attr(a, "mark", "◆"))}</span>${esc(attr(a, "text", "LRDL"))}</a>`);
+  define("lrdl-nav", (a) => `<nav class="nav${has(a, "inline") ? " inline" : ""}" aria-label="${esc(attr(a, "label", "Sections"))}">`
+    + pairs(attr(a, "items")).map((r) => r[0] === "-" ? `<span class="nav-sep" aria-hidden="true"></span>` : `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("") + `</nav>`);
+  define("lrdl-tabbar", (a) => `<nav class="tabbar" aria-label="${esc(attr(a, "label", "Sections"))}">`
+    + pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}"><i aria-hidden="true">${esc(r[2] || "•")}</i>${esc(r[0])}</a>`).join("") + `</nav>`);
+  define("lrdl-bottombar", (a) => `<nav class="bottombar" aria-label="${esc(attr(a, "label", "App"))}">`
+    + `${attr(a, "brand") ? `<a class="bottombar-brand" href="${esc(attr(a, "href", "#"))}"><b>${esc(attr(a, "brand"))}</b>${attr(a, "accent") ? `<span>${esc(attr(a, "accent"))}</span>` : ""}</a>` : ""}`
+    + `<div class="bottombar-actions">${pairs(attr(a, "actions")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</div></nav>`);
+
   define("lrdl-bar", (a) => {
     const brand = attr(a, "brand", "");
     return `<nav class="bar" aria-label="${esc(attr(a, "label", "Site"))}">`
@@ -358,6 +432,16 @@
       + `<div class="cluster" style="margin-top:var(--s4)"><form method="dialog"><button class="btn" value="ok">Done</button></form></div>`
       + `</dialog>`;
   });
+  define("lrdl-modal", (a, kids) => {
+    const id = attr(a, "id") || "v6-modal-" + Math.random().toString(36).slice(2, 7);
+    const trigger = attr(a, "trigger");
+    return (trigger ? `<button class="btn" type="button" data-open-dialog="${esc(id)}">${esc(trigger)}</button>` : "")
+      + `<dialog class="dialog modal" id="${esc(id)}" aria-label="${esc(attr(a, "title", "Dialog"))}">`
+      + `<header class="modal-head"><h3 class="h3">${esc(attr(a, "title"))}</h3>`
+      + `<button class="modal-x" type="button" data-close-drawer aria-label="Close">&times;</button></header>`
+      + `<div class="modal-body">${kids}</div>`
+      + `<footer class="modal-foot"><button class="btn" type="button" data-close-drawer>${esc(attr(a, "button", "Done"))}</button></footer></dialog>`;
+  });
 
   // the runtime: open and close, no framework
   const toast = (text, tone) => {
@@ -370,7 +454,23 @@
     region.appendChild(el);
     setTimeout(() => el.remove(), 3200);
   };
-  const open = (id) => { const d = document.getElementById(id); if (d && d.showModal) d.showModal(); };
+  const open = (id, trigger) => {
+    const d = document.getElementById(id);
+    if (!d || !d.showModal) return;
+    d.showModal();
+    // the pop-up grows out of the thing that opened it
+    if (!trigger || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = d.getBoundingClientRect(), t = trigger.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dx = t.left + t.width / 2 - (r.left + r.width / 2);
+    const dy = t.top + t.height / 2 - (r.top + r.height / 2);
+    const sx = Math.max(0.08, Math.min(1, t.width / r.width));
+    const sy = Math.max(0.08, Math.min(1, t.height / r.height));
+    d.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.3, borderRadius: "24px" },
+      { transform: "none", opacity: 1 }
+    ], { duration: 340, easing: "cubic-bezier(.2,.9,.25,1)" });
+  };
   // carousels: arrows move a slide, disabled at the ends
   document.querySelectorAll("[data-v6-carousel]").forEach((car) => {
     const track = car.querySelector(".car-track");
@@ -524,8 +624,8 @@
       chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
     const t = e.target.closest && e.target.closest("[data-open-drawer], [data-open-dialog], [data-close-drawer]");
     if (!t) return;
-    if (t.hasAttribute("data-open-drawer")) open(t.getAttribute("data-drawer") || "v6-drawer");
-    else if (t.hasAttribute("data-open-dialog")) open(t.getAttribute("data-open-dialog"));
+    if (t.hasAttribute("data-open-drawer")) open(t.getAttribute("data-drawer") || "v6-drawer", t);
+    else if (t.hasAttribute("data-open-dialog")) open(t.getAttribute("data-open-dialog"), t);
     else { const d = t.closest("dialog"); if (d) d.close(); }
   });
 
@@ -609,6 +709,77 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireMedia, { once: true });
   else setTimeout(wireMedia, 0);
+
+  // ── marquee: constant speed, no frames while off screen ──────────────
+  function wireMarquee() {
+    document.querySelectorAll(".marquee").forEach((m) => {
+      if (m.__mq) return;
+      m.__mq = true;
+      const set = m.querySelector(".mq-set");
+      if (!set) return;
+      const speed = () => {
+        const w = set.scrollWidth;
+        if (w) m.style.setProperty("--mq-dur", Math.max(14, Math.min(80, w / 62)).toFixed(1) + "s");
+      };
+      speed();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(speed);
+      if (window.ResizeObserver) { m.__mqRO = new ResizeObserver(speed); m.__mqRO.observe(set); }
+      if ("IntersectionObserver" in window) {
+        m.__mqIO = new IntersectionObserver((es) => es.forEach((e) => m.classList.toggle("is-off", !e.isIntersecting)), { rootMargin: "140px" });
+        m.__mqIO.observe(m);
+      }
+    });
+  }
+  // ── folds: <details> with a real height animation ─────────────────────
+  function wireFolds() {
+    document.querySelectorAll("details.fold, details.details-native").forEach((d) => {
+      if (d.__fold) return;
+      d.__fold = true;
+      const sum = d.querySelector("summary");
+      const body = d.querySelector(".fold-body, .answer");
+      if (!sum || !body) return;
+      sum.addEventListener("click", (e) => {
+        e.preventDefault();
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced || document.hidden) { d.open = !d.open; return; }
+        body.style.overflow = "hidden";
+        if (d.open) {
+          const anim = body.animate(
+            [{ height: body.scrollHeight + "px", opacity: 1 }, { height: "0px", opacity: 0 }],
+            { duration: 240, easing: "cubic-bezier(.3,.7,.3,1)" });
+          const done = () => { d.open = false; body.style.overflow = ""; };
+          anim.onfinish = done; anim.oncancel = done;
+        } else {
+          d.open = true;
+          const anim = body.animate(
+            [{ height: "0px", opacity: 0 }, { height: body.scrollHeight + "px", opacity: 1 }],
+            { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+          anim.onfinish = () => { body.style.overflow = ""; };
+          anim.oncancel = () => { body.style.overflow = ""; };
+        }
+      });
+    });
+  }
+  function wireBits() { wireMarquee(); wireFolds(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireBits, { once: true });
+  else setTimeout(wireBits, 0);
+
+  // little buttons: to the top, dismiss a snackbar, fill the reading progress
+  document.addEventListener("click", (e) => {
+    const top = e.target.closest && e.target.closest("[data-to-top]");
+    if (top) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const sn = e.target.closest && e.target.closest("[data-snack]");
+    if (sn) { const bar = sn.closest(".snackbar"); if (bar) bar.remove(); }
+  });
+  const tickProgress = () => document.querySelectorAll(".scrollprogress").forEach((el) => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.round(Math.max(0, Math.min(100, scrollY / max * 100))) : 0;
+    const fill = el.querySelector("i");
+    if (fill) fill.style.width = p + "%";
+    el.setAttribute("aria-valuenow", p);
+  });
+  addEventListener("scroll", tickProgress, { passive: true });
+  tickProgress();
 
   window.LRDLv6 = { version: "6.0.0", tags: defined, toast };
 })();
