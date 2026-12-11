@@ -236,11 +236,26 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({open:open, closed:closed, esc:bar.getAttribute('data-expanded')})})()`));
   P('the expanded bar folds on an outside click and on Escape', dockFold.none || (dockFold.open === 'true' && dockFold.closed === 'false' && dockFold.esc === 'false'), dockFold);
 
+  // the settings pane moves the dock like the grip does
+  const edgePick = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar'); var set=document.querySelector('[data-open-settings]');
+    if(!set) return JSON.stringify({none:true});
+    set.click(); await w(150);
+    var chips=[].slice.call(document.querySelectorAll('[data-edge-choice]'));
+    var pick=function(n){return chips.filter(function(c){return c.getAttribute('data-edge-choice')===n})[0]};
+    pick('left').click(); await w(150);
+    var afterLeft={edge:bar.dataset.edge, pressed:pick('left').getAttribute('aria-pressed'), bottom:pick('bottom').getAttribute('aria-pressed')};
+    pick('bottom').click(); await w(150);
+    var afterBottom={edge:bar.dataset.edge, pressed:pick('bottom').getAttribute('aria-pressed')};
+    var pane=document.getElementById('v6-settings'); if(pane && pane.hidePopover) { try { pane.hidePopover(); } catch (_) {} }
+    try { localStorage.removeItem('v6-bar-edge'); } catch (_) {}
+    return JSON.stringify({chips:chips.length, afterLeft:afterLeft, afterBottom:afterBottom})})()`));
+  P('the settings pane moves the dock to any edge', edgePick.none || (edgePick.chips === 4 && edgePick.afterLeft.edge === 'left' && edgePick.afterLeft.pressed === 'true' && edgePick.afterLeft.bottom === 'false' && edgePick.afterBottom.edge === 'bottom' && edgePick.afterBottom.pressed === 'true'), edgePick);
   // the dock's link for the section you are in lights up
   const dockSpy = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var link=document.querySelector('.bar a[href="#surfaces"]'); var sec=document.getElementById('surfaces');
     var box=sec.querySelector('.section')||sec;
-    window.scrollTo(0, box.getBoundingClientRect().top+scrollY-300); await w(900);
+    window.scrollTo(0, box.getBoundingClientRect().top+scrollY-innerHeight*0.3); await w(900);
     var on=link.getAttribute('aria-current');
     var dbg={y:Math.round(scrollY), top:Math.round(box.getBoundingClientRect().top)};
     window.scrollTo(0,0); await w(700);

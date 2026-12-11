@@ -665,6 +665,9 @@
       + `<b>Settings</b><div class="cluster">`
       + `<button class="chip" type="button" data-theme-toggle aria-pressed="false">Dark</button>`
       + ["default", "blueprint", "newsprint", "forest"].map((n) => `<button class="chip" type="button" data-palette-choice="${n}">${n}</button>`).join("")
+      + `</div>`
+      + `<b class="settings-sub">Dock edge</b><div class="cluster" role="group" aria-label="Dock edge">`
+      + ["bottom", "top", "left", "right"].map((n) => `<button class="chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")
       + `</div></div>`
       + `</nav>`;
   });
@@ -902,7 +905,7 @@
     }
     const chip = e.target.closest && e.target.closest(".chip");
     // the theme and palette chips keep their own state
-    if (chip && !chip.matches("[data-theme-toggle], [data-palette-choice]"))
+    if (chip && !chip.matches("[data-theme-toggle], [data-palette-choice], [data-edge-choice]"))
       chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
     const t = e.target.closest && e.target.closest("[data-open-drawer], [data-open-dialog], [data-close-drawer]");
     if (!t) return;
@@ -1295,6 +1298,7 @@
         if (!EDGES.includes(edge)) edge = "bottom";
         bar.dataset.edge = edge;
         if (grip) grip.setAttribute("aria-label", `Move the bar. It is docked ${edge}. Arrow keys move it, Home puts it back at the bottom.`);
+        bar.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === edge)));
         if (save) try { localStorage.setItem(KEY, edge); } catch (_) {}
       };
       try { const e = localStorage.getItem(KEY); if (e) setEdge(e, false); } catch (_) {}
@@ -1401,6 +1405,8 @@
       });
       document.addEventListener("click", (e) => {
         if (bar.getAttribute("data-expanded") === "true" && !bar.contains(e.target)) expand(false);
+        const eb = e.target.closest && e.target.closest("[data-edge-choice]");
+        if (eb) setEdge(eb.getAttribute("data-edge-choice"));
       });
       bar.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && bar.getAttribute("data-expanded") === "true") {

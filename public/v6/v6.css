@@ -1228,3 +1228,6 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 
 /* for text only a screen reader should get */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* the settings pane: a second group under the first */
+.settings-sub { display: block; margin-top: var(--s3); }
