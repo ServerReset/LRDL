@@ -1284,3 +1284,22 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .flip-front span { font: 500 13px/1.4 var(--sans); color: var(--ink-soft); }
 .flip-back { transform: rotateY(180deg); background: color-mix(in srgb, var(--mint) 30%, var(--raised)); font: 500 13.5px/1.5 var(--sans); }
 @media (prefers-reduced-motion: reduce) { .flip-in { transition: none; } }
+
+/* ══ the reorderable list and the signature pad ═══════════════════════ */
+.draglist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dl-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: var(--line) solid var(--ink); border-radius: var(--r1); background: var(--raised); font: 600 13.5px/1.3 var(--sans); }
+.dl-item.is-dragging { opacity: 0.75; box-shadow: var(--shadow); }
+.dl-grip { cursor: grab; touch-action: none; opacity: 0.6; }
+.dl-grip:active { cursor: grabbing; }
+.dl-text { flex: 1 1 auto; min-width: 0; }
+.dl-btns { display: inline-flex; gap: 4px; }
+.dl-up, .dl-down {
+  width: 28px; height: 28px; display: grid; place-items: center;
+  border: var(--line) solid var(--ink); border-radius: 7px;
+  background: var(--paper); color: var(--ink); cursor: pointer; font: 700 13px/1 var(--sans);
+}
+.dl-up:disabled, .dl-down:disabled { opacity: 0.35; cursor: default; }
+.sig { display: grid; gap: 8px; }
+.sig-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 700 12.5px/1.2 var(--sans); }
+.sig-canvas { width: 100%; height: 130px; display: block; border: 2px dashed var(--ink); border-radius: var(--r2); background: var(--raised); touch-action: none; cursor: crosshair; color: var(--ink); }
+.sig-canvas:focus-visible { box-shadow: var(--focus-ring); }

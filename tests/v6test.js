@@ -316,7 +316,26 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({pos:pos, flipped:flipped, pressed:pressed, back:flip.classList.contains('is-flipped')})})()`));
   P('the compare slider moves the split', nb2.pos === '25%', nb2);
   P('the flip card flips and flips back', nb2.flipped === true && nb2.pressed === 'true' && nb2.back === false, nb2);
-  P('no page errors', errs.length === 0, errs);
+
+  // the drag list and the signature pad
+  const nb3 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var dl=document.querySelector('[data-draglist]');
+    var items=function(){return [].map.call(dl.children,function(li){return li.querySelector('.dl-text').textContent})};
+    var before=items();
+    dl.children[1].querySelector('.dl-up').click(); await w(60);
+    var after=items();
+    dl.children[0].querySelector('.dl-down').click(); await w(60);
+    var back=items();
+    var cv=document.querySelector('[data-sig-canvas]'); var val=cv.closest('.sig').querySelector('[data-sig-value]');
+    var r=cv.getBoundingClientRect();
+    var fire=function(type,x,y){cv.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:9}))};
+    fire('pointerdown', r.left+10, r.top+10); fire('pointermove', r.left+40, r.top+30); fire('pointerup', r.left+40, r.top+30);
+    await w(80);
+    var drawn=(val.value||'').indexOf('data:image/png')===0;
+    cv.closest('.sig').querySelector('[data-sig-clear]').click(); await w(60);
+    return JSON.stringify({before:before, after:after, back:back, drawn:drawn, cleared:val.value})})()`));
+  P('the drag list reorders with its buttons', nb3.after[0] === nb3.before[1] && nb3.back.join() === nb3.before.join(), nb3);
+  P('the signature pad records a stroke and clears', nb3.drawn === true && nb3.cleared === '', { drawn: nb3.drawn, cleared: nb3.cleared });  P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });

@@ -7,6 +7,8 @@
   const attr = (el, name, fallback = "") => el.getAttribute(name) ?? fallback;
   const has = (el, name) => el.hasAttribute(name);
   const list = (v) => String(v ?? "").split("|").map((x) => x.trim()).filter(Boolean);
+  // list-like parts accept both "|" and ";" - the demo pages use ";" for lists
+  const many = (v) => String(v ?? "").split(/[;|]/).map((x) => x.trim()).filter(Boolean);
   const pairs = (v) => String(v ?? "").split(";").map((r) => r.split("|").map((c) => c.trim())).filter((r) => r.length && r[0] !== "");
   const rich = (v) => esc(v).replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
@@ -584,7 +586,7 @@
   define("lrdl-links", (a) => `<div class="cluster">${pairs(attr(a, "items")).map((r) => `<a class="pill" href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</div>`);
   define("lrdl-list", (a) => {
     const tag = has(a, "ordered") ? "ol" : "ul";
-    return `<${tag} class="list">${list(attr(a, "items")).map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
+    return `<${tag} class="list">${many(attr(a, "items")).map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
   });
   define("lrdl-loader", (a) => `<span class="loader" role="status"><span class="loader-ring" aria-hidden="true"></span>${esc(attr(a, "text", "Loading…"))}</span>`);
   define("lrdl-eq", (a) => `<span class="eq" role="img" aria-label="${esc(attr(a, "label", "Level"))}" style="--bars:${Number(attr(a, "bars")) || 7}">`
@@ -609,6 +611,18 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-draglist", (a) => `<ol class="draglist" data-draglist aria-label="${esc(attr(a, "label", "Reorderable list"))}">`
+    + many(attr(a, "items")).map((x, i) => `<li class="dl-item">`
+      + `<span class="dl-grip" aria-hidden="true">⠿</span><span class="dl-text">${esc(x)}</span>`
+      + `<span class="dl-btns"><button class="dl-up" type="button" aria-label="Move up"${i === 0 ? " disabled" : ""}>↑</button>`
+      + `<button class="dl-down" type="button" aria-label="Move down">↓</button></span></li>`).join("")
+    + `</ol>`);
+  define("lrdl-signature", (a) => `<div class="sig">`
+    + `<div class="sig-head"><span>${esc(attr(a, "label", "Sign here"))}</span>`
+    + `<button class="btn ghost" type="button" data-sig-clear>${esc(attr(a, "clear", "Clear"))}</button></div>`
+    + `<canvas class="sig-canvas" data-sig-canvas tabindex="0" role="img" aria-label="${esc(attr(a, "label", "Signature pad"))}"></canvas>`
+    + `<input type="hidden" name="${esc(attr(a, "name", "signature"))}" data-sig-value>`
+    + `</div>`);
   define("lrdl-beforeafter", (a) => {
     const label = attr(a, "label", "Before and after");
     return `<figure class="ba" style="--ar:${esc(attr(a, "ratio", "16 / 9"))}">`
@@ -1272,6 +1286,86 @@
         el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-draglist]").forEach((dl) => {
+      if (dl.__dl) return; dl.__dl = true;
+      const sync = () => [...dl.children].forEach((li, i) => {
+        const up = li.querySelector(".dl-up"), down = li.querySelector(".dl-down");
+        if (up) up.disabled = i === 0;
+        if (down) down.disabled = i === dl.children.length - 1;
+      });
+      const move = (item, dir) => {
+        if (dir < 0 && item.previousElementSibling) dl.insertBefore(item, item.previousElementSibling);
+        else if (dir > 0 && item.nextElementSibling) dl.insertBefore(item.nextElementSibling, item);
+        sync();
+      };
+      dl.addEventListener("click", (e) => {
+        const item = e.target.closest(".dl-item");
+        if (!item) return;
+        if (e.target.closest(".dl-up")) move(item, -1);
+        else if (e.target.closest(".dl-down")) move(item, 1);
+      });
+      let carry = null;
+      dl.addEventListener("pointerdown", (e) => {
+        const grip = e.target.closest(".dl-grip");
+        if (!grip) return;
+        e.preventDefault();
+        carry = grip.closest(".dl-item");
+        carry.classList.add("is-dragging");
+        try { grip.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      dl.addEventListener("pointermove", (e) => {
+        if (!carry) return;
+        const rest = [...dl.children].filter((x) => x !== carry);
+        const next = rest.find((x) => {
+          const r = x.getBoundingClientRect();
+          return e.clientY < r.top + r.height / 2;
+        });
+        if (next) dl.insertBefore(carry, next); else dl.appendChild(carry);
+      });
+      const end = () => { if (!carry) return; carry.classList.remove("is-dragging"); carry = null; sync(); };
+      dl.addEventListener("pointerup", end);
+      dl.addEventListener("pointercancel", end);
+      sync();
+    });
+    root.querySelectorAll("[data-sig-canvas]").forEach((cv) => {
+      if (cv.__sig) return; cv.__sig = true;
+      const box = cv.closest(".sig");
+      const val = box ? box.querySelector("[data-sig-value]") : null;
+      const ctx = cv.getContext("2d");
+      const fit = () => {
+        const r = cv.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+        if (cv.width === w && cv.height === h) return;
+        const prev = cv.width ? cv.toDataURL() : null;
+        cv.width = w; cv.height = h;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.strokeStyle = getComputedStyle(cv).color || "#000";
+        if (prev) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height); img.src = prev; }
+      };
+      fit();
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(cv);
+      let drawing = false, last = null;
+      const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      cv.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        drawing = true; last = at(e);
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      cv.addEventListener("pointermove", (e) => {
+        if (!drawing) return;
+        const p = at(e);
+        ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+        last = p;
+      });
+      const stop = () => { if (!drawing) return; drawing = false; if (val) val.value = cv.toDataURL(); };
+      cv.addEventListener("pointerup", stop);
+      cv.addEventListener("pointercancel", stop);
+      const clr = box && box.querySelector("[data-sig-clear]");
+      if (clr) clr.addEventListener("click", () => { ctx.clearRect(0, 0, cv.width, cv.height); if (val) val.value = ""; });
     });
     root.querySelectorAll("[data-ba]").forEach((stage) => {
       if (stage.__ba) return; stage.__ba = true;
