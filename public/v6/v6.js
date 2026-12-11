@@ -812,6 +812,7 @@
         + `</div>`;
     }).join("");
     return `<nav class="bar" data-v6-dock aria-label="${esc(attr(a, "label", "Site"))}">`
+      + `<span class="bar-progress" aria-hidden="true"></span>`
       + `<button class="bar-grip" type="button" data-bar-grip aria-label="Move the bar" title="Drag the bar to another edge">⠿</button>`
       + `<button class="bar-mini" type="button" data-bar-mini-open aria-label="Open the bar">◆</button>`
       + (brand ? `<span class="bar-brand">${esc(brand)}</span>` : "")
@@ -2060,12 +2061,20 @@
       const unmini = () => bar.removeAttribute("data-mini");
       const hide = () => { if (!busy()) bar.setAttribute("data-hidden", "true"); };
       const mini = () => { if (!busy()) { bar.setAttribute("data-mini", "true"); bar.removeAttribute("data-hidden"); } };
+      const read = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const pct = max > 0 ? Math.max(0, Math.min(100, (scrollY / max) * 100)) : 0;
+        bar.style.setProperty("--read", pct.toFixed(1) + "%");
+      };
       addEventListener("scroll", () => {
         const y = scrollY, dy = y - last; last = y;
+        read();
         if (y < 120) { show(); unmini(); return; }
         if (dy > 10) { if (innerWidth <= 560) mini(); else hide(); }
         else if (dy < -10) { unmini(); show(); }
       }, { passive: true });
+      addEventListener("resize", read, { passive: true });
+      read();
       const miniBtn = bar.querySelector("[data-bar-mini-open]");
       if (miniBtn) miniBtn.addEventListener("click", (e) => { e.stopPropagation(); unmini(); show(); });
 

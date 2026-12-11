@@ -1524,3 +1524,14 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
   font-size: 11px;
 }
 .split-menu { position: fixed; inset: auto; margin: 0; min-width: 190px; }
+
+/* the dock's reading progress: a line on its edge that fills with the page */
+.bar-progress { position: absolute; left: 10px; right: 10px; bottom: 1px; height: 3px; border-radius: var(--pill); overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.bar-progress::after { content: ""; display: block; height: 100%; width: var(--read, 0%); background: var(--accent); border-radius: inherit; transition: width 90ms linear; }
+.bar[data-edge="top"] .bar-progress { bottom: auto; top: 1px; }
+.bar[data-edge="left"] .bar-progress { left: 1px; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
+.bar[data-edge="left"] .bar-progress::after { width: 100%; height: var(--read, 0%); transition: height 90ms linear; }
+.bar[data-edge="right"] .bar-progress { right: 1px; left: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
+.bar[data-edge="right"] .bar-progress::after { width: 100%; height: var(--read, 0%); transition: height 90ms linear; }
+.bar[data-mini="true"] .bar-progress { display: none; }
+@media (prefers-reduced-motion: reduce) { .bar-progress::after { transition: none; } }
