@@ -1371,3 +1371,7 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
   .rs-handle { cursor: ns-resize; border-inline: 0; border-block: var(--line) solid var(--ink); }
   .rs-handle::after { content: "⋯"; height: auto; }
 }
+
+/* in a float the slide is as tall as its media, so the media keeps its ratio */
+.car-wrap .car-slide img, .car-wrap .car-media { height: auto; }
+.car-wrap .car-slide { aspect-ratio: auto; }
