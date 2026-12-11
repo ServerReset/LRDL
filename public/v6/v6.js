@@ -611,6 +611,16 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-autocomplete", (a) => {
+    const id = attr(a, "id") || "v6-ac-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="autocomplete" data-autocomplete>`
+      + `<label class="field" for="${id}"><span>${esc(attr(a, "label", "Search"))}</span>`
+      + `<input class="input ac-input" id="${id}" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-list" aria-autocomplete="list" autocomplete="off" placeholder="${esc(attr(a, "placeholder", "Type to filter…"))}"${attr(a, "name") ? ` name="${esc(attr(a, "name"))}"` : ""}>`
+      + `</label>`
+      + `<ul class="ac-list" id="${id}-list" role="listbox" aria-label="${esc(attr(a, "label", "Options"))}" hidden>`
+      + many(attr(a, "items")).map((x) => `<li role="option" tabindex="-1" aria-selected="false">${esc(x)}</li>`).join("")
+      + `</ul></div>`;
+  });
   define("lrdl-parallax", (a) => `<div class="parallax" data-parallax style="--depth:${Number(attr(a, "depth")) || 14}">`
     + `<span class="pl-layer pl-back"${attr(a, "img") ? ` style="background-image:url('${esc(attr(a, "img"))}')"` : ""} aria-hidden="true"></span>`
     + `<span class="pl-layer pl-mid" aria-hidden="true"></span>`
@@ -732,6 +742,7 @@
       + `</div>`
       + `<b class="settings-sub">Dock edge</b><div class="cluster" role="group" aria-label="Dock edge">`
       + ["bottom", "top", "left", "right"].map((n) => `<button class="chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")
+      + `<button class="chip" type="button" data-dock-pin aria-pressed="false">Pin</button>`
       + `<button class="chip" type="button" data-dock-reset>Reset</button>`
       + `</div></div>`
       + `</nav>`;
@@ -1351,6 +1362,42 @@
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
     });
+    root.querySelectorAll("[data-autocomplete]").forEach((ac) => {
+      if (ac.__ac) return; ac.__ac = true;
+      const input = ac.querySelector(".ac-input"), list = ac.querySelector(".ac-list");
+      if (!input || !list) return;
+      const opts = () => [...list.children];
+      const show = () => { list.hidden = false; input.setAttribute("aria-expanded", "true"); };
+      const hide = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); opts().forEach((o) => o.setAttribute("aria-selected", "false")); };
+      const filter = () => {
+        const q = input.value.trim().toLowerCase();
+        let n = 0;
+        opts().forEach((o) => { const hit = !q || o.textContent.toLowerCase().includes(q); o.hidden = !hit; if (hit) n++; });
+        if (n) show(); else hide();
+      };
+      const pick = (o) => {
+        input.value = o.textContent;
+        opts().forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+        hide();
+        input.focus();
+      };
+      input.addEventListener("input", filter);
+      input.addEventListener("focus", filter);
+      input.addEventListener("keydown", (e) => {
+        const vis = opts().filter((o) => !o.hidden);
+        if (!vis.length) return;
+        const i = vis.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); show(); vis[Math.min(vis.length - 1, i + 1)].focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); vis[Math.max(0, i - 1)].focus(); }
+        else if (e.key === "Enter") { const sel = vis[i]; if (sel) { e.preventDefault(); pick(sel); } }
+        else if (e.key === "Escape") { hide(); }
+      });
+      opts().forEach((o) => {
+        o.addEventListener("click", () => pick(o));
+        o.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pick(o); } });
+      });
+      document.addEventListener("click", (e) => { if (!ac.contains(e.target)) hide(); });
+    });
     root.querySelectorAll("[data-parallax]").forEach((el) => {
       if (el.__pl) return; el.__pl = true;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1608,6 +1655,14 @@
       };
       try { const e = localStorage.getItem(KEY); if (e) setEdge(e, false); } catch (_) {}
       if (!bar.dataset.edge) setEdge("bottom", false);
+      const PIN = "v6-bar-pin";
+      const setPin = (on, save = true) => {
+        bar.toggleAttribute("data-pinned", on);
+        bar.querySelectorAll("[data-dock-pin]").forEach((b) => b.setAttribute("aria-pressed", String(on)));
+        if (!on) { bar.removeAttribute("data-hidden"); bar.removeAttribute("data-mini"); }
+        if (save) try { localStorage.setItem(PIN, on ? "1" : "0"); } catch (_) {}
+      };
+      try { if (localStorage.getItem(PIN) === "1") setPin(true, false); } catch (_) {}
 
       // the grip carries it: a preview shows the target edge, the drop settles in
       if (grip) {
@@ -1684,7 +1739,7 @@
       // down the page it steps aside; up it comes back - but never while it is
       // being used (hovered, focused, expanded, carried) or a dialog is open
       let last = scrollY;
-      const busy = () => bar.getAttribute("data-expanded") === "true"
+      const busy = () => bar.hasAttribute("data-pinned") || bar.getAttribute("data-expanded") === "true"
         || bar.classList.contains("is-dragging")
         || bar.matches(":hover")
         || bar.contains(document.activeElement)
@@ -1718,9 +1773,12 @@
         if (eb) setEdge(eb.getAttribute("data-edge-choice"));
         if (e.target.closest && e.target.closest("[data-dock-reset]")) {
           setEdge("bottom");
+          setPin(false);
           bar.removeAttribute("data-mini");
           bar.removeAttribute("data-hidden");
         }
+        const pb = e.target.closest && e.target.closest("[data-dock-pin]");
+        if (pb) setPin(!bar.hasAttribute("data-pinned"));
       });
       bar.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && bar.getAttribute("data-expanded") === "true") {

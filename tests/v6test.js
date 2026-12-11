@@ -415,7 +415,34 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({px:px,py:py,reset:reset,before:before,after:after,home:home})})()`));
   P('the parallax card follows the pointer and settles', parseFloat(nb6.px) > 0.8 && parseFloat(nb6.py) < -0.8 && nb6.reset === '', { px: nb6.px, py: nb6.py, reset: nb6.reset });
   P('the split pane resizes from the keyboard', nb6.before === '40%' && nb6.after === '45.0%' && nb6.home === '10.0%', nb6);  const dockReset = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
-    var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
+
+  // the autocomplete and the dock pin
+  const nb7 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var ac=document.querySelector('[data-autocomplete]');
+    var inp=ac.querySelector('.ac-input');
+    inp.focus(); inp.value='blu'; inp.dispatchEvent(new Event('input',{bubbles:true})); await w(80);
+    var vis=[].filter.call(ac.querySelectorAll('[role=option]'),function(o){return !o.hidden}).map(function(o){return o.textContent});
+    inp.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+    await w(60);
+    var focused=document.activeElement?document.activeElement.textContent:null;
+    if(document.activeElement) document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+    await w(80);
+    var picked={value:inp.value, listHidden:ac.querySelector('.ac-list').hidden, expanded:inp.getAttribute('aria-expanded')};
+    var bar=document.querySelector('.bar');
+    var pin=document.querySelector('[data-dock-pin]');
+    pin.click(); await w(120);
+    var pinned=bar.hasAttribute('data-pinned');
+    window.scrollTo(0,100); await w(300);
+    window.scrollTo(0,1400); await w(450);
+    var stayed=bar.getAttribute('data-hidden')!=='true'&&bar.getAttribute('data-mini')!=='true';
+    pin.click(); await w(120);
+    window.scrollTo(0,1600); await w(450);
+    var hid=bar.getAttribute('data-hidden')==='true'||bar.getAttribute('data-mini')==='true';
+    window.scrollTo(0,0); await w(300);
+    try { localStorage.removeItem('v6-bar-pin'); } catch (_) {}
+    return JSON.stringify({vis:vis, focused:focused, picked:picked, pinned:pinned, stayed:stayed, hid:hid})})()`));
+  P('the autocomplete filters, walks and picks', nb7.vis.length === 1 && nb7.vis[0] === 'Blueberry' && nb7.focused === 'Blueberry' && nb7.picked.value === 'Blueberry' && nb7.picked.listHidden === true && nb7.picked.expanded === 'false', nb7);
+  P('a pinned dock never steps aside', nb7.pinned === true && nb7.stayed === true && nb7.hid === true, nb7);    var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
     grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
     await w(150);
     var moved=bar.dataset.edge;
