@@ -483,4 +483,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     day.click(); await w(60);
     return JSON.stringify({title:title, next:next, back:back, iso:iso, val:cal.querySelector('[data-cal-value]').value, pressed:day.getAttribute('aria-pressed'), cells:cal.querySelectorAll('[data-date]').length})})()`));
   P('the calendar pages months and picks a day', nb8.title === 'December 2026' && nb8.next === 'January 2027' && nb8.back === 'December 2026' && nb8.val === nb8.iso && nb8.pressed === 'true' && nb8.cells === 31, nb8);  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
-})().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });
+
+  // a bar group opens its submenu
+  const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var g=document.querySelector('.bar .bar-group');
+    if(!g) return JSON.stringify({none:true});
+    g.click(); await w(300);
+    var m=document.getElementById(g.getAttribute('popovertarget'));
+    var open=m.matches(':popover-open');
+    var first=document.activeElement?document.activeElement.textContent.trim():null;
+    m.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+    await w(80);
+    var second=document.activeElement?document.activeElement.textContent.trim():null;
+    m.hidePopover(); await w(150);
+    return JSON.stringify({open:open, links:m.querySelectorAll('a').length, first:first, second:second})})()`));
+  P('the bar group opens a menu of its items', sub.none || (sub.open === true && sub.links === 3 && !!sub.first && !!sub.second && sub.first !== sub.second), sub);})().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });

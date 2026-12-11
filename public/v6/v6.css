@@ -1417,3 +1417,15 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .cal-day:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .cal-day[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 800; }
 .cal-day:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* the bar's submenu groups: a button that opens a menu beside the dock */
+.bar-group { display: inline-flex; align-items: center; gap: 4px; }
+.bar-group span { font-size: 9px; opacity: 0.6; }
+.bar-submenu { position: fixed; inset: auto; margin: 0; }
+.bar[data-edge="bottom"] .bar-submenu { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50% 0; }
+.bar[data-edge="top"] .bar-submenu { top: calc(86px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; }
+.bar[data-edge="left"] .bar-submenu { left: calc(86px + env(safe-area-inset-left, 0px)); top: 50%; translate: 0 -50%; }
+.bar[data-edge="right"] .bar-submenu { right: calc(86px + env(safe-area-inset-right, 0px)); top: 50%; translate: 0 -50%; }
+@media (max-width: 560px) {
+  .bar:not([data-expanded="true"]) > .bar-group { display: none; }
+}

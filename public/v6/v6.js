@@ -735,15 +735,31 @@
       + `<div class="fv-stage">${stage}</div>${attr(a, "note") ? `<p class="fv-note">${esc(attr(a, "note"))}</p>` : ""}</div>`;
   });
 
+  let barSubId = 0;
   define("lrdl-bar", (a) => {
     const brand = attr(a, "brand", "");
-    const items = pairs(attr(a, "items"));
+    const rows = pairs(attr(a, "items"));
+    // a row that starts with ">" is a child of the row before it
+    const groups = [];
+    rows.forEach((r) => {
+      if (/^>/.test(r[0]) && groups.length) groups[groups.length - 1].children.push([r[0].replace(/^>\s*/, ""), r[1] || "#"]);
+      else groups.push({ label: r[0], href: r[1] || "#", now: r[2] === "now", children: [] });
+    });
+    const items = groups.map((g) => {
+      if (!g.children.length) return `<a href="${esc(g.href)}"${g.now ? ' aria-current="page"' : ""}>${esc(g.label)}</a>`;
+      const id = "v6-submenu-" + (++barSubId);
+      return `<button class="bar-group" type="button" popovertarget="${id}" aria-haspopup="menu">${esc(g.label)}<span aria-hidden="true">▾</span></button>`
+        + `<div class="bar-submenu menu" id="${id}" popover role="menu" aria-label="${esc(g.label)}">`
+        + `<a href="${esc(g.href)}" role="menuitem"${g.now ? ' aria-current="page"' : ""}>${esc(g.label)}</a>`
+        + g.children.map((c) => `<a href="${esc(c[1])}" role="menuitem">${esc(c[0])}</a>`).join("")
+        + `</div>`;
+    }).join("");
     return `<nav class="bar" data-v6-dock aria-label="${esc(attr(a, "label", "Site"))}">`
       + `<button class="bar-grip" type="button" data-bar-grip aria-label="Move the bar" title="Drag the bar to another edge">⠿</button>`
       + `<button class="bar-mini" type="button" data-bar-mini-open aria-label="Open the bar">◆</button>`
       + (brand ? `<span class="bar-brand">${esc(brand)}</span>` : "")
-      + items.map((r) => `<a href="${esc(r[1] || "#")}"${r[2] === "now" ? ' aria-current="page"' : ""}>${esc(r[0])}</a>`).join("")
-      + (items.length ? `<button class="bar-more" type="button" data-bar-more aria-expanded="false" aria-label="More links">•••</button>` : "")
+      + items
+      + (rows.length ? `<button class="bar-more" type="button" data-bar-more aria-expanded="false" aria-label="More links">•••</button>` : "")
       + `<button type="button" data-open-drawer aria-label="${esc(attr(a, "drawerLabel", "Menu"))}" aria-haspopup="dialog">${esc(attr(a, "drawerText", "Menu"))}</button>`
       + `<button type="button" data-open-settings aria-label="Settings" aria-haspopup="dialog">&#9881;</button>`
       + `<div class="bar-settings" id="v6-settings" popover aria-label="Settings">`
