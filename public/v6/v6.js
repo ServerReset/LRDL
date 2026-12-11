@@ -611,6 +611,19 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-colorpick", (a) => {
+    const id = attr(a, "id") || "v6-cp-" + Math.random().toString(36).slice(2, 7);
+    const val = attr(a, "value", "#e2552b");
+    const label = attr(a, "label", "Colour");
+    return `<div class="colorpick" data-colorpick>`
+      + `<label class="field" for="${esc(id)}"><span>${esc(label)}</span>`
+      + `<span class="cp-row"><input class="cp-swatch" type="color" id="${esc(id)}" value="${esc(val)}">`
+      + `<input class="input cp-text" type="text" value="${esc(val)}" aria-label="${esc(label)} hex"></span></label>`
+      + `<input type="hidden" name="${esc(attr(a, "name", "colour"))}" data-cp-value value="${esc(val)}"></div>`;
+  });
+  define("lrdl-strength", (a) => `<div class="strength" data-strength data-target="${esc(attr(a, "target") || attr(a, "for"))}">`
+    + `<div class="strength-head"><span>${esc(attr(a, "label", "Strength"))}</span><b data-strength-word>–</b></div>`
+    + `<div class="strength-track" aria-hidden="true"><i data-strength-fill></i></div></div>`);
   define("lrdl-spotlight", (a, kids) => `<div class="spotlight" data-spotlight style="--tone:var(--${esc(attr(a, "tone", "sun"))})">`
     + `${a.innerHTML.trim() ? kids : (attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : "")}</div>`);
   define("lrdl-magnetic", (a, kids) => `<span class="magnetic" data-magnetic data-pull="${Number(attr(a, "pull")) || 0.25}">`
@@ -706,6 +719,7 @@
       + `</div>`
       + `<b class="settings-sub">Dock edge</b><div class="cluster" role="group" aria-label="Dock edge">`
       + ["bottom", "top", "left", "right"].map((n) => `<button class="chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")
+      + `<button class="chip" type="button" data-dock-reset>Reset</button>`
       + `</div></div>`
       + `</nav>`;
   });
@@ -1268,8 +1282,38 @@
   }
   function wireBits(root = document) { wireMarquee(root); wireFolds(root); wireFilters(root); wireCmd(root); }
   // one entry point for content that arrives after load
+  // menus: a roving focus inside the popover, Escape gives it back
+  function wireMenus(root = document) {
+    root.querySelectorAll(".menu").forEach((menu) => {
+      if (menu.__menu) return; menu.__menu = true;
+      const items = () => [...menu.querySelectorAll("a, button")].filter((x) => !x.disabled && x.getClientRects().length);
+      menu.addEventListener("toggle", (e) => {
+        if (e.newState !== "open") return;
+        const first = items()[0];
+        if (first) first.focus();
+      });
+      menu.addEventListener("keydown", (e) => {
+        const all = items();
+        if (!all.length) return;
+        const i = all.indexOf(document.activeElement);
+        let next = null;
+        if (e.key === "ArrowDown") next = all[(i + 1 + all.length) % all.length];
+        else if (e.key === "ArrowUp") next = all[(i - 1 + all.length) % all.length];
+        else if (e.key === "Home") next = all[0];
+        else if (e.key === "End") next = all[all.length - 1];
+        else if (e.key === "Escape") {
+          if (menu.hidePopover) menu.hidePopover();
+          const trigger = menu.id && document.querySelector(`[popovertarget="${menu.id}"]`);
+          if (trigger) trigger.focus();
+          return;
+        }
+        if (next) { e.preventDefault(); next.focus(); }
+      });
+    });
+  }
   // new bits: the theme switch, speech, the tilt card, typed text
   function wireNewBits(root = document) {
+    wireMenus(root);
     root.querySelectorAll("[data-theme-switch]").forEach((b) => {
       if (b.__ts) return; b.__ts = true;
       const el = document.documentElement;
@@ -1293,6 +1337,27 @@
         el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-colorpick]").forEach((box) => {
+      if (box.__cp) return; box.__cp = true;
+      const swatch = box.querySelector(".cp-swatch"), text = box.querySelector(".cp-text"), val = box.querySelector("[data-cp-value]");
+      const sync = (v) => { if (swatch) swatch.value = v; if (text) text.value = v; if (val) val.value = v; };
+      if (swatch) swatch.addEventListener("input", () => sync(swatch.value));
+      if (text) text.addEventListener("input", () => { const v = text.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) sync(v); });
+    });
+    root.querySelectorAll("[data-strength]").forEach((box) => {
+      if (box.__str) return; box.__str = true;
+      const target = document.getElementById(box.getAttribute("data-target"));
+      const fill = box.querySelector("[data-strength-fill]"), word = box.querySelector("[data-strength-word]");
+      if (!target) return;
+      const score = (v) => (v.length >= 8 ? 1 : 0) + (/[a-z]/.test(v) && /[A-Z]/.test(v) ? 1 : 0) + (/\d/.test(v) ? 1 : 0) + (/[^A-Za-z0-9]/.test(v) ? 1 : 0);
+      const words = ["–", "Weak", "Fair", "Good", "Strong"];
+      target.addEventListener("input", () => {
+        const n = score(target.value);
+        if (fill) fill.style.width = n * 25 + "%";
+        if (word) word.textContent = words[n];
+        box.setAttribute("data-level", String(n));
+      });
     });
     root.querySelectorAll("[data-spotlight]").forEach((el) => {
       if (el.__spot) return; el.__spot = true;
@@ -1598,6 +1663,11 @@
         if (bar.getAttribute("data-expanded") === "true" && !bar.contains(e.target)) expand(false);
         const eb = e.target.closest && e.target.closest("[data-edge-choice]");
         if (eb) setEdge(eb.getAttribute("data-edge-choice"));
+        if (e.target.closest && e.target.closest("[data-dock-reset]")) {
+          setEdge("bottom");
+          bar.removeAttribute("data-mini");
+          bar.removeAttribute("data-hidden");
+        }
       });
       bar.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && bar.getAttribute("data-expanded") === "true") {

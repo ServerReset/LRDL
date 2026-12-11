@@ -360,5 +360,32 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the spotlight follows the pointer', !!nb4.mx && !!nb4.my && nb4.mx !== '50%', { mx: nb4.mx, my: nb4.my });
   P('the magnetic button leans and lets go', /translate/.test(nb4.moved || '') && nb4.reset === '', { moved: nb4.moved, reset: nb4.reset });
   P('the scramble text decodes to the final text', nb4.out === nb4.final, { out: nb4.out, final: nb4.final });  console.log('FAILS', fails);
-  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
+
+  // menu keyboard nav + the dock reset
+  const menuNav = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var menu=document.querySelector('.menu');
+    var trigger=document.querySelector('[popovertarget="'+menu.id+'"]');
+    if(!trigger) return JSON.stringify({none:true});
+    trigger.click(); await w(300);
+    var open=menu.matches(':popover-open');
+    var first=document.activeElement && document.activeElement.textContent.trim();
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+    await w(80);
+    var second=document.activeElement && document.activeElement.textContent.trim();
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    await w(250);
+    return JSON.stringify({open:open, first:first, second:second, closed:!menu.matches(':popover-open'), focusBack:document.activeElement===trigger})})()`));
+  P('the menu walks with the arrow keys and gives focus back', menuNav.none || (menuNav.open === true && !!menuNav.first && !!menuNav.second && menuNav.first !== menuNav.second && menuNav.closed === true && menuNav.focusBack === true), menuNav);
+
+  const dockReset = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
+    grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+    await w(150);
+    var moved=bar.dataset.edge;
+    var reset=document.querySelector('[data-dock-reset]');
+    if(!reset) return JSON.stringify({none:true, moved:moved});
+    reset.click(); await w(150);
+    try { localStorage.removeItem('v6-bar-edge'); } catch (_) {}
+    return JSON.stringify({moved:moved, after:bar.dataset.edge})})()`));
+  P('the settings reset puts the dock back', dockReset.none || (dockReset.moved === 'left' && dockReset.after === 'bottom'), dockReset);  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });

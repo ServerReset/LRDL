@@ -1316,3 +1316,14 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .magnetic { display: inline-block; transition: transform 200ms var(--spring); }
 .scramble { font: 700 15px/1.3 var(--mono); letter-spacing: 0.04em; }
 @media (prefers-reduced-motion: reduce) { .magnetic { transition: none; } }
+
+/* ══ the colour picker and the strength meter ═════════════════════════ */
+.colorpick .cp-row { display: flex; gap: 8px; align-items: center; }
+.cp-swatch { width: 44px; height: 40px; flex: none; padding: 2px; border: var(--line) solid var(--ink); border-radius: 9px; background: var(--paper); cursor: pointer; }
+.cp-text { flex: 1 1 auto; min-width: 0; font-family: var(--mono); }
+.strength { display: grid; gap: 5px; }
+.strength-head { display: flex; justify-content: space-between; gap: 10px; font: 700 11.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.strength-track { height: 8px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: var(--paper); overflow: hidden; }
+.strength-track i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width var(--dur) var(--ease), background var(--dur) var(--ease); }
+.strength[data-level="2"] .strength-track i { background: var(--sun); }
+.strength[data-level="3"] .strength-track i, .strength[data-level="4"] .strength-track i { background: var(--mint); }
