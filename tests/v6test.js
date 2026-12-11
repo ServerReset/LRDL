@@ -573,6 +573,20 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the context menu opens at the pointer and closes', nb11.open === true && !!nb11.at[0] && !!nb11.at[1] && nb11.closed === true, { open: nb11.open, at: nb11.at, closed: nb11.closed });
   P('the zoom lens follows the pointer', nb11.on === true && parseFloat(nb11.pos[0]) === 25 && parseFloat(nb11.pos[1]) === 25 && nb11.off === true, { on: nb11.on, pos: nb11.pos, off: nb11.off });
 
+  // the split button opens its menu
+  const split = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var box=document.querySelector('.splitbtn');
+    var main=box.querySelector('.split-main').getAttribute('href');
+    var tog=box.querySelector('.split-toggle');
+    tog.click(); await w(300);
+    var m=document.getElementById(tog.getAttribute('popovertarget'));
+    var open=m.matches(':popover-open');
+    var n=m.querySelectorAll('a').length;
+    var focused=document.activeElement?document.activeElement.textContent.trim():null;
+    m.hidePopover(); await w(150);
+    return JSON.stringify({main:main, open:open, n:n, focused:focused})})()`));
+  P('the split button has a main action and a menu', split.main === '#save' && split.open === true && split.n === 2 && split.focused === 'Save draft', split);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

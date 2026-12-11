@@ -611,6 +611,15 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-splitbutton", (a) => {
+    const id = attr(a, "id") || "v6-split-" + Math.random().toString(36).slice(2, 7);
+    return `<span class="splitbtn">`
+      + `<a class="btn split-main" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "text", "Action"))}</a>`
+      + `<button class="btn split-toggle" type="button" popovertarget="${id}" aria-haspopup="menu" aria-label="${esc(attr(a, "label", "More options"))}">&#9662;</button>`
+      + `<div class="menu split-menu" id="${id}" popover role="menu" aria-label="${esc(attr(a, "label", "More options"))}">`
+      + pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}" role="menuitem">${esc(r[0])}</a>`).join("")
+      + `</div></span>`;
+  });
   define("lrdl-contextmenu", (a, kids) => {
     const id = attr(a, "id") || "v6-ctx-" + Math.random().toString(36).slice(2, 7);
     return `<div class="ctx-zone" data-ctxmenu tabindex="0" role="group" aria-label="${esc(attr(a, "label", "Actions"))}">`

@@ -1514,3 +1514,13 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 }
 .zoom-lens.is-on { opacity: 1; }
 .zoom figcaption { font: 600 12px/1.4 var(--sans); color: var(--ink-soft); }
+
+/* ══ the split button ═════════════════════════════════════════════════ */
+.splitbtn { display: inline-flex; align-items: stretch; min-width: 0; }
+.splitbtn .split-main { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-width: 0; }
+.splitbtn .split-toggle {
+  min-height: 44px; padding: 0 10px;
+  border-top-left-radius: 0; border-bottom-left-radius: 0;
+  font-size: 11px;
+}
+.split-menu { position: fixed; inset: auto; margin: 0; min-width: 190px; }
