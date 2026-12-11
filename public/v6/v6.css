@@ -1253,3 +1253,34 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
     font-size: 15px; line-height: 1; cursor: pointer;
   }
 }
+
+/* ══ before/after and the flip card ═══════════════════════════════════ */
+.ba { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.ba-stage { position: relative; aspect-ratio: var(--ar, 16 / 9); border: var(--line) solid var(--ink); border-radius: var(--r2); overflow: hidden; --pos: 50%; }
+.ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ba-after { clip-path: inset(0 0 0 var(--pos)); }
+.ba-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; background: var(--sun); translate: -50% 0; box-shadow: 0 0 0 1px var(--ink); pointer-events: none; }
+.ba-handle::after {
+  content: "↔"; position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 50%; border: var(--line) solid var(--ink);
+  background: var(--sun); color: var(--on-bright); font: 800 15px/1 var(--sans);
+}
+.ba-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.ba-range:focus-visible ~ .ba-handle::after { box-shadow: var(--focus-ring); }
+.ba figcaption { font: 600 12px/1.4 var(--sans); color: var(--ink-soft); }
+
+.flip { display: block; width: 100%; min-height: 170px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; perspective: 800px; }
+.flip:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--r2); }
+.flip-in { position: relative; display: block; min-height: 170px; transform-style: preserve-3d; transition: transform var(--dur-slow) var(--spring); }
+.flip.is-flipped .flip-in { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute; inset: 0; display: grid; align-content: center; gap: 6px;
+  padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--raised);
+}
+.flip-front { background: color-mix(in srgb, var(--sky) 26%, var(--raised)); }
+.flip-front b { font: 800 16px/1.2 var(--serif); }
+.flip-front span { font: 500 13px/1.4 var(--sans); color: var(--ink-soft); }
+.flip-back { transform: rotateY(180deg); background: color-mix(in srgb, var(--mint) 30%, var(--raised)); font: 500 13.5px/1.5 var(--sans); }
+@media (prefers-reduced-motion: reduce) { .flip-in { transition: none; } }

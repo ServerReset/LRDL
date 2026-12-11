@@ -304,6 +304,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the speaker renders and the typing line types', newBits.speak === true && !!newBits.typed && newBits.typed.length > 0, { speak: newBits.speak, typed: newBits.typed });
   P('the new components take variants', newBits.variants.sunTilt === true && newBits.variants.fastLoop === true && newBits.variants.slow === true, newBits.variants);
 
+  // the compare slider and the flip card
+  const nb2 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var stage=document.querySelector('[data-ba]'); var range=stage.querySelector('.ba-range');
+    range.value=25; range.dispatchEvent(new Event('input',{bubbles:true})); await w(60);
+    var pos=stage.style.getPropertyValue('--pos');
+    var flip=document.querySelector('[data-flip]');
+    flip.click(); await w(60);
+    var flipped=flip.classList.contains('is-flipped'), pressed=flip.getAttribute('aria-pressed');
+    flip.click(); await w(60);
+    return JSON.stringify({pos:pos, flipped:flipped, pressed:pressed, back:flip.classList.contains('is-flipped')})})()`));
+  P('the compare slider moves the split', nb2.pos === '25%', nb2);
+  P('the flip card flips and flips back', nb2.flipped === true && nb2.pressed === 'true' && nb2.back === false, nb2);
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

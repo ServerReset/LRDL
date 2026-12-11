@@ -609,6 +609,22 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-beforeafter", (a) => {
+    const label = attr(a, "label", "Before and after");
+    return `<figure class="ba" style="--ar:${esc(attr(a, "ratio", "16 / 9"))}">`
+      + `<div class="ba-stage" data-ba>`
+      + `<img class="ba-img ba-before" src="${esc(attr(a, "before"))}" alt="${esc(attr(a, "beforeAlt", "Before"))}" loading="lazy">`
+      + `<img class="ba-img ba-after" src="${esc(attr(a, "after"))}" alt="${esc(attr(a, "afterAlt", "After"))}" loading="lazy">`
+      + `<span class="ba-handle" aria-hidden="true"></span>`
+      + `<input class="ba-range" type="range" min="0" max="100" value="${Number(attr(a, "value")) || 50}" aria-label="${esc(label)}">`
+      + `</div>`
+      + `${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`;
+  });
+  define("lrdl-flipcard", (a, kids) => `<button class="flip" type="button" data-flip aria-pressed="false">`
+    + `<span class="flip-in">`
+    + `<span class="flip-face flip-front">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}${attr(a, "text") ? `<span>${esc(attr(a, "text"))}</span>` : ""}</span>`
+    + `<span class="flip-face flip-back">${attr(a, "back") ? esc(attr(a, "back")) : (a.innerHTML.trim() ? kids : "")}</span>`
+    + `</span></button>`);
   define("lrdl-model", (a) => {
     const srcs = String(attr(a, "src")).split("|").map((x) => x.trim()).filter(Boolean);
     const src = srcs[0] || "";
@@ -1256,6 +1272,22 @@
         el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-ba]").forEach((stage) => {
+      if (stage.__ba) return; stage.__ba = true;
+      const range = stage.querySelector(".ba-range");
+      if (!range) return;
+      const set = () => stage.style.setProperty("--pos", range.value + "%");
+      range.addEventListener("input", set);
+      set();
+    });
+    root.querySelectorAll("[data-flip]").forEach((b) => {
+      if (b.__flip) return; b.__flip = true;
+      b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+        b.classList.toggle("is-flipped", on);
+      });
     });
     root.querySelectorAll("[data-typing]").forEach((el) => {
       if (el.__ty) return; el.__ty = true;
