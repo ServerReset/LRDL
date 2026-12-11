@@ -377,7 +377,44 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({open:open, first:first, second:second, closed:!menu.matches(':popover-open'), focusBack:document.activeElement===trigger})})()`));
   P('the menu walks with the arrow keys and gives focus back', menuNav.none || (menuNav.open === true && !!menuNav.first && !!menuNav.second && menuNav.first !== menuNav.second && menuNav.closed === true && menuNav.focusBack === true), menuNav);
 
-  const dockReset = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+  // the colour picker and the strength meter
+  const nb5 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var box=document.querySelector('[data-colorpick]');
+    var sw=box.querySelector('.cp-swatch'), tx=box.querySelector('.cp-text'), hv=box.querySelector('[data-cp-value]');
+    sw.value='#00ff00'; sw.dispatchEvent(new Event('input',{bubbles:true})); await w(50);
+    var fromSwatch={text:tx.value, hidden:hv.value};
+    tx.value='#112233'; tx.dispatchEvent(new Event('input',{bubbles:true})); await w(50);
+    var fromText={swatch:sw.value, hidden:hv.value};
+    var st=document.querySelector('[data-strength]');
+    var pw=document.getElementById(st.getAttribute('data-target'));
+    pw.value='Abcdef12!x'; pw.dispatchEvent(new Event('input',{bubbles:true})); await w(50);
+    var strong={level:st.getAttribute('data-level'), word:st.querySelector('[data-strength-word]').textContent, w:st.querySelector('[data-strength-fill]').style.width};
+    pw.value='abc'; pw.dispatchEvent(new Event('input',{bubbles:true})); await w(50);
+    var weak={level:st.getAttribute('data-level'), word:st.querySelector('[data-strength-word]').textContent};
+    return JSON.stringify({fromSwatch:fromSwatch, fromText:fromText, strong:strong, weak:weak})})()`));
+  P('the colour picker keeps swatch, text and value in sync', nb5.fromSwatch.text === '#00ff00' && nb5.fromSwatch.hidden === '#00ff00' && nb5.fromText.swatch === '#112233' && nb5.fromText.hidden === '#112233', nb5);
+  P('the strength meter follows the password', nb5.strong.level === '4' && nb5.strong.w === '100%' && nb5.weak.level === '0', { strong: nb5.strong, weak: nb5.weak });
+
+  // parallax + resizer
+  const nb6 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var pl=document.querySelector('[data-parallax]'); var r=pl.getBoundingClientRect();
+    pl.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:r.left+r.width-2,clientY:r.top+2}));
+    await w(80);
+    var px=pl.style.getPropertyValue('--px'), py=pl.style.getPropertyValue('--py');
+    pl.dispatchEvent(new PointerEvent('pointerleave',{bubbles:true}));
+    await w(80);
+    var reset=pl.style.getPropertyValue('--px');
+    var rs=document.querySelector('[data-resizer]'); var h=rs.querySelector('[data-rs-handle]');
+    var before=rs.style.getPropertyValue('--split');
+    h.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+    await w(60);
+    var after=rs.style.getPropertyValue('--split');
+    h.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}));
+    await w(60);
+    var home=rs.style.getPropertyValue('--split');
+    return JSON.stringify({px:px,py:py,reset:reset,before:before,after:after,home:home})})()`));
+  P('the parallax card follows the pointer and settles', parseFloat(nb6.px) > 0.8 && parseFloat(nb6.py) < -0.8 && nb6.reset === '', { px: nb6.px, py: nb6.py, reset: nb6.reset });
+  P('the split pane resizes from the keyboard', nb6.before === '40%' && nb6.after === '45.0%' && nb6.home === '10.0%', nb6);  const dockReset = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
     grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
     await w(150);

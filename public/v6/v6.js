@@ -611,6 +611,19 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-parallax", (a) => `<div class="parallax" data-parallax style="--depth:${Number(attr(a, "depth")) || 14}">`
+    + `<span class="pl-layer pl-back"${attr(a, "img") ? ` style="background-image:url('${esc(attr(a, "img"))}')"` : ""} aria-hidden="true"></span>`
+    + `<span class="pl-layer pl-mid" aria-hidden="true"></span>`
+    + `<span class="pl-layer pl-front"><b>${esc(attr(a, "title", "Parallax"))}</b>${attr(a, "text") ? `<span>${esc(attr(a, "text"))}</span>` : ""}</span></div>`);
+  define("lrdl-resizer", (a) => {
+    const p = pairs(attr(a, "items"));
+    const x = p[0] || ["Left", ""], y = p[1] || ["Right", ""];
+    const split = Math.max(10, Math.min(90, Number(attr(a, "ratio")) || 40));
+    return `<div class="resizer" data-resizer style="--split:${split}%">`
+      + `<div class="rs-pane rs-a"><b>${esc(x[0])}</b>${x[1] ? `<span>${esc(x[1])}</span>` : ""}</div>`
+      + `<button class="rs-handle" type="button" role="separator" aria-orientation="vertical" aria-label="${esc(attr(a, "label", "Resize"))}" aria-valuemin="10" aria-valuemax="90" aria-valuenow="${split}" data-rs-handle></button>`
+      + `<div class="rs-pane rs-b"><b>${esc(y[0])}</b>${y[1] ? `<span>${esc(y[1])}</span>` : ""}</div></div>`;
+  });
   define("lrdl-colorpick", (a) => {
     const id = attr(a, "id") || "v6-cp-" + Math.random().toString(36).slice(2, 7);
     const val = attr(a, "value", "#e2552b");
@@ -1337,6 +1350,46 @@
         el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-parallax]").forEach((el) => {
+      if (el.__pl) return; el.__pl = true;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--px", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+        el.style.setProperty("--py", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+      });
+      el.addEventListener("pointerleave", () => { el.style.removeProperty("--px"); el.style.removeProperty("--py"); });
+    });
+    root.querySelectorAll("[data-resizer]").forEach((rs) => {
+      if (rs.__rs) return; rs.__rs = true;
+      const handle = rs.querySelector("[data-rs-handle]");
+      if (!handle) return;
+      const now = () => parseFloat(rs.style.getPropertyValue("--split")) || 40;
+      const set = (pct) => {
+        pct = Math.max(10, Math.min(90, pct));
+        rs.style.setProperty("--split", pct.toFixed(1) + "%");
+        handle.setAttribute("aria-valuenow", String(Math.round(pct)));
+      };
+      let carry = false;
+      const move = (cx, cy) => {
+        const r = rs.getBoundingClientRect(), hr = handle.getBoundingClientRect();
+        set(hr.width >= hr.height ? (cx - r.left) / r.width * 100 : (cy - r.top) / r.height * 100);
+      };
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault(); carry = true;
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      handle.addEventListener("pointermove", (e) => { if (carry) move(e.clientX, e.clientY); });
+      const end = () => { carry = false; };
+      handle.addEventListener("pointerup", end);
+      handle.addEventListener("pointercancel", end);
+      handle.addEventListener("keydown", (e) => {
+        const n = now();
+        const map = { ArrowLeft: n - 5, ArrowUp: n - 5, ArrowRight: n + 5, ArrowDown: n + 5, Home: 10, End: 90 };
+        if (e.key in map) { e.preventDefault(); set(map[e.key]); }
+      });
     });
     root.querySelectorAll("[data-colorpick]").forEach((box) => {
       if (box.__cp) return; box.__cp = true;

@@ -1327,3 +1327,47 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .strength-track i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width var(--dur) var(--ease), background var(--dur) var(--ease); }
 .strength[data-level="2"] .strength-track i { background: var(--sun); }
 .strength[data-level="3"] .strength-track i, .strength[data-level="4"] .strength-track i { background: var(--mint); }
+
+/* ══ the parallax card and the resizable split ════════════════════════ */
+.parallax {
+  position: relative; overflow: hidden; aspect-ratio: var(--ar, 16 / 10);
+  border: var(--line) solid var(--ink); border-radius: var(--r2);
+  background: color-mix(in srgb, var(--sky) 30%, var(--raised));
+  --px: 0; --py: 0; --depth: 14;
+}
+.pl-layer { position: absolute; inset: 0; transition: transform 120ms var(--ease); }
+.pl-back {
+  background-size: cover; background-position: center; opacity: 0.5;
+  transform: translate(calc(var(--px) * var(--depth) * -0.6px), calc(var(--py) * var(--depth) * -0.6px)) scale(1.08);
+}
+.pl-mid {
+  background: radial-gradient(60% 60% at 30% 30%, color-mix(in srgb, var(--sun) 55%, transparent), transparent 70%),
+              radial-gradient(50% 50% at 75% 70%, color-mix(in srgb, var(--mint) 55%, transparent), transparent 70%);
+  transform: translate(calc(var(--px) * var(--depth) * 0.4px), calc(var(--py) * var(--depth) * 0.4px));
+}
+.pl-front {
+  display: grid; align-content: center; gap: 4px; padding: var(--s5);
+  transform: translate(calc(var(--px) * var(--depth) * 1px), calc(var(--py) * var(--depth) * 1px));
+}
+.pl-front b { font: 800 clamp(18px, 2vw, 24px)/1.1 var(--serif); }
+.pl-front span { font: 500 13px/1.4 var(--sans); color: var(--ink-soft); max-width: 34ch; }
+@media (prefers-reduced-motion: reduce) { .pl-layer { transition: none; transform: none; } }
+
+.resizer {
+  display: grid; grid-template-columns: var(--split, 40%) 10px minmax(0, 1fr);
+  align-items: stretch; border: var(--line) solid var(--ink);
+  border-radius: var(--r2); overflow: hidden; min-width: 0; background: var(--raised);
+}
+.rs-pane { padding: var(--s4); display: grid; align-content: start; gap: 4px; min-width: 0; }
+.rs-pane b { font: 800 14px/1.2 var(--serif); }
+.rs-pane span { font: 500 12.5px/1.4 var(--sans); color: var(--ink-soft); overflow-wrap: anywhere; }
+.rs-a { background: color-mix(in srgb, var(--sky) 22%, var(--raised)); }
+.rs-b { background: color-mix(in srgb, var(--mint) 20%, var(--raised)); }
+.rs-handle { border: 0; border-inline: var(--line) solid var(--ink); background: var(--paper); cursor: ew-resize; touch-action: none; padding: 0; }
+.rs-handle::after { content: "⋮"; display: grid; place-items: center; height: 100%; color: var(--ink-soft); font-size: 12px; }
+.rs-handle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (max-width: 480px) {
+  .resizer { grid-template-columns: 1fr; grid-template-rows: auto 10px auto; }
+  .rs-handle { cursor: ns-resize; border-inline: 0; border-block: var(--line) solid var(--ink); }
+  .rs-handle::after { content: "⋯"; height: auto; }
+}
