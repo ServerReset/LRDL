@@ -1010,7 +1010,7 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 .car-slide { max-height: min(72vh, 560px); }
 .car-slide img, .car-media { width: 100%; height: 100%; object-fit: cover; display: block; }
 .car-slide audio.car-media { height: auto; object-fit: contain; align-self: center; }
-.car-slide.is-node { width: min(86%, 380px); aspect-ratio: auto; border: 0; background: none; }
+.car-slide.is-node { width: min(86%, 380px); aspect-ratio: auto; max-height: none; border: 0; background: none; }
 .car-slide.is-node > * { max-width: 100%; }
 .carousel.solo .car-slide { width: 100%; }
 .car-inline { max-width: min(100%, 560px); }

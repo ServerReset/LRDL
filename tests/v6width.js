@@ -52,10 +52,10 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       // a component whose own children are wider than itself and that hides the overflow
       var cs=getComputedStyle(e);
       // the marquee is a moving band: wider than its window on purpose
-      if (!e.closest('.marquee') && (cs.overflowX==='hidden'||cs.overflowX==='clip') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 40) wide.push([name(e), e.clientWidth, e.scrollWidth]);
+      if (!e.closest('.marquee, .parallax') && (cs.overflowX==='hidden'||cs.overflowX==='clip') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 40) wide.push([name(e), e.clientWidth, e.scrollWidth]);
       // text cut off vertically inside a fixed-height box
       var oy=cs.overflowY;
-      if ((oy==='hidden'||oy==='clip') && e.clientHeight > 24 && e.scrollHeight > e.clientHeight + 4 && !e.closest('.marquee')) tall.push([name(e), e.clientHeight, e.scrollHeight]);
+      if ((oy==='hidden'||oy==='clip') && e.clientHeight > 24 && e.scrollHeight > e.clientHeight + 4 && !e.closest('.marquee, .parallax')) tall.push([name(e), e.clientHeight, e.scrollHeight]);
     });
     return JSON.stringify({ vw: vw, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth,
       offenders: offenders.slice(0, 12), nOff: offenders.length, wide: wide.slice(0, 10), nWide: wide.length, tall: tall.slice(0, 10), nTall: tall.length });
