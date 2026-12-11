@@ -173,6 +173,21 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the pop-up fits', ov.dialog === true, ov.dialog);
   P('the modal fits', ov.modal === true, ov.modal);
 
+  // the drawer's filter
+  const drawerSearch = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var g=document.querySelector('.bar [data-open-drawer]'); g.click(); await w(450);
+    var d=document.querySelector('dialog.drawer[open]');
+    var input=d?d.querySelector('[data-drawer-search]'):null;
+    if(!input){ if(d) d.close(); return JSON.stringify({none:true}) }
+    var shown=function(){return [].filter.call(d.querySelectorAll('a'),function(l){return !l.hidden}).length};
+    var all=shown();
+    input.value='media'; input.dispatchEvent(new Event('input',{bubbles:true})); await w(80);
+    var filtered=shown();
+    input.value=''; input.dispatchEvent(new Event('input',{bubbles:true})); await w(80);
+    var back=shown();
+    d.close(); await w(250);
+    return JSON.stringify({all:all, filtered:filtered, back:back})})()`));
+  P('the drawer filters its links', drawerSearch.none || (drawerSearch.all > 3 && drawerSearch.filtered >= 1 && drawerSearch.filtered < drawerSearch.all && drawerSearch.back === drawerSearch.all), drawerSearch);
   await size(320, 700);
   const small = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var fits=function(s){var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2};

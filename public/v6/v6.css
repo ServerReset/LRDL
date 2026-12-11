@@ -1394,3 +1394,12 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .ac-list li { padding: 8px 10px; border-radius: 7px; cursor: pointer; font: 600 13.5px/1.3 var(--sans); }
 .ac-list li:hover, .ac-list li[aria-selected="true"], .ac-list li:focus { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
 .ac-list li[hidden] { display: none; }
+
+/* the drawer's filter */
+.drawer-search {
+  width: 100%; margin-bottom: var(--s3); padding: 10px 12px;
+  border: var(--line) solid var(--ink); border-radius: 9px;
+  background: var(--paper); color: var(--ink); font: 500 14px/1.3 var(--sans);
+}
+.drawer-search:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.drawer a[hidden] { display: none; }

@@ -750,6 +750,7 @@
   define("lrdl-drawer", (a, kids) => `<dialog class="drawer" id="${esc(attr(a, "id") || "v6-drawer")}" aria-label="${esc(attr(a, "title", "Menu"))}">`
     + `<div class="drawer-head"><b>${esc(attr(a, "title", "Menu"))}</b>`
     + `<button class="drawer-close" type="button" data-close-drawer aria-label="Close">&times;</button></div>`
+    + `${has(a, "search") ? `<input class="drawer-search" type="search" placeholder="${esc(attr(a, "placeholder", "Filter links…"))}" aria-label="${esc(attr(a, "searchLabel", "Filter links"))}" data-drawer-search>` : ""}`
     + `${kids}</dialog>`);
   define("lrdl-dialog", (a, kids) => {
     const id = attr(a, "id") || "v6-dialog-" + Math.random().toString(36).slice(2, 7);
@@ -1338,6 +1339,15 @@
   // new bits: the theme switch, speech, the tilt card, typed text
   function wireNewBits(root = document) {
     wireMenus(root);
+    root.querySelectorAll("[data-drawer-search]").forEach((input) => {
+      if (input.__ds) return; input.__ds = true;
+      const drawer = input.closest(".drawer");
+      const links = () => [...drawer.querySelectorAll("a")];
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        links().forEach((l) => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); });
+      });
+    });
     root.querySelectorAll("[data-theme-switch]").forEach((b) => {
       if (b.__ts) return; b.__ts = true;
       const el = document.documentElement;
