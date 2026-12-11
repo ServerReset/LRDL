@@ -24,7 +24,7 @@
 }
 .h3 { font-family: var(--sans); font-weight: 800; font-size: 27px; line-height: 1.05; letter-spacing: -0.01em; }
 .h2 em, .h1 em, .display em { font-style: italic; font-weight: 400; }
-.display em { font-weight: 300; color: var(--accent); }
+.display em { font-weight: 300; color: color-mix(in srgb, var(--accent) 55%, var(--ink)); }
 .lead { max-width: 58ch; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; color: var(--ink-soft); }
 .text { max-width: 68ch; }
 .text strong { font-weight: 800; }
