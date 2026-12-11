@@ -5,6 +5,7 @@
 const { spawn } = require('child_process');
 const PORT = Number(process.env.PORT) || 10142;
 const WIDTHS = (process.env.WIDTHS || '320,360,390,414,480,600,768,900,1024,1280,1440,1728,1920,2560,3440').split(',').map(Number);
+const PALETTES = (process.env.PALETTES || '').split(',').map((x) => x.trim()).filter(Boolean);
 const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v6w-' + Date.now(), '--window-size=1440,1000', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')); if (!ok) fails++; };
@@ -64,12 +65,17 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     await theme(t);
     for (const w of WIDTHS) {
       await size(w, w < 500 ? 720 : 1000);
-      const r = JSON.parse(await ev(probe));
-      const noScroll = r.doc <= r.vw + 1;
-      P(`${t} ${w}px: no sideways scroll`, noScroll, { doc: r.doc, vw: r.vw });
-      P(`${t} ${w}px: nothing sticks out`, r.nOff === 0, r.nOff ? r.offenders : 0);
-      P(`${t} ${w}px: nothing cut inside its box`, r.nWide === 0, r.nWide ? r.wide : 0);
-      P(`${t} ${w}px: nothing cut off vertically`, r.nTall === 0, r.nTall ? r.tall : 0);
+      const plist = PALETTES.length ? PALETTES : [''];
+      for (const pal of plist) {
+        if (pal) { await ev(pal === 'default' ? `delete document.documentElement.dataset.palette` : `document.documentElement.dataset.palette='${pal}'`); await sleep(300); }
+        const r = JSON.parse(await ev(probe));
+        const tag = pal && pal !== 'default' ? ` [${pal}]` : '';
+        const noScroll = r.doc <= r.vw + 1;
+        P(`${t}${tag} ${w}px: no sideways scroll`, noScroll, { doc: r.doc, vw: r.vw });
+        P(`${t}${tag} ${w}px: nothing sticks out`, r.nOff === 0, r.nOff ? r.offenders : 0);
+        P(`${t}${tag} ${w}px: nothing cut inside its box`, r.nWide === 0, r.nWide ? r.wide : 0);
+        P(`${t}${tag} ${w}px: nothing cut off vertically`, r.nTall === 0, r.nTall ? r.tall : 0);
+      }
     }
   }
   P('no page errors', errs.length === 0, errs);
