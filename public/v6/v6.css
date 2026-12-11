@@ -1375,3 +1375,10 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 /* in a float the slide is as tall as its media, so the media keeps its ratio */
 .car-wrap .car-slide img, .car-wrap .car-media { height: auto; }
 .car-wrap .car-slide { aspect-ratio: auto; }
+
+/* a ratio box gives its media an absolute frame: % heights don't resolve
+   against a height that comes from aspect-ratio, but inset: 0 always does */
+.car-slide { position: relative; }
+.car-slide:not(.is-node) img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a float has no fixed ratio: its slide is as tall as the media, in flow */
+.car-wrap .car-slide img { position: static; width: 100%; height: auto; }
