@@ -656,6 +656,7 @@
     const items = pairs(attr(a, "items"));
     return `<nav class="bar" data-v6-dock aria-label="${esc(attr(a, "label", "Site"))}">`
       + `<button class="bar-grip" type="button" data-bar-grip aria-label="Move the bar" title="Drag the bar to another edge">⠿</button>`
+      + `<button class="bar-mini" type="button" data-bar-mini-open aria-label="Open the bar">◆</button>`
       + (brand ? `<span class="bar-brand">${esc(brand)}</span>` : "")
       + items.map((r) => `<a href="${esc(r[1] || "#")}"${r[2] === "now" ? ' aria-current="page"' : ""}>${esc(r[0])}</a>`).join("")
       + (items.length ? `<button class="bar-more" type="button" data-bar-more aria-expanded="false" aria-label="More links">•••</button>` : "")
@@ -1391,14 +1392,18 @@
         || bar.contains(document.activeElement)
         || document.querySelector("dialog[open]")
         || document.querySelector(".bar-settings:popover-open");
-      const show = () => bar.removeAttribute("data-hidden");
+      const show = () => { bar.removeAttribute("data-hidden"); };
+      const unmini = () => bar.removeAttribute("data-mini");
       const hide = () => { if (!busy()) bar.setAttribute("data-hidden", "true"); };
+      const mini = () => { if (!busy()) { bar.setAttribute("data-mini", "true"); bar.removeAttribute("data-hidden"); } };
       addEventListener("scroll", () => {
         const y = scrollY, dy = y - last; last = y;
-        if (y < 120) return show();
-        if (dy > 10) hide();
-        else if (dy < -10) show();
+        if (y < 120) { show(); unmini(); return; }
+        if (dy > 10) { if (innerWidth <= 560) mini(); else hide(); }
+        else if (dy < -10) { unmini(); show(); }
       }, { passive: true });
+      const miniBtn = bar.querySelector("[data-bar-mini-open]");
+      if (miniBtn) miniBtn.addEventListener("click", (e) => { e.stopPropagation(); unmini(); show(); });
 
       // the links fold out in place; outside click or Escape folds them back
       const expand = (on) => {

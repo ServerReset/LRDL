@@ -177,15 +177,34 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   const small = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var fits=function(s){var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2};
     var bar=document.querySelector('.bar');
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var kids=bar?[].every.call(bar.children,function(c){var r=c.getBoundingClientRect();return r.width===0||(r.left>=-1&&r.right<=innerWidth+2)}):null;
+    var fitsNow=fits('.bar');
+    window.scrollTo(0,100); await w(350);
+    window.scrollTo(0,1200); await w(450);
+    var mini=bar.getAttribute('data-mini')==='true';
+    var mr=bar.getBoundingClientRect();
+    var miniBtn=bar.querySelector('[data-bar-mini-open]');
+    var miniVisible=miniBtn?getComputedStyle(miniBtn).display!=='none':null;
+    if(miniBtn) miniBtn.click(); await w(300);
+    var restored=bar.getAttribute('data-mini')!=='true';
+    window.scrollTo(0,200); await w(450);
+    var shown=bar.getAttribute('data-hidden')!=='true'&&bar.getAttribute('data-mini')!=='true';
+    return JSON.stringify({bar:fitsNow,kids:kids,mini:mini,miniSize:[Math.round(mr.width),Math.round(mr.height)],miniVisible:miniVisible,restored:restored,shown:shown})})()`));
+  P('the bar fits a phone', small.bar === true && small.kids === true, small);
+  P('on a phone the bar shrinks to a pill and a tap restores it', small.mini === true && small.miniSize[0] === 48 && small.miniSize[1] === 48 && small.miniVisible === true && small.restored === true, small);
+  P('scrolling up brings the bar back', small.shown === true, small);
+
+  await size(1440, 900);
+  const wideBar = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar');
     window.scrollTo(0,100); await w(350);
     window.scrollTo(0,1200); await w(450);
     var hidden=bar.getAttribute('data-hidden')==='true';
+    var mini=bar.getAttribute('data-mini')==='true';
     window.scrollTo(0,200); await w(450);
-    var shown=bar.getAttribute('data-hidden')!=='true';
-    var kids=bar?[].every.call(bar.children,function(c){var r=c.getBoundingClientRect();return r.width===0||(r.left>=-1&&r.right<=innerWidth+2)}):null;
-    return JSON.stringify({bar:fits('.bar'),kids:kids,hidden:hidden,shown:shown})})()`));
-  P('the bar fits a phone', small.bar === true && small.kids === true, small);
-  P('the bar hides on scroll down and comes back up', small.hidden === true && small.shown === true, small);
+    return JSON.stringify({hidden:hidden,mini:mini,shown:bar.getAttribute('data-hidden')!=='true'})})()`));
+  P('on a wide screen the bar hides instead of shrinking', wideBar.hidden === true && wideBar.mini === false && wideBar.shown === true, wideBar);
 
   // the bar is carried: it follows the pointer and snaps to the nearest edge
   const dockDrag = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
