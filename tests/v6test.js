@@ -359,7 +359,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({mx:mx,my:my,moved:moved,reset:reset,out:out,final:scr.getAttribute('data-scramble')})})()`));
   P('the spotlight follows the pointer', !!nb4.mx && !!nb4.my && nb4.mx !== '50%', { mx: nb4.mx, my: nb4.my });
   P('the magnetic button leans and lets go', /translate/.test(nb4.moved || '') && nb4.reset === '', { moved: nb4.moved, reset: nb4.reset });
-  P('the scramble text decodes to the final text', nb4.out === nb4.final, { out: nb4.out, final: nb4.final });  console.log('FAILS', fails);
+  P('the scramble text decodes to the final text', nb4.out === nb4.final, { out: nb4.out, final: nb4.final });
 
   // menu keyboard nav + the dock reset
   const menuNav = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
@@ -414,8 +414,19 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var home=rs.style.getPropertyValue('--split');
     return JSON.stringify({px:px,py:py,reset:reset,before:before,after:after,home:home})})()`));
   P('the parallax card follows the pointer and settles', parseFloat(nb6.px) > 0.8 && parseFloat(nb6.py) < -0.8 && nb6.reset === '', { px: nb6.px, py: nb6.py, reset: nb6.reset });
-  P('the split pane resizes from the keyboard', nb6.before === '40%' && nb6.after === '45.0%' && nb6.home === '10.0%', nb6);  const dockReset = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+  P('the split pane resizes from the keyboard', nb6.before === '40%' && nb6.after === '45.0%' && nb6.home === '10.0%', nb6);
+  const dockReset = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
+    var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
+    grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+    await w(150);
+    var moved=bar.dataset.edge;
+    var reset=document.querySelector('[data-dock-reset]');
+    if(!reset) return JSON.stringify({none:true, moved:moved});
+    reset.click(); await w(150);
+    try { localStorage.removeItem('v6-bar-edge'); } catch (_) {}
+    return JSON.stringify({moved:moved, after:bar.dataset.edge})})()`));
+  P('the settings reset puts the dock back', dockReset.none || (dockReset.moved === 'left' && dockReset.after === 'bottom'), dockReset);
   // the autocomplete and the dock pin
   const nb7 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var ac=document.querySelector('[data-autocomplete]');
@@ -442,14 +453,6 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     try { localStorage.removeItem('v6-bar-pin'); } catch (_) {}
     return JSON.stringify({vis:vis, focused:focused, picked:picked, pinned:pinned, stayed:stayed, hid:hid})})()`));
   P('the autocomplete filters, walks and picks', nb7.vis.length === 1 && nb7.vis[0] === 'Blueberry' && nb7.focused === 'Blueberry' && nb7.picked.value === 'Blueberry' && nb7.picked.listHidden === true && nb7.picked.expanded === 'false', nb7);
-  P('a pinned dock never steps aside', nb7.pinned === true && nb7.stayed === true && nb7.hid === true, nb7);    var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
-    grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
-    await w(150);
-    var moved=bar.dataset.edge;
-    var reset=document.querySelector('[data-dock-reset]');
-    if(!reset) return JSON.stringify({none:true, moved:moved});
-    reset.click(); await w(150);
-    try { localStorage.removeItem('v6-bar-edge'); } catch (_) {}
-    return JSON.stringify({moved:moved, after:bar.dataset.edge})})()`));
-  P('the settings reset puts the dock back', dockReset.none || (dockReset.moved === 'left' && dockReset.after === 'bottom'), dockReset);  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
+  P('a pinned dock never steps aside', nb7.pinned === true && nb7.stayed === true && nb7.hid === true, nb7);  console.log('FAILS', fails);
+  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });
