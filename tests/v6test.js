@@ -524,6 +524,33 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the masked input formats as you type', nb10.masked === '(415) 555-1234' && nb10.partial === '(415', nb10);
   P('the motion switch turns motion off and back', nb10.off === 'off' && nb10.on === null, nb10);
 
+  // the editor: a selection made bold, and the value kept in sync
+  const ed = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var box=document.querySelector('[data-editor]');
+    var body=box.querySelector('[data-ed-body]');
+    body.focus();
+    var p=body.querySelector('p'); var range=document.createRange(); range.selectNodeContents(p);
+    var sel=getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    box.querySelector('[data-ed="bold"]').click(); await w(100);
+    var bold=!!body.querySelector('b, strong');
+    var pressed=box.querySelector('[data-ed="bold"]').getAttribute('aria-pressed');
+    var synced=box.querySelector('[data-ed-value]').value===body.innerHTML;
+    var p2=body.querySelector('p'); var r2=document.createRange(); r2.selectNodeContents(p2);
+    var s2=getSelection(); s2.removeAllRanges(); s2.addRange(r2);
+    box.querySelector('[data-ed="link"]').click(); await w(80);
+    var lb=box.querySelector('[data-ed-linkbar]');
+    var linkOpen=lb?!lb.hidden:null;
+    var inp=box.querySelector('[data-ed-linkinput]');
+    var linkFocused=document.activeElement===inp;
+    inp.value='https://example.com';
+    inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+    await w(100);
+    var a=body.querySelector('a');
+    return JSON.stringify({bold:bold, pressed:pressed, synced:synced, linkOpen:linkOpen, linkFocused:linkFocused,
+      linked:!!a, href:a?a.getAttribute('href'):null, linkClosed:lb.hidden})})()`));
+  P('the editor bolds a selection and keeps its value', ed.bold === true && ed.pressed === 'true' && ed.synced === true, { bold: ed.bold, pressed: ed.pressed, synced: ed.synced });
+  P('the editor links through its inline field', ed.linkOpen === true && ed.linkFocused === true && ed.linked === true && /example\.com/.test(ed.href || '') && ed.linkClosed === true, ed);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

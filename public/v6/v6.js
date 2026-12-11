@@ -611,6 +611,22 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-editor", (a, kids) => {
+    const cmds = [["bold", "Bold", "<b>B</b>"], ["italic", "Italic", "<i>I</i>"], ["underline", "Underline", "<u>U</u>"],
+      ["insertUnorderedList", "Bullet list", "•"], ["link", "Link", "↗"], ["undo", "Undo", "↺"], ["redo", "Redo", "↻"]];
+    return `<div class="editor" data-editor>`
+      + `<div class="ed-toolbar" role="toolbar" aria-label="${esc(attr(a, "label", "Formatting"))}">`
+      + cmds.map(([c, l, glyph]) => `<button type="button" class="ed-btn" data-ed="${c}" aria-pressed="false" aria-label="${l}" title="${l}">${glyph}</button>`).join("")
+      + `<span class="ed-linkbar" hidden data-ed-linkbar>`
+      + `<input class="ed-linkinput" type="url" placeholder="https://…" aria-label="Link address" data-ed-linkinput>`
+      + `<button type="button" class="ed-btn" data-ed-link-apply aria-label="Add the link">✓</button>`
+      + `<button type="button" class="ed-btn" data-ed-link-cancel aria-label="Cancel the link">×</button></span>`
+      + `</div>`
+      + `<div class="ed-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(attr(a, "label", "Editor"))}" data-ed-body>`
+      + `${a.innerHTML.trim() ? kids : (attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : "<p>Start writing…</p>")}</div>`
+      + `<input type="hidden" name="${esc(attr(a, "name", "body"))}" data-ed-value>`
+      + `</div>`;
+  });
   define("lrdl-mask", (a) => {
     const mask = attr(a, "mask", "###-###");
     return `<label class="field"><span>${esc(attr(a, "label", "Value"))}</span>`
@@ -1427,6 +1443,69 @@
         el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-editor]").forEach((ed) => {
+      if (ed.__ed) return; ed.__ed = true;
+      const body = ed.querySelector("[data-ed-body]"), val = ed.querySelector("[data-ed-value]");
+      const sync = () => { if (val) val.value = body.innerHTML; };
+      const states = () => {
+        ["bold", "italic", "underline", "insertUnorderedList"].forEach((c) => {
+          const b = ed.querySelector(`[data-ed="${c}"]`);
+          if (!b) return;
+          let on = false;
+          try { on = document.queryCommandState(c); } catch (_) {}
+          b.setAttribute("aria-pressed", String(on));
+        });
+      };
+      body.addEventListener("input", () => { sync(); states(); });
+      // the link field: the selection is stashed while the field has focus
+      const linkbar = ed.querySelector("[data-ed-linkbar]");
+      const linkinput = ed.querySelector("[data-ed-linkinput]");
+      let saved = null;
+      const stash = () => {
+        const sel = getSelection();
+        saved = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+      };
+      const restore = () => {
+        if (!saved) return;
+        const sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(saved);
+      };
+      const closeLink = () => {
+        if (!linkbar) return;
+        linkbar.hidden = true;
+        if (linkinput) linkinput.value = "";
+        body.focus();
+      };
+      const applyLink = () => {
+        const url = linkinput ? linkinput.value.trim() : "";
+        if (url) { restore(); document.execCommand("createLink", false, url); }
+        states(); sync();
+        closeLink();
+      };
+      ed.querySelectorAll("[data-ed]").forEach((b) => b.addEventListener("click", (e) => {
+        e.preventDefault();
+        body.focus();
+        const cmd = b.getAttribute("data-ed");
+        if (cmd === "link") {
+          stash();
+          if (linkbar) { linkbar.hidden = false; if (linkinput) linkinput.focus(); }
+          return;
+        }
+        document.execCommand(cmd);
+        states(); sync();
+      }));
+      if (linkinput) linkinput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); applyLink(); }
+        else if (e.key === "Escape") { e.preventDefault(); closeLink(); }
+      });
+      const linkApply = ed.querySelector("[data-ed-link-apply]");
+      if (linkApply) linkApply.addEventListener("click", (e) => { e.preventDefault(); applyLink(); });
+      const linkCancel = ed.querySelector("[data-ed-link-cancel]");
+      if (linkCancel) linkCancel.addEventListener("click", (e) => { e.preventDefault(); closeLink(); });
+      document.addEventListener("selectionchange", () => { if (document.activeElement === body) states(); });
+      sync();
     });
     root.querySelectorAll("[data-mask]").forEach((input) => {
       if (input.__mask) return; input.__mask = true;
