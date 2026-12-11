@@ -598,6 +598,16 @@
   define("lrdl-biganswer", (a, kids) => `<div class="biganswer"><span class="ba-word" aria-hidden="true">${esc(attr(a, "text", "NO."))}</span>`
     + `<p class="ba-body">${a.innerHTML.trim() ? kids : esc(attr(a, "body"))}</p></div>`);
   define("lrdl-tabpanel", () => null);
+
+  // ── new in v6: a theme switch, a speaker, a tilt card, typed text ────
+  define("lrdl-themeswitch", (a) => `<button class="btn ghost themeswitch" type="button" data-theme-switch aria-pressed="false" aria-label="${esc(attr(a, "label", "Toggle dark mode"))}">`
+    + `<span class="ts-ico" aria-hidden="true"><span class="ts-sun">☀</span><span class="ts-moon">☾</span></span>${esc(attr(a, "text", "Theme"))}</button>`);
+  define("lrdl-speak", (a) => `<button class="btn ghost speak" type="button" data-speak="${esc(attr(a, "text"))}">`
+    + `<span aria-hidden="true">♪</span>${esc(attr(a, "label", "Listen"))}</button>`);
+  define("lrdl-tilt", (a, kids) => `<div class="tilt" data-tilt style="--max:${Number(attr(a, "max")) || 10}">`
+    + `${a.innerHTML.trim() ? kids : (attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : "")}</div>`);
+  define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" aria-label="${esc(attr(a, "text"))}">`
+    + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
   define("lrdl-model", (a) => {
     const srcs = String(attr(a, "src")).split("|").map((x) => x.trim()).filter(Boolean);
     const src = srcs[0] || "";
@@ -1216,7 +1226,58 @@
   }
   function wireBits(root = document) { wireMarquee(root); wireFolds(root); wireFilters(root); wireCmd(root); }
   // one entry point for content that arrives after load
-  function wireAll(root = document) { wireDock(); wireTabs(root); wireCarousels(root); wireGrids(root); wireMedia(root); wireModels(root); wireBits(root); }
+  // new bits: the theme switch, speech, the tilt card, typed text
+  function wireNewBits(root = document) {
+    root.querySelectorAll("[data-theme-switch]").forEach((b) => {
+      if (b.__ts) return; b.__ts = true;
+      const el = document.documentElement;
+      const sync = () => b.setAttribute("aria-pressed", String(el.dataset.theme === "dark"));
+      sync();
+      b.addEventListener("click", () => {
+        const dark = el.dataset.theme !== "dark";
+        el.dataset.theme = dark ? "dark" : "light";
+        try { localStorage.setItem("v6-theme", dark ? "dark" : "light"); } catch (_) {}
+        sync();
+      });
+    });
+    root.querySelectorAll("[data-tilt]").forEach((el) => {
+      if (el.__tilt) return; el.__tilt = true;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const max = Number(getComputedStyle(el).getPropertyValue("--max")) || 10;
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-typing]").forEach((el) => {
+      if (el.__ty) return; el.__ty = true;
+      const out = el.querySelector("[data-typed]");
+      const text = el.getAttribute("data-typing") || "";
+      if (!out || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (out) out.textContent = text; return; }
+      let i = 0, started = false;
+      const tick = () => {
+        if (i > text.length) return;
+        out.textContent = text.slice(0, i++);
+        setTimeout(tick, 26 + Math.random() * 40);
+      };
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((es, io) => es.forEach((e) => {
+          if (e.isIntersecting && !started) { started = true; tick(); io.disconnect(); }
+        }), { rootMargin: "0px 0px -10%" }).observe(el);
+      } else tick();
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const sp = e.target.closest && e.target.closest("[data-speak]");
+    if (!sp) return;
+    if (!("speechSynthesis" in window)) { toast("This browser cannot speak"); return; }
+    speechSynthesis.cancel();
+    speechSynthesis.speak(new SpeechSynthesisUtterance(sp.getAttribute("data-speak") || ""));
+  });
+  function wireAll(root = document) { wireDock(); wireNewBits(root); wireTabs(root); wireCarousels(root); wireGrids(root); wireMedia(root); wireModels(root); wireBits(root); }
 
 
   // ── the floating bar: drag it to any edge, it snaps, hides, stays put ──
@@ -1224,54 +1285,103 @@
     document.querySelectorAll("[data-v6-dock]").forEach((bar) => {
       if (bar.__dock) return;
       bar.__dock = true;
-      const setEdge = (edge) => {
-        bar.dataset.edge = edge;
-        try { localStorage.setItem("v6-bar-edge", edge); } catch (_) {}
-      };
-      try { const e = localStorage.getItem("v6-bar-edge"); if (e) bar.dataset.edge = e; } catch (_) {}
-      if (!bar.dataset.edge) bar.dataset.edge = "bottom";
-
-      // the grip carries it, the drop picks the nearest edge
+      const KEY = "v6-bar-edge";
+      const EDGES = ["bottom", "top", "left", "right"];
       const grip = bar.querySelector("[data-bar-grip]");
+      const more = bar.querySelector("[data-bar-more]");
+
+      const setEdge = (edge, save = true) => {
+        if (!EDGES.includes(edge)) edge = "bottom";
+        bar.dataset.edge = edge;
+        if (grip) grip.setAttribute("aria-label", `Move the bar. It is docked ${edge}. Arrow keys move it, Home puts it back at the bottom.`);
+        if (save) try { localStorage.setItem(KEY, edge); } catch (_) {}
+      };
+      try { const e = localStorage.getItem(KEY); if (e) setEdge(e, false); } catch (_) {}
+      if (!bar.dataset.edge) setEdge("bottom", false);
+
+      // the grip carries it: a preview shows the target edge, the drop settles in
       if (grip) {
         let drag = null;
+        let lastEdge = bar.dataset.edge;
+        const preview = document.createElement("div");
+        preview.className = "dock-snap";
+        preview.hidden = true;
+        document.body.appendChild(preview);
+        const nearest = (r) => {
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          const d = { left: cx, right: innerWidth - cx, top: cy, bottom: innerHeight - cy };
+          return Object.keys(d).sort((x, y) => d[x] - d[y])[0];
+        };
         grip.addEventListener("pointerdown", (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
           e.preventDefault();
           const r = bar.getBoundingClientRect();
+          lastEdge = bar.dataset.edge;
           drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
           try { grip.setPointerCapture(e.pointerId); } catch (_) {}
           bar.classList.add("is-dragging");
           bar.style.left = r.left + "px";
           bar.style.top = r.top + "px";
           bar.style.bottom = "auto";
+          preview.hidden = false;
+          preview.dataset.snap = nearest(r);
         });
         grip.addEventListener("pointermove", (e) => {
           if (!drag) return;
           const r = bar.getBoundingClientRect();
           bar.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, e.clientX - drag.dx)) + "px";
           bar.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, e.clientY - drag.dy)) + "px";
+          preview.dataset.snap = nearest(bar.getBoundingClientRect());
         });
+        // FLIP: from where it was let go to where it docks
+        const settle = (edge) => {
+          const from = bar.getBoundingClientRect();
+          bar.classList.remove("is-dragging");
+          bar.style.left = bar.style.top = bar.style.bottom = "";
+          setEdge(edge);
+          preview.hidden = true;
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const to = bar.getBoundingClientRect();
+          const dx = from.left - to.left, dy = from.top - to.top;
+          const sx = from.width / Math.max(1, to.width), sy = from.height / Math.max(1, to.height);
+          if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(sx - 1) < 0.02 && Math.abs(sy - 1) < 0.02) return;
+          bar.animate([
+            { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, transformOrigin: "top left" },
+            { transform: "none", transformOrigin: "top left" },
+          ], { duration: 320, easing: "cubic-bezier(.2,.9,.25,1)" });
+        };
         const drop = () => {
           if (!drag) return;
           drag = null;
-          const r = bar.getBoundingClientRect();
-          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          const d = { left: cx, right: innerWidth - cx, top: cy, bottom: innerHeight - cy };
-          setEdge(Object.keys(d).sort((x, y) => d[x] - d[y])[0]);
-          bar.classList.remove("is-dragging");
-          bar.style.left = bar.style.top = bar.style.bottom = "";
+          settle(nearest(bar.getBoundingClientRect()));
+        };
+        const cancel = () => {
+          if (!drag) return;
+          drag = null;
+          settle(lastEdge);
         };
         grip.addEventListener("pointerup", drop);
-        grip.addEventListener("pointercancel", drop);
+        grip.addEventListener("pointercancel", cancel);
+        // the same carrying, from the keyboard
+        grip.addEventListener("keydown", (e) => {
+          const map = { ArrowUp: "top", ArrowDown: "bottom", ArrowLeft: "left", ArrowRight: "right" };
+          if (map[e.key]) { e.preventDefault(); setEdge(map[e.key]); }
+          else if (e.key === "Home") { e.preventDefault(); setEdge("bottom"); }
+          else if (e.key === "Escape" && bar.classList.contains("is-dragging")) { e.preventDefault(); cancel(); }
+        });
       }
 
-      // down the page it steps aside; up it comes back
+      // down the page it steps aside; up it comes back - but never while it is
+      // being used (hovered, focused, expanded, carried) or a dialog is open
       let last = scrollY;
+      const busy = () => bar.getAttribute("data-expanded") === "true"
+        || bar.classList.contains("is-dragging")
+        || bar.matches(":hover")
+        || bar.contains(document.activeElement)
+        || document.querySelector("dialog[open]")
+        || document.querySelector(".bar-settings:popover-open");
       const show = () => bar.removeAttribute("data-hidden");
-      const hide = () => {
-        if (bar.getAttribute("data-expanded") === "true" || bar.classList.contains("is-dragging") || document.querySelector("dialog[open]")) return;
-        bar.setAttribute("data-hidden", "true");
-      };
+      const hide = () => { if (!busy()) bar.setAttribute("data-hidden", "true"); };
       addEventListener("scroll", () => {
         const y = scrollY, dy = y - last; last = y;
         if (y < 120) return show();
@@ -1279,12 +1389,23 @@
         else if (dy < -10) show();
       }, { passive: true });
 
-      // the links fold out in place (they are hidden on a phone otherwise)
-      const more = bar.querySelector("[data-bar-more]");
-      if (more) more.addEventListener("click", () => {
-        const on = bar.getAttribute("data-expanded") !== "true";
+      // the links fold out in place; outside click or Escape folds them back
+      const expand = (on) => {
         bar.setAttribute("data-expanded", String(on));
-        more.setAttribute("aria-expanded", String(on));
+        if (more) more.setAttribute("aria-expanded", String(on));
+      };
+      if (more) more.addEventListener("click", (e) => {
+        e.stopPropagation();
+        expand(bar.getAttribute("data-expanded") !== "true");
+      });
+      document.addEventListener("click", (e) => {
+        if (bar.getAttribute("data-expanded") === "true" && !bar.contains(e.target)) expand(false);
+      });
+      bar.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && bar.getAttribute("data-expanded") === "true") {
+          expand(false);
+          if (more) more.focus();
+        }
       });
     });
   }

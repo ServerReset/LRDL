@@ -196,13 +196,45 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     fire('pointerdown', r.left+4, r.top+4); await w(60);
     var carrying=bar.classList.contains('is-dragging');
     fire('pointermove', 15, 350); await w(60);
+    var snap=document.querySelector('.dock-snap');
+    var preview=snap?{hidden:snap.hidden, at:snap.dataset.snap}:null;
     fire('pointerup', 15, 350); await w(300);
     var after=bar.dataset.edge;
+    var previewAfter=snap?snap.hidden:null;
     bar.dataset.edge='bottom';
     try { localStorage.removeItem('v6-bar-edge'); } catch (_) {}
     await w(200);
-    return JSON.stringify({before:before, carrying:carrying, after:after, back:bar.dataset.edge})})()`));
+    return JSON.stringify({before:before, carrying:carrying, after:after, back:bar.dataset.edge, preview:preview, previewAfter:previewAfter})})()`));
   P('the bar is carried and snaps to the dropped edge', dockDrag.carrying === true && dockDrag.after === 'left' && dockDrag.back === 'bottom', dockDrag);
+  P('carrying shows the target edge and clears it on drop', dockDrag.preview && dockDrag.preview.hidden === false && dockDrag.preview.at === 'left' && dockDrag.previewAfter === true, dockDrag.preview);
+
+  // the same dock from the keyboard
+  const dockKeys = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
+    var fire=function(key){grip.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true,cancelable:true}))};
+    var seen=[];
+    fire('ArrowLeft'); await w(80); seen.push(bar.dataset.edge);
+    fire('ArrowUp'); await w(80); seen.push(bar.dataset.edge);
+    fire('Home'); await w(80); seen.push(bar.dataset.edge);
+    var touch=getComputedStyle(grip).touchAction;
+    try { localStorage.removeItem('v6-bar-edge'); } catch (_) {}
+    return JSON.stringify({seen:seen, touch:touch, label:grip.getAttribute('aria-label')})})()`));
+  P('the dock moves from the keyboard and Home resets it', dockKeys.seen.join() === 'left,top,bottom', dockKeys);
+  P('the grip does not scroll the page while carried', dockKeys.touch === 'none', dockKeys.touch);
+
+  // the expanded bar folds on an outside click and on Escape
+  const dockFold = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar'); var more=bar.querySelector('[data-bar-more]');
+    if(!more) return JSON.stringify({none:true});
+    more.click(); await w(60);
+    var open=bar.getAttribute('data-expanded');
+    document.body.click(); await w(60);
+    var closed=bar.getAttribute('data-expanded');
+    more.click(); await w(60);
+    bar.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    await w(60);
+    return JSON.stringify({open:open, closed:closed, esc:bar.getAttribute('data-expanded')})})()`));
+  P('the expanded bar folds on an outside click and on Escape', dockFold.none || (dockFold.open === 'true' && dockFold.closed === 'false' && dockFold.esc === 'false'), dockFold);
 
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);

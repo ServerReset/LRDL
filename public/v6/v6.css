@@ -1191,3 +1191,37 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
   .toast-region .toast { animation: none; }
   .popover:popover-open, .menu:popover-open { animation: none; }
 }
+
+/* the dock: carrying guards, the snap preview, the grip's touch */
+.bar-grip { touch-action: none; }
+.bar.is-dragging, .bar.is-dragging * { user-select: none; -webkit-user-select: none; }
+.dock-snap {
+  position: fixed; z-index: 74; pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--accent) 60%, var(--ink));
+  transition: opacity var(--dur) var(--ease);
+}
+.dock-snap[hidden] { display: none; }
+.dock-snap[data-snap="bottom"] { left: 0; right: 0; bottom: 0; height: 64px; border-width: 2px 0 0; }
+.dock-snap[data-snap="top"] { left: 0; right: 0; top: 0; height: 64px; border-width: 0 0 2px; }
+.dock-snap[data-snap="left"] { top: 0; bottom: 0; left: 0; width: 64px; border-width: 0 2px 0 0; }
+.dock-snap[data-snap="right"] { top: 0; bottom: 0; right: 0; width: 64px; border-width: 0 0 0 2px; }
+
+/* ══ new in v6: theme switch, speaker, tilt card, typing ═══════════════ */
+.themeswitch { gap: 8px; }
+.ts-ico { position: relative; width: 16px; height: 16px; flex: none; }
+.ts-sun, .ts-moon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; line-height: 1; transition: opacity var(--dur) var(--ease), rotate var(--dur-slow) var(--spring); }
+.ts-moon { opacity: 0; rotate: -60deg; }
+.themeswitch[aria-pressed="true"] .ts-sun { opacity: 0; rotate: 60deg; }
+.themeswitch[aria-pressed="true"] .ts-moon { opacity: 1; rotate: 0deg; }
+.speak { gap: 7px; }
+.tilt {
+  padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2);
+  background: var(--raised); transition: transform 160ms var(--ease); will-change: transform;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) { .tilt { transition: none; } }
+.typing { display: inline-flex; align-items: baseline; font: 600 14px/1.4 var(--mono); }
+.typing .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; background: var(--accent); translate: 0 2px; animation: v6-caret 1s steps(2) infinite; }
+@keyframes v6-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .typing .caret { animation: none; } }
