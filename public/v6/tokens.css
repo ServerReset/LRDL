@@ -29,6 +29,7 @@
   --plum: var(--pal-plum);
   --on-bright: #15130f;
   --on-accent: #fffdf8;
+  --on-strong: #15130f;   /* text on a solid accent fill */
   --code-bg: var(--pal-code);
   --code-ink: var(--pal-code-ink);
 
@@ -104,6 +105,7 @@
   --pal-code-ink: #f7f1e4;
   --on-bright: #15130f;
   --on-accent: #fffdf8;
+  --on-strong: #15130f;
   --code-bg: #17130d;
   --code-ink: #f7f1e4;
 }
@@ -114,18 +116,21 @@
   --pal-paper: #eef4fb; --pal-paper-raised: #ffffff; --pal-ink: #0d2137;
   --pal-ink-soft: #33506d; --pal-accent: #1f6feb; --pal-accent-deep: #144fae;
   --pal-sun: #ffd05a; --pal-sky: #8fd0ff; --pal-mint: #9be6c4; --pal-plum: #1b2a4a;
+  --on-strong: #fffdf8;
 }
 [data-palette="newsprint"] {
   color-scheme: light;
   --pal-paper: #f4f1e8; --pal-paper-raised: #fffefb; --pal-ink: #171512;
   --pal-ink-soft: #4a453c; --pal-accent: #b3261e; --pal-accent-deep: #8a1c16;
   --pal-sun: #f2c94c; --pal-sky: #a8c7dd; --pal-mint: #b7d8b1; --pal-plum: #2d2433;
+  --on-strong: #fffdf8;
 }
 [data-palette="forest"] {
   color-scheme: light;
   --pal-paper: #f2f7ee; --pal-paper-raised: #fbfdf8; --pal-ink: #10251a;
   --pal-ink-soft: #34523f; --pal-accent: #2f6b3a; --pal-accent-deep: #1d4a27;
   --pal-sun: #e3c95a; --pal-sky: #a9d6e8; --pal-mint: #b7e4c7; --pal-plum: #2b1f3a;
+  --on-strong: #fffdf8;
 }
 
 /* an island that switches the palette or the theme must re-map the semantics

@@ -1118,7 +1118,7 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 .callout.mint { background: var(--mint); color: var(--on-bright); }
 .callout.sun { background: var(--sun); color: var(--on-bright); }
 .callout.sky { background: var(--sky); color: var(--on-bright); }
-.callout.rust { background: var(--accent); color: var(--on-bright); }
+.callout.rust { background: var(--accent); color: var(--on-strong); }
 .panel.mint { background: color-mix(in srgb, var(--mint) 16%, var(--raised)); }
 .panel.sun { background: color-mix(in srgb, var(--sun) 18%, var(--raised)); }
 .panel.sky { background: color-mix(in srgb, var(--sky) 16%, var(--raised)); }
