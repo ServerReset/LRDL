@@ -587,6 +587,17 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({main:main, open:open, n:n, focused:focused})})()`));
   P('the split button has a main action and a menu', split.main === '#save' && split.open === true && split.n === 2 && split.focused === 'Save draft', split);
 
+  // the dock's reading progress
+  const prog = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar');
+    window.scrollTo(0,0); await w(350);
+    var atTop=bar.style.getPropertyValue('--read');
+    window.scrollTo(0, Math.round((document.documentElement.scrollHeight-innerHeight)*0.5)); await w(450);
+    var mid=bar.style.getPropertyValue('--read');
+    window.scrollTo(0,0); await w(300);
+    return JSON.stringify({atTop:atTop, mid:mid})})()`));
+  P('the dock shows how far down you are', parseFloat(prog.atTop) < 1 && parseFloat(prog.mid) > 40 && parseFloat(prog.mid) < 60, prog);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

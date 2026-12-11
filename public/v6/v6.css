@@ -292,6 +292,20 @@
   mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
 .shelf::-webkit-scrollbar { display: none; }
 .shelf > * { flex: 0 0 auto; scroll-snap-align: start; max-width: min(86%, 420px); }
+/* the host is display: contents, so the real card is the flex item: size it,
+   and give the shelf a rotating tint so it is not a row of identical panels */
+.shelf .card {
+  flex: 0 0 auto; width: clamp(240px, 26vw, 330px); max-width: min(86%, 420px);
+  scroll-snap-align: start;
+  background: color-mix(in srgb, var(--shelf-tint, var(--raised)) 18%, var(--raised));
+  border-top: 6px solid var(--shelf-tint, var(--ink));
+}
+.shelf > *:nth-child(4n+1) { --shelf-tint: var(--mint); }
+.shelf > *:nth-child(4n+2) { --shelf-tint: var(--sun); }
+.shelf > *:nth-child(4n+3) { --shelf-tint: var(--sky); }
+.shelf > *:nth-child(4n+4) { --shelf-tint: var(--accent); }
+.shelf .card h3, .shelf .card .panel-title { overflow-wrap: anywhere; }
+.shelf .card .cluster, .shelf .card .links { flex-wrap: wrap; }
 
 .figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
 .figure .frame { width: 100%; aspect-ratio: var(--ar, 16 / 9); border-radius: var(--r2); border: var(--line) solid var(--ink); background: var(--tint, var(--mint)); }
