@@ -236,6 +236,38 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({open:open, closed:closed, esc:bar.getAttribute('data-expanded')})})()`));
   P('the expanded bar folds on an outside click and on Escape', dockFold.none || (dockFold.open === 'true' && dockFold.closed === 'false' && dockFold.esc === 'false'), dockFold);
 
+  // the dock's link for the section you are in lights up
+  const dockSpy = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var link=document.querySelector('.bar a[href="#surfaces"]'); var sec=document.getElementById('surfaces');
+    var box=sec.querySelector('.section')||sec;
+    window.scrollTo(0, box.getBoundingClientRect().top+scrollY-300); await w(900);
+    var on=link.getAttribute('aria-current');
+    var dbg={y:Math.round(scrollY), top:Math.round(box.getBoundingClientRect().top)};
+    window.scrollTo(0,0); await w(700);
+    return JSON.stringify({on:on, off:link.getAttribute('aria-current'), dbg:dbg})})()`));
+  P('the dock marks the section you are in', dockSpy.on === 'page' && dockSpy.off === null, dockSpy);
+  // the four new components
+  const newBits = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var ts=document.querySelector('[data-theme-switch]');
+    document.documentElement.dataset.theme='light';
+    ts.click(); await w(80); var after1=document.documentElement.dataset.theme;
+    var pressed=ts.getAttribute('aria-pressed');
+    ts.click(); await w(80); var after2=document.documentElement.dataset.theme;
+    var speak=!!document.querySelector('[data-speak]');
+    var tilt=document.querySelector('[data-tilt]');
+    var tilted='', untilt='';
+    if(tilt){var r=tilt.getBoundingClientRect(); tilt.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:r.right-4,clientY:r.top+4}));
+      await w(60); tilted=tilt.style.transform;
+      tilt.dispatchEvent(new PointerEvent('pointerleave',{bubbles:true})); await w(60); untilt=tilt.style.transform;}
+    var tyEl=document.querySelector('[data-typing]'); if(tyEl) tyEl.scrollIntoView({block:'center'});
+    await w(1400);
+    var ty=document.querySelector('[data-typing] [data-typed]');
+    try { localStorage.removeItem('v6-theme'); } catch (_) {}
+    return JSON.stringify({after1:after1, pressed:pressed, after2:after2, speak:speak, tilted:tilted, untilt:untilt, typed:ty?ty.textContent:null})})()`));
+  P('the theme switch flips the root and back', newBits.after1 === 'dark' && newBits.pressed === 'true' && newBits.after2 === 'light', newBits);
+  P('the tilt card answers the pointer and lets go', /rotate/.test(newBits.tilted || '') && newBits.untilt === '', { tilted: newBits.tilted, untilt: newBits.untilt });
+  P('the speaker renders and the typing line types', newBits.speak === true && !!newBits.typed && newBits.typed.length > 0, { speak: newBits.speak, typed: newBits.typed });
+
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

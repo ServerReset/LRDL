@@ -606,7 +606,8 @@
     + `<span aria-hidden="true">♪</span>${esc(attr(a, "label", "Listen"))}</button>`);
   define("lrdl-tilt", (a, kids) => `<div class="tilt" data-tilt style="--max:${Number(attr(a, "max")) || 10}">`
     + `${a.innerHTML.trim() ? kids : (attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : "")}</div>`);
-  define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" aria-label="${esc(attr(a, "text"))}">`
+  define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}">`
+    + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
   define("lrdl-model", (a) => {
     const srcs = String(attr(a, "src")).split("|").map((x) => x.trim()).filter(Boolean);
@@ -1407,6 +1408,28 @@
           if (more) more.focus();
         }
       });
+
+      // the link for the section you are reading lights up
+      if ("IntersectionObserver" in window) {
+        const links = [...bar.querySelectorAll('a[href^="#"]')];
+        const targets = new Map();
+        links.forEach((l) => {
+          const id = l.getAttribute("href").slice(1);
+          const host = id && document.getElementById(id);
+          if (!host) return;
+          const box = host.querySelector(".section, .hero, section") || host;
+          targets.set(box, l);
+        });
+        if (targets.size) {
+          const io = new IntersectionObserver((es) => es.forEach((e) => {
+            const l = targets.get(e.target);
+            if (!l) return;
+            if (e.isIntersecting) l.setAttribute("aria-current", "page");
+            else l.removeAttribute("aria-current");
+          }), { rootMargin: "-25% 0px -65% 0px" });
+          targets.forEach((_l, box) => io.observe(box));
+        }
+      }
     });
   }
   // little buttons: to the top, dismiss a snackbar, fill the reading progress
