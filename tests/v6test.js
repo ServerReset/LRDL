@@ -507,6 +507,23 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({open:!!d, focused:focused})})()`));
   P('the dock search opens the drawer on its filter', barSearch.none || (barSearch.open === true && barSearch.focused === true), barSearch);
 
+  // the masked input and the motion switch
+  const nb10 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var m=document.querySelector('[data-mask]');
+    m.value='4155551234'; m.dispatchEvent(new Event('input',{bubbles:true})); await w(40);
+    var masked=m.value;
+    m.value='415'; m.dispatchEvent(new Event('input',{bubbles:true})); await w(40);
+    var partial=m.value;
+    var mt=document.querySelector('[data-motion-toggle]');
+    mt.click(); await w(80);
+    var off=document.documentElement.getAttribute('data-motion');
+    mt.click(); await w(80);
+    var on=document.documentElement.getAttribute('data-motion');
+    try { localStorage.removeItem('v6-motion'); } catch (_) {}
+    return JSON.stringify({masked:masked, partial:partial, off:off, on:on})})()`));
+  P('the masked input formats as you type', nb10.masked === '(415) 555-1234' && nb10.partial === '(415', nb10);
+  P('the motion switch turns motion off and back', nb10.off === 'off' && nb10.on === null, nb10);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
