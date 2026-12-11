@@ -1303,3 +1303,16 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .sig-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 700 12.5px/1.2 var(--sans); }
 .sig-canvas { width: 100%; height: 130px; display: block; border: 2px dashed var(--ink); border-radius: var(--r2); background: var(--raised); touch-action: none; cursor: crosshair; color: var(--ink); }
 .sig-canvas:focus-visible { box-shadow: var(--focus-ring); }
+
+/* ══ spotlight, magnetic, scramble ════════════════════════════════════ */
+.spotlight { position: relative; overflow: hidden; padding: var(--s5); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); min-width: 0; }
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--tone, var(--sun)) 45%, transparent), transparent 70%);
+  opacity: 0; transition: opacity var(--dur) var(--ease);
+}
+.spotlight:hover::before, .spotlight:focus-within::before { opacity: 1; }
+.spotlight > * { position: relative; }
+.magnetic { display: inline-block; transition: transform 200ms var(--spring); }
+.scramble { font: 700 15px/1.3 var(--mono); letter-spacing: 0.04em; }
+@media (prefers-reduced-motion: reduce) { .magnetic { transition: none; } }

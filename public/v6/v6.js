@@ -611,6 +611,13 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-spotlight", (a, kids) => `<div class="spotlight" data-spotlight style="--tone:var(--${esc(attr(a, "tone", "sun"))})">`
+    + `${a.innerHTML.trim() ? kids : (attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : "")}</div>`);
+  define("lrdl-magnetic", (a, kids) => `<span class="magnetic" data-magnetic data-pull="${Number(attr(a, "pull")) || 0.25}">`
+    + `${a.innerHTML.trim() ? kids : (attr(a, "text") ? `<button class="btn" type="button">${esc(attr(a, "text"))}</button>` : "")}</span>`);
+  define("lrdl-scramble", (a) => `<span class="scramble" data-scramble="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}">`
+    + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
+    + `<span aria-hidden="true" data-scramble-out>${esc(attr(a, "text"))}</span></span>`);
   define("lrdl-draglist", (a) => `<ol class="draglist" data-draglist aria-label="${esc(attr(a, "label", "Reorderable list"))}">`
     + many(attr(a, "items")).map((x, i) => `<li class="dl-item">`
       + `<span class="dl-grip" aria-hidden="true">⠿</span><span class="dl-text">${esc(x)}</span>`
@@ -1286,6 +1293,53 @@
         el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-spotlight]").forEach((el) => {
+      if (el.__spot) return; el.__spot = true;
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+        el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+      });
+    });
+    root.querySelectorAll("[data-magnetic]").forEach((el) => {
+      if (el.__mag) return; el.__mag = true;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const pull = Number(el.getAttribute("data-pull")) || 0.25;
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * pull;
+        const dy = (e.clientY - (r.top + r.height / 2)) * pull;
+        el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-scramble]").forEach((el) => {
+      if (el.__scr) return; el.__scr = true;
+      const out = el.querySelector("[data-scramble-out]");
+      const text = el.getAttribute("data-scramble") || "";
+      const speed = { fast: 18, normal: 32, slow: 60 }[el.getAttribute("data-speed")] || 32;
+      if (!out || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const glyphs = "▚▞◧◨░▒▓<>/\\[]{}#%&*+=";
+      let started = false;
+      const run = () => {
+        let i = 0;
+        const tick = () => {
+          out.textContent = text.split("").map((ch, j) => {
+            if (ch === " " || j < i) return ch;
+            return glyphs[Math.floor(Math.random() * glyphs.length)];
+          }).join("");
+          i += 1;
+          if (i <= text.length) setTimeout(tick, speed);
+          else out.textContent = text;
+        };
+        tick();
+      };
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((es, io) => es.forEach((e) => {
+          if (e.isIntersecting && !started) { started = true; run(); io.disconnect(); }
+        }), { rootMargin: "0px 0px -10%" }).observe(el);
+      } else run();
     });
     root.querySelectorAll("[data-draglist]").forEach((dl) => {
       if (dl.__dl) return; dl.__dl = true;

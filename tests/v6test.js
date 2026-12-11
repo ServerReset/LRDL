@@ -336,6 +336,29 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({before:before, after:after, back:back, drawn:drawn, cleared:val.value})})()`));
   P('the drag list reorders with its buttons', nb3.after[0] === nb3.before[1] && nb3.back.join() === nb3.before.join(), nb3);
   P('the signature pad records a stroke and clears', nb3.drawn === true && nb3.cleared === '', { drawn: nb3.drawn, cleared: nb3.cleared });  P('no page errors', errs.length === 0, errs);
-  console.log('FAILS', fails);
+
+  // spotlight, magnetic, scramble
+  const nb4 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var sp=document.querySelector('[data-spotlight]');
+    var r=sp.getBoundingClientRect();
+    sp.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:r.left+r.width*0.3,clientY:r.top+r.height*0.4}));
+    await w(60);
+    var mx=sp.style.getPropertyValue('--mx'), my=sp.style.getPropertyValue('--my');
+    var mag=document.querySelector('[data-magnetic]');
+    var mr=mag.getBoundingClientRect();
+    mag.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:mr.left+mr.width-2,clientY:mr.top+2}));
+    await w(60);
+    var moved=mag.style.transform;
+    mag.dispatchEvent(new PointerEvent('pointerleave',{bubbles:true}));
+    await w(60);
+    var reset=mag.style.transform;
+    var scr=document.querySelector('[data-scramble]');
+    scr.scrollIntoView({block:'center'});
+    await w(1800);
+    var out=scr.querySelector('[data-scramble-out]').textContent;
+    return JSON.stringify({mx:mx,my:my,moved:moved,reset:reset,out:out,final:scr.getAttribute('data-scramble')})})()`));
+  P('the spotlight follows the pointer', !!nb4.mx && !!nb4.my && nb4.mx !== '50%', { mx: nb4.mx, my: nb4.my });
+  P('the magnetic button leans and lets go', /translate/.test(nb4.moved || '') && nb4.reset === '', { moved: nb4.moved, reset: nb4.reset });
+  P('the scramble text decodes to the final text', nb4.out === nb4.final, { out: nb4.out, final: nb4.final });  console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });
