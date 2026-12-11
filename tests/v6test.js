@@ -469,5 +469,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({vis:vis, focused:focused, picked:picked, pinned:pinned, stayed:stayed, hid:hid})})()`));
   P('the autocomplete filters, walks and picks', nb7.vis.length === 1 && nb7.vis[0] === 'Blueberry' && nb7.focused === 'Blueberry' && nb7.picked.value === 'Blueberry' && nb7.picked.listHidden === true && nb7.picked.expanded === 'false', nb7);
   P('a pinned dock never steps aside', nb7.pinned === true && nb7.stayed === true && nb7.hid === true, nb7);  console.log('FAILS', fails);
-  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
+
+  // the calendar
+  const nb8 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var cal=document.querySelector('[data-calendar]');
+    var title=cal.querySelector('.cal-title').textContent;
+    cal.querySelector('[data-cal-next]').click(); await w(80);
+    var next=cal.querySelector('.cal-title').textContent;
+    cal.querySelector('[data-cal-prev]').click(); await w(80);
+    var back=cal.querySelector('.cal-title').textContent;
+    var day=cal.querySelector('[data-date]');
+    var iso=day.getAttribute('data-date');
+    day.click(); await w(60);
+    return JSON.stringify({title:title, next:next, back:back, iso:iso, val:cal.querySelector('[data-cal-value]').value, pressed:day.getAttribute('aria-pressed'), cells:cal.querySelectorAll('[data-date]').length})})()`));
+  P('the calendar pages months and picks a day', nb8.title === 'December 2026' && nb8.next === 'January 2027' && nb8.back === 'December 2026' && nb8.val === nb8.iso && nb8.pressed === 'true' && nb8.cells === 31, nb8);  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });

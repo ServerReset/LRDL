@@ -611,6 +611,17 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-calendar", (a) => {
+    const month = /^\d{4}-\d{2}$/.test(attr(a, "month")) ? attr(a, "month") : new Date().toISOString().slice(0, 7);
+    return `<div class="calendar" data-calendar data-month="${esc(month)}" data-value="${esc(attr(a, "value"))}">`
+      + `<div class="cal-head"><button class="cal-nav" type="button" data-cal-prev aria-label="Previous month">&#8249;</button>`
+      + `<b class="cal-title" aria-live="polite"></b>`
+      + `<button class="cal-nav" type="button" data-cal-next aria-label="Next month">&#8250;</button></div>`
+      + `<table class="cal-grid" role="grid" aria-label="${esc(attr(a, "label", "Calendar"))}"><thead><tr>`
+      + ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => `<th scope="col"><span aria-hidden="true">${d}</span><span class="sr-only">${d === "Mo" ? "Monday" : d === "Tu" ? "Tuesday" : d === "We" ? "Wednesday" : d === "Th" ? "Thursday" : d === "Fr" ? "Friday" : d === "Sa" ? "Saturday" : "Sunday"}</span></th>`).join("")
+      + `</tr></thead><tbody data-cal-body></tbody></table>`
+      + `<input type="hidden" name="${esc(attr(a, "name", "date"))}" data-cal-value value="${esc(attr(a, "value"))}"></div>`;
+  });
   define("lrdl-autocomplete", (a) => {
     const id = attr(a, "id") || "v6-ac-" + Math.random().toString(36).slice(2, 7);
     return `<div class="autocomplete" data-autocomplete>`
@@ -1371,6 +1382,43 @@
         el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-calendar]").forEach((cal) => {
+      if (cal.__cal) return; cal.__cal = true;
+      const body = cal.querySelector("[data-cal-body]"), title = cal.querySelector(".cal-title"), input = cal.querySelector("[data-cal-value]");
+      let [y, m] = cal.dataset.month.split("-").map(Number);
+      let value = cal.dataset.value || "";
+      const pad = (n) => String(n).padStart(2, "0");
+      const draw = () => {
+        title.textContent = new Date(y, m - 1, 1).toLocaleDateString([], { month: "long", year: "numeric" });
+        const first = (new Date(y, m - 1, 1).getDay() + 6) % 7; // Monday first
+        const days = new Date(y, m, 0).getDate();
+        let cells = "";
+        for (let i = 0; i < first; i++) cells += `<td></td>`;
+        for (let d = 1; d <= days; d++) {
+          const iso = y + "-" + pad(m) + "-" + pad(d);
+          cells += `<td><button class="cal-day" type="button" data-date="${iso}" aria-pressed="${String(iso === value)}">${d}</button></td>`;
+          if ((first + d) % 7 === 0) cells += `</tr><tr>`;
+        }
+        body.innerHTML = `<tr>${cells}</tr>`;
+      };
+      cal.addEventListener("click", (e) => {
+        const nav = e.target.closest("[data-cal-prev], [data-cal-next]");
+        if (nav) {
+          m += nav.hasAttribute("data-cal-next") ? 1 : -1;
+          if (m < 1) { m = 12; y--; }
+          if (m > 12) { m = 1; y++; }
+          draw();
+          return;
+        }
+        const day = e.target.closest("[data-date]");
+        if (!day) return;
+        value = day.getAttribute("data-date");
+        cal.dataset.value = value;
+        if (input) input.value = value;
+        cal.querySelectorAll("[data-date]").forEach((d) => d.setAttribute("aria-pressed", String(d.getAttribute("data-date") === value)));
+      });
+      draw();
     });
     root.querySelectorAll("[data-autocomplete]").forEach((ac) => {
       if (ac.__ac) return; ac.__ac = true;

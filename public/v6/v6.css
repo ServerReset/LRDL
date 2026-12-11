@@ -1403,3 +1403,17 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 }
 .drawer-search:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .drawer a[hidden] { display: none; }
+
+/* ══ the calendar ═════════════════════════════════════════════════════ */
+.calendar { display: grid; gap: var(--s3); padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); max-width: 360px; min-width: 0; }
+.cal-head { display: flex; align-items: center; gap: 8px; }
+.cal-title { flex: 1 1 auto; text-align: center; font: 800 15px/1.2 var(--serif); }
+.cal-nav { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: var(--line) solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; font: 700 16px/1 var(--sans); }
+.cal-nav:hover { background: var(--sun); color: var(--on-bright); }
+.cal-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cal-grid th { padding: 4px 0 8px; font: 800 9.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.cal-grid td { padding: 1px; text-align: center; }
+.cal-day { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--ink); cursor: pointer; font: 600 12.5px/1 var(--sans); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.cal-day:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.cal-day[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 800; }
+.cal-day:focus-visible { outline: none; box-shadow: var(--focus-ring); }
