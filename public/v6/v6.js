@@ -611,6 +611,19 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-contextmenu", (a, kids) => {
+    const id = attr(a, "id") || "v6-ctx-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="ctx-zone" data-ctxmenu tabindex="0" role="group" aria-label="${esc(attr(a, "label", "Actions"))}">`
+      + `${a.innerHTML.trim() ? kids : (attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : "")}`
+      + `<div class="menu ctxmenu" id="${id}" popover role="menu" aria-label="${esc(attr(a, "label", "Actions"))}">`
+      + pairs(attr(a, "items")).map((r) => `<a href="${esc(r[1] || "#")}" role="menuitem">${esc(r[0])}</a>`).join("")
+      + `</div></div>`;
+  });
+  define("lrdl-zoom", (a) => `<figure class="zoom" data-zoom style="--ar:${esc(attr(a, "ratio", "4 / 3"))};--zoom:${Number(attr(a, "scale")) || 2}">`
+    + `<div class="zoom-stage" tabindex="0" role="img" aria-label="${esc(attr(a, "alt", "Zoomable image"))}">`
+    + `<img src="${esc(attr(a, "src"))}" alt="" loading="lazy">`
+    + `<span class="zoom-lens" aria-hidden="true" style="background-image:url('${esc(attr(a, "src"))}')"></span></div>`
+    + `${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`);
   define("lrdl-editor", (a, kids) => {
     const cmds = [["bold", "Bold", "<b>B</b>"], ["italic", "Italic", "<i>I</i>"], ["underline", "Underline", "<u>U</u>"],
       ["insertUnorderedList", "Bullet list", "•"], ["link", "Link", "↗"], ["undo", "Undo", "↺"], ["redo", "Redo", "↻"]];
@@ -1443,6 +1456,42 @@
         el.style.transform = `perspective(700px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+    root.querySelectorAll("[data-ctxmenu]").forEach((zone) => {
+      if (zone.__ctx) return; zone.__ctx = true;
+      const menu = zone.querySelector(".ctxmenu");
+      if (!menu) return;
+      const openAt = (x, y) => {
+        menu.style.left = Math.max(4, Math.min(innerWidth - 200, x)) + "px";
+        menu.style.top = Math.max(4, Math.min(innerHeight - 80, y)) + "px";
+        if (menu.showPopover) { try { menu.hidePopover(); } catch (_) {} menu.showPopover(); }
+      };
+      zone.addEventListener("contextmenu", (e) => { e.preventDefault(); openAt(e.clientX, e.clientY); });
+      zone.addEventListener("keydown", (e) => {
+        if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+          e.preventDefault();
+          const r = zone.getBoundingClientRect();
+          openAt(r.left + 12, r.top + 12);
+        }
+      });
+      menu.addEventListener("click", (e) => { if (e.target.closest("a") && menu.hidePopover) menu.hidePopover(); });
+    });
+    root.querySelectorAll("[data-zoom]").forEach((z) => {
+      if (z.__zoom) return; z.__zoom = true;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const stage = z.querySelector(".zoom-stage"), lens = z.querySelector(".zoom-lens");
+      if (!stage || !lens) return;
+      const move = (e) => {
+        const r = stage.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        const y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+        lens.style.left = (x * 100).toFixed(1) + "%";
+        lens.style.top = (y * 100).toFixed(1) + "%";
+        lens.style.backgroundPosition = (x * 100).toFixed(1) + "% " + (y * 100).toFixed(1) + "%";
+      };
+      stage.addEventListener("pointerenter", (e) => { lens.classList.add("is-on"); move(e); });
+      stage.addEventListener("pointermove", move);
+      stage.addEventListener("pointerleave", () => lens.classList.remove("is-on"));
     });
     root.querySelectorAll("[data-editor]").forEach((ed) => {
       if (ed.__ed) return; ed.__ed = true;

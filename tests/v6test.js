@@ -551,6 +551,28 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the editor bolds a selection and keeps its value', ed.bold === true && ed.pressed === 'true' && ed.synced === true, { bold: ed.bold, pressed: ed.pressed, synced: ed.synced });
   P('the editor links through its inline field', ed.linkOpen === true && ed.linkFocused === true && ed.linked === true && /example\.com/.test(ed.href || '') && ed.linkClosed === true, ed);
 
+  // the context menu and the zoom lens
+  const nb11 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var zone=document.querySelector('[data-ctxmenu]'); var menu=zone.querySelector('.ctxmenu');
+    zone.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:120,clientY:200}));
+    await w(250);
+    var open=menu.matches(':popover-open');
+    var at=[menu.style.left, menu.style.top];
+    menu.hidePopover(); await w(150);
+    var closed=!menu.matches(':popover-open');
+    var z=document.querySelector('[data-zoom]'); var stage=z.querySelector('.zoom-stage'); var lens=z.querySelector('.zoom-lens');
+    var r=stage.getBoundingClientRect();
+    stage.dispatchEvent(new PointerEvent('pointerenter',{bubbles:true,clientX:r.left+r.width*0.25,clientY:r.top+r.height*0.5}));
+    stage.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:r.left+r.width*0.25,clientY:r.top+r.height*0.5}));
+    await w(60);
+    var on=lens.classList.contains('is-on');
+    var pos=[lens.style.left, lens.style.backgroundPosition];
+    stage.dispatchEvent(new PointerEvent('pointerleave',{bubbles:true}));
+    await w(60);
+    return JSON.stringify({open:open, at:at, closed:closed, on:on, pos:pos, off:!lens.classList.contains('is-on')})})()`));
+  P('the context menu opens at the pointer and closes', nb11.open === true && !!nb11.at[0] && !!nb11.at[1] && nb11.closed === true, { open: nb11.open, at: nb11.at, closed: nb11.closed });
+  P('the zoom lens follows the pointer', nb11.on === true && parseFloat(nb11.pos[0]) === 25 && parseFloat(nb11.pos[1]) === 25 && nb11.off === true, { on: nb11.on, pos: nb11.pos, off: nb11.off });
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

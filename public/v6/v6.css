@@ -1495,3 +1495,22 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
   background: var(--paper); color: var(--ink); font: 500 12.5px/1.2 var(--mono);
 }
 .ed-linkinput:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ══ the context menu and the zoom lens ═══════════════════════════════ */
+.ctx-zone { border-radius: var(--r2); }
+.ctx-zone:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.ctxmenu { position: fixed; inset: auto; margin: 0; min-width: 180px; }
+.zoom { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.zoom-stage { position: relative; aspect-ratio: var(--ar, 4 / 3); border: var(--line) solid var(--ink); border-radius: var(--r2); overflow: hidden; cursor: zoom-in; touch-action: pan-y; }
+.zoom-stage:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.zoom-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zoom-lens {
+  position: absolute; width: 130px; height: 130px; border-radius: 50%;
+  border: var(--line) solid var(--ink);
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ink) 55%, transparent);
+  background-repeat: no-repeat; background-size: calc(100% * var(--zoom, 2));
+  translate: -50% -50%; opacity: 0; pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+.zoom-lens.is-on { opacity: 1; }
+.zoom figcaption { font: 600 12px/1.4 var(--sans); color: var(--ink-soft); }
