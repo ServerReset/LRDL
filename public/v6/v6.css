@@ -1429,3 +1429,41 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 @media (max-width: 560px) {
   .bar:not([data-expanded="true"]) > .bar-group { display: none; }
 }
+
+/* ══ the kanban board ═════════════════════════════════════════════════ */
+.kanban { display: flex; gap: var(--s4); overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+.kb-col {
+  flex: 1 1 240px; min-width: 220px; max-width: 340px; display: grid; gap: var(--s2);
+  align-content: start; padding: var(--s3); border: var(--line) solid var(--ink);
+  border-radius: var(--r2); background: color-mix(in srgb, var(--ink) 4%, var(--raised));
+  scroll-snap-align: start;
+}
+.kb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 4px; }
+.kb-head b { font: 800 12px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; }
+.kb-count { min-width: 22px; padding: 3px 6px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: var(--paper); text-align: center; font: 700 10px/1 var(--mono); }
+.kb-list { display: grid; gap: 6px; min-height: 70px; align-content: start; }
+.kb-card {
+  display: flex; align-items: center; gap: 8px; padding: 9px 8px 9px 11px;
+  border: var(--line) solid var(--ink); border-radius: 9px; background: var(--raised);
+  font: 600 13px/1.35 var(--sans); cursor: grab; touch-action: none;
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.kb-card:hover { box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 18%, transparent); }
+.kb-card.is-carrying { cursor: grabbing; transform: rotate(-1.5deg); box-shadow: 5px 5px 0 color-mix(in srgb, var(--ink) 22%, transparent); }
+.kb-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.kb-move { display: inline-flex; gap: 2px; flex: none; }
+.kb-move button {
+  width: 24px; height: 24px; display: grid; place-items: center;
+  border: var(--line) solid var(--ink); border-radius: 6px;
+  background: var(--paper); color: var(--ink); cursor: pointer; font: 700 13px/1 var(--sans);
+}
+.kb-move button:hover { background: var(--sun); color: var(--on-bright); }
+.kb-card:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* the motion switch: off means off, everywhere */
+[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

@@ -482,6 +482,31 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var iso=day.getAttribute('data-date');
     day.click(); await w(60);
     return JSON.stringify({title:title, next:next, back:back, iso:iso, val:cal.querySelector('[data-cal-value]').value, pressed:day.getAttribute('aria-pressed'), cells:cal.querySelectorAll('[data-date]').length})})()`));
+  // the kanban and the dock search
+  const nb9 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var kb=document.querySelector('[data-kanban]');
+    var counts=function(){return [].map.call(kb.querySelectorAll('.kb-col'),function(c){return c.querySelector('[data-count]').textContent})};
+    var before=counts();
+    var card=kb.querySelector('.kb-card');
+    card.querySelector('[data-mv="1"]').click(); await w(60);
+    var after=counts();
+    var movedCol=card.closest('.kb-list').getAttribute('data-col');
+    card.querySelector('[data-mv="-1"]').click(); await w(60);
+    var back=counts();
+    return JSON.stringify({before:before, after:after, movedCol:movedCol, back:back})})()`));
+  P('the kanban moves a card with its buttons', nb9.before[0] === '2' && nb9.after[0] === '1' && nb9.after[1] === '2' && nb9.movedCol === '1' && nb9.back.join() === nb9.before.join(), nb9);
+
+  const barSearch = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var b=document.querySelector('.bar [data-bar-search]');
+    if(!b) return JSON.stringify({none:true});
+    b.click(); await w(450);
+    var d=document.querySelector('dialog.drawer[open]');
+    var focused=!!(document.activeElement && document.activeElement.matches('.drawer-search'));
+    if(d) d.close();
+    await w(250);
+    return JSON.stringify({open:!!d, focused:focused})})()`));
+  P('the dock search opens the drawer on its filter', barSearch.none || (barSearch.open === true && barSearch.focused === true), barSearch);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

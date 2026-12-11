@@ -611,6 +611,25 @@
   define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
+  define("lrdl-mask", (a) => {
+    const mask = attr(a, "mask", "###-###");
+    return `<label class="field"><span>${esc(attr(a, "label", "Value"))}</span>`
+      + `<input class="input" type="text" inputmode="numeric" data-mask="${esc(mask)}" name="${esc(attr(a, "name", ""))}" placeholder="${esc(attr(a, "placeholder", mask.replace(/#/g, "0")))}">`
+      + `</label>`;
+  });
+  define("lrdl-kanban", (a) => {
+    const cols = many(attr(a, "columns"));
+    return `<div class="kanban" data-kanban>`
+      + cols.map((c, ci) => `<section class="kb-col" aria-label="${esc(c)}">`
+        + `<header class="kb-head"><b>${esc(c)}</b><span class="kb-count" data-count>0</span></header>`
+        + `<div class="kb-list" data-col="${ci}">`
+        + pairs(attr(a, "items")).filter((r) => Number(r[1]) === ci + 1 || r[1] === c).map((r) => `<article class="kb-card" tabindex="0" data-card>`
+          + `<span class="kb-title">${esc(r[0])}</span>`
+          + `<span class="kb-move"><button type="button" data-mv="-1" aria-label="Move ${esc(r[0])} left">‹</button>`
+          + `<button type="button" data-mv="1" aria-label="Move ${esc(r[0])} right">›</button></span></article>`).join("")
+        + `</div></section>`).join("")
+      + `</div>`;
+  });
   define("lrdl-calendar", (a) => {
     const month = /^\d{4}-\d{2}$/.test(attr(a, "month")) ? attr(a, "month") : new Date().toISOString().slice(0, 7);
     return `<div class="calendar" data-calendar data-month="${esc(month)}" data-value="${esc(attr(a, "value"))}">`
@@ -760,6 +779,7 @@
       + (brand ? `<span class="bar-brand">${esc(brand)}</span>` : "")
       + items
       + (rows.length ? `<button class="bar-more" type="button" data-bar-more aria-expanded="false" aria-label="More links">•••</button>` : "")
+      + `<button type="button" data-bar-search aria-label="Search links">⌕</button>`
       + `<button type="button" data-open-drawer aria-label="${esc(attr(a, "drawerLabel", "Menu"))}" aria-haspopup="dialog">${esc(attr(a, "drawerText", "Menu"))}</button>`
       + `<button type="button" data-open-settings aria-label="Settings" aria-haspopup="dialog">&#9881;</button>`
       + `<div class="bar-settings" id="v6-settings" popover aria-label="Settings">`
@@ -769,6 +789,7 @@
       + `</div>`
       + `<b class="settings-sub">Dock edge</b><div class="cluster" role="group" aria-label="Dock edge">`
       + ["bottom", "top", "left", "right"].map((n) => `<button class="chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")
+      + `<button class="chip" type="button" data-motion-toggle aria-pressed="false">Motion</button>`
       + `<button class="chip" type="button" data-dock-pin aria-pressed="false">Pin</button>`
       + `<button class="chip" type="button" data-dock-reset>Reset</button>`
       + `</div></div>`
@@ -1011,6 +1032,14 @@
     // the theme and palette chips keep their own state
     if (chip && !chip.matches("[data-theme-toggle], [data-palette-choice], [data-edge-choice]"))
       chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+    const sb = e.target.closest && e.target.closest("[data-bar-search]");
+    if (sb) {
+      const input = document.querySelector(".drawer .drawer-search");
+      const d = input && input.closest("dialog");
+      if (d && d.showModal) { d.showModal(); setTimeout(() => input.focus(), 80); }
+      else { const btn = document.querySelector("[data-open-drawer]"); if (btn) btn.click(); }
+      return;
+    }
     const t = e.target.closest && e.target.closest("[data-open-drawer], [data-open-dialog], [data-close-drawer]");
     if (!t) return;
     if (t.hasAttribute("data-open-drawer")) open(t.getAttribute("data-drawer") || "v6-drawer", t);
@@ -1399,6 +1428,70 @@
       });
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
     });
+    root.querySelectorAll("[data-mask]").forEach((input) => {
+      if (input.__mask) return; input.__mask = true;
+      const mask = input.getAttribute("data-mask") || "";
+      input.addEventListener("input", () => {
+        const digits = input.value.replace(/\D/g, "");
+        let out = "", di = 0;
+        for (const ch of mask) {
+          if (di >= digits.length) break;
+          if (ch === "#") out += digits[di++];
+          else out += ch;
+        }
+        input.value = out;
+      });
+    });
+    root.querySelectorAll("[data-kanban]").forEach((kb) => {
+      if (kb.__kb) return; kb.__kb = true;
+      const lists = () => [...kb.querySelectorAll(".kb-list")];
+      const count = () => {
+        kb.querySelectorAll(".kb-col").forEach((col) => {
+          const n = col.querySelectorAll(".kb-card").length;
+          const out = col.querySelector("[data-count]");
+          if (out) out.textContent = n;
+        });
+      };
+      const move = (card, dir) => {
+        const from = card.closest(".kb-list");
+        const all = lists();
+        const to = all[all.indexOf(from) + dir];
+        if (!to) return;
+        if (dir < 0) to.appendChild(card); else to.appendChild(card);
+        count();
+        card.focus();
+      };
+      kb.addEventListener("click", (e) => {
+        const mv = e.target.closest("[data-mv]");
+        if (!mv) return;
+        move(mv.closest("[data-card]"), Number(mv.getAttribute("data-mv")));
+      });
+      kb.addEventListener("keydown", (e) => {
+        const card = e.target.closest("[data-card]");
+        if (!card || e.target.closest("button")) return;
+        if (e.key === "ArrowLeft") { e.preventDefault(); move(card, -1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); move(card, 1); }
+      });
+      let carry = null;
+      kb.addEventListener("pointerdown", (e) => {
+        const card = e.target.closest("[data-card]");
+        if (!card || e.target.closest("button")) return;
+        carry = card;
+        card.classList.add("is-carrying");
+      });
+      kb.addEventListener("pointermove", (e) => {
+        if (!carry) return;
+        const all = lists();
+        const r = all.map((l) => l.getBoundingClientRect()).find((b) => e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom);
+        if (!r) return;
+        const to = all.find((l) => l.getBoundingClientRect() === r);
+        if (to && carry.closest(".kb-list") !== to) { to.appendChild(carry); count(); }
+      });
+      const end = () => { if (carry) carry.classList.remove("is-carrying"); carry = null; };
+      kb.addEventListener("pointerup", end);
+      kb.addEventListener("pointercancel", end);
+      count();
+    });
     root.querySelectorAll("[data-calendar]").forEach((cal) => {
       if (cal.__cal) return; cal.__cal = true;
       const body = cal.querySelector("[data-cal-body]"), title = cal.querySelector(".cal-title"), input = cal.querySelector("[data-cal-value]");
@@ -1737,6 +1830,13 @@
         if (save) try { localStorage.setItem(PIN, on ? "1" : "0"); } catch (_) {}
       };
       try { if (localStorage.getItem(PIN) === "1") setPin(true, false); } catch (_) {}
+      const setMotion = (off, save = true) => {
+        if (off) document.documentElement.setAttribute("data-motion", "off");
+        else document.documentElement.removeAttribute("data-motion");
+        bar.querySelectorAll("[data-motion-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(off)));
+        if (save) try { localStorage.setItem("v6-motion", off ? "off" : "on"); } catch (_) {}
+      };
+      try { if (localStorage.getItem("v6-motion") === "off") setMotion(true, false); } catch (_) {}
 
       // the grip carries it: a preview shows the target edge, the drop settles in
       if (grip) {
@@ -1853,6 +1953,8 @@
         }
         const pb = e.target.closest && e.target.closest("[data-dock-pin]");
         if (pb) setPin(!bar.hasAttribute("data-pinned"));
+        const mb = e.target.closest && e.target.closest("[data-motion-toggle]");
+        if (mb) setMotion(!document.documentElement.hasAttribute("data-motion"));
       });
       bar.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && bar.getAttribute("data-expanded") === "true") {
