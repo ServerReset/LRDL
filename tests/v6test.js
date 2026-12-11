@@ -277,11 +277,13 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var tyEl=document.querySelector('[data-typing]'); if(tyEl) tyEl.scrollIntoView({block:'center'});
     await w(1400);
     var ty=document.querySelector('[data-typing] [data-typed]');
+    var variants={sunTilt:!!document.querySelector('.tilt.sun'), fastLoop:!!document.querySelector('[data-typing][data-speed=\"fast\"][data-loop]'), slow:!!document.querySelector('[data-typing][data-speed=\"slow\"]')};
     try { localStorage.removeItem('v6-theme'); } catch (_) {}
-    return JSON.stringify({after1:after1, pressed:pressed, after2:after2, speak:speak, tilted:tilted, untilt:untilt, typed:ty?ty.textContent:null})})()`));
+    return JSON.stringify({after1:after1, pressed:pressed, after2:after2, speak:speak, tilted:tilted, untilt:untilt, typed:ty?ty.textContent:null, variants:variants})})()`));
   P('the theme switch flips the root and back', newBits.after1 === 'dark' && newBits.pressed === 'true' && newBits.after2 === 'light', newBits);
   P('the tilt card answers the pointer and lets go', /rotate/.test(newBits.tilted || '') && newBits.untilt === '', { tilted: newBits.tilted, untilt: newBits.untilt });
   P('the speaker renders and the typing line types', newBits.speak === true && !!newBits.typed && newBits.typed.length > 0, { speak: newBits.speak, typed: newBits.typed });
+  P('the new components take variants', newBits.variants.sunTilt === true && newBits.variants.fastLoop === true && newBits.variants.slow === true, newBits.variants);
 
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);

@@ -1231,3 +1231,9 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 
 /* the settings pane: a second group under the first */
 .settings-sub { display: block; margin-top: var(--s3); }
+
+/* tilt tones and typing speed */
+.tilt.mint { background: color-mix(in srgb, var(--mint) 26%, var(--raised)); }
+.tilt.sun { background: color-mix(in srgb, var(--sun) 30%, var(--raised)); }
+.tilt.sky { background: color-mix(in srgb, var(--sky) 26%, var(--raised)); }
+.tilt.rust { background: color-mix(in srgb, var(--accent) 18%, var(--raised)); }

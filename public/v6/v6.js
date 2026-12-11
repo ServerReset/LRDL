@@ -604,9 +604,9 @@
     + `<span class="ts-ico" aria-hidden="true"><span class="ts-sun">☀</span><span class="ts-moon">☾</span></span>${esc(attr(a, "text", "Theme"))}</button>`);
   define("lrdl-speak", (a) => `<button class="btn ghost speak" type="button" data-speak="${esc(attr(a, "text"))}">`
     + `<span aria-hidden="true">♪</span>${esc(attr(a, "label", "Listen"))}</button>`);
-  define("lrdl-tilt", (a, kids) => `<div class="tilt" data-tilt style="--max:${Number(attr(a, "max")) || 10}">`
+  define("lrdl-tilt", (a, kids) => `<div class="tilt${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}" data-tilt style="--max:${Number(attr(a, "max")) || 10}">`
     + `${a.innerHTML.trim() ? kids : (attr(a, "text") ? `<p>${esc(attr(a, "text"))}</p>` : "")}</div>`);
-  define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}">`
+  define("lrdl-typing", (a) => `<span class="typing" data-typing="${esc(attr(a, "text"))}" data-speed="${esc(attr(a, "speed", "normal"))}"${has(a, "loop") ? " data-loop" : ""}>`
     + `<span class="sr-only">${esc(attr(a, "text"))}</span>`
     + `<span aria-hidden="true" data-typed></span><i class="caret" aria-hidden="true"></i></span>`);
   define("lrdl-model", (a) => {
@@ -1260,16 +1260,22 @@
       if (el.__ty) return; el.__ty = true;
       const out = el.querySelector("[data-typed]");
       const text = el.getAttribute("data-typing") || "";
+      const speed = { fast: 14, normal: 34, slow: 70 }[el.getAttribute("data-speed")] || 34;
+      const loop = el.hasAttribute("data-loop");
       if (!out || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (out) out.textContent = text; return; }
       let i = 0, started = false;
       const tick = () => {
-        if (i > text.length) return;
+        if (i > text.length) {
+          if (!loop) return;
+          setTimeout(() => { i = 0; tick(); }, 2200);
+          return;
+        }
         out.textContent = text.slice(0, i++);
-        setTimeout(tick, 26 + Math.random() * 40);
+        setTimeout(tick, speed + Math.random() * speed * 0.8);
       };
       if ("IntersectionObserver" in window) {
         new IntersectionObserver((es, io) => es.forEach((e) => {
-          if (e.isIntersecting && !started) { started = true; tick(); io.disconnect(); }
+          if (e.isIntersecting && !started) { started = true; tick(); if (!loop) io.disconnect(); }
         }), { rootMargin: "0px 0px -10%" }).observe(el);
       } else tick();
     });
