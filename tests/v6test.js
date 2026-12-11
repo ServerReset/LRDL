@@ -181,7 +181,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     if(!input){ if(d) d.close(); return JSON.stringify({none:true}) }
     var shown=function(){return [].filter.call(d.querySelectorAll('a'),function(l){return !l.hidden}).length};
     var all=shown();
-    input.value='media'; input.dispatchEvent(new Event('input',{bubbles:true})); await w(80);
+    input.value='surface'; input.dispatchEvent(new Event('input',{bubbles:true})); await w(80);
     var filtered=shown();
     input.value=''; input.dispatchEvent(new Event('input',{bubbles:true})); await w(80);
     var back=shown();
