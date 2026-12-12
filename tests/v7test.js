@@ -47,6 +47,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var b=document.querySelector('[data-open="index"]'); var p=document.querySelector('[data-panel="index"]');
     b.click(); await w(30);
     var morphing=p.getAnimations().length>0;
+    var clipMorph=p.getAnimations().some(function(a){var k=a.effect.getKeyframes();return k[0].clipPath && k[0].clipPath.indexOf('inset')===0});
     await w(150);
     var opened=!p.hidden && b.getAttribute('aria-expanded')==='true';
     var focused=p.contains(document.activeElement);
@@ -55,8 +56,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     b.click(); await w(120);
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     await w(400);
-    return JSON.stringify({morphing:morphing, opened:opened, focused:focused, closed:closed, esc:p.hidden, back:document.activeElement===b})})()`));
-  P('the index pops out, focuses, and closes', openClose.morphing === true && openClose.opened === true && openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, openClose);
+    return JSON.stringify({morphing:morphing, clipMorph:clipMorph, opened:opened, focused:focused, closed:closed, esc:p.hidden, back:document.activeElement===b})})()`));
+  P('the index pops out, focuses, and closes', openClose.morphing === true && openClose.clipMorph === true && openClose.opened === true && openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, openClose);
 
   const settings = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var b=document.querySelector('[data-open="settings"]'); var p=document.querySelector('[data-panel="settings"]');

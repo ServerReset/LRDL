@@ -139,6 +139,31 @@ class LrdlDock extends HTMLElement {
       p.style.top = top + "px";
     };
 
+    // the pill's rectangle, as clip insets inside the card: the morph is the
+    // card being revealed from the dock, so the text never squashes
+    const band = (p) => {
+      const from = dock.getBoundingClientRect();
+      const t2 = p.getBoundingClientRect();
+      let l = Math.max(0, from.left - t2.left), r = Math.max(0, t2.right - from.right);
+      let t = Math.max(0, from.top - t2.top), b = Math.max(0, t2.bottom - from.bottom);
+      const overlapX = Math.min(from.right, t2.right) - Math.max(from.left, t2.left);
+      const overlapY = Math.min(from.bottom, t2.bottom) - Math.max(from.top, t2.top);
+      if (overlapX <= 0) {
+        const w = Math.min(t2.width, 64);
+        if (from.left > t2.right) { l = t2.width - w; r = 0; } else { l = 0; r = t2.width - w; }
+      }
+      if (overlapY <= 0) {
+        const h = Math.min(t2.height, 64);
+        if (from.top > t2.bottom) { t = t2.height - h; b = 0; } else { t = 0; b = t2.height - h; }
+      }
+      return `inset(${t.toFixed(1)}px ${r.toFixed(1)}px ${b.toFixed(1)}px ${l.toFixed(1)}px round 999px)`;
+    };
+    const tap = (out) => {
+      if (calm() || !dock.animate) return;
+      dock.animate(out
+        ? [{ scale: 1 }, { scale: 0.94 }, { scale: 1 }]
+        : [{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 240, easing: "ease-out" });
+    };
     const close = () => {
       ["index", "settings"].forEach((k) => {
         const p = panelEl(k), b = btnEl(k);
@@ -146,15 +171,11 @@ class LrdlDock extends HTMLElement {
         if (!p || p.hidden) return;
         if (p.__morph) { try { p.__morph.cancel(); } catch (_) {} p.__morph = null; }
         if (calm() || !p.animate) { p.hidden = true; return; }
-        const to = p.getBoundingClientRect();
-        const from = dock.getBoundingClientRect();
-        const dx = from.left - to.left, dy = from.top - to.top;
-        const sx = Math.max(0.1, from.width / to.width), sy = Math.max(0.1, from.height / to.height);
         const anim = p.animate([
-          { transform: "none", opacity: 1, borderRadius: "24px" },
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.2, borderRadius: "999px" },
-        ], { duration: 240, easing: "cubic-bezier(.3,.7,.3,1)" });
-        anim.onfinish = () => { p.hidden = true; };
+          { clipPath: "inset(0px 0px 0px 0px round 26px)", opacity: 1 },
+          { clipPath: band(p), opacity: 0.35 },
+        ], { duration: 260, easing: "cubic-bezier(.3,.7,.3,1)" });
+        anim.onfinish = () => { p.hidden = true; tap(false); };
         anim.oncancel = () => { p.hidden = true; };
       });
     };
@@ -173,14 +194,11 @@ class LrdlDock extends HTMLElement {
       const closer = p.querySelector("[data-close-page]") || p.querySelector("a, button");
       if (closer) closer.focus({ preventScroll: true });
       if (calm() || !p.animate) return;
-      const to = p.getBoundingClientRect();
-      const from = dock.getBoundingClientRect();
-      const dx = from.left - to.left, dy = from.top - to.top;
-      const sx = Math.max(0.1, from.width / to.width), sy = Math.max(0.1, from.height / to.height);
+      tap(true);
       p.__morph = p.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.35, borderRadius: "999px" },
-        { transform: "none", opacity: 1, borderRadius: "24px" },
-      ], { duration: 360, easing: "cubic-bezier(.2,.9,.25,1)" });
+        { clipPath: band(p), opacity: 0.6 },
+        { clipPath: "inset(0px 0px 0px 0px round 26px)", opacity: 1 },
+      ], { duration: 380, easing: "cubic-bezier(.2,.9,.25,1)" });
     };
 
     dock.addEventListener("click", (e) => {
