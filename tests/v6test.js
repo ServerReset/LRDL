@@ -669,6 +669,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the tag input adds and removes tags', nb14.before === 2 && nb14.after === 3 && nb14.val === 'design;code;shipped' && nb14.removed === 2, nb14);
   P('inline editing swaps in an input and saves', nb14.opened === true && nb14.view === 'A better title' && nb14.hidden === 'A better title', nb14);
 
+  // a group button marks itself when its child section is active
+  const spyGroup = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var g=document.querySelector('.bar .bar-group');
+    var menu=document.getElementById(g.getAttribute('popovertarget'));
+    var kid=menu.querySelector('a[href="#family"]');
+    var box=document.getElementById('family'); var sec=box.querySelector('.section')||box;
+    window.scrollTo(0, sec.getBoundingClientRect().top+scrollY-innerHeight*0.3); await w(700);
+    var onGroup=g.getAttribute('aria-current'), onKid=kid.getAttribute('aria-current');
+    window.scrollTo(0,0); await w(600);
+    return JSON.stringify({onGroup:onGroup, onKid:onKid, off:g.getAttribute('aria-current')})})()`));
+  P('the dock group marks itself for its child section', spyGroup.onGroup === 'page' && spyGroup.onKid === 'page' && spyGroup.off === null, spyGroup);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

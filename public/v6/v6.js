@@ -2259,11 +2259,22 @@
           targets.set(box, l);
         });
         if (targets.size) {
+          // a child link marks its group button too
+          const groupFor = (l) => {
+            const menu = l.closest(".bar-submenu");
+            return menu ? bar.querySelector(`[popovertarget="${menu.id}"]`) : null;
+          };
           const io = new IntersectionObserver((es) => es.forEach((e) => {
             const l = targets.get(e.target);
             if (!l) return;
             if (e.isIntersecting) l.setAttribute("aria-current", "page");
             else l.removeAttribute("aria-current");
+            const g = groupFor(l);
+            if (g) {
+              const menu = document.getElementById(g.getAttribute("popovertarget"));
+              if (menu && menu.querySelector('a[aria-current="page"]')) g.setAttribute("aria-current", "page");
+              else g.removeAttribute("aria-current");
+            }
           }), { rootMargin: "-25% 0px -65% 0px" });
           targets.forEach((_l, box) => io.observe(box));
         }
