@@ -652,6 +652,22 @@
       + `<input type="hidden" name="${esc(attr(a, "name", "body"))}" data-ed-value>`
       + `</div>`;
   });
+  define("lrdl-tagsinput", (a) => {
+    const vals = many(attr(a, "value"));
+    const chip = (v) => `<span class="tag ti-tag">${esc(v)}<button type="button" data-ti-remove aria-label="Remove ${esc(v)}">×</button></span>`;
+    return `<div class="tagsinput" data-tagsinput>`
+      + `<label class="field"><span>${esc(attr(a, "label", "Tags"))}</span>`
+      + `<span class="ti-box"><span class="ti-tags" data-ti-tags>${vals.map(chip).join("")}</span>`
+      + `<input class="ti-input" type="text" aria-label="${esc(attr(a, "label", "Tags"))}" data-ti-input></span></label>`
+      + `<input type="hidden" name="${esc(attr(a, "name", "tags"))}" data-ti-value value="${esc(vals.join(";"))}"></div>`;
+  });
+  define("lrdl-inlineedit", (a) => {
+    const v = attr(a, "value", "");
+    return `<div class="inlineedit" data-inlineedit>`
+      + `<button class="ie-view" type="button" data-ie-view aria-label="${esc(attr(a, "label", "Edit"))}: ${esc(v)}">${esc(v)}</button>`
+      + `<input class="input ie-edit" type="text" aria-label="${esc(attr(a, "label", "Edit"))}" value="${esc(v)}" data-ie-edit hidden>`
+      + `<input type="hidden" name="${esc(attr(a, "name", "value"))}" data-ie-value value="${esc(v)}"></div>`;
+  });
   define("lrdl-funnel", (a) => {
     const rows = pairs(attr(a, "items")).map((r) => [r[0], Number(r[1]) || 0]);
     const top = Math.max(1, ...rows.map((r) => r[1]));
@@ -668,7 +684,7 @@
       + `<span class="quad-ax quad-x">${esc(attr(a, "x", ""))}</span><span class="quad-ax quad-y">${esc(attr(a, "y", ""))}</span>`
       + `<span class="quad-q q1">${esc(attr(a, "q1", ""))}</span><span class="quad-q q2">${esc(attr(a, "q2", ""))}</span>`
       + `<span class="quad-q q3">${esc(attr(a, "q3", ""))}</span><span class="quad-q q4">${esc(attr(a, "q4", ""))}</span>`
-      + pts.map((r) => `<span class="quad-dot" style="--x:${clamp(r[1])}%;--y:${clamp(r[2])}%"><b>${esc(r[0])}</b></span>`).join("")
+      + pts.map((r) => `<span class="quad-dot${clamp(r[1]) > 60 ? " is-right" : ""}" style="--x:${clamp(r[1])}%;--y:${clamp(r[2])}%"><b>${esc(r[0])}</b></span>`).join("")
       + `</div>${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`;
   });
   define("lrdl-timer", (a) => `<div class="timer" data-timer>`
@@ -1600,6 +1616,51 @@
       if (linkCancel) linkCancel.addEventListener("click", (e) => { e.preventDefault(); closeLink(); });
       document.addEventListener("selectionchange", () => { if (document.activeElement === body) states(); });
       sync();
+    });
+    root.querySelectorAll("[data-tagsinput]").forEach((box) => {
+      if (box.__ti) return; box.__ti = true;
+      const tags = box.querySelector("[data-ti-tags]"), input = box.querySelector("[data-ti-input]"), val = box.querySelector("[data-ti-value]");
+      const sync = () => { if (val) val.value = [...tags.querySelectorAll(".ti-tag")].map((t) => t.firstChild.textContent.trim()).join(";"); };
+      const add = (v) => {
+        v = v.trim().replace(/[;,]/g, "");
+        if (!v || [...tags.querySelectorAll(".ti-tag")].some((t) => t.firstChild.textContent.trim() === v)) return;
+        const span = document.createElement("span");
+        span.className = "tag ti-tag";
+        span.textContent = v;
+        const b = document.createElement("button");
+        b.type = "button"; b.setAttribute("data-ti-remove", ""); b.setAttribute("aria-label", "Remove " + v); b.textContent = "×";
+        span.appendChild(b);
+        tags.appendChild(span);
+        sync();
+      };
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(input.value); input.value = ""; }
+        else if (e.key === "Backspace" && !input.value) {
+          const last = tags.lastElementChild;
+          if (last) { last.remove(); sync(); }
+        }
+      });
+      box.addEventListener("click", (e) => {
+        const rm = e.target.closest("[data-ti-remove]");
+        if (rm) { rm.closest(".ti-tag").remove(); sync(); }
+      });
+    });
+    root.querySelectorAll("[data-inlineedit]").forEach((ie) => {
+      if (ie.__ie) return; ie.__ie = true;
+      const view = ie.querySelector("[data-ie-view]"), edit = ie.querySelector("[data-ie-edit]"), val = ie.querySelector("[data-ie-value]");
+      let saved = edit.value;
+      const start = () => { saved = edit.value; view.hidden = true; edit.hidden = false; edit.focus(); edit.select(); };
+      const done = (save) => {
+        if (save) { edit.value = edit.value.trim(); if (view) view.textContent = edit.value; if (val) val.value = edit.value; }
+        else edit.value = saved;
+        edit.hidden = true; view.hidden = false;
+      };
+      if (view) view.addEventListener("click", start);
+      edit.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); done(true); }
+        else if (e.key === "Escape") { e.preventDefault(); done(false); }
+      });
+      edit.addEventListener("blur", () => { if (!edit.hidden) done(true); });
     });
     root.querySelectorAll("[data-timer]").forEach((t) => {
       if (t.__timer) return; t.__timer = true;

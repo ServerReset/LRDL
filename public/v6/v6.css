@@ -1600,5 +1600,33 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
   font: 700 10.5px/1.2 var(--sans); white-space: nowrap;
   background: var(--paper); padding: 2px 5px; border-radius: 5px; border: var(--line) solid var(--hairline);
 }
-.quad-dot:nth-of-type(even) b { left: auto; right: 14px; }
+.quad-dot.is-right b { left: auto; right: 14px; }
 .quadrant figcaption { font: 600 12px/1.4 var(--sans); color: var(--ink-soft); }
+
+/* ══ the tag input and inline editing ═════════════════════════════════ */
+.tagsinput { display: grid; gap: 6px; min-width: 0; }
+.ti-box {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  padding: 6px 8px; border: var(--line) solid var(--ink); border-radius: 9px;
+  background: var(--paper); min-height: 44px;
+}
+.ti-box:focus-within { box-shadow: var(--focus-ring); }
+.ti-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ti-tag { gap: 3px; padding-right: 4px; }
+.ti-tag button {
+  width: 16px; height: 16px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: inherit; cursor: pointer; font: 700 11px/1 var(--sans); padding: 0;
+}
+.ti-tag button:hover { background: var(--ink); color: var(--paper); }
+.ti-input { flex: 1 1 90px; min-width: 70px; border: 0; background: none; color: var(--ink); font: 500 13.5px/1.3 var(--sans); outline: none; padding: 4px 2px; }
+
+.inlineedit { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ie-view {
+  border: 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  background: none; color: var(--ink); cursor: text; padding: 2px 4px;
+  font: 600 14px/1.35 var(--sans); text-align: left;
+}
+.ie-view:hover { border-bottom-color: var(--ink); }
+.ie-view:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 5px; }
+.ie-edit { max-width: 280px; }

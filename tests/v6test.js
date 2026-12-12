@@ -646,6 +646,29 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the funnel scales its bars', nb13.rows.length === 4 && nb13.rows[0] === 100 && nb13.rows[3] === 12, nb13.rows);
   P('the quadrant places its dots', nb13.dots.length === 4 && nb13.dots[0][0] === '82%' && nb13.dots[0][1] === '88%', nb13.dots);
 
+  // the tag input and inline editing
+  const nb14 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var ti=document.querySelector('[data-tagsinput]');
+    var inp=ti.querySelector('[data-ti-input]');
+    var before=ti.querySelectorAll('.ti-tag').length;
+    inp.value='shipped'; inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+    await w(60);
+    var after=ti.querySelectorAll('.ti-tag').length;
+    var val=ti.querySelector('[data-ti-value]').value;
+    ti.querySelector('.ti-tag button').click(); await w(60);
+    var removed=ti.querySelectorAll('.ti-tag').length;
+    var ie=document.querySelector('[data-inlineedit]');
+    var view=ie.querySelector('[data-ie-view]');
+    view.click(); await w(60);
+    var edit=ie.querySelector('[data-ie-edit]');
+    var opened=!edit.hidden;
+    edit.value='A better title';
+    edit.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+    await w(60);
+    return JSON.stringify({before:before, after:after, val:val, removed:removed, opened:opened, view:view.textContent, hidden:ie.querySelector('[data-ie-value]').value})})()`));
+  P('the tag input adds and removes tags', nb14.before === 2 && nb14.after === 3 && nb14.val === 'design;code;shipped' && nb14.removed === 2, nb14);
+  P('inline editing swaps in an input and saves', nb14.opened === true && nb14.view === 'A better title' && nb14.hidden === 'A better title', nb14);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
