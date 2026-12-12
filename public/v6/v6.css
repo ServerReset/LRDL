@@ -1766,3 +1766,6 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 /* the dock brand goes home */
 .bar .bar-brand { text-decoration: none; color: var(--ink); border-radius: var(--pill); }
 .bar .bar-brand:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* the lightbox's media */
+.lb-media { display: block; max-width: 100%; max-height: min(72vh, 640px); border-radius: var(--r1); border: var(--line) solid var(--ink); background: var(--ink); object-fit: contain; }

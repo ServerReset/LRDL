@@ -129,10 +129,16 @@
   define("lrdl-dropzone", (a) => `<label class="dropzone"><input type="file"${has(a, "multiple") ? " multiple" : ""}><b>${esc(attr(a, "title", "Drop a file"))}</b><span>${esc(attr(a, "text", "or click to choose"))}</span></label>`);
   define("lrdl-lightbox", (a) => {
     const id = attr(a, "id") || "v6-lb-" + Math.random().toString(36).slice(2, 7);
+    const src = attr(a, "src"), cap = attr(a, "caption", "");
+    const media = src
+      ? (/[.](mp4|webm|mov)$/i.test(src)
+        ? `<video class="lb-media" controls playsinline preload="metadata" src="${esc(src)}"></video>`
+        : `<img class="lb-media" src="${esc(src)}" alt="${esc(cap || attr(a, "title", "Image"))}" loading="lazy">`)
+      : `<div class="lb-frame" aria-hidden="true">${esc(attr(a, "mark", "✦"))}</div>`;
     return `<button class="btn" type="button" data-open-dialog="${esc(id)}">${esc(attr(a, "text", "Open the image"))}</button>`
       + `<dialog class="lightbox" id="${esc(id)}" aria-label="${esc(attr(a, "title", "Image"))}">`
-      + `<div class="lb-frame" aria-hidden="true">${esc(attr(a, "mark", "✦"))}</div>`
-      + `<div class="lb-cap"><span>${esc(attr(a, "caption"))}</span><button class="btn ghost" type="button" data-close-drawer>Close</button></div></dialog>`;
+      + media
+      + `<div class="lb-cap"><span>${esc(cap)}</span><button class="btn ghost" type="button" data-close-drawer>Close</button></div></dialog>`;
   });
 
   define("lrdl-aspect", (a, kids) => `<div class="aspect" style="--ar:${esc(attr(a, "ratio", "16 / 9"))};--tint:${esc(attr(a, "tint", "var(--sky)"))}">${kids}</div>`);

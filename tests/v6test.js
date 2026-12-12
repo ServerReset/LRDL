@@ -873,6 +873,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({tag:b?b.tagName:null, href:b?b.getAttribute('href'):null, text:b?b.textContent.trim():null})})()`));
   P('the dock brand links home', brand.tag === 'A' && brand.href === '#top' && brand.text === 'LRDL', brand);
 
+  // the lightbox shows its media
+  const lb = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var btn=document.querySelector('[data-open-dialog^="v6-lb-"]');
+    if(!btn) return JSON.stringify({none:true});
+    btn.click(); await w(500);
+    var d=document.querySelector('dialog.lightbox[open]');
+    var img=d?d.querySelector('.lb-media'):null;
+    var out={open:!!d, img:img?img.tagName:null, src:img?img.getAttribute('src'):null, alt:img?img.getAttribute('alt'):null};
+    if(d) d.close(); await w(250);
+    return JSON.stringify(out)})()`));
+  P('the lightbox shows the media it was given', lb.none || (lb.open === true && lb.img === 'IMG' && lb.src === '/test/media/photo-1.png' && lb.alt === 'A sunset ridge'), lb);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
