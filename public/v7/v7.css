@@ -72,6 +72,18 @@ lrdl-dock { display: contents; }
 .dock-grip:hover { opacity: 1; }
 .dock-brand { font: 800 14px/1 var(--serif); }
 
+/* symbols: always on a vertical rail, and horizontally only when the bar
+   cannot fit its labels */
+.dock-ico { display: none; font-size: 15px; line-height: 1; }
+.dock[data-edge="left"] .dock-label,
+.dock[data-edge="right"] .dock-label,
+.dock[data-compact] .dock-label { display: none; }
+.dock[data-edge="left"] .dock-ico,
+.dock[data-edge="right"] .dock-ico,
+.dock[data-compact] .dock-ico { display: inline; }
+.dock[data-edge="left"] .dock-grip,
+.dock[data-edge="right"] .dock-grip { padding: 0 6px; }
+
 /* the panels: glass too, floating beside the dock on whichever edge it is */
 .dock-panel {
   position: fixed;

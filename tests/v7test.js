@@ -29,7 +29,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var d=document.querySelector('.dock');
     var r=d?d.getBoundingClientRect():null;
     return JSON.stringify({dock:!!d, edge:d?d.dataset.edge:null,
-      brand:d?d.querySelector('.dock-brand').textContent.trim():null,
+      brand:d?d.querySelector('.dock-brand .dock-label').textContent.trim():null,
       btns:d?d.querySelectorAll('.dock-btn').length:null,
       fits:r?r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2:null})})()`));
   P('the dock renders', st.dock === true && st.brand === 'LRDL' && st.btns === 2 && st.edge === 'bottom', st);
@@ -50,11 +50,11 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     await w(150);
     var opened=!p.hidden && b.getAttribute('aria-expanded')==='true';
     var focused=document.activeElement===p.querySelector('a');
-    document.body.click(); await w(120);
+    document.body.click(); await w(400);
     var closed=p.hidden;
     b.click(); await w(120);
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-    await w(120);
+    await w(400);
     return JSON.stringify({morphing:morphing, opened:opened, focused:focused, closed:closed, esc:p.hidden, back:document.activeElement===b})})()`));
   P('the index pops out, focuses, and closes', openClose.morphing === true && openClose.opened === true && openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, openClose);
 
@@ -77,7 +77,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the settings pop out and act', settings.opened === true && settings.theme === 'dark' && settings.edge === 'top' && settings.back === 'bottom' && settings.pal === 'forest', settings);
 
   const place = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
-    var b=document.querySelector('[data-open="index"]'); b.click(); await w(150);
+    var b=document.querySelector('[data-open="index"]'); b.click(); await w(450);
     var d=document.querySelector('.dock').getBoundingClientRect();
     var p=document.querySelector('[data-panel="index"]').getBoundingClientRect();
     var above=p.bottom<=d.top+1 && p.left>=0 && p.right<=innerWidth+1;
@@ -96,17 +96,35 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     fire('pointerup', 15, 400); await w(350);
     var edge=dock.dataset.edge;
     grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
-    await w(120);
+    await w(320);
     var back=dock.dataset.edge;
-    return JSON.stringify({carrying:carrying, preview:preview, edge:edge, back:back})})()`));
+    grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+    await w(50);
+    var railLabel=getComputedStyle(dock.querySelector('.dock-btn .dock-label')).display;
+    var railIcon=getComputedStyle(dock.querySelector('.dock-btn .dock-ico')).display;
+    var flipAnim=dock.getAnimations().length>0;
+    grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+    await w(320);
+    var flatLabel=getComputedStyle(dock.querySelector('.dock-btn .dock-label')).display;
+    return JSON.stringify({carrying:carrying, preview:preview, edge:edge, back:back, railLabel:railLabel, railIcon:railIcon, flipAnim:flipAnim, flatLabel:flatLabel})})()`));
   P('the dock is carried, pre-morphs, and snaps to an edge', drag.carrying === true && drag.preview === 'left' && drag.edge === 'left' && drag.back === 'bottom', drag);
+  P('a rail shows symbols and the shape change animates', drag.railLabel === 'none' && drag.railIcon !== 'none' && drag.flipAnim === true && drag.flatLabel !== 'none', { railLabel: drag.railLabel, railIcon: drag.railIcon, flipAnim: drag.flipAnim, flatLabel: drag.flatLabel });
 
   await size(320, 700);
-  const phone = JSON.parse(await ev(`(function(){
+  const phone = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var d=document.querySelector('.dock'); var r=d.getBoundingClientRect();
     var kids=[].every.call(d.children,function(c){var k=c.getBoundingClientRect();return k.width===0||(k.left>=-1&&k.right<=innerWidth+2)});
-    return JSON.stringify({fits:r.left>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2, kids:kids})})()`));
+    var label=d.querySelector('.dock-brand .dock-label');
+    var old=label.textContent;
+    label.textContent='A very long brand name that cannot possibly fit';
+    window.dispatchEvent(new Event('resize')); await w(120);
+    var compact=d.hasAttribute('data-compact');
+    var icons=getComputedStyle(d.querySelector('.dock-btn .dock-ico')).display;
+    label.textContent=old;
+    window.dispatchEvent(new Event('resize')); await w(120);
+    return JSON.stringify({fits:r.left>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2, kids:kids, compact:compact, icons:icons, back:!d.hasAttribute('data-compact')})})()`));
   P('the dock fits a phone', phone.fits === true && phone.kids === true, phone);
+  P('horizontally it uses symbols only when it cannot fit', phone.compact === true && phone.icons !== 'none' && phone.back === true, { compact: phone.compact, icons: phone.icons, back: phone.back });
 
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);

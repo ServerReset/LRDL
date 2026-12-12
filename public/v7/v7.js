@@ -26,9 +26,9 @@ class LrdlDock extends HTMLElement {
     this.innerHTML = `
       <nav class="dock" data-dock data-edge="bottom" aria-label="${dEsc(dAttr(this, "label", "Dock"))}">
         <button class="dock-grip" type="button" data-grip aria-label="Move the dock. Arrow keys move it, Home puts it back.">⠿</button>
-        <a class="dock-brand" href="#top">${dEsc(brand)}</a>
-        <button class="dock-btn" type="button" data-open="index" aria-haspopup="true" aria-expanded="false">Index</button>
-        <button class="dock-btn" type="button" data-open="settings" aria-haspopup="true" aria-expanded="false">Settings</button>
+        <a class="dock-brand" href="#top" aria-label="${dEsc(brand)} home"><span class="dock-ico" aria-hidden="true">◆</span><span class="dock-label">${dEsc(brand)}</span></a>
+        <button class="dock-btn" type="button" data-open="index" aria-haspopup="true" aria-expanded="false" aria-label="Index"><span class="dock-ico" aria-hidden="true">☰</span><span class="dock-label">Index</span></button>
+        <button class="dock-btn" type="button" data-open="settings" aria-haspopup="true" aria-expanded="false" aria-label="Settings"><span class="dock-ico" aria-hidden="true">⚙</span><span class="dock-label">Settings</span></button>
       </nav>
       <div class="dock-panel" data-panel="index" hidden></div>
       <div class="dock-panel" data-panel="settings" hidden>
@@ -82,6 +82,29 @@ class LrdlDock extends HTMLElement {
     if (!dock) return;
     const panelEl = (k) => this.querySelector(`[data-panel="${k}"]`);
     const btnEl = (k) => this.querySelector(`[data-open="${k}"]`);
+    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // a mild tap where the device has one
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
+    // the shape change animates from where it was
+    const flip = (before) => {
+      if (calm()) return;
+      const after = dock.getBoundingClientRect();
+      if (!after.width || !after.height) return;
+      const dx = before.left - after.left, dy = before.top - after.top;
+      const sx = before.width / after.width, sy = before.height / after.height;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+      dock.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, transformOrigin: "top left" },
+        { transform: "none", transformOrigin: "top left" },
+      ], { duration: 300, easing: "cubic-bezier(.2,.9,.25,1)" });
+    };
+    // does the bar fit its labels at this width?
+    const fit = () => {
+      dock.removeAttribute("data-compact");
+      if (dock.scrollWidth > innerWidth - 20) dock.setAttribute("data-compact", "");
+    };
+    addEventListener("resize", fit, { passive: true });
+    fit();
 
     const place = (which) => {
       const p = panelEl(which);
@@ -101,7 +124,6 @@ class LrdlDock extends HTMLElement {
       p.style.top = top + "px";
     };
 
-    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
     const close = () => {
       ["index", "settings"].forEach((k) => {
         const p = panelEl(k), b = btnEl(k);
@@ -132,6 +154,7 @@ class LrdlDock extends HTMLElement {
       place(which);
       p.style.visibility = "";
       b.setAttribute("aria-expanded", "true");
+      buzz(5);
       const first = p.querySelector("a, button");
       if (first) first.focus({ preventScroll: true });
       if (calm() || !p.animate) return;
@@ -159,8 +182,10 @@ class LrdlDock extends HTMLElement {
 
     // the edge: set it, remember it, and keep the chips honest
     const setEdge = (edge, save = true) => {
+      const before = dock.getBoundingClientRect();
       dock.dataset.edge = edge;
       this.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === edge)));
+      flip(before);
       if (save) dStore("v7-edge", edge);
       place("index");
       place("settings");
@@ -226,10 +251,13 @@ class LrdlDock extends HTMLElement {
       dock.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, e.clientX - drag.dx)) + "px";
       dock.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, e.clientY - drag.dy)) + "px";
       // pre-morph: it takes the shape of the edge it would settle on
-      const near = nearest(r);
+      const pre = dock.getBoundingClientRect();
+      const near = nearest(pre);
       if (dock.dataset.edge !== near) {
         dock.dataset.edge = near;
         this.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === near)));
+        buzz(6);
+        flip(pre);
       }
     });
     const drop = () => {
@@ -238,6 +266,7 @@ class LrdlDock extends HTMLElement {
       const from = dock.getBoundingClientRect();
       dock.classList.remove("is-dragging");
       clearPos();
+      buzz(10);
       setEdge(nearest(from));
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const to = dock.getBoundingClientRect();
