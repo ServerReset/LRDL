@@ -136,9 +136,21 @@
     return `<nav class="crumbs" aria-label="Breadcrumb">` + items.map((x, i) => `<a href="#">${esc(x)}</a>${i < items.length - 1 ? `<i aria-hidden="true">/</i>` : ""}`).join("") + `</nav>`;
   });
   define("lrdl-pager", (a) => {
-    const pages = Number(attr(a, "pages")) || 5, page = Number(attr(a, "page")) || 1;
-    return `<nav class="pager" aria-label="${esc(attr(a, "label", "Pages"))}">` + Array.from({ length: pages }, (_, i) => i + 1)
-      .map((n) => `<a href="#"${n === page ? ' aria-current="page"' : ""}>${n}</a>`).join("") + `</nav>`;
+    const pages = Math.max(1, Number(attr(a, "pages")) || 5);
+    const page = Math.min(pages, Math.max(1, Number(attr(a, "page")) || 1));
+    // long ranges keep the ends and the neighbourhood of the current page
+    const nums = [];
+    for (let n = 1; n <= pages; n++) {
+      if (pages <= 7 || n === 1 || n === pages || Math.abs(n - page) <= 1) nums.push(n);
+      else if (nums[nums.length - 1] !== "…") nums.push("…");
+    }
+    return `<nav class="pager" aria-label="${esc(attr(a, "label", "Pages"))}">`
+      + `<a class="pager-arrow" href="#"${page === 1 ? ' aria-disabled="true"' : ""} aria-label="Previous page">‹</a>`
+      + nums.map((n) => n === "…"
+        ? `<span class="pager-gap" aria-hidden="true">…</span>`
+        : `<a href="#"${n === page ? ' aria-current="page"' : ""} aria-label="Page ${n}">${n}</a>`).join("")
+      + `<a class="pager-arrow" href="#"${page === pages ? ' aria-disabled="true"' : ""} aria-label="Next page">›</a>`
+      + `</nav>`;
   });
   define("lrdl-metric", (a) => `<div class="metric"><b>${esc(attr(a, "value"))}</b><span>${esc(attr(a, "label"))}</span></div>`);
   define("lrdl-metrics", (a, kids) => `<div class="metrics">${kids}</div>`);

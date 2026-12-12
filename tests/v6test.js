@@ -681,6 +681,19 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({onGroup:onGroup, onKid:onKid, off:g.getAttribute('aria-current')})})()`));
   P('the dock group marks itself for its child section', spyGroup.onGroup === 'page' && spyGroup.onKid === 'page' && spyGroup.off === null, spyGroup);
 
+  // the pager: arrows, current page and gaps
+  const pager = JSON.parse(await ev(`(function(){
+    var ps=document.querySelectorAll('.pager');
+    var p=ps[0], q=ps[1];
+    var texts=function(el){return [].map.call(el.children,function(c){return c.textContent.trim()})};
+    return JSON.stringify({
+      short:texts(p), cur:p.querySelector('[aria-current="page"]').textContent.trim(),
+      prevDisabled:p.querySelector('.pager-arrow').getAttribute('aria-disabled'),
+      long:texts(q), longCur:q.querySelector('[aria-current="page"]').textContent.trim()
+    })})()`));
+  P('the pager marks the page and has arrows', pager.cur === '2' && pager.short[0] === '‹' && pager.short[pager.short.length - 1] === '›' && pager.prevDisabled === null, pager);
+  P('a long pager keeps the ends and a gap', pager.long.join(' ').indexOf('1 … 7 8 9 … 12') >= 0 && pager.longCur === '8', pager.long);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

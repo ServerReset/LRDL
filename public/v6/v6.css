@@ -1630,3 +1630,8 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .ie-view:hover { border-bottom-color: var(--ink); }
 .ie-view:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 5px; }
 .ie-edit { max-width: 280px; }
+
+/* the pager: arrows, the current page and gaps */
+.pager-arrow { font-weight: 800; }
+.pager-arrow[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+.pager-gap { padding: 0 2px; color: var(--ink-soft); }
