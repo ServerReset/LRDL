@@ -687,6 +687,15 @@
       + `<input class="input ie-edit" type="text" aria-label="${esc(attr(a, "label", "Edit"))}" value="${esc(v)}" data-ie-edit hidden>`
       + `<input type="hidden" name="${esc(attr(a, "name", "value"))}" data-ie-value value="${esc(v)}"></div>`;
   });
+  define("lrdl-gantt", (a) => {
+    const rows = pairs(attr(a, "items")).map((r) => [r[0], Math.max(0, Math.min(100, Number(r[1]) || 0)), Math.max(1, Number(r[2]) || 10)]);
+    const today = attr(a, "today") !== undefined ? Math.max(0, Math.min(100, Number(attr(a, "today")))) : null;
+    return `<table class="gantt" style="--today:${today === null ? "-4px" : today + "%"}">`
+      + `<caption>${esc(attr(a, "label", "Timeline"))}${attr(a, "range") ? ` · ${esc(attr(a, "range"))}` : ""}</caption>`
+      + `<tbody>${rows.map(([l, st, sp]) => `<tr><th scope="row">${esc(l)}</th>`
+        + `<td><span class="gt-track"><i class="gt-bar" style="--s:${st}%;--w:${Math.min(100 - st, sp).toFixed(1)}%">`
+        + `<span class="sr-only">${st}% to ${Math.min(100, st + sp).toFixed(0)}%</span></i></span></td></tr>`).join("")}</tbody></table>`;
+  });
   define("lrdl-funnel", (a) => {
     const rows = pairs(attr(a, "items")).map((r) => [r[0], Number(r[1]) || 0]);
     const top = Math.max(1, ...rows.map((r) => r[1]));

@@ -707,6 +707,13 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('an alert can be dismissed', nb15.alerts - nb15.after === 1 && nb15.act === true, nb15);
   P('the crumbs mark the page you are on', nb15.cur === 'v6' && nb15.tag === 'SPAN' && nb15.seps.join('') === '›››', nb15);
 
+  // the gantt
+  const gantt = JSON.parse(await ev(`(function(){
+    var g=document.querySelector('.gantt');
+    var bars=[].map.call(g.querySelectorAll('.gt-bar'),function(b){return [b.style.getPropertyValue('--s'), b.style.getPropertyValue('--w')]});
+    return JSON.stringify({rows:g.querySelectorAll('tbody tr').length, bars:bars, today:g.style.getPropertyValue('--today'), cap:g.querySelector('caption').textContent})})()`));
+  P('the gantt places its bars', gantt.rows === 4 && gantt.bars[0][0] === '0%' && gantt.bars[0][1] === '30.0%' && gantt.bars[3][0] === '85%' && gantt.bars[3][1] === '10.0%' && gantt.today === '55%', gantt);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
