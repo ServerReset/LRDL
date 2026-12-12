@@ -345,9 +345,12 @@
 
   // ── band, folds ─────────────────────────────────────────────────────
   define("lrdl-marquee", (a) => {
-    const set = list(attr(a, "text")).map((w) => `<span>${esc(w)}</span>`).join("");
-    return `<div class="marquee" aria-hidden="true"><div class="marquee-track"><div class="mq-set">${set}</div><div class="mq-set">${set}</div></div></div>`;
+    const set = many(attr(a, "text")).map((w) => `<span>${esc(w)}</span>`).join("");
+    return `<div class="marquee${has(a, "reverse") ? " is-reverse" : ""}" data-speed="${esc(attr(a, "speed", "normal"))}" aria-hidden="true"><div class="marquee-track"><div class="mq-set">${set}</div><div class="mq-set">${set}</div></div></div>`;
   });
+  define("lrdl-paletteswitch", (a) => `<div class="cluster paletteswitch" role="group" aria-label="${esc(attr(a, "label", "Palette"))}" data-paletteswitch>`
+    + ["default", "blueprint", "newsprint", "forest"].map((n) => `<button class="chip" type="button" data-palette-choice="${n}" aria-pressed="false">${n}</button>`).join("")
+    + `</div>`);
   define("lrdl-accordion", (a) => `<div class="accordion">${pairs(attr(a, "items")).map((r) => `<details class="fold"${r[2] === "open" ? " open" : ""}><summary>${esc(r[0])}</summary><div class="fold-body"><p>${esc(r[1] || "")}</p></div></details>`).join("")}</div>`);
 
   // ── page furniture ──────────────────────────────────────────────────
@@ -1366,7 +1369,8 @@
       if (!set) return;
       const speed = () => {
         const w = set.scrollWidth;
-        if (w) m.style.setProperty("--mq-dur", Math.max(14, Math.min(80, w / 62)).toFixed(1) + "s");
+        const px = m.dataset.speed === "fast" ? 110 : m.dataset.speed === "slow" ? 30 : 62;
+        if (w) m.style.setProperty("--mq-dur", Math.max(14, Math.min(80, w / px)).toFixed(1) + "s");
       };
       speed();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(speed);
@@ -1441,6 +1445,11 @@
   // new bits: the theme switch, speech, the tilt card, typed text
   function wireNewBits(root = document) {
     wireMenus(root);
+    root.querySelectorAll("[data-paletteswitch]").forEach((sw) => {
+      if (sw.__ps) return; sw.__ps = true;
+      const cur = document.documentElement.dataset.palette || "default";
+      sw.querySelectorAll("[data-palette-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-palette-choice") === cur)));
+    });
     root.querySelectorAll("[data-drawer-search]").forEach((input) => {
       if (input.__ds) return; input.__ds = true;
       const drawer = input.closest(".drawer");

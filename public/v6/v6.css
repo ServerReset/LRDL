@@ -1555,3 +1555,6 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .timer-display { font: 800 clamp(30px, 4vw, 42px)/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .timer-laps { margin: 0; padding-left: 1.3em; display: grid; gap: 3px; font: 600 12.5px/1.4 var(--mono); color: var(--ink-soft); max-height: 120px; overflow: auto; }
 .timer-laps:empty { display: none; }
+
+/* the marquee can run the other way */
+.marquee.is-reverse .marquee-track { animation-direction: reverse; }

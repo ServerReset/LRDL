@@ -621,6 +621,21 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({open:!!d, focused:focused})})()`));
   P('Ctrl+K opens the dock search', shortcut.open === true && shortcut.focused === true, shortcut);
 
+  // marquee variants + the palette switcher
+  const nb12 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var mqs=[].slice.call(document.querySelectorAll('.marquee'));
+    var durs=mqs.map(function(m){return parseFloat(m.style.getPropertyValue('--mq-dur'))||0});
+    var rev=mqs.filter(function(m){return m.classList.contains('is-reverse')}).length;
+    var sw=document.querySelector('[data-paletteswitch]');
+    var blue=sw?sw.querySelector('[data-palette-choice="blueprint"]'):null;
+    var def=sw?sw.querySelector('[data-palette-choice="default"]'):null;
+    if(blue) blue.click(); await w(120);
+    var on=document.documentElement.dataset.palette, pressed=blue?blue.getAttribute('aria-pressed'):null;
+    if(def) def.click(); await w(120);
+    return JSON.stringify({durs:durs, rev:rev, on:on, pressed:pressed, off:document.documentElement.dataset.palette||null})})()`));
+  P('the marquee takes speed and direction', nb12.durs.length >= 2 && nb12.durs[1] > nb12.durs[0] && nb12.rev === 1, { durs: nb12.durs, rev: nb12.rev });
+  P('the palette switcher re-skins the page', nb12.on === 'blueprint' && nb12.pressed === 'true' && nb12.off === null, { on: nb12.on, pressed: nb12.pressed, off: nb12.off });
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
