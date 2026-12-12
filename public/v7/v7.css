@@ -181,3 +181,6 @@ lrdl-dock { display: contents; }
 @media (prefers-reduced-motion: reduce) {
   .dock { transition: none; }
 }
+
+/* while the card is growing it is blank glass; the content comes after */
+.dock-panel[data-filling] > * { opacity: 0; }

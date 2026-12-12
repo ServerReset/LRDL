@@ -191,15 +191,17 @@ class LrdlDock extends HTMLElement {
         p.__gen = (p.__gen || 0) + 1;
         const gen = p.__gen;
         if (p.__morph) { try { p.__morph.cancel(); } catch (_) {} p.__morph = null; }
+        const wasFilling = p.hasAttribute("data-filling");
+        p.removeAttribute("data-filling");
         if (calm() || !p.animate) { p.hidden = true; return; }
-        // step out first...
-        contentAnims(p, "out").then(() => {
+        // step out first (nothing to step out if the box never finished filling)...
+        (wasFilling ? Promise.resolve() : contentAnims(p, "out")).then(() => {
           if (p.__gen !== gen || p.hidden) return;
           // ...then the box closes
           const anim = p.animate([
-            { clipPath: "inset(0px 0px 0px 0px round 26px)", opacity: 1 },
-            { clipPath: band(p), opacity: 0.35 },
-          ], { duration: 260, easing: "cubic-bezier(.3,.7,.3,1)" });
+            { clipPath: "inset(0px 0px 0px 0px round 26px)" },
+            { clipPath: band(p) },
+          ], { duration: 280, easing: "cubic-bezier(.35,.75,.25,1)" });
           anim.onfinish = () => { p.hidden = true; tap(false); };
           anim.oncancel = () => { p.hidden = true; };
         });
@@ -224,13 +226,18 @@ class LrdlDock extends HTMLElement {
       if (closer) closer.focus({ preventScroll: true });
       if (calm() || !p.animate) return;
       tap(true);
-      // the box fills first...
+      // the box fills blank first...
+      p.setAttribute("data-filling", "");
       p.__morph = p.animate([
-        { clipPath: band(p), opacity: 0.6 },
-        { clipPath: "inset(0px 0px 0px 0px round 26px)", opacity: 1 },
-      ], { duration: 380, easing: "cubic-bezier(.2,.9,.25,1)" });
-      // ...then the content steps in
-      p.__morph.finished.then(() => { if (p.__gen === gen && !p.hidden) contentAnims(p, "in"); }).catch(() => {});
+        { clipPath: band(p) },
+        { clipPath: "inset(0px 0px 0px 0px round 26px)" },
+      ], { duration: 420, easing: "cubic-bezier(.18,.85,.22,1)" });
+      // ...then the content pops in
+      p.__morph.finished.then(() => {
+        if (p.__gen !== gen || p.hidden) return;
+        p.removeAttribute("data-filling");
+        contentAnims(p, "in");
+      }).catch(() => {});
     };
 
     dock.addEventListener("click", (e) => {
