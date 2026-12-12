@@ -677,9 +677,10 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var box=document.getElementById('family'); var sec=box.querySelector('.section')||box;
     window.scrollTo(0, sec.getBoundingClientRect().top+scrollY-innerHeight*0.3); await w(700);
     var onGroup=g.getAttribute('aria-current'), onKid=kid.getAttribute('aria-current');
+    var groupInk = onGroup === 'page' ? getComputedStyle(g).backgroundColor : null;
     window.scrollTo(0,0); await w(600);
-    return JSON.stringify({onGroup:onGroup, onKid:onKid, off:g.getAttribute('aria-current')})})()`));
-  P('the dock group marks itself for its child section', spyGroup.onGroup === 'page' && spyGroup.onKid === 'page' && spyGroup.off === null, spyGroup);
+    return JSON.stringify({onGroup:onGroup, onKid:onKid, groupInk:groupInk, off:g.getAttribute('aria-current')})})()`));
+  P('the dock group marks itself for its child section', spyGroup.onGroup === 'page' && spyGroup.onKid === 'page' && spyGroup.groupInk !== 'rgba(0, 0, 0, 0)' && spyGroup.off === null, spyGroup);
 
   // the pager: arrows, current page and gaps
   const pager = JSON.parse(await ev(`(function(){
