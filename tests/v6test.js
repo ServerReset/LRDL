@@ -843,6 +843,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       display:getComputedStyle(t).display, plain:document.querySelectorAll('.table').length})})()`));
   P('a stacked table labels each cell', stack.labels.join() === 'Name,Role,Since' && stack.plain === 2, stack);
 
+  // an input with addons
+  const addon = JSON.parse(await ev(`(function(){
+    var box=document.querySelector('.input-addon');
+    var parts=[].map.call(box.querySelectorAll('.addon'),function(x){return x.textContent});
+    var inp=box.querySelector('input');
+    return JSON.stringify({parts:parts, input:!!inp, hasBorder:getComputedStyle(box.querySelector('.addon')).borderTopWidth!=='0px'})})()`));
+  P('an input can carry a prefix and suffix', addon.parts.join() === 'https://,.duckdns.org' && addon.input === true && addon.hasBorder === true, addon);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

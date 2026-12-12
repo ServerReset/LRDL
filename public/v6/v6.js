@@ -78,7 +78,13 @@
     + `<nav aria-label="Footer">${pairs(attr(a, "links")).map((r) => `<a href="${esc(r[1] || "#")}">${esc(r[0])}</a>`).join("")}</nav></footer>`);
 
   define("lrdl-input", (a, kids) => `<label class="field"><span>${esc(attr(a, "label", "Text"))}</span>`
-    + (a.innerHTML.trim() ? kids : `<input class="input" type="${esc(attr(a, "type", "text"))}" name="${esc(attr(a, "name"))}" placeholder="${esc(attr(a, "placeholder"))}"${has(a, "required") ? " required" : ""}>`)
+    + (a.innerHTML.trim()
+      ? kids
+      : (attr(a, "prefix") || attr(a, "suffix")
+        ? `<span class="input-addon">${attr(a, "prefix") ? `<span class="addon">${esc(attr(a, "prefix"))}</span>` : ""}`
+          + `<input class="input" type="${esc(attr(a, "type", "text"))}" name="${esc(attr(a, "name"))}" placeholder="${esc(attr(a, "placeholder"))}"${has(a, "required") ? " required" : ""}>`
+          + `${attr(a, "suffix") ? `<span class="addon">${esc(attr(a, "suffix"))}</span>` : ""}</span>`
+        : `<input class="input" type="${esc(attr(a, "type", "text"))}" name="${esc(attr(a, "name"))}" placeholder="${esc(attr(a, "placeholder"))}"${has(a, "required") ? " required" : ""}>`))
     + `</label>`);
   define("lrdl-textarea", (a) => `<label class="field"><span>${esc(attr(a, "label", "Text"))}</span>`
     + `<textarea rows="${Number(attr(a, "rows")) || 4}" placeholder="${esc(attr(a, "placeholder"))}">${esc(attr(a, "value"))}</textarea></label>`);
@@ -199,7 +205,7 @@
 
   define("lrdl-progress", (a) => {
     const v = Math.max(0, Math.min(100, Number(attr(a, "value")) || 0));
-    return `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${esc(attr(a, "label", "Progress"))}"><span style="--v:${v}%"></span></div>`;
+    return `<div class="progress${attr(a, "tone") ? " tone-" + esc(attr(a, "tone")) : ""}${has(a, "striped") ? " is-striped" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${esc(attr(a, "label", "Progress"))}"><span style="--v:${v}%"></span></div>`;
   });
   define("lrdl-rating", (a) => {
     const n = Number(attr(a, "value")) || 0, max = Number(attr(a, "max")) || 5;
