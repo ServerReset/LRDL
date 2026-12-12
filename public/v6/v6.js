@@ -905,7 +905,7 @@
       + items
       + (rows.length ? `<button class="bar-more" type="button" data-bar-more aria-expanded="false" aria-label="More links">•••</button>` : "")
       + `<button type="button" data-bar-search aria-label="Search links">⌕</button>`
-      + `<button type="button" data-open-drawer aria-label="${esc(attr(a, "drawerLabel", "Menu"))}" aria-haspopup="dialog">${esc(attr(a, "drawerText", "Menu"))}</button>`
+      + `<button type="button" data-open-drawer aria-label="${esc(attr(a, "drawerLabel", "Menu"))}" aria-haspopup="dialog" aria-expanded="false">${esc(attr(a, "drawerText", "Menu"))}</button>`
       + `<button type="button" data-open-settings aria-label="Settings" aria-haspopup="dialog">&#9881;</button>`
       + `<div class="bar-settings" id="v6-settings" popover aria-label="Settings">`
       + `<b>Settings</b><div class="cluster">`
@@ -960,6 +960,11 @@
     const d = document.getElementById(id);
     if (!d || !d.showModal) return;
     d.showModal();
+    // the trigger says whether its dialog is open
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", "true");
+      d.addEventListener("close", () => trigger.setAttribute("aria-expanded", "false"), { once: true });
+    }
     // the pop-up grows out of the thing that opened it
     if (!trigger || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = d.getBoundingClientRect(), t = trigger.getBoundingClientRect();
@@ -1498,6 +1503,7 @@
         const first = items()[0];
         if (first) first.focus();
       });
+      menu.addEventListener("click", (e) => { if (e.target.closest("a") && menu.hidePopover) menu.hidePopover(); });
       menu.addEventListener("keydown", (e) => {
         const all = items();
         if (!all.length) return;

@@ -734,6 +734,26 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({n:bars.length, on:bars.filter(function(b){return b.classList.contains('is-on')}).length, unique:new Set(hs).size, label:el.getAttribute('aria-label')})})()`));
   P('the waveform draws seeded bars and a played part', wave.n === 48 && wave.on === 16 && wave.unique > 5 && /35% played/.test(wave.label), wave);
 
+  // the drawer button reports its state; a submenu closes when a link is picked
+  const drawerState = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var btn=document.querySelector('.bar [data-open-drawer]');
+    btn.click(); await w(450);
+    var on=btn.getAttribute('aria-expanded');
+    var d=document.querySelector('dialog.drawer[open]');
+    if(d) d.close(); await w(300);
+    return JSON.stringify({on:on, off:btn.getAttribute('aria-expanded')})})()`));
+  P('the drawer button reports its state', drawerState.on === 'true' && drawerState.off === 'false', drawerState);
+
+  const subClose = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var g=document.querySelector('.bar .bar-group');
+    g.click(); await w(300);
+    var m=document.getElementById(g.getAttribute('popovertarget'));
+    m.querySelector('a').click(); await w(300);
+    var closed=!m.matches(':popover-open');
+    window.scrollTo(0,0); await w(300);
+    return JSON.stringify({closed:closed})})()`));
+  P('picking a submenu link closes the submenu', subClose.closed === true, subClose);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
