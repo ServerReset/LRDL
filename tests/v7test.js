@@ -56,6 +56,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     await w(120);
     var shownLate=getComputedStyle(p.querySelector('.dock-index')).opacity;
     var opened=!p.hidden && b.getAttribute('aria-expanded')==='true';
+    var lifted=document.querySelector('.dock').hasAttribute('data-lifted');
     var focused=p.contains(document.activeElement);
     document.body.click();
     var closed=false;
@@ -64,8 +65,8 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     var esc=false;
     for(var t3=0;t3<30&&!esc;t3++){ await w(60); if(p.hidden) esc=true; }
-    return JSON.stringify({morphing:morphing, clipMorph:clipMorph, earlyContent:earlyContent, blankEarly:blankEarly, shownLate:shownLate, stepped:stepped, opened:opened, focused:focused, closed:closed, esc:esc, back:document.activeElement===b})})()`));
-  P('the index pops out, focuses, and closes', openClose.morphing === true && openClose.clipMorph === true && openClose.opened === true && openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, openClose);
+    return JSON.stringify({morphing:morphing, clipMorph:clipMorph, lifted:lifted, unlifted:!document.querySelector('.dock').hasAttribute('data-lifted'), earlyContent:earlyContent, blankEarly:blankEarly, shownLate:shownLate, stepped:stepped, opened:opened, focused:focused, closed:closed, esc:esc, back:document.activeElement===b})})()`));
+  P('the index pops out, focuses, and closes', openClose.morphing === true && openClose.clipMorph === true && openClose.lifted === true && openClose.unlifted === true && openClose.opened === true && openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, openClose);
   P('the content steps in after the box fills', openClose.earlyContent === false && openClose.blankEarly === '0' && parseFloat(openClose.shownLate) > 0 && openClose.stepped === true, { earlyContent: openClose.earlyContent, blankEarly: openClose.blankEarly, shownLate: openClose.shownLate, stepped: openClose.stepped });
 
   const settings = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};

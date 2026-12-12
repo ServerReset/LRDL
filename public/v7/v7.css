@@ -22,7 +22,9 @@ lrdl-dock { display: contents; }
   transition:
     background 200ms var(--ease),
     box-shadow 200ms var(--ease),
-    translate 320ms var(--spring);
+    translate 320ms var(--spring),
+    opacity 320ms var(--ease),
+    scale 320ms var(--spring);
   touch-action: none;
 }
 .dock[data-edge="bottom"] { left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; }
@@ -184,3 +186,6 @@ lrdl-dock { display: contents; }
 
 /* while the card is growing it is blank glass; the content comes after */
 .dock-panel[data-filling] > * { opacity: 0; }
+
+/* while a card is out, the bar has gone into it */
+.dock[data-lifted] { opacity: 0.4; scale: 0.93; }

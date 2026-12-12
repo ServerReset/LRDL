@@ -158,12 +158,7 @@ class LrdlDock extends HTMLElement {
       }
       return `inset(${t.toFixed(1)}px ${r.toFixed(1)}px ${b.toFixed(1)}px ${l.toFixed(1)}px round 999px)`;
     };
-    const tap = (out) => {
-      if (calm() || !dock.animate) return;
-      dock.animate(out
-        ? [{ scale: 1 }, { scale: 0.94 }, { scale: 1 }]
-        : [{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 240, easing: "ease-out" });
-    };
+    const lift = (on) => { if (on) dock.setAttribute("data-lifted", ""); else dock.removeAttribute("data-lifted"); };
     // the content steps: in after the box has filled, out before it collapses
     const stopContent = (p) => (p.__kids || []).forEach((a) => { try { a.cancel(); } catch (_) {} p.__kids = []; });
     const contentAnims = (p, dir) => {
@@ -184,6 +179,7 @@ class LrdlDock extends HTMLElement {
       return Promise.all(p.__kids.map((a) => a.finished.catch(() => {})));
     };
     const close = () => {
+      lift(false);
       ["index", "settings"].forEach((k) => {
         const p = panelEl(k), b = btnEl(k);
         if (b) b.setAttribute("aria-expanded", "false");
@@ -193,7 +189,7 @@ class LrdlDock extends HTMLElement {
         if (p.__morph) { try { p.__morph.cancel(); } catch (_) {} p.__morph = null; }
         const wasFilling = p.hasAttribute("data-filling");
         p.removeAttribute("data-filling");
-        if (calm() || !p.animate) { p.hidden = true; return; }
+        if (calm() || !p.animate) { p.hidden = true; lift(false); return; }
         // step out first (nothing to step out if the box never finished filling)...
         (wasFilling ? Promise.resolve() : contentAnims(p, "out")).then(() => {
           if (p.__gen !== gen || p.hidden) return;
@@ -202,7 +198,7 @@ class LrdlDock extends HTMLElement {
             { clipPath: "inset(0px 0px 0px 0px round 26px)" },
             { clipPath: band(p) },
           ], { duration: 280, easing: "cubic-bezier(.35,.75,.25,1)" });
-          anim.onfinish = () => { p.hidden = true; tap(false); };
+          anim.onfinish = () => { p.hidden = true; };
           anim.oncancel = () => { p.hidden = true; };
         });
       });
@@ -222,10 +218,10 @@ class LrdlDock extends HTMLElement {
       p.style.visibility = "";
       b.setAttribute("aria-expanded", "true");
       buzz(5);
+      lift(true);
       const closer = p.querySelector("[data-close-page]") || p.querySelector("a, button");
       if (closer) closer.focus({ preventScroll: true });
       if (calm() || !p.animate) return;
-      tap(true);
       // the box fills blank first...
       p.setAttribute("data-filling", "");
       p.__morph = p.animate([
