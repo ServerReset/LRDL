@@ -652,6 +652,25 @@
       + `<input type="hidden" name="${esc(attr(a, "name", "body"))}" data-ed-value>`
       + `</div>`;
   });
+  define("lrdl-funnel", (a) => {
+    const rows = pairs(attr(a, "items")).map((r) => [r[0], Number(r[1]) || 0]);
+    const top = Math.max(1, ...rows.map((r) => r[1]));
+    return `<div class="funnel" role="img" aria-label="${esc(attr(a, "label", "Funnel"))}: ${esc(rows.map((r) => r[0] + " " + r[1]).join(", "))}">`
+      + rows.map(([label, n], i2) => `<div class="fn-row" style="--v:${(n / top * 100).toFixed(1)}%;--i:${i2}">`
+        + `<span class="fn-label">${esc(label)}</span><span class="fn-bar"><i></i></span><b class="fn-n">${n}</b></div>`).join("")
+      + `</div>`;
+  });
+  define("lrdl-quadrant", (a) => {
+    const clamp = (v) => Math.max(0, Math.min(100, Number(v) || 0));
+    const pts = pairs(attr(a, "items"));
+    return `<figure class="quadrant">`
+      + `<div class="quad-grid" role="img" aria-label="${esc(attr(a, "label", "Quadrant"))}: ${esc(pts.map((r) => r[0]).join(", "))}">`
+      + `<span class="quad-ax quad-x">${esc(attr(a, "x", ""))}</span><span class="quad-ax quad-y">${esc(attr(a, "y", ""))}</span>`
+      + `<span class="quad-q q1">${esc(attr(a, "q1", ""))}</span><span class="quad-q q2">${esc(attr(a, "q2", ""))}</span>`
+      + `<span class="quad-q q3">${esc(attr(a, "q3", ""))}</span><span class="quad-q q4">${esc(attr(a, "q4", ""))}</span>`
+      + pts.map((r) => `<span class="quad-dot" style="--x:${clamp(r[1])}%;--y:${clamp(r[2])}%"><b>${esc(r[0])}</b></span>`).join("")
+      + `</div>${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`;
+  });
   define("lrdl-timer", (a) => `<div class="timer" data-timer>`
     + `<output class="timer-display" data-timer-out>00:00.0</output>`
     + `<div class="cluster">`

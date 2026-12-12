@@ -1558,3 +1558,47 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 
 /* the marquee can run the other way */
 .marquee.is-reverse .marquee-track { animation-direction: reverse; }
+
+/* ══ the funnel and the quadrant ══════════════════════════════════════ */
+.funnel { display: grid; gap: 8px; min-width: 0; }
+.fn-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fn-label { flex: 0 0 92px; font: 700 12px/1.2 var(--sans); color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-bar { flex: 1 1 auto; height: 26px; border-radius: var(--r1); background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.fn-bar i {
+  display: block; height: 100%; width: var(--v, 0%);
+  background: color-mix(in srgb, var(--sky) calc(100% - var(--i, 0) * 22%), var(--accent));
+  border-radius: inherit; transition: width var(--dur-slow) var(--spring);
+}
+.fn-n { flex: none; font: 800 12px/1 var(--mono); min-width: 34px; text-align: right; }
+
+.quadrant { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.quad-grid {
+  position: relative; aspect-ratio: 1 / 0.8; max-width: 420px;
+  border: var(--line) solid var(--ink); border-radius: var(--r2); overflow: hidden;
+  background:
+    linear-gradient(var(--hairline), var(--hairline)) center / 100% var(--line) no-repeat,
+    linear-gradient(var(--hairline), var(--hairline)) center / var(--line) 100% no-repeat,
+    var(--raised);
+}
+.quad-q { position: absolute; font: 800 9.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); opacity: 0.8; padding: 8px; }
+.q1 { top: 0; right: 0; }
+.q2 { top: 0; left: 0; }
+.q3 { bottom: 0; left: 0; }
+.q4 { bottom: 0; right: 0; }
+.quad-ax { position: absolute; font: 700 9.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.quad-x { bottom: -2px; left: 50%; translate: -50% 0; }
+.quad-y { top: 50%; left: 2px; rotate: -90deg; transform-origin: left center; }
+.quad-dot {
+  position: absolute; left: var(--x, 50%); top: var(--y, 50%); translate: -50% -50%;
+  width: 12px; height: 12px; border-radius: 50%; border: var(--line) solid var(--ink);
+  background: var(--sun); z-index: 1;
+}
+.quad-dot:nth-of-type(3n) { background: var(--mint); }
+.quad-dot:nth-of-type(3n+1) { background: var(--sky); }
+.quad-dot b {
+  position: absolute; left: 14px; top: 50%; translate: 0 -50%;
+  font: 700 10.5px/1.2 var(--sans); white-space: nowrap;
+  background: var(--paper); padding: 2px 5px; border-radius: 5px; border: var(--line) solid var(--hairline);
+}
+.quad-dot:nth-of-type(even) b { left: auto; right: 14px; }
+.quadrant figcaption { font: 600 12px/1.4 var(--sans); color: var(--ink-soft); }

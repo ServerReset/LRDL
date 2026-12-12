@@ -636,6 +636,16 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the marquee takes speed and direction', nb12.durs.length >= 2 && nb12.durs[1] > nb12.durs[0] && nb12.rev === 1, { durs: nb12.durs, rev: nb12.rev });
   P('the palette switcher re-skins the page', nb12.on === 'blueprint' && nb12.pressed === 'true' && nb12.off === null, { on: nb12.on, pressed: nb12.pressed, off: nb12.off });
 
+  // the funnel and the quadrant
+  const nb13 = JSON.parse(await ev(`(function(){
+    var f=document.querySelector('.funnel');
+    var rows=[].map.call(f.querySelectorAll('.fn-row'),function(r){return Math.round(parseFloat(r.style.getPropertyValue('--v')))});
+    var q=document.querySelector('.quadrant');
+    var dots=[].map.call(q.querySelectorAll('.quad-dot'),function(d){return [d.style.getPropertyValue('--x'), d.style.getPropertyValue('--y')]});
+    return JSON.stringify({rows:rows, dots:dots, label:q.querySelector('.quad-grid').getAttribute('aria-label')})})()`));
+  P('the funnel scales its bars', nb13.rows.length === 4 && nb13.rows[0] === 100 && nb13.rows[3] === 12, nb13.rows);
+  P('the quadrant places its dots', nb13.dots.length === 4 && nb13.dots[0][0] === '82%' && nb13.dots[0][1] === '88%', nb13.dots);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
