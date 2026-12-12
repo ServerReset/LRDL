@@ -794,6 +794,19 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({full:gs[0].children.length, capped:gs[1].children.length, more:more?more.textContent:null})})()`));
   P('the avatar row caps and counts the rest', av.full === 4 && av.capped === 3 && av.more === '+2', av);
 
+  // the dual-thumb range
+  const dbl = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var box=document.querySelector('[data-range]');
+    var a=box.querySelector('[data-range-a]'), b=box.querySelector('[data-range-b]');
+    var fill=box.querySelector('[data-range-fill]'), out=box.querySelector('[data-range-out]');
+    var at0={out:out.textContent, left:fill.style.left, w:fill.style.width};
+    a.value='80'; a.dispatchEvent(new Event('input',{bubbles:true})); await w(60);
+    var cross={b:b.value, out:out.textContent, w:fill.style.width};
+    b.value='10'; b.dispatchEvent(new Event('input',{bubbles:true})); await w(60);
+    var back={a:a.value, out:out.textContent};
+    return JSON.stringify({at0:at0, cross:cross, back:back})})()`));
+  P('the dual range keeps its thumbs in order', dbl.at0.out === '20 – 70' && dbl.at0.left === '20%' && dbl.at0.w === '50%' && dbl.cross.b === '80' && dbl.cross.out === '80 – 80' && dbl.back.a === '10' && dbl.back.out === '10 – 10', dbl);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

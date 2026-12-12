@@ -1690,3 +1690,26 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 
 /* the avatar row's overflow chip */
 .avatar-more { background: var(--ink); color: var(--paper); font: 800 11px/1 var(--sans); }
+
+/* ══ the dual-thumb range ═════════════════════════════════════════════ */
+.range { display: grid; gap: 6px; min-width: 0; }
+.range-head { display: flex; justify-content: space-between; gap: 10px; font: 700 12.5px/1.2 var(--sans); }
+.range-head b { font-family: var(--mono); font-weight: 700; }
+.range-track { position: relative; height: 32px; }
+.range-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; height: 6px; border-radius: var(--pill); background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.range-fill { position: absolute; top: 50%; translate: 0 -50%; height: 6px; border-radius: var(--pill); background: var(--accent); }
+.range-in { position: absolute; inset: 0; width: 100%; height: 32px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.range-in::-webkit-slider-runnable-track { background: none; height: 32px; }
+.range-in::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 20px; height: 20px; margin-top: 6px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper); box-shadow: var(--shadow-s); cursor: grab; }
+.range-in::-moz-range-track { background: none; height: 32px; }
+.range-in::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper); box-shadow: var(--shadow-s); cursor: grab; }
+.range-in:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
+.range-in:focus-visible::-moz-range-thumb { box-shadow: var(--focus-ring); }
+
+/* ══ the tour ═════════════════════════════════════════════════════════ */
+.tour { width: min(460px, 92vw); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: var(--s2); }
+.tour-count { font: 800 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.tour-text { color: var(--ink-soft); font-size: 14px; margin: 6px 0 0; }
+.tour-actions { margin-top: var(--s4); justify-content: space-between; }
+.is-touring { outline: 3px dashed var(--accent); outline-offset: 5px; border-radius: var(--r1); }

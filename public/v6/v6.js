@@ -696,6 +696,29 @@
       + `<input class="input ie-edit" type="text" aria-label="${esc(attr(a, "label", "Edit"))}" value="${esc(v)}" data-ie-edit hidden>`
       + `<input type="hidden" name="${esc(attr(a, "name", "value"))}" data-ie-value value="${esc(v)}"></div>`;
   });
+  define("lrdl-tour", (a) => {
+    const id = attr(a, "id") || "v6-tour-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" data-tour-open="${id}">${esc(attr(a, "text", "Take the tour"))}</button>`
+      + `<dialog class="dialog tour" id="${id}" aria-label="${esc(attr(a, "label", "Tour"))}" data-tour data-steps="${esc(JSON.stringify(pairs(attr(a, "steps"))))}">`
+      + `<div class="tour-head"><span class="tour-count" data-tour-count></span>`
+      + `<button class="modal-x" type="button" data-close-drawer aria-label="Close">&times;</button></div>`
+      + `<h3 class="h3" data-tour-title></h3><p class="tour-text" data-tour-text></p>`
+      + `<div class="cluster tour-actions"><button class="btn ghost" type="button" data-tour-prev>Back</button>`
+      + `<button class="btn" type="button" data-tour-next>Next</button></div></dialog>`;
+  });
+  define("lrdl-range", (a) => {
+    const min = Number(attr(a, "min")) || 0, max = Number(attr(a, "max")) || 100;
+    const step = Number(attr(a, "step")) || 1;
+    const from = Math.max(min, Math.min(max, Number(attr(a, "from")) || min));
+    const to = Math.max(from, Math.min(max, Number(attr(a, "to")) || max));
+    const label = attr(a, "label", "Range");
+    return `<div class="range" data-range>`
+      + `<div class="range-head"><span>${esc(label)}</span><b data-range-out>${from} – ${to}</b></div>`
+      + `<div class="range-track"><span class="range-fill" data-range-fill></span>`
+      + `<input class="range-in" type="range" min="${min}" max="${max}" step="${step}" value="${from}" aria-label="${esc(label)} minimum" data-range-a>`
+      + `<input class="range-in" type="range" min="${min}" max="${max}" step="${step}" value="${to}" aria-label="${esc(label)} maximum" data-range-b>`
+      + `</div></div>`;
+  });
   define("lrdl-contrast", (a) => {
     const fg = attr(a, "fg", "#15130f"), bg = attr(a, "bg", "#fbf6ec");
     return `<div class="contrast" data-contrast>`
@@ -1684,6 +1707,53 @@
       if (linkCancel) linkCancel.addEventListener("click", (e) => { e.preventDefault(); closeLink(); });
       document.addEventListener("selectionchange", () => { if (document.activeElement === body) states(); });
       sync();
+    });
+    root.querySelectorAll("[data-tour]").forEach((d) => {
+      if (d.__tour) return; d.__tour = true;
+      let steps = [];
+      try { steps = JSON.parse(d.getAttribute("data-steps")) || []; } catch (_) {}
+      if (!steps.length) return;
+      let at = 0, target = null;
+      const paint = () => {
+        if (target) target.classList.remove("is-touring");
+        const [sel, title, text] = steps[at] || [];
+        target = sel ? document.querySelector(sel) : null;
+        if (target) {
+          target.classList.add("is-touring");
+          try { target.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) { target.scrollIntoView(); }
+        }
+        d.querySelector("[data-tour-count]").textContent = (at + 1) + " / " + steps.length;
+        d.querySelector("[data-tour-title]").textContent = title || "";
+        d.querySelector("[data-tour-text]").textContent = text || "";
+        d.querySelector("[data-tour-prev]").disabled = at === 0;
+        d.querySelector("[data-tour-next]").textContent = at === steps.length - 1 ? "Done" : "Next";
+      };
+      const trigger = document.querySelector(`[data-tour-open="${d.id}"]`);
+      if (trigger) trigger.addEventListener("click", () => { if (!d.open) d.showModal(); paint(); });
+      d.addEventListener("click", (e) => {
+        if (e.target.closest("[data-tour-next]")) { if (at === steps.length - 1) d.close(); else { at++; paint(); } }
+        else if (e.target.closest("[data-tour-prev]")) { at = Math.max(0, at - 1); paint(); }
+      });
+      d.addEventListener("close", () => {
+        if (target) target.classList.remove("is-touring");
+        target = null; at = 0;
+      });
+    });
+    root.querySelectorAll("[data-range]").forEach((box) => {
+      if (box.__rng) return; box.__rng = true;
+      const a1 = box.querySelector("[data-range-a]"), b1 = box.querySelector("[data-range-b]");
+      const fill = box.querySelector("[data-range-fill]"), out = box.querySelector("[data-range-out]");
+      if (!a1 || !b1) return;
+      const min = Number(a1.min) || 0, max = Number(a1.max) || 100;
+      const draw = () => {
+        const lo = Math.min(Number(a1.value), Number(b1.value)), hi = Math.max(Number(a1.value), Number(b1.value));
+        const p1 = (lo - min) / (max - min) * 100, p2 = (hi - min) / (max - min) * 100;
+        if (fill) { fill.style.left = p1 + "%"; fill.style.width = (p2 - p1) + "%"; }
+        if (out) out.textContent = lo + " – " + hi;
+      };
+      a1.addEventListener("input", () => { if (Number(a1.value) > Number(b1.value)) b1.value = a1.value; draw(); });
+      b1.addEventListener("input", () => { if (Number(b1.value) < Number(a1.value)) a1.value = b1.value; draw(); });
+      draw();
     });
     root.querySelectorAll("[data-contrast]").forEach((box) => {
       if (box.__ct) return; box.__ct = true;
