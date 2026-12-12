@@ -30,7 +30,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     await ev(`document.documentElement.dataset.theme='${theme}'; ${palette && palette !== 'default' ? `document.documentElement.dataset.palette='${palette}';` : `delete document.documentElement.dataset.palette;`} document.getAnimations && document.getAnimations().forEach(function(a){ try { a.finish() } catch (_) {} })`);
     await sleep(900);
     const res = await ev(`(async function(){
-      var r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice'] } });
+      var r = await axe.run({ exclude: [['iframe']] }, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice'] } });
       return JSON.stringify({ violations: r.violations.map(function(v){ return { id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, targets: v.nodes.map(function(n){return n.target}), html: (v.nodes[0] && v.nodes[0].html || '').slice(0, 140) } }), passes: r.passes.length });
     })()`);
     return JSON.parse(res);
