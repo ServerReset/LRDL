@@ -956,7 +956,7 @@
       + `<span class="bar-progress" aria-hidden="true"></span>`
       + `<button class="bar-grip" type="button" data-bar-grip aria-label="Move the bar" title="Drag the bar to another edge">⠿</button>`
       + `<button class="bar-mini" type="button" data-bar-mini-open aria-label="Open the bar">◆</button>`
-      + (brand ? `<span class="bar-brand">${esc(brand)}</span>` : "")
+      + (brand ? `<a class="bar-brand" href="${esc(attr(a, "home", "#top"))}">${esc(brand)}</a>` : "")
       + items
       + (rows.length ? `<button class="bar-more" type="button" data-bar-more aria-expanded="false" aria-label="More links">•••</button>` : "")
       + `<button type="button" data-bar-search aria-label="Search links">⌕</button>`

@@ -1762,3 +1762,7 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 }
 @keyframes v6-stripe { to { background-position: 14px 0; } }
 @media (prefers-reduced-motion: reduce) { .progress.is-striped > span { animation: none; } }
+
+/* the dock brand goes home */
+.bar .bar-brand { text-decoration: none; color: var(--ink); border-radius: var(--pill); }
+.bar .bar-brand:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }

@@ -867,6 +867,12 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({heads:[].map.call(pane.querySelectorAll('b'),function(b){return b.textContent.trim()})})})()`));
   P('the dock settings are grouped', settings.heads.join('|') === 'Look|Dock edge|Behaviour', settings);
 
+  // the brand is a link home
+  const brand = JSON.parse(await ev(`(function(){
+    var b=document.querySelector('.bar .bar-brand');
+    return JSON.stringify({tag:b?b.tagName:null, href:b?b.getAttribute('href'):null, text:b?b.textContent.trim():null})})()`));
+  P('the dock brand links home', brand.tag === 'A' && brand.href === '#top' && brand.text === 'LRDL', brand);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
