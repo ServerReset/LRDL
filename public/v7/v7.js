@@ -86,8 +86,10 @@ class LrdlDock extends HTMLElement {
     // a mild tap where the device has one
     const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
     // the shape change animates from where it was
+    const stopFlips = () => dock.getAnimations().forEach((a) => { try { a.cancel(); } catch (_) {} });
     const flip = (before) => {
       if (calm()) return;
+      stopFlips();
       const after = dock.getBoundingClientRect();
       if (!after.width || !after.height) return;
       const dx = before.left - after.left, dy = before.top - after.top;
@@ -234,6 +236,7 @@ class LrdlDock extends HTMLElement {
       if (e.button !== undefined && e.button !== 0) return;
       e.preventDefault();
       close();
+      stopFlips();
       const r = dock.getBoundingClientRect();
       lastEdge = dock.dataset.edge;
       drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
@@ -247,11 +250,15 @@ class LrdlDock extends HTMLElement {
     });
     grip.addEventListener("pointermove", (e) => {
       if (!drag) return;
-      const r = dock.getBoundingClientRect();
-      dock.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, e.clientX - drag.dx)) + "px";
-      dock.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, e.clientY - drag.dy)) + "px";
-      // pre-morph: it takes the shape of the edge it would settle on
-      const pre = dock.getBoundingClientRect();
+      const w = dock.offsetWidth, h = dock.offsetHeight;
+      const left = Math.max(4, Math.min(innerWidth - w - 4, e.clientX - drag.dx));
+      const top = Math.max(4, Math.min(innerHeight - h - 4, e.clientY - drag.dy));
+      dock.style.left = left + "px";
+      dock.style.top = top + "px";
+      // pre-morph: it takes the shape of the edge it would settle on.
+      // Measure the layout box - a running FLIP must never feed the choice,
+      // or the animation retriggers itself on every move.
+      const pre = { left, top, width: w, height: h };
       const near = nearest(pre);
       if (dock.dataset.edge !== near) {
         dock.dataset.edge = near;
@@ -263,6 +270,7 @@ class LrdlDock extends HTMLElement {
     const drop = () => {
       if (!drag) return;
       drag = null;
+      stopFlips();
       const from = dock.getBoundingClientRect();
       dock.classList.remove("is-dragging");
       clearPos();

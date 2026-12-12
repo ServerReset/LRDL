@@ -93,6 +93,10 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var carrying=dock.classList.contains('is-dragging');
     fire('pointermove', 15, 400); await w(80);
     var preview=dock.dataset.edge;
+    fire('pointermove', 20, 420); await w(40);
+    fire('pointermove', 25, 440); await w(40);
+    var stable=dock.dataset.edge;
+    var anims=dock.getAnimations().length;
     fire('pointerup', 15, 400); await w(350);
     var edge=dock.dataset.edge;
     grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
@@ -106,8 +110,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
     await w(320);
     var flatLabel=getComputedStyle(dock.querySelector('.dock-btn .dock-label')).display;
-    return JSON.stringify({carrying:carrying, preview:preview, edge:edge, back:back, railLabel:railLabel, railIcon:railIcon, flipAnim:flipAnim, flatLabel:flatLabel})})()`));
-  P('the dock is carried, pre-morphs, and snaps to an edge', drag.carrying === true && drag.preview === 'left' && drag.edge === 'left' && drag.back === 'bottom', drag);
+    return JSON.stringify({carrying:carrying, preview:preview, stable:stable, anims:anims, edge:edge, back:back, railLabel:railLabel, railIcon:railIcon, flipAnim:flipAnim, flatLabel:flatLabel})})()`));
+  P('the dock is carried, pre-morphs, and snaps to an edge', drag.carrying === true && drag.preview === 'left' && drag.edge === 'left' && drag.back === 'bottom', { carrying: drag.carrying, preview: drag.preview, edge: drag.edge, back: drag.back });
+  P('the pre-morph does not retrigger itself', drag.stable === 'left' && drag.anims <= 1, { stable: drag.stable, anims: drag.anims });
   P('a rail shows symbols and the shape change animates', drag.railLabel === 'none' && drag.railIcon !== 'none' && drag.flipAnim === true && drag.flatLabel !== 'none', { railLabel: drag.railLabel, railIcon: drag.railIcon, flipAnim: drag.flipAnim, flatLabel: drag.flatLabel });
 
   await size(320, 700);
