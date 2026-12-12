@@ -164,19 +164,45 @@ class LrdlDock extends HTMLElement {
         ? [{ scale: 1 }, { scale: 0.94 }, { scale: 1 }]
         : [{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 240, easing: "ease-out" });
     };
+    // the content steps: in after the box has filled, out before it collapses
+    const stopContent = (p) => (p.__kids || []).forEach((a) => { try { a.cancel(); } catch (_) {} p.__kids = []; });
+    const contentAnims = (p, dir) => {
+      if (calm() || !p.animate) return Promise.resolve();
+      const kids = [...p.querySelectorAll(".dock-page-head, .dock-index a, .dock-page-body section")];
+      if (!kids.length) return Promise.resolve();
+      p.__kids = kids.map((k, i) => k.animate(
+        dir === "in"
+          ? [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }]
+          : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(6px)" }],
+        {
+          duration: dir === "in" ? 280 : 150,
+          delay: dir === "in" ? 40 + i * 26 : i * 10,
+          easing: dir === "in" ? "cubic-bezier(.2,.8,.2,1)" : "cubic-bezier(.4,0,.6,1)",
+          fill: dir === "in" ? "backwards" : "forwards",
+        }
+      ));
+      return Promise.all(p.__kids.map((a) => a.finished.catch(() => {})));
+    };
     const close = () => {
       ["index", "settings"].forEach((k) => {
         const p = panelEl(k), b = btnEl(k);
         if (b) b.setAttribute("aria-expanded", "false");
         if (!p || p.hidden) return;
+        p.__gen = (p.__gen || 0) + 1;
+        const gen = p.__gen;
         if (p.__morph) { try { p.__morph.cancel(); } catch (_) {} p.__morph = null; }
         if (calm() || !p.animate) { p.hidden = true; return; }
-        const anim = p.animate([
-          { clipPath: "inset(0px 0px 0px 0px round 26px)", opacity: 1 },
-          { clipPath: band(p), opacity: 0.35 },
-        ], { duration: 260, easing: "cubic-bezier(.3,.7,.3,1)" });
-        anim.onfinish = () => { p.hidden = true; tap(false); };
-        anim.oncancel = () => { p.hidden = true; };
+        // step out first...
+        contentAnims(p, "out").then(() => {
+          if (p.__gen !== gen || p.hidden) return;
+          // ...then the box closes
+          const anim = p.animate([
+            { clipPath: "inset(0px 0px 0px 0px round 26px)", opacity: 1 },
+            { clipPath: band(p), opacity: 0.35 },
+          ], { duration: 260, easing: "cubic-bezier(.3,.7,.3,1)" });
+          anim.onfinish = () => { p.hidden = true; tap(false); };
+          anim.oncancel = () => { p.hidden = true; };
+        });
       });
     };
     const open = (which) => {
@@ -185,6 +211,9 @@ class LrdlDock extends HTMLElement {
       const was = !p.hidden;
       close();
       if (was) return;
+      stopContent(p);
+      p.__gen = (p.__gen || 0) + 1;
+      const gen = p.__gen;
       p.hidden = false;
       p.style.visibility = "hidden";
       place(which);
@@ -195,10 +224,13 @@ class LrdlDock extends HTMLElement {
       if (closer) closer.focus({ preventScroll: true });
       if (calm() || !p.animate) return;
       tap(true);
+      // the box fills first...
       p.__morph = p.animate([
         { clipPath: band(p), opacity: 0.6 },
         { clipPath: "inset(0px 0px 0px 0px round 26px)", opacity: 1 },
       ], { duration: 380, easing: "cubic-bezier(.2,.9,.25,1)" });
+      // ...then the content steps in
+      p.__morph.finished.then(() => { if (p.__gen === gen && !p.hidden) contentAnims(p, "in"); }).catch(() => {});
     };
 
     dock.addEventListener("click", (e) => {

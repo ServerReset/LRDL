@@ -48,16 +48,22 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     b.click(); await w(30);
     var morphing=p.getAnimations().length>0;
     var clipMorph=p.getAnimations().some(function(a){var k=a.effect.getKeyframes();return k[0].clipPath && k[0].clipPath.indexOf('inset')===0});
-    await w(150);
+    var earlyContent=(p.querySelector('.dock-index a')||{getAnimations:function(){return []}}).getAnimations().length>0;
+    var stepped=false;
+    for(var t=0;t<20&&!stepped;t++){ await w(60); var k=p.querySelector('.dock-index a'); if(k&&k.getAnimations().length) stepped=true; }
+    await w(120);
     var opened=!p.hidden && b.getAttribute('aria-expanded')==='true';
     var focused=p.contains(document.activeElement);
-    document.body.click(); await w(400);
-    var closed=p.hidden;
+    document.body.click();
+    var closed=false;
+    for(var t2=0;t2<30&&!closed;t2++){ await w(60); if(p.hidden) closed=true; }
     b.click(); await w(120);
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-    await w(400);
-    return JSON.stringify({morphing:morphing, clipMorph:clipMorph, opened:opened, focused:focused, closed:closed, esc:p.hidden, back:document.activeElement===b})})()`));
+    var esc=false;
+    for(var t3=0;t3<30&&!esc;t3++){ await w(60); if(p.hidden) esc=true; }
+    return JSON.stringify({morphing:morphing, clipMorph:clipMorph, earlyContent:earlyContent, stepped:stepped, opened:opened, focused:focused, closed:closed, esc:esc, back:document.activeElement===b})})()`));
   P('the index pops out, focuses, and closes', openClose.morphing === true && openClose.clipMorph === true && openClose.opened === true && openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, openClose);
+  P('the content steps in after the box fills', openClose.earlyContent === false && openClose.stepped === true, { earlyContent: openClose.earlyContent, stepped: openClose.stepped });
 
   const settings = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var b=document.querySelector('[data-open="settings"]'); var p=document.querySelector('[data-panel="settings"]');
