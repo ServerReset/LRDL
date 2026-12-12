@@ -851,6 +851,15 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({parts:parts, input:!!inp, hasBorder:getComputedStyle(box.querySelector('.addon')).borderTopWidth!=='0px'})})()`));
   P('an input can carry a prefix and suffix', addon.parts.join() === 'https://,.duckdns.org' && addon.input === true && addon.hasBorder === true, addon);
 
+  // the progress tones
+  const progTone = JSON.parse(await ev(`(function(){
+    var ps=[].slice.call(document.querySelectorAll('.progress'));
+    var striped=ps.filter(function(p){return p.classList.contains('is-striped')})[0];
+    var toned=ps.filter(function(p){return p.classList.contains('tone-sky')})[0];
+    return JSON.stringify({n:ps.length, striped:!!striped, stripedW:striped?striped.getAttribute('aria-valuenow'):null,
+      toned:!!toned, now:toned?toned.getAttribute('aria-valuenow'):null})})()`));
+  P('the progress bar takes tones and stripes', progTone.striped === true && progTone.stripedW === '46' && progTone.toned === true && progTone.now === '46', progTone);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
