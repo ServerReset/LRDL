@@ -1635,3 +1635,15 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .pager-arrow { font-weight: 800; }
 .pager-arrow[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
 .pager-gap { padding: 0 2px; color: var(--ink-soft); }
+
+/* the alert's action and dismiss */
+.alert > span { flex: 1 1 auto; min-width: 0; }
+.alert-act { flex: none; font: 800 12px/1.2 var(--sans); color: inherit; text-underline-offset: 3px; }
+.alert-x {
+  flex: none; width: 26px; height: 26px; display: grid; place-items: center;
+  margin: -3px -4px -3px 0; border: 0; border-radius: 50%;
+  background: transparent; color: inherit; cursor: pointer; font: 700 16px/1 var(--sans);
+}
+.alert-x:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.alert-x:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.crumbs [aria-current="page"] { font-weight: 800; color: var(--ink); }

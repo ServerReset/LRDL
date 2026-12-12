@@ -694,6 +694,19 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the pager marks the page and has arrows', pager.cur === '2' && pager.short[0] === '‹' && pager.short[pager.short.length - 1] === '›' && pager.prevDisabled === null, pager);
   P('a long pager keeps the ends and a gap', pager.long.join(' ').indexOf('1 … 7 8 9 … 12') >= 0 && pager.longCur === '8', pager.long);
 
+  // the alert dismisses; the crumbs mark where you are
+  const nb15 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var alerts=document.querySelectorAll('.alert').length;
+    var act=!!document.querySelector('.alert .alert-act');
+    document.querySelector('.alert [data-dismiss]').click(); await w(450);
+    var after=document.querySelectorAll('.alert').length;
+    var cr=document.querySelector('.crumbs');
+    var cur=cr.querySelector('[aria-current="page"]');
+    var seps=[].map.call(cr.querySelectorAll('i'),function(x){return x.textContent});
+    return JSON.stringify({alerts:alerts, after:after, act:act, cur:cur?cur.textContent:null, tag:cur?cur.tagName:null, seps:seps})})()`));
+  P('an alert can be dismissed', nb15.alerts - nb15.after === 1 && nb15.act === true, nb15);
+  P('the crumbs mark the page you are on', nb15.cur === 'v6' && nb15.tag === 'SPAN' && nb15.seps.join('') === '›››', nb15);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

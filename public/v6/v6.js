@@ -84,8 +84,10 @@
   define("lrdl-switch", (a) => `<label class="switch"><input type="checkbox"${has(a, "checked") ? " checked" : ""}>`
     + `<span class="switch-track" aria-hidden="true"></span>${esc(attr(a, "text"))}</label>`);
   define("lrdl-check", (a) => `<label class="check"><input type="checkbox"${has(a, "checked") ? " checked" : ""}>${esc(attr(a, "text"))}</label>`);
-  define("lrdl-alert", (a) => `<div class="alert${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}" role="status">`
-    + `${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}<span>${esc(attr(a, "text"))}</span></div>`);
+  define("lrdl-alert", (a) => `<div class="alert${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}" role="${attr(a, "tone") === "rust" ? "alert" : "status"}">`
+    + `${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}<span>${esc(attr(a, "text"))}</span>`
+    + `${attr(a, "action") ? `<a class="alert-act" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "action"))}</a>` : ""}`
+    + `${has(a, "dismiss") ? `<button class="alert-x" type="button" data-dismiss aria-label="Dismiss">×</button>` : ""}</div>`);
   define("lrdl-table", (a) => `<div class="table-wrap" tabindex="0"><table class="table"><thead><tr>`
     + list(attr(a, "head")).map((h) => `<th>${esc(h)}</th>`).join("") + `</tr></thead><tbody>`
     + pairs(attr(a, "rows")).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")
@@ -132,8 +134,13 @@
   define("lrdl-sidenote", (a) => `<div class="sidenote" role="note">${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b> ` : ""}${esc(attr(a, "text"))}</div>`);
   define("lrdl-embed", (a) => `<figure class="embed" style="--ar:${esc(attr(a, "ratio", "16 / 9"))}"><iframe src="${esc(attr(a, "src"))}" title="${esc(attr(a, "title", "Embedded content"))}" loading="lazy"></iframe>${attr(a, "caption") ? `<figcaption>${esc(attr(a, "caption"))}</figcaption>` : ""}</figure>`);
   define("lrdl-crumbs", (a) => {
-    const items = list(attr(a, "items"));
-    return `<nav class="crumbs" aria-label="Breadcrumb">` + items.map((x, i) => `<a href="#">${esc(x)}</a>${i < items.length - 1 ? `<i aria-hidden="true">/</i>` : ""}`).join("") + `</nav>`;
+    const items = many(attr(a, "items"));
+    const sep = attr(a, "sep", "/");
+    return `<nav class="crumbs" aria-label="${esc(attr(a, "label", "Breadcrumb"))}">`
+      + items.map((x, i) => i === items.length - 1
+        ? `<span aria-current="page">${esc(x)}</span>`
+        : `<a href="#">${esc(x)}</a><i aria-hidden="true">${esc(sep)}</i>`).join("")
+      + `</nav>`;
   });
   define("lrdl-pager", (a) => {
     const pages = Math.max(1, Number(attr(a, "pages")) || 5);
@@ -2295,6 +2302,20 @@
   }
   // little buttons: to the top, dismiss a snackbar, fill the reading progress
   document.addEventListener("click", (e) => {
+    const dis = e.target.closest && e.target.closest("[data-dismiss]");
+    if (dis) {
+      const box = dis.closest(".alert, .banner, .toast, .callout");
+      if (box) {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) box.remove();
+        else {
+          const h = box.offsetHeight;
+          box.style.overflow = "hidden";
+          const anim = box.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 220, easing: "ease" });
+          anim.onfinish = () => box.remove();
+          anim.oncancel = () => box.remove();
+        }
+      }
+    }
     const top = e.target.closest && e.target.closest("[data-to-top]");
     if (top) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     const sn = e.target.closest && e.target.closest("[data-snack]");
