@@ -260,9 +260,13 @@ class LrdlDock extends HTMLElement {
       // or the animation retriggers itself on every move.
       const pre = { left, top, width: w, height: h };
       const near = nearest(pre);
-      if (dock.dataset.edge !== near) {
-        dock.dataset.edge = near;
-        this.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === near)));
+      // hysteresis: a boundary must be crossed by a margin, never flapped on
+      const now = dock.dataset.edge;
+      const c = { left: left + w / 2, right: innerWidth - (left + w / 2), top: top + h / 2, bottom: innerHeight - (top + h / 2) };
+      const pick = near !== now && c[near] + 28 < c[now] ? near : now;
+      if (pick !== now) {
+        dock.dataset.edge = pick;
+        this.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === pick)));
         buzz(6);
         flip(pre);
       }
