@@ -49,7 +49,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var morphing=p.getAnimations().length>0;
     await w(150);
     var opened=!p.hidden && b.getAttribute('aria-expanded')==='true';
-    var focused=document.activeElement===p.querySelector('a');
+    var focused=p.contains(document.activeElement);
     document.body.click(); await w(400);
     var closed=p.hidden;
     b.click(); await w(120);
@@ -77,13 +77,12 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the settings pop out and act', settings.opened === true && settings.theme === 'dark' && settings.edge === 'top' && settings.back === 'bottom' && settings.pal === 'forest', settings);
 
   const place = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
-    var b=document.querySelector('[data-open="index"]'); b.click(); await w(450);
-    var d=document.querySelector('.dock').getBoundingClientRect();
+    var b=document.querySelector('[data-open="index"]'); b.click(); await w(800);
     var p=document.querySelector('[data-panel="index"]').getBoundingClientRect();
-    var above=p.bottom<=d.top+1 && p.left>=0 && p.right<=innerWidth+1;
+    var covers=Math.abs(p.width-innerWidth)<=2 && Math.abs(p.height-innerHeight)<=2 && Math.abs(p.left)<=2 && Math.abs(p.top)<=2;
     document.querySelector('[data-panel="index"]').hidden=true; b.setAttribute('aria-expanded','false');
-    return JSON.stringify({above:above})})()`));
-  P('the panel sits above the bottom dock', place.above === true, place);
+    return JSON.stringify({covers:covers, rect:[Math.round(p.left),Math.round(p.top),Math.round(p.width),Math.round(p.height)], vp:[innerWidth,innerHeight]})})()`));
+  P('the page covers the screen', place.covers === true, place);
 
   const drag = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var dock=document.querySelector('.dock'); var grip=dock.querySelector('[data-grip]');

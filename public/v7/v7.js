@@ -30,19 +30,31 @@ class LrdlDock extends HTMLElement {
         <button class="dock-btn" type="button" data-open="index" aria-haspopup="true" aria-expanded="false" aria-label="Index"><span class="dock-ico" aria-hidden="true">☰</span><span class="dock-label">Index</span></button>
         <button class="dock-btn" type="button" data-open="settings" aria-haspopup="true" aria-expanded="false" aria-label="Settings"><span class="dock-ico" aria-hidden="true">⚙</span><span class="dock-label">Settings</span></button>
       </nav>
-      <div class="dock-panel" data-panel="index" hidden></div>
-      <div class="dock-panel" data-panel="settings" hidden>
-        <h3>Theme</h3>
-        <div class="dock-chips" role="group" aria-label="Theme">
-          ${["auto", "light", "dark"].map((n) => `<button class="dock-chip" type="button" data-theme-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}
-        </div>
-        <h3>Dock edge</h3>
-        <div class="dock-chips" role="group" aria-label="Dock edge">
-          ${["bottom", "top", "left", "right"].map((n) => `<button class="dock-chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}
-        </div>
-        <h3>Palette</h3>
-        <div class="dock-chips" role="group" aria-label="Palette">
-          ${["default", "blueprint", "newsprint", "forest"].map((n) => `<button class="dock-chip" type="button" data-palette-choice="${n}" aria-pressed="false">${n}</button>`).join("")}
+      <div class="dock-panel" data-panel="index" role="dialog" aria-modal="true" aria-labelledby="v7-index-title" hidden>
+        <header class="dock-page-head">
+          <div><p class="dock-eyebrow">The page</p><h2 class="dock-title" id="v7-index-title">Index</h2></div>
+          <button class="dock-close" type="button" data-close-page aria-label="Close the index">&times;</button>
+        </header>
+        <nav class="dock-index" aria-label="Page index"></nav>
+      </div>
+      <div class="dock-panel" data-panel="settings" role="dialog" aria-modal="true" aria-labelledby="v7-settings-title" hidden>
+        <header class="dock-page-head">
+          <div><p class="dock-eyebrow">The dock</p><h2 class="dock-title" id="v7-settings-title">Settings</h2></div>
+          <button class="dock-close" type="button" data-close-page aria-label="Close the settings">&times;</button>
+        </header>
+        <div class="dock-page-body">
+          <section><h3>Theme</h3>
+            <div class="dock-chips" role="group" aria-label="Theme">
+              ${["auto", "light", "dark"].map((n) => `<button class="dock-chip" type="button" data-theme-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}
+            </div></section>
+          <section><h3>Dock edge</h3>
+            <div class="dock-chips" role="group" aria-label="Dock edge">
+              ${["bottom", "top", "left", "right"].map((n) => `<button class="dock-chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}
+            </div></section>
+          <section><h3>Palette</h3>
+            <div class="dock-chips" role="group" aria-label="Palette">
+              ${["default", "blueprint", "newsprint", "forest"].map((n) => `<button class="dock-chip" type="button" data-palette-choice="${n}" aria-pressed="false">${n}</button>`).join("")}
+            </div></section>
         </div>
       </div>`;
   }
@@ -60,10 +72,10 @@ class LrdlDock extends HTMLElement {
       rows.push({ id: sec.id, label });
     });
     const top = document.getElementById("top");
-    panel.innerHTML = `<h3>On this page</h3><nav class="dock-index" aria-label="Page index">`
-      + (top ? `<a href="#top" data-n="0">Top</a>` : "")
-      + rows.map((r, i) => `<a href="#${dEsc(r.id)}" data-n="${i + 1}" data-for="${dEsc(r.id)}">${dEsc(r.label)}</a>`).join("")
-      + `</nav>`;
+    const nav = panel.querySelector(".dock-index");
+    if (!nav) return;
+    nav.innerHTML = (top ? `<a href="#top" data-n="0">Top</a>` : "")
+      + rows.map((r, i) => `<a href="#${dEsc(r.id)}" data-n="${i + 1}" data-for="${dEsc(r.id)}">${dEsc(r.label)}</a>`).join("");
     if ("IntersectionObserver" in window) {
       const links = new Map();
       panel.querySelectorAll("a[data-for]").forEach((l) => links.set(l.getAttribute("data-for"), l));
@@ -111,19 +123,9 @@ class LrdlDock extends HTMLElement {
     const place = (which) => {
       const p = panelEl(which);
       if (!p || p.hidden) return;
-      const d = dock.getBoundingClientRect();
-      const w = p.offsetWidth, h = p.offsetHeight;
-      const gap = 10, pad = 10;
-      const edge = dock.dataset.edge;
-      let left, top;
-      if (edge === "bottom") { left = (innerWidth - w) / 2; top = d.top - h - gap; }
-      else if (edge === "top") { left = (innerWidth - w) / 2; top = d.bottom + gap; }
-      else if (edge === "left") { left = d.right + gap; top = (innerHeight - h) / 2; }
-      else { left = d.left - w - gap; top = (innerHeight - h) / 2; }
-      left = Math.max(pad, Math.min(innerWidth - w - pad, left));
-      top = Math.max(pad, Math.min(innerHeight - h - pad, top));
-      p.style.left = left + "px";
-      p.style.top = top + "px";
+      // full screen: the page is the viewport
+      p.style.left = "0px";
+      p.style.top = "0px";
     };
 
     const close = () => {
@@ -157,8 +159,8 @@ class LrdlDock extends HTMLElement {
       p.style.visibility = "";
       b.setAttribute("aria-expanded", "true");
       buzz(5);
-      const first = p.querySelector("a, button");
-      if (first) first.focus({ preventScroll: true });
+      const closer = p.querySelector("[data-close-page]") || p.querySelector("a, button");
+      if (closer) closer.focus({ preventScroll: true });
       if (calm() || !p.animate) return;
       const to = p.getBoundingClientRect();
       const from = dock.getBoundingClientRect();
@@ -173,6 +175,14 @@ class LrdlDock extends HTMLElement {
     dock.addEventListener("click", (e) => {
       const b = e.target.closest("[data-open]");
       if (b) open(b.getAttribute("data-open"));
+    });
+    this.addEventListener("click", (e) => {
+      const c = e.target.closest("[data-close-page]");
+      if (!c) return;
+      const panel = c.closest(".dock-panel");
+      const back = panel && btnEl(panel.getAttribute("data-panel"));
+      close();
+      if (back) setTimeout(() => back.focus({ preventScroll: true }), 260);
     });
     document.addEventListener("click", (e) => { if (!this.contains(e.target)) close(); });
     document.addEventListener("keydown", (e) => {
