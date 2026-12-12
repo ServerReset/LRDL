@@ -598,6 +598,29 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({atTop:atTop, mid:mid})})()`));
   P('the dock shows how far down you are', parseFloat(prog.atTop) < 1 && parseFloat(prog.mid) > 40 && parseFloat(prog.mid) < 60, prog);
 
+  // the timer runs, laps and resets
+  const timer = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var t=document.querySelector('[data-timer]');
+    var out=t.querySelector('[data-timer-out]'), start=t.querySelector('[data-timer-start]');
+    var at0=out.textContent;
+    start.click(); await w(400);
+    var running=out.textContent!=='00:00.0' && start.textContent==='Pause';
+    t.querySelector('[data-timer-lap]').click(); await w(60);
+    var laps=t.querySelectorAll('[data-timer-laps] li').length;
+    t.querySelector('[data-timer-reset]').click(); await w(80);
+    return JSON.stringify({at0:at0, running:running, laps:laps, after:out.textContent, label:start.textContent})})()`));
+  P('the timer runs, takes a lap and resets', timer.at0 === '00:00.0' && timer.running === true && timer.laps === 1 && timer.after === '00:00.0' && timer.label === 'Start', timer);
+
+  // Cmd/Ctrl+K opens the dock search
+  const shortcut = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true,cancelable:true}));
+    await w(450);
+    var d=document.querySelector('dialog.drawer[open]');
+    var focused=!!(document.activeElement && document.activeElement.matches('.drawer-search'));
+    if(d) d.close(); await w(250);
+    return JSON.stringify({open:!!d, focused:focused})})()`));
+  P('Ctrl+K opens the dock search', shortcut.open === true && shortcut.focused === true, shortcut);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

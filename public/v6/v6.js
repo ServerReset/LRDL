@@ -649,6 +649,13 @@
       + `<input type="hidden" name="${esc(attr(a, "name", "body"))}" data-ed-value>`
       + `</div>`;
   });
+  define("lrdl-timer", (a) => `<div class="timer" data-timer>`
+    + `<output class="timer-display" data-timer-out>00:00.0</output>`
+    + `<div class="cluster">`
+    + `<button class="btn" type="button" data-timer-start>${esc(attr(a, "start", "Start"))}</button>`
+    + `<button class="btn ghost" type="button" data-timer-lap>${esc(attr(a, "lap", "Lap"))}</button>`
+    + `<button class="btn ghost" type="button" data-timer-reset>${esc(attr(a, "reset", "Reset"))}</button>`
+    + `</div><ol class="timer-laps" data-timer-laps aria-label="Laps"></ol></div>`);
   define("lrdl-mask", (a) => {
     const mask = attr(a, "mask", "###-###");
     return `<label class="field"><span>${esc(attr(a, "label", "Value"))}</span>`
@@ -1566,6 +1573,41 @@
       document.addEventListener("selectionchange", () => { if (document.activeElement === body) states(); });
       sync();
     });
+    root.querySelectorAll("[data-timer]").forEach((t) => {
+      if (t.__timer) return; t.__timer = true;
+      const out = t.querySelector("[data-timer-out]");
+      const btn = t.querySelector("[data-timer-start]");
+      const laps = t.querySelector("[data-timer-laps]");
+      let start = 0, elapsed = 0, tick = 0, running = false;
+      const fmt = (ms) => {
+        const m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60, d = Math.floor(ms / 100) % 10;
+        return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0") + "." + d;
+      };
+      const now = () => elapsed + (running ? performance.now() - start : 0);
+      const draw = () => { if (out) out.textContent = fmt(now()); };
+      const loop = () => { draw(); if (running) tick = requestAnimationFrame(loop); };
+      const toggle = () => {
+        if (running) { elapsed = now(); running = false; cancelAnimationFrame(tick); }
+        else { start = performance.now(); running = true; loop(); }
+        if (btn) btn.textContent = running ? "Pause" : "Start";
+      };
+      if (btn) btn.addEventListener("click", toggle);
+      const lap = t.querySelector("[data-timer-lap]");
+      if (lap) lap.addEventListener("click", () => {
+        if (!laps) return;
+        const li = document.createElement("li");
+        li.textContent = fmt(now());
+        laps.appendChild(li);
+      });
+      const reset = t.querySelector("[data-timer-reset]");
+      if (reset) reset.addEventListener("click", () => {
+        running = false; cancelAnimationFrame(tick); elapsed = 0; start = 0;
+        if (btn) btn.textContent = "Start";
+        if (laps) laps.innerHTML = "";
+        draw();
+      });
+      draw();
+    });
     root.querySelectorAll("[data-mask]").forEach((input) => {
       if (input.__mask) return; input.__mask = true;
       const mask = input.getAttribute("data-mask") || "";
@@ -2075,6 +2117,13 @@
       }, { passive: true });
       addEventListener("resize", read, { passive: true });
       read();
+      document.addEventListener("keydown", (e) => {
+        if (!(e.metaKey || e.ctrlKey) || (e.key !== "k" && e.key !== "K")) return;
+        e.preventDefault();
+        const input = document.querySelector(".drawer .drawer-search");
+        const d = input && input.closest("dialog");
+        if (d && d.showModal) { d.showModal(); setTimeout(() => input.focus(), 80); }
+      });
       const miniBtn = bar.querySelector("[data-bar-mini-open]");
       if (miniBtn) miniBtn.addEventListener("click", (e) => { e.stopPropagation(); unmini(); show(); });
 
