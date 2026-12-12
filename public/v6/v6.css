@@ -1668,3 +1668,19 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .waveform { display: flex; align-items: center; gap: 2px; height: 56px; padding: 6px 8px; border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); overflow: hidden; }
 .waveform i { flex: 1 1 0; min-width: 2px; height: var(--h, 40%); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
 .waveform i.is-on { background: var(--accent); }
+
+/* ══ the contrast checker ═════════════════════════════════════════════ */
+.contrast { display: grid; gap: var(--s3); padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); min-width: 0; }
+.ct-preview { display: grid; gap: 4px; padding: var(--s5); border-radius: var(--r2); border: var(--line) solid var(--ink); background: var(--bg); color: var(--fg); }
+.ct-preview b { font: 800 34px/1 var(--serif); }
+.ct-preview span { font: 700 16px/1.2 var(--sans); }
+.ct-preview small { font: 500 13px/1.4 var(--sans); opacity: 0.85; }
+.ct-controls { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.ct-result { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ct-result b { font: 800 20px/1 var(--mono); margin-right: 4px; }
+.ct-badge {
+  padding: 4px 8px; border-radius: var(--pill); border: var(--line) solid var(--ink);
+  font: 800 9.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em;
+  background: var(--paper); opacity: 0.45;
+}
+.ct-badge[data-pass="true"] { background: var(--mint); color: var(--on-bright); opacity: 1; }

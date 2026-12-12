@@ -754,6 +754,20 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({closed:closed})})()`));
   P('picking a submenu link closes the submenu', subClose.closed === true, subClose);
 
+  // the contrast checker
+  const contrast = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var box=document.querySelector('[data-contrast]');
+    var ratio=box.querySelector('[data-ct-ratio]').textContent;
+    var aa=box.querySelector('[data-ct-aa]').getAttribute('data-pass');
+    var bgText=box.querySelector('[data-ct-bg-text]');
+    bgText.value='#777777'; bgText.dispatchEvent(new Event('input',{bubbles:true})); await w(60);
+    var after=box.querySelector('[data-ct-ratio]').textContent;
+    var aa2=box.querySelector('[data-ct-aa]').getAttribute('data-pass');
+    var swatch=box.querySelector('[data-ct-bg]').value;
+    bgText.value='#fbf6ec'; bgText.dispatchEvent(new Event('input',{bubbles:true})); await w(60);
+    return JSON.stringify({ratio:ratio, aa:aa, after:after, aa2:aa2, swatch:swatch})})()`));
+  P('the contrast checker scores two colours', parseFloat(contrast.ratio) > 12 && contrast.aa === 'true' && parseFloat(contrast.after) < 6 && contrast.aa2 === 'false' && contrast.swatch === '#777777', contrast);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

@@ -687,6 +687,18 @@
       + `<input class="input ie-edit" type="text" aria-label="${esc(attr(a, "label", "Edit"))}" value="${esc(v)}" data-ie-edit hidden>`
       + `<input type="hidden" name="${esc(attr(a, "name", "value"))}" data-ie-value value="${esc(v)}"></div>`;
   });
+  define("lrdl-contrast", (a) => {
+    const fg = attr(a, "fg", "#15130f"), bg = attr(a, "bg", "#fbf6ec");
+    return `<div class="contrast" data-contrast>`
+      + `<div class="ct-preview" data-ct-preview style="--fg:${esc(fg)};--bg:${esc(bg)}"><b>Aa</b><span>Large text</span><small>Small text 14px</small></div>`
+      + `<div class="ct-controls">`
+      + `<label class="field"><span>Text</span><span class="cp-row"><input class="cp-swatch" type="color" value="${esc(fg)}" data-ct-fg aria-label="Text colour"><input class="input cp-text" type="text" value="${esc(fg)}" aria-label="Text colour hex" data-ct-fg-text></span></label>`
+      + `<label class="field"><span>Background</span><span class="cp-row"><input class="cp-swatch" type="color" value="${esc(bg)}" data-ct-bg aria-label="Background colour"><input class="input cp-text" type="text" value="${esc(bg)}" aria-label="Background colour hex" data-ct-bg-text></span></label>`
+      + `</div>`
+      + `<div class="ct-result" aria-live="polite"><b data-ct-ratio>–</b>`
+      + `<span class="ct-badge" data-ct-aa>AA</span><span class="ct-badge" data-ct-aaa>AAA</span><span class="ct-badge" data-ct-aal>AA large</span></div>`
+      + `</div>`;
+  });
   define("lrdl-waveform", (a) => {
     const n = Math.max(8, Math.min(160, Number(attr(a, "bars")) || 48));
     const prog = Math.max(0, Math.min(100, Number(attr(a, "progress")) || 0));
@@ -1662,6 +1674,38 @@
       if (linkCancel) linkCancel.addEventListener("click", (e) => { e.preventDefault(); closeLink(); });
       document.addEventListener("selectionchange", () => { if (document.activeElement === body) states(); });
       sync();
+    });
+    root.querySelectorAll("[data-contrast]").forEach((box) => {
+      if (box.__ct) return; box.__ct = true;
+      const lum = (hex) => {
+        const c = hex.replace("#", "").match(/.{2}/g).map((x) => parseInt(x, 16) / 255)
+          .map((v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      const ratio = (x, y) => {
+        const l1 = lum(x), l2 = lum(y);
+        const hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+        return (hi + 0.05) / (lo + 0.05);
+      };
+      const fg = box.querySelector("[data-ct-fg]"), fgt = box.querySelector("[data-ct-fg-text]");
+      const bg = box.querySelector("[data-ct-bg]"), bgt = box.querySelector("[data-ct-bg-text]");
+      const prev = box.querySelector("[data-ct-preview]"), out = box.querySelector("[data-ct-ratio]");
+      const badges = [[box.querySelector("[data-ct-aa]"), 4.5], [box.querySelector("[data-ct-aaa]"), 7], [box.querySelector("[data-ct-aal]"), 3]];
+      const draw = () => {
+        const f = fg.value, b = bg.value;
+        if (prev) { prev.style.setProperty("--fg", f); prev.style.setProperty("--bg", b); }
+        if (fgt) fgt.value = f;
+        if (bgt) bgt.value = b;
+        const r = ratio(f, b);
+        if (out) out.textContent = r.toFixed(2) + ":1";
+        badges.forEach(([el, min]) => { if (el) el.setAttribute("data-pass", String(r >= min)); });
+      };
+      [fg, bg].forEach((i2) => i2 && i2.addEventListener("input", draw));
+      [[fgt, fg], [bgt, bg]].forEach(([t, i2]) => t && t.addEventListener("input", () => {
+        const v = t.value.trim();
+        if (/^#[0-9a-f]{6}$/i.test(v)) { i2.value = v; draw(); }
+      }));
+      draw();
     });
     root.querySelectorAll("[data-tagsinput]").forEach((box) => {
       if (box.__ti) return; box.__ti = true;
