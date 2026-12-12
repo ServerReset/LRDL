@@ -835,6 +835,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('a tag can be dismissed', bits2.tags - bits2.after === 1, { before: bits2.tags, after: bits2.after });
   P('avatars carry a status dot', bits2.dots.indexOf('on') >= 0 && bits2.dots.indexOf('busy') >= 0, bits2.dots);
 
+  // a stacked table carries its column labels
+  const stack = JSON.parse(await ev(`(function(){
+    var t=document.querySelector('.table.stack');
+    var tds=[].slice.call(t.querySelectorAll('tbody td')).slice(0,3);
+    return JSON.stringify({labels:tds.map(function(d){return d.getAttribute('data-label')}),
+      display:getComputedStyle(t).display, plain:document.querySelectorAll('.table').length})})()`));
+  P('a stacked table labels each cell', stack.labels.join() === 'Name,Role,Since' && stack.plain === 2, stack);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

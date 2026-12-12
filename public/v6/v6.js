@@ -89,10 +89,13 @@
     + `${attr(a, "title") ? `<b>${esc(attr(a, "title"))}</b>` : ""}<span>${esc(attr(a, "text"))}</span>`
     + `${attr(a, "action") ? `<a class="alert-act" href="${esc(attr(a, "href", "#"))}">${esc(attr(a, "action"))}</a>` : ""}`
     + `${has(a, "dismiss") ? `<button class="alert-x" type="button" data-dismiss aria-label="Dismiss">×</button>` : ""}</div>`);
-  define("lrdl-table", (a) => `<div class="table-wrap" tabindex="0"><table class="table"><thead><tr>`
-    + list(attr(a, "head")).map((h) => `<th>${esc(h)}</th>`).join("") + `</tr></thead><tbody>`
-    + pairs(attr(a, "rows")).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")
-    + `</tbody></table></div>`);
+  define("lrdl-table", (a) => {
+    const head = list(attr(a, "head"));
+    return `<div class="table-wrap" tabindex="0"><table class="table${has(a, "stack") ? " stack" : ""}"><thead><tr>`
+      + head.map((h) => `<th>${esc(h)}</th>`).join("") + `</tr></thead><tbody>`
+      + pairs(attr(a, "rows")).map((r) => `<tr>${r.map((c, i) => `<td${head[i] ? ` data-label="${esc(head[i])}"` : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")
+      + `</tbody></table></div>`;
+  });
   define("lrdl-avatar", (a) => `<span class="avatar" title="${esc(attr(a, "name"))}${attr(a, "status") ? " - " + esc(attr(a, "status")) : ""}">${esc((attr(a, "name") || "?").slice(0, 1).toUpperCase())}`
     + `${attr(a, "status") ? `<i class="avatar-dot" data-status="${esc(attr(a, "status"))}" aria-hidden="true"></i>` : ""}</span>`);
 

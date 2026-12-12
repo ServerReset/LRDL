@@ -1722,3 +1722,17 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .avatar-dot[data-status="off"] { background: var(--ink-soft); }
 .avatar-dot[data-status="busy"] { background: var(--accent); }
 .avatar-dot[data-status="idle"] { background: var(--sun); }
+
+/* on a phone a stacked table becomes labelled cards, not a sideways scroll */
+@media (max-width: 640px) {
+  .table.stack thead { display: none; }
+  .table.stack, .table.stack tbody, .table.stack tr, .table.stack td { display: block; width: 100%; }
+  .table.stack tr { border: var(--line) solid var(--ink); border-radius: var(--r1); margin: 8px; padding: 8px 10px; }
+  .table.stack td { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; border: 0; }
+  .table.stack td::before {
+    content: attr(data-label);
+    font: 800 9.5px/1.2 var(--sans); text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-soft); flex: none;
+  }
+  .table.stack td:empty { display: none; }
+}
