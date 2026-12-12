@@ -768,6 +768,32 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({ratio:ratio, aa:aa, after:after, aa2:aa2, swatch:swatch})})()`));
   P('the contrast checker scores two colours', parseFloat(contrast.ratio) > 12 && contrast.aa === 'true' && parseFloat(contrast.after) < 6 && contrast.aa2 === 'false' && contrast.swatch === '#777777', contrast);
 
+  // a locked dock stays put
+  const dockLock = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar'); var grip=bar.querySelector('[data-bar-grip]');
+    var lock=document.querySelector('[data-dock-lock]');
+    bar.dataset.edge='bottom';
+    lock.click(); await w(120);
+    var locked=bar.hasAttribute('data-locked');
+    grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+    await w(120);
+    var stayed=bar.dataset.edge;
+    lock.click(); await w(120);
+    grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+    await w(120);
+    var moved=bar.dataset.edge;
+    bar.dataset.edge='bottom';
+    try { localStorage.removeItem('v6-bar-lock'); } catch (_) {}
+    return JSON.stringify({locked:locked, stayed:stayed, moved:moved})})()`));
+  P('a locked dock does not move', dockLock.locked === true && dockLock.stayed === 'bottom' && dockLock.moved === 'left', dockLock);
+
+  // the avatar row caps at max
+  const av = JSON.parse(await ev(`(function(){
+    var gs=document.querySelectorAll('.avatar-group');
+    var more=gs[1].querySelector('.avatar-more');
+    return JSON.stringify({full:gs[0].children.length, capped:gs[1].children.length, more:more?more.textContent:null})})()`));
+  P('the avatar row caps and counts the rest', av.full === 4 && av.capped === 3 && av.more === '+2', av);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

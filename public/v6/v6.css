@@ -1684,3 +1684,9 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
   background: var(--paper); opacity: 0.45;
 }
 .ct-badge[data-pass="true"] { background: var(--mint); color: var(--on-bright); opacity: 1; }
+
+/* a locked dock does not move */
+.bar[data-locked] .bar-grip { cursor: default; opacity: 0.35; }
+
+/* the avatar row's overflow chip */
+.avatar-more { background: var(--ink); color: var(--paper); font: 800 11px/1 var(--sans); }

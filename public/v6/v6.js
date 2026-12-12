@@ -213,7 +213,16 @@
     return `<div class="bars" role="img" aria-label="${esc(attr(a, "label", "Bars"))}">` + vals.map((v) => `<i style="--v:${(v / max).toFixed(2)}"></i>`).join("") + `</div>`;
   });
   define("lrdl-skeleton", (a) => `<div class="skeleton" style="width:${esc(attr(a, "width", "100%"))}" aria-hidden="true"></div>`);
-  define("lrdl-avatars", (a) => `<span class="avatar-group">${list(attr(a, "names")).map((n) => `<lrdl-avatar name="${esc(n)}"></lrdl-avatar>`).join("")}</span>`);
+  define("lrdl-avatars", (a) => {
+    const names = many(attr(a, "names"));
+    const max = Number(attr(a, "max")) || 0;
+    const shown = max > 0 ? names.slice(0, max) : names;
+    const rest = names.length - shown.length;
+    return `<span class="avatar-group" role="group" aria-label="${esc(attr(a, "label", names.join(", ")))}">`
+      + shown.map((n) => `<lrdl-avatar name="${esc(n)}"></lrdl-avatar>`).join("")
+      + (rest > 0 ? `<span class="avatar avatar-more" aria-label="${rest} more">+${rest}</span>` : "")
+      + `</span>`;
+  });
   define("lrdl-toast", (a) => `<div class="toast${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}" role="status">${esc(attr(a, "text"))}</div>`);
   define("lrdl-select", (a) => `<label class="field"><span>${esc(attr(a, "label", "Choose"))}</span>`
     + `<select class="select-native" name="${esc(attr(a, "name"))}">${pairs(attr(a, "options")).map((r) => `<option value="${esc(r[0])}">${esc(r[1] || r[0])}</option>`).join("")}</select></label>`);
@@ -928,6 +937,7 @@
       + ["bottom", "top", "left", "right"].map((n) => `<button class="chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")
       + `<button class="chip" type="button" data-motion-toggle aria-pressed="false">Motion</button>`
       + `<button class="chip" type="button" data-dock-pin aria-pressed="false">Pin</button>`
+      + `<button class="chip" type="button" data-dock-lock aria-pressed="false">Lock</button>`
       + `<button class="chip" type="button" data-dock-reset>Reset</button>`
       + `</div></div>`
       + `</nav>`;
@@ -2196,6 +2206,14 @@
         if (save) try { localStorage.setItem("v6-motion", off ? "off" : "on"); } catch (_) {}
       };
       try { if (localStorage.getItem("v6-motion") === "off") setMotion(true, false); } catch (_) {}
+      const LOCK = "v6-bar-lock";
+      const setLock = (on, save = true) => {
+        bar.toggleAttribute("data-locked", on);
+        if (grip) grip.setAttribute("aria-disabled", String(on));
+        bar.querySelectorAll("[data-dock-lock]").forEach((b) => b.setAttribute("aria-pressed", String(on)));
+        if (save) try { localStorage.setItem(LOCK, on ? "1" : "0"); } catch (_) {}
+      };
+      try { if (localStorage.getItem(LOCK) === "1") setLock(true, false); } catch (_) {}
       const rememberTheme = (() => { try { return localStorage.getItem("v6-theme") || "auto"; } catch (_) { return "auto"; } })();
       bar.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === rememberTheme)));
 
@@ -2213,6 +2231,7 @@
           return Object.keys(d).sort((x, y) => d[x] - d[y])[0];
         };
         grip.addEventListener("pointerdown", (e) => {
+          if (bar.hasAttribute("data-locked")) return;
           if (e.button !== undefined && e.button !== 0) return;
           e.preventDefault();
           const r = bar.getBoundingClientRect();
@@ -2264,6 +2283,7 @@
         grip.addEventListener("pointercancel", cancel);
         // the same carrying, from the keyboard
         grip.addEventListener("keydown", (e) => {
+          if (bar.hasAttribute("data-locked")) return;
           const map = { ArrowUp: "top", ArrowDown: "bottom", ArrowLeft: "left", ArrowRight: "right" };
           if (map[e.key]) { e.preventDefault(); setEdge(map[e.key]); }
           else if (e.key === "Home") { e.preventDefault(); setEdge("bottom"); }
@@ -2331,6 +2351,8 @@
         if (pb) setPin(!bar.hasAttribute("data-pinned"));
         const mb = e.target.closest && e.target.closest("[data-motion-toggle]");
         if (mb) setMotion(!document.documentElement.hasAttribute("data-motion"));
+        const lb = e.target.closest && e.target.closest("[data-dock-lock]");
+        if (lb) setLock(!bar.hasAttribute("data-locked"));
       });
       bar.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && bar.getAttribute("data-expanded") === "true") {
