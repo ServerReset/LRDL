@@ -714,6 +714,26 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({rows:g.querySelectorAll('tbody tr').length, bars:bars, today:g.style.getPropertyValue('--today'), cap:g.querySelector('caption').textContent})})()`));
   P('the gantt places its bars', gantt.rows === 4 && gantt.bars[0][0] === '0%' && gantt.bars[0][1] === '30.0%' && gantt.bars[3][0] === '85%' && gantt.bars[3][1] === '10.0%' && gantt.today === '55%', gantt);
 
+  // the dock's theme chips
+  const themePick = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var chips=[].slice.call(document.querySelectorAll('[data-theme-choice]'));
+    var pick=function(n){return chips.filter(function(c){return c.getAttribute('data-theme-choice')===n})[0]};
+    pick('dark').click(); await w(80);
+    var dark={theme:document.documentElement.dataset.theme, pressed:pick('dark').getAttribute('aria-pressed'), auto:pick('auto').getAttribute('aria-pressed')};
+    pick('auto').click(); await w(80);
+    var auto={theme:document.documentElement.dataset.theme||null, pressed:pick('auto').getAttribute('aria-pressed')};
+    try { localStorage.removeItem('v6-theme'); } catch (_) {}
+    return JSON.stringify({n:chips.length, dark:dark, auto:auto})})()`));
+  P('the theme chips pick light, dark or auto', themePick.n === 3 && themePick.dark.theme === 'dark' && themePick.dark.pressed === 'true' && themePick.dark.auto === 'false' && themePick.auto.theme === null && themePick.auto.pressed === 'true', themePick);
+
+  // the waveform
+  const wave = JSON.parse(await ev(`(function(){
+    var el=document.querySelector('.waveform');
+    var bars=[].slice.call(el.querySelectorAll('i'));
+    var hs=bars.map(function(b){return b.style.getPropertyValue('--h')});
+    return JSON.stringify({n:bars.length, on:bars.filter(function(b){return b.classList.contains('is-on')}).length, unique:new Set(hs).size, label:el.getAttribute('aria-label')})})()`));
+  P('the waveform draws seeded bars and a played part', wave.n === 48 && wave.on === 16 && wave.unique > 5 && /35% played/.test(wave.label), wave);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

@@ -1663,3 +1663,8 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .gantt tr:nth-child(4n+2) .gt-bar { background: var(--mint); }
 .gantt tr:nth-child(4n+3) .gt-bar { background: var(--sun); }
 .gantt tr:nth-child(4n+4) .gt-bar { background: var(--accent); }
+
+/* ══ the waveform ═════════════════════════════════════════════════════ */
+.waveform { display: flex; align-items: center; gap: 2px; height: 56px; padding: 6px 8px; border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); overflow: hidden; }
+.waveform i { flex: 1 1 0; min-width: 2px; height: var(--h, 40%); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.waveform i.is-on { background: var(--accent); }

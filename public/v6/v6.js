@@ -687,6 +687,19 @@
       + `<input class="input ie-edit" type="text" aria-label="${esc(attr(a, "label", "Edit"))}" value="${esc(v)}" data-ie-edit hidden>`
       + `<input type="hidden" name="${esc(attr(a, "name", "value"))}" data-ie-value value="${esc(v)}"></div>`;
   });
+  define("lrdl-waveform", (a) => {
+    const n = Math.max(8, Math.min(160, Number(attr(a, "bars")) || 48));
+    const prog = Math.max(0, Math.min(100, Number(attr(a, "progress")) || 0));
+    let seed = Number(attr(a, "seed")) || 7;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    return `<div class="waveform" role="img" aria-label="${esc(attr(a, "label", "Audio waveform"))}${prog ? `, ${prog}% played` : ""}">`
+      + Array.from({ length: n }, (_, i2) => {
+        const h = 18 + Math.pow(rnd(), 1.4) * 82;
+        const on = (i2 + 1) / n * 100 <= prog;
+        return `<i style="--h:${h.toFixed(1)}%"${on ? ' class="is-on"' : ""}></i>`;
+      }).join("")
+      + `</div>`;
+  });
   define("lrdl-gantt", (a) => {
     const rows = pairs(attr(a, "items")).map((r) => [r[0], Math.max(0, Math.min(100, Number(r[1]) || 0)), Math.max(1, Number(r[2]) || 10)]);
     const today = attr(a, "today") !== undefined ? Math.max(0, Math.min(100, Number(attr(a, "today")))) : null;
@@ -896,7 +909,7 @@
       + `<button type="button" data-open-settings aria-label="Settings" aria-haspopup="dialog">&#9881;</button>`
       + `<div class="bar-settings" id="v6-settings" popover aria-label="Settings">`
       + `<b>Settings</b><div class="cluster">`
-      + `<button class="chip" type="button" data-theme-toggle aria-pressed="false">Dark</button>`
+      + ["auto", "light", "dark"].map((n) => `<button class="chip" type="button" data-theme-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")
       + ["default", "blueprint", "newsprint", "forest"].map((n) => `<button class="chip" type="button" data-palette-choice="${n}">${n}</button>`).join("")
       + `</div>`
       + `<b class="settings-sub">Dock edge</b><div class="cluster" role="group" aria-label="Dock edge">`
@@ -1125,13 +1138,12 @@
   document.addEventListener("click", (e) => {
     const sbtn = e.target.closest && e.target.closest("[data-open-settings]");
     if (sbtn) { const pane = document.getElementById("v6-settings"); if (pane && pane.showPopover) pane.showPopover(); else if (pane) pane.toggleAttribute("open"); }
-    const tbtn = e.target.closest && e.target.closest("[data-theme-toggle]");
+    const tbtn = e.target.closest && e.target.closest("[data-theme-choice]");
     if (tbtn) {
-      const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      root.dataset.theme = dark ? "light" : "dark";
-      tbtn.setAttribute("aria-pressed", String(!dark));
-      tbtn.textContent = dark ? "Dark" : "Light";
-      try { localStorage.setItem("v6-theme", root.dataset.theme); } catch (_) {}
+      const name = tbtn.getAttribute("data-theme-choice");
+      if (name === "auto") delete root.dataset.theme; else root.dataset.theme = name;
+      document.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === name)));
+      try { localStorage.setItem("v6-theme", name); } catch (_) {}
     }
     const pbtn = e.target.closest && e.target.closest("[data-palette-choice]");
     if (pbtn) {
@@ -1142,7 +1154,7 @@
     }
     const chip = e.target.closest && e.target.closest(".chip");
     // the theme and palette chips keep their own state
-    if (chip && !chip.matches("[data-theme-toggle], [data-palette-choice], [data-edge-choice]"))
+    if (chip && !chip.matches("[data-theme-choice], [data-palette-choice], [data-edge-choice]"))
       chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
     const sb = e.target.closest && e.target.closest("[data-bar-search]");
     if (sb) {
@@ -2134,6 +2146,8 @@
         if (save) try { localStorage.setItem("v6-motion", off ? "off" : "on"); } catch (_) {}
       };
       try { if (localStorage.getItem("v6-motion") === "off") setMotion(true, false); } catch (_) {}
+      const rememberTheme = (() => { try { return localStorage.getItem("v6-theme") || "auto"; } catch (_) { return "auto"; } })();
+      bar.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === rememberTheme)));
 
       // the grip carries it: a preview shows the target edge, the drop settles in
       if (grip) {
