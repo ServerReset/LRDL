@@ -963,12 +963,14 @@
       + `<button type="button" data-open-drawer aria-label="${esc(attr(a, "drawerLabel", "Menu"))}" aria-haspopup="dialog" aria-expanded="false">${esc(attr(a, "drawerText", "Menu"))}</button>`
       + `<button type="button" data-open-settings aria-label="Settings" aria-haspopup="dialog">&#9881;</button>`
       + `<div class="bar-settings" id="v6-settings" popover aria-label="Settings">`
-      + `<b>Settings</b><div class="cluster">`
+      + `<b>Look</b><div class="cluster" role="group" aria-label="Look">`
       + ["auto", "light", "dark"].map((n) => `<button class="chip" type="button" data-theme-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")
       + ["default", "blueprint", "newsprint", "forest"].map((n) => `<button class="chip" type="button" data-palette-choice="${n}">${n}</button>`).join("")
       + `</div>`
       + `<b class="settings-sub">Dock edge</b><div class="cluster" role="group" aria-label="Dock edge">`
       + ["bottom", "top", "left", "right"].map((n) => `<button class="chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")
+      + `</div>`
+      + `<b class="settings-sub">Behaviour</b><div class="cluster" role="group" aria-label="Behaviour">`
       + `<button class="chip" type="button" data-motion-toggle aria-pressed="false">Motion</button>`
       + `<button class="chip" type="button" data-dock-pin aria-pressed="false">Pin</button>`
       + `<button class="chip" type="button" data-dock-lock aria-pressed="false">Lock</button>`

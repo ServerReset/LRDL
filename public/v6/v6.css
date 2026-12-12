@@ -133,7 +133,7 @@
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .bar a:hover, .bar button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.bar a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+.bar a[aria-current="page"], .bar .bar-group[aria-current="page"] { background: var(--ink); color: var(--paper); }
 .bar .bar-brand { font: 800 14px/1 var(--serif); padding: 0 10px; }
 .bar .bar-spacer { flex: 1 1 auto; }
 

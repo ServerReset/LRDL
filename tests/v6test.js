@@ -860,6 +860,12 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       toned:!!toned, now:toned?toned.getAttribute('aria-valuenow'):null})})()`));
   P('the progress bar takes tones and stripes', progTone.striped === true && progTone.stripedW === '46' && progTone.toned === true && progTone.now === '46', progTone);
 
+  // the settings pane is grouped
+  const settings = JSON.parse(await ev(`(function(){
+    var pane=document.getElementById('v6-settings');
+    return JSON.stringify({heads:[].map.call(pane.querySelectorAll('b'),function(b){return b.textContent.trim()})})})()`));
+  P('the dock settings are grouped', settings.heads.join('|') === 'Look|Dock edge|Behaviour', settings);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');
