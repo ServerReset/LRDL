@@ -1,0 +1,114 @@
+// v7test - the glass dock's own harness: it renders, reads the page, pops its
+// panels, and can be carried to any edge.
+const { spawn } = require('child_process');
+const PORT = Number(process.env.PORT) || 10146;
+const URL = process.env.URL || 'https://lordreset.duckdns.org/test/v7/';
+const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--remote-allow-origins=*', '--user-data-dir=/tmp/v7t-' + Date.now(), '--window-size=1440,1000', 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')); if (!ok) fails++; };
+(async () => {
+  let l = null;
+  for (let i = 0; i < 24 && !l; i++) {
+    try { l = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json(); } catch (_) { await sleep(1500); }
+  }
+  if (!l) throw new Error('chrome did not start');
+  const p = l.find(t => t.type === 'page');
+  const ws = new WebSocket(p.webSocketDebuggerUrl); let id = 0; const pend = new Map(); const errs = [];
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+    if (m.method === 'Runtime.exceptionThrown') errs.push(((m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description) || m.params.exceptionDetails.text || '').slice(0, 200)); };
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  const send = (m, pa = {}) => new Promise((r, j) => { const i = ++id; pend.set(i, x => x.error ? j(new Error(JSON.stringify(x.error))) : r(x.result)); ws.send(JSON.stringify({ id: i, method: m, params: pa })); setTimeout(() => { if (pend.has(i)) { pend.delete(i); j(new Error('t')); } }, 60000); });
+  await send('Page.enable'); await send('Runtime.enable');
+  const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return 'ERR ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || ''); return r.result && r.result.value; };
+  const size = async (w, h) => { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 760 }); await sleep(600); };
+  await size(1440, 1000);
+  await send('Page.navigate', { url: URL });
+  await sleep(3500);
+
+  const st = JSON.parse(await ev(`(function(){
+    var d=document.querySelector('.dock');
+    var r=d?d.getBoundingClientRect():null;
+    return JSON.stringify({dock:!!d, edge:d?d.dataset.edge:null,
+      brand:d?d.querySelector('.dock-brand').textContent.trim():null,
+      btns:d?d.querySelectorAll('.dock-btn').length:null,
+      fits:r?r.left>=-1&&r.top>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2:null})})()`));
+  P('the dock renders', st.dock === true && st.brand === 'LRDL' && st.btns === 2 && st.edge === 'bottom', st);
+  P('the dock fits the screen', st.fits === true, st.fits);
+
+  const idx = JSON.parse(await ev(`(function(){
+    var links=[].map.call(document.querySelectorAll('[data-panel="index"] a[data-for]'),function(a){return a.getAttribute('data-for')});
+    var want=[].map.call(document.querySelectorAll('main section[id]'),function(s){return s.id});
+    var labels=[].map.call(document.querySelectorAll('[data-panel="index"] a[data-for]'),function(a){return a.textContent.trim()});
+    return JSON.stringify({links:links, want:want, labels:labels})})()`));
+  P('the index is built from the page, in order', idx.links.join() === idx.want.join() && idx.links.length >= 5, { links: idx.links, want: idx.want });
+  P('the index uses the sections own titles', idx.labels[0] === 'Glass' && idx.labels[1] === 'The index', idx.labels);
+
+  const openClose = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var b=document.querySelector('[data-open="index"]'); var p=document.querySelector('[data-panel="index"]');
+    b.click(); await w(30);
+    var morphing=p.getAnimations().length>0;
+    await w(150);
+    var opened=!p.hidden && b.getAttribute('aria-expanded')==='true';
+    var focused=document.activeElement===p.querySelector('a');
+    document.body.click(); await w(120);
+    var closed=p.hidden;
+    b.click(); await w(120);
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    await w(120);
+    return JSON.stringify({morphing:morphing, opened:opened, focused:focused, closed:closed, esc:p.hidden, back:document.activeElement===b})})()`));
+  P('the index pops out, focuses, and closes', openClose.morphing === true && openClose.opened === true && openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, openClose);
+
+  const settings = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var b=document.querySelector('[data-open="settings"]'); var p=document.querySelector('[data-panel="settings"]');
+    b.click(); await w(150);
+    var opened=!p.hidden;
+    p.querySelector('[data-theme-choice="dark"]').click(); await w(80);
+    var theme=document.documentElement.dataset.theme;
+    p.querySelector('[data-theme-choice="auto"]').click(); await w(80);
+    p.querySelector('[data-edge-choice="top"]').click(); await w(80);
+    var edge=document.querySelector('.dock').dataset.edge;
+    p.querySelector('[data-edge-choice="bottom"]').click(); await w(80);
+    var back=document.querySelector('.dock').dataset.edge;
+    p.querySelector('[data-palette-choice="forest"]').click(); await w(80);
+    var pal=document.documentElement.dataset.palette;
+    p.querySelector('[data-palette-choice="default"]').click(); await w(80);
+    b.click(); await w(100);
+    return JSON.stringify({opened:opened, theme:theme, edge:edge, back:back, pal:pal})})()`));
+  P('the settings pop out and act', settings.opened === true && settings.theme === 'dark' && settings.edge === 'top' && settings.back === 'bottom' && settings.pal === 'forest', settings);
+
+  const place = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var b=document.querySelector('[data-open="index"]'); b.click(); await w(150);
+    var d=document.querySelector('.dock').getBoundingClientRect();
+    var p=document.querySelector('[data-panel="index"]').getBoundingClientRect();
+    var above=p.bottom<=d.top+1 && p.left>=0 && p.right<=innerWidth+1;
+    document.querySelector('[data-panel="index"]').hidden=true; b.setAttribute('aria-expanded','false');
+    return JSON.stringify({above:above})})()`));
+  P('the panel sits above the bottom dock', place.above === true, place);
+
+  const drag = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var dock=document.querySelector('.dock'); var grip=dock.querySelector('[data-grip]');
+    var r=grip.getBoundingClientRect();
+    var fire=function(t,x,y){grip.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:5}))};
+    fire('pointerdown', r.left+4, r.top+4); await w(60);
+    var carrying=dock.classList.contains('is-dragging');
+    fire('pointermove', 15, 400); await w(80);
+    var preview=dock.dataset.edge;
+    fire('pointerup', 15, 400); await w(350);
+    var edge=dock.dataset.edge;
+    grip.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+    await w(120);
+    var back=dock.dataset.edge;
+    return JSON.stringify({carrying:carrying, preview:preview, edge:edge, back:back})})()`));
+  P('the dock is carried, pre-morphs, and snaps to an edge', drag.carrying === true && drag.preview === 'left' && drag.edge === 'left' && drag.back === 'bottom', drag);
+
+  await size(320, 700);
+  const phone = JSON.parse(await ev(`(function(){
+    var d=document.querySelector('.dock'); var r=d.getBoundingClientRect();
+    var kids=[].every.call(d.children,function(c){var k=c.getBoundingClientRect();return k.width===0||(k.left>=-1&&k.right<=innerWidth+2)});
+    return JSON.stringify({fits:r.left>=-1&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2, kids:kids})})()`));
+  P('the dock fits a phone', phone.fits === true && phone.kids === true, phone);
+
+  P('no page errors', errs.length === 0, errs);
+  console.log('FAILS', fails);
+  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error('ERR', e && e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });

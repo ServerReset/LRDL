@@ -91,21 +91,34 @@ class LrdlDock extends HTMLElement {
       const gap = 10, pad = 10;
       const edge = dock.dataset.edge;
       let left, top;
-      if (edge === "bottom") { left = d.left; top = d.top - h - gap; }
-      else if (edge === "top") { left = d.left; top = d.bottom + gap; }
-      else if (edge === "left") { left = d.right + gap; top = d.top; }
-      else { left = d.left - w - gap; top = d.top; }
+      if (edge === "bottom") { left = (innerWidth - w) / 2; top = d.top - h - gap; }
+      else if (edge === "top") { left = (innerWidth - w) / 2; top = d.bottom + gap; }
+      else if (edge === "left") { left = d.right + gap; top = (innerHeight - h) / 2; }
+      else { left = d.left - w - gap; top = (innerHeight - h) / 2; }
       left = Math.max(pad, Math.min(innerWidth - w - pad, left));
       top = Math.max(pad, Math.min(innerHeight - h - pad, top));
       p.style.left = left + "px";
       p.style.top = top + "px";
     };
 
+    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
     const close = () => {
       ["index", "settings"].forEach((k) => {
         const p = panelEl(k), b = btnEl(k);
-        if (p) p.hidden = true;
         if (b) b.setAttribute("aria-expanded", "false");
+        if (!p || p.hidden) return;
+        if (p.__morph) { try { p.__morph.cancel(); } catch (_) {} p.__morph = null; }
+        if (calm() || !p.animate) { p.hidden = true; return; }
+        const to = p.getBoundingClientRect();
+        const from = dock.getBoundingClientRect();
+        const dx = from.left - to.left, dy = from.top - to.top;
+        const sx = Math.max(0.1, from.width / to.width), sy = Math.max(0.1, from.height / to.height);
+        const anim = p.animate([
+          { transform: "none", opacity: 1, borderRadius: "24px" },
+          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.2, borderRadius: "999px" },
+        ], { duration: 240, easing: "cubic-bezier(.3,.7,.3,1)" });
+        anim.onfinish = () => { p.hidden = true; };
+        anim.oncancel = () => { p.hidden = true; };
       });
     };
     const open = (which) => {
@@ -121,6 +134,15 @@ class LrdlDock extends HTMLElement {
       b.setAttribute("aria-expanded", "true");
       const first = p.querySelector("a, button");
       if (first) first.focus({ preventScroll: true });
+      if (calm() || !p.animate) return;
+      const to = p.getBoundingClientRect();
+      const from = dock.getBoundingClientRect();
+      const dx = from.left - to.left, dy = from.top - to.top;
+      const sx = Math.max(0.1, from.width / to.width), sy = Math.max(0.1, from.height / to.height);
+      p.__morph = p.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.35, borderRadius: "999px" },
+        { transform: "none", opacity: 1, borderRadius: "24px" },
+      ], { duration: 360, easing: "cubic-bezier(.2,.9,.25,1)" });
     };
 
     dock.addEventListener("click", (e) => {
@@ -203,6 +225,12 @@ class LrdlDock extends HTMLElement {
       const r = dock.getBoundingClientRect();
       dock.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, e.clientX - drag.dx)) + "px";
       dock.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, e.clientY - drag.dy)) + "px";
+      // pre-morph: it takes the shape of the edge it would settle on
+      const near = nearest(r);
+      if (dock.dataset.edge !== near) {
+        dock.dataset.edge = near;
+        this.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === near)));
+      }
     });
     const drop = () => {
       if (!drag) return;
@@ -229,6 +257,7 @@ class LrdlDock extends HTMLElement {
       clearPos();
       setEdge(lastEdge);
     });
+    grip.addEventListener("pointerup", () => { if (dock.dataset.edge) dStore("v7-edge", dock.dataset.edge); });
     grip.addEventListener("keydown", (e) => {
       const map = { ArrowUp: "top", ArrowDown: "bottom", ArrowLeft: "left", ArrowRight: "right" };
       if (map[e.key]) { e.preventDefault(); setEdge(map[e.key]); }
