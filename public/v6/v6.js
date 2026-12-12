@@ -63,7 +63,8 @@
   define("lrdl-meta", (a) => `<p class="meta">${esc(attr(a, "text"))}</p>`);
   define("lrdl-h2", (a) => `<h2 class="h2">${rich(attr(a, "text") || attr(a, "title"))}</h2>`);
   define("lrdl-h3", (a) => `<h3 class="h3">${esc(attr(a, "text") || attr(a, "title"))}</h3>`);
-  define("lrdl-tag", (a) => `<span class="tag${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}">${esc(attr(a, "text"))}</span>`);
+  define("lrdl-tag", (a) => `<span class="tag${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}">${esc(attr(a, "text"))}`
+    + `${has(a, "dismiss") ? `<button type="button" data-dismiss aria-label="Remove ${esc(attr(a, "text"))}">×</button>` : ""}</span>`);
   define("lrdl-badge", (a) => `<span class="badge${attr(a, "tone") ? " " + esc(attr(a, "tone")) : ""}">${esc(attr(a, "text"))}</span>`);
   define("lrdl-kbd", (a) => `<kbd class="kbd">${esc(attr(a, "text"))}</kbd>`);
   define("lrdl-divider", (a) => `<div class="divider" role="separator">${attr(a, "label") ? `<span>${esc(attr(a, "label"))}</span>` : ""}</div>`);
@@ -92,7 +93,8 @@
     + list(attr(a, "head")).map((h) => `<th>${esc(h)}</th>`).join("") + `</tr></thead><tbody>`
     + pairs(attr(a, "rows")).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")
     + `</tbody></table></div>`);
-  define("lrdl-avatar", (a) => `<span class="avatar" title="${esc(attr(a, "name"))}">${esc((attr(a, "name") || "?").slice(0, 1).toUpperCase())}</span>`);
+  define("lrdl-avatar", (a) => `<span class="avatar" title="${esc(attr(a, "name"))}${attr(a, "status") ? " - " + esc(attr(a, "status")) : ""}">${esc((attr(a, "name") || "?").slice(0, 1).toUpperCase())}`
+    + `${attr(a, "status") ? `<i class="avatar-dot" data-status="${esc(attr(a, "status"))}" aria-hidden="true"></i>` : ""}</span>`);
 
   define("lrdl-otp", (a) => `<div class="otp" role="group" aria-label="${esc(attr(a, "label", "One-time code"))}">${Array.from({ length: Number(attr(a, "length")) || 6 }, (_, i) => `<input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit ${i + 1}">`).join("")}</div>`);
   define("lrdl-stepper", (a) => `<div class="stepper"><button type="button" data-step="-1" aria-label="Less">&minus;</button>`
@@ -2469,7 +2471,7 @@
   document.addEventListener("click", (e) => {
     const dis = e.target.closest && e.target.closest("[data-dismiss]");
     if (dis) {
-      const box = dis.closest(".alert, .banner, .toast, .callout");
+      const box = dis.closest(".alert, .banner, .toast, .callout, .tag");
       if (box) {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) box.remove();
         else {

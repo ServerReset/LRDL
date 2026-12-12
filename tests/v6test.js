@@ -824,6 +824,17 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify({opened:opened, t1:t1, c1:c1, marked1:marked1, t2:t2, t3:t3, cleared:!document.querySelector('.is-touring')})})()`));
   P('the tour walks its steps and clears its mark', tour.opened === true && tour.t1 === 'The family' && tour.c1 === '1 / 3' && tour.marked1 === true && tour.t2 === 'The new bits' && tour.t3 === 'The family' && tour.cleared === true, tour);
 
+  // a tag can be removed, avatars carry status
+  const bits2 = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var tags=document.querySelectorAll('.tag').length;
+    var dis=document.querySelector('.tag [data-dismiss]');
+    dis.click(); await w(400);
+    var after=document.querySelectorAll('.tag').length;
+    var dots=[].map.call(document.querySelectorAll('.avatar-dot'),function(d){return d.getAttribute('data-status')});
+    return JSON.stringify({tags:tags, after:after, dots:dots})})()`));
+  P('a tag can be dismissed', bits2.tags - bits2.after === 1, { before: bits2.tags, after: bits2.after });
+  P('avatars carry a status dot', bits2.dots.indexOf('on') >= 0 && bits2.dots.indexOf('busy') >= 0, bits2.dots);
+
   // a bar group opens its submenu
   const sub = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var g=document.querySelector('.bar .bar-group');

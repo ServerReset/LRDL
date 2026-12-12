@@ -1713,3 +1713,12 @@ body:has(.bar[data-edge="right"]) { padding-right: calc(86px + env(safe-area-ins
 .tour-text { color: var(--ink-soft); font-size: 14px; margin: 6px 0 0; }
 .tour-actions { margin-top: var(--s4); justify-content: space-between; }
 .is-touring { outline: 3px dashed var(--accent); outline-offset: 5px; border-radius: var(--r1); }
+
+/* the tag's remove button and the avatar's status dot */
+.tag button { width: 15px; height: 15px; display: grid; place-items: center; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent); color: inherit; cursor: pointer; font: 700 10px/1 var(--sans); padding: 0; }
+.tag button:hover { background: var(--ink); color: var(--paper); }
+.avatar { position: relative; }
+.avatar-dot { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--paper); background: var(--mint); }
+.avatar-dot[data-status="off"] { background: var(--ink-soft); }
+.avatar-dot[data-status="busy"] { background: var(--accent); }
+.avatar-dot[data-status="idle"] { background: var(--sun); }
