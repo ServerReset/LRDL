@@ -1,0 +1,240 @@
+/* LRDL v7 - the glass dock.
+   <lrdl-dock brand="LRDL"> renders the bar, an index built from the page's
+   own sections, and settings; the grip carries it to any edge. */
+
+const dEsc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dAttr = (el, n, f = "") => (el.getAttribute(n) ?? f);
+const dStore = (k, v) => {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    localStorage.setItem(k, v);
+  } catch (_) {}
+  return null;
+};
+
+class LrdlDock extends HTMLElement {
+  connectedCallback() {
+    if (this.__built) return;
+    this.__built = true;
+    this.build();
+    this.fillIndex();
+    this.wire();
+  }
+
+  build() {
+    const brand = dAttr(this, "brand", "LRDL");
+    this.innerHTML = `
+      <nav class="dock" data-dock data-edge="bottom" aria-label="${dEsc(dAttr(this, "label", "Dock"))}">
+        <button class="dock-grip" type="button" data-grip aria-label="Move the dock. Arrow keys move it, Home puts it back.">⠿</button>
+        <a class="dock-brand" href="#top">${dEsc(brand)}</a>
+        <button class="dock-btn" type="button" data-open="index" aria-haspopup="true" aria-expanded="false">Index</button>
+        <button class="dock-btn" type="button" data-open="settings" aria-haspopup="true" aria-expanded="false">Settings</button>
+      </nav>
+      <div class="dock-panel" data-panel="index" hidden></div>
+      <div class="dock-panel" data-panel="settings" hidden>
+        <h3>Theme</h3>
+        <div class="dock-chips" role="group" aria-label="Theme">
+          ${["auto", "light", "dark"].map((n) => `<button class="dock-chip" type="button" data-theme-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}
+        </div>
+        <h3>Dock edge</h3>
+        <div class="dock-chips" role="group" aria-label="Dock edge">
+          ${["bottom", "top", "left", "right"].map((n) => `<button class="dock-chip" type="button" data-edge-choice="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}
+        </div>
+        <h3>Palette</h3>
+        <div class="dock-chips" role="group" aria-label="Palette">
+          ${["default", "blueprint", "newsprint", "forest"].map((n) => `<button class="dock-chip" type="button" data-palette-choice="${n}" aria-pressed="false">${n}</button>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  fillIndex() {
+    const panel = this.querySelector('[data-panel="index"]');
+    if (!panel) return;
+    const rows = [];
+    const seen = new Set();
+    document.querySelectorAll("main section[id], main article[id]").forEach((sec) => {
+      if (sec.closest("lrdl-dock") || seen.has(sec.id)) return;
+      seen.add(sec.id);
+      const h = sec.querySelector("h1, h2, h3");
+      const label = sec.getAttribute("data-title") || (h ? h.textContent.trim() : sec.id);
+      rows.push({ id: sec.id, label });
+    });
+    const top = document.getElementById("top");
+    panel.innerHTML = `<h3>On this page</h3><nav class="dock-index" aria-label="Page index">`
+      + (top ? `<a href="#top" data-n="0">Top</a>` : "")
+      + rows.map((r, i) => `<a href="#${dEsc(r.id)}" data-n="${i + 1}" data-for="${dEsc(r.id)}">${dEsc(r.label)}</a>`).join("")
+      + `</nav>`;
+    if ("IntersectionObserver" in window) {
+      const links = new Map();
+      panel.querySelectorAll("a[data-for]").forEach((l) => links.set(l.getAttribute("data-for"), l));
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        const l = links.get(e.target.id);
+        if (!l) return;
+        if (e.isIntersecting) l.setAttribute("aria-current", "page");
+        else l.removeAttribute("aria-current");
+      }), { rootMargin: "-25% 0px -65% 0px" });
+      [...seen].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    }
+  }
+
+  wire() {
+    const dock = this.querySelector("[data-dock]");
+    if (!dock) return;
+    const panelEl = (k) => this.querySelector(`[data-panel="${k}"]`);
+    const btnEl = (k) => this.querySelector(`[data-open="${k}"]`);
+
+    const place = (which) => {
+      const p = panelEl(which);
+      if (!p || p.hidden) return;
+      const d = dock.getBoundingClientRect();
+      const w = p.offsetWidth, h = p.offsetHeight;
+      const gap = 10, pad = 10;
+      const edge = dock.dataset.edge;
+      let left, top;
+      if (edge === "bottom") { left = d.left; top = d.top - h - gap; }
+      else if (edge === "top") { left = d.left; top = d.bottom + gap; }
+      else if (edge === "left") { left = d.right + gap; top = d.top; }
+      else { left = d.left - w - gap; top = d.top; }
+      left = Math.max(pad, Math.min(innerWidth - w - pad, left));
+      top = Math.max(pad, Math.min(innerHeight - h - pad, top));
+      p.style.left = left + "px";
+      p.style.top = top + "px";
+    };
+
+    const close = () => {
+      ["index", "settings"].forEach((k) => {
+        const p = panelEl(k), b = btnEl(k);
+        if (p) p.hidden = true;
+        if (b) b.setAttribute("aria-expanded", "false");
+      });
+    };
+    const open = (which) => {
+      const p = panelEl(which), b = btnEl(which);
+      if (!p || !b) return;
+      const was = !p.hidden;
+      close();
+      if (was) return;
+      p.hidden = false;
+      p.style.visibility = "hidden";
+      place(which);
+      p.style.visibility = "";
+      b.setAttribute("aria-expanded", "true");
+      const first = p.querySelector("a, button");
+      if (first) first.focus({ preventScroll: true });
+    };
+
+    dock.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-open]");
+      if (b) open(b.getAttribute("data-open"));
+    });
+    document.addEventListener("click", (e) => { if (!this.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const openBtn = ["index", "settings"].map(btnEl).find((b) => b && b.getAttribute("aria-expanded") === "true");
+      if (openBtn) { close(); openBtn.focus(); }
+    });
+    addEventListener("resize", () => { place("index"); place("settings"); }, { passive: true });
+
+    // the edge: set it, remember it, and keep the chips honest
+    const setEdge = (edge, save = true) => {
+      dock.dataset.edge = edge;
+      this.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === edge)));
+      if (save) dStore("v7-edge", edge);
+      place("index");
+      place("settings");
+    };
+    setEdge(dStore("v7-edge") || "bottom", false);
+    this.querySelectorAll("[data-edge-choice]").forEach((b) => b.addEventListener("click", () => setEdge(b.getAttribute("data-edge-choice"))));
+
+    // the theme
+    const savedTheme = dStore("v7-theme") || "auto";
+    if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+    const syncTheme = () => this.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === (dStore("v7-theme") || "auto"))));
+    syncTheme();
+    this.querySelectorAll("[data-theme-choice]").forEach((b) => b.addEventListener("click", () => {
+      const name = b.getAttribute("data-theme-choice");
+      if (name === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = name;
+      dStore("v7-theme", name);
+      syncTheme();
+    }));
+
+    // the palette
+    const savedPal = dStore("v7-palette") || "default";
+    if (savedPal !== "default") document.documentElement.dataset.palette = savedPal;
+    const syncPal = () => this.querySelectorAll("[data-palette-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-palette-choice") === (dStore("v7-palette") || "default"))));
+    syncPal();
+    this.querySelectorAll("[data-palette-choice]").forEach((b) => b.addEventListener("click", () => {
+      const name = b.getAttribute("data-palette-choice");
+      if (name === "default") delete document.documentElement.dataset.palette;
+      else document.documentElement.dataset.palette = name;
+      dStore("v7-palette", name);
+      syncPal();
+    }));
+
+    // the carry: pick it up anywhere on the grip, drop it on the nearest edge
+    const grip = dock.querySelector("[data-grip]");
+    let drag = null, lastEdge = dock.dataset.edge;
+    const nearest = (r) => {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const d = { left: cx, right: innerWidth - cx, top: cy, bottom: innerHeight - cy };
+      return Object.keys(d).sort((x, y) => d[x] - d[y])[0];
+    };
+    const clearPos = () => {
+      dock.style.left = dock.style.top = dock.style.right = dock.style.bottom = dock.style.translate = "";
+    };
+    grip.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      close();
+      const r = dock.getBoundingClientRect();
+      lastEdge = dock.dataset.edge;
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      try { grip.setPointerCapture(e.pointerId); } catch (_) {}
+      dock.classList.add("is-dragging");
+      dock.style.left = r.left + "px";
+      dock.style.top = r.top + "px";
+      dock.style.right = "auto";
+      dock.style.bottom = "auto";
+      dock.style.translate = "none";
+    });
+    grip.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const r = dock.getBoundingClientRect();
+      dock.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, e.clientX - drag.dx)) + "px";
+      dock.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, e.clientY - drag.dy)) + "px";
+    });
+    const drop = () => {
+      if (!drag) return;
+      drag = null;
+      const from = dock.getBoundingClientRect();
+      dock.classList.remove("is-dragging");
+      clearPos();
+      setEdge(nearest(from));
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const to = dock.getBoundingClientRect();
+      const dx = from.left - to.left, dy = from.top - to.top;
+      const sx = from.width / Math.max(1, to.width), sy = from.height / Math.max(1, to.height);
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(sx - 1) < 0.02 && Math.abs(sy - 1) < 0.02) return;
+      dock.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, transformOrigin: "top left" },
+        { transform: "none", transformOrigin: "top left" },
+      ], { duration: 320, easing: "cubic-bezier(.2,.9,.25,1)" });
+    };
+    grip.addEventListener("pointerup", drop);
+    grip.addEventListener("pointercancel", () => {
+      if (!drag) return;
+      drag = null;
+      dock.classList.remove("is-dragging");
+      clearPos();
+      setEdge(lastEdge);
+    });
+    grip.addEventListener("keydown", (e) => {
+      const map = { ArrowUp: "top", ArrowDown: "bottom", ArrowLeft: "left", ArrowRight: "right" };
+      if (map[e.key]) { e.preventDefault(); setEdge(map[e.key]); }
+      else if (e.key === "Home") { e.preventDefault(); setEdge("bottom"); }
+    });
+  }
+}
+
+customElements.define("lrdl-dock", LrdlDock);
