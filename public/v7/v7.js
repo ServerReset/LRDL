@@ -123,9 +123,20 @@ class LrdlDock extends HTMLElement {
     const place = (which) => {
       const p = panelEl(which);
       if (!p || p.hidden) return;
-      // full screen: the page is the viewport
-      p.style.left = "0px";
-      p.style.top = "0px";
+      // the card floats above the dock, on whichever edge it is
+      const d = dock.getBoundingClientRect();
+      const w = p.offsetWidth, h = p.offsetHeight;
+      const gap = 12, pad = 14;
+      const edge = dock.dataset.edge;
+      let left, top;
+      if (edge === "bottom") { left = (innerWidth - w) / 2; top = d.top - h - gap; }
+      else if (edge === "top") { left = (innerWidth - w) / 2; top = d.bottom + gap; }
+      else if (edge === "left") { left = d.right + gap; top = (innerHeight - h) / 2; }
+      else { left = d.left - w - gap; top = (innerHeight - h) / 2; }
+      left = Math.max(pad, Math.min(innerWidth - w - pad, left));
+      top = Math.max(pad, Math.min(innerHeight - h - pad, top));
+      p.style.left = left + "px";
+      p.style.top = top + "px";
     };
 
     const close = () => {

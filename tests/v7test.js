@@ -78,11 +78,12 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
 
   const place = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var b=document.querySelector('[data-open="index"]'); b.click(); await w(800);
+    var d=document.querySelector('.dock').getBoundingClientRect();
     var p=document.querySelector('[data-panel="index"]').getBoundingClientRect();
-    var covers=Math.abs(p.width-innerWidth)<=2 && Math.abs(p.height-innerHeight)<=2 && Math.abs(p.left)<=2 && Math.abs(p.top)<=2;
+    var floats=p.left>4 && p.right<innerWidth-4 && p.top>4 && p.bottom<=d.top+1 && p.width>=600;
     document.querySelector('[data-panel="index"]').hidden=true; b.setAttribute('aria-expanded','false');
-    return JSON.stringify({covers:covers, rect:[Math.round(p.left),Math.round(p.top),Math.round(p.width),Math.round(p.height)], vp:[innerWidth,innerHeight]})})()`));
-  P('the page covers the screen', place.covers === true, place);
+    return JSON.stringify({floats:floats, rect:[Math.round(p.left),Math.round(p.top),Math.round(p.width),Math.round(p.height)], dockTop:Math.round(d.top)})})()`));
+  P('the card floats above the dock, inside the screen', place.floats === true, place);
 
   const drag = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var dock=document.querySelector('.dock'); var grip=dock.querySelector('[data-grip]');
