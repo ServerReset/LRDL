@@ -312,3 +312,7 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 11px 16px; border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--sun); color: var(--on-bright); font: 700 13px/1.3 var(--sans); }
 .banner-act { margin-left: auto; color: inherit; font-weight: 800; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .spinner::before, .skeleton { animation: none; } }
+
+/* a group inside a group */
+.bar-subgroup { display: grid; gap: 1px; padding: 4px 0 4px 8px; margin: 2px 0 4px 10px; border-left: 2px solid var(--hairline); }
+.bar-subgroup b { padding: 6px 10px 3px; font: 800 9.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); }

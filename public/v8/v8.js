@@ -166,8 +166,12 @@ class LrdlBar extends HTMLElement {
     // a row that starts with ">" is a child of the row before it
     this.__items = [];
     v8pairs(this.getAttribute("items") || "").forEach(([l, h]) => {
-      if (/^>/.test(l) && this.__items.length) this.__items[this.__items.length - 1].children.push({ label: l.replace(/^>\s*/, ""), href: h || "#" });
-      else this.__items.push({ label: l, href: h || "#", children: [] });
+      const depth = (l.match(/^>+/) || [""])[0].length;
+      const node = { label: l.replace(/^>+\s*/, ""), href: h || "#", children: [] };
+      if (!depth) { this.__items.push(node); return; }
+      let parent = this.__items[this.__items.length - 1];
+      for (let k = 1; k < depth && parent; k++) parent = parent.children.length ? parent.children[parent.children.length - 1] : null;
+      if (parent) parent.children.push(node);
     });
     const menuId = "v8-more-" + Math.random().toString(36).slice(2, 7);
     this.innerHTML = `<nav class="bar" data-bar aria-label="${v8esc(this.getAttribute("label") || "Site")}">`
@@ -185,6 +189,10 @@ class LrdlBar extends HTMLElement {
     const more = this.querySelector("[data-more]");
     const menu = this.querySelector("[data-menu]");
     const menuList = this.querySelector("[data-menu-list]");
+    const renderSub = (nodes) => nodes.map((c) => c.children.length
+      ? `<div class="bar-subgroup" role="group" aria-label="${v8esc(c.label)}"><b>${v8esc(c.label)}</b>`
+        + `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>${renderSub(c.children)}</div>`
+      : `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>`).join("");
     // one element per item: a link, or a group with its own submenu
     this.__items.forEach((it, i) => {
       if (!it.children.length) {
@@ -209,8 +217,7 @@ class LrdlBar extends HTMLElement {
       sub.setAttribute("popover", "");
       sub.setAttribute("role", "menu");
       sub.setAttribute("aria-label", it.label);
-      sub.innerHTML = `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>`
-        + it.children.map((c) => `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>`).join("");
+      sub.innerHTML = `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>` + renderSub(it.children);
       bar.appendChild(sub);
       it.el = b;
       it.sub = sub;
@@ -269,11 +276,11 @@ class LrdlBar extends HTMLElement {
       if (n) {
         const dodged = all.slice(all.length - n);
         const entries = dodged.reduce((acc, it) => acc + 1 + it.children.length, 0);
-        menuList.innerHTML = (entries > 4 ? `<input class="bar-menu-search" type="search" placeholder="Find a link…" aria-label="Find a link" data-menu-search>` : "")
+        menuList.innerHTML = (entries >= 4 ? `<input class="bar-menu-search" type="search" placeholder="Find a link…" aria-label="Find a link" data-menu-search>` : "")
           + dodged.map((it) => it.children.length
             ? `<div class="bar-menu-group"><b>${v8esc(it.label)}</b>`
               + `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>`
-              + it.children.map((c) => `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>`).join("") + `</div>`
+              + renderSub(it.children) + `</div>`
             : `<a role="menuitem" href="${v8esc(it.href || "#")}">${v8esc(it.label)}</a>`).join("");
         const search = menuList.querySelector("[data-menu-search]");
         if (search) search.addEventListener("input", () => {
