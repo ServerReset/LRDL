@@ -42,6 +42,30 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  chart: (o) => {
+    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
+    const hi = Math.max(1, ...vals);
+    if (o.kind === "bars") {
+      return `<svg class="mini-chart" viewBox="0 0 240 90" role="img" aria-label="${v8esc(o.label || "Chart")}">`
+        + vals.map((n, i) => `<rect x="${(i * 240 / vals.length + 2).toFixed(1)}" y="${(90 - n / hi * 90).toFixed(1)}" width="${(240 / vals.length - 4).toFixed(1)}" height="${(n / hi * 90).toFixed(1)}"/>`).join("")
+        + `</svg>`;
+    }
+    const pts = vals.map((n, i) => `${(i / Math.max(1, vals.length - 1) * 240).toFixed(1)},${(90 - n / hi * 90).toFixed(1)}`).join(" ");
+    return `<svg class="mini-chart" viewBox="0 0 240 90" role="img" aria-label="${v8esc(o.label || "Chart")}"><polyline points="${pts}"/></svg>`;
+  },
+  command: (o) => `<div class="v8-command" data-command><input class="input" type="search" placeholder="${v8esc(o.placeholder || "Type a command…")}" aria-label="Commands">`
+    + `<div class="cmd-list">${v8pairs(o.items || "").map(([l, h]) => `<a class="cmd-item" href="${v8esc(h || "#")}">${v8esc(l)}</a>`).join("")}</div>`
+    + `<p class="cmd-empty" hidden>No matches</p></div>`,
+  stepper: (o) => `<div class="v8-stepper" data-stepper data-min="${Number(o.min) || 0}" data-max="${Number(o.max) || 99}">`
+    + `<button type="button" data-step="-1" aria-label="Less">&minus;</button><output data-value>${Number(o.value) || 1}</output>`
+    + `<button type="button" data-step="1" aria-label="More">+</button></div>`,
+  copy: (o) => `<div class="v8-copy"><input class="input" readonly value="${v8esc(o.value || "")}" aria-label="${v8esc(o.label || "Value")}">`
+    + `<button class="btn" type="button" data-copy="${v8esc(o.value || "")}">${v8esc(o.text || "Copy")}</button></div>`,
+  dropzone: (o) => `<label class="v8-dropzone"><input type="file" multiple class="sr-only"><span class="dz-mark" aria-hidden="true">⇪</span>`
+    + `<b>${v8esc(o.title || "Drop files here")}</b><span>${v8esc(o.text || "or click to choose")}</span></label>`,
+  "rating-input": (o) => `<div class="rating-input" role="radiogroup" aria-label="${v8esc(o.label || "Rating")}">`
+    + [1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="${v8esc(o.name || "rating")}" value="${n}"${n === Number(o.value) ? " checked" : ""}><span aria-hidden="true">★</span><span class="sr-only">${n}</span></label>`).join("")
+    + `</div>`,
   figure: (o) => `<figure class="block-media"><span class="bm-frame" style="--tint:${v8esc(o.tint || "var(--mint)")}">${v8esc(o.mark || "✦")}</span>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
   gallery: (o, body) => `<div class="mini-gallery">${body || String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<span class="mg-cell">${v8esc(x)}</span>`).join("")}</div>`,
   masonry: (o, body) => `<div class="mini-masonry">${body || ""}</div>`,
@@ -238,6 +262,46 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-command]").forEach((box) => {
+    if (box.__cmd) return;
+    box.__cmd = true;
+    const input = box.querySelector("input");
+    const items = [...box.querySelectorAll(".cmd-item")];
+    const empty = box.querySelector(".cmd-empty");
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      let n = 0;
+      items.forEach((it) => { const hit = !q || it.textContent.toLowerCase().includes(q); it.hidden = !hit; if (hit) n++; });
+      if (empty) empty.hidden = n > 0;
+    });
+  });
+  root.querySelectorAll("[data-stepper]").forEach((box) => {
+    if (box.__st) return;
+    box.__st = true;
+    const out = box.querySelector("[data-value]");
+    const min = Number(box.getAttribute("data-min")) || 0;
+    const max = Number(box.getAttribute("data-max")) || 99;
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-step]");
+      if (!b) return;
+      const n = Math.max(min, Math.min(max, (Number(out.textContent) || 0) + Number(b.getAttribute("data-step"))));
+      out.textContent = n;
+    });
+  });
+  root.querySelectorAll("[data-copy]").forEach((b) => {
+    if (b.__cp) return;
+    b.__cp = true;
+    b.addEventListener("click", () => {
+      const v = b.getAttribute("data-copy") || "";
+      const done = () => {
+        const old = b.textContent;
+        b.textContent = "Copied";
+        setTimeout(() => { b.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, done);
+      else done();
+    });
   });
   root.querySelectorAll("[data-tabs]").forEach((box) => {
     if (box.__tabs) return;

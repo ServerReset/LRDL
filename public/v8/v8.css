@@ -477,3 +477,36 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .avatar-row .avatar { margin-left: -8px; box-shadow: 0 0 0 2px var(--paper); }
 .avatar-row .avatar:first-child { margin-left: 0; }
 .spacer { height: var(--size, 24px); }
+
+/* ══ the interactive batch two ════════════════════════════════════════ */
+.mini-chart { display: block; width: 100%; max-width: 260px; height: auto; }
+.mini-chart rect { fill: var(--sky); }
+.mini-chart rect:nth-child(3n+1) { fill: var(--mint); }
+.mini-chart rect:nth-child(3n+2) { fill: var(--sun); }
+.mini-chart polyline { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.v8-command { display: grid; gap: 6px; max-width: 380px; }
+.cmd-list { display: grid; gap: 1px; }
+.cmd-item { padding: 9px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font: 600 13.5px/1.2 var(--sans); }
+.cmd-item:hover, .cmd-item:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
+.cmd-item[hidden] { display: none; }
+.cmd-empty { margin: 4px 10px; color: var(--ink-soft); font: 600 12.5px/1.3 var(--sans); }
+.v8-stepper { display: inline-flex; align-items: center; gap: 2px; border: var(--line) solid var(--ink); border-radius: var(--pill); padding: 3px; }
+.v8-stepper button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; font: 700 16px/1 var(--sans); }
+.v8-stepper button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.v8-stepper button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.v8-stepper output { min-width: 34px; text-align: center; font: 800 14px/1 var(--mono); }
+.v8-copy { display: flex; gap: 6px; max-width: 420px; }
+.v8-copy .input { flex: 1 1 auto; min-width: 0; font-family: var(--mono); }
+.v8-dropzone { display: grid; justify-items: center; gap: 4px; padding: clamp(18px, 4vw, 32px); border: 2px dashed var(--ink); border-radius: var(--r2); text-align: center; cursor: pointer; }
+.v8-dropzone:hover { background: color-mix(in srgb, var(--sun) 10%, transparent); }
+.v8-dropzone:focus-within { box-shadow: var(--focus-ring); }
+.dz-mark { font-size: 24px; }
+.v8-dropzone b { font: 800 15px/1.2 var(--serif); }
+.v8-dropzone > span:last-child { color: var(--ink-soft); font-size: 12.5px; }
+.rating-input { display: inline-flex; gap: 2px; }
+.rating-input label { cursor: pointer; }
+.rating-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rating-input span[aria-hidden] { font-size: 24px; color: color-mix(in srgb, var(--ink) 22%, transparent); line-height: 1; }
+.rating-input label input:checked + span[aria-hidden],
+.rating-input label:has(~ label input:checked) span[aria-hidden] { color: var(--sun); }
+.rating-input input:focus-visible + span[aria-hidden] { box-shadow: var(--focus-ring); border-radius: 4px; }

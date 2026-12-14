@@ -131,12 +131,20 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     if(t2){ t2.click(); await w(100); }
     var tabSel=tabs?[].map.call(tabs.querySelectorAll('[role=tab]'),function(t){return t.getAttribute('aria-selected')}):null;
     var tabVis=tabs?[].filter.call(tabs.querySelectorAll('[role=tabpanel]'),function(x){return !x.hidden}).length:null;
+    var cmd=document.querySelector('[data-command]');
+    var ci=cmd?cmd.querySelector('input'):null;
+    if(ci){ ci.value='theme'; ci.dispatchEvent(new Event('input',{bubbles:true})); await w(80); }
+    var cmdVis=cmd?[].filter.call(cmd.querySelectorAll('.cmd-item'),function(x){return !x.hidden}).length:null;
+    var st=document.querySelector('[data-stepper]');
+    if(st){ st.querySelector('[data-step="1"]').click(); await w(60); }
+    var stVal=st?st.querySelector('[data-value]').textContent:null;
     window.scrollTo(0,0); await w(400);
-    return JSON.stringify({n:n, items:items, toc:toc, secs:secs, marked:marked, tabSel:tabSel, tabVis:tabVis})})()`));
+    return JSON.stringify({n:n, items:items, toc:toc, secs:secs, marked:marked, tabSel:tabSel, tabVis:tabVis, cmdVis:cmdVis, stVal:stVal})})()`));
   P('the catalog renders every block once', cat.items === cat.n && cat.n >= 31, { blocks: cat.n, items: cat.items });
   P('the toc reads the page it is on', cat.toc === cat.secs && cat.secs >= 2, { toc: cat.toc, secs: cat.secs });
   P('the toc marks the section you are reading', cat.marked.indexOf('About the catalog') >= 0, cat.marked);
   P('tabs switch their panes', cat.tabSel && cat.tabSel.join() === 'false,true' && cat.tabVis === 1, { sel: cat.tabSel, vis: cat.tabVis });
+  P('the command list filters and the stepper counts', cat.cmdVis === 1 && cat.stVal === '3', { cmdVis: cat.cmdVis, stVal: cat.stVal });
 
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);
