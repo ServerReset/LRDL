@@ -42,6 +42,25 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  datagrid: (o) => {
+    const head = String(o.head || "").split(/\s*[;|]\s*/).filter(Boolean);
+    return `<div class="dg" data-datagrid><table class="table"><thead><tr>${head.map((h, i) => `<th scope="col"><button type="button" class="dg-sort" data-col="${i}">${v8esc(h)}<span aria-hidden="true">↕</span></button></th>`).join("")}</tr></thead><tbody>${v8pairs(o.rows || "").map((r) => `<tr>${r.map((c) => `<td>${v8esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  },
+  "code-tabs": (o) => {
+    const id = "v8-ct-" + Math.random().toString(36).slice(2, 7);
+    const rows = v8pairs(o.items || "");
+    return `<div class="v8-codetabs" data-tabs><div class="v8-tablist" role="tablist" aria-label="Code">${rows.map(([t], i) => `<button class="v8-tab" type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${v8esc(t)}</button>`).join("")}</div>${rows.map(([t, code], i) => `<div class="v8-tabpanel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i === 0 ? "" : " hidden"}><pre class="block-code" tabindex="0"><code>${v8esc(code || "")}</code></pre></div>`).join("")}</div>`;
+  },
+  file: (o) => `<div class="file-row"><span class="file-ico" aria-hidden="true">${v8esc(o.kind || "◇")}</span><div><b>${v8esc(o.name || "file.txt")}</b><small>${v8esc(o.size || "")}</small></div>${o.href ? `<a class="file-open" href="${v8esc(o.href)}">Open</a>` : ""}</div>`,
+  "form-row": (o, body) => `<div class="form-row">${body || ""}</div>`,
+  "notice-list": (o) => `<div class="stack">${v8pairs(o.items || "").map(([t, d]) => `<div class="notice"><b>${v8esc(t)}</b><span>${v8esc(d || "")}</span></div>`).join("")}</div>`,
+  "hero-actions": (o) => `<div class="cluster">${v8pairs(o.items || "").map(([t, h]) => `<a class="btn" href="${v8esc(h || "#")}">${v8esc(t)}</a>`).join("")}</div>`,
+  details: (o, body) => `<details class="fold"><summary>${v8esc(o.title || "More")}</summary><div class="fold-body">${body || `<p>${v8esc(o.text || "")}</p>`}</div></details>`,
+  "link-list": (o) => `<ul class="link-list">${v8pairs(o.items || "").map(([l, h]) => `<li><a href="${v8esc(h || "#")}">${v8esc(l)}<i aria-hidden="true">→</i></a></li>`).join("")}</ul>`,
+  note: (o) => `<p class="margin-note">${v8esc(o.text || "")}</p>`,
+  pullquote: (o) => `<figure class="pullquote"><blockquote>${v8esc(o.text || "")}</blockquote>${o.cite ? `<figcaption>${v8esc(o.cite)}</figcaption>` : ""}</figure>`,
+  byline: (o) => `<p class="byline"><span class="avatar" aria-hidden="true">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span><b>${v8esc(o.name || "")}</b><span>${v8esc(o.note || "")}</span></p>`,
+  glow: (o) => `<div class="block-glow" style="--tone:${v8esc(o.tone || "var(--sun)")}" aria-hidden="true"></div>`,
   pad: (o) => `<div style="height:${v8esc(o.size || "24px")}" aria-hidden="true"></div>`,
   imposter: (o, body) => `<div class="op-imposter">${body || ""}</div>`,
   cover: (o, body) => `<div class="op-cover" style="--min:${v8esc(o.min || "60vh")}">${body || ""}</div>`,
