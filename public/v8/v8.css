@@ -623,3 +623,20 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .bubble[data-who="me"] { justify-self: end; background: color-mix(in srgb, var(--mint) 40%, var(--raised)); }
 .bubble b { font: 800 10px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); }
 .bubble span { font-size: 13.5px; line-height: 1.45; }
+
+/* ══ composition operators and editorial blocks ═══════════════════════ */
+.op-center { max-width: var(--max, 68ch); margin-inline: auto; min-width: 0; }
+.op-bleed { margin-inline: calc(50% - 50vw); }
+.op-sidebar { display: grid; gap: var(--s4); grid-template-columns: minmax(0, var(--side, 260px)) minmax(0, 1fr); align-items: start; }
+@media (max-width: 640px) { .op-sidebar { grid-template-columns: minmax(0, 1fr); } }
+.post-card { display: grid; gap: var(--s2); padding: var(--s4) var(--s5); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); }
+.post-card .kicker { margin-bottom: 2px; }
+.post-card small { font: 700 10.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.changelog { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: var(--line) solid var(--hairline); display: grid; gap: var(--s3); }
+.changelog li { position: relative; display: grid; gap: 1px; }
+.changelog li::before { content: ""; position: absolute; left: -22px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--mint); border: var(--line) solid var(--ink); }
+.changelog b { font: 800 13px/1.2 var(--mono); }
+.changelog span { font-size: 13.5px; color: var(--ink-soft); }
+.eyebrow { margin: 0; font: 800 10.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.16em; color: var(--accent-deep); }
+.prose { display: grid; gap: 0.8em; max-width: 68ch; font-size: 15px; line-height: 1.65; }
+.prose p { margin: 0; }
