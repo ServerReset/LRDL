@@ -42,6 +42,29 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  tooltip: (o) => `<span class="tip" tabindex="0" data-tip="${v8esc(o.tip || "The tip.")}">${v8esc(o.text || "Hover me")}</span>`,
+  segmented: (o) => {
+    const id = "v8-seg-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="segmented" role="radiogroup" aria-label="${v8esc(o.label || "View")}">`
+      + String(o.items || "Grid;List").split(/\s*[;|]\s*/).filter(Boolean).map((x, i) => `<label><input type="radio" name="${id}"${i === 0 ? " checked" : ""}><span>${v8esc(x)}</span></label>`).join("")
+      + `</div>`;
+  },
+  sticker: (o) => `<div class="sticker" style="--rot:${v8esc(o.rotate || "-1.4deg")}"><b>${v8esc(o.title || "A sticker")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}</div>`,
+  ribbon: (o) => `<div class="ribbon-wrap"><span class="ribbon">${v8esc(o.text || "New")}</span><div class="ribbon-body">${v8esc(o.body || "A card with a corner ribbon.")}</div></div>`,
+  notification: (o) => `<button class="bell" type="button" aria-label="${v8esc(o.label || "Notifications")}${o.count ? `: ${v8esc(o.count)} unread` : ""}">`
+    + `<span aria-hidden="true">⌁&nbsp;⌂</span>` + (o.count ? `<b class="bell-count" aria-hidden="true">${v8esc(o.count)}</b>` : "") + `</button>`,
+  presence: (o) => `<div class="presence"><span class="avatar" aria-hidden="true">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`
+    + `<div><b>${v8esc(o.name || "")}</b><span class="status"${o.state ? ` data-state="${v8esc(o.state)}"` : ""}><i aria-hidden="true"></i>${v8esc(o.note || "Online")}</span></div></div>`,
+  anchor: (o) => `<a class="anchor" href="#${v8esc(o.id || "top")}" aria-label="${v8esc(o.label || "Link to this section")}">#</a>`,
+  "code-inline": (o) => `<code class="code-inline">${v8esc(o.text || "lrdl.js")}</code>`,
+  "card-link": (o) => `<a class="card-link" href="${v8esc(o.href || "#")}"><b>${v8esc(o.title || "A linked card")}</b>`
+    + `${o.text ? `<span>${v8esc(o.text)}</span>` : ""}<i aria-hidden="true">→</i></a>`,
+  compare: (o) => `<div class="compare" data-compare style="--ar:${v8esc(o.ratio || "16 / 9")}">`
+    + `<img class="cmp-before" src="${v8esc(o.before || "/test/media/photo-1.png")}" alt="${v8esc(o.beforeAlt || "Before")}" loading="lazy">`
+    + `<img class="cmp-after" src="${v8esc(o.after || "/test/media/photo-2.png")}" alt="${v8esc(o.afterAlt || "After")}" loading="lazy">`
+    + `<span class="cmp-handle" aria-hidden="true"></span>`
+    + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
+    + `</div>`,
   chart: (o) => {
     const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
     const hi = Math.max(1, ...vals);
@@ -262,6 +285,15 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-compare]").forEach((box) => {
+    if (box.__cmp) return;
+    box.__cmp = true;
+    const range = box.querySelector("input[type=range]");
+    if (!range) return;
+    const set = () => box.style.setProperty("--pos", range.value + "%");
+    range.addEventListener("input", set);
+    set();
   });
   root.querySelectorAll("[data-command]").forEach((box) => {
     if (box.__cmd) return;
