@@ -18,8 +18,8 @@ const blocks = {
   cluster: (o, body) => `<div class="cluster">${body || ""}</div>`,
   panel: (o, body) => `<article class="panel"><h3 class="h3">${v8esc(o.title || "")}</h3>`
     + `${o.text ? `<p class="text">${v8esc(o.text)}</p>` : ""}${body || ""}</article>`,
-  callout: (o, body) => `<aside class="callout"${o.tone ? ` data-tone="${v8esc(o.tone)}"` : ""}>`
-    + `<b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}${body || ""}</aside>`,
+  callout: (o, body) => `<div class="callout" role="note"${o.tone ? ` data-tone="${v8esc(o.tone)}"` : ""}>`
+    + `<b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}${body || ""}</div>`,
   quote: (o) => `<blockquote class="quote">${v8esc(o.text || "")}${o.cite ? `<cite>${v8esc(o.cite)}</cite>` : ""}</blockquote>`,
   text: (o) => `<p class="text">${v8esc(o.text || "")}</p>`,
   btn: (o) => `<a class="btn" href="${v8esc(o.href || "#")}">${v8esc(o.text || "Action")}</a>`,
@@ -100,7 +100,9 @@ class LrdlBar extends HTMLElement {
     let last = -1;
     const fit = () => {
       all.forEach((it) => { if (!it.el.isConnected) links.appendChild(it.el); it.el.hidden = false; });
-      more.hidden = true;
+      // the ••• button's own width counts: reserve it while measuring, or the
+      // bar overflows again the moment it appears
+      more.hidden = false;
       menu.innerHTML = "";
       let n = 0;
       while (links.scrollWidth > links.clientWidth + 1 && links.children.length > 1) {
@@ -108,10 +110,9 @@ class LrdlBar extends HTMLElement {
         n++;
       }
       if (n) {
-        more.hidden = false;
         menu.innerHTML = all.slice(all.length - n)
           .map((it) => `<a role="menuitem" href="${v8esc(it.href || "#")}">${v8esc(it.label)}</a>`).join("");
-      }
+      } else more.hidden = true;
       if (n !== last && last >= 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         bar.animate([{ scale: "0.98" }, { scale: "1" }], { duration: 220, easing: "ease-out" });
         try { if (navigator.vibrate) navigator.vibrate(4); } catch (_) {}
@@ -119,6 +120,8 @@ class LrdlBar extends HTMLElement {
       last = n;
     };
     addEventListener("resize", fit, { passive: true });
+    addEventListener("load", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     fit();
     menu.addEventListener("toggle", (e) => more.setAttribute("aria-expanded", String(e.newState === "open")));
     menu.addEventListener("click", (e) => { if (e.target.closest("a") && menu.hidePopover) menu.hidePopover(); });
