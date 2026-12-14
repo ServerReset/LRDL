@@ -42,6 +42,41 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  tabs: (o) => {
+    const rows = v8pairs(o.items || "");
+    const id = "v8-tabs-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="v8-tabs" data-tabs>`
+      + `<div class="v8-tablist" role="tablist" aria-label="${v8esc(o.label || "Tabs")}">`
+      + rows.map(([t], i) => `<button class="v8-tab" type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${v8esc(t)}</button>`).join("")
+      + `</div>`
+      + rows.map(([t, b2], i) => `<div class="v8-tabpanel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i === 0 ? "" : " hidden"}>${v8esc(b2 || "")}</div>`).join("")
+      + `</div>`;
+  },
+  carousel: (o) => {
+    const imgs = String(o.images || "/test/media/photo-1.png|/test/media/photo-2.png").split("|").map((x) => x.trim()).filter(Boolean);
+    return `<div class="v8-carousel" data-carousel>`
+      + `<div class="v8-track" tabindex="0" role="region" aria-label="${v8esc(o.label || "Carousel")}">`
+      + imgs.map((src, i) => `<figure class="v8-slide"><img src="${v8esc(src)}" alt="${v8esc(o.alt || "Slide")} ${i + 1}" loading="lazy"></figure>`).join("")
+      + `</div>`
+      + `<div class="v8-car-nav"><button class="v8-car-btn" type="button" data-prev aria-label="Previous">‹</button>`
+      + `<button class="v8-car-btn" type="button" data-next aria-label="Next">›</button></div></div>`;
+  },
+  menu: (o) => {
+    const id = "v8-menu-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" popovertarget="${id}" aria-haspopup="menu">${v8esc(o.text || "Menu")}</button>`
+      + `<div class="v8-pop v8-menu" id="${id}" popover role="menu" aria-label="${v8esc(o.text || "Menu")}">`
+      + v8pairs(o.items || "").map(([l, h]) => `<a role="menuitem" href="${v8esc(h || "#")}">${v8esc(l)}</a>`).join("")
+      + `</div>`;
+  },
+  pager: (o) => {
+    const pages = Math.max(1, Number(o.pages) || 5);
+    const page = Math.min(pages, Math.max(1, Number(o.page) || 1));
+    return `<nav class="pager" aria-label="${v8esc(o.label || "Pages")}">`
+      + `<a class="pager-arrow" href="#"${page === 1 ? ' aria-disabled="true"' : ""} aria-label="Previous page">‹</a>`
+      + Array.from({ length: pages }, (_, i) => i + 1).map((n) => `<a href="#"${n === page ? ' aria-current="page"' : ""} aria-label="Page ${n}">${n}</a>`).join("")
+      + `<a class="pager-arrow" href="#"${page === pages ? ' aria-disabled="true"' : ""} aria-label="Next page">›</a></nav>`;
+  },
+  kv: (o) => `<dl class="kv">${v8pairs(o.items || "").map(([t, d]) => `<div><dt>${v8esc(t)}</dt><dd>${v8esc(d || "")}</dd></div>`).join("")}</dl>`,
   link: (o) => `<a class="text-link" href="${v8esc(o.href || "#")}">${v8esc(o.text || "A link")}</a>`,
   icon: (o) => `<span class="icon" aria-hidden="true" style="--size:${v8esc(o.size || "22px")}">${v8esc(o.name || "✦")}</span>`,
   caption: (o) => `<p class="caption">${v8esc(o.text || "")}</p>`,
@@ -187,6 +222,34 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-tabs]").forEach((box) => {
+    if (box.__tabs) return;
+    box.__tabs = true;
+    const tabs = [...box.querySelectorAll('[role="tab"]')];
+    const panes = [...box.querySelectorAll('[role="tabpanel"]')];
+    const pick = (i, focus) => {
+      tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+      panes.forEach((p2, j) => { p2.hidden = j !== i; });
+      if (focus && tabs[i]) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => t.addEventListener("click", () => pick(i)));
+    box.querySelector(".v8-tablist").addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
+      e.preventDefault();
+      const n = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : e.key === "Home" ? 0 : tabs.length - 1;
+      pick(n, true);
+    });
+  });
+  root.querySelectorAll("[data-carousel]").forEach((box) => {
+    if (box.__car) return;
+    box.__car = true;
+    const track = box.querySelector(".v8-track");
+    const prev = box.querySelector("[data-prev]"), next = box.querySelector("[data-next]");
+    const slide = () => (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width + 12 : 300);
+    if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -slide(), behavior: "smooth" }));
+    if (next) next.addEventListener("click", () => track.scrollBy({ left: slide(), behavior: "smooth" }));
   });
   root.querySelectorAll("[data-dlg-open]").forEach((b) => {
     if (b.__dg) return;
