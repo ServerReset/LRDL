@@ -701,3 +701,8 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .byline b { font-weight: 800; }
 .byline > span:last-child { color: var(--ink-soft); }
 .block-glow { height: 160px; border-radius: var(--r3); border: var(--line) solid var(--ink); background: radial-gradient(60% 90% at 30% 30%, color-mix(in srgb, var(--tone) 55%, transparent), transparent 70%), radial-gradient(55% 80% at 75% 60%, color-mix(in srgb, var(--sky) 50%, transparent), transparent 70%), var(--raised); }
+.input-addon { display: flex; align-items: stretch; min-width: 0; }
+.input-addon .addon { display: inline-flex; align-items: center; flex: none; padding: 0 10px; border: var(--line) solid var(--ink); background: color-mix(in srgb, var(--ink) 6%, var(--raised)); color: var(--ink-soft); font: 600 12.5px/1 var(--mono); }
+.input-addon .addon:first-child { border-right: 0; border-radius: 9px 0 0 9px; }
+.input-addon .addon:last-child { border-left: 0; border-radius: 0 9px 9px 0; }
+.input-addon .input { flex: 1 1 auto; min-width: 0; }
