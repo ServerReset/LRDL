@@ -103,9 +103,9 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     window.scrollTo(0, box.getBoundingClientRect().top+scrollY-innerHeight*0.3); await w(700);
     var on=[].filter.call(document.querySelectorAll('.bar-links a'),function(a){return a.getAttribute('aria-current')==='page'}).map(function(a){return a.textContent});
     window.scrollTo(0,0); await w(700);
-    var off=[].filter.call(document.querySelectorAll('.bar-links a'),function(a){return a.getAttribute('aria-current')==='page'}).length;
-    return JSON.stringify({on:on, off:off})})()`));
-  P('the bar marks the section you are reading', spy.on.join() === 'The bar' && spy.off === 0, spy);
+    var left=[].filter.call(document.querySelectorAll('.bar-links a'),function(a){return a.getAttribute('aria-current')==='page'}).map(function(a){return a.textContent});
+    return JSON.stringify({on:on, left:left})})()`));
+  P('the bar marks the section you are reading', spy.on.join() === 'The bar' && spy.left.indexOf('The bar') < 0, spy);
 
   // ── the catalog page: every block once, and a toc that reads the page ──
   await size(1440, 1000);
@@ -116,8 +116,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var items=document.querySelectorAll('#cat .cat-item').length;
     var toc=document.querySelector('[data-toc]').querySelectorAll('a').length;
     var secs=document.querySelectorAll('main section[id]').length;
-    var about=document.getElementById('about');
-    window.scrollTo(0, about.getBoundingClientRect().top+scrollY-innerHeight*0.3); await w(700);
+    window.scrollTo(0, document.documentElement.scrollHeight); await w(700);
     var marked=[].filter.call(document.querySelectorAll('[data-toc] a'),function(a){return a.getAttribute('aria-current')==='page'}).map(function(a){return a.textContent});
     window.scrollTo(0,0); await w(400);
     return JSON.stringify({n:n, items:items, toc:toc, secs:secs, marked:marked})})()`));

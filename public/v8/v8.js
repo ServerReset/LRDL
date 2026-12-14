@@ -135,18 +135,25 @@ const assemble = (root = document) => {
       li.innerHTML = `<a href="#${v8esc(sec.id)}">${v8esc(sec.getAttribute("data-title") || (h ? h.textContent.trim() : sec.id))}</a>`;
       ol.appendChild(li);
     });
-    if ("IntersectionObserver" in window) {
-      const linksTo = new Map();
-      ol.querySelectorAll("a").forEach((a) => linksTo.set(a.getAttribute("href").slice(1), a));
-      const io = new IntersectionObserver((es) => es.forEach((e) => {
-        const a = linksTo.get(e.target.id);
-        if (!a) return;
-        if (e.isIntersecting) a.setAttribute("aria-current", "page");
-        else a.removeAttribute("aria-current");
-      }), { rootMargin: "-25% 0px -65% 0px" });
-      linksTo.forEach((_a, id) => { const sec = document.getElementById(id); if (sec) io.observe(sec); });
-      nav.__io = io;
-    }
+    // the current section by position - correct at the ends, where a
+    // middle-band observer can never reach the last section
+    const secs = [...document.querySelectorAll("main section[id]")];
+    const linksTo = new Map();
+    ol.querySelectorAll("a").forEach((a) => linksTo.set(a.getAttribute("href").slice(1), a));
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      let cur = null;
+      secs.forEach((sec) => { if (sec.getBoundingClientRect().top <= innerHeight * 0.4) cur = sec.id; });
+      if (secs.length && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1].id;
+      linksTo.forEach((a, id) => { if (id === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    };
+    addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    update();
   });
 };
 
@@ -290,20 +297,30 @@ class LrdlBar extends HTMLElement {
     fit();
     // the page may still be assembling (its sections are blocks): watch after
     const setupSpy = () => {
-      if (this.__io || !("IntersectionObserver" in window)) return;
-      const watched = new Map();
+      if (this.__spy) return;
+      const secs = [];
       all.forEach((it) => {
         const id = (it.href || "").replace(/^#/, "");
         const sec = id && document.getElementById(id);
-        if (sec) watched.set(sec, it.href);
+        if (sec && secs.indexOf(sec) < 0) secs.push(sec);
       });
-      if (!watched.size) return;
-      const io = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting) { current = e.target.id; mark(); }
-        else if (current === e.target.id) { current = null; mark(); }
-      }), { rootMargin: "-25% 0px -65% 0px" });
-      watched.forEach((_h, sec) => io.observe(sec));
-      this.__io = io; // an unreferenced observer can be collected
+      if (!secs.length) return;
+      this.__spy = true;
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        let cur = null;
+        secs.forEach((sec) => { if (sec.getBoundingClientRect().top <= innerHeight * 0.4) cur = sec.id; });
+        if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1].id;
+        current = cur;
+        mark();
+      };
+      addEventListener("scroll", () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      }, { passive: true });
+      update();
     };
     document.addEventListener("lrdl8:assembled", setupSpy, { once: true });
     setTimeout(setupSpy, 0);
