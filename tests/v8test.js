@@ -57,7 +57,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       moreHidden: bar.querySelector('.bar-more').hidden, menu: menu.children.length,
       group: !!grp, subLinks: sub?sub.querySelectorAll('a').length:null, nested: sub?sub.querySelectorAll('.bar-subgroup a').length:null })})()`));
   P('the bar holds every item when there is room', wide.top === 4 && wide.moreHidden === true && wide.menu === 0, wide);
-  P('a group carries its children in a submenu', wide.group === true && wide.subLinks === 5 && wide.nested === 2, { group: wide.group, subLinks: wide.subLinks, nested: wide.nested });
+  P('a group carries its children in a submenu', wide.group === true && wide.subLinks === 5 && wide.nested === 3, { group: wide.group, subLinks: wide.subLinks, nested: wide.nested });
 
   await size(320, 700);
   await sleep(600);
@@ -86,11 +86,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     await w(300);
     out.closed=!menu.matches(':popover-open');
     out.back=document.activeElement===more;
+    more.click(); await w(300);
+    document.body.click(); await w(300);
+    out.backOutside=document.activeElement===more && !menu.matches(':popover-open');
     return JSON.stringify(out)})()`));
   P('the bar dodges what does not fit into the menu', narrow.top < 4 && narrow.moreHidden === false && narrow.menu > 0 && narrow.fits === true, { top: narrow.top, menu: narrow.menu, fits: narrow.fits });
-  P('a dodged group keeps its nested group', narrow.nestedMenu === 2, { nestedMenu: narrow.nestedMenu });
+  P('a dodged group keeps its nested group', narrow.nestedMenu === 3, { nestedMenu: narrow.nestedMenu });
   P('the overflow is searchable', narrow.search === true && narrow.visible === 1 && narrow.before > 1, { search: narrow.search, visible: narrow.visible, before: narrow.before });
-  P('the menu is reachable by keyboard', narrow.first === narrow.labels[0] && narrow.second === narrow.labels[1] && narrow.closed === true && narrow.back === true, { first: narrow.first, second: narrow.second, closed: narrow.closed, back: narrow.back });
+  P('the menu is reachable by keyboard', narrow.first === narrow.labels[0] && narrow.second === narrow.labels[1] && narrow.closed === true && narrow.back === true && narrow.backOutside === true, { first: narrow.first, second: narrow.second, closed: narrow.closed, back: narrow.back, backOutside: narrow.backOutside });
 
   await size(1440, 1000);
   await sleep(600);

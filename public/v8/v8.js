@@ -42,6 +42,17 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  video: (o) => `<figure class="block-media"><video class="bm-video" controls playsinline preload="metadata"${o.poster ? ` poster="${v8esc(o.poster)}"` : ""} src="${v8esc(o.src || "/test/media/clip-1.mp4")}"></video>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
+  audio: (o) => `<audio controls preload="metadata" src="${v8esc(o.src || "/test/media/tone.wav")}" aria-label="${v8esc(o.label || "Audio")}"></audio>`,
+  embed: (o) => `<figure class="embed" style="--ar:${v8esc(o.ratio || "16 / 9")}"><iframe src="${v8esc(o.src || "about:blank")}" title="${v8esc(o.title || "Embedded content")}" loading="lazy"></iframe>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
+  lightbox: (o) => {
+    const id = "v8-lb-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" data-lb-open="${id}">${v8esc(o.text || "Open the photo")}</button>`
+      + `<dialog class="lb-dialog" id="${id}" aria-label="${v8esc(o.title || "The photo")}">`
+      + `<img class="lb-img" src="${v8esc(o.src || "/test/media/photo-1.png")}" alt="${v8esc(o.alt || o.caption || "")}" loading="lazy">`
+      + `<div class="lb-bar"><span>${v8esc(o.caption || "")}</span><button class="btn" type="button" data-lb-close>Close</button></div></dialog>`;
+  },
+  statband: (o) => `<div class="statband">${v8pairs(o.items || "").map(([n, l]) => `<div><b>${v8esc(n)}</b><span>${v8esc(l || "")}</span></div>`).join("")}</div>`,
   form: (o, body) => `<form class="block-form"${o.action ? ` action="${v8esc(o.action)}"` : ""} method="${v8esc(o.method || "get")}">${body || ""}</form>`,
   submit: (o) => `<button class="btn" type="submit">${v8esc(o.text || "Submit")}</button>`,
   textarea: (o) => `<label class="field"><span>${v8esc(o.label || "Message")}</span><textarea rows="${Number(o.rows) || 4}" name="${v8esc(o.name || "")}" placeholder="${v8esc(o.placeholder || "")}">${v8esc(o.value || "")}</textarea></label>`,
@@ -121,6 +132,19 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-lb-open]").forEach((b) => {
+    if (b.__lb) return;
+    b.__lb = true;
+    b.addEventListener("click", () => {
+      const d = document.getElementById(b.getAttribute("data-lb-open"));
+      if (d && d.showModal) d.showModal();
+    });
+  });
+  root.querySelectorAll("[data-lb-close]").forEach((b) => {
+    if (b.__lb) return;
+    b.__lb = true;
+    b.addEventListener("click", () => { const d = b.closest("dialog"); if (d) d.close(); });
   });
   document.dispatchEvent(new CustomEvent("lrdl8:assembled"));
   // the toc reads the page it ended up in
@@ -333,7 +357,13 @@ class LrdlBar extends HTMLElement {
     setTimeout(setupSpy, 0);
     menu.addEventListener("toggle", (e) => {
       more.setAttribute("aria-expanded", String(e.newState === "open"));
-      if (e.newState === "open") { const first = menu.querySelector("a"); if (first) first.focus(); }
+      if (e.newState === "open") {
+        const first = menu.querySelector("a");
+        if (first) first.focus();
+      } else if (!picked && menu.contains(document.activeElement)) {
+        more.focus(); // closing without a pick gives the focus back
+      }
+      picked = false;
     });
     menu.addEventListener("keydown", (e) => {
       const items = [...menu.querySelectorAll("a")].filter((a) => !a.hidden);
@@ -342,7 +372,12 @@ class LrdlBar extends HTMLElement {
       else if (e.key === "ArrowUp") { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
       else if (e.key === "Escape") { e.preventDefault(); if (menu.hidePopover) menu.hidePopover(); more.focus(); }
     });
-    menu.addEventListener("click", (e) => { if (e.target.closest("a") && menu.hidePopover) menu.hidePopover(); });
+    let picked = false;
+    menu.addEventListener("click", (e) => {
+      if (!e.target.closest("a") || !menu.hidePopover) return;
+      picked = true; // a chosen link takes the focus with it
+      menu.hidePopover();
+    });
   }
 }
 
