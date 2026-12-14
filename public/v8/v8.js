@@ -110,6 +110,7 @@ const assemble = (root = document) => {
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
   });
+  document.dispatchEvent(new CustomEvent("lrdl8:assembled"));
   // the toc reads the page it ended up in
   root.querySelectorAll("[data-toc]").forEach((nav) => {
     if (nav.__toc) return;
@@ -263,21 +264,25 @@ class LrdlBar extends HTMLElement {
     addEventListener("load", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     fit();
-    if ("IntersectionObserver" in window) {
+    // the page may still be assembling (its sections are blocks): watch after
+    const setupSpy = () => {
+      if (this.__io || !("IntersectionObserver" in window)) return;
       const watched = new Map();
       all.forEach((it) => {
         const id = (it.href || "").replace(/^#/, "");
         const sec = id && document.getElementById(id);
         if (sec) watched.set(sec, it.href);
       });
-      if (watched.size) {
-        const io = new IntersectionObserver((es) => es.forEach((e) => {
-          if (e.isIntersecting) { current = e.target.id; mark(); }
-          else if (current === e.target.id) { current = null; mark(); }
-        }), { rootMargin: "-25% 0px -65% 0px" });
-        watched.forEach((_h, sec) => io.observe(sec));
-      }
-    }
+      if (!watched.size) return;
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { current = e.target.id; mark(); }
+        else if (current === e.target.id) { current = null; mark(); }
+      }), { rootMargin: "-25% 0px -65% 0px" });
+      watched.forEach((_h, sec) => io.observe(sec));
+      this.__io = io; // an unreferenced observer can be collected
+    };
+    document.addEventListener("lrdl8:assembled", setupSpy, { once: true });
+    setTimeout(setupSpy, 0);
     menu.addEventListener("toggle", (e) => {
       more.setAttribute("aria-expanded", String(e.newState === "open"));
       if (e.newState === "open") { const first = menu.querySelector("a"); if (first) first.focus(); }
