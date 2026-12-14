@@ -84,6 +84,10 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     out.visible=search?[].filter.call(list.querySelectorAll('a'),function(a){return !a.hidden}).length:null;
     if(search){ search.value='zzzz'; search.dispatchEvent(new Event('input',{bubbles:true})); await w(80); }
     out.empty=search?!!list.querySelector('.bar-menu-empty'):null;
+    if(search){ search.value='a'; search.dispatchEvent(new Event('input',{bubbles:true})); await w(60); }
+    window.dispatchEvent(new Event('resize')); await w(180);
+    var after=menu.querySelector('[data-menu-search]');
+    out.kept=after?after.value:null;
     menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
     await w(300);
     out.closed=!menu.matches(':popover-open');
@@ -103,7 +107,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     return JSON.stringify(out)})()`));
   P('the bar dodges what does not fit into the menu', narrow.top < 4 && narrow.moreHidden === false && narrow.menu > 0 && narrow.fits === true, { top: narrow.top, menu: narrow.menu, fits: narrow.fits });
   P('a dodged group keeps its nested group', narrow.nestedMenu === 3, { nestedMenu: narrow.nestedMenu });
-  P('the overflow is searchable', narrow.search === true && narrow.visible === 1 && narrow.before > 1 && narrow.empty === true, { search: narrow.search, visible: narrow.visible, before: narrow.before, empty: narrow.empty });
+  P('the overflow is searchable', narrow.search === true && narrow.visible === 1 && narrow.before > 1 && narrow.empty === true && narrow.kept === 'a', { search: narrow.search, visible: narrow.visible, before: narrow.before, empty: narrow.empty, kept: narrow.kept });
   P('the menu is reachable by keyboard', narrow.first === narrow.labels[0] && narrow.second === narrow.labels[1] && narrow.closed === true && narrow.back === true && narrow.backOutside === true && /^More links \(\d+\)$/.test(narrow.count) && narrow.keptOpen === true && narrow.hidAfter === true, { first: narrow.first, second: narrow.second, closed: narrow.closed, back: narrow.back, backOutside: narrow.backOutside, count: narrow.count, keptOpen: narrow.keptOpen, hidAfter: narrow.hidAfter });
 
   await size(1440, 1000);

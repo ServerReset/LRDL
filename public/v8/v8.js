@@ -42,6 +42,15 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  row: (o) => `<div class="row-item">${o.icon ? `<span class="row-ico" aria-hidden="true">${v8esc(o.icon)}</span>` : ""}<div><b>${v8esc(o.label || "")}</b>${o.sub ? `<small>${v8esc(o.sub)}</small>` : ""}</div>${o.trail ? `<span class="row-trail">${v8esc(o.trail)}</span>` : ""}</div>`,
+  "link-row": (o) => `<a class="link-row" href="${v8esc(o.href || "#")}"><span>${v8esc(o.text || "A link")}</span><i aria-hidden="true">→</i></a>`,
+  notice: (o) => `<div class="notice" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  price: (o) => `<div class="price-line"><b>${v8esc(o.value || "")}</b><small>${v8esc(o.per || "")}</small>${o.note ? `<span>${v8esc(o.note)}</span>` : ""}</div>`,
+  "progress-ring": (o) => {
+    const pc = Math.max(0, Math.min(100, Number(o.value) || 0));
+    const size = Number(o.size) || 72;
+    return `<div class="progress-ring" role="img" aria-label="${v8esc(o.label || "Progress")}: ${pc}%" style="--size:${size}px"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="fg" cx="18" cy="18" r="15.5" stroke-dasharray="${(pc * 0.974).toFixed(1)} 100"/></svg><b>${pc}%</b></div>`;
+  },
   post: (o) => `<article class="post-card">${o.kicker ? `<span class="kicker">${v8esc(o.kicker)}</span>` : ""}<h3 class="h3">${v8esc(o.title || "")}</h3><p class="text">${v8esc(o.text || "")}</p><small>${v8esc(o.meta || "")}</small></article>`,
   changelog: (o) => `<ol class="changelog">${v8pairs(o.items || "").map(([v2, d]) => `<li><b>${v8esc(v2)}</b><span>${v8esc(d)}</span></li>`).join("")}</ol>`,
   "section-head": (o) => `<header class="section-head">${o.kicker ? `<span class="kicker">${v8esc(o.kicker)}</span>` : ""}<h2 class="h2">${v8esc(o.title || "")}</h2>${o.lead ? `<p class="lead">${v8esc(o.lead)}</p>` : ""}</header>`,
@@ -524,6 +533,9 @@ class LrdlBar extends HTMLElement {
     };
     let last = -1;
     const fit = () => {
+      // a rebuild must not lose what you were searching for
+      const oldSearch = menuList.querySelector("[data-menu-search]");
+      const keep = oldSearch ? { q: oldSearch.value, on: document.activeElement === oldSearch } : null;
       all.forEach((it) => {
         if (!it.el.isConnected) links.appendChild(it.el);
         if (it.sub && !it.sub.isConnected) bar.appendChild(it.sub);
@@ -570,6 +582,11 @@ class LrdlBar extends HTMLElement {
               + renderSub(it.children) + `</div>`
             : `<a role="menuitem" href="${v8esc(it.href || "#")}">${v8esc(it.label)}</a>`).join("");
         const search = menuList.querySelector("[data-menu-search]");
+        if (search && keep && keep.q) {
+          search.value = keep.q;
+          search.dispatchEvent(new Event("input"));
+          if (keep.on) search.focus();
+        }
         if (search) search.addEventListener("input", () => {
           const q = search.value.trim().toLowerCase();
           menuList.querySelectorAll("a").forEach((a) => { a.hidden = !!q && !a.textContent.toLowerCase().includes(q); });
