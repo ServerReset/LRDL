@@ -411,6 +411,7 @@ class LrdlBar extends HTMLElement {
     const menuId = "v8-more-" + Math.random().toString(36).slice(2, 7);
     this.innerHTML = `<nav class="bar" data-bar aria-label="${v8esc(this.getAttribute("label") || "Site")}">`
       + `${brand ? `<a class="bar-brand" href="#top">${v8esc(brand)}</a>` : ""}`
+      + `<span class="bar-progress" aria-hidden="true"></span>`
       + `<div class="bar-links" data-links></div>`
       + `<button class="bar-more" type="button" data-more popovertarget="${menuId}" aria-haspopup="menu" aria-expanded="false" aria-label="More links" hidden>•••</button>`
       + `<div class="bar-menu" id="${menuId}" data-menu popover aria-label="More links"><div class="bar-menu-list" data-menu-list role="menu" aria-label="More links"></div></div>`
@@ -542,6 +543,18 @@ class LrdlBar extends HTMLElement {
       }
       last = n;
     };
+    // reading progress, and the bar steps aside while you read down
+    let lastY = scrollY;
+    addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.setProperty("--read", (max > 0 ? Math.max(0, Math.min(100, scrollY / max * 100)) : 0).toFixed(1) + "%");
+      const y = scrollY, dy = y - lastY;
+      lastY = y;
+      if (menu.matches(":popover-open") || bar.matches(":hover") || bar.contains(document.activeElement)) return;
+      if (y < 120) bar.removeAttribute("data-hidden");
+      else if (dy > 12) bar.setAttribute("data-hidden", "");
+      else if (dy < -12) bar.removeAttribute("data-hidden");
+    }, { passive: true });
     addEventListener("resize", fit, { passive: true });
     addEventListener("load", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

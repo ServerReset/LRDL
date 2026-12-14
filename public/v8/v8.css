@@ -510,3 +510,10 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .rating-input label input:checked + span[aria-hidden],
 .rating-input label:has(~ label input:checked) span[aria-hidden] { color: var(--sun); }
 .rating-input input:focus-visible + span[aria-hidden] { box-shadow: var(--focus-ring); border-radius: 4px; }
+
+/* the bar's reading progress, and its step-aside */
+.bar { transition: translate 320ms var(--spring), background 200ms var(--ease); }
+.bar[data-hidden] { translate: -50% calc(100% + 26px); }
+.bar-progress { position: absolute; left: 12px; right: 12px; bottom: 1px; height: 3px; border-radius: var(--pill); overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.bar-progress::after { content: ""; display: block; height: 100%; width: var(--read, 0%); background: var(--accent); border-radius: inherit; transition: width 90ms linear; }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } .bar-progress::after { transition: none; } }

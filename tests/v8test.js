@@ -105,6 +105,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       moreHidden: bar.querySelector('.bar-more').hidden, menu: document.querySelector('[data-menu-list]').children.length })})()`));
   P('widening brings every item back', back.top === 4 && back.moreHidden === true && back.menu === 0, back);
 
+  // the bar's progress and its step-aside
+  const barScroll = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    if(document.activeElement) document.activeElement.blur();
+    var bar=document.querySelector('.bar');
+    window.scrollTo(0,100); await w(350);
+    window.scrollTo(0, Math.round((document.documentElement.scrollHeight-innerHeight)*0.5)); await w(450);
+    var mid=parseFloat(bar.style.getPropertyValue('--read'));
+    var hidden=bar.hasAttribute('data-hidden');
+    window.scrollTo(0,0); await w(450);
+    return JSON.stringify({mid:mid, hidden:hidden, shown:!bar.hasAttribute('data-hidden')})})()`));
+  P('the bar shows progress and steps aside', barScroll.mid > 40 && barScroll.mid < 60 && barScroll.hidden === true && barScroll.shown === true, barScroll);
+
   // the bar marks the section you are reading
   const spy = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var sec=document.getElementById('bar'); var box=sec.querySelector('.section')||sec;
