@@ -91,11 +91,16 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     more.click(); await w(300);
     menu.hidePopover(); await w(300);
     out.backOutside=document.activeElement===more && !menu.matches(':popover-open');
+    out.count=more.getAttribute('aria-label');
+    more.click(); await w(300);
+    window.scrollTo(0, 500); await w(450);
+    out.hiddenMenu=!menu.matches(':popover-open');
+    window.scrollTo(0, 0); await w(450);
     return JSON.stringify(out)})()`));
   P('the bar dodges what does not fit into the menu', narrow.top < 4 && narrow.moreHidden === false && narrow.menu > 0 && narrow.fits === true, { top: narrow.top, menu: narrow.menu, fits: narrow.fits });
   P('a dodged group keeps its nested group', narrow.nestedMenu === 3, { nestedMenu: narrow.nestedMenu });
   P('the overflow is searchable', narrow.search === true && narrow.visible === 1 && narrow.before > 1 && narrow.empty === true, { search: narrow.search, visible: narrow.visible, before: narrow.before, empty: narrow.empty });
-  P('the menu is reachable by keyboard', narrow.first === narrow.labels[0] && narrow.second === narrow.labels[1] && narrow.closed === true && narrow.back === true && narrow.backOutside === true, { first: narrow.first, second: narrow.second, closed: narrow.closed, back: narrow.back, backOutside: narrow.backOutside });
+  P('the menu is reachable by keyboard', narrow.first === narrow.labels[0] && narrow.second === narrow.labels[1] && narrow.closed === true && narrow.back === true && narrow.backOutside === true && /^More links \(\d+\)$/.test(narrow.count) && narrow.hiddenMenu === true, { first: narrow.first, second: narrow.second, closed: narrow.closed, back: narrow.back, backOutside: narrow.backOutside, count: narrow.count, hiddenMenu: narrow.hiddenMenu });
 
   await size(1440, 1000);
   await sleep(600);

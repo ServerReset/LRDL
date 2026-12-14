@@ -550,6 +550,7 @@ class LrdlBar extends HTMLElement {
           if (Math.abs(dx) > 1) c.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.25,1)" });
         });
       }
+      more.setAttribute("aria-label", n ? `More links (${n})` : "More links");
       if (n) {
         const dodged = all.slice(all.length - n);
         const entries = dodged.reduce((acc, it) => acc + 1 + it.children.length, 0);
@@ -593,8 +594,10 @@ class LrdlBar extends HTMLElement {
       lastY = y;
       if (menu.matches(":popover-open") || bar.matches(":hover") || bar.contains(document.activeElement)) return;
       if (y < 120) bar.removeAttribute("data-hidden");
-      else if (dy > 12) bar.setAttribute("data-hidden", "");
-      else if (dy < -12) bar.removeAttribute("data-hidden");
+      else if (dy > 12) {
+        bar.setAttribute("data-hidden", "");
+        bar.querySelectorAll("[popover]:popover-open").forEach((pp) => { try { pp.hidePopover(); } catch (_) {} });
+      } else if (dy < -12) bar.removeAttribute("data-hidden");
     }, { passive: true });
     addEventListener("resize", fit, { passive: true });
     addEventListener("load", fit);

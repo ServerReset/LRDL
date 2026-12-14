@@ -621,5 +621,5 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .chat { display: grid; gap: 8px; max-width: 520px; }
 .bubble { display: grid; gap: 1px; padding: 8px 12px; border-radius: 14px; justify-self: start; max-width: 80%; background: color-mix(in srgb, var(--ink) 7%, var(--raised)); }
 .bubble[data-who="me"] { justify-self: end; background: color-mix(in srgb, var(--mint) 40%, var(--raised)); }
-.bubble b { font: 800 10px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.bubble b { font: 800 10px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); }
 .bubble span { font-size: 13.5px; line-height: 1.45; }
