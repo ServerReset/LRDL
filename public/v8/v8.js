@@ -42,6 +42,18 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  form: (o, body) => `<form class="block-form"${o.action ? ` action="${v8esc(o.action)}"` : ""} method="${v8esc(o.method || "get")}">${body || ""}</form>`,
+  submit: (o) => `<button class="btn" type="submit">${v8esc(o.text || "Submit")}</button>`,
+  textarea: (o) => `<label class="field"><span>${v8esc(o.label || "Message")}</span><textarea rows="${Number(o.rows) || 4}" name="${v8esc(o.name || "")}" placeholder="${v8esc(o.placeholder || "")}">${v8esc(o.value || "")}</textarea></label>`,
+  select: (o) => `<label class="field"><span>${v8esc(o.label || "Choose")}</span><select class="input" name="${v8esc(o.name || "")}">${v8pairs(o.options || "").map(([l, v2]) => `<option value="${v8esc(v2 || l)}">${v8esc(l)}</option>`).join("")}</select></label>`,
+  switch: (o) => `<label class="switch-row"><input type="checkbox" role="switch"${o.checked !== undefined ? " checked" : ""}><span>${v8esc(o.label || "")}</span></label>`,
+  radio: (o) => `<div class="radio-group" role="radiogroup" aria-label="${v8esc(o.label || "Choose one")}">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i2) => `<label class="check-row"><input type="radio" name="${v8esc(o.name || "r")}"${i2 === 0 ? " checked" : ""}><span>${v8esc(x)}</span></label>`).join("")}</div>`,
+  slider: (o) => `<label class="field"><span>${v8esc(o.label || "Value")}</span><input class="slider" type="range" min="${Number(o.min) || 0}" max="${Number(o.max) || 100}" value="${Number(o.value) || 50}" name="${v8esc(o.name || "")}"></label>`,
+  spinner: (o) => `<span class="spinner" role="status">${v8esc(o.text || "Loading…")}</span>`,
+  skeleton: (o) => `<span class="skeleton" style="--w:${v8esc(o.width || "60%")};--h:${v8esc(o.height || "14px")}" aria-hidden="true"></span>`,
+  empty: (o) => `<div class="block-empty"><span class="be-mark" aria-hidden="true">${v8esc(o.mark || "∅")}</span><b>${v8esc(o.title || "Nothing here")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}</div>`,
+  kpi: (o) => `<div class="kpi"><small>${v8esc(o.label || "")}</small><b>${v8esc(o.value || "")}</b>${o.note ? `<span>${v8esc(o.note)}</span>` : ""}</div>`,
+  banner: (o) => `<div class="banner" role="status"><span>${v8esc(o.text || "")}</span>${o.action ? `<a class="banner-act" href="${v8esc(o.href || "#")}">${v8esc(o.action)}</a>` : ""}</div>`,
   heading: (o) => {
     const h = Math.min(6, Math.max(1, Number(o.level) || 2));
     return `<h${h} class="h${h === 1 ? "1" : h === 2 ? "2" : "3"}">${v8esc(o.text || "")}</h${h}>`;
@@ -123,6 +135,18 @@ const assemble = (root = document) => {
       li.innerHTML = `<a href="#${v8esc(sec.id)}">${v8esc(sec.getAttribute("data-title") || (h ? h.textContent.trim() : sec.id))}</a>`;
       ol.appendChild(li);
     });
+    if ("IntersectionObserver" in window) {
+      const linksTo = new Map();
+      ol.querySelectorAll("a").forEach((a) => linksTo.set(a.getAttribute("href").slice(1), a));
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        const a = linksTo.get(e.target.id);
+        if (!a) return;
+        if (e.isIntersecting) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      }), { rootMargin: "-25% 0px -65% 0px" });
+      linksTo.forEach((_a, id) => { const sec = document.getElementById(id); if (sec) io.observe(sec); });
+      nav.__io = io;
+    }
   });
 };
 

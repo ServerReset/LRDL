@@ -111,14 +111,19 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await size(1440, 1000);
   await send('Page.navigate', { url: URL.replace(/\/v8\/$/, '/v8/all/') });
   await sleep(3500);
-  const cat = JSON.parse(await ev(`(function(){
+  const cat = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var n=Object.keys(LRDL8.blocks).length;
     var items=document.querySelectorAll('#cat .cat-item').length;
     var toc=document.querySelector('[data-toc]').querySelectorAll('a').length;
     var secs=document.querySelectorAll('main section[id]').length;
-    return JSON.stringify({n:n, items:items, toc:toc, secs:secs, tocItems:[].map.call(document.querySelectorAll('[data-toc] a'),function(a){return a.textContent})})})()`));
+    var about=document.getElementById('about');
+    window.scrollTo(0, about.getBoundingClientRect().top+scrollY-innerHeight*0.3); await w(700);
+    var marked=[].filter.call(document.querySelectorAll('[data-toc] a'),function(a){return a.getAttribute('aria-current')==='page'}).map(function(a){return a.textContent});
+    window.scrollTo(0,0); await w(400);
+    return JSON.stringify({n:n, items:items, toc:toc, secs:secs, marked:marked})})()`));
   P('the catalog renders every block once', cat.items === cat.n && cat.n >= 31, { blocks: cat.n, items: cat.items });
-  P('the toc reads the page it is on', cat.toc === cat.secs && cat.secs >= 2, { toc: cat.toc, secs: cat.secs, items: cat.tocItems });
+  P('the toc reads the page it is on', cat.toc === cat.secs && cat.secs >= 2, { toc: cat.toc, secs: cat.secs });
+  P('the toc marks the section you are reading', cat.marked.indexOf('About the catalog') >= 0, cat.marked);
 
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);
