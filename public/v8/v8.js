@@ -42,6 +42,15 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  feature: (o) => `<div class="feature"><span class="feature-ico" aria-hidden="true">${v8esc(o.icon || "✦")}</span><b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}</div>`,
+  metric: (o) => `<div class="metric"><small>${v8esc(o.label || "")}</small><b>${v8esc(o.value || "")}</b>${o.delta ? `<span class="delta" data-dir="${v8esc(o.dir || "up")}">${o.dir === "down" ? "↓" : "↑"} ${v8esc(o.delta)}</span>` : ""}</div>`,
+  progresslist: (o) => `<div class="progresslist">${v8pairs(o.items || "").map(([l, v2]) => {
+    const pc = Math.max(0, Math.min(100, Number(v2) || 0));
+    return `<div><span>${v8esc(l)}</span><div class="progress"><span style="--v:${pc}%"></span></div><b>${pc}%</b></div>`;
+  }).join("")}</div>`,
+  legend: (o) => `<div class="legend">${v8pairs(o.items || "").map(([l, c]) => `<span><i style="--c:${v8esc(c || "var(--mint)")}" aria-hidden="true"></i>${v8esc(l)}</span>`).join("")}</div>`,
+  comment: (o) => `<div class="comment"><span class="avatar" aria-hidden="true">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${v8esc(o.name || "")}</b><p>${v8esc(o.text || "")}</p><small>${v8esc(o.when || "")}</small></div></div>`,
+  chat: (o) => `<div class="chat">${v8pairs(o.items || "").map(([who, msg]) => `<div class="bubble" data-who="${v8esc(who.toLowerCase() === "me" ? "me" : "them")}"><b>${v8esc(who)}</b><span>${v8esc(msg)}</span></div>`).join("")}</div>`,
   tooltip: (o) => `<span class="tip" tabindex="0" data-tip="${v8esc(o.tip || "The tip.")}">${v8esc(o.text || "Hover me")}</span>`,
   segmented: (o) => {
     const id = "v8-seg-" + Math.random().toString(36).slice(2, 7);
