@@ -267,3 +267,21 @@ lrdl-bar { display: contents; }
 .block-toc a { color: var(--ink); text-decoration: none; }
 .block-toc a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .block-toc a[aria-current="page"] { font-weight: 800; }
+
+/* ══ the third block batch ════════════════════════════════════════════ */
+.rating { display: inline-flex; gap: 2px; font-size: 20px; color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.rating .on { color: var(--sun); }
+.meter-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; font: 600 12.5px/1.2 var(--sans); }
+.meter-row b { font: 800 11.5px/1 var(--mono); }
+.block-columns { columns: 2 16em; column-gap: var(--s5); font-size: 14.5px; line-height: 1.6; }
+.block-columns p { margin: 0 0 1em; }
+.block-aside { padding: var(--s4); border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--sun) 12%, transparent); border-radius: 0 var(--r1) var(--r1) 0; font-size: 13.5px; }
+.block-aside b { display: block; margin-bottom: 4px; font: 800 13px/1.2 var(--sans); }
+.block-aside p { margin: 0; color: var(--ink-soft); }
+.block-actions { justify-content: flex-end; }
+.bm-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: var(--line) solid var(--ink); border-radius: var(--r2); }
+mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: inherit; padding: 0 3px; border-radius: 3px; }
+
+/* the bar marks where you are */
+.bar-links a[aria-current="page"],
+.bar-menu a[aria-current="page"] { background: var(--ink); color: var(--paper); }

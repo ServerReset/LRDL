@@ -97,6 +97,16 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       moreHidden: bar.querySelector('.bar-more').hidden, menu: document.querySelector('[data-menu-list]').children.length })})()`));
   P('widening brings every item back', back.top === 4 && back.moreHidden === true && back.menu === 0, back);
 
+  // the bar marks the section you are reading
+  const spy = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var sec=document.getElementById('bar'); var box=sec.querySelector('.section')||sec;
+    window.scrollTo(0, box.getBoundingClientRect().top+scrollY-innerHeight*0.3); await w(700);
+    var on=[].filter.call(document.querySelectorAll('.bar-links a'),function(a){return a.getAttribute('aria-current')==='page'}).map(function(a){return a.textContent});
+    window.scrollTo(0,0); await w(700);
+    var off=[].filter.call(document.querySelectorAll('.bar-links a'),function(a){return a.getAttribute('aria-current')==='page'}).length;
+    return JSON.stringify({on:on, off:off})})()`));
+  P('the bar marks the section you are reading', spy.on.join() === 'The bar' && spy.off === 0, spy);
+
   // ── the catalog page: every block once, and a toc that reads the page ──
   await size(1440, 1000);
   await send('Page.navigate', { url: URL.replace(/\/v8\/$/, '/v8/all/') });

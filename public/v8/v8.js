@@ -42,6 +42,25 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  heading: (o) => {
+    const h = Math.min(6, Math.max(1, Number(o.level) || 2));
+    return `<h${h} class="h${h === 1 ? "1" : h === 2 ? "2" : "3"}">${v8esc(o.text || "")}</h${h}>`;
+  },
+  divider: (o) => `<div class="divider" role="separator">${o.label ? `<span>${v8esc(o.label)}</span>` : ""}</div>`,
+  chips: (o) => `<div class="cluster">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<span class="tag">${v8esc(x)}</span>`).join("")}</div>`,
+  rating: (o) => {
+    const v = Math.max(0, Math.min(5, Number(o.value) || 0));
+    return `<span class="rating" role="img" aria-label="${v} of 5">${[1, 2, 3, 4, 5].map((n) => `<span${n <= v ? ' class="on"' : ""}>★</span>`).join("")}</span>`;
+  },
+  meter: (o) => {
+    const v = Math.max(0, Math.min(100, Number(o.value) || 0));
+    return `<div class="meter-row"><span>${v8esc(o.label || "")}</span><div class="progress"><span style="--v:${v}%"></span></div><b>${v}%</b></div>`;
+  },
+  columns: (o, body) => `<div class="block-columns">${body || `<p>${v8esc(o.text || "")}</p>`}</div>`,
+  aside: (o, body) => `<div class="block-aside" role="note"><b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : body || ""}</div>`,
+  mark: (o) => `<p class="text"><mark>${v8esc(o.text || "")}</mark></p>`,
+  actions: (o, body) => `<div class="cluster block-actions">${body || ""}</div>`,
+  picture: (o) => `<figure class="block-media"><img class="bm-img" src="${v8esc(o.src || "/test/media/photo-1.png")}" alt="${v8esc(o.alt || "")}" loading="lazy">${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
   toc: (o) => `<nav class="block-toc" data-toc aria-label="${v8esc(o.label || "On this page")}"><h3 class="h3">${v8esc(o.label || "On this page")}</h3><ol></ol></nav>`,
   breadcrumb: (o) => `<nav class="crumbs" aria-label="Breadcrumb">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i2, all) => i2 === all.length - 1 ? `<span aria-current="page">${v8esc(x)}</span>` : `<a href="#">${v8esc(x)}</a><i aria-hidden="true">/</i>`).join("")}</nav>`,
 };
@@ -165,6 +184,19 @@ class LrdlBar extends HTMLElement {
       it.sub = sub;
     });
     const all = this.__items;
+    // the link for the section you are reading
+    let current = null;
+    const mark = () => {
+      all.forEach((it) => {
+        if (!it.el) return;
+        if (it.href === "#" + current) it.el.setAttribute("aria-current", "page");
+        else it.el.removeAttribute("aria-current");
+      });
+      menuList.querySelectorAll("a").forEach((a) => {
+        if (a.getAttribute("href") === "#" + current) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+    };
     let last = -1;
     const fit = () => {
       all.forEach((it) => {
@@ -220,6 +252,7 @@ class LrdlBar extends HTMLElement {
           });
         });
       } else more.hidden = true;
+      mark();
       if (n !== last && last >= 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         bar.animate([{ scale: "0.98" }, { scale: "1" }], { duration: 220, easing: "ease-out" });
         try { if (navigator.vibrate) navigator.vibrate(4); } catch (_) {}
@@ -230,6 +263,21 @@ class LrdlBar extends HTMLElement {
     addEventListener("load", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     fit();
+    if ("IntersectionObserver" in window) {
+      const watched = new Map();
+      all.forEach((it) => {
+        const id = (it.href || "").replace(/^#/, "");
+        const sec = id && document.getElementById(id);
+        if (sec) watched.set(sec, it.href);
+      });
+      if (watched.size) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+          if (e.isIntersecting) { current = e.target.id; mark(); }
+          else if (current === e.target.id) { current = null; mark(); }
+        }), { rootMargin: "-25% 0px -65% 0px" });
+        watched.forEach((_h, sec) => io.observe(sec));
+      }
+    }
     menu.addEventListener("toggle", (e) => {
       more.setAttribute("aria-expanded", String(e.newState === "open"));
       if (e.newState === "open") { const first = menu.querySelector("a"); if (first) first.focus(); }
