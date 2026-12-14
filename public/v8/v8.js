@@ -42,6 +42,11 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  pad: (o) => `<div style="height:${v8esc(o.size || "24px")}" aria-hidden="true"></div>`,
+  imposter: (o, body) => `<div class="op-imposter">${body || ""}</div>`,
+  cover: (o, body) => `<div class="op-cover" style="--min:${v8esc(o.min || "60vh")}">${body || ""}</div>`,
+  flow: (o, body) => `<div class="op-flow" style="--gap:${v8esc(o.gap || "var(--s4)")}">${body || ""}</div>`,
+  switcher: (o, body) => `<div class="op-switcher" style="--each:${v8esc(o.each || "280px")}">${body || ""}</div>`,
   faq: (o) => `<div class="block-accordion">${v8pairs(o.items || "").map(([q, r]) => `<details class="fold"><summary>${v8esc(q)}</summary><div class="fold-body"><p>${v8esc(r || "")}</p></div></details>`).join("")}</div>`,
   "hero-media": (o) => `<header class="hero-media"><div><span class="kicker">${v8esc(o.kicker || "")}</span><h1 class="h1 display">${v8esc(o.title || "")}</h1><p class="lead">${v8esc(o.lead || "")}</p></div><div class="hm-figure" style="--tint:${v8esc(o.tint || "var(--sky)")}" aria-hidden="true">${v8esc(o.mark || "✦")}</div></header>`,
   "footer-cols": (o) => `<footer class="footer-cols">${v8pairs(o.items || "").map(([t, l]) => `<div><b>${v8esc(t)}</b>${String(l || "").split(",").filter(Boolean).map((x) => `<a href="#">${v8esc(x)}</a>`).join("")}</div>`).join("")}</footer>`,
@@ -540,6 +545,8 @@ class LrdlBar extends HTMLElement {
     };
     let last = -1;
     const fit = () => {
+      // a submenu whose trigger is about to move must not be left open
+      bar.querySelectorAll(".bar-submenu:popover-open").forEach((pp) => { try { pp.hidePopover(); } catch (_) {} });
       // a rebuild must not lose what you were searching for
       const oldSearch = menuList.querySelector("[data-menu-search]");
       const keep = oldSearch ? { q: oldSearch.value, on: document.activeElement === oldSearch } : null;

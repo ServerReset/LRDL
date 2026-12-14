@@ -55,11 +55,24 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var sub=grp?document.getElementById(grp.getAttribute('popovertarget')):null;
     if(grp){ grp.click(); await w(200); }
     var expanded=grp?grp.getAttribute('aria-expanded'):null;
+    if(grp && sub.matches(':popover-open')) grp.click();
     return JSON.stringify({ top: bar.querySelectorAll('.bar-links > *').length,
       moreHidden: bar.querySelector('.bar-more').hidden, menu: menu.children.length,
       group: !!grp, subLinks: sub?sub.querySelectorAll('a').length:null, nested: sub?sub.querySelectorAll('.bar-subgroup a').length:null, expanded:expanded })})()`));
   P('the bar holds every item when there is room', wide.top === 4 && wide.moreHidden === true && wide.menu === 0, wide);
   P('a group carries its children in a submenu', wide.group === true && wide.subLinks === 5 && wide.nested === 3 && wide.expanded === 'true', { group: wide.group, subLinks: wide.subLinks, nested: wide.nested, expanded: wide.expanded });
+
+  // a submenu closes when the bar rebuilds
+  const subClose = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var grp=document.querySelector('.bar-group');
+    var sub=document.getElementById(grp.getAttribute('popovertarget'));
+    if(sub.matches(':popover-open')) grp.click();
+    await w(150);
+    grp.click(); await w(250);
+    var open=sub.matches(':popover-open');
+    window.dispatchEvent(new Event('resize')); await w(250);
+    return JSON.stringify({open:open, after:sub.matches(':popover-open')})})()`));
+  P('a rebuilding bar closes an open submenu', subClose.open === true && subClose.after === false, subClose);
 
   await size(320, 700);
   await sleep(600);
