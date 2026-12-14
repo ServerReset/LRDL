@@ -1,4 +1,5 @@
-/* LRDL v7 - the glass dock. Page styles come from v6; this file is the dock. */
+/* LRDL v7 - the glass dock. Page styles come from v6; this file is the dock.
+   One element, two states: a pill and a card, and the morph between them. */
 
 lrdl-dock { display: contents; }
 
@@ -6,12 +7,12 @@ lrdl-dock { display: contents; }
   position: fixed;
   z-index: 70;
   display: flex;
-  align-items: center;
-  gap: 3px;
+  gap: 4px;
   padding: 6px;
   width: max-content;
   height: max-content;
-  border-radius: 999px;
+  max-width: calc(100vw - 16px);
+  border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
   background: color-mix(in srgb, var(--raised) 52%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
@@ -22,17 +23,29 @@ lrdl-dock { display: contents; }
   transition:
     background 200ms var(--ease),
     box-shadow 200ms var(--ease),
-    translate 320ms var(--spring),
-    opacity 320ms var(--ease),
-    scale 320ms var(--spring);
+    border-radius 260ms var(--ease);
   touch-action: none;
+  overflow: hidden;
 }
-.dock[data-edge="bottom"] { left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; }
-.dock[data-edge="top"] { left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); translate: -50% 0; }
-.dock[data-edge="left"] { top: 50%; left: calc(14px + env(safe-area-inset-left, 0px)); translate: 0 -50%; flex-direction: column; }
-.dock[data-edge="right"] { top: 50%; right: calc(14px + env(safe-area-inset-right, 0px)); translate: 0 -50%; flex-direction: column; }
 
-/* in hand: it lifts, the glass thins, and it follows the pointer */
+/* the pill sits nearest the edge; the card extends away from it */
+.dock[data-edge="bottom"] { left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; flex-direction: column; justify-content: flex-end; }
+.dock[data-edge="top"]    { left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); translate: -50% 0; flex-direction: column-reverse; justify-content: flex-start; }
+.dock[data-edge="left"]   { top: 50%; left: calc(14px + env(safe-area-inset-left, 0px)); translate: 0 -50%; flex-direction: row-reverse; justify-content: flex-start; }
+.dock[data-edge="right"]  { top: 50%; right: calc(14px + env(safe-area-inset-right, 0px)); translate: 0 -50%; flex-direction: row; justify-content: flex-start; }
+
+/* the open state: the same element, grown */
+.dock[data-view] {
+  border-radius: 26px;
+  width: min(920px, calc(100vw - 16px));
+  height: min(78vh, 720px);
+  background: color-mix(in srgb, var(--raised) 74%, transparent);
+  box-shadow:
+    0 30px 80px -30px color-mix(in srgb, var(--ink) 60%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent);
+}
+
+/* in hand: it lifts and follows the pointer */
 .dock.is-dragging {
   transition: none;
   background: color-mix(in srgb, var(--raised) 82%, transparent);
@@ -40,6 +53,17 @@ lrdl-dock { display: contents; }
   z-index: 72;
   cursor: grabbing;
 }
+
+/* the pill: the controls */
+.dock-pill {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: center;
+}
+.dock[data-edge="left"] .dock-pill,
+.dock[data-edge="right"] .dock-pill { flex-direction: column; }
 
 .dock-grip,
 .dock-brand,
@@ -83,36 +107,27 @@ lrdl-dock { display: contents; }
 .dock[data-edge="left"] .dock-ico,
 .dock[data-edge="right"] .dock-ico,
 .dock[data-compact] .dock-ico { display: inline; }
-.dock[data-edge="left"] .dock-grip,
-.dock[data-edge="right"] .dock-grip { padding: 0 6px; }
 
-/* the panels: glass too, floating beside the dock on whichever edge it is */
-/* the big cards the dock morphs into, floating above the page */
-.dock-panel {
-  position: fixed;
-  inset: auto;
-  z-index: 71;
-  width: min(920px, calc(100vw - 28px));
-  max-height: min(78vh, 720px);
+/* the card: the rest of the same element */
+.dock-card {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
   overflow: auto;
-  padding: clamp(16px, 3vw, 28px);
-  border-radius: 26px;
-  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  background: color-mix(in srgb, var(--raised) 72%, transparent);
-  -webkit-backdrop-filter: blur(26px) saturate(1.5);
-  backdrop-filter: blur(26px) saturate(1.5);
-  box-shadow:
-    0 30px 80px -30px color-mix(in srgb, var(--ink) 60%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent);
+  display: none;
   scrollbar-width: thin;
 }
+.dock[data-view] .dock-card { display: block; }
+.dock-page { display: none; padding: clamp(12px, 2.4vw, 22px); }
+.dock[data-view="index"] [data-page="index"],
+.dock[data-view="settings"] [data-page="settings"] { display: block; }
+
 .dock-page-head {
   display: flex;
   align-items: start;
   justify-content: space-between;
   gap: 16px;
-  max-width: 960px;
-  margin: 0 auto 18px;
+  margin-bottom: 14px;
 }
 .dock-eyebrow {
   margin: 0 0 6px;
@@ -121,58 +136,57 @@ lrdl-dock { display: contents; }
   letter-spacing: 0.16em;
   color: var(--accent-deep);
 }
-.dock-title { margin: 0; font: 800 clamp(30px, 4.4vw, 54px)/0.95 var(--serif); letter-spacing: -0.03em; }
+.dock-title { margin: 0; font: 800 clamp(26px, 3.6vw, 40px)/0.95 var(--serif); letter-spacing: -0.03em; }
 .dock-close {
   flex: none;
-  width: 44px; height: 44px;
+  width: 40px; height: 40px;
   display: grid; place-items: center;
   border-radius: 50%;
   border: var(--line) solid var(--ink);
   background: var(--raised);
   color: var(--ink);
   cursor: pointer;
-  font: 700 20px/1 var(--sans);
+  font: 700 18px/1 var(--sans);
   transition: background 160ms var(--ease), scale 160ms var(--spring);
 }
 .dock-close:hover { background: var(--sun); color: var(--on-bright); }
 .dock-close:active { scale: 0.94; }
 .dock-close:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.dock-page-body { max-width: 960px; margin: 0 auto; display: grid; gap: 8px; }
-.dock-page-body section { padding: 14px 0 6px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+
+.dock-index { display: grid; gap: 1px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 10px; }
+.dock-index a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 10px;
+  border-radius: 11px;
+  color: var(--ink);
+  text-decoration: none;
+  font: 600 14px/1.25 var(--sans);
+}
+.dock-index a:hover,
+.dock-index a:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
+.dock-index a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+.dock-index a::before { content: attr(data-n); font: 700 9px/1 var(--mono); opacity: 0.5; min-width: 14px; }
+
+.dock-page-body { display: grid; gap: 8px; }
+.dock-page-body section { padding: 12px 0 4px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
 .dock-page-body section:first-child { border-top: 0; padding-top: 0; }
-.dock-panel[hidden] { display: none; }
-.dock-panel h3 {
+.dock-page-body h3 {
   margin: 0 0 8px;
   font: 800 10px/1 var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--ink-soft);
 }
-.dock-index { display: grid; gap: 1px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 10px; max-width: 960px; margin: 0 auto; }
-.dock-index a { padding: 12px 12px; border-radius: 12px; font-size: 15px; }
-.dock-index a {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  color: var(--ink);
-  text-decoration: none;
-  font: 600 13px/1.25 var(--sans);
-}
-.dock-index a:hover,
-.dock-index a:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
-.dock-index a[aria-current="page"] { background: var(--ink); color: var(--paper); }
-.dock-index a::before { content: attr(data-n); font: 700 9px/1 var(--mono); opacity: 0.5; min-width: 14px; }
-.dock-index a[aria-current="page"]::before { opacity: 0.8; }
-.dock-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 12px; }
+.dock-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px; }
 .dock-chip {
-  padding: 7px 11px;
+  padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
   background: transparent;
   color: var(--ink);
-  font: 700 11px/1 var(--sans);
+  font: 700 11.5px/1 var(--sans);
   cursor: pointer;
   transition: background 160ms var(--ease), color 160ms var(--ease);
 }
@@ -181,11 +195,5 @@ lrdl-dock { display: contents; }
 .dock-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 @media (prefers-reduced-motion: reduce) {
-  .dock { transition: none; }
+  .dock, .dock-grip, .dock-brand, .dock-btn, .dock-close, .dock-chip { transition: none; }
 }
-
-/* while the card is growing it is blank glass; the content comes after */
-.dock-panel[data-filling] > * { opacity: 0; }
-
-/* while a card is out, the bar has gone into it */
-.dock[data-lifted] { opacity: 0.4; scale: 0.93; }
