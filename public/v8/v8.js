@@ -274,7 +274,7 @@ const blocks = {
   mark: (o) => `<p class="text"><mark>${v8esc(o.text || "")}</mark></p>`,
   actions: (o, body) => `<div class="cluster block-actions">${body || ""}</div>`,
   picture: (o) => `<figure class="block-media"><img class="bm-img" src="${v8esc(o.src || "/test/media/photo-1.png")}" alt="${v8esc(o.alt || "")}" loading="lazy">${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
-  toc: (o) => `<nav class="block-toc" data-toc aria-label="${v8esc(o.label || "On this page")}"><h3 class="h3">${v8esc(o.label || "On this page")}</h3><ol></ol></nav>`,
+  toc: (o) => `<nav class="block-toc" data-toc aria-label="${v8esc(o.label || "On this page")}"><h2 class="h3">${v8esc(o.label || "On this page")}</h2><ol></ol></nav>`,
   breadcrumb: (o) => `<nav class="crumbs" aria-label="Breadcrumb">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i2, all) => i2 === all.length - 1 ? `<span aria-current="page">${v8esc(x)}</span>` : `<a href="#">${v8esc(x)}</a><i aria-hidden="true">/</i>`).join("")}</nav>`,
 };
 
