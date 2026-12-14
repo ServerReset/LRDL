@@ -1,0 +1,123 @@
+/* LRDL v8 - the page language and the dodging bar.
+   Tokens and base type come from v6; the blocks and the bar are v8. */
+
+lrdl-bar { display: contents; }
+
+/* ══ the bar ══════════════════════════════════════════════════════════ */
+.bar {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: color-mix(in srgb, var(--raised) 52%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    0 14px 44px -18px color-mix(in srgb, var(--ink) 50%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 38%, transparent);
+}
+.bar-brand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  font: 800 14px/1 var(--serif);
+}
+.bar-brand:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+.bar-links a {
+  flex: none;
+  padding: 9px 12px;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  font: 700 12.5px/1 var(--sans);
+  white-space: nowrap;
+  transition: background 160ms var(--ease);
+}
+.bar-links a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bar-links a:focus-visible,
+.bar-more:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bar-more {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 800 11px/1 var(--sans);
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.bar-more:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bar-more[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.bar-more[hidden] { display: none; }
+
+.bar-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 200px;
+  left: 50%;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+}
+.bar-menu:popover-open { animation: v8-pop 200ms var(--spring); }
+@keyframes v8-pop { from { opacity: 0; scale: 0.96; } }
+
+/* ══ the blocks ═══════════════════════════════════════════════════════ */
+.block-hero { display: grid; gap: var(--s3); padding-top: clamp(40px, 6vw, 80px); }
+.block-hero .h1 { margin: 0; }
+.ldl-out { display: contents; }
+.unknown { border: 2px dashed var(--accent); border-radius: var(--r2); padding: var(--s4); font: 600 12px/1.4 var(--mono); color: var(--accent-deep); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 20px;
+  border-radius: var(--pill);
+  border: var(--line) solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 14.5px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--dur) var(--spring), background var(--dur) var(--ease);
+}
+.btn:hover { background: var(--accent); color: var(--on-accent); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.tag { display: inline-flex; padding: 3px 8px; border-radius: var(--pill); border: var(--line) solid var(--ink); font: 800 10px/1.4 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; }
+.stat { display: grid; gap: 2px; padding: var(--s3) var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2); background: color-mix(in srgb, var(--mint) 30%, var(--raised)); }
+.stat b { font: 800 26px/1 var(--serif); }
+.stat span { font: 800 10px/1.3 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-menu:popover-open { animation: none; }
+  .btn { transition: none; }
+}
