@@ -97,6 +97,19 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       moreHidden: bar.querySelector('.bar-more').hidden, menu: document.querySelector('[data-menu-list]').children.length })})()`));
   P('widening brings every item back', back.top === 4 && back.moreHidden === true && back.menu === 0, back);
 
+  // ── the catalog page: every block once, and a toc that reads the page ──
+  await size(1440, 1000);
+  await send('Page.navigate', { url: URL.replace(/\/v8\/$/, '/v8/all/') });
+  await sleep(3500);
+  const cat = JSON.parse(await ev(`(function(){
+    var n=Object.keys(LRDL8.blocks).length;
+    var items=document.querySelectorAll('#cat .cat-item').length;
+    var toc=document.querySelector('[data-toc]').querySelectorAll('a').length;
+    var secs=document.querySelectorAll('main section[id]').length;
+    return JSON.stringify({n:n, items:items, toc:toc, secs:secs, tocItems:[].map.call(document.querySelectorAll('[data-toc] a'),function(a){return a.textContent})})})()`));
+  P('the catalog renders every block once', cat.items === cat.n && cat.n >= 31, { blocks: cat.n, items: cat.items });
+  P('the toc reads the page it is on', cat.toc === cat.secs && cat.secs >= 2, { toc: cat.toc, secs: cat.secs, items: cat.tocItems });
+
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);
   ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);

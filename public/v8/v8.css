@@ -259,3 +259,11 @@ lrdl-bar { display: contents; }
 .avatar { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright); font: 800 13px/1 var(--serif); }
 .kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 2px solid var(--ink); border-bottom-width: 3px; background: var(--raised); font: 500 11px/1.5 var(--mono); }
 .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: var(--glass, var(--raised)); font: 800 10px/1.55 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* the toc fills itself from the page's sections */
+.block-toc { display: grid; gap: 6px; padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); max-width: 52ch; }
+.block-toc h3 { margin: 0; }
+.block-toc ol { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; font-size: 14px; }
+.block-toc a { color: var(--ink); text-decoration: none; }
+.block-toc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.block-toc a[aria-current="page"] { font-weight: 800; }

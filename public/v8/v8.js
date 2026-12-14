@@ -42,6 +42,7 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  toc: (o) => `<nav class="block-toc" data-toc aria-label="${v8esc(o.label || "On this page")}"><h3 class="h3">${v8esc(o.label || "On this page")}</h3><ol></ol></nav>`,
   breadcrumb: (o) => `<nav class="crumbs" aria-label="Breadcrumb">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i2, all) => i2 === all.length - 1 ? `<span aria-current="page">${v8esc(x)}</span>` : `<a href="#">${v8esc(x)}</a><i aria-hidden="true">/</i>`).join("")}</nav>`,
 };
 
@@ -89,6 +90,19 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  // the toc reads the page it ended up in
+  root.querySelectorAll("[data-toc]").forEach((nav) => {
+    if (nav.__toc) return;
+    nav.__toc = true;
+    const ol = nav.querySelector("ol");
+    if (!ol) return;
+    document.querySelectorAll("main section[id]").forEach((sec) => {
+      const h = sec.querySelector("h1, h2, h3");
+      const li = document.createElement("li");
+      li.innerHTML = `<a href="#${v8esc(sec.id)}">${v8esc(sec.getAttribute("data-title") || (h ? h.textContent.trim() : sec.id))}</a>`;
+      ol.appendChild(li);
+    });
   });
 };
 
