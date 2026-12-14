@@ -706,3 +706,11 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .input-addon .addon:first-child { border-right: 0; border-radius: 9px 0 0 9px; }
 .input-addon .addon:last-child { border-left: 0; border-radius: 0 9px 9px 0; }
 .input-addon .input { flex: 1 1 auto; min-width: 0; }
+.fieldset { margin: 0; padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2); display: grid; gap: var(--s3); min-width: 0; }
+.fieldset legend { padding: 0 6px; font: 800 11px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; }
+.submit-row { gap: 8px; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.error-summary { display: grid; gap: 6px; padding: var(--s4); border: var(--line-3) solid var(--accent-deep); border-radius: var(--r2); background: color-mix(in srgb, var(--accent) 10%, var(--raised)); }
+.error-summary b { font: 800 14px/1.2 var(--sans); }
+.error-summary ul { margin: 0; padding-left: 1.2em; display: grid; gap: 3px; font-size: 13.5px; }
+.error-summary a { color: var(--accent-deep); }
