@@ -35,15 +35,16 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var nested = first ? first.querySelectorAll('.panel').length : null;
     var q = document.querySelector('main .quote');
     var code = !!document.querySelector('main .block-code'), lst = !!document.querySelector('main .block-list'), cta = !!document.querySelector('main .block-cta'), split = !!document.querySelector('main .block-split');
+    var acc = !!document.querySelector('main .block-accordion'), tbl = !!document.querySelector('main .table'), prg = !!document.querySelector('main .progress'), alr = !!document.querySelector('main .alert');
     var c = document.querySelector('main .callout');
     var parsed = window.LRDL8.parse('panel title="A"\\n  tag text="x"\\npanel title="B"');
     var rendered = window.LRDL8.render(parsed);
     return JSON.stringify({ stray: stray, hero: hero, sections: sections, grids: grids, panels: panels,
-      nested: nested, quote: !!q, callout: !!c, code: code, list: lst, cta: cta, split: split, top: parsed.children.length, kids: parsed.children[0].children.length,
+      nested: nested, quote: !!q, callout: !!c, code: code, list: lst, cta: cta, split: split, acc: acc, tbl: tbl, prg: prg, alr: alr, top: parsed.children.length, kids: parsed.children[0].children.length,
       renderedBlocks: (rendered.match(/class="panel"/g) || []).length, v: window.LRDL8 ? window.LRDL8.version : null });
   })()`));
   P('the page assembles from its lines', asm.stray === 0 && asm.hero === true && asm.v === '8.0.0', asm);
-  P('each line becomes its block', asm.sections === 3 && asm.grids === 2 && asm.panels === 6 && asm.quote === true && asm.callout === true && asm.code === true && asm.list === true && asm.cta === true && asm.split === true, asm);
+  P('each line becomes its block', asm.sections === 3 && asm.grids === 3 && asm.panels === 6 && asm.quote === true && asm.callout === true && asm.code === true && asm.list === true && asm.cta === true && asm.split === true && asm.acc === true && asm.tbl === true && asm.prg === true && asm.alr === true, asm);
   P('indentation nests blocks', asm.nested === 3 && asm.top === 2 && asm.kids === 1 && asm.renderedBlocks === 2, { nested: asm.nested, top: asm.top, kids: asm.kids, rendered: asm.renderedBlocks });
 
   // ── the dodging bar ─────────────────────────────────────────────────

@@ -31,6 +31,18 @@ const blocks = {
   split: (o, body) => `<div class="block-split"${o.ratio ? ` style="--split:${v8esc(o.ratio)}"` : ""}>${body || ""}</div>`,
   media: (o) => `<figure class="block-media"><span class="bm-frame" style="--tint:${v8esc(o.tint || "var(--sky)")}">${v8esc(o.mark || "✦")}</span>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
   footer: (o) => `<footer class="block-footer"><span>${v8esc(o.brand || "")}</span><small>${v8esc(o.note || "")}</small></footer>`,
+  accordion: (o) => `<div class="block-accordion">${v8pairs(o.items || "").map(([q, r]) => `<details class="fold"><summary>${v8esc(q)}</summary><div class="fold-body"><p>${v8esc(r || "")}</p></div></details>`).join("")}</div>`,
+  steps: (o) => `<ol class="block-steps">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li>${v8esc(x)}</li>`).join("")}</ol>`,
+  timeline: (o) => `<ul class="block-timeline">${v8pairs(o.items || "").map(([x, w2]) => `<li><b>${v8esc(x)}</b>${w2 ? `<time>${v8esc(w2)}</time>` : ""}</li>`).join("")}</ul>`,
+  table: (o) => `<div class="block-table-wrap"><table class="table"><thead><tr>${String(o.head || "").split(/\s*[;|]\s*/).filter(Boolean).map((h) => `<th scope="col">${v8esc(h)}</th>`).join("")}</tr></thead><tbody>${v8pairs(o.rows || "").map((r) => `<tr>${r.map((c) => `<td>${v8esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+  field: (o) => `<label class="field"><span>${v8esc(o.label || "Field")}</span><input class="input" type="${v8esc(o.type || "text")}" name="${v8esc(o.name || "")}" placeholder="${v8esc(o.placeholder || "")}"></label>`,
+  check: (o) => `<label class="check-row"><input type="checkbox"${o.checked !== undefined ? " checked" : ""}><span>${v8esc(o.label || "")}</span></label>`,
+  kbd: (o) => `<kbd class="kbd">${v8esc(o.text || "")}</kbd>`,
+  badge: (o) => `<span class="badge">${v8esc(o.text || "")}</span>`,
+  avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
+  progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
+  alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  breadcrumb: (o) => `<nav class="crumbs" aria-label="Breadcrumb">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i2, all) => i2 === all.length - 1 ? `<span aria-current="page">${v8esc(x)}</span>` : `<a href="#">${v8esc(x)}</a><i aria-hidden="true">/</i>`).join("")}</nav>`,
 };
 
 /* ── the one-line language: name key="value" … , nested by indentation ── */
@@ -149,7 +161,7 @@ class LrdlBar extends HTMLElement {
       // the ••• button's own width counts: reserve it while measuring, or the
       // bar overflows again the moment it appears
       more.hidden = false;
-      menu.innerHTML = "";
+      menuList.innerHTML = "";
       const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
       let n = 0;
       while (links.scrollWidth > links.clientWidth + 1 && links.children.length > 1) {
