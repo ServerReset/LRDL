@@ -48,16 +48,18 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('indentation nests blocks', asm.nested === 3 && asm.top === 2 && asm.kids === 1 && asm.renderedBlocks === 2, { nested: asm.nested, top: asm.top, kids: asm.kids, rendered: asm.renderedBlocks });
 
   // ── the dodging bar ─────────────────────────────────────────────────
-  const wide = JSON.parse(await ev(`(function(){
+  const wide = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var bar=document.querySelector('.bar');
     var menu=document.querySelector('[data-menu-list]');
     var grp=bar.querySelector('.bar-group');
     var sub=grp?document.getElementById(grp.getAttribute('popovertarget')):null;
+    if(grp){ grp.click(); await w(200); }
+    var expanded=grp?grp.getAttribute('aria-expanded'):null;
     return JSON.stringify({ top: bar.querySelectorAll('.bar-links > *').length,
       moreHidden: bar.querySelector('.bar-more').hidden, menu: menu.children.length,
-      group: !!grp, subLinks: sub?sub.querySelectorAll('a').length:null, nested: sub?sub.querySelectorAll('.bar-subgroup a').length:null })})()`));
+      group: !!grp, subLinks: sub?sub.querySelectorAll('a').length:null, nested: sub?sub.querySelectorAll('.bar-subgroup a').length:null, expanded:expanded })})()`));
   P('the bar holds every item when there is room', wide.top === 4 && wide.moreHidden === true && wide.menu === 0, wide);
-  P('a group carries its children in a submenu', wide.group === true && wide.subLinks === 5 && wide.nested === 3, { group: wide.group, subLinks: wide.subLinks, nested: wide.nested });
+  P('a group carries its children in a submenu', wide.group === true && wide.subLinks === 5 && wide.nested === 3 && wide.expanded === 'true', { group: wide.group, subLinks: wide.subLinks, nested: wide.nested, expanded: wide.expanded });
 
   await size(320, 700);
   await sleep(600);

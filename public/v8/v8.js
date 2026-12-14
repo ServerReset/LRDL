@@ -42,6 +42,11 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  faq: (o) => `<div class="block-accordion">${v8pairs(o.items || "").map(([q, r]) => `<details class="fold"><summary>${v8esc(q)}</summary><div class="fold-body"><p>${v8esc(r || "")}</p></div></details>`).join("")}</div>`,
+  "hero-media": (o) => `<header class="hero-media"><div><span class="kicker">${v8esc(o.kicker || "")}</span><h1 class="h1 display">${v8esc(o.title || "")}</h1><p class="lead">${v8esc(o.lead || "")}</p></div><div class="hm-figure" style="--tint:${v8esc(o.tint || "var(--sky)")}" aria-hidden="true">${v8esc(o.mark || "✦")}</div></header>`,
+  "footer-cols": (o) => `<footer class="footer-cols">${v8pairs(o.items || "").map(([t, l]) => `<div><b>${v8esc(t)}</b>${String(l || "").split(",").filter(Boolean).map((x) => `<a href="#">${v8esc(x)}</a>`).join("")}</div>`).join("")}</footer>`,
+  "loading-row": (o) => `<div class="loading-row" aria-hidden="true">${Array.from({ length: Number(o.rows) || 3 }, () => `<span class="skeleton" style="--w:100%;--h:12px"></span>`).join("")}</div>`,
+  "error-inline": (o) => `<p class="error-inline" role="alert"><b aria-hidden="true">!</b>${v8esc(o.text || "Something went wrong.")}</p>`,
   row: (o) => `<div class="row-item">${o.icon ? `<span class="row-ico" aria-hidden="true">${v8esc(o.icon)}</span>` : ""}<div><b>${v8esc(o.label || "")}</b>${o.sub ? `<small>${v8esc(o.sub)}</small>` : ""}</div>${o.trail ? `<span class="row-trail">${v8esc(o.trail)}</span>` : ""}</div>`,
   "link-row": (o) => `<a class="link-row" href="${v8esc(o.href || "#")}"><span>${v8esc(o.text || "A link")}</span><i aria-hidden="true">→</i></a>`,
   notice: (o) => `<div class="notice" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
@@ -472,7 +477,7 @@ class LrdlBar extends HTMLElement {
       + `${brand ? `<a class="bar-brand" href="#top">${v8esc(brand)}</a>` : ""}`
       + `<span class="bar-progress" aria-hidden="true"></span>`
       + `<div class="bar-links" data-links></div>`
-      + `<button class="bar-more" type="button" data-more popovertarget="${menuId}" aria-haspopup="menu" aria-expanded="false" aria-label="More links" hidden>•••</button>`
+      + `<button class="bar-more" type="button" data-more popovertarget="${menuId}" aria-haspopup="menu" aria-controls="${menuId}" aria-expanded="false" aria-label="More links" hidden>•••</button>`
       + `<div class="bar-menu" id="${menuId}" data-menu popover aria-label="More links"><div class="bar-menu-list" data-menu-list role="menu" aria-label="More links"></div></div>`
       + `</nav>`;
     this.wire();
@@ -513,6 +518,8 @@ class LrdlBar extends HTMLElement {
       sub.setAttribute("role", "menu");
       sub.setAttribute("aria-label", it.label);
       sub.innerHTML = `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>` + renderSub(it.children);
+      b.setAttribute("aria-expanded", "false");
+      sub.addEventListener("toggle", (e) => b.setAttribute("aria-expanded", String(e.newState === "open")));
       bar.appendChild(sub);
       it.el = b;
       it.sub = sub;
