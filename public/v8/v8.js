@@ -42,6 +42,16 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  status: (o) => `<span class="status"${o.state ? ` data-state="${v8esc(o.state)}"` : ""}><i aria-hidden="true"></i>${v8esc(o.text || "")}</span>`,
+  delta: (o) => `<span class="delta" data-dir="${v8esc(o.dir || "up")}">${o.dir === "down" ? "↓" : "↑"} ${v8esc(o.text || "")}</span>`,
+  bignum: (o) => `<div class="bignum"><b>${v8esc(o.value || "")}</b><span>${v8esc(o.label || "")}</span></div>`,
+  swatches: (o) => `<div class="swatches">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((c) => `<span class="swatch" style="--c:${v8esc(c)}" title="${v8esc(c)}"></span>`).join("")}</div>`,
+  keys: (o) => `<div class="keys">${v8pairs(o.items || "").map(([k, l]) => `<div class="key-row"><span>${v8esc(l)}</span><span class="key-combo">${String(k).split("+").map((x) => `<kbd class="kbd">${v8esc(x.trim())}</kbd>`).join("")}</span></div>`).join("")}</div>`,
+  profile: (o) => `<div class="profile"><span class="avatar" aria-hidden="true">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${v8esc(o.name || "")}</b><span>${v8esc(o.role || "")}</span></div></div>`,
+  testimonial: (o) => `<figure class="testimonial"><blockquote>${v8esc(o.text || "")}</blockquote><figcaption>- ${v8esc(o.cite || "")}</figcaption></figure>`,
+  pricing: (o) => `<div class="pricing"><b>${v8esc(o.title || "Plan")}</b><div class="price">${v8esc(o.price || "")}<small>${v8esc(o.per || "")}</small></div><ul>${String(o.features || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li>${v8esc(x)}</li>`).join("")}</ul></div>`,
+  toolbar: (o, body) => `<div class="toolbar" role="toolbar" aria-label="${v8esc(o.label || "Tools")}">${body || ""}</div>`,
+  error: (o) => `<div class="block-error"><b>${v8esc(o.code || "404")}</b><h2 class="h2">${v8esc(o.title || "Not found")}</h2><p>${v8esc(o.text || "")}</p>${o.href ? `<a class="btn" href="${v8esc(o.href)}">${v8esc(o.link || "Go home")}</a>` : ""}</div>`,
   video: (o) => `<figure class="block-media"><video class="bm-video" controls playsinline preload="metadata"${o.poster ? ` poster="${v8esc(o.poster)}"` : ""} src="${v8esc(o.src || "/test/media/clip-1.mp4")}"></video>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
   audio: (o) => `<audio controls preload="metadata" src="${v8esc(o.src || "/test/media/tone.wav")}" aria-label="${v8esc(o.label || "Audio")}"></audio>`,
   embed: (o) => `<figure class="embed" style="--ar:${v8esc(o.ratio || "16 / 9")}"><iframe src="${v8esc(o.src || "about:blank")}" title="${v8esc(o.title || "Embedded content")}" loading="lazy"></iframe>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
@@ -315,6 +325,7 @@ class LrdlBar extends HTMLElement {
           });
         });
       } else more.hidden = true;
+      if (!n && menu.matches(":popover-open")) menu.hidePopover();
       mark();
       if (n !== last && last >= 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         bar.animate([{ scale: "0.98" }, { scale: "1" }], { duration: 220, easing: "ease-out" });

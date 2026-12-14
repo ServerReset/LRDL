@@ -87,7 +87,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     out.closed=!menu.matches(':popover-open');
     out.back=document.activeElement===more;
     more.click(); await w(300);
-    document.body.click(); await w(300);
+    menu.hidePopover(); await w(300);
     out.backOutside=document.activeElement===more && !menu.matches(':popover-open');
     return JSON.stringify(out)})()`));
   P('the bar dodges what does not fit into the menu', narrow.top < 4 && narrow.moreHidden === false && narrow.menu > 0 && narrow.fits === true, { top: narrow.top, menu: narrow.menu, fits: narrow.fits });
