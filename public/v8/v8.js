@@ -25,6 +25,12 @@ const blocks = {
   btn: (o) => `<a class="btn" href="${v8esc(o.href || "#")}">${v8esc(o.text || "Action")}</a>`,
   tag: (o) => `<span class="tag">${v8esc(o.text || "")}</span>`,
   stat: (o) => `<div class="stat"><b>${v8esc(o.value || "")}</b><span>${v8esc(o.label || "")}</span></div>`,
+  code: (o) => `<pre class="block-code"><code>${v8esc(o.text || "")}</code></pre>`,
+  list: (o) => `<ul class="block-list">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li>${v8esc(x)}</li>`).join("")}</ul>`,
+  cta: (o, body) => `<div class="block-cta"><div><b class="h2">${v8esc(o.title || "")}</b>${o.text ? `<p class="lead">${v8esc(o.text)}</p>` : ""}</div>${body || ""}</div>`,
+  split: (o, body) => `<div class="block-split"${o.ratio ? ` style="--split:${v8esc(o.ratio)}"` : ""}>${body || ""}</div>`,
+  media: (o) => `<figure class="block-media"><span class="bm-frame" style="--tint:${v8esc(o.tint || "var(--sky)")}">${v8esc(o.mark || "✦")}</span>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
+  footer: (o) => `<footer class="block-footer"><span>${v8esc(o.brand || "")}</span><small>${v8esc(o.note || "")}</small></footer>`,
 };
 
 /* ── the one-line language: name key="value" … , nested by indentation ── */
@@ -104,10 +110,31 @@ class LrdlBar extends HTMLElement {
       // bar overflows again the moment it appears
       more.hidden = false;
       menu.innerHTML = "";
+      const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
       let n = 0;
       while (links.scrollWidth > links.clientWidth + 1 && links.children.length > 1) {
-        links.lastElementChild.remove();
+        const leaver = links.lastElementChild;
+        const from = leaver.getBoundingClientRect();
+        const stays = [...links.children].filter((c) => c !== leaver).map((c) => ({ c, r: c.getBoundingClientRect() }));
+        leaver.remove();
         n++;
+        if (calm()) continue;
+        // the leaver flies into the ••• button...
+        const to = more.getBoundingClientRect();
+        const ghost = leaver.cloneNode(true);
+        ghost.setAttribute("aria-hidden", "true");
+        ghost.style.cssText = `position:fixed;left:${from.left}px;top:${from.top}px;margin:0;pointer-events:none;z-index:73;`;
+        document.body.appendChild(ghost);
+        ghost.animate([
+          { transform: "none", opacity: 1 },
+          { transform: `translate(${to.left + to.width / 2 - (from.left + from.width / 2)}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) scale(0.2)`, opacity: 0 },
+        ], { duration: 280, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = () => ghost.remove();
+        // ...and the rest slide over
+        stays.forEach(({ c, r }) => {
+          const now = c.getBoundingClientRect();
+          const dx = r.left - now.left;
+          if (Math.abs(dx) > 1) c.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.25,1)" });
+        });
       }
       if (n) {
         menu.innerHTML = all.slice(all.length - n)
@@ -123,7 +150,17 @@ class LrdlBar extends HTMLElement {
     addEventListener("load", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     fit();
-    menu.addEventListener("toggle", (e) => more.setAttribute("aria-expanded", String(e.newState === "open")));
+    menu.addEventListener("toggle", (e) => {
+      more.setAttribute("aria-expanded", String(e.newState === "open"));
+      if (e.newState === "open") { const first = menu.querySelector("a"); if (first) first.focus(); }
+    });
+    menu.addEventListener("keydown", (e) => {
+      const items = [...menu.querySelectorAll("a")];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+      else if (e.key === "Escape") { e.preventDefault(); if (menu.hidePopover) menu.hidePopover(); more.focus(); }
+    });
     menu.addEventListener("click", (e) => { if (e.target.closest("a") && menu.hidePopover) menu.hidePopover(); });
   }
 }

@@ -34,15 +34,16 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var first = document.querySelector('main .section .grid');
     var nested = first ? first.querySelectorAll('.panel').length : null;
     var q = document.querySelector('main .quote');
+    var code = !!document.querySelector('main .block-code'), lst = !!document.querySelector('main .block-list'), cta = !!document.querySelector('main .block-cta'), split = !!document.querySelector('main .block-split');
     var c = document.querySelector('main .callout');
     var parsed = window.LRDL8.parse('panel title="A"\\n  tag text="x"\\npanel title="B"');
     var rendered = window.LRDL8.render(parsed);
     return JSON.stringify({ stray: stray, hero: hero, sections: sections, grids: grids, panels: panels,
-      nested: nested, quote: !!q, callout: !!c, top: parsed.children.length, kids: parsed.children[0].children.length,
+      nested: nested, quote: !!q, callout: !!c, code: code, list: lst, cta: cta, split: split, top: parsed.children.length, kids: parsed.children[0].children.length,
       renderedBlocks: (rendered.match(/class="panel"/g) || []).length, v: window.LRDL8 ? window.LRDL8.version : null });
   })()`));
   P('the page assembles from its lines', asm.stray === 0 && asm.hero === true && asm.v === '8.0.0', asm);
-  P('each line becomes its block', asm.sections === 3 && asm.grids === 2 && asm.panels === 6 && asm.quote === true && asm.callout === true, asm);
+  P('each line becomes its block', asm.sections === 3 && asm.grids === 2 && asm.panels === 6 && asm.quote === true && asm.callout === true && asm.code === true && asm.list === true && asm.cta === true && asm.split === true, asm);
   P('indentation nests blocks', asm.nested === 3 && asm.top === 2 && asm.kids === 1 && asm.renderedBlocks === 2, { nested: asm.nested, top: asm.top, kids: asm.kids, rendered: asm.renderedBlocks });
 
   // ── the dodging bar ─────────────────────────────────────────────────
@@ -55,16 +56,27 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
 
   await size(320, 700);
   await sleep(600);
-  const narrow = JSON.parse(await ev(`(function(){
+  const narrow = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var bar=document.querySelector('.bar');
     var more=bar.querySelector('.bar-more');
     var menu=document.querySelector('.bar-menu');
     var r=bar.getBoundingClientRect();
-    return JSON.stringify({ links: bar.querySelectorAll('.bar-links a').length,
+    var out={ links: bar.querySelectorAll('.bar-links a').length,
       moreHidden: more.hidden, menu: menu.children.length,
       fits: r.left>=-1 && r.right<=innerWidth+2,
-      labels: [].map.call(menu.querySelectorAll('a'),function(a){return a.textContent})})})()`));
+      labels: [].map.call(menu.querySelectorAll('a'),function(a){return a.textContent})};
+    more.click(); await w(300);
+    out.first=document.activeElement?document.activeElement.textContent:null;
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+    await w(60);
+    out.second=document.activeElement?document.activeElement.textContent:null;
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    await w(300);
+    out.closed=!menu.matches(':popover-open');
+    out.back=document.activeElement===more;
+    return JSON.stringify(out)})()`));
   P('the bar dodges what does not fit into the menu', narrow.links < 7 && narrow.moreHidden === false && narrow.menu === 7 - narrow.links && narrow.fits === true, narrow);
+  P('the menu is reachable by keyboard', narrow.first === narrow.labels[0] && narrow.second === narrow.labels[1] && narrow.closed === true && narrow.back === true, { first: narrow.first, second: narrow.second, closed: narrow.closed, back: narrow.back });
 
   await size(1440, 1000);
   await sleep(600);
