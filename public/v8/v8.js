@@ -42,6 +42,51 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  link: (o) => `<a class="text-link" href="${v8esc(o.href || "#")}">${v8esc(o.text || "A link")}</a>`,
+  icon: (o) => `<span class="icon" aria-hidden="true" style="--size:${v8esc(o.size || "22px")}">${v8esc(o.name || "✦")}</span>`,
+  caption: (o) => `<p class="caption">${v8esc(o.text || "")}</p>`,
+  spark: (o) => {
+    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
+    const hi = Math.max(1, ...vals);
+    const pts = vals.map((n, i) => `${(i / Math.max(1, vals.length - 1) * 120).toFixed(1)},${(36 - n / hi * 36).toFixed(1)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 120 36" role="img" aria-label="${v8esc(o.label || "Trend")}"><polyline points="${pts}"/></svg>`;
+  },
+  bars: (o) => {
+    const vals = String(o.values || "4,7,5,9,6").split(",").map(Number);
+    const hi = Math.max(1, ...vals);
+    return `<div class="mini-bars" role="img" aria-label="${v8esc(o.label || "Bars")}">${vals.map((n) => `<i style="--h:${(n / hi * 100).toFixed(0)}%"></i>`).join("")}</div>`;
+  },
+  donut: (o) => {
+    const pc = Math.max(0, Math.min(100, Number(o.value) || 0));
+    return `<div class="mini-donut" role="img" aria-label="${v8esc(o.label || "Value")}: ${pc}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="fg" cx="18" cy="18" r="15.5" stroke-dasharray="${(pc * 0.974).toFixed(1)} 100"/></svg><b>${pc}%</b></div>`;
+  },
+  gauge: (o) => {
+    const pc = Math.max(0, Math.min(100, Number(o.value) || 0));
+    return `<div class="mini-gauge" role="img" aria-label="${v8esc(o.label || "Gauge")}: ${pc}%"><svg viewBox="0 0 100 54" aria-hidden="true"><path d="M6 50 A44 44 0 0 1 94 50" class="track"/><path d="M6 50 A44 44 0 0 1 94 50" class="fill" style="stroke-dasharray:${(pc / 100 * 138).toFixed(1)} 999"/></svg><b>${pc}%</b></div>`;
+  },
+  heatmap: (o) => {
+    const n = Number(o.weeks) || 12;
+    let seed = Number(o.seed) || 3;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    return `<div class="mini-heat" role="img" aria-label="${v8esc(o.label || "Activity")}">${Array.from({ length: n * 7 }, () => `<i data-l="${Math.floor(rnd() * 4)}"></i>`).join("")}</div>`;
+  },
+  popover: (o) => {
+    const id = "v8-pop-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" popovertarget="${id}">${v8esc(o.text || "Open popover")}</button>`
+      + `<div class="v8-pop" id="${id}" popover>${o.title ? `<b>${v8esc(o.title)}</b>` : ""}<p>${v8esc(o.body || "")}</p></div>`;
+  },
+  dialog: (o) => {
+    const id = "v8-dlg-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" data-dlg-open="${id}">${v8esc(o.text || "Open dialog")}</button>`
+      + `<dialog class="v8-dialog" id="${id}" aria-label="${v8esc(o.title || "Dialog")}"><h3 class="h3">${v8esc(o.title || "Dialog")}</h3>`
+      + `<p class="text">${v8esc(o.body || "")}</p><button class="btn" type="button" data-dlg-close>Close</button></dialog>`;
+  },
+  toast: (o) => `<div class="toast" role="status">${v8esc(o.text || "Saved quietly")}</div>`,
+  popconfirm: (o) => {
+    const id = "v8-pc-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" popovertarget="${id}">${v8esc(o.text || "Delete")}</button>`
+      + `<div class="v8-pop" id="${id}" popover><b>${v8esc(o.title || "Are you sure?")}</b><div class="cluster"><button class="btn" type="button">Yes</button><button class="btn ghost" type="button">No</button></div></div>`;
+  },
   status: (o) => `<span class="status"${o.state ? ` data-state="${v8esc(o.state)}"` : ""}><i aria-hidden="true"></i>${v8esc(o.text || "")}</span>`,
   delta: (o) => `<span class="delta" data-dir="${v8esc(o.dir || "up")}">${o.dir === "down" ? "↓" : "↑"} ${v8esc(o.text || "")}</span>`,
   bignum: (o) => `<div class="bignum"><b>${v8esc(o.value || "")}</b><span>${v8esc(o.label || "")}</span></div>`,
@@ -142,6 +187,19 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-dlg-open]").forEach((b) => {
+    if (b.__dg) return;
+    b.__dg = true;
+    b.addEventListener("click", () => {
+      const d = document.getElementById(b.getAttribute("data-dlg-open"));
+      if (d && d.showModal) d.showModal();
+    });
+  });
+  root.querySelectorAll("[data-dlg-close]").forEach((b) => {
+    if (b.__dg) return;
+    b.__dg = true;
+    b.addEventListener("click", () => { const d = b.closest("dialog"); if (d) d.close(); });
   });
   root.querySelectorAll("[data-lb-open]").forEach((b) => {
     if (b.__lb) return;
@@ -323,6 +381,14 @@ class LrdlBar extends HTMLElement {
           menuList.querySelectorAll(".bar-menu-group").forEach((g) => {
             g.hidden = ![...g.querySelectorAll("a")].some((a) => !a.hidden);
           });
+          const any = [...menuList.querySelectorAll("a")].some((a) => !a.hidden);
+          let empty = menuList.querySelector(".bar-menu-empty");
+          if (!any && !empty) {
+            empty = document.createElement("p");
+            empty.className = "bar-menu-empty";
+            empty.textContent = "No links match.";
+            menuList.appendChild(empty);
+          } else if (any && empty) empty.remove();
         });
       } else more.hidden = true;
       if (!n && menu.matches(":popover-open")) menu.hidePopover();
