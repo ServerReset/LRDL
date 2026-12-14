@@ -42,6 +42,22 @@ const blocks = {
   avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
   alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  figure: (o) => `<figure class="block-media"><span class="bm-frame" style="--tint:${v8esc(o.tint || "var(--mint)")}">${v8esc(o.mark || "✦")}</span>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
+  gallery: (o, body) => `<div class="mini-gallery">${body || String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<span class="mg-cell">${v8esc(x)}</span>`).join("")}</div>`,
+  masonry: (o, body) => `<div class="mini-masonry">${body || ""}</div>`,
+  terminal: (o) => `<pre class="block-terminal" tabindex="0"><header aria-hidden="true"><i></i><i></i><i></i></header><code>${v8esc(o.text || "$ echo hello\nhello")}</code></pre>`,
+  log: (o) => `<ol class="block-log">${String(o.items || "").split(";").filter(Boolean).map((x) => `<li>${v8esc(x)}</li>`).join("")}</ol>`,
+  tree: (o) => `<ul class="block-tree">${String(o.items || "").split(";").filter(Boolean).map((x) => `<li style="--d:${(x.match(/^\s*/) || [""])[0].length}">${v8esc(x.trim())}</li>`).join("")}</ul>`,
+  diff: (o) => `<pre class="block-diff" tabindex="0">${String(o.lines || "").split(";").filter(Boolean).map((l) => `<i data-k="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : "same"}">${v8esc(l)}</i>`).join("\n")}</pre>`,
+  json: (o) => {
+    let pretty = String(o.text || "{}");
+    try { pretty = JSON.stringify(JSON.parse(pretty), null, 2); } catch (_) {}
+    return `<pre class="block-json" tabindex="0"><code>${v8esc(pretty)}</code></pre>`;
+  },
+  otp: (o) => `<div class="otp" role="group" aria-label="${v8esc(o.label || "One-time code")}">${Array.from({ length: Number(o.length) || 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${i + 1}">`).join("")}</div>`,
+  search: (o) => `<label class="field"><span class="sr-only">${v8esc(o.label || "Search")}</span><input class="input" type="search" placeholder="${v8esc(o.placeholder || "Search…")}" aria-label="${v8esc(o.label || "Search")}"></label>`,
+  avatars: (o) => `<div class="avatar-row">${String(o.names || "").split(/\s*[;|]\s*/).filter(Boolean).map((n) => `<span class="avatar" title="${v8esc(n)}">${v8esc(n.slice(0, 1).toUpperCase())}</span>`).join("")}</div>`,
+  spacer: (o) => `<div class="spacer" style="--size:${v8esc(o.size || "24px")}" aria-hidden="true"></div>`,
   tabs: (o) => {
     const rows = v8pairs(o.items || "");
     const id = "v8-tabs-" + Math.random().toString(36).slice(2, 7);
