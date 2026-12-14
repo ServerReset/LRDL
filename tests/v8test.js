@@ -49,10 +49,14 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   // ── the dodging bar ─────────────────────────────────────────────────
   const wide = JSON.parse(await ev(`(function(){
     var bar=document.querySelector('.bar');
-    var menu=document.querySelector('.bar-menu');
-    return JSON.stringify({ links: bar.querySelectorAll('.bar-links a').length,
-      moreHidden: bar.querySelector('.bar-more').hidden, menu: menu.children.length })})()`));
-  P('the bar holds every link when there is room', wide.links === 7 && wide.moreHidden === true && wide.menu === 0, wide);
+    var menu=document.querySelector('[data-menu-list]');
+    var grp=bar.querySelector('.bar-group');
+    var sub=grp?document.getElementById(grp.getAttribute('popovertarget')):null;
+    return JSON.stringify({ top: bar.querySelectorAll('.bar-links > *').length,
+      moreHidden: bar.querySelector('.bar-more').hidden, menu: menu.children.length,
+      group: !!grp, subLinks: sub?sub.querySelectorAll('a').length:null })})()`));
+  P('the bar holds every item when there is room', wide.top === 4 && wide.moreHidden === true && wide.menu === 0, wide);
+  P('a group carries its children in a submenu', wide.group === true && wide.subLinks === 4, { group: wide.group, subLinks: wide.subLinks });
 
   await size(320, 700);
   await sleep(600);
@@ -60,31 +64,37 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var bar=document.querySelector('.bar');
     var more=bar.querySelector('.bar-more');
     var menu=document.querySelector('.bar-menu');
+    var list=menu.querySelector('[data-menu-list]');
     var r=bar.getBoundingClientRect();
-    var out={ links: bar.querySelectorAll('.bar-links a').length,
-      moreHidden: more.hidden, menu: menu.children.length,
+    var out={ top: bar.querySelectorAll('.bar-links > *').length,
+      moreHidden: more.hidden, menu: list.querySelectorAll('a').length,
       fits: r.left>=-1 && r.right<=innerWidth+2,
-      labels: [].map.call(menu.querySelectorAll('a'),function(a){return a.textContent})};
+      labels: [].map.call(list.querySelectorAll('a'),function(a){return a.textContent})};
     more.click(); await w(300);
     out.first=document.activeElement?document.activeElement.textContent:null;
     menu.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
     await w(60);
     out.second=document.activeElement?document.activeElement.textContent:null;
+    var search=list.querySelector('[data-menu-search]');
+    out.search=!!search;
+    if(search){ search.value='shared'; search.dispatchEvent(new Event('input',{bubbles:true})); await w(80); }
+    out.visible=search?[].filter.call(list.querySelectorAll('a'),function(a){return !a.hidden}).length:null;
     menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
     await w(300);
     out.closed=!menu.matches(':popover-open');
     out.back=document.activeElement===more;
     return JSON.stringify(out)})()`));
-  P('the bar dodges what does not fit into the menu', narrow.links < 7 && narrow.moreHidden === false && narrow.menu === 7 - narrow.links && narrow.fits === true, narrow);
+  P('the bar dodges what does not fit into the menu', narrow.top < 4 && narrow.moreHidden === false && narrow.menu > 0 && narrow.fits === true, { top: narrow.top, menu: narrow.menu, fits: narrow.fits });
+  P('the overflow is searchable', narrow.search === true && narrow.visible === 1, { search: narrow.search, visible: narrow.visible });
   P('the menu is reachable by keyboard', narrow.first === narrow.labels[0] && narrow.second === narrow.labels[1] && narrow.closed === true && narrow.back === true, { first: narrow.first, second: narrow.second, closed: narrow.closed, back: narrow.back });
 
   await size(1440, 1000);
   await sleep(600);
   const back = JSON.parse(await ev(`(function(){
     var bar=document.querySelector('.bar');
-    return JSON.stringify({ links: bar.querySelectorAll('.bar-links a').length,
-      moreHidden: bar.querySelector('.bar-more').hidden, menu: document.querySelector('.bar-menu').children.length })})()`));
-  P('widening brings every link back', back.links === 7 && back.moreHidden === true && back.menu === 0, back);
+    return JSON.stringify({ top: bar.querySelectorAll('.bar-links > *').length,
+      moreHidden: bar.querySelector('.bar-more').hidden, menu: document.querySelector('[data-menu-list]').children.length })})()`));
+  P('widening brings every item back', back.top === 4 && back.moreHidden === true && back.menu === 0, back);
 
   P('no page errors', errs.length === 0, errs);
   console.log('FAILS', fails);

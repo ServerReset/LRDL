@@ -25,7 +25,7 @@ const blocks = {
   btn: (o) => `<a class="btn" href="${v8esc(o.href || "#")}">${v8esc(o.text || "Action")}</a>`,
   tag: (o) => `<span class="tag">${v8esc(o.text || "")}</span>`,
   stat: (o) => `<div class="stat"><b>${v8esc(o.value || "")}</b><span>${v8esc(o.label || "")}</span></div>`,
-  code: (o) => `<pre class="block-code"><code>${v8esc(o.text || "")}</code></pre>`,
+  code: (o) => `<pre class="block-code" tabindex="0"><code>${v8esc(o.text || "")}</code></pre>`,
   list: (o) => `<ul class="block-list">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li>${v8esc(x)}</li>`).join("")}</ul>`,
   cta: (o, body) => `<div class="block-cta"><div><b class="h2">${v8esc(o.title || "")}</b>${o.text ? `<p class="lead">${v8esc(o.text)}</p>` : ""}</div>${body || ""}</div>`,
   split: (o, body) => `<div class="block-split"${o.ratio ? ` style="--split:${v8esc(o.ratio)}"` : ""}>${body || ""}</div>`,
@@ -86,13 +86,18 @@ class LrdlBar extends HTMLElement {
     if (this.__built) return;
     this.__built = true;
     const brand = this.getAttribute("brand") || "";
-    const items = v8pairs(this.getAttribute("items") || "");
+    // a row that starts with ">" is a child of the row before it
+    this.__items = [];
+    v8pairs(this.getAttribute("items") || "").forEach(([l, h]) => {
+      if (/^>/.test(l) && this.__items.length) this.__items[this.__items.length - 1].children.push({ label: l.replace(/^>\s*/, ""), href: h || "#" });
+      else this.__items.push({ label: l, href: h || "#", children: [] });
+    });
     const menuId = "v8-more-" + Math.random().toString(36).slice(2, 7);
     this.innerHTML = `<nav class="bar" data-bar aria-label="${v8esc(this.getAttribute("label") || "Site")}">`
       + `${brand ? `<a class="bar-brand" href="#top">${v8esc(brand)}</a>` : ""}`
-      + `<div class="bar-links" data-links>${items.map(([l, h]) => `<a href="${v8esc(h || "#")}">${v8esc(l)}</a>`).join("")}</div>`
+      + `<div class="bar-links" data-links></div>`
       + `<button class="bar-more" type="button" data-more popovertarget="${menuId}" aria-haspopup="menu" aria-expanded="false" aria-label="More links" hidden>•••</button>`
-      + `<div class="menu bar-menu" id="${menuId}" data-menu popover role="menu" aria-label="More links"></div>`
+      + `<div class="bar-menu" id="${menuId}" data-menu popover aria-label="More links"><div class="bar-menu-list" data-menu-list role="menu" aria-label="More links"></div></div>`
       + `</nav>`;
     this.wire();
   }
@@ -102,10 +107,45 @@ class LrdlBar extends HTMLElement {
     const links = this.querySelector("[data-links]");
     const more = this.querySelector("[data-more]");
     const menu = this.querySelector("[data-menu]");
-    const all = [...links.children].map((el) => ({ el, href: el.getAttribute("href"), label: el.textContent }));
+    const menuList = this.querySelector("[data-menu-list]");
+    // one element per item: a link, or a group with its own submenu
+    this.__items.forEach((it, i) => {
+      if (!it.children.length) {
+        const a = document.createElement("a");
+        a.href = it.href;
+        a.textContent = it.label;
+        links.appendChild(a);
+        it.el = a;
+        return;
+      }
+      const subId = menu.id + "-g" + i;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bar-group";
+      b.setAttribute("popovertarget", subId);
+      b.setAttribute("aria-haspopup", "menu");
+      b.innerHTML = `${v8esc(it.label)}<span aria-hidden="true">▾</span>`;
+      links.appendChild(b);
+      const sub = document.createElement("div");
+      sub.className = "bar-menu bar-submenu";
+      sub.id = subId;
+      sub.setAttribute("popover", "");
+      sub.setAttribute("role", "menu");
+      sub.setAttribute("aria-label", it.label);
+      sub.innerHTML = `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>`
+        + it.children.map((c) => `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>`).join("");
+      bar.appendChild(sub);
+      it.el = b;
+      it.sub = sub;
+    });
+    const all = this.__items;
     let last = -1;
     const fit = () => {
-      all.forEach((it) => { if (!it.el.isConnected) links.appendChild(it.el); it.el.hidden = false; });
+      all.forEach((it) => {
+        if (!it.el.isConnected) links.appendChild(it.el);
+        if (it.sub && !it.sub.isConnected) bar.appendChild(it.sub);
+        it.el.hidden = false;
+      });
       // the ••• button's own width counts: reserve it while measuring, or the
       // bar overflows again the moment it appears
       more.hidden = false;
@@ -137,8 +177,22 @@ class LrdlBar extends HTMLElement {
         });
       }
       if (n) {
-        menu.innerHTML = all.slice(all.length - n)
-          .map((it) => `<a role="menuitem" href="${v8esc(it.href || "#")}">${v8esc(it.label)}</a>`).join("");
+        const dodged = all.slice(all.length - n);
+        const entries = dodged.reduce((acc, it) => acc + 1 + it.children.length, 0);
+        menuList.innerHTML = (entries > 4 ? `<input class="bar-menu-search" type="search" placeholder="Find a link…" aria-label="Find a link" data-menu-search>` : "")
+          + dodged.map((it) => it.children.length
+            ? `<div class="bar-menu-group"><b>${v8esc(it.label)}</b>`
+              + `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>`
+              + it.children.map((c) => `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>`).join("") + `</div>`
+            : `<a role="menuitem" href="${v8esc(it.href || "#")}">${v8esc(it.label)}</a>`).join("");
+        const search = menuList.querySelector("[data-menu-search]");
+        if (search) search.addEventListener("input", () => {
+          const q = search.value.trim().toLowerCase();
+          menuList.querySelectorAll("a").forEach((a) => { a.hidden = !!q && !a.textContent.toLowerCase().includes(q); });
+          menuList.querySelectorAll(".bar-menu-group").forEach((g) => {
+            g.hidden = ![...g.querySelectorAll("a")].some((a) => !a.hidden);
+          });
+        });
       } else more.hidden = true;
       if (n !== last && last >= 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         bar.animate([{ scale: "0.98" }, { scale: "1" }], { duration: 220, easing: "ease-out" });
@@ -155,7 +209,7 @@ class LrdlBar extends HTMLElement {
       if (e.newState === "open") { const first = menu.querySelector("a"); if (first) first.focus(); }
     });
     menu.addEventListener("keydown", (e) => {
-      const items = [...menu.querySelectorAll("a")];
+      const items = [...menu.querySelectorAll("a")].filter((a) => !a.hidden);
       const i = items.indexOf(document.activeElement);
       if (e.key === "ArrowDown") { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }

@@ -155,3 +155,66 @@ lrdl-bar { display: contents; }
 }
 .block-footer span { font: 800 15px/1 var(--serif); }
 .block-footer small { font: 600 12px/1.3 var(--sans); color: var(--ink-soft); }
+
+.block-code:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ══ the bar's menus: groups, submenus and the overflow search ═══════ */
+.bar-menu {
+  padding: 6px;
+  min-width: 230px;
+  max-height: min(60vh, 380px);
+  overflow: auto;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r2);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.bar-menu-list { display: grid; gap: 1px; }
+.bar-menu a {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font: 600 13.5px/1.2 var(--sans);
+}
+.bar-menu a:hover,
+.bar-menu a:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
+.bar-menu a[hidden] { display: none; }
+.bar-menu-group { display: grid; gap: 1px; padding: 2px 0 6px; }
+.bar-menu-group[hidden] { display: none; }
+.bar-menu-group + .bar-menu-group { border-top: 1px solid var(--hairline); padding-top: 8px; }
+.bar-menu-group b { padding: 8px 10px 3px; font: 800 9.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); }
+.bar-menu-group a { padding-left: 20px; }
+.bar-menu-search {
+  width: 100%;
+  margin: 2px 0 6px;
+  padding: 8px 10px;
+  border: var(--line) solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 13px/1.2 var(--sans);
+}
+.bar-menu-search:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bar-group {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 12.5px/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms var(--ease);
+}
+.bar-group span { font-size: 9px; opacity: 0.6; }
+.bar-group:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bar-group:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bar-group[popovertarget] { position: relative; }
+.bar-submenu { min-width: 190px; }
