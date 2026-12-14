@@ -36,41 +36,42 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   P('the dock fits the screen', st.fits === true, st.fits);
 
   const idx = JSON.parse(await ev(`(function(){
-    var links=[].map.call(document.querySelectorAll('[data-panel="index"] a[data-for]'),function(a){return a.getAttribute('data-for')});
+    var links=[].map.call(document.querySelectorAll('.dock-index a[data-for]'),function(a){return a.getAttribute('data-for')});
     var want=[].map.call(document.querySelectorAll('main section[id]'),function(s){return s.id});
-    var labels=[].map.call(document.querySelectorAll('[data-panel="index"] a[data-for]'),function(a){return a.textContent.trim()});
+    var labels=[].map.call(document.querySelectorAll('.dock-index a[data-for]'),function(a){return a.textContent.trim()});
     return JSON.stringify({links:links, want:want, labels:labels})})()`));
   P('the index is built from the page, in order', idx.links.join() === idx.want.join() && idx.links.length >= 5, { links: idx.links, want: idx.want });
   P('the index uses the sections own titles', idx.labels[0] === 'Glass' && idx.labels[1] === 'The index', idx.labels);
 
   const openClose = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
-    var b=document.querySelector('[data-open="index"]'); var p=document.querySelector('[data-panel="index"]');
-    b.click(); await w(30);
-    var morphing=p.getAnimations().length>0;
-    var clipMorph=p.getAnimations().some(function(a){var k=a.effect.getKeyframes();return k[0].clipPath && k[0].clipPath.indexOf('inset')===0});
-    var earlyContent=(p.querySelector('.dock-index a')||{getAnimations:function(){return []}}).getAnimations().length>0;
-    await w(120);
-    var blankEarly=getComputedStyle(p.querySelector('.dock-index')).opacity;
+    var b=document.querySelector('[data-open="index"]'); var dock=document.querySelector('.dock'); var card=document.querySelector('[data-card]');
+    var pill=dock.getBoundingClientRect();
+    b.click(); await w(60);
+    var morphing=dock.getAnimations().length>0;
+    var widthMorph=dock.getAnimations().some(function(a){var k=a.effect.getKeyframes();return k[0].width});
+    var blankEarly=getComputedStyle(card.querySelector('.dock-page[data-page="index"]')).opacity;
+    var earlyContent=(card.querySelector('.dock-index a')||{getAnimations:function(){return []}}).getAnimations().length>0;
     var stepped=false;
-    for(var t=0;t<20&&!stepped;t++){ await w(60); var k=p.querySelector('.dock-index a'); if(k&&k.getAnimations().length) stepped=true; }
-    await w(120);
-    var shownLate=getComputedStyle(p.querySelector('.dock-index')).opacity;
-    var opened=!p.hidden && b.getAttribute('aria-expanded')==='true';
-    var lifted=document.querySelector('.dock').hasAttribute('data-lifted');
-    var focused=p.contains(document.activeElement);
+    for(var t=0;t<20&&!stepped;t++){ await w(60); var k=card.querySelector('.dock-index a'); if(k&&k.getAnimations().length) stepped=true; }
+    await w(150);
+    var o=dock.getBoundingClientRect();
+    var isCard=dock.dataset.view==='index' && o.width>500 && o.height>pill.height+50;
+    var shownLate=getComputedStyle(card.querySelector('.dock-page[data-page="index"]')).opacity;
+    var focused=dock.contains(document.activeElement);
     document.body.click();
     var closed=false;
-    for(var t2=0;t2<30&&!closed;t2++){ await w(60); if(p.hidden) closed=true; }
+    for(var t2=0;t2<30&&!closed;t2++){ await w(60); if(!dock.dataset.view) closed=true; }
     b.click(); await w(120);
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     var esc=false;
-    for(var t3=0;t3<30&&!esc;t3++){ await w(60); if(p.hidden) esc=true; }
-    return JSON.stringify({morphing:morphing, clipMorph:clipMorph, lifted:lifted, unlifted:!document.querySelector('.dock').hasAttribute('data-lifted'), earlyContent:earlyContent, blankEarly:blankEarly, shownLate:shownLate, stepped:stepped, opened:opened, focused:focused, closed:closed, esc:esc, back:document.activeElement===b})})()`));
-  P('the index pops out, focuses, and closes', openClose.morphing === true && openClose.clipMorph === true && openClose.lifted === true && openClose.unlifted === true && openClose.opened === true && openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, openClose);
-  P('the content steps in after the box fills', openClose.earlyContent === false && openClose.blankEarly === '0' && parseFloat(openClose.shownLate) > 0 && openClose.stepped === true, { earlyContent: openClose.earlyContent, blankEarly: openClose.blankEarly, shownLate: openClose.shownLate, stepped: openClose.stepped });
+    for(var t3=0;t3<30&&!esc;t3++){ await w(60); if(!dock.dataset.view) esc=true; }
+    return JSON.stringify({morphing:morphing, widthMorph:widthMorph, blankEarly:blankEarly, earlyContent:earlyContent, stepped:stepped, shownLate:shownLate, isCard:isCard, pill:[Math.round(pill.width),Math.round(pill.height)], open:[Math.round(o.width),Math.round(o.height)], focused:focused, closed:closed, esc:esc, back:document.activeElement===b})})()`));
+  P('the bar morphs into the card', openClose.morphing === true && openClose.widthMorph === true && openClose.isCard === true, { morphing: openClose.morphing, widthMorph: openClose.widthMorph, pill: openClose.pill, open: openClose.open });
+  P('the card is blank until the morph ends, then the content steps in', openClose.blankEarly === '0' && openClose.earlyContent === false && openClose.stepped === true && openClose.shownLate === '1', { blankEarly: openClose.blankEarly, earlyContent: openClose.earlyContent, stepped: openClose.stepped, shownLate: openClose.shownLate });
+  P('it opens focused and closes on outside click and Escape', openClose.focused === true && openClose.closed === true && openClose.esc === true && openClose.back === true, { focused: openClose.focused, closed: openClose.closed, esc: openClose.esc, back: openClose.back });
 
   const settings = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
-    var b=document.querySelector('[data-open="settings"]'); var p=document.querySelector('[data-panel="settings"]');
+    var b=document.querySelector('[data-open="settings"]'); var p=document.querySelector('[data-page="settings"]');
     b.click(); await w(150);
     var opened=!p.hidden;
     p.querySelector('[data-theme-choice="dark"]').click(); await w(80);
@@ -86,15 +87,6 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     b.click(); await w(100);
     return JSON.stringify({opened:opened, theme:theme, edge:edge, back:back, pal:pal})})()`));
   P('the settings pop out and act', settings.opened === true && settings.theme === 'dark' && settings.edge === 'top' && settings.back === 'bottom' && settings.pal === 'forest', settings);
-
-  const place = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
-    var b=document.querySelector('[data-open="index"]'); b.click(); await w(800);
-    var d=document.querySelector('.dock').getBoundingClientRect();
-    var p=document.querySelector('[data-panel="index"]').getBoundingClientRect();
-    var floats=p.left>4 && p.right<innerWidth-4 && p.top>4 && p.bottom<=d.top+1 && p.width>=600;
-    document.querySelector('[data-panel="index"]').hidden=true; b.setAttribute('aria-expanded','false');
-    return JSON.stringify({floats:floats, rect:[Math.round(p.left),Math.round(p.top),Math.round(p.width),Math.round(p.height)], dockTop:Math.round(d.top)})})()`));
-  P('the card floats above the dock, inside the screen', place.floats === true, place);
 
   const drag = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var dock=document.querySelector('.dock'); var grip=dock.querySelector('[data-grip]');

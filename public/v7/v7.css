@@ -118,6 +118,8 @@ lrdl-dock { display: contents; }
   scrollbar-width: thin;
 }
 .dock[data-view] .dock-card { display: block; }
+/* while the bar is growing into the card, the card is blank */
+.dock[data-morphing] .dock-page { opacity: 0; }
 .dock-page { display: none; padding: clamp(12px, 2.4vw, 22px); }
 .dock[data-view="index"] [data-page="index"],
 .dock[data-view="settings"] [data-page="settings"] { display: block; }

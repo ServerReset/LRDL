@@ -182,13 +182,16 @@ class LrdlDock extends HTMLElement {
       if (closer) closer.focus({ preventScroll: true });
       if (calm()) return;
       const after = dock.getBoundingClientRect();
+      dock.setAttribute("data-morphing", "");
       const anim = dock.animate([
         { width: before.width + "px", height: before.height + "px", borderRadius: "22px" },
         { width: after.width + "px", height: after.height + "px", borderRadius: "26px" },
       ], { duration: 380, easing: "cubic-bezier(.2,.9,.25,1)" });
       anim.finished.then(() => {
-        if (mine === gen && dock.dataset.view === which) stepContent(which, "in");
-      }).catch(() => {});
+        if (mine !== gen || dock.dataset.view !== which) return;
+        dock.removeAttribute("data-morphing");
+        stepContent(which, "in");
+      }).catch(() => { dock.removeAttribute("data-morphing"); });
     };
 
     dock.addEventListener("click", (e) => {
