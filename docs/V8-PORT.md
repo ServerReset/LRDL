@@ -6,8 +6,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 ## v5
 
 - base classes checked: 188
-- carried by v8 (name, family or equivalent): 127
-- not carried: 61
+- carried by v8 (name, family or equivalent): 146
+- not carried: 42
 
 ### Carried
 
@@ -98,7 +98,26 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-member` -> `member`
 - `.v5-menu` -> `menu`
 - `.v5-meter` -> `meter`
+- `.v5-model` -> `model`
+- `.v5-model-btn` -> `model` (family)
+- `.v5-model-cap` -> `model` (family)
+- `.v5-model-dl` -> `model` (family)
+- `.v5-model-hint` -> `model` (family)
+- `.v5-model-note` -> `model` (family)
+- `.v5-model-pager` -> `model` (family)
+- `.v5-model-stage` -> `model-stage`
+- `.v5-model-tools` -> `model` (family)
 - `.v5-otp` -> `otp`
+- `.v5-pdf` -> `pdf`
+- `.v5-pdf-bar` -> `pdf-bar`
+- `.v5-pdf-btn` -> `pdf-btn`
+- `.v5-pdf-count` -> `pdf` (family)
+- `.v5-pdf-dl` -> `pdf` (family)
+- `.v5-pdf-name` -> `pdf-name`
+- `.v5-pdf-note` -> `pdf` (family)
+- `.v5-pdf-stage` -> `pdf-stage`
+- `.v5-pdf-tools` -> `pdf` (family)
+- `.v5-pdf-zoom` -> `pdf` (family)
 - `.v5-poll` -> `poll`
 - `.v5-poll-bar` -> `poll-bar`
 - `.v5-poll-label` -> `poll-label`
@@ -162,15 +181,6 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-ie-view`
 - `.v5-km-row`
 - `.v5-loader`
-- `.v5-model`
-- `.v5-model-btn`
-- `.v5-model-cap`
-- `.v5-model-dl`
-- `.v5-model-hint`
-- `.v5-model-note`
-- `.v5-model-pager`
-- `.v5-model-stage`
-- `.v5-model-tools`
 - `.v5-nav`
 - `.v5-newsletter`
 - `.v5-nl-row`
@@ -182,16 +192,6 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-pal-line`
 - `.v5-pal-tile`
 - `.v5-paletteswitch`
-- `.v5-pdf`
-- `.v5-pdf-bar`
-- `.v5-pdf-btn`
-- `.v5-pdf-count`
-- `.v5-pdf-dl`
-- `.v5-pdf-name`
-- `.v5-pdf-note`
-- `.v5-pdf-stage`
-- `.v5-pdf-tools`
-- `.v5-pdf-zoom`
 - `.v5-photogrid`
 - `.v5-readingtime`
 - `.v5-sb-actions`
@@ -206,8 +206,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 ## v6
 
 - base classes checked: 445
-- carried by v8 (name, family or equivalent): 335
-- not carried: 110
+- carried by v8 (name, family or equivalent): 362
+- not carried: 83
 
 ### Carried
 
@@ -238,12 +238,12 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.badge` -> `badge`
 - `.banner` -> `banner`
 - `.banner-act` -> `banner-act`
-- `.bar-grip` -> `bar` (family)
+- `.bar-grip` -> `bar-grip`
 - `.bar-group` -> `bar-group`
 - `.bar-mini` -> `bar` (family)
 - `.bar-more` -> `bar-more`
 - `.bar-progress` -> `bar-progress`
-- `.bar-settings` -> `bar` (family)
+- `.bar-settings` -> `bar-settings`
 - `.bar-submenu` -> `bar-submenu`
 - `.barrow` -> `meter`
 - `.barrow-head` -> `meter` (family)
@@ -424,11 +424,29 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.lottie` -> `lottie`
 - `.magnetic` -> `magnetic`
 - `.masonry` -> `masonry`
+- `.masthead` -> `masthead`
+- `.masthead-bar` -> `masthead` (family)
+- `.masthead-dot` -> `masthead-dot`
+- `.masthead-label` -> `masthead` (family)
+- `.masthead-parts` -> `masthead` (family)
 - `.member` -> `member`
 - `.meta` -> `meta`
 - `.meter` -> `meter`
 - `.meter-head` -> `meter` (family)
 - `.metric` -> `metric`
+- `.modal` -> `modal`
+- `.modal-body` -> `modal-body`
+- `.modal-foot` -> `modal-foot`
+- `.modal-head` -> `modal-head`
+- `.modal-x` -> `modal-x`
+- `.model` -> `model`
+- `.model-btn` -> `model` (family)
+- `.model-cap` -> `model` (family)
+- `.model-count` -> `model` (family)
+- `.model-note` -> `model` (family)
+- `.model-pager` -> `model` (family)
+- `.model-stage` -> `model-stage`
+- `.model-tools` -> `model` (family)
 - `.mq-set` -> `mq-set`
 - `.otp` -> `otp`
 - `.pager` -> `pager`
@@ -436,6 +454,15 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.pager-gap` -> `pager` (family)
 - `.panel` -> `panel`
 - `.panel-title` -> `panel` (family)
+- `.pdf` -> `pdf`
+- `.pdf-bar` -> `pdf-bar`
+- `.pdf-btn` -> `pdf-btn`
+- `.pdf-count` -> `pdf` (family)
+- `.pdf-name` -> `pdf-name`
+- `.pdf-note` -> `pdf` (family)
+- `.pdf-scale` -> `pdf` (family)
+- `.pdf-stage` -> `pdf-stage`
+- `.pdf-tools` -> `pdf` (family)
 - `.pill` -> `tag`
 - `.player-audio` -> `player-audio`
 - `.poll` -> `poll`
@@ -587,39 +614,12 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.loader-ring`
 - `.marquee`
 - `.marquee-track`
-- `.masthead`
-- `.masthead-bar`
-- `.masthead-dot`
-- `.masthead-label`
-- `.masthead-parts`
 - `.metrics`
-- `.modal`
-- `.modal-body`
-- `.modal-foot`
-- `.modal-head`
-- `.modal-x`
-- `.model`
-- `.model-btn`
-- `.model-cap`
-- `.model-count`
-- `.model-note`
-- `.model-pager`
-- `.model-stage`
-- `.model-tools`
 - `.nav-sep`
 - `.newsletter`
 - `.pagehead`
 - `.pagehead-brand`
 - `.parallax`
-- `.pdf`
-- `.pdf-bar`
-- `.pdf-btn`
-- `.pdf-count`
-- `.pdf-name`
-- `.pdf-note`
-- `.pdf-scale`
-- `.pdf-stage`
-- `.pdf-tools`
 - `.photo`
 - `.pl-back`
 - `.pl-front`
