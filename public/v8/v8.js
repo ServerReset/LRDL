@@ -36,7 +36,7 @@ const blocks = {
   timeline: (o) => `<ul class="block-timeline">${v8pairs(o.items || "").map(([x, w2]) => `<li><b>${v8esc(x)}</b>${w2 ? `<time>${v8esc(w2)}</time>` : ""}</li>`).join("")}</ul>`,
   table: (o) => {
     const head = String(o.head || "").split(/\s*[;|]\s*/).filter(Boolean);
-    return `<div class="block-table-wrap"><table class="table${o.stack ? " stack" : ""}"><thead><tr>${head.map((h) => `<th scope="col">${v8esc(h)}</th>`).join("")}</tr></thead><tbody>${v8pairs(o.rows || "").map((r) => `<tr>${r.map((c, j) => `<td${o.stack ? ` data-label="${v8esc(head[j] || "")}"` : ""}>${v8esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="block-table-wrap" tabindex="0"><table class="table${o.stack ? " stack" : ""}"><thead><tr>${head.map((h) => `<th scope="col">${v8esc(h)}</th>`).join("")}</tr></thead><tbody>${v8pairs(o.rows || "").map((r) => `<tr>${r.map((c, j) => `<td${o.stack ? ` data-label="${v8esc(head[j] || "")}"` : ""}>${v8esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   },
   field: (o) => `<label class="field"><span>${v8esc(o.label || "Field")}</span><input class="input" type="${v8esc(o.type || "text")}" name="${v8esc(o.name || "")}" placeholder="${v8esc(o.placeholder || "")}"${o.hint ? ` aria-describedby="${v8esc(o.name || "f")}-hint"` : ""}>${o.hint ? `<small class="field-hint" id="${v8esc(o.name || "f")}-hint">${v8esc(o.hint)}</small>` : ""}</label>`,
   check: (o) => `<label class="check-row"><input type="checkbox"${o.checked !== undefined ? " checked" : ""}><span>${v8esc(o.label || "")}</span></label>`,

@@ -858,3 +858,5 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
   .table.stack td { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; border: 0; }
   .table.stack td::before { content: attr(data-label); font: 800 9.5px/1.2 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); flex: none; }
 }
+.block-table-wrap:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--r2); }
+.savebar .btn.ghost { color: var(--on-bright); border-color: var(--on-bright); }
