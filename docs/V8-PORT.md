@@ -3,8 +3,8 @@
 Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 carries it.
 
 - v6 base classes checked: 445
-- carried by v8: 210
-- not carried: 235
+- carried by v8: 223
+- not carried: 222
 
 ## Carried
 
@@ -118,15 +118,28 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.field-hint` -> the same name
 - `.fieldset` -> the same name
 - `.figure` -> the same name
+- `.file-ico` -> the same name
+- `.file-row` -> the same name
 - `.file-viewer` -> the same name
+- `.filelist` -> the same name
 - `.filterbar` -> the same name
 - `.filterbar-clear` -> the same name
 - `.filterbar-count` -> the same name
 - `.filterbar-input` -> the same name
+- `.flip` -> the same name
+- `.flip-back` -> the same name
+- `.flip-face` -> the same name
+- `.flip-front` -> the same name
+- `.flip-in` -> the same name
 - `.flow` -> the same name
+- `.fn-bar` -> the same name
+- `.fn-label` -> the same name
+- `.fn-n` -> the same name
+- `.fn-row` -> the same name
 - `.fold` -> the same name
 - `.footer` -> the same name
 - `.footnotes` -> the same name
+- `.funnel` -> the same name
 - `.fv-kind` -> the same name
 - `.fv-name` -> the same name
 - `.fv-size` -> the same name
@@ -272,19 +285,6 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.ed-linkinput`
 - `.empty-ico`
 - `.errorpage`
-- `.file-ico`
-- `.file-row`
-- `.filelist`
-- `.flip`
-- `.flip-back`
-- `.flip-face`
-- `.flip-front`
-- `.flip-in`
-- `.fn-bar`
-- `.fn-label`
-- `.fn-n`
-- `.fn-row`
-- `.funnel`
 - `.fv-mark`
 - `.fv-note`
 - `.fv-open`
