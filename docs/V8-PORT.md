@@ -5,8 +5,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v5
 
 - base classes checked: 188
-- carried by v8: 106
-- not carried: 82
+- carried by v8: 107
+- not carried: 81
 
 ### Carried
 
@@ -81,6 +81,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-log` -> `log`
 - `.v5-logo` -> `logo`
 - `.v5-logo-mark` -> `logo-mark`
+- `.v5-lottie` -> `lottie`
 - `.v5-masonry` -> `masonry`
 - `.v5-menu` -> `menu`
 - `.v5-meter` -> `meter`
@@ -149,7 +150,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-km-row`
 - `.v5-lightbox-dialog`
 - `.v5-loader`
-- `.v5-lottie`
 - `.v5-lottie-burst`
 - `.v5-lottie-inline`
 - `.v5-member`
@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 258
-- not carried: 187
+- carried by v8: 260
+- not carried: 185
 
 ### Carried
 
@@ -376,6 +376,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.log` -> the same name
 - `.logo` -> the same name
 - `.logo-mark` -> the same name
+- `.lottie` -> the same name
 - `.masonry` -> the same name
 - `.meter` -> the same name
 - `.metric` -> the same name
@@ -422,6 +423,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.spark` -> the same name
 - `.split-menu` -> the same name
 - `.splitbtn` -> the same name
+- `.spotlight` -> the same name
 - `.stat` -> the same name
 - `.statband` -> the same name
 - `.status` -> the same name
@@ -551,7 +553,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.lb-media`
 - `.loader`
 - `.loader-ring`
-- `.lottie`
 - `.magnetic`
 - `.marquee`
 - `.marquee-track`
@@ -639,7 +640,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.snackbar`
 - `.speak`
 - `.split-lay`
-- `.spotlight`
 - `.sr-only`
 - `.step`
 - `.swatches-note`
