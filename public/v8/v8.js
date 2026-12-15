@@ -130,6 +130,15 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  filterbar: (o) => `<div class="filterbar" data-filterbar><input class="filterbar-input" type="search" placeholder="${v8esc(o.placeholder || "Filter…")}" aria-label="${v8esc(o.label || "Filter")}"><span class="filterbar-count" data-count aria-live="polite">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).length}</span><button class="btn filterbar-clear" type="button" data-clear hidden>Clear</button></div><ul class="filter-list">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li class="filter-item">${v8esc(x)}</li>`).join("")}</ul>`,
+  fab: (o) => `<button class="fab inline" type="button" aria-label="${v8esc(o.label || "New")}">${v8esc(o.icon || "+")}</button>`,
+  "file-viewer": (o) => `<div class="file-viewer"><div class="fv-top"><span class="fv-kind">${v8esc(o.kind || "TXT")}</span><span class="fv-name">${v8esc(o.name || "notes.txt")}</span><span class="fv-size">${v8esc(o.size || "")}</span></div><div class="fv-body">${o.text ? `<pre class="fv-code" tabindex="0"><code>${v8esc(o.text)}</code></pre>` : `<p class="fv-empty">${v8esc(o.empty || "Nothing to show.")}</p>`}</div></div>`,
+  comments: (o) => `<div class="comments">${v8pairs(o.items || "").map(([n, t]) => `<div class="comment"><span class="avatar" aria-hidden="true">${v8esc(n.slice(0, 1).toUpperCase())}</span><div class="comment-body"><b>${v8esc(n)}</b><p>${v8esc(t)}</p></div></div>`).join("")}</div>`,
+  diffstat: (o) => {
+    const a = Math.max(0, Number(o.added) || 0);
+    const d = Math.max(0, Number(o.deleted) || 0);
+    return `<div class="diffstat"><span class="ds-label">${v8esc(o.label || "Diff")}</span><span class="ds-bar" aria-hidden="true"><i class="ds-add" style="flex:${a}"></i><i class="ds-del" style="flex:${d}"></i></span><span class="ds-n">+${a} \u2212${d}</span></div>`;
+  },
   checkgroup: (o) => `<div class="checkgroup" role="group" aria-label="${v8esc(o.label || "Choose")}">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i) => `<label class="check-row"><input type="checkbox"${i === 0 ? " checked" : ""}><span>${v8esc(x)}</span></label>`).join("")}</div>`,
   eq: (o) => `<span class="eq" role="img" aria-label="${v8esc(o.label || "Playing")}">${Array.from({ length: Math.max(1, Number(o.bars) || 5) }, () => "<i></i>").join("")}</span>`,
   event: (o) => `<div class="event"><span class="event-date"><b>${v8esc(o.day || "14")}</b><small>${v8esc(o.month || "DEC")}</small></span><div class="event-body"><b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}</div></div>`,
@@ -429,6 +438,25 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-filterbar]").forEach((box) => {
+    if (box.__fb) return;
+    box.__fb = true;
+    const input = box.querySelector(".filterbar-input");
+    const count = box.querySelector("[data-count]");
+    const clear = box.querySelector("[data-clear]");
+    const list = box.nextElementSibling;
+    if (!input || !list) return;
+    const items = [...list.querySelectorAll(".filter-item")];
+    const run = () => {
+      const q = input.value.trim().toLowerCase();
+      let n = 0;
+      items.forEach((it) => { const hit = !q || it.textContent.toLowerCase().includes(q); it.hidden = !hit; if (hit) n++; });
+      if (count) count.textContent = n;
+      if (clear) clear.hidden = !q;
+    };
+    input.addEventListener("input", run);
+    if (clear) clear.addEventListener("click", () => { input.value = ""; run(); input.focus(); });
   });
   root.querySelectorAll(".editor").forEach((box) => {
     if (box.__ed) return;

@@ -3,8 +3,8 @@
 Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 carries it.
 
 - v6 base classes checked: 445
-- carried by v8: 185
-- not carried: 260
+- carried by v8: 193
+- not carried: 252
 
 ## Carried
 
@@ -57,6 +57,7 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.chart` -> the same name
 - `.chat` -> the same name
 - `.check` -> the same name
+- `.checkgroup` -> the same name
 - `.chip` -> the same name
 - `.chipset` -> the same name
 - `.cmdlist` -> `command`
@@ -95,8 +96,15 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.drawer-head` -> the same name
 - `.drawer-search` -> the same name
 - `.dropzone` -> the same name
+- `.ed-body` -> the same name
+- `.ed-btn` -> the same name
+- `.ed-toolbar` -> the same name
+- `.editor` -> the same name
 - `.embed` -> the same name
 - `.empty` -> the same name
+- `.eq` -> the same name
+- `.event` -> the same name
+- `.event-date` -> the same name
 - `.feature` -> the same name
 - `.field` -> the same name
 - `.field-hint` -> the same name
@@ -215,7 +223,6 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.car-track`
 - `.car-wrap`
 - `.chat-msg`
-- `.checkgroup`
 - `.cl-empty`
 - `.cl-group`
 - `.cl-input`
@@ -251,17 +258,10 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.ds-del`
 - `.ds-label`
 - `.ds-n`
-- `.ed-body`
-- `.ed-btn`
 - `.ed-linkbar`
 - `.ed-linkinput`
-- `.ed-toolbar`
-- `.editor`
 - `.empty-ico`
-- `.eq`
 - `.errorpage`
-- `.event`
-- `.event-date`
 - `.fab`
 - `.file-ico`
 - `.file-row`

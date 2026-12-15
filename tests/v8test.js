@@ -23,6 +23,12 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
   await size(1440, 1000);
   await send('Page.navigate', { url: URL });
   await sleep(3500);
+  // the page assembles on its own schedule: wait until it is ready
+  for (let i = 0; i < 40; i++) {
+    const ready = await ev('!!window.LRDL8 && !!document.querySelector("[data-bar]")');
+    if (ready === true) break;
+    await sleep(500);
+  }
 
   // ── the assembler ────────────────────────────────────────────────────
   const asm = JSON.parse(await ev(`(function(){
