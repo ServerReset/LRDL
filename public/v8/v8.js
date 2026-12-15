@@ -130,6 +130,8 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  tilt: (o, body) => `<div class="tilt" data-tilt>${body || `<b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}`}</div>`,
+  snackbar: (o) => `<div class="snackbar" role="status"><span>${v8esc(o.text || "")}</span>${o.action ? `<button type="button">${v8esc(o.action)}</button>` : ""}</div>`,
   spotlight: (o, body) => `<div class="spotlight" data-spotlight style="--tone:${v8esc(o.tone || "var(--sun)")}"><div class="spot-inner">${body || `<b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}`}</div></div>`,
   lottie: (o) => `<div class="lottie" style="--size:${v8esc(o.size || "96px")}" role="img" aria-label="${v8esc(o.label || "Animated mark")}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="lt-ring" cx="50" cy="50" r="36"/><path class="lt-star" d="M50 22 58 42 78 50 58 58 50 78 42 58 22 50 42 42Z"/></svg></div>`,
   logo: (o) => `<a class="logo" href="${v8esc(o.href || "#top")}"><span class="logo-mark" aria-hidden="true">${v8esc(o.mark || "\u25c6")}</span>${v8esc(o.text || "LRDL")}</a>`,
@@ -490,6 +492,17 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-tilt]").forEach((box) => {
+    if (box.__tl) return;
+    box.__tl = true;
+    box.addEventListener("pointermove", (e) => {
+      const r = box.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      box.style.transform = `perspective(600px) rotateX(${(-py * 10).toFixed(2)}deg) rotateY(${(px * 10).toFixed(2)}deg)`;
+    });
+    box.addEventListener("pointerleave", () => { box.style.transform = ""; });
   });
   root.querySelectorAll("[data-spotlight]").forEach((box) => {
     if (box.__sp) return;
