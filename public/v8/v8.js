@@ -127,6 +127,13 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  chipset: (o) => `<div class="chipset" data-chipset>${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i) => `<button class="chip" type="button"${i === 0 ? ' aria-pressed="true"' : ""}>${v8esc(x)}${o.removable ? `<span class="chip-x" data-chip-x aria-hidden="true">&times;</span>` : ""}</button>`).join("")}</div>`,
+  integration: (o) => `<div class="integration"${o.state ? ` data-state="${v8esc(o.state)}"` : ""}><span class="int-ico" aria-hidden="true">${v8esc(o.icon || "◆")}</span><span class="int-text"><b>${v8esc(o.name || "")}</b>${o.note ? `<small>${v8esc(o.note)}</small>` : ""}</span>${o.value ? `<span class="int-val">${v8esc(o.value)}</span>` : ""}${o.href ? `<a class="int-link" href="${v8esc(o.href)}">${v8esc(o.action || "Open")}</a>` : ""}</div>`,
+  autocomplete: (o) => {
+    const id = "v8-ac-" + Math.random().toString(36).slice(2, 7);
+    const items = String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean);
+    return `<div class="autocomplete" data-autocomplete><label class="field"><span>${v8esc(o.label || "Search")}</span><input class="input" type="text" placeholder="${v8esc(o.placeholder || "Type to filter…")}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="${id}" aria-autocomplete="list"></label><ul class="ac-list" id="${id}" role="listbox" hidden>${items.map((x) => `<li class="ac-item" role="option" tabindex="-1">${v8esc(x)}</li>`).join("")}<li class="ac-empty" hidden>No matches</li></ul></div>`;
+  },
   biganswer: (o) => `<div class="biganswer"><span class="ba-word">${v8esc(o.word || "10x")}</span><p class="ba-body">${v8esc(o.body || "")}</p></div>`,
   address: (o) => `<address class="address"><b>${v8esc(o.name || "")}</b>${String(o.lines || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<span>${v8esc(x)}</span>`).join("")}</address>`,
   activity: (o) => `<ul class="activity">${v8pairs(o.items || "").map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><span>${v8esc(t)}</span>${w ? `<time>${v8esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
@@ -373,6 +380,44 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-chipset]").forEach((box) => {
+    if (box.__cs) return;
+    box.__cs = true;
+    box.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      if (e.target.closest("[data-chip-x]")) { chip.remove(); return; }
+      chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    });
+  });
+  root.querySelectorAll("[data-autocomplete]").forEach((box) => {
+    if (box.__ac) return;
+    box.__ac = true;
+    const input = box.querySelector("input");
+    const list = box.querySelector(".ac-list");
+    const items = [...list.querySelectorAll(".ac-item")];
+    const empty = list.querySelector(".ac-empty");
+    const show = (on) => { list.hidden = !on; input.setAttribute("aria-expanded", String(on)); };
+    const filt = () => {
+      const q = input.value.trim().toLowerCase();
+      let n = 0;
+      items.forEach((it) => { const hit = !q || it.textContent.toLowerCase().includes(q); it.hidden = !hit; if (hit) n++; });
+      if (empty) empty.hidden = n > 0;
+      show(n > 0 && document.activeElement === input);
+    };
+    input.addEventListener("input", filt);
+    input.addEventListener("focus", filt);
+    input.addEventListener("keydown", (e) => { if (e.key === "Escape") { show(false); input.blur(); } });
+    list.addEventListener("mousedown", (e) => e.preventDefault());
+    list.addEventListener("click", (e) => {
+      const it = e.target.closest(".ac-item");
+      if (!it) return;
+      input.value = it.textContent;
+      filt();
+      input.focus();
+    });
+    input.addEventListener("blur", () => setTimeout(() => show(false), 120));
   });
   root.querySelectorAll("[data-range]").forEach((box) => {
     if (box.__rg) return;
