@@ -130,6 +130,24 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  countdown: (o) => `<div class="countdown" role="timer">${v8esc(o.time || "02:14:36")}</div>`,
+  counter: (o) => `<span class="counter">${v8esc(o.value || "0")}${o.label ? `<small>${v8esc(o.label)}</small>` : ""}</span>`,
+  colorpick: (o) => `<div class="colorpick" data-colorpick><div class="cp-row"><input class="cp-swatch" type="color" value="${v8esc(o.value || "#2fb27a")}" aria-label="${v8esc(o.label || "Colour")}"><input class="input cp-text" type="text" value="${v8esc(o.value || "#2fb27a")}" aria-label="${v8esc(o.label || "Colour")} value"></div></div>`,
+  colors: (o) => `<div class="colors">${v8pairs(o.items || "").map(([n, v2]) => `<div class="color"><i style="--c:${v8esc(v2 || "var(--mint)")}"></i><b>${v8esc(n)}</b><span>${v8esc(v2 || "")}</span></div>`).join("")}</div>`,
+  contrast: (o) => {
+    const ok = (x) => /^#[0-9a-fA-F]{6}$/.test(String(x || ""));
+    const bg = ok(o.bg) ? o.bg : "#14110d";
+    const fg = ok(o.fg) ? o.fg : "#fbf6ec";
+    const lum = (hex) => {
+      const n = [0, 2, 4].map((i) => parseInt(hex.slice(1 + i, 3 + i), 16) / 255)
+        .map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+      return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2];
+    };
+    const a = lum(bg), b = lum(fg);
+    const ratio = ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2);
+    return `<div class="contrast"><div class="ct-preview" style="--bg:${v8esc(bg)};--fg:${v8esc(fg)}"><b>Aa</b><span>The quick brown fox</span><small>jumps over the lazy dog</small></div><div class="ct-row"><span class="badge">${ratio}:1</span><span class="caption">${Number(ratio) >= 4.5 ? "AA text" : "below AA"}</span></div></div>`;
+  },
+  contact: (o) => `<div class="contact">${v8pairs(o.items || "").map(([k, v2]) => `<div class="contact-row"><b>${v8esc(k)}</b><span>${v8esc(v2 || "")}</span></div>`).join("")}</div>`,
   savebar: (o) => `<div class="savebar"><span>${v8esc(o.text || "Unsaved changes")}</span><div class="cluster"><button class="btn" type="button">${v8esc(o.save || "Save")}</button><button class="btn ghost" type="button">${v8esc(o.discard || "Discard")}</button></div></div>`,
   sidenote: (o, body) => `<div class="sidenote" role="note">${body || v8esc(o.text || "")}</div>`,
   poll: (o) => {
@@ -393,6 +411,15 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-colorpick]").forEach((box) => {
+    if (box.__cp) return;
+    box.__cp = true;
+    const sw = box.querySelector(".cp-swatch");
+    const txt = box.querySelector(".cp-text");
+    if (!sw || !txt) return;
+    sw.addEventListener("input", () => { txt.value = sw.value; });
+    txt.addEventListener("change", () => { if (/^#[0-9a-f]{6}$/i.test(txt.value)) sw.value = txt.value; });
   });
   root.querySelectorAll("[data-poll]").forEach((box) => {
     if (box.__pl) return;
