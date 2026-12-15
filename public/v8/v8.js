@@ -729,3 +729,4 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 else setTimeout(() => assemble(), 0);
 
 window.LRDL8 = { version: "8.0.0", blocks, parse, render, assemble };
+Object.assign(blocks,{marquee:(o)=>{const set=String(o.text||"one import|no build step|the page writes itself").split("|");const one=set.map((x)=>`<span>${v8esc(x)}</span>`).join("");return `<div class="mq" aria-hidden="true"><div class="mq-track"><div class="mq-set">${one}</div><div class="mq-set">${one}</div></div></div>`;},band:(o,body)=>`<div class="band"><b>${v8esc(o.text||"")}</b>${o.sub?`<span>${v8esc(o.sub)}</span>`:""}${body||""}</div>`});
