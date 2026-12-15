@@ -130,6 +130,12 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  flip: (o) => `<button class="flip" type="button" data-flip aria-label="${v8esc(o.label || "Flip the card")}"><span class="flip-in"><span class="flip-face flip-front"><b>${v8esc(o.front || "The front")}</b><span>${v8esc(o.frontText || "Press to turn it over.")}</span></span><span class="flip-face flip-back">${v8esc(o.back || "The back")}</span></span></button>`,
+  funnel: (o) => `<div class="funnel">${v8pairs(o.items || "").map(([l, n], i) => {
+    const v = Math.max(0, Math.min(100, Number(n) || 0));
+    return `<div class="fn-row"><span class="fn-label">${v8esc(l)}</span><span class="fn-bar"><i style="--v:${v}%;--i:${i}"></i></span><span class="fn-n">${v8esc(n)}</span></div>`;
+  }).join("")}</div>`,
+  filelist: (o) => `<div class="filelist">${v8pairs(o.items || "").map(([n, sz]) => `<div class="file-row"><span class="file-ico" aria-hidden="true">${v8esc((n.split(".").pop() || "?").slice(0, 3).toUpperCase())}</span><span>${v8esc(n)}</span><small>${v8esc(sz || "")}</small></div>`).join("")}</div>`,
   filterbar: (o) => `<div class="filterbar" data-filterbar><input class="filterbar-input" type="search" placeholder="${v8esc(o.placeholder || "Filter…")}" aria-label="${v8esc(o.label || "Filter")}"><span class="filterbar-count" data-count aria-live="polite">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).length}</span><button class="btn filterbar-clear" type="button" data-clear hidden>Clear</button></div><ul class="filter-list">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li class="filter-item">${v8esc(x)}</li>`).join("")}</ul>`,
   fab: (o) => `<button class="fab inline" type="button" aria-label="${v8esc(o.label || "New")}">${v8esc(o.icon || "+")}</button>`,
   "file-viewer": (o) => `<div class="file-viewer"><div class="fv-top"><span class="fv-kind">${v8esc(o.kind || "TXT")}</span><span class="fv-name">${v8esc(o.name || "notes.txt")}</span><span class="fv-size">${v8esc(o.size || "")}</span></div><div class="fv-body">${o.text ? `<pre class="fv-code" tabindex="0"><code>${v8esc(o.text)}</code></pre>` : `<p class="fv-empty">${v8esc(o.empty || "Nothing to show.")}</p>`}</div></div>`,
@@ -438,6 +444,11 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-flip]").forEach((b) => {
+    if (b.__fl) return;
+    b.__fl = true;
+    b.addEventListener("click", () => b.classList.toggle("is-flipped"));
   });
   root.querySelectorAll("[data-filterbar]").forEach((box) => {
     if (box.__fb) return;

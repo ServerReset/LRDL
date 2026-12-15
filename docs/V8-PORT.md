@@ -3,8 +3,8 @@
 Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 carries it.
 
 - v6 base classes checked: 445
-- carried by v8: 193
-- not carried: 252
+- carried by v8: 210
+- not carried: 235
 
 ## Carried
 
@@ -67,6 +67,7 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.colors` -> the same name
 - `.columns` -> the same name
 - `.comment` -> the same name
+- `.comments` -> the same name
 - `.contact` -> the same name
 - `.contrast` -> the same name
 - `.copycode` -> `code`
@@ -85,6 +86,7 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.delta` -> the same name
 - `.dialog` -> the same name
 - `.diff` -> the same name
+- `.diffstat` -> the same name
 - `.divider` -> the same name
 - `.dl-grip` -> the same name
 - `.dl-item` -> the same name
@@ -96,6 +98,11 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.drawer-head` -> the same name
 - `.drawer-search` -> the same name
 - `.dropzone` -> the same name
+- `.ds-add` -> the same name
+- `.ds-bar` -> the same name
+- `.ds-del` -> the same name
+- `.ds-label` -> the same name
+- `.ds-n` -> the same name
 - `.ed-body` -> the same name
 - `.ed-btn` -> the same name
 - `.ed-toolbar` -> the same name
@@ -105,15 +112,25 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.eq` -> the same name
 - `.event` -> the same name
 - `.event-date` -> the same name
+- `.fab` -> the same name
 - `.feature` -> the same name
 - `.field` -> the same name
 - `.field-hint` -> the same name
 - `.fieldset` -> the same name
 - `.figure` -> the same name
+- `.file-viewer` -> the same name
+- `.filterbar` -> the same name
+- `.filterbar-clear` -> the same name
+- `.filterbar-count` -> the same name
+- `.filterbar-input` -> the same name
 - `.flow` -> the same name
 - `.fold` -> the same name
 - `.footer` -> the same name
 - `.footnotes` -> the same name
+- `.fv-kind` -> the same name
+- `.fv-name` -> the same name
+- `.fv-size` -> the same name
+- `.fv-top` -> the same name
 - `.gallery` -> the same name
 - `.glow` -> the same name
 - `.heat` -> `heatmap`
@@ -230,7 +247,6 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.cl-row`
 - `.codetabs`
 - `.comment-body`
-- `.comments`
 - `.confetti-bit`
 - `.container`
 - `.copycode-bar`
@@ -246,31 +262,19 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.dg-foot`
 - `.dg-scroll`
 - `.dg-search`
-- `.diffstat`
 - `.dl`
 - `.dl-btns`
 - `.dl-up`
 - `.dock-snap`
 - `.donut-wrap`
 - `.dot`
-- `.ds-add`
-- `.ds-bar`
-- `.ds-del`
-- `.ds-label`
-- `.ds-n`
 - `.ed-linkbar`
 - `.ed-linkinput`
 - `.empty-ico`
 - `.errorpage`
-- `.fab`
 - `.file-ico`
 - `.file-row`
-- `.file-viewer`
 - `.filelist`
-- `.filterbar`
-- `.filterbar-clear`
-- `.filterbar-count`
-- `.filterbar-input`
 - `.flip`
 - `.flip-back`
 - `.flip-face`
@@ -281,16 +285,12 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.fn-n`
 - `.fn-row`
 - `.funnel`
-- `.fv-kind`
 - `.fv-mark`
-- `.fv-name`
 - `.fv-note`
 - `.fv-open`
 - `.fv-page`
 - `.fv-page-chip`
-- `.fv-size`
 - `.fv-stage`
-- `.fv-top`
 - `.fv-video`
 - `.gantt`
 - `.gitem`
