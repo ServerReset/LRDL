@@ -130,6 +130,17 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  statuspage: (o) => `<div class="statuspage">${v8pairs(o.items || "").map(([n, st]) => {
+    const k = String(st || "").toLowerCase();
+    const state = k.includes("down") || k.includes("out") ? "down" : k.includes("slow") || k.includes("degraded") ? "slow" : "up";
+    return `<div class="status-row" data-state="${state}"><i aria-hidden="true"></i><span>${v8esc(n)}</span><span class="status">${v8esc(st || "")}</span></div>`;
+  }).join("")}</div>`,
+  strength: (o) => {
+    const pc = Math.max(0, Math.min(100, Number(o.value) || 60));
+    const label = o.label || (pc < 34 ? "Weak" : pc < 67 ? "Fair" : "Strong");
+    return `<div class="strength"><div class="strength-head"><span>${v8esc(o.title || "Password strength")}</span><b>${v8esc(label)}</b></div><div class="strength-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}" aria-label="${v8esc(o.title || "Strength")}"><i style="--v:${pc}%"></i></div></div>`;
+  },
+  tagsinput: (o) => `<div class="tagsinput" data-tagsinput><span class="ti-tags">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<span class="ti-tag">${v8esc(x)}<button type="button" class="ti-x" aria-label="Remove ${v8esc(x)}" data-ti-x>&times;</button></span>`).join("")}</span><input class="ti-input" type="text" placeholder="${v8esc(o.placeholder || "Add a tag…")}" aria-label="${v8esc(o.label || "Tags")}"></div>`,
   help: (o) => `<p class="help"><i aria-hidden="true">i</i><span>${v8esc(o.text || "")}</span></p>`,
   "inline-edit": (o) => `<div class="ie-edit" data-inline-edit><span class="ie-text" tabindex="0" role="textbox" aria-label="${v8esc(o.label || "Edit")}">${v8esc(o.text || "Click to edit")}</span></div>`,
   gantt: (o) => `<table class="gantt">${o.caption ? `<caption>${v8esc(o.caption)}</caption>` : ""}<tbody>${v8pairs(o.items || "").map(([task, span]) => {
@@ -457,6 +468,43 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-tagsinput]").forEach((box) => {
+    if (box.__ti) return;
+    box.__ti = true;
+    const tags = box.querySelector(".ti-tags");
+    const input = box.querySelector(".ti-input");
+    if (!tags || !input) return;
+    const add = (v) => {
+      const t = String(v || "").trim();
+      if (!t) return;
+      const tag = document.createElement("span");
+      tag.className = "ti-tag";
+      tag.textContent = t;
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "ti-x";
+      x.setAttribute("aria-label", "Remove " + t);
+      x.setAttribute("data-ti-x", "");
+      x.textContent = "\u00d7";
+      tag.appendChild(x);
+      tags.appendChild(tag);
+    };
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && input.value.trim()) {
+        e.preventDefault();
+        add(input.value);
+        input.value = "";
+      } else if (e.key === "Backspace" && !input.value && tags.lastElementChild) {
+        tags.lastElementChild.remove();
+      }
+    });
+    tags.addEventListener("click", (e) => {
+      const x = e.target.closest("[data-ti-x]");
+      if (!x) return;
+      const tag = x.closest(".ti-tag");
+      if (tag) tag.remove();
+    });
   });
   root.querySelectorAll("[data-inline-edit]").forEach((box) => {
     if (box.__ie) return;
@@ -892,7 +940,7 @@ class LrdlBar extends HTMLElement {
         document.body.appendChild(ghost);
         ghost.animate([
           { transform: "none", opacity: 1 },
-          { transform: `translate(${to.left + to.width / 2 - (from.left + from.width / 2)}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) scale(0.2)`, opacity: 0 },
+          { transform: `translate(${Math.max(2 - from.left, Math.min(to.left + to.width / 2 - (from.left + from.width / 2), innerWidth - 2 - from.right))}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) scale(0.2)`, opacity: 0 },
         ], { duration: 280, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = () => ghost.remove();
         // ...and the rest slide over
         stays.forEach(({ c, r }) => {

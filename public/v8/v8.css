@@ -1031,3 +1031,24 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .ie-text { display: block; padding: 8px 10px; border-radius: 8px; border: var(--line) solid transparent; font: 600 14px/1.35 var(--sans); cursor: text; min-height: 20px; }
 .ie-text:hover { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
 .ie-text[contenteditable="true"] { border-color: var(--ink); background: var(--paper); outline: none; box-shadow: var(--focus-ring); }
+
+/* ══ ported from v5: the status page, the strength meter, tags input ══ */
+.statuspage { display: grid; border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--glass); overflow: hidden; }
+.status-row { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px dashed color-mix(in srgb, var(--ink) 20%, transparent); font: 700 13px/1.2 var(--sans); }
+.status-row:first-child { border-top: 0; }
+.status-row i { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); flex: none; }
+.status-row[data-state="down"] i { background: var(--accent); }
+.status-row[data-state="slow"] i { background: var(--sun); }
+.status-row .status { margin-left: auto; font-weight: 600; opacity: 0.85; font-size: 11.5px; }
+.strength { display: grid; gap: 5px; max-width: 340px; }
+.strength-head { display: flex; justify-content: space-between; gap: 10px; font: 700 11.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.strength-head b { color: var(--ink); }
+.strength-track { height: 8px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: var(--paper); overflow: hidden; }
+.strength-track i { display: block; height: 100%; width: var(--v, 0%); background: linear-gradient(90deg, var(--accent), var(--sun) 60%, var(--mint)); transition: width var(--dur) var(--ease); }
+.tagsinput { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 8px; border: var(--line) solid var(--ink); border-radius: var(--r1); background: var(--paper); min-width: 0; }
+.tagsinput:focus-within { box-shadow: var(--focus-ring); }
+.ti-tags { display: contents; }
+.ti-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 9px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: color-mix(in srgb, var(--mint) 30%, var(--raised)); font: 700 11.5px/1 var(--sans); }
+.ti-x { width: 15px; height: 15px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent); color: inherit; cursor: pointer; font: 700 10px/1 var(--sans); }
+.ti-x:hover { background: var(--ink); color: var(--paper); }
+.ti-input { flex: 1 1 90px; min-width: 60px; border: 0; background: none; color: var(--ink); font: 500 13.5px/1.4 var(--sans); outline: none; padding: 4px 2px; }
