@@ -793,3 +793,12 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .range-in:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
 .range-in:focus-visible::-moz-range-thumb { box-shadow: var(--focus-ring); }
 .aspect { color: var(--on-bright); font: 700 15px/1.2 var(--sans); }
+
+/* ══ ported from v6: the statement block, an address, avatar counters ══ */
+.biganswer { display: grid; gap: var(--s3); padding: var(--s5); border-left: 6px solid var(--accent); background: color-mix(in srgb, var(--sun) 12%, transparent); min-width: 0; }
+.ba-word { font: 800 clamp(44px, 9vw, 96px)/0.9 var(--serif); letter-spacing: -0.03em; color: var(--accent-deep); }
+.ba-body { margin: 0; font: 500 15px/1.6 var(--sans); color: var(--ink-soft); max-width: 58ch; }
+.address { font-style: normal; display: grid; gap: 2px; font: 500 13px/1.5 var(--sans); color: var(--ink-soft); }
+.address b { color: var(--ink); font-weight: 800; }
+.field-hint { font: 500 11.5px/1.4 var(--sans); color: var(--ink-soft); text-transform: none; letter-spacing: 0; }
+.avatar-more { background: var(--ink); color: var(--paper); font: 800 11px/1 var(--sans); }

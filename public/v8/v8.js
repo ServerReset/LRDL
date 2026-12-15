@@ -35,7 +35,7 @@ const blocks = {
   steps: (o) => `<ol class="block-steps">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li>${v8esc(x)}</li>`).join("")}</ol>`,
   timeline: (o) => `<ul class="block-timeline">${v8pairs(o.items || "").map(([x, w2]) => `<li><b>${v8esc(x)}</b>${w2 ? `<time>${v8esc(w2)}</time>` : ""}</li>`).join("")}</ul>`,
   table: (o) => `<div class="block-table-wrap"><table class="table"><thead><tr>${String(o.head || "").split(/\s*[;|]\s*/).filter(Boolean).map((h) => `<th scope="col">${v8esc(h)}</th>`).join("")}</tr></thead><tbody>${v8pairs(o.rows || "").map((r) => `<tr>${r.map((c) => `<td>${v8esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
-  field: (o) => `<label class="field"><span>${v8esc(o.label || "Field")}</span><input class="input" type="${v8esc(o.type || "text")}" name="${v8esc(o.name || "")}" placeholder="${v8esc(o.placeholder || "")}"></label>`,
+  field: (o) => `<label class="field"><span>${v8esc(o.label || "Field")}</span><input class="input" type="${v8esc(o.type || "text")}" name="${v8esc(o.name || "")}" placeholder="${v8esc(o.placeholder || "")}"${o.hint ? ` aria-describedby="${v8esc(o.name || "f")}-hint"` : ""}>${o.hint ? `<small class="field-hint" id="${v8esc(o.name || "f")}-hint">${v8esc(o.hint)}</small>` : ""}</label>`,
   check: (o) => `<label class="check-row"><input type="checkbox"${o.checked !== undefined ? " checked" : ""}><span>${v8esc(o.label || "")}</span></label>`,
   kbd: (o) => `<kbd class="kbd">${v8esc(o.text || "")}</kbd>`,
   badge: (o) => `<span class="badge">${v8esc(o.text || "")}</span>`,
@@ -127,6 +127,8 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  biganswer: (o) => `<div class="biganswer"><span class="ba-word">${v8esc(o.word || "10x")}</span><p class="ba-body">${v8esc(o.body || "")}</p></div>`,
+  address: (o) => `<address class="address"><b>${v8esc(o.name || "")}</b>${String(o.lines || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<span>${v8esc(x)}</span>`).join("")}</address>`,
   activity: (o) => `<ul class="activity">${v8pairs(o.items || "").map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><span>${v8esc(t)}</span>${w ? `<time>${v8esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
   aspect: (o, body) => `<div class="aspect" style="--ar:${v8esc(o.ratio || "16 / 9")};--tint:${v8esc(o.tint || "var(--sky)")}">${body || (o.text ? `<span>${v8esc(o.text)}</span>` : "")}</div>`,
   range: (o) => {
@@ -189,7 +191,7 @@ const blocks = {
   },
   otp: (o) => `<div class="otp" role="group" aria-label="${v8esc(o.label || "One-time code")}">${Array.from({ length: Number(o.length) || 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${i + 1}">`).join("")}</div>`,
   search: (o) => `<label class="field"><span class="sr-only">${v8esc(o.label || "Search")}</span><input class="input" type="search" placeholder="${v8esc(o.placeholder || "Search…")}" aria-label="${v8esc(o.label || "Search")}"></label>`,
-  avatars: (o) => `<div class="avatar-row">${String(o.names || "").split(/\s*[;|]\s*/).filter(Boolean).map((n) => `<span class="avatar" title="${v8esc(n)}">${v8esc(n.slice(0, 1).toUpperCase())}</span>`).join("")}</div>`,
+  avatars: (o) => `<div class="avatar-row">${String(o.names || "").split(/\s*[;|]\s*/).filter(Boolean).map((n) => `<span class="avatar" title="${v8esc(n)}">${v8esc(n.slice(0, 1).toUpperCase())}</span>`).join("")}${o.more ? `<span class="avatar avatar-more" title="${v8esc(o.more)} more">+${v8esc(o.more)}</span>` : ""}</div>`,
   spacer: (o) => `<div class="spacer" style="--size:${v8esc(o.size || "24px")}" aria-hidden="true"></div>`,
   tabs: (o) => {
     const rows = v8pairs(o.items || "");
