@@ -3,8 +3,8 @@
 Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 carries it.
 
 - v6 base classes checked: 445
-- carried by v8: 223
-- not carried: 222
+- carried by v8: 229
+- not carried: 216
 
 ## Carried
 
@@ -145,7 +145,11 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.fv-size` -> the same name
 - `.fv-top` -> the same name
 - `.gallery` -> the same name
+- `.gantt` -> the same name
 - `.glow` -> the same name
+- `.group` -> the same name
+- `.group-head` -> the same name
+- `.group-rule` -> the same name
 - `.heat` -> `heatmap`
 - `.icon` -> the same name
 - `.imposter` -> the same name
@@ -187,6 +191,8 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.progresslist` -> the same name
 - `.prose` -> the same name
 - `.pullquote` -> the same name
+- `.quad-grid` -> the same name
+- `.quadrant` -> the same name
 - `.quote` -> the same name
 - `.radio` -> the same name
 - `.range` -> the same name
@@ -292,12 +298,8 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.fv-page-chip`
 - `.fv-stage`
 - `.fv-video`
-- `.gantt`
 - `.gitem`
 - `.gitem-frame`
-- `.group`
-- `.group-head`
-- `.group-rule`
 - `.gt-bar`
 - `.gt-track`
 - `.help`
@@ -384,11 +386,9 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.q4`
 - `.quad-ax`
 - `.quad-dot`
-- `.quad-grid`
 - `.quad-q`
 - `.quad-x`
 - `.quad-y`
-- `.quadrant`
 - `.readingtime`
 - `.resizer`
 - `.reveal`
