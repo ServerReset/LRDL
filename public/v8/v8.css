@@ -1148,3 +1148,16 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--dot, var(--mint)); border: var(--line) solid var(--ink); }
 .legend .dot { border-radius: 50%; }
 .empty-ico { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper); font: 800 20px/1 var(--serif); }
+
+/* ══ ported from v6: the audio player, the image block ════════════════ */
+.player-audio { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--raised); }
+.player-audio button { width: 34px; height: 34px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright); cursor: pointer; font-size: 14px; line-height: 1; flex: none; }
+.player-audio button:hover { background: var(--mint); }
+.player-audio button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.player-audio input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+.player-audio .time { font: 700 10.5px/1 var(--mono); color: var(--ink-soft); white-space: nowrap; }
+.player-audio audio { display: none; }
+.image { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.image img, .image-frame { display: block; width: 100%; aspect-ratio: var(--ar, auto); object-fit: cover; border-radius: var(--r2); border: var(--line) solid var(--ink); background: color-mix(in srgb, var(--mint) 40%, var(--paper)); }
+.image-frame { display: grid; place-items: center; background: color-mix(in srgb, var(--tint, var(--mint)) 40%, var(--paper)); font: 800 26px/1 var(--serif); color: var(--on-bright); }
+.image figcaption { font: 600 12px/1.4 var(--sans); color: var(--ink-soft); }

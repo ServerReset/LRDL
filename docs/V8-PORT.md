@@ -5,8 +5,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v5
 
 - base classes checked: 188
-- carried by v8: 110
-- not carried: 78
+- carried by v8: 112
+- not carried: 76
 
 ### Carried
 
@@ -39,6 +39,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-comment` -> `comment`
 - `.v5-comments` -> `comments`
 - `.v5-contact` -> `contact`
+- `.v5-container` -> `container`
 - `.v5-copycode` -> `code`
 - `.v5-copyfield` -> `copy`
 - `.v5-countdown` -> `countdown`
@@ -48,6 +49,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-dialog` -> `dialog`
 - `.v5-diff` -> `diff`
 - `.v5-diffstat` -> `diffstat`
+- `.v5-dot` -> `dot`
 - `.v5-drawer` -> `drawer`
 - `.v5-dropzone` -> `dropzone`
 - `.v5-ds-add` -> `ds-add`
@@ -133,13 +135,11 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-cl-list`
 - `.v5-cl-row`
 - `.v5-codetabs`
-- `.v5-container`
 - `.v5-ct-bar`
 - `.v5-ct-copy`
 - `.v5-ct-tab`
 - `.v5-ct-tabs`
 - `.v5-dl`
-- `.v5-dot`
 - `.v5-errorpage`
 - `.v5-fb-clear`
 - `.v5-fb-count`
@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 271
-- not carried: 174
+- carried by v8: 274
+- not carried: 171
 
 ### Carried
 
@@ -272,6 +272,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.comment-body` -> the same name
 - `.comments` -> the same name
 - `.contact` -> the same name
+- `.container` -> the same name
 - `.contrast` -> the same name
 - `.copycode` -> `code`
 - `.copyfield` -> `copy`
@@ -295,6 +296,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.dl-item` -> the same name
 - `.dl-text` -> the same name
 - `.donut` -> the same name
+- `.dot` -> the same name
 - `.draglist` -> the same name
 - `.drawer` -> the same name
 - `.drawer-close` -> the same name
@@ -312,6 +314,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.editor` -> the same name
 - `.embed` -> the same name
 - `.empty` -> the same name
+- `.empty-ico` -> the same name
 - `.eq` -> the same name
 - `.event` -> the same name
 - `.event-date` -> the same name
@@ -510,7 +513,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.cl-row`
 - `.codetabs`
 - `.confetti-bit`
-- `.container`
 - `.copycode-bar`
 - `.ct-badge`
 - `.ct-bar`
@@ -529,10 +531,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.dl-up`
 - `.dock-snap`
 - `.donut-wrap`
-- `.dot`
 - `.ed-linkbar`
 - `.ed-linkinput`
-- `.empty-ico`
 - `.errorpage`
 - `.fv-mark`
 - `.fv-note`

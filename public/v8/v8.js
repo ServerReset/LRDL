@@ -70,6 +70,8 @@ const blocks = {
   pullquote: (o) => `<figure class="pullquote"><blockquote>${v8esc(o.text || "")}</blockquote>${o.cite ? `<figcaption>${v8esc(o.cite)}</figcaption>` : ""}</figure>`,
   byline: (o) => `<p class="byline"><span class="avatar" aria-hidden="true">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span><b>${v8esc(o.name || "")}</b><span>${v8esc(o.note || "")}</span></p>`,
   glow: (o) => `<div class="block-glow" style="--tone:${v8esc(o.tone || "var(--sun)")}" aria-hidden="true"></div>`,
+  "audio-player": (o) => `<div class="player-audio" data-audio-player><button type="button" data-ap-toggle aria-label="Play">\u25b6</button><input type="range" min="0" max="100" value="0" aria-label="Seek" data-ap-seek><span class="time" data-ap-time>0:00</span><audio preload="metadata" src="${v8esc(o.src || "/test/media/tone.wav")}" data-ap-audio></audio></div>`,
+  image: (o) => `<figure class="image">${o.src ? `<img src="${v8esc(o.src)}" alt="${v8esc(o.alt || "")}" loading="lazy" style="--ar:${v8esc(o.ratio || "16 / 9")}">` : `<span class="image-frame" style="--ar:${v8esc(o.ratio || "4 / 3")};--tint:${v8esc(o.tint || "var(--mint)")}">${v8esc(o.mark || "\u2726")}</span>`}${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
   container: (o, body) => `<div class="op-container" style="--w:${v8esc(o.width || "1120px")}">${body || ""}</div>`,
   pad: (o) => `<div style="height:${v8esc(o.size || "24px")}" aria-hidden="true"></div>`,
   imposter: (o, body) => `<div class="op-imposter">${body || ""}</div>`,
@@ -499,6 +501,32 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-audio-player]").forEach((box) => {
+    if (box.__ap) return;
+    box.__ap = true;
+    const audio = box.querySelector("[data-ap-audio]");
+    const btn = box.querySelector("[data-ap-toggle]");
+    const seek = box.querySelector("[data-ap-seek]");
+    const time = box.querySelector("[data-ap-time]");
+    if (!audio || !btn) return;
+    const fmt = (t) => {
+      if (!isFinite(t)) return "0:00";
+      return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+    };
+    btn.addEventListener("click", () => {
+      if (audio.paused) {
+        const pr = audio.play();
+        if (pr && pr.catch) pr.catch(() => {});
+      } else audio.pause();
+    });
+    audio.addEventListener("play", () => { btn.textContent = "\u275a\u275a"; btn.setAttribute("aria-label", "Pause"); });
+    audio.addEventListener("pause", () => { btn.textContent = "\u25b6"; btn.setAttribute("aria-label", "Play"); });
+    audio.addEventListener("timeupdate", () => {
+      if (time) time.textContent = fmt(audio.currentTime);
+      if (seek && audio.duration) seek.value = String(audio.currentTime / audio.duration * 100);
+    });
+    if (seek) seek.addEventListener("input", () => { if (audio.duration) audio.currentTime = seek.value / 100 * audio.duration; });
   });
   root.querySelectorAll(".sig-canvas").forEach((cv) => {
     if (cv.__sg) return;
