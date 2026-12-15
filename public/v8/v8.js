@@ -1362,3 +1362,37 @@ Object.assign(blocks,{masthead:(o)=>`<p class="masthead"><span class="masthead-d
 Object.assign(blocks,{modal:(o)=>{const id="v8-mdl-"+Math.random().toString(36).slice(2,7);return `<button class="btn" type="button" data-dlg-open="${id}">${v8esc(o.text||"Open the modal")}</button><dialog class="v8-dialog modal" id="${id}" aria-label="${v8esc(o.title||"Modal")}"><header class="modal-head"><h3 class="h3">${v8esc(o.title||"Modal")}</h3><button class="modal-x" type="button" data-dlg-close aria-label="Close">&times;</button></header><div class="modal-body">${o.body?`<p class="text">${v8esc(o.body)}</p>`:""}${o.field?`<label class="field"><span>${v8esc(o.field)}</span><input class="input" type="text"></label>`:""}</div><footer class="modal-foot"><button class="btn ghost" type="button" data-dlg-close>Cancel</button><button class="btn" type="button" data-dlg-close>${v8esc(o.ok||"Save")}</button></footer></dialog>`;}});
 Object.assign(blocks,{pdf:(o)=>{const pages=Number(o.pages)||3;return `<figure class="pdf"><header class="pdf-bar"><span class="pdf-name">${v8esc(o.name||"document.pdf")}</span><span class="pdf-nav"><button class="pdf-btn" type="button" aria-label="Previous page">‹</button><span class="pdf-page">1 / ${pages}</span><button class="pdf-btn" type="button" aria-label="Next page">›</button></span></header><div class="pdf-stage" tabindex="0" aria-label="${v8esc(o.name||"Document")}"><div class="pdf-sheet"><span class="pdf-line" style="--w:82%"></span><span class="pdf-line" style="--w:94%"></span><span class="pdf-line" style="--w:70%"></span><span class="pdf-line" style="--w:88%"></span><span class="pdf-line" style="--w:55%"></span></div></div></figure>`;}});
 Object.assign(blocks,{model:(o)=>`<figure class="model"><div class="model-stage" role="img" aria-label="${v8esc(o.label||"A 3D mark")}"><div class="model-cube"><span class="m-face" data-f="front">${v8esc(o.mark||"◆")}</span><span class="m-face" data-f="right">${v8esc(o.mark||"◆")}</span><span class="m-face" data-f="back">${v8esc(o.mark||"◆")}</span><span class="m-face" data-f="left">${v8esc(o.mark||"◆")}</span></div></div>${o.caption?`<figcaption>${v8esc(o.caption)}</figcaption>`:""}</figure>`});
+Object.assign(blocks,{resizer:(o)=>`<div class="resizer" data-resizer style="--split:${v8esc(o.split||"40%")}"><div class="rs-pane rs-a"><b>${v8esc(o.a||"The source")}</b><span>${v8esc(o.aText||"Drag the handle.")}</span></div><button class="rs-handle" type="button" data-rs-handle aria-label="Resize"></button><div class="rs-pane rs-b"><b>${v8esc(o.b||"The result")}</b><span>${v8esc(o.bText||"Drag the handle.")}</span></div></div>`});
+Object.assign(blocks,{newsletter:(o)=>`<div class="newsletter"><b>${v8esc(o.title||"Stay in the loop")}</b><p>${v8esc(o.text||"One line, occasionally.")}</p><form class="nl-row"><label class="field"><span>Email</span><input class="input" type="email" placeholder="you@example.com"></label><button class="btn" type="submit">${v8esc(o.action||"Subscribe")}</button></form></div>`});
+Object.assign(blocks,{readingtime:(o)=>`<span class="readingtime"><span aria-hidden="true">&#9719;</span>${v8esc(o.minutes||"4")} min read</span>`});
+(() => {
+  const wire = (root = document) => {
+    root.querySelectorAll("[data-resizer]").forEach((box) => {
+      if (box.__rs) return;
+      box.__rs = true;
+      const h = box.querySelector("[data-rs-handle]");
+      if (!h) return;
+      let drag = false;
+      const set = (x) => {
+        const r = box.getBoundingClientRect();
+        box.style.setProperty("--split", Math.max(12, Math.min(88, (x - r.left) / r.width * 100)).toFixed(1) + "%");
+      };
+      h.addEventListener("pointerdown", (e) => { drag = true; try { h.setPointerCapture(e.pointerId); } catch (_) {} });
+      h.addEventListener("pointermove", (e) => { if (drag) set(e.clientX); });
+      h.addEventListener("pointerup", () => { drag = false; });
+      h.addEventListener("pointercancel", () => { drag = false; });
+      h.addEventListener("keydown", (e) => {
+        const cur = parseFloat(box.style.getPropertyValue("--split")) || 40;
+        if (e.key === "ArrowLeft") { e.preventDefault(); box.style.setProperty("--split", Math.max(12, cur - 4) + "%"); }
+        if (e.key === "ArrowRight") { e.preventDefault(); box.style.setProperty("--split", Math.min(88, cur + 4) + "%"); }
+      });
+    });
+    root.querySelectorAll(".nl-row").forEach((f) => {
+      if (f.__nl) return;
+      f.__nl = true;
+      f.addEventListener("submit", (e) => e.preventDefault());
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => wire(), { once: true });
+  else setTimeout(() => wire(), 0);
+})();
