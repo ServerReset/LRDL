@@ -127,6 +127,16 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  activity: (o) => `<ul class="activity">${v8pairs(o.items || "").map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><span>${v8esc(t)}</span>${w ? `<time>${v8esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
+  aspect: (o, body) => `<div class="aspect" style="--ar:${v8esc(o.ratio || "16 / 9")};--tint:${v8esc(o.tint || "var(--sky)")}">${body || (o.text ? `<span>${v8esc(o.text)}</span>` : "")}</div>`,
+  range: (o) => {
+    const min = Number(o.min) || 0;
+    const max = Number(o.max) || 100;
+    const lo = Math.max(min, Math.min(max, Number(o.low) || 20));
+    const hi = Math.max(lo, Math.min(max, Number(o.high) || 70));
+    const pct = (x) => ((x - min) / Math.max(1, max - min) * 100).toFixed(1);
+    return `<div class="range" data-range data-min="${min}" data-max="${max}"><div class="range-head"><span>${v8esc(o.label || "Range")}</span><b data-range-out>${lo} - ${hi}</b></div><div class="range-track"><span class="range-fill" style="left:${pct(lo)}%;right:${(100 - Number(pct(hi))).toFixed(1)}%"></span><input class="range-in" type="range" min="${min}" max="${max}" value="${lo}" aria-label="${v8esc(o.label || "Range")} low"><input class="range-in" type="range" min="${min}" max="${max}" value="${hi}" aria-label="${v8esc(o.label || "Range")} high"></div></div>`;
+  },
   calendar: (o) => {
     const month = Math.min(12, Math.max(1, Number(o.month) || 12));
     const year = Number(o.year) || 2026;
@@ -361,6 +371,30 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-range]").forEach((box) => {
+    if (box.__rg) return;
+    box.__rg = true;
+    const ins = [...box.querySelectorAll(".range-in")];
+    const fill = box.querySelector(".range-fill");
+    const out = box.querySelector("[data-range-out]");
+    const min = Number(box.getAttribute("data-min")) || 0;
+    const max = Number(box.getAttribute("data-max")) || 100;
+    const sync = (moved) => {
+      let lo = Number(ins[0].value);
+      let hi = Number(ins[1].value);
+      if (lo > hi) {
+        if (moved === 0) lo = hi;
+        else hi = lo;
+        ins[0].value = lo;
+        ins[1].value = hi;
+      }
+      const p = (x) => (x - min) / Math.max(1, max - min) * 100;
+      fill.style.left = p(lo) + "%";
+      fill.style.right = (100 - p(hi)) + "%";
+      out.textContent = lo + " - " + hi;
+    };
+    ins.forEach((el, i) => el.addEventListener("input", () => sync(i)));
   });
   root.querySelectorAll("[data-alert-x]").forEach((b) => {
     if (b.__ax) return;
