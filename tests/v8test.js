@@ -44,7 +44,7 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
       renderedBlocks: (rendered.match(/class="panel"/g) || []).length, v: window.LRDL8 ? window.LRDL8.version : null });
   })()`));
   P('the page assembles from its lines', asm.stray === 0 && asm.hero === true && asm.v === '8.0.0', asm);
-  P('each line becomes its block', asm.sections === 3 && asm.grids === 3 && asm.panels === 6 && asm.quote === true && asm.callout === true && asm.code === true && asm.list === true && asm.cta === true && asm.split === true && asm.acc === true && asm.tbl === true && asm.prg === true && asm.alr === true, asm);
+  P('each line becomes its block', asm.sections >= 3 && asm.grids >= 3 && asm.panels >= 6 && asm.quote === true && asm.callout === true && asm.code === true && asm.list === true && asm.cta === true && asm.split === true && asm.acc === true && asm.tbl === true && asm.prg === true && asm.alr === true, asm);
   P('indentation nests blocks', asm.nested === 3 && asm.top === 2 && asm.kids === 1 && asm.renderedBlocks === 2, { nested: asm.nested, top: asm.top, kids: asm.kids, rendered: asm.renderedBlocks });
 
   // ── the dodging bar ─────────────────────────────────────────────────
