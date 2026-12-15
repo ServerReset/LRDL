@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 274
-- not carried: 171
+- carried by v8: 276
+- not carried: 169
 
 ### Carried
 
@@ -360,6 +360,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.help` -> the same name
 - `.icon` -> the same name
 - `.ie-edit` -> the same name
+- `.image` -> the same name
 - `.imposter` -> the same name
 - `.input` -> the same name
 - `.input-addon` -> the same name
@@ -390,6 +391,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.pager` -> the same name
 - `.panel` -> the same name
 - `.pill` -> `tag`
+- `.player-audio` -> the same name
 - `.poll` -> the same name
 - `.poll-bar` -> the same name
 - `.poll-label` -> the same name
@@ -546,7 +548,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.gt-bar`
 - `.gt-track`
 - `.ie-view`
-- `.image`
 - `.inline`
 - `.inlineedit`
 - `.is-touring`
@@ -609,7 +610,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.pl-front`
 - `.pl-layer`
 - `.pl-mid`
-- `.player-audio`
 - `.player-media`
 - `.plrow`
 - `.plrow-head`

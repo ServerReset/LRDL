@@ -72,6 +72,8 @@ const blocks = {
   glow: (o) => `<div class="block-glow" style="--tone:${v8esc(o.tone || "var(--sun)")}" aria-hidden="true"></div>`,
   "audio-player": (o) => `<div class="player-audio" data-audio-player><button type="button" data-ap-toggle aria-label="Play">\u25b6</button><input type="range" min="0" max="100" value="0" aria-label="Seek" data-ap-seek><span class="time" data-ap-time>0:00</span><audio preload="metadata" src="${v8esc(o.src || "/test/media/tone.wav")}" data-ap-audio></audio></div>`,
   image: (o) => `<figure class="image">${o.src ? `<img src="${v8esc(o.src)}" alt="${v8esc(o.alt || "")}" loading="lazy" style="--ar:${v8esc(o.ratio || "16 / 9")}">` : `<span class="image-frame" style="--ar:${v8esc(o.ratio || "4 / 3")};--tint:${v8esc(o.tint || "var(--mint)")}">${v8esc(o.mark || "\u2726")}</span>`}${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
+  time: (o) => `<time class="time"${o.datetime ? ` datetime="${v8esc(o.datetime)}"` : ""}>${v8esc(o.text || "14:32")}</time>`,
+  "toast-region": (o, body) => `<div class="toast-region" role="region" aria-label="${v8esc(o.label || "Notifications")}">${body || ""}</div>`,
   container: (o, body) => `<div class="op-container" style="--w:${v8esc(o.width || "1120px")}">${body || ""}</div>`,
   pad: (o) => `<div style="height:${v8esc(o.size || "24px")}" aria-hidden="true"></div>`,
   imposter: (o, body) => `<div class="op-imposter">${body || ""}</div>`,
