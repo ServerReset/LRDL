@@ -130,6 +130,13 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  logo: (o) => `<a class="logo" href="${v8esc(o.href || "#top")}"><span class="logo-mark" aria-hidden="true">${v8esc(o.mark || "\u25c6")}</span>${v8esc(o.text || "LRDL")}</a>`,
+  tabbar: (o) => `<nav class="tabbar" aria-label="${v8esc(o.label || "Views")}">${v8pairs(o.items || "").map(([l, h], i) => `<a href="${v8esc(h || "#")}"${i === (Number(o.current) || 0) ? ' aria-current="page"' : ""}>${v8esc(l)}</a>`).join("")}</nav>`,
+  splitbtn: (o) => {
+    const id = "v8-split-" + Math.random().toString(36).slice(2, 7);
+    return `<span class="splitbtn"><button class="btn split-main" type="button">${v8esc(o.text || "Save")}</button><button class="btn split-toggle" type="button" popovertarget="${id}" aria-label="${v8esc(o.label || "More options")}" aria-haspopup="menu">\u25be</button></span>`
+      + `<div class="menu split-menu" id="${id}" popover role="menu" aria-label="${v8esc(o.label || "More options")}">${v8pairs(o.items || "").map(([l, h]) => `<a role="menuitem" href="${v8esc(h || "#")}">${v8esc(l)}</a>`).join("")}</div>`;
+  },
   waveform: (o) => {
     const vals = String(o.values || "3,5,8,4,9,6,7,5,8,3,6,9,4,7,5,8").split(",").map(Number);
     const hi = Math.max(1, ...vals);

@@ -1072,3 +1072,20 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .tour-count { font: 800 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
 .tour-text { color: var(--ink-soft); font-size: 14px; margin: 6px 0 0; }
 .tour-actions { margin-top: var(--s4); justify-content: space-between; }
+
+/* ══ ported from v5/v6: logo, tabbar, split button ════════════════════ */
+.logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font: 800 16px/1 var(--serif); }
+.logo-mark { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright); font-size: 13px; }
+.logo:hover .logo-mark { background: var(--mint); }
+.tabbar { display: flex; gap: 2px; padding: 5px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--glass); width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbar a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--pill); color: var(--ink); text-decoration: none; font: 700 12.5px/1 var(--sans); white-space: nowrap; }
+.tabbar a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.tabbar a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+.tabbar a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.splitbtn { display: inline-flex; align-items: stretch; min-width: 0; }
+.splitbtn .split-main { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-width: 0; }
+.splitbtn .split-toggle { min-height: 44px; padding: 0 10px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.split-menu { position: fixed; inset: auto; margin: 0; min-width: 190px; padding: 6px; }
+.split-menu a { display: block; padding: 8px 10px; border-radius: 7px; color: var(--ink); text-decoration: none; font: 600 13px/1.2 var(--sans); }
+.split-menu a:hover, .split-menu a:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }

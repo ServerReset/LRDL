@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 241
-- not carried: 204
+- carried by v8: 253
+- not carried: 192
 
 ### Carried
 
@@ -445,12 +445,24 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.ti-tag` -> the same name
 - `.ti-tags` -> the same name
 - `.timeline` -> the same name
+- `.timer` -> the same name
+- `.timer-display` -> the same name
+- `.timer-laps` -> the same name
 - `.tip` -> the same name
 - `.toast` -> the same name
 - `.toc` -> the same name
 - `.toolbar` -> the same name
+- `.tour` -> the same name
+- `.tour-actions` -> the same name
+- `.tour-count` -> the same name
+- `.tour-head` -> the same name
+- `.tour-text` -> the same name
 - `.tree` -> the same name
 - `.video` -> the same name
+- `.waveform` -> the same name
+- `.zoom` -> the same name
+- `.zoom-lens` -> the same name
+- `.zoom-stage` -> the same name
 
 ### Not carried
 
@@ -641,21 +653,9 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.ti-box`
 - `.tilt`
 - `.time`
-- `.timer`
-- `.timer-display`
-- `.timer-laps`
 - `.toast-region`
-- `.tour`
-- `.tour-actions`
-- `.tour-count`
-- `.tour-head`
-- `.tour-text`
 - `.ts-ico`
 - `.ts-moon`
 - `.ts-sun`
 - `.typing`
-- `.waveform`
-- `.zoom`
-- `.zoom-lens`
-- `.zoom-stage`
 
