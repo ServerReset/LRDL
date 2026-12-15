@@ -130,6 +130,8 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  spotlight: (o, body) => `<div class="spotlight" data-spotlight style="--tone:${v8esc(o.tone || "var(--sun)")}"><div class="spot-inner">${body || `<b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}`}</div></div>`,
+  lottie: (o) => `<div class="lottie" style="--size:${v8esc(o.size || "96px")}" role="img" aria-label="${v8esc(o.label || "Animated mark")}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="lt-ring" cx="50" cy="50" r="36"/><path class="lt-star" d="M50 22 58 42 78 50 58 58 50 78 42 58 22 50 42 42Z"/></svg></div>`,
   logo: (o) => `<a class="logo" href="${v8esc(o.href || "#top")}"><span class="logo-mark" aria-hidden="true">${v8esc(o.mark || "\u25c6")}</span>${v8esc(o.text || "LRDL")}</a>`,
   tabbar: (o) => `<nav class="tabbar" aria-label="${v8esc(o.label || "Views")}">${v8pairs(o.items || "").map(([l, h], i) => `<a href="${v8esc(h || "#")}"${i === (Number(o.current) || 0) ? ' aria-current="page"' : ""}>${v8esc(l)}</a>`).join("")}</nav>`,
   splitbtn: (o) => {
@@ -488,6 +490,17 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-spotlight]").forEach((box) => {
+    if (box.__sp) return;
+    box.__sp = true;
+    box.addEventListener("pointermove", (e) => {
+      const r = box.getBoundingClientRect();
+      box.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      box.style.setProperty("--my", (e.clientY - r.top) + "px");
+      box.classList.add("is-lit");
+    });
+    box.addEventListener("pointerleave", () => box.classList.remove("is-lit"));
   });
   root.querySelectorAll("[data-zoom]").forEach((st) => {
     if (st.__zm) return;

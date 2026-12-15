@@ -1089,3 +1089,18 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .split-menu { position: fixed; inset: auto; margin: 0; min-width: 190px; padding: 6px; }
 .split-menu a { display: block; padding: 8px 10px; border-radius: 7px; color: var(--ink); text-decoration: none; font: 600 13px/1.2 var(--sans); }
 .split-menu a:hover, .split-menu a:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
+
+/* ══ ported from v6: the spotlight card, an animated mark ═════════════ */
+.spotlight { position: relative; overflow: hidden; padding: var(--s5); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); min-width: 0; }
+.spotlight::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--tone, var(--sun)) 45%, transparent), transparent 70%); opacity: 0; transition: opacity var(--dur) var(--ease); }
+.spotlight.is-lit::before { opacity: 1; }
+.spot-inner { position: relative; display: grid; gap: 4px; }
+.spot-inner b { font: 800 16px/1.2 var(--serif); }
+.spot-inner p { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+.lottie { width: min(var(--size, 96px), 100%); aspect-ratio: 1; display: grid; place-items: center; }
+.lottie svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lt-ring { fill: none; stroke: var(--mint); stroke-width: 6; stroke-dasharray: 40 180; stroke-linecap: round; transform-origin: 50px 50px; animation: v8-lt 2.4s linear infinite; }
+.lt-star { fill: var(--sun); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; transform-origin: 50px 50px; animation: v8-pulse 1.8s ease-in-out infinite alternate; }
+@keyframes v8-lt { to { rotate: 360deg; } }
+@keyframes v8-pulse { to { scale: 0.86; opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .lt-ring, .lt-star { animation: none; } }

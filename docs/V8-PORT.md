@@ -5,8 +5,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v5
 
 - base classes checked: 188
-- carried by v8: 103
-- not carried: 85
+- carried by v8: 106
+- not carried: 82
 
 ### Carried
 
@@ -79,6 +79,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-legend` -> `legend`
 - `.v5-lightbox` -> `lightbox`
 - `.v5-log` -> `log`
+- `.v5-logo` -> `logo`
+- `.v5-logo-mark` -> `logo-mark`
 - `.v5-masonry` -> `masonry`
 - `.v5-menu` -> `menu`
 - `.v5-meter` -> `meter`
@@ -106,6 +108,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-stepper` -> `stepper`
 - `.v5-sticky` -> `sticky`
 - `.v5-switcher` -> `switcher`
+- `.v5-tabbar` -> `tabbar`
 - `.v5-terminal` -> `terminal`
 - `.v5-testimonial` -> `testimonial`
 - `.v5-textarea` -> `textarea`
@@ -146,8 +149,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-km-row`
 - `.v5-lightbox-dialog`
 - `.v5-loader`
-- `.v5-logo`
-- `.v5-logo-mark`
 - `.v5-lottie`
 - `.v5-lottie-burst`
 - `.v5-lottie-inline`
@@ -196,7 +197,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-shelf`
 - `.v5-snackbar`
 - `.v5-statusrow`
-- `.v5-tabbar`
 - `.v5-team`
 - `.v5-term-dot`
 - `.v5-term-head`
@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 253
-- not carried: 192
+- carried by v8: 258
+- not carried: 187
 
 ### Carried
 
@@ -374,6 +374,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.like` -> `rating-input`
 - `.list` -> the same name
 - `.log` -> the same name
+- `.logo` -> the same name
+- `.logo-mark` -> the same name
 - `.masonry` -> the same name
 - `.meter` -> the same name
 - `.metric` -> the same name
@@ -418,6 +420,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.slider` -> the same name
 - `.spacer` -> the same name
 - `.spark` -> the same name
+- `.split-menu` -> the same name
+- `.splitbtn` -> the same name
 - `.stat` -> the same name
 - `.statband` -> the same name
 - `.status` -> the same name
@@ -434,6 +438,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.swatches` -> the same name
 - `.switch` -> the same name
 - `.switcher` -> the same name
+- `.tabbar` -> the same name
 - `.table` -> the same name
 - `.tabs` -> the same name
 - `.tag` -> the same name
@@ -546,8 +551,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.lb-media`
 - `.loader`
 - `.loader-ring`
-- `.logo`
-- `.logo-mark`
 - `.lottie`
 - `.magnetic`
 - `.marquee`
@@ -636,15 +639,12 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.snackbar`
 - `.speak`
 - `.split-lay`
-- `.split-menu`
-- `.splitbtn`
 - `.spotlight`
 - `.sr-only`
 - `.step`
 - `.swatches-note`
 - `.switch-track`
 - `.tab`
-- `.tabbar`
 - `.table-wrap`
 - `.tablist`
 - `.tabpanel`
