@@ -994,3 +994,28 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .file-row > span:not(.file-ico) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-row small { margin-left: auto; flex: none; font: 600 10.5px/1 var(--mono); color: var(--ink-soft); }
 .file-open { flex: none; font: 700 11.5px/1 var(--sans); color: var(--accent-deep); }
+
+/* ══ ported from v6: the gantt, group heads, the quadrant ═════════════ */
+.gantt { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.gantt caption { text-align: left; padding-bottom: 8px; font: 800 10.5px/1.2 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.gantt th { width: 92px; padding: 5px 10px 5px 0; text-align: left; font: 700 12px/1.2 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gantt td { padding: 5px 0; }
+.g-track { display: block; height: 18px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 6%, transparent); overflow: hidden; }
+.g-track i { display: block; height: 100%; margin-left: var(--s, 0%); width: var(--l, 20%); background: var(--mint); border-radius: 6px; border-right: 2px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.gantt tr:nth-child(2n) .g-track i { background: var(--sky); }
+.gantt tr:nth-child(3n) .g-track i { background: var(--sun); }
+.group { display: grid; gap: var(--s3); min-width: 0; }
+.group-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.group-head h3 { margin: 0; white-space: nowrap; }
+.group-rule { flex: 1 1 auto; height: 1px; background: var(--hairline); min-width: 20px; }
+.group-head .meta { flex: none; font: 700 10.5px/1 var(--mono); color: var(--ink-soft); }
+.quadrant { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.quad-grid { position: relative; aspect-ratio: 1 / 0.8; max-width: 420px; border: var(--line) solid var(--ink); border-radius: var(--r2); overflow: hidden; background: linear-gradient(to right, color-mix(in srgb, var(--mint) 14%, transparent), transparent 50%), linear-gradient(to left, color-mix(in srgb, var(--sun) 16%, transparent), transparent 50%); }
+.quad-grid::before, .quad-grid::after { content: ""; position: absolute; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.quad-grid::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.quad-grid::after { top: 50%; left: 0; right: 0; height: 1px; }
+.q-dot { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; width: 12px; height: 12px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--sun); box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper) 70%, transparent); }
+.q-axis { position: absolute; font: 700 10px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.q-x { bottom: 6px; right: 8px; }
+.q-y { top: 8px; left: 8px; }
+.quadrant figcaption { font: 600 12px/1.35 var(--sans); color: var(--ink-soft); }

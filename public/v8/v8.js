@@ -130,6 +130,17 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  gantt: (o) => `<table class="gantt">${o.caption ? `<caption>${v8esc(o.caption)}</caption>` : ""}<tbody>${v8pairs(o.items || "").map(([task, span]) => {
+    const parts = String(span || "").split("-").map(Number);
+    const st = Math.max(0, Math.min(100, parts[0] || 0));
+    const len = Math.max(2, Math.min(100 - st, parts[1] || 20));
+    return `<tr><th scope="row">${v8esc(task)}</th><td><span class="g-track"><i style="--s:${st}%;--l:${len}%"></i></span></td></tr>`;
+  }).join("")}</tbody></table>`,
+  group: (o, body) => `<section class="group">${o.title ? `<header class="group-head"><h3 class="h3">${v8esc(o.title)}</h3><span class="group-rule" aria-hidden="true"></span>${o.meta ? `<span class="meta">${v8esc(o.meta)}</span>` : ""}</header>` : ""}${body || ""}</section>`,
+  quadrant: (o) => `<figure class="quadrant"><div class="quad-grid" role="img" aria-label="${v8esc(o.label || "Quadrant")}">${v8pairs(o.items || "").map(([n, pos]) => {
+    const [x, y] = String(pos || "50,50").split(",").map(Number);
+    return `<span class="q-dot" style="--x:${Math.max(0, Math.min(100, x || 50))}%;--y:${Math.max(0, Math.min(100, y || 50))}%" title="${v8esc(n)}"></span>`;
+  }).join("")}${o.x ? `<span class="q-axis q-x" aria-hidden="true">${v8esc(o.x)}</span>` : ""}${o.y ? `<span class="q-axis q-y" aria-hidden="true">${v8esc(o.y)}</span>` : ""}</div>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
   flip: (o) => `<button class="flip" type="button" data-flip aria-label="${v8esc(o.label || "Flip the card")}"><span class="flip-in"><span class="flip-face flip-front"><b>${v8esc(o.front || "The front")}</b><span>${v8esc(o.frontText || "Press to turn it over.")}</span></span><span class="flip-face flip-back">${v8esc(o.back || "The back")}</span></span></button>`,
   funnel: (o) => `<div class="funnel">${v8pairs(o.items || "").map(([l, n], i) => {
     const v = Math.max(0, Math.min(100, Number(n) || 0));
