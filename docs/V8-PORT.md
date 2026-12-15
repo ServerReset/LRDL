@@ -1,0 +1,458 @@
+# v8 - the port report
+
+Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 carries it.
+
+- v6 base classes checked: 445
+- carried by v8: 175
+- not carried: 270
+
+## Carried
+
+- `.ac-list` -> the same name
+- `.accordion` -> the same name
+- `.actions` -> the same name
+- `.activity` -> the same name
+- `.address` -> the same name
+- `.alert` -> the same name
+- `.alert-act` -> the same name
+- `.alert-x` -> the same name
+- `.anchor` -> the same name
+- `.article` -> `prose`
+- `.aspect` -> the same name
+- `.autocomplete` -> the same name
+- `.avatar` -> the same name
+- `.avatar-dot` -> the same name
+- `.avatar-group` -> `avatars`
+- `.avatar-more` -> the same name
+- `.ba` -> `compare`
+- `.ba-body` -> the same name
+- `.ba-word` -> the same name
+- `.badge` -> the same name
+- `.banner` -> the same name
+- `.banner-act` -> the same name
+- `.bar-group` -> the same name
+- `.bar-more` -> the same name
+- `.bar-progress` -> the same name
+- `.bar-submenu` -> the same name
+- `.barrow` -> `meter`
+- `.bars` -> the same name
+- `.biganswer` -> the same name
+- `.bignum` -> the same name
+- `.bleed` -> the same name
+- `.btn` -> the same name
+- `.byline` -> the same name
+- `.cal-day` -> the same name
+- `.cal-grid` -> the same name
+- `.cal-head` -> the same name
+- `.cal-nav` -> the same name
+- `.cal-title` -> the same name
+- `.calendar` -> the same name
+- `.callout` -> the same name
+- `.caption` -> the same name
+- `.card` -> `card-link`
+- `.carousel` -> the same name
+- `.center` -> the same name
+- `.change` -> `changelog`
+- `.changelog` -> the same name
+- `.chart` -> the same name
+- `.chat` -> the same name
+- `.check` -> the same name
+- `.chip` -> the same name
+- `.chipset` -> the same name
+- `.cmdlist` -> `command`
+- `.code` -> the same name
+- `.color` -> the same name
+- `.colorpick` -> the same name
+- `.colors` -> the same name
+- `.columns` -> the same name
+- `.comment` -> the same name
+- `.contact` -> the same name
+- `.contrast` -> the same name
+- `.copycode` -> `code`
+- `.copyfield` -> `copy`
+- `.countdown` -> the same name
+- `.counter` -> the same name
+- `.cover` -> the same name
+- `.cp-swatch` -> the same name
+- `.cp-text` -> the same name
+- `.crumbs` -> the same name
+- `.ct-preview` -> the same name
+- `.cta` -> the same name
+- `.datagrid` -> the same name
+- `.delta` -> the same name
+- `.dialog` -> the same name
+- `.diff` -> the same name
+- `.divider` -> the same name
+- `.donut` -> the same name
+- `.dropzone` -> the same name
+- `.embed` -> the same name
+- `.empty` -> the same name
+- `.feature` -> the same name
+- `.field` -> the same name
+- `.field-hint` -> the same name
+- `.fieldset` -> the same name
+- `.figure` -> the same name
+- `.flow` -> the same name
+- `.fold` -> the same name
+- `.footer` -> the same name
+- `.footnotes` -> the same name
+- `.gallery` -> the same name
+- `.glow` -> the same name
+- `.heat` -> `heatmap`
+- `.icon` -> the same name
+- `.imposter` -> the same name
+- `.input` -> the same name
+- `.input-addon` -> the same name
+- `.int-ico` -> the same name
+- `.int-link` -> the same name
+- `.int-text` -> the same name
+- `.int-val` -> the same name
+- `.integration` -> the same name
+- `.json` -> the same name
+- `.kbd` -> the same name
+- `.kpi` -> the same name
+- `.kv` -> the same name
+- `.legend` -> the same name
+- `.lightbox` -> the same name
+- `.like` -> `rating-input`
+- `.list` -> the same name
+- `.log` -> the same name
+- `.masonry` -> the same name
+- `.meter` -> the same name
+- `.metric` -> the same name
+- `.mq-set` -> the same name
+- `.otp` -> the same name
+- `.pager` -> the same name
+- `.panel` -> the same name
+- `.pill` -> `tag`
+- `.poll` -> the same name
+- `.poll-bar` -> the same name
+- `.poll-label` -> the same name
+- `.poll-opt` -> the same name
+- `.poll-q` -> the same name
+- `.popconfirm` -> the same name
+- `.popover` -> the same name
+- `.post` -> the same name
+- `.pricing` -> the same name
+- `.profile` -> the same name
+- `.progress` -> the same name
+- `.progresslist` -> the same name
+- `.prose` -> the same name
+- `.pullquote` -> the same name
+- `.quote` -> the same name
+- `.radio` -> the same name
+- `.range` -> the same name
+- `.range-fill` -> the same name
+- `.range-head` -> the same name
+- `.range-in` -> the same name
+- `.range-track` -> the same name
+- `.rating` -> the same name
+- `.row` -> the same name
+- `.row-ico` -> the same name
+- `.row-trail` -> the same name
+- `.savebar` -> the same name
+- `.section-head` -> the same name
+- `.segmented` -> the same name
+- `.select-native` -> `select`
+- `.sidenote` -> the same name
+- `.skeleton` -> the same name
+- `.slider` -> the same name
+- `.spacer` -> the same name
+- `.spark` -> the same name
+- `.stat` -> the same name
+- `.statband` -> the same name
+- `.status` -> the same name
+- `.stepper` -> the same name
+- `.steps` -> the same name
+- `.sticker` -> the same name
+- `.sticky` -> the same name
+- `.swatch` -> the same name
+- `.swatches` -> the same name
+- `.switch` -> the same name
+- `.switcher` -> the same name
+- `.table` -> the same name
+- `.tabs` -> the same name
+- `.tag` -> the same name
+- `.terminal` -> the same name
+- `.testimonial` -> the same name
+- `.text-link` -> the same name
+- `.timeline` -> the same name
+- `.tip` -> the same name
+- `.toast` -> the same name
+- `.toc` -> the same name
+- `.toolbar` -> the same name
+- `.tree` -> the same name
+- `.video` -> the same name
+
+## Not carried
+
+- `.ba-after`
+- `.ba-handle`
+- `.ba-img`
+- `.ba-range`
+- `.ba-stage`
+- `.bar-grip`
+- `.bar-mini`
+- `.bar-settings`
+- `.barrow-head`
+- `.barrow-track`
+- `.block`
+- `.bottombar-actions`
+- `.bottombar-brand`
+- `.car-inline`
+- `.car-nav`
+- `.car-slide`
+- `.car-track`
+- `.car-wrap`
+- `.chat-msg`
+- `.checkgroup`
+- `.cl-empty`
+- `.cl-group`
+- `.cl-input`
+- `.cl-list`
+- `.cl-row`
+- `.codetabs`
+- `.comment-body`
+- `.comments`
+- `.confetti-bit`
+- `.container`
+- `.copycode-bar`
+- `.ct-badge`
+- `.ct-bar`
+- `.ct-controls`
+- `.ct-copy`
+- `.ct-result`
+- `.ct-tab`
+- `.ct-tabs`
+- `.ctx-zone`
+- `.ctxmenu`
+- `.details-native`
+- `.dg`
+- `.dg-foot`
+- `.dg-scroll`
+- `.dg-search`
+- `.diffstat`
+- `.dl`
+- `.dl-btns`
+- `.dl-grip`
+- `.dl-item`
+- `.dl-text`
+- `.dl-up`
+- `.dock-snap`
+- `.donut-wrap`
+- `.dot`
+- `.draglist`
+- `.drawer`
+- `.drawer-close`
+- `.drawer-head`
+- `.drawer-search`
+- `.ds-add`
+- `.ds-bar`
+- `.ds-del`
+- `.ds-label`
+- `.ds-n`
+- `.ed-body`
+- `.ed-btn`
+- `.ed-linkbar`
+- `.ed-linkinput`
+- `.ed-toolbar`
+- `.editor`
+- `.empty-ico`
+- `.eq`
+- `.errorpage`
+- `.event`
+- `.event-date`
+- `.fab`
+- `.file-ico`
+- `.file-row`
+- `.file-viewer`
+- `.filelist`
+- `.filterbar`
+- `.filterbar-clear`
+- `.filterbar-count`
+- `.filterbar-input`
+- `.flip`
+- `.flip-back`
+- `.flip-face`
+- `.flip-front`
+- `.flip-in`
+- `.fn-bar`
+- `.fn-label`
+- `.fn-n`
+- `.fn-row`
+- `.funnel`
+- `.fv-kind`
+- `.fv-mark`
+- `.fv-name`
+- `.fv-note`
+- `.fv-open`
+- `.fv-page`
+- `.fv-page-chip`
+- `.fv-size`
+- `.fv-stage`
+- `.fv-top`
+- `.fv-video`
+- `.gantt`
+- `.gitem`
+- `.gitem-frame`
+- `.group`
+- `.group-head`
+- `.group-rule`
+- `.gt-bar`
+- `.gt-track`
+- `.help`
+- `.ie-edit`
+- `.ie-view`
+- `.image`
+- `.inline`
+- `.inlineedit`
+- `.is-touring`
+- `.kanban`
+- `.kb-card`
+- `.kb-col`
+- `.kb-count`
+- `.kb-head`
+- `.kb-list`
+- `.kb-move`
+- `.kb-title`
+- `.keymap`
+- `.km-keys`
+- `.km-row`
+- `.lb-media`
+- `.loader`
+- `.loader-ring`
+- `.logo`
+- `.logo-mark`
+- `.lottie`
+- `.magnetic`
+- `.marquee`
+- `.marquee-track`
+- `.masthead`
+- `.masthead-bar`
+- `.masthead-dot`
+- `.masthead-label`
+- `.masthead-parts`
+- `.member`
+- `.meta`
+- `.meter-head`
+- `.metrics`
+- `.modal`
+- `.modal-body`
+- `.modal-foot`
+- `.modal-head`
+- `.modal-x`
+- `.model`
+- `.model-btn`
+- `.model-cap`
+- `.model-count`
+- `.model-note`
+- `.model-pager`
+- `.model-stage`
+- `.model-tools`
+- `.nav-sep`
+- `.newsletter`
+- `.pagehead`
+- `.pagehead-brand`
+- `.pager-arrow`
+- `.pager-gap`
+- `.panel-title`
+- `.parallax`
+- `.pdf`
+- `.pdf-bar`
+- `.pdf-btn`
+- `.pdf-count`
+- `.pdf-name`
+- `.pdf-note`
+- `.pdf-scale`
+- `.pdf-stage`
+- `.pdf-tools`
+- `.photo`
+- `.pl-back`
+- `.pl-front`
+- `.pl-layer`
+- `.pl-mid`
+- `.player-audio`
+- `.player-media`
+- `.plrow`
+- `.plrow-head`
+- `.post-body`
+- `.post-media`
+- `.post-meta`
+- `.q1`
+- `.q2`
+- `.q3`
+- `.q4`
+- `.quad-ax`
+- `.quad-dot`
+- `.quad-grid`
+- `.quad-q`
+- `.quad-x`
+- `.quad-y`
+- `.quadrant`
+- `.readingtime`
+- `.resizer`
+- `.reveal`
+- `.row-label`
+- `.row-text`
+- `.rs-a`
+- `.rs-b`
+- `.rs-handle`
+- `.rs-pane`
+- `.scramble`
+- `.scroller`
+- `.scrollprogress`
+- `.searchbar`
+- `.settings-sub`
+- `.shelf`
+- `.sidebar-lay`
+- `.sig`
+- `.sig-canvas`
+- `.sig-head`
+- `.slider-field`
+- `.slider-head`
+- `.snackbar`
+- `.speak`
+- `.split-lay`
+- `.split-menu`
+- `.splitbtn`
+- `.spotlight`
+- `.sr-only`
+- `.status-row`
+- `.statuspage`
+- `.step`
+- `.strength`
+- `.strength-head`
+- `.strength-track`
+- `.swatches-note`
+- `.switch-track`
+- `.tab`
+- `.tabbar`
+- `.table-wrap`
+- `.tablist`
+- `.tabpanel`
+- `.tagsinput`
+- `.team`
+- `.themeswitch`
+- `.ti-box`
+- `.ti-input`
+- `.ti-tag`
+- `.ti-tags`
+- `.tilt`
+- `.time`
+- `.timer`
+- `.timer-display`
+- `.timer-laps`
+- `.toast-region`
+- `.tour`
+- `.tour-actions`
+- `.tour-count`
+- `.tour-head`
+- `.tour-text`
+- `.ts-ico`
+- `.ts-moon`
+- `.ts-sun`
+- `.typing`
+- `.waveform`
+- `.zoom`
+- `.zoom-lens`
+- `.zoom-stage`
