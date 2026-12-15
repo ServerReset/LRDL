@@ -1019,3 +1019,15 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .q-x { bottom: 6px; right: 8px; }
 .q-y { top: 8px; left: 8px; }
 .quadrant figcaption { font: 600 12px/1.35 var(--sans); color: var(--ink-soft); }
+
+/* ══ ported from v6: help hints, inline edit (+ the comments' body) ═══ */
+.help { display: flex; gap: 9px; align-items: start; font: 500 12.5px/1.5 var(--sans); color: var(--ink-soft); }
+.help i { flex: none; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; border: var(--line) solid var(--ink); font: 800 10px/1 var(--serif); font-style: normal; color: var(--ink); }
+.comment-body { min-width: 0; display: grid; gap: 3px; }
+.comment-body b { font: 800 13px/1.2 var(--sans); }
+.comment-body p { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
+.comment-body time { font: 600 11px/1.2 var(--mono); color: var(--ink-soft); }
+.ie-edit { max-width: 280px; }
+.ie-text { display: block; padding: 8px 10px; border-radius: 8px; border: var(--line) solid transparent; font: 600 14px/1.35 var(--sans); cursor: text; min-height: 20px; }
+.ie-text:hover { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.ie-text[contenteditable="true"] { border-color: var(--ink); background: var(--paper); outline: none; box-shadow: var(--focus-ring); }

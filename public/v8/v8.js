@@ -130,6 +130,8 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  help: (o) => `<p class="help"><i aria-hidden="true">i</i><span>${v8esc(o.text || "")}</span></p>`,
+  "inline-edit": (o) => `<div class="ie-edit" data-inline-edit><span class="ie-text" tabindex="0" role="textbox" aria-label="${v8esc(o.label || "Edit")}">${v8esc(o.text || "Click to edit")}</span></div>`,
   gantt: (o) => `<table class="gantt">${o.caption ? `<caption>${v8esc(o.caption)}</caption>` : ""}<tbody>${v8pairs(o.items || "").map(([task, span]) => {
     const parts = String(span || "").split("-").map(Number);
     const st = Math.max(0, Math.min(100, parts[0] || 0));
@@ -455,6 +457,21 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-inline-edit]").forEach((box) => {
+    if (box.__ie) return;
+    box.__ie = true;
+    const t = box.querySelector(".ie-text");
+    if (!t) return;
+    const start = () => { if (t.isContentEditable) return; t.contentEditable = "true"; t.focus(); };
+    const stop = () => { if (!t.isContentEditable) return; t.contentEditable = "false"; };
+    t.addEventListener("click", start);
+    t.addEventListener("focus", start);
+    t.addEventListener("blur", stop);
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); t.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); t.blur(); }
+    });
   });
   root.querySelectorAll("[data-flip]").forEach((b) => {
     if (b.__fl) return;
