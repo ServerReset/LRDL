@@ -1115,3 +1115,4 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .snackbar button { border: 0; background: none; color: var(--sun); cursor: pointer; font: 800 12px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 6px; border-radius: 6px; }
 .snackbar button:hover { background: color-mix(in srgb, var(--paper) 14%, transparent); }
 .snackbar button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.snackbar button { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
