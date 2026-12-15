@@ -127,6 +127,14 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  poll: (o) => {
+    const id = "v8-poll-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="poll" data-poll><b class="poll-q">${v8esc(o.question || "")}</b>`
+      + v8pairs(o.options || "").map(([label, pct], i) => `<label class="poll-opt"><input type="radio" name="${id}" value="${i}"><span class="poll-label">${v8esc(label)}</span><small>${v8esc(pct || "")}%</small><span class="poll-bar" aria-hidden="true"><i style="--w:${Math.max(0, Math.min(100, Number(pct) || 0))}%"></i></span></label>`).join("")
+      + `<button class="btn" type="button" data-poll-vote>Vote</button></div>`;
+  },
+  footnotes: (o, body) => `<ol class="footnotes">${body || String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li>${v8esc(x)}</li>`).join("")}</ol>`,
+  sticky: (o, body) => `<div class="op-sticky" style="--top:${v8esc(o.top || "16px")}">${body || (o.text ? `<p class="text">${v8esc(o.text)}</p>` : "")}</div>`,
   chipset: (o) => `<div class="chipset" data-chipset>${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i) => `<button class="chip" type="button"${i === 0 ? ' aria-pressed="true"' : ""}>${v8esc(x)}${o.removable ? `<span class="chip-x" data-chip-x aria-hidden="true">&times;</span>` : ""}</button>`).join("")}</div>`,
   integration: (o) => `<div class="integration"${o.state ? ` data-state="${v8esc(o.state)}"` : ""}><span class="int-ico" aria-hidden="true">${v8esc(o.icon || "◆")}</span><span class="int-text"><b>${v8esc(o.name || "")}</b>${o.note ? `<small>${v8esc(o.note)}</small>` : ""}</span>${o.value ? `<span class="int-val">${v8esc(o.value)}</span>` : ""}${o.href ? `<a class="int-link" href="${v8esc(o.href)}">${v8esc(o.action || "Open")}</a>` : ""}</div>`,
   autocomplete: (o) => {
@@ -380,6 +388,17 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-poll]").forEach((box) => {
+    if (box.__pl) return;
+    box.__pl = true;
+    const btn = box.querySelector("[data-poll-vote]");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      box.classList.add("is-voted");
+      box.querySelectorAll("input").forEach((i) => { i.disabled = true; });
+      btn.disabled = true;
+    });
   });
   root.querySelectorAll("[data-chipset]").forEach((box) => {
     if (box.__cs) return;
