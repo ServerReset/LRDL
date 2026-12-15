@@ -1186,3 +1186,46 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .v8-codetabs { display: grid; gap: var(--s3); min-width: 0; }
 .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; } .kb-col { display: grid; gap: 8px; align-content: start; padding: 10px; border: var(--line) solid var(--ink); border-radius: var(--r2); background: color-mix(in srgb, var(--ink) 4%, transparent); min-width: 0; } .kb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .kb-title { font: 800 13px/1.2 var(--sans); } .kb-count { font: 700 10.5px/1 var(--mono); color: var(--ink-soft); background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--pill); padding: 3px 7px; } .kb-list { display: grid; gap: 6px; } .kb-card { padding: 9px 11px; border: var(--line) solid var(--ink); border-radius: var(--r1); background: var(--raised); font: 600 12.5px/1.35 var(--sans); box-shadow: var(--shadow-s); }
 .masthead { display: inline-flex; align-items: center; gap: 8px; font: 800 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep); } .masthead-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); } .modal { padding: 0; width: min(560px, 94vw); } .modal-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; border-bottom: var(--line) solid var(--hairline); } .modal-head h3 { margin: 0; flex: 1 1 auto; min-width: 0; } .modal-x { flex: none; width: 34px; height: 34px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; font-size: 17px; line-height: 1; } .modal-x:hover { background: var(--sun); color: var(--on-bright); } .modal-body { padding: 16px; display: grid; gap: var(--s3); } .modal-foot { display: flex; justify-content: end; gap: 8px; padding: 12px 16px; border-top: var(--line) solid var(--hairline); }
+
+/* ══ the bar, rebuilt in v6's image (and polished) ═════════════════════ */
+.bar { border: var(--line) solid var(--ink); background: color-mix(in srgb, var(--raised) 82%, transparent); box-shadow: var(--shadow); }
+.bar[data-edge="bottom"] { left: 50%; right: auto; top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; flex-direction: row; }
+.bar[data-edge="top"] { left: 50%; right: auto; top: calc(14px + env(safe-area-inset-top, 0px)); bottom: auto; translate: -50% 0; flex-direction: row; }
+.bar[data-edge="left"] { left: calc(14px + env(safe-area-inset-left, 0px)); right: auto; top: 50%; bottom: auto; translate: 0 -50%; flex-direction: column; }
+.bar[data-edge="right"] { right: calc(14px + env(safe-area-inset-right, 0px)); left: auto; top: 50%; bottom: auto; translate: 0 -50%; flex-direction: column; }
+.bar[data-edge="top"][data-hidden] { translate: -50% calc(-100% - 26px); }
+.bar[data-edge="left"][data-hidden] { translate: calc(-100% - 26px) -50%; }
+.bar[data-edge="right"][data-hidden] { translate: calc(100% + 26px) -50%; }
+.bar.is-dragging { transition: none; cursor: grabbing; z-index: 72; box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--ink) 55%, transparent); }
+.bar-grip { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink); opacity: 0.55; cursor: grab; font: 700 13px/1 var(--sans); touch-action: none; }
+.bar-grip:hover { opacity: 1; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bar-grip:active { cursor: grabbing; }
+.bar-grip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bar-btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; font-size: 14px; }
+.bar-btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bar-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bar-settings { position: fixed; inset: auto; margin: 0 auto; width: min(340px, 92vw); padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); color: var(--ink); box-shadow: var(--shadow); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; }
+.bar-settings > b { display: block; margin-bottom: var(--s3); font: 800 16px/1.2 var(--serif); }
+.bar-set-group { display: grid; gap: 6px; margin-top: var(--s3); }
+.bar-set-label { font: 800 10px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); }
+.bar-set-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.bar-set-chip { padding: 7px 11px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; font: 700 11.5px/1 var(--sans); text-transform: capitalize; box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 16%, transparent); }
+.bar-set-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* every button carries the sticker shadow */
+.btn, .chip, .cal-nav, .v8-car-btn, .fab, .ed-btn, .pager a, .tabbar a {
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: box-shadow 140ms var(--ease), translate 140ms var(--spring), background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.btn:hover, .chip:hover, .cal-nav:hover, .v8-car-btn:hover, .fab:hover, .ed-btn:hover, .pager a:hover, .tabbar a:hover {
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--ink) 24%, transparent);
+  translate: -1px -1px;
+}
+.btn:active, .chip:active, .cal-nav:active, .v8-car-btn:active, .fab:active, .ed-btn:active, .pager a:active, .tabbar a:active {
+  box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+  translate: 1px 1px;
+}
+.bar-more, .bar-group, .bar-btn, .bar-grip { box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .chip, .cal-nav, .v8-car-btn, .fab, .ed-btn, .pager a, .tabbar a { transition: none; }
+}

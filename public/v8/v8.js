@@ -1060,13 +1060,22 @@ class LrdlBar extends HTMLElement {
       if (parent) parent.children.push(node);
     });
     const menuId = "v8-more-" + Math.random().toString(36).slice(2, 7);
-    this.innerHTML = `<nav class="bar" data-bar aria-label="${v8esc(this.getAttribute("label") || "Site")}">`
-      + `${brand ? `<a class="bar-brand" href="#top">${v8esc(brand)}</a>` : ""}`
+    const settsId = menuId + "-set";
+    const chip = (attr, n) => '<button class="bar-set-chip" type="button" ' + attr + '="' + n + '" aria-pressed="false">' + n + '</button>';
+    const edgeChips = ["bottom", "top", "left", "right"].map((n) => chip("data-edge-choice", n)).join("");
+    const themeChips = ["auto", "light", "dark"].map((n) => chip("data-theme-choice", n)).join("");
+    this.innerHTML = `<nav class="bar" data-bar data-edge="bottom" aria-label="${v8esc(this.getAttribute("label") || "Site")}">`
       + `<span class="bar-progress" aria-hidden="true"></span>`
+      + `<button class="bar-grip" type="button" data-grip aria-label="Move the bar. Arrow keys move it, Home puts it back.">⠿</button>`
+      + `${brand ? `<a class="bar-brand" href="#top">${v8esc(brand)}</a>` : ""}`
       + `<div class="bar-links" data-links></div>`
       + `<button class="bar-more" type="button" data-more popovertarget="${menuId}" aria-haspopup="menu" aria-controls="${menuId}" aria-expanded="false" aria-label="More links" hidden>•••</button>`
+      + `<button class="bar-btn" type="button" popovertarget="${settsId}" aria-haspopup="dialog" aria-label="Bar settings">⚙</button>`
       + `<div class="bar-menu" id="${menuId}" data-menu popover aria-label="More links"><div class="bar-menu-list" data-menu-list role="menu" aria-label="More links"></div></div>`
-      + `</nav>`;
+      + `<div class="bar-settings" id="${settsId}" popover aria-label="Bar settings"><b>Bar settings</b>`
+      + `<div class="bar-set-group"><span class="bar-set-label">Edge</span><div class="bar-set-chips">${edgeChips}</div></div>`
+      + `<div class="bar-set-group"><span class="bar-set-label">Theme</span><div class="bar-set-chips">${themeChips}</div></div>`
+      + `</div></nav>`;
     this.wire();
   }
 
@@ -1080,6 +1089,67 @@ class LrdlBar extends HTMLElement {
       ? `<div class="bar-subgroup" role="group" aria-label="${v8esc(c.label)}"><b>${v8esc(c.label)}</b>`
         + `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>${renderSub(c.children)}</div>`
       : `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>`).join("");
+    // ── the edge: drag it by the grip, arrow it, or pick it in settings ──
+    const setEdge = (edge, save) => {
+      bar.dataset.edge = edge;
+      this.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === edge)));
+      if (save !== false) { try { localStorage.setItem("v8-bar-edge", edge); } catch (_) {} }
+      requestAnimationFrame(fit);
+    };
+    let savedEdge = "bottom";
+    try { savedEdge = localStorage.getItem("v8-bar-edge") || "bottom"; } catch (_) {}
+    setEdge(savedEdge, false);
+    const grip = this.querySelector("[data-grip]");
+    if (grip) {
+      let drag = null;
+      const clear = () => { bar.style.left = bar.style.top = bar.style.right = bar.style.bottom = bar.style.translate = ""; };
+      grip.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        const r = bar.getBoundingClientRect();
+        drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+        try { grip.setPointerCapture(e.pointerId); } catch (_) {}
+        bar.classList.add("is-dragging");
+        bar.style.left = r.left + "px";
+        bar.style.top = r.top + "px";
+        bar.style.right = "auto";
+        bar.style.bottom = "auto";
+        bar.style.translate = "none";
+      });
+      grip.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        bar.style.left = Math.max(4, Math.min(innerWidth - drag.w - 4, e.clientX - drag.dx)) + "px";
+        bar.style.top = Math.max(4, Math.min(innerHeight - drag.h - 4, e.clientY - drag.dy)) + "px";
+      });
+      const drop = () => {
+        if (!drag) return;
+        const r = bar.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const d = { left: cx, right: innerWidth - cx, top: cy, bottom: innerHeight - cy };
+        const edge = Object.keys(d).sort((a, b2) => d[a] - d[b2])[0];
+        drag = null;
+        bar.classList.remove("is-dragging");
+        clear();
+        setEdge(edge);
+      };
+      grip.addEventListener("pointerup", drop);
+      grip.addEventListener("pointercancel", () => { drag = null; bar.classList.remove("is-dragging"); clear(); });
+      grip.addEventListener("keydown", (e) => {
+        const map = { ArrowUp: "top", ArrowDown: "bottom", ArrowLeft: "left", ArrowRight: "right" };
+        if (map[e.key]) { e.preventDefault(); setEdge(map[e.key]); }
+        else if (e.key === "Home") { e.preventDefault(); setEdge("bottom"); }
+      });
+    }
+    this.querySelectorAll("[data-edge-choice]").forEach((b) => b.addEventListener("click", () => setEdge(b.getAttribute("data-edge-choice"))));
+    const syncTheme = () => this.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === (document.documentElement.dataset.theme || "auto"))));
+    this.querySelectorAll("[data-theme-choice]").forEach((b) => b.addEventListener("click", () => {
+      const name = b.getAttribute("data-theme-choice");
+      if (name === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = name;
+      syncTheme();
+    }));
+    syncTheme();
     // one element per item: a link, or a group with its own submenu
     this.__items.forEach((it, i) => {
       if (!it.children.length) {
