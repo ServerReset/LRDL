@@ -1,12 +1,214 @@
 # v8 - the port report
 
-Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 carries it.
+Generated from the v5/v6 and v8 stylesheets: every reference base class, and whether v8 carries it.
 
-- v6 base classes checked: 445
-- carried by v8: 229
-- not carried: 216
+## v5
 
-## Carried
+- base classes checked: 188
+- carried by v8: 102
+- not carried: 86
+
+### Carried
+
+- `.bars` -> the same name
+- `.callout` -> the same name
+- `.like` -> `rating-input`
+- `.v5-accordion` -> `accordion`
+- `.v5-address` -> `address`
+- `.v5-anchor` -> `anchor`
+- `.v5-article` -> `prose`
+- `.v5-aspect` -> `aspect`
+- `.v5-ba-body` -> `ba-body`
+- `.v5-ba-word` -> `ba-word`
+- `.v5-banner` -> `banner`
+- `.v5-barrow` -> `meter`
+- `.v5-biganswer` -> `biganswer`
+- `.v5-bignum` -> `bignum`
+- `.v5-bleed` -> `bleed`
+- `.v5-byline` -> `byline`
+- `.v5-caption` -> `caption`
+- `.v5-center` -> `center`
+- `.v5-change` -> `changelog`
+- `.v5-changelog` -> `changelog`
+- `.v5-checkgroup` -> `checkgroup`
+- `.v5-chipset` -> `chipset`
+- `.v5-cmdlist` -> `command`
+- `.v5-color` -> `color`
+- `.v5-colors` -> `colors`
+- `.v5-columns` -> `columns`
+- `.v5-comment` -> `comment`
+- `.v5-comments` -> `comments`
+- `.v5-contact` -> `contact`
+- `.v5-copycode` -> `code`
+- `.v5-copyfield` -> `copy`
+- `.v5-countdown` -> `countdown`
+- `.v5-cover` -> `cover`
+- `.v5-delta` -> `delta`
+- `.v5-details` -> `details`
+- `.v5-dialog` -> `dialog`
+- `.v5-diff` -> `diff`
+- `.v5-diffstat` -> `diffstat`
+- `.v5-drawer` -> `drawer`
+- `.v5-dropzone` -> `dropzone`
+- `.v5-ds-add` -> `ds-add`
+- `.v5-ds-bar` -> `ds-bar`
+- `.v5-ds-del` -> `ds-del`
+- `.v5-ds-label` -> `ds-label`
+- `.v5-ds-n` -> `ds-n`
+- `.v5-embed` -> `embed`
+- `.v5-event` -> `event`
+- `.v5-event-date` -> `event-date`
+- `.v5-fab` -> `fab`
+- `.v5-faq` -> `faq`
+- `.v5-feature` -> `feature`
+- `.v5-fieldset` -> `fieldset`
+- `.v5-figure` -> `figure`
+- `.v5-filelist` -> `filelist`
+- `.v5-filterbar` -> `filterbar`
+- `.v5-flow` -> `flow`
+- `.v5-footer` -> `footer`
+- `.v5-footnotes` -> `footnotes`
+- `.v5-glow` -> `glow`
+- `.v5-heat` -> `heatmap`
+- `.v5-help` -> `help`
+- `.v5-hero` -> `hero`
+- `.v5-imposter` -> `imposter`
+- `.v5-inline-edit` -> `inline-edit`
+- `.v5-json` -> `json`
+- `.v5-kpi` -> `kpi`
+- `.v5-legend` -> `legend`
+- `.v5-lightbox` -> `lightbox`
+- `.v5-log` -> `log`
+- `.v5-masonry` -> `masonry`
+- `.v5-menu` -> `menu`
+- `.v5-meter` -> `meter`
+- `.v5-otp` -> `otp`
+- `.v5-poll` -> `poll`
+- `.v5-poll-bar` -> `poll-bar`
+- `.v5-poll-label` -> `poll-label`
+- `.v5-poll-opt` -> `poll-opt`
+- `.v5-poll-q` -> `poll-q`
+- `.v5-popconfirm` -> `popconfirm`
+- `.v5-popover` -> `popover`
+- `.v5-post` -> `post`
+- `.v5-pricing` -> `pricing`
+- `.v5-profile` -> `profile`
+- `.v5-prose` -> `prose`
+- `.v5-pullquote` -> `pullquote`
+- `.v5-radio` -> `radio`
+- `.v5-savebar` -> `savebar`
+- `.v5-sidebar` -> `sidebar`
+- `.v5-sidenote` -> `sidenote`
+- `.v5-split` -> `split`
+- `.v5-statband` -> `statband`
+- `.v5-status` -> `status`
+- `.v5-stepper` -> `stepper`
+- `.v5-sticky` -> `sticky`
+- `.v5-switcher` -> `switcher`
+- `.v5-terminal` -> `terminal`
+- `.v5-testimonial` -> `testimonial`
+- `.v5-textarea` -> `textarea`
+- `.v5-tip` -> `tip`
+- `.v5-toc` -> `toc`
+- `.v5-toolbar` -> `toolbar`
+- `.v5-tree` -> `tree`
+
+### Not carried
+
+- `.script`
+- `.v5-carousel-inline`
+- `.v5-carousel-wrap`
+- `.v5-cc-bar`
+- `.v5-cl-empty`
+- `.v5-cl-group`
+- `.v5-cl-input`
+- `.v5-cl-list`
+- `.v5-cl-row`
+- `.v5-codetabs`
+- `.v5-container`
+- `.v5-ct-bar`
+- `.v5-ct-copy`
+- `.v5-ct-tab`
+- `.v5-ct-tabs`
+- `.v5-dl`
+- `.v5-dot`
+- `.v5-errorpage`
+- `.v5-fb-clear`
+- `.v5-fb-count`
+- `.v5-fb-input`
+- `.v5-fileicon`
+- `.v5-filerow`
+- `.v5-filesize`
+- `.v5-ie-input`
+- `.v5-ie-view`
+- `.v5-keymap`
+- `.v5-km-row`
+- `.v5-lightbox-dialog`
+- `.v5-loader`
+- `.v5-logo`
+- `.v5-logo-mark`
+- `.v5-lottie`
+- `.v5-lottie-burst`
+- `.v5-lottie-inline`
+- `.v5-member`
+- `.v5-model`
+- `.v5-model-btn`
+- `.v5-model-cap`
+- `.v5-model-dl`
+- `.v5-model-hint`
+- `.v5-model-note`
+- `.v5-model-pager`
+- `.v5-model-stage`
+- `.v5-model-tools`
+- `.v5-nav`
+- `.v5-newsletter`
+- `.v5-nl-row`
+- `.v5-page`
+- `.v5-pagehead`
+- `.v5-pal`
+- `.v5-pal-item`
+- `.v5-pal-lead`
+- `.v5-pal-line`
+- `.v5-pal-tile`
+- `.v5-paletteswitch`
+- `.v5-pdf`
+- `.v5-pdf-bar`
+- `.v5-pdf-btn`
+- `.v5-pdf-count`
+- `.v5-pdf-dl`
+- `.v5-pdf-name`
+- `.v5-pdf-note`
+- `.v5-pdf-stage`
+- `.v5-pdf-tools`
+- `.v5-pdf-zoom`
+- `.v5-photogrid`
+- `.v5-post-body`
+- `.v5-post-media`
+- `.v5-post-meta`
+- `.v5-rating-summary`
+- `.v5-readingtime`
+- `.v5-sb-actions`
+- `.v5-sb-text`
+- `.v5-scroller`
+- `.v5-scrollprogress`
+- `.v5-searchbar`
+- `.v5-shelf`
+- `.v5-snackbar`
+- `.v5-statuspage`
+- `.v5-statusrow`
+- `.v5-tabbar`
+- `.v5-team`
+- `.v5-term-dot`
+- `.v5-term-head`
+- `.v5-time`
+
+## v6
+
+- base classes checked: 445
+- carried by v8: 232
+- not carried: 213
+
+### Carried
 
 - `.ac-list` -> the same name
 - `.accordion` -> the same name
@@ -67,6 +269,7 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.colors` -> the same name
 - `.columns` -> the same name
 - `.comment` -> the same name
+- `.comment-body` -> the same name
 - `.comments` -> the same name
 - `.contact` -> the same name
 - `.contrast` -> the same name
@@ -151,7 +354,9 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.group-head` -> the same name
 - `.group-rule` -> the same name
 - `.heat` -> `heatmap`
+- `.help` -> the same name
 - `.icon` -> the same name
+- `.ie-edit` -> the same name
 - `.imposter` -> the same name
 - `.input` -> the same name
 - `.input-addon` -> the same name
@@ -238,7 +443,7 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.tree` -> the same name
 - `.video` -> the same name
 
-## Not carried
+### Not carried
 
 - `.ba-after`
 - `.ba-handle`
@@ -265,7 +470,6 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.cl-list`
 - `.cl-row`
 - `.codetabs`
-- `.comment-body`
 - `.confetti-bit`
 - `.container`
 - `.copycode-bar`
@@ -302,8 +506,6 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.gitem-frame`
 - `.gt-bar`
 - `.gt-track`
-- `.help`
-- `.ie-edit`
 - `.ie-view`
 - `.image`
 - `.inline`
@@ -456,3 +658,4 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.zoom`
 - `.zoom-lens`
 - `.zoom-stage`
+
