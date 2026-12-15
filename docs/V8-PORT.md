@@ -5,8 +5,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v5
 
 - base classes checked: 188
-- carried by v8: 107
-- not carried: 81
+- carried by v8: 108
+- not carried: 80
 
 ### Carried
 
@@ -102,6 +102,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-savebar` -> `savebar`
 - `.v5-sidebar` -> `sidebar`
 - `.v5-sidenote` -> `sidenote`
+- `.v5-snackbar` -> `snackbar`
 - `.v5-split` -> `split`
 - `.v5-statband` -> `statband`
 - `.v5-status` -> `status`
@@ -195,7 +196,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-scrollprogress`
 - `.v5-searchbar`
 - `.v5-shelf`
-- `.v5-snackbar`
 - `.v5-statusrow`
 - `.v5-team`
 - `.v5-term-dot`
@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 260
-- not carried: 185
+- carried by v8: 262
+- not carried: 183
 
 ### Carried
 
@@ -419,6 +419,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.sidenote` -> the same name
 - `.skeleton` -> the same name
 - `.slider` -> the same name
+- `.snackbar` -> the same name
 - `.spacer` -> the same name
 - `.spark` -> the same name
 - `.split-menu` -> the same name
@@ -451,6 +452,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.ti-input` -> the same name
 - `.ti-tag` -> the same name
 - `.ti-tags` -> the same name
+- `.tilt` -> the same name
 - `.timeline` -> the same name
 - `.timer` -> the same name
 - `.timer-display` -> the same name
@@ -637,7 +639,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.sig-head`
 - `.slider-field`
 - `.slider-head`
-- `.snackbar`
 - `.speak`
 - `.split-lay`
 - `.sr-only`
@@ -651,7 +652,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.team`
 - `.themeswitch`
 - `.ti-box`
-- `.tilt`
 - `.time`
 - `.toast-region`
 - `.ts-ico`

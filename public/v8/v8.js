@@ -130,6 +130,9 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  team: (o) => `<div class="team">${v8pairs(o.items || "").map(([n, r]) => `<div class="member"><span class="avatar" aria-hidden="true">${v8esc(n.slice(0, 1).toUpperCase())}</span><b>${v8esc(n)}</b>${r ? `<span>${v8esc(r)}</span>` : ""}</div>`).join("")}</div>`,
+  themeswitch: (o) => `<div class="themeswitch" role="group" aria-label="${v8esc(o.label || "Theme")}"><button type="button" data-theme-set="light" aria-pressed="false">${v8esc(o.sun || "\u2600")}</button><button type="button" data-theme-set="dark" aria-pressed="false">${v8esc(o.moon || "\u263e")}</button><button type="button" data-theme-set="auto" aria-pressed="true">Auto</button></div>`,
+  typing: (o) => `<span class="typing" role="status" aria-label="${v8esc(o.label || "Typing")}"><i></i><i></i><i></i></span>`,
   tilt: (o, body) => `<div class="tilt" data-tilt>${body || `<b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}`}</div>`,
   snackbar: (o) => `<div class="snackbar" role="status"><span>${v8esc(o.text || "")}</span>${o.action ? `<button type="button">${v8esc(o.action)}</button>` : ""}</div>`,
   spotlight: (o, body) => `<div class="spotlight" data-spotlight style="--tone:${v8esc(o.tone || "var(--sun)")}"><div class="spot-inner">${body || `<b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}`}</div></div>`,
@@ -492,6 +495,24 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-theme-set]").forEach((b) => {
+    const box = b.closest(".themeswitch");
+    if (!box || box.__ts) return;
+    box.__ts = true;
+    const sync = () => {
+      const cur = document.documentElement.dataset.theme || "auto";
+      box.querySelectorAll("[data-theme-set]").forEach((x) => x.setAttribute("aria-pressed", String(x.getAttribute("data-theme-set") === cur)));
+    };
+    box.addEventListener("click", (e) => {
+      const x = e.target.closest("[data-theme-set]");
+      if (!x) return;
+      const name = x.getAttribute("data-theme-set");
+      if (name === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = name;
+      sync();
+    });
+    sync();
   });
   root.querySelectorAll("[data-tilt]").forEach((box) => {
     if (box.__tl) return;
