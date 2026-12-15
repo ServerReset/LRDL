@@ -39,9 +39,9 @@ const blocks = {
   check: (o) => `<label class="check-row"><input type="checkbox"${o.checked !== undefined ? " checked" : ""}><span>${v8esc(o.label || "")}</span></label>`,
   kbd: (o) => `<kbd class="kbd">${v8esc(o.text || "")}</kbd>`,
   badge: (o) => `<span class="badge">${v8esc(o.text || "")}</span>`,
-  avatar: (o) => `<span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
+  avatar: (o) => `<span class="avatar-wrap"><span class="avatar" title="${v8esc(o.name || "")}">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span>${o.status ? `<i class="avatar-dot" data-status="${v8esc(o.status)}" aria-hidden="true"></i>` : ""}</span>`,
   progress: (o) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.min(100, Number(o.value) || 0))}" aria-label="${v8esc(o.label || "Progress")}"><span style="--v:${Math.max(0, Math.min(100, Number(o.value) || 0))}%"></span></div>`,
-  alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span></div>`,
+  alert: (o) => `<div class="alert" role="status"><b>${v8esc(o.title || "")}</b><span>${v8esc(o.text || "")}</span>${o.action ? `<a class="alert-act" href="${v8esc(o.href || "#")}">${v8esc(o.action)}</a>` : ""}${o.closable !== undefined ? `<button class="alert-x" type="button" aria-label="Dismiss" data-alert-x>&times;</button>` : ""}</div>`,
   datagrid: (o) => {
     const head = String(o.head || "").split(/\s*[;|]\s*/).filter(Boolean);
     return `<div class="dg" data-datagrid><table class="table"><thead><tr>${head.map((h, i) => `<th scope="col"><button type="button" class="dg-sort" data-col="${i}">${v8esc(h)}<span aria-hidden="true">↕</span></button></th>`).join("")}</tr></thead><tbody>${v8pairs(o.rows || "").map((r) => `<tr>${r.map((c) => `<td>${v8esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -127,6 +127,20 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  calendar: (o) => {
+    const month = Math.min(12, Math.max(1, Number(o.month) || 12));
+    const year = Number(o.year) || 2026;
+    const first = new Date(year, month - 1, 1);
+    const days = new Date(year, month, 0).getDate();
+    const pad = first.getDay();
+    const name = first.toLocaleString("en-US", { month: "long" });
+    const cells = [];
+    for (let i = 0; i < pad; i++) cells.push("<td></td>");
+    for (let d = 1; d <= days; d++) cells.push(`<td><button class="cal-day" type="button"${Number(o.day) === d ? ' aria-current="date"' : ""}>${d}</button></td>`);
+    while (cells.length % 7) cells.push("<td></td>");
+    const rows = Array.from({ length: cells.length / 7 }, (_, r) => `<tr>${cells.slice(r * 7, r * 7 + 7).join("")}</tr>`).join("");
+    return `<div class="calendar"><header class="cal-head"><button class="cal-nav" type="button" aria-label="Previous month">\u2039</button><b class="cal-title">${v8esc(name)} ${year}</b><button class="cal-nav" type="button" aria-label="Next month">\u203a</button></header><table class="cal-grid"><thead><tr>${["S", "M", "T", "W", "T", "F", "S"].map((d) => `<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  },
   chart: (o) => {
     const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
     const hi = Math.max(1, ...vals);
@@ -241,7 +255,7 @@ const blocks = {
       + `<dialog class="v8-dialog" id="${id}" aria-label="${v8esc(o.title || "Dialog")}"><h3 class="h3">${v8esc(o.title || "Dialog")}</h3>`
       + `<p class="text">${v8esc(o.body || "")}</p><button class="btn" type="button" data-dlg-close>Close</button></dialog>`;
   },
-  toast: (o) => `<div class="toast" role="status">${v8esc(o.text || "Saved quietly")}</div>`,
+  toast: (o) => `<div class="toast"${o.tone ? ` data-tone="${v8esc(o.tone)}"` : ""} role="status">${v8esc(o.text || "Saved quietly")}</div>`,
   popconfirm: (o) => {
     const id = "v8-pc-" + Math.random().toString(36).slice(2, 7);
     return `<button class="btn" type="button" popovertarget="${id}">${v8esc(o.text || "Delete")}</button>`
@@ -347,6 +361,11 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-alert-x]").forEach((b) => {
+    if (b.__ax) return;
+    b.__ax = true;
+    b.addEventListener("click", () => { const a = b.closest(".alert"); if (a) a.remove(); });
   });
   root.querySelectorAll("[data-compare]").forEach((box) => {
     if (box.__cmp) return;
