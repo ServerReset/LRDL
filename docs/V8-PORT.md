@@ -1,17 +1,18 @@
 # v8 - the port report
 
-Generated from the v5/v6 and v8 stylesheets: every reference base class, and whether v8 carries it.
+Generated from the v5/v6 and v8 stylesheets. A class counts as carried when v8 has it by name,
+carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a known v8 equivalent.
 
 ## v5
 
 - base classes checked: 188
-- carried by v8: 112
-- not carried: 76
+- carried by v8 (name, family or equivalent): 127
+- not carried: 61
 
 ### Carried
 
-- `.bars` -> the same name
-- `.callout` -> the same name
+- `.bars` -> `bars`
+- `.callout` -> `callout`
 - `.like` -> `rating-input`
 - `.v5-accordion` -> `accordion`
 - `.v5-address` -> `address`
@@ -27,12 +28,15 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-bleed` -> `bleed`
 - `.v5-byline` -> `byline`
 - `.v5-caption` -> `caption`
+- `.v5-carousel-inline` -> `carousel` (family)
+- `.v5-carousel-wrap` -> `carousel` (family)
 - `.v5-center` -> `center`
 - `.v5-change` -> `changelog`
 - `.v5-changelog` -> `changelog`
 - `.v5-checkgroup` -> `checkgroup`
 - `.v5-chipset` -> `chipset`
 - `.v5-cmdlist` -> `command`
+- `.v5-codetabs` -> `code-tabs`
 - `.v5-color` -> `color`
 - `.v5-colors` -> `colors`
 - `.v5-columns` -> `columns`
@@ -49,6 +53,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-dialog` -> `dialog`
 - `.v5-diff` -> `diff`
 - `.v5-diffstat` -> `diffstat`
+- `.v5-dl` -> `draglist`
 - `.v5-dot` -> `dot`
 - `.v5-drawer` -> `drawer`
 - `.v5-dropzone` -> `dropzone`
@@ -58,6 +63,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-ds-label` -> `ds-label`
 - `.v5-ds-n` -> `ds-n`
 - `.v5-embed` -> `embed`
+- `.v5-errorpage` -> `error`
 - `.v5-event` -> `event`
 - `.v5-event-date` -> `event-date`
 - `.v5-fab` -> `fab`
@@ -77,13 +83,17 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-imposter` -> `imposter`
 - `.v5-inline-edit` -> `inline-edit`
 - `.v5-json` -> `json`
+- `.v5-keymap` -> `keys`
 - `.v5-kpi` -> `kpi`
 - `.v5-legend` -> `legend`
 - `.v5-lightbox` -> `lightbox`
+- `.v5-lightbox-dialog` -> `lightbox` (family)
 - `.v5-log` -> `log`
 - `.v5-logo` -> `logo`
 - `.v5-logo-mark` -> `logo-mark`
 - `.v5-lottie` -> `lottie`
+- `.v5-lottie-burst` -> `lottie` (family)
+- `.v5-lottie-inline` -> `lottie` (family)
 - `.v5-masonry` -> `masonry`
 - `.v5-member` -> `member`
 - `.v5-menu` -> `menu`
@@ -97,11 +107,15 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-popconfirm` -> `popconfirm`
 - `.v5-popover` -> `popover`
 - `.v5-post` -> `post`
+- `.v5-post-body` -> `post` (family)
+- `.v5-post-media` -> `post` (family)
+- `.v5-post-meta` -> `post` (family)
 - `.v5-pricing` -> `pricing`
 - `.v5-profile` -> `profile`
 - `.v5-prose` -> `prose`
 - `.v5-pullquote` -> `pullquote`
 - `.v5-radio` -> `radio`
+- `.v5-rating-summary` -> `rating` (family)
 - `.v5-savebar` -> `savebar`
 - `.v5-sidebar` -> `sidebar`
 - `.v5-sidenote` -> `sidenote`
@@ -110,6 +124,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-statband` -> `statband`
 - `.v5-status` -> `status`
 - `.v5-statuspage` -> `statuspage`
+- `.v5-statusrow` -> `statuspage`
 - `.v5-stepper` -> `stepper`
 - `.v5-sticky` -> `sticky`
 - `.v5-switcher` -> `switcher`
@@ -118,6 +133,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-terminal` -> `terminal`
 - `.v5-testimonial` -> `testimonial`
 - `.v5-textarea` -> `textarea`
+- `.v5-time` -> `time`
 - `.v5-tip` -> `tip`
 - `.v5-toc` -> `toc`
 - `.v5-toolbar` -> `toolbar`
@@ -126,21 +142,16 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ### Not carried
 
 - `.script`
-- `.v5-carousel-inline`
-- `.v5-carousel-wrap`
 - `.v5-cc-bar`
 - `.v5-cl-empty`
 - `.v5-cl-group`
 - `.v5-cl-input`
 - `.v5-cl-list`
 - `.v5-cl-row`
-- `.v5-codetabs`
 - `.v5-ct-bar`
 - `.v5-ct-copy`
 - `.v5-ct-tab`
 - `.v5-ct-tabs`
-- `.v5-dl`
-- `.v5-errorpage`
 - `.v5-fb-clear`
 - `.v5-fb-count`
 - `.v5-fb-input`
@@ -149,12 +160,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-filesize`
 - `.v5-ie-input`
 - `.v5-ie-view`
-- `.v5-keymap`
 - `.v5-km-row`
-- `.v5-lightbox-dialog`
 - `.v5-loader`
-- `.v5-lottie-burst`
-- `.v5-lottie-inline`
 - `.v5-model`
 - `.v5-model-btn`
 - `.v5-model-cap`
@@ -186,10 +193,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-pdf-tools`
 - `.v5-pdf-zoom`
 - `.v5-photogrid`
-- `.v5-post-body`
-- `.v5-post-media`
-- `.v5-post-meta`
-- `.v5-rating-summary`
 - `.v5-readingtime`
 - `.v5-sb-actions`
 - `.v5-sb-text`
@@ -197,325 +200,363 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-scrollprogress`
 - `.v5-searchbar`
 - `.v5-shelf`
-- `.v5-statusrow`
 - `.v5-term-dot`
 - `.v5-term-head`
-- `.v5-time`
 
 ## v6
 
 - base classes checked: 445
-- carried by v8: 276
-- not carried: 169
+- carried by v8 (name, family or equivalent): 335
+- not carried: 110
 
 ### Carried
 
-- `.ac-list` -> the same name
-- `.accordion` -> the same name
-- `.actions` -> the same name
-- `.activity` -> the same name
-- `.address` -> the same name
-- `.alert` -> the same name
-- `.alert-act` -> the same name
-- `.alert-x` -> the same name
-- `.anchor` -> the same name
+- `.ac-list` -> `ac-list`
+- `.accordion` -> `accordion`
+- `.actions` -> `actions`
+- `.activity` -> `activity`
+- `.address` -> `address`
+- `.alert` -> `alert`
+- `.alert-act` -> `alert-act`
+- `.alert-x` -> `alert-x`
+- `.anchor` -> `anchor`
 - `.article` -> `prose`
-- `.aspect` -> the same name
-- `.autocomplete` -> the same name
-- `.avatar` -> the same name
-- `.avatar-dot` -> the same name
+- `.aspect` -> `aspect`
+- `.autocomplete` -> `autocomplete`
+- `.avatar` -> `avatar`
+- `.avatar-dot` -> `avatar-dot`
 - `.avatar-group` -> `avatars`
-- `.avatar-more` -> the same name
+- `.avatar-more` -> `avatar-more`
 - `.ba` -> `compare`
-- `.ba-body` -> the same name
-- `.ba-word` -> the same name
-- `.badge` -> the same name
-- `.banner` -> the same name
-- `.banner-act` -> the same name
-- `.bar-group` -> the same name
-- `.bar-more` -> the same name
-- `.bar-progress` -> the same name
-- `.bar-submenu` -> the same name
+- `.ba-after` -> `compare` (family)
+- `.ba-body` -> `ba-body`
+- `.ba-handle` -> `compare` (family)
+- `.ba-img` -> `compare` (family)
+- `.ba-range` -> `compare` (family)
+- `.ba-stage` -> `compare` (family)
+- `.ba-word` -> `ba-word`
+- `.badge` -> `badge`
+- `.banner` -> `banner`
+- `.banner-act` -> `banner-act`
+- `.bar-grip` -> `bar` (family)
+- `.bar-group` -> `bar-group`
+- `.bar-mini` -> `bar` (family)
+- `.bar-more` -> `bar-more`
+- `.bar-progress` -> `bar-progress`
+- `.bar-settings` -> `bar` (family)
+- `.bar-submenu` -> `bar-submenu`
 - `.barrow` -> `meter`
-- `.bars` -> the same name
-- `.biganswer` -> the same name
-- `.bignum` -> the same name
-- `.bleed` -> the same name
-- `.btn` -> the same name
-- `.byline` -> the same name
-- `.cal-day` -> the same name
-- `.cal-grid` -> the same name
-- `.cal-head` -> the same name
-- `.cal-nav` -> the same name
-- `.cal-title` -> the same name
-- `.calendar` -> the same name
-- `.callout` -> the same name
-- `.caption` -> the same name
+- `.barrow-head` -> `meter` (family)
+- `.barrow-track` -> `meter` (family)
+- `.bars` -> `bars`
+- `.biganswer` -> `biganswer`
+- `.bignum` -> `bignum`
+- `.bleed` -> `bleed`
+- `.btn` -> `btn`
+- `.byline` -> `byline`
+- `.cal-day` -> `cal-day`
+- `.cal-grid` -> `cal-grid`
+- `.cal-head` -> `cal-head`
+- `.cal-nav` -> `cal-nav`
+- `.cal-title` -> `cal-title`
+- `.calendar` -> `calendar`
+- `.callout` -> `callout`
+- `.caption` -> `caption`
+- `.car-inline` -> `carousel` (family)
+- `.car-nav` -> `carousel` (family)
+- `.car-slide` -> `carousel` (family)
+- `.car-track` -> `carousel` (family)
+- `.car-wrap` -> `carousel` (family)
 - `.card` -> `card-link`
-- `.carousel` -> the same name
-- `.center` -> the same name
+- `.carousel` -> `carousel`
+- `.center` -> `center`
 - `.change` -> `changelog`
-- `.changelog` -> the same name
-- `.chart` -> the same name
-- `.chat` -> the same name
-- `.check` -> the same name
-- `.checkgroup` -> the same name
-- `.chip` -> the same name
-- `.chipset` -> the same name
+- `.changelog` -> `changelog`
+- `.chart` -> `chart`
+- `.chat` -> `chat`
+- `.chat-msg` -> `chat` (family)
+- `.check` -> `check`
+- `.checkgroup` -> `checkgroup`
+- `.chip` -> `chip`
+- `.chipset` -> `chipset`
 - `.cmdlist` -> `command`
-- `.code` -> the same name
-- `.color` -> the same name
-- `.colorpick` -> the same name
-- `.colors` -> the same name
-- `.columns` -> the same name
-- `.comment` -> the same name
-- `.comment-body` -> the same name
-- `.comments` -> the same name
-- `.contact` -> the same name
-- `.container` -> the same name
-- `.contrast` -> the same name
+- `.code` -> `code`
+- `.codetabs` -> `code-tabs`
+- `.color` -> `color`
+- `.colorpick` -> `colorpick`
+- `.colors` -> `colors`
+- `.columns` -> `columns`
+- `.comment` -> `comment`
+- `.comment-body` -> `comment-body`
+- `.comments` -> `comments`
+- `.confetti-bit` -> `confetti` (family)
+- `.contact` -> `contact`
+- `.container` -> `container`
+- `.contrast` -> `contrast`
 - `.copycode` -> `code`
+- `.copycode-bar` -> `code` (family)
 - `.copyfield` -> `copy`
-- `.countdown` -> the same name
-- `.counter` -> the same name
-- `.cover` -> the same name
-- `.cp-swatch` -> the same name
-- `.cp-text` -> the same name
-- `.crumbs` -> the same name
-- `.ct-preview` -> the same name
-- `.cta` -> the same name
-- `.ctx-zone` -> the same name
-- `.ctxmenu` -> the same name
-- `.datagrid` -> the same name
-- `.delta` -> the same name
-- `.dialog` -> the same name
-- `.diff` -> the same name
-- `.diffstat` -> the same name
-- `.divider` -> the same name
-- `.dl-grip` -> the same name
-- `.dl-item` -> the same name
-- `.dl-text` -> the same name
-- `.donut` -> the same name
-- `.dot` -> the same name
-- `.draglist` -> the same name
-- `.drawer` -> the same name
-- `.drawer-close` -> the same name
-- `.drawer-head` -> the same name
-- `.drawer-search` -> the same name
-- `.dropzone` -> the same name
-- `.ds-add` -> the same name
-- `.ds-bar` -> the same name
-- `.ds-del` -> the same name
-- `.ds-label` -> the same name
-- `.ds-n` -> the same name
-- `.ed-body` -> the same name
-- `.ed-btn` -> the same name
-- `.ed-toolbar` -> the same name
-- `.editor` -> the same name
-- `.embed` -> the same name
-- `.empty` -> the same name
-- `.empty-ico` -> the same name
-- `.eq` -> the same name
-- `.event` -> the same name
-- `.event-date` -> the same name
-- `.fab` -> the same name
-- `.feature` -> the same name
-- `.field` -> the same name
-- `.field-hint` -> the same name
-- `.fieldset` -> the same name
-- `.figure` -> the same name
-- `.file-ico` -> the same name
-- `.file-row` -> the same name
-- `.file-viewer` -> the same name
-- `.filelist` -> the same name
-- `.filterbar` -> the same name
-- `.filterbar-clear` -> the same name
-- `.filterbar-count` -> the same name
-- `.filterbar-input` -> the same name
-- `.flip` -> the same name
-- `.flip-back` -> the same name
-- `.flip-face` -> the same name
-- `.flip-front` -> the same name
-- `.flip-in` -> the same name
-- `.flow` -> the same name
-- `.fn-bar` -> the same name
-- `.fn-label` -> the same name
-- `.fn-n` -> the same name
-- `.fn-row` -> the same name
-- `.fold` -> the same name
-- `.footer` -> the same name
-- `.footnotes` -> the same name
-- `.funnel` -> the same name
-- `.fv-kind` -> the same name
-- `.fv-name` -> the same name
-- `.fv-size` -> the same name
-- `.fv-top` -> the same name
-- `.gallery` -> the same name
-- `.gantt` -> the same name
-- `.glow` -> the same name
-- `.group` -> the same name
-- `.group-head` -> the same name
-- `.group-rule` -> the same name
+- `.countdown` -> `countdown`
+- `.counter` -> `counter`
+- `.cover` -> `cover`
+- `.cp-swatch` -> `cp-swatch`
+- `.cp-text` -> `cp-text`
+- `.crumbs` -> `crumbs`
+- `.ct-preview` -> `ct-preview`
+- `.cta` -> `cta`
+- `.ctx-zone` -> `ctx-zone`
+- `.ctxmenu` -> `ctxmenu`
+- `.datagrid` -> `datagrid`
+- `.delta` -> `delta`
+- `.details-native` -> `details` (family)
+- `.dg` -> `dg`
+- `.dg-foot` -> `dg` (family)
+- `.dg-scroll` -> `dg` (family)
+- `.dg-search` -> `dg` (family)
+- `.dialog` -> `dialog`
+- `.diff` -> `diff`
+- `.diffstat` -> `diffstat`
+- `.divider` -> `divider`
+- `.dl` -> `draglist`
+- `.dl-btns` -> `draglist` (family)
+- `.dl-grip` -> `dl-grip`
+- `.dl-item` -> `dl-item`
+- `.dl-text` -> `dl-text`
+- `.dl-up` -> `draglist` (family)
+- `.donut` -> `donut`
+- `.donut-wrap` -> `donut` (family)
+- `.dot` -> `dot`
+- `.draglist` -> `draglist`
+- `.drawer` -> `drawer`
+- `.drawer-close` -> `drawer-close`
+- `.drawer-head` -> `drawer-head`
+- `.drawer-search` -> `drawer-search`
+- `.dropzone` -> `dropzone`
+- `.ds-add` -> `ds-add`
+- `.ds-bar` -> `ds-bar`
+- `.ds-del` -> `ds-del`
+- `.ds-label` -> `ds-label`
+- `.ds-n` -> `ds-n`
+- `.ed-body` -> `ed-body`
+- `.ed-btn` -> `ed-btn`
+- `.ed-toolbar` -> `ed-toolbar`
+- `.editor` -> `editor`
+- `.embed` -> `embed`
+- `.empty` -> `empty`
+- `.empty-ico` -> `empty-ico`
+- `.eq` -> `eq`
+- `.errorpage` -> `error`
+- `.event` -> `event`
+- `.event-date` -> `event-date`
+- `.fab` -> `fab`
+- `.feature` -> `feature`
+- `.field` -> `field`
+- `.field-hint` -> `field-hint`
+- `.fieldset` -> `fieldset`
+- `.figure` -> `figure`
+- `.file-ico` -> `file-ico`
+- `.file-row` -> `file-row`
+- `.file-viewer` -> `file-viewer`
+- `.filelist` -> `filelist`
+- `.filterbar` -> `filterbar`
+- `.filterbar-clear` -> `filterbar-clear`
+- `.filterbar-count` -> `filterbar-count`
+- `.filterbar-input` -> `filterbar-input`
+- `.flip` -> `flip`
+- `.flip-back` -> `flip-back`
+- `.flip-face` -> `flip-face`
+- `.flip-front` -> `flip-front`
+- `.flip-in` -> `flip-in`
+- `.flow` -> `flow`
+- `.fn-bar` -> `fn-bar`
+- `.fn-label` -> `fn-label`
+- `.fn-n` -> `fn-n`
+- `.fn-row` -> `fn-row`
+- `.fold` -> `fold`
+- `.footer` -> `footer`
+- `.footnotes` -> `footnotes`
+- `.funnel` -> `funnel`
+- `.fv-kind` -> `fv-kind`
+- `.fv-name` -> `fv-name`
+- `.fv-size` -> `fv-size`
+- `.fv-top` -> `fv-top`
+- `.gallery` -> `gallery`
+- `.gantt` -> `gantt`
+- `.gitem` -> `image`
+- `.gitem-frame` -> `image` (family)
+- `.glow` -> `glow`
+- `.group` -> `group`
+- `.group-head` -> `group-head`
+- `.group-rule` -> `group-rule`
 - `.heat` -> `heatmap`
-- `.help` -> the same name
-- `.icon` -> the same name
-- `.ie-edit` -> the same name
-- `.image` -> the same name
-- `.imposter` -> the same name
-- `.input` -> the same name
-- `.input-addon` -> the same name
-- `.int-ico` -> the same name
-- `.int-link` -> the same name
-- `.int-text` -> the same name
-- `.int-val` -> the same name
-- `.integration` -> the same name
-- `.json` -> the same name
-- `.kbd` -> the same name
-- `.kpi` -> the same name
-- `.kv` -> the same name
-- `.legend` -> the same name
-- `.lightbox` -> the same name
+- `.help` -> `help`
+- `.icon` -> `icon`
+- `.ie-edit` -> `ie-edit`
+- `.image` -> `image`
+- `.imposter` -> `imposter`
+- `.inline` -> `inline`
+- `.input` -> `input`
+- `.input-addon` -> `input-addon`
+- `.int-ico` -> `int-ico`
+- `.int-link` -> `int-link`
+- `.int-text` -> `int-text`
+- `.int-val` -> `int-val`
+- `.integration` -> `integration`
+- `.json` -> `json`
+- `.kanban` -> `kanban`
+- `.kb-card` -> `kb-card`
+- `.kb-col` -> `kb-col`
+- `.kb-count` -> `kb-count`
+- `.kb-head` -> `kb-head`
+- `.kb-list` -> `kb-list`
+- `.kb-title` -> `kb-title`
+- `.kbd` -> `kbd`
+- `.keymap` -> `keys`
+- `.kpi` -> `kpi`
+- `.kv` -> `kv`
+- `.legend` -> `legend`
+- `.lightbox` -> `lightbox`
 - `.like` -> `rating-input`
-- `.list` -> the same name
-- `.log` -> the same name
-- `.logo` -> the same name
-- `.logo-mark` -> the same name
-- `.lottie` -> the same name
-- `.magnetic` -> the same name
-- `.masonry` -> the same name
-- `.member` -> the same name
-- `.meter` -> the same name
-- `.metric` -> the same name
-- `.mq-set` -> the same name
-- `.otp` -> the same name
-- `.pager` -> the same name
-- `.panel` -> the same name
+- `.list` -> `list`
+- `.log` -> `log`
+- `.logo` -> `logo`
+- `.logo-mark` -> `logo-mark`
+- `.lottie` -> `lottie`
+- `.magnetic` -> `magnetic`
+- `.masonry` -> `masonry`
+- `.member` -> `member`
+- `.meta` -> `meta`
+- `.meter` -> `meter`
+- `.meter-head` -> `meter` (family)
+- `.metric` -> `metric`
+- `.mq-set` -> `mq-set`
+- `.otp` -> `otp`
+- `.pager` -> `pager`
+- `.pager-arrow` -> `pager-arrow`
+- `.pager-gap` -> `pager` (family)
+- `.panel` -> `panel`
+- `.panel-title` -> `panel` (family)
 - `.pill` -> `tag`
-- `.player-audio` -> the same name
-- `.poll` -> the same name
-- `.poll-bar` -> the same name
-- `.poll-label` -> the same name
-- `.poll-opt` -> the same name
-- `.poll-q` -> the same name
-- `.popconfirm` -> the same name
-- `.popover` -> the same name
-- `.post` -> the same name
-- `.pricing` -> the same name
-- `.profile` -> the same name
-- `.progress` -> the same name
-- `.progresslist` -> the same name
-- `.prose` -> the same name
-- `.pullquote` -> the same name
-- `.quad-grid` -> the same name
-- `.quadrant` -> the same name
-- `.quote` -> the same name
-- `.radio` -> the same name
-- `.range` -> the same name
-- `.range-fill` -> the same name
-- `.range-head` -> the same name
-- `.range-in` -> the same name
-- `.range-track` -> the same name
-- `.rating` -> the same name
-- `.row` -> the same name
-- `.row-ico` -> the same name
-- `.row-trail` -> the same name
-- `.savebar` -> the same name
-- `.scramble` -> the same name
-- `.section-head` -> the same name
-- `.segmented` -> the same name
+- `.player-audio` -> `player-audio`
+- `.poll` -> `poll`
+- `.poll-bar` -> `poll-bar`
+- `.poll-label` -> `poll-label`
+- `.poll-opt` -> `poll-opt`
+- `.poll-q` -> `poll-q`
+- `.popconfirm` -> `popconfirm`
+- `.popover` -> `popover`
+- `.post` -> `post`
+- `.post-body` -> `post` (family)
+- `.post-media` -> `post` (family)
+- `.post-meta` -> `post` (family)
+- `.pricing` -> `pricing`
+- `.profile` -> `profile`
+- `.progress` -> `progress`
+- `.progresslist` -> `progresslist`
+- `.prose` -> `prose`
+- `.pullquote` -> `pullquote`
+- `.quad-grid` -> `quad-grid`
+- `.quadrant` -> `quadrant`
+- `.quote` -> `quote`
+- `.radio` -> `radio`
+- `.range` -> `range`
+- `.range-fill` -> `range-fill`
+- `.range-head` -> `range-head`
+- `.range-in` -> `range-in`
+- `.range-track` -> `range-track`
+- `.rating` -> `rating`
+- `.row` -> `row`
+- `.row-ico` -> `row-ico`
+- `.row-label` -> `row` (family)
+- `.row-text` -> `row` (family)
+- `.row-trail` -> `row-trail`
+- `.savebar` -> `savebar`
+- `.scramble` -> `scramble`
+- `.section-head` -> `section-head`
+- `.segmented` -> `segmented`
 - `.select-native` -> `select`
-- `.sidenote` -> the same name
-- `.sig` -> the same name
-- `.sig-canvas` -> the same name
-- `.sig-head` -> the same name
-- `.skeleton` -> the same name
-- `.slider` -> the same name
-- `.snackbar` -> the same name
-- `.spacer` -> the same name
-- `.spark` -> the same name
-- `.split-menu` -> the same name
-- `.splitbtn` -> the same name
-- `.spotlight` -> the same name
-- `.stat` -> the same name
-- `.statband` -> the same name
-- `.status` -> the same name
-- `.status-row` -> the same name
-- `.statuspage` -> the same name
-- `.stepper` -> the same name
-- `.steps` -> the same name
-- `.sticker` -> the same name
-- `.sticky` -> the same name
-- `.strength` -> the same name
-- `.strength-head` -> the same name
-- `.strength-track` -> the same name
-- `.swatch` -> the same name
-- `.swatches` -> the same name
-- `.switch` -> the same name
-- `.switcher` -> the same name
-- `.tabbar` -> the same name
-- `.table` -> the same name
-- `.tabs` -> the same name
-- `.tag` -> the same name
-- `.tagsinput` -> the same name
-- `.team` -> the same name
-- `.terminal` -> the same name
-- `.testimonial` -> the same name
-- `.text-link` -> the same name
-- `.themeswitch` -> the same name
-- `.ti-input` -> the same name
-- `.ti-tag` -> the same name
-- `.ti-tags` -> the same name
-- `.tilt` -> the same name
-- `.timeline` -> the same name
-- `.timer` -> the same name
-- `.timer-display` -> the same name
-- `.timer-laps` -> the same name
-- `.tip` -> the same name
-- `.toast` -> the same name
-- `.toc` -> the same name
-- `.toolbar` -> the same name
-- `.tour` -> the same name
-- `.tour-actions` -> the same name
-- `.tour-count` -> the same name
-- `.tour-head` -> the same name
-- `.tour-text` -> the same name
-- `.tree` -> the same name
-- `.typing` -> the same name
-- `.video` -> the same name
-- `.waveform` -> the same name
-- `.zoom` -> the same name
-- `.zoom-lens` -> the same name
-- `.zoom-stage` -> the same name
+- `.sidebar-lay` -> `sidebar` (family)
+- `.sidenote` -> `sidenote`
+- `.sig` -> `sig`
+- `.sig-canvas` -> `sig-canvas`
+- `.sig-head` -> `sig-head`
+- `.skeleton` -> `skeleton`
+- `.slider` -> `slider`
+- `.slider-field` -> `slider` (family)
+- `.slider-head` -> `slider` (family)
+- `.snackbar` -> `snackbar`
+- `.spacer` -> `spacer`
+- `.spark` -> `spark`
+- `.split-lay` -> `split` (family)
+- `.split-menu` -> `split-menu`
+- `.splitbtn` -> `splitbtn`
+- `.spotlight` -> `spotlight`
+- `.stat` -> `stat`
+- `.statband` -> `statband`
+- `.status` -> `status`
+- `.status-row` -> `status-row`
+- `.statuspage` -> `statuspage`
+- `.stepper` -> `stepper`
+- `.steps` -> `steps`
+- `.sticker` -> `sticker`
+- `.sticky` -> `sticky`
+- `.strength` -> `strength`
+- `.strength-head` -> `strength-head`
+- `.strength-track` -> `strength-track`
+- `.swatch` -> `swatch`
+- `.swatches` -> `swatches`
+- `.swatches-note` -> `swatches` (family)
+- `.switch` -> `switch`
+- `.switch-track` -> `switch` (family)
+- `.switcher` -> `switcher`
+- `.tabbar` -> `tabbar`
+- `.table` -> `table`
+- `.table-wrap` -> `table` (family)
+- `.tabs` -> `tabs`
+- `.tag` -> `tag`
+- `.tagsinput` -> `tagsinput`
+- `.team` -> `team`
+- `.terminal` -> `terminal`
+- `.testimonial` -> `testimonial`
+- `.text-link` -> `text-link`
+- `.themeswitch` -> `themeswitch`
+- `.ti-input` -> `ti-input`
+- `.ti-tag` -> `ti-tag`
+- `.ti-tags` -> `ti-tags`
+- `.tilt` -> `tilt`
+- `.time` -> `time`
+- `.timeline` -> `timeline`
+- `.timer` -> `timer`
+- `.timer-display` -> `timer-display`
+- `.timer-laps` -> `timer-laps`
+- `.tip` -> `tip`
+- `.toast` -> `toast`
+- `.toast-region` -> `toast-region`
+- `.toc` -> `toc`
+- `.toolbar` -> `toolbar`
+- `.tour` -> `tour`
+- `.tour-actions` -> `tour-actions`
+- `.tour-count` -> `tour-count`
+- `.tour-head` -> `tour-head`
+- `.tour-text` -> `tour-text`
+- `.tree` -> `tree`
+- `.typing` -> `typing`
+- `.video` -> `video`
+- `.waveform` -> `waveform`
+- `.zoom` -> `zoom`
+- `.zoom-lens` -> `zoom-lens`
+- `.zoom-stage` -> `zoom-stage`
 
 ### Not carried
 
-- `.ba-after`
-- `.ba-handle`
-- `.ba-img`
-- `.ba-range`
-- `.ba-stage`
-- `.bar-grip`
-- `.bar-mini`
-- `.bar-settings`
-- `.barrow-head`
-- `.barrow-track`
 - `.block`
 - `.bottombar-actions`
 - `.bottombar-brand`
-- `.car-inline`
-- `.car-nav`
-- `.car-slide`
-- `.car-track`
-- `.car-wrap`
-- `.chat-msg`
 - `.cl-empty`
 - `.cl-group`
 - `.cl-input`
 - `.cl-list`
 - `.cl-row`
-- `.codetabs`
-- `.confetti-bit`
-- `.copycode-bar`
 - `.ct-badge`
 - `.ct-bar`
 - `.ct-controls`
@@ -523,19 +564,9 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.ct-result`
 - `.ct-tab`
 - `.ct-tabs`
-- `.details-native`
-- `.dg`
-- `.dg-foot`
-- `.dg-scroll`
-- `.dg-search`
-- `.dl`
-- `.dl-btns`
-- `.dl-up`
 - `.dock-snap`
-- `.donut-wrap`
 - `.ed-linkbar`
 - `.ed-linkinput`
-- `.errorpage`
 - `.fv-mark`
 - `.fv-note`
 - `.fv-open`
@@ -543,23 +574,12 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.fv-page-chip`
 - `.fv-stage`
 - `.fv-video`
-- `.gitem`
-- `.gitem-frame`
 - `.gt-bar`
 - `.gt-track`
 - `.ie-view`
-- `.inline`
 - `.inlineedit`
 - `.is-touring`
-- `.kanban`
-- `.kb-card`
-- `.kb-col`
-- `.kb-count`
-- `.kb-head`
-- `.kb-list`
 - `.kb-move`
-- `.kb-title`
-- `.keymap`
 - `.km-keys`
 - `.km-row`
 - `.lb-media`
@@ -572,8 +592,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.masthead-dot`
 - `.masthead-label`
 - `.masthead-parts`
-- `.meta`
-- `.meter-head`
 - `.metrics`
 - `.modal`
 - `.modal-body`
@@ -592,9 +610,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.newsletter`
 - `.pagehead`
 - `.pagehead-brand`
-- `.pager-arrow`
-- `.pager-gap`
-- `.panel-title`
 - `.parallax`
 - `.pdf`
 - `.pdf-bar`
@@ -613,9 +628,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.player-media`
 - `.plrow`
 - `.plrow-head`
-- `.post-body`
-- `.post-media`
-- `.post-meta`
 - `.q1`
 - `.q2`
 - `.q3`
@@ -628,8 +640,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.readingtime`
 - `.resizer`
 - `.reveal`
-- `.row-label`
-- `.row-text`
 - `.rs-a`
 - `.rs-b`
 - `.rs-handle`
@@ -639,22 +649,13 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.searchbar`
 - `.settings-sub`
 - `.shelf`
-- `.sidebar-lay`
-- `.slider-field`
-- `.slider-head`
 - `.speak`
-- `.split-lay`
 - `.sr-only`
 - `.step`
-- `.swatches-note`
-- `.switch-track`
 - `.tab`
-- `.table-wrap`
 - `.tablist`
 - `.tabpanel`
 - `.ti-box`
-- `.time`
-- `.toast-region`
 - `.ts-ico`
 - `.ts-moon`
 - `.ts-sun`
