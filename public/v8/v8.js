@@ -1396,3 +1396,5 @@ Object.assign(blocks,{readingtime:(o)=>`<span class="readingtime"><span aria-hid
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => wire(), { once: true });
   else setTimeout(() => wire(), 0);
 })();
+Object.assign(blocks,{shelf:(o,body)=>`<div class="shelf">${body||String(o.items||"").split(/;|\\|/).filter(Boolean).map((x)=>`<div class="shelf-item">${v8esc(x)}</div>`).join("")}</div>`});
+Object.assign(blocks,{searchbar:(o)=>`<div class="searchbar" role="search"><input class="input" type="search" placeholder="${v8esc(o.placeholder||"Search…")}" aria-label="${v8esc(o.label||"Search")}"><button class="btn" type="button">${v8esc(o.action||"Go")}</button></div>`});

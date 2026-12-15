@@ -6,8 +6,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 ## v5
 
 - base classes checked: 188
-- carried by v8 (name, family or equivalent): 146
-- not carried: 42
+- carried by v8 (name, family or equivalent): 149
+- not carried: 39
 
 ### Carried
 
@@ -107,6 +107,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-model-pager` -> `model` (family)
 - `.v5-model-stage` -> `model-stage`
 - `.v5-model-tools` -> `model` (family)
+- `.v5-newsletter` -> `newsletter`
+- `.v5-nl-row` -> `nl-row`
 - `.v5-otp` -> `otp`
 - `.v5-pdf` -> `pdf`
 - `.v5-pdf-bar` -> `pdf-bar`
@@ -135,6 +137,7 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-pullquote` -> `pullquote`
 - `.v5-radio` -> `radio`
 - `.v5-rating-summary` -> `rating` (family)
+- `.v5-readingtime` -> `readingtime`
 - `.v5-savebar` -> `savebar`
 - `.v5-sidebar` -> `sidebar`
 - `.v5-sidenote` -> `sidenote`
@@ -182,8 +185,6 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-km-row`
 - `.v5-loader`
 - `.v5-nav`
-- `.v5-newsletter`
-- `.v5-nl-row`
 - `.v5-page`
 - `.v5-pagehead`
 - `.v5-pal`
@@ -193,7 +194,6 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-pal-tile`
 - `.v5-paletteswitch`
 - `.v5-photogrid`
-- `.v5-readingtime`
 - `.v5-sb-actions`
 - `.v5-sb-text`
 - `.v5-scroller`
@@ -206,8 +206,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 ## v6
 
 - base classes checked: 445
-- carried by v8 (name, family or equivalent): 362
-- not carried: 83
+- carried by v8 (name, family or equivalent): 369
+- not carried: 76
 
 ### Carried
 
@@ -448,6 +448,7 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.model-stage` -> `model-stage`
 - `.model-tools` -> `model` (family)
 - `.mq-set` -> `mq-set`
+- `.newsletter` -> `newsletter`
 - `.otp` -> `otp`
 - `.pager` -> `pager`
 - `.pager-arrow` -> `pager-arrow`
@@ -492,11 +493,17 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.range-in` -> `range-in`
 - `.range-track` -> `range-track`
 - `.rating` -> `rating`
+- `.readingtime` -> `readingtime`
+- `.resizer` -> `resizer`
 - `.row` -> `row`
 - `.row-ico` -> `row-ico`
 - `.row-label` -> `row` (family)
 - `.row-text` -> `row` (family)
 - `.row-trail` -> `row-trail`
+- `.rs-a` -> `rs-a`
+- `.rs-b` -> `rs-b`
+- `.rs-handle` -> `rs-handle`
+- `.rs-pane` -> `rs-pane`
 - `.savebar` -> `savebar`
 - `.scramble` -> `scramble`
 - `.section-head` -> `section-head`
@@ -616,7 +623,6 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.marquee-track`
 - `.metrics`
 - `.nav-sep`
-- `.newsletter`
 - `.pagehead`
 - `.pagehead-brand`
 - `.parallax`
@@ -637,13 +643,7 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.quad-q`
 - `.quad-x`
 - `.quad-y`
-- `.readingtime`
-- `.resizer`
 - `.reveal`
-- `.rs-a`
-- `.rs-b`
-- `.rs-handle`
-- `.rs-pane`
 - `.scroller`
 - `.scrollprogress`
 - `.searchbar`

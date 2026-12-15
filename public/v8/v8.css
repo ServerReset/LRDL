@@ -1252,3 +1252,12 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .nl-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-top: 4px; }
 .nl-row .field { flex: 1 1 180px; }
 .readingtime { display: inline-flex; align-items: center; gap: 5px; font: 700 10.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+
+/* ══ ported from v6: the shelf, the searchbar ═════════════════════════ */
+.shelf { display: flex; gap: var(--s4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 4px 2px 12px; scrollbar-width: none; }
+.shelf::-webkit-scrollbar { display: none; }
+.shelf-item { flex: 0 0 auto; width: min(78%, 230px); scroll-snap-align: start; padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); box-shadow: var(--shadow-s); font: 600 13px/1.4 var(--sans); }
+.shelf-item:nth-child(3n+2) { background: color-mix(in srgb, var(--sky) 22%, var(--raised)); }
+.shelf-item:nth-child(3n+3) { background: color-mix(in srgb, var(--mint) 22%, var(--raised)); }
+.searchbar { display: flex; gap: 8px; min-width: 0; }
+.searchbar .input { flex: 1 1 auto; }
