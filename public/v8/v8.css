@@ -792,3 +792,4 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .range-in::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper); box-shadow: var(--shadow-s); cursor: grab; }
 .range-in:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
 .range-in:focus-visible::-moz-range-thumb { box-shadow: var(--focus-ring); }
+.aspect { color: var(--on-bright); font: 700 15px/1.2 var(--sans); }
