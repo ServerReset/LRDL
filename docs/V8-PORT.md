@@ -6,8 +6,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 ## v5
 
 - base classes checked: 188
-- carried by v8 (name, family or equivalent): 149
-- not carried: 39
+- carried by v8 (name, family or equivalent): 151
+- not carried: 37
 
 ### Carried
 
@@ -139,6 +139,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-rating-summary` -> `rating` (family)
 - `.v5-readingtime` -> `readingtime`
 - `.v5-savebar` -> `savebar`
+- `.v5-searchbar` -> `searchbar`
+- `.v5-shelf` -> `shelf`
 - `.v5-sidebar` -> `sidebar`
 - `.v5-sidenote` -> `sidenote`
 - `.v5-snackbar` -> `snackbar`
@@ -198,16 +200,14 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-sb-text`
 - `.v5-scroller`
 - `.v5-scrollprogress`
-- `.v5-searchbar`
-- `.v5-shelf`
 - `.v5-term-dot`
 - `.v5-term-head`
 
 ## v6
 
 - base classes checked: 445
-- carried by v8 (name, family or equivalent): 369
-- not carried: 76
+- carried by v8 (name, family or equivalent): 371
+- not carried: 74
 
 ### Carried
 
@@ -506,9 +506,11 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.rs-pane` -> `rs-pane`
 - `.savebar` -> `savebar`
 - `.scramble` -> `scramble`
+- `.searchbar` -> `searchbar`
 - `.section-head` -> `section-head`
 - `.segmented` -> `segmented`
 - `.select-native` -> `select`
+- `.shelf` -> `shelf`
 - `.sidebar-lay` -> `sidebar` (family)
 - `.sidenote` -> `sidenote`
 - `.sig` -> `sig`
@@ -646,9 +648,7 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.reveal`
 - `.scroller`
 - `.scrollprogress`
-- `.searchbar`
 - `.settings-sub`
-- `.shelf`
 - `.speak`
 - `.sr-only`
 - `.step`
