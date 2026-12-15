@@ -34,7 +34,10 @@ const blocks = {
   accordion: (o) => `<div class="block-accordion">${v8pairs(o.items || "").map(([q, r]) => `<details class="fold"><summary>${v8esc(q)}</summary><div class="fold-body"><p>${v8esc(r || "")}</p></div></details>`).join("")}</div>`,
   steps: (o) => `<ol class="block-steps">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li>${v8esc(x)}</li>`).join("")}</ol>`,
   timeline: (o) => `<ul class="block-timeline">${v8pairs(o.items || "").map(([x, w2]) => `<li><b>${v8esc(x)}</b>${w2 ? `<time>${v8esc(w2)}</time>` : ""}</li>`).join("")}</ul>`,
-  table: (o) => `<div class="block-table-wrap"><table class="table"><thead><tr>${String(o.head || "").split(/\s*[;|]\s*/).filter(Boolean).map((h) => `<th scope="col">${v8esc(h)}</th>`).join("")}</tr></thead><tbody>${v8pairs(o.rows || "").map((r) => `<tr>${r.map((c) => `<td>${v8esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+  table: (o) => {
+    const head = String(o.head || "").split(/\s*[;|]\s*/).filter(Boolean);
+    return `<div class="block-table-wrap"><table class="table${o.stack ? " stack" : ""}"><thead><tr>${head.map((h) => `<th scope="col">${v8esc(h)}</th>`).join("")}</tr></thead><tbody>${v8pairs(o.rows || "").map((r) => `<tr>${r.map((c, j) => `<td${o.stack ? ` data-label="${v8esc(head[j] || "")}"` : ""}>${v8esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  },
   field: (o) => `<label class="field"><span>${v8esc(o.label || "Field")}</span><input class="input" type="${v8esc(o.type || "text")}" name="${v8esc(o.name || "")}" placeholder="${v8esc(o.placeholder || "")}"${o.hint ? ` aria-describedby="${v8esc(o.name || "f")}-hint"` : ""}>${o.hint ? `<small class="field-hint" id="${v8esc(o.name || "f")}-hint">${v8esc(o.hint)}</small>` : ""}</label>`,
   check: (o) => `<label class="check-row"><input type="checkbox"${o.checked !== undefined ? " checked" : ""}><span>${v8esc(o.label || "")}</span></label>`,
   kbd: (o) => `<kbd class="kbd">${v8esc(o.text || "")}</kbd>`,
@@ -127,6 +130,8 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  savebar: (o) => `<div class="savebar"><span>${v8esc(o.text || "Unsaved changes")}</span><div class="cluster"><button class="btn" type="button">${v8esc(o.save || "Save")}</button><button class="btn ghost" type="button">${v8esc(o.discard || "Discard")}</button></div></div>`,
+  sidenote: (o, body) => `<div class="sidenote" role="note">${body || v8esc(o.text || "")}</div>`,
   poll: (o) => {
     const id = "v8-poll-" + Math.random().toString(36).slice(2, 7);
     return `<div class="poll" data-poll><b class="poll-q">${v8esc(o.question || "")}</b>`
