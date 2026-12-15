@@ -1142,3 +1142,9 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .magnetic { display: inline-block; transition: transform 200ms var(--spring); }
 .scramble { font: 700 15px/1.3 var(--mono); letter-spacing: 0.04em; }
 @media (prefers-reduced-motion: reduce) { .magnetic { transition: none; } }
+
+/* ══ ported from v5/v6: a page container, round legend dots, empty icon ═ */
+.op-container { width: 100%; max-width: var(--w, 1120px); margin-inline: auto; padding-inline: var(--s4); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--dot, var(--mint)); border: var(--line) solid var(--ink); }
+.legend .dot { border-radius: 50%; }
+.empty-ico { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--paper); font: 800 20px/1 var(--serif); }

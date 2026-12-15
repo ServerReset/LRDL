@@ -70,6 +70,7 @@ const blocks = {
   pullquote: (o) => `<figure class="pullquote"><blockquote>${v8esc(o.text || "")}</blockquote>${o.cite ? `<figcaption>${v8esc(o.cite)}</figcaption>` : ""}</figure>`,
   byline: (o) => `<p class="byline"><span class="avatar" aria-hidden="true">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span><b>${v8esc(o.name || "")}</b><span>${v8esc(o.note || "")}</span></p>`,
   glow: (o) => `<div class="block-glow" style="--tone:${v8esc(o.tone || "var(--sun)")}" aria-hidden="true"></div>`,
+  container: (o, body) => `<div class="op-container" style="--w:${v8esc(o.width || "1120px")}">${body || ""}</div>`,
   pad: (o) => `<div style="height:${v8esc(o.size || "24px")}" aria-hidden="true"></div>`,
   imposter: (o, body) => `<div class="op-imposter">${body || ""}</div>`,
   cover: (o, body) => `<div class="op-cover" style="--min:${v8esc(o.min || "60vh")}">${body || ""}</div>`,
@@ -104,7 +105,7 @@ const blocks = {
     const pc = Math.max(0, Math.min(100, Number(v2) || 0));
     return `<div><span>${v8esc(l)}</span><div class="progress"><span style="--v:${pc}%"></span></div><b>${pc}%</b></div>`;
   }).join("")}</div>`,
-  legend: (o) => `<div class="legend">${v8pairs(o.items || "").map(([l, c]) => `<span><i style="--c:${v8esc(c || "var(--mint)")}" aria-hidden="true"></i>${v8esc(l)}</span>`).join("")}</div>`,
+  legend: (o) => `<div class="legend">${v8pairs(o.items || "").map(([l, c]) => `<span><i class="dot" style="--c:${v8esc(c || "var(--mint)")}" aria-hidden="true"></i>${v8esc(l)}</span>`).join("")}</div>`,
   comment: (o) => `<div class="comment"><span class="avatar" aria-hidden="true">${v8esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${v8esc(o.name || "")}</b><p>${v8esc(o.text || "")}</p><small>${v8esc(o.when || "")}</small></div></div>`,
   chat: (o) => `<div class="chat">${v8pairs(o.items || "").map(([who, msg]) => `<div class="bubble" data-who="${v8esc(who.toLowerCase() === "me" ? "me" : "them")}"><b>${v8esc(who)}</b><span>${v8esc(msg)}</span></div>`).join("")}</div>`,
   tooltip: (o) => `<span class="tip" tabindex="0" data-tip="${v8esc(o.tip || "The tip.")}">${v8esc(o.text || "Hover me")}</span>`,
@@ -428,7 +429,7 @@ const blocks = {
   slider: (o) => `<label class="field"><span>${v8esc(o.label || "Value")}</span><input class="slider" type="range" min="${Number(o.min) || 0}" max="${Number(o.max) || 100}" value="${Number(o.value) || 50}" name="${v8esc(o.name || "")}"></label>`,
   spinner: (o) => `<span class="spinner" role="status">${v8esc(o.text || "Loading…")}</span>`,
   skeleton: (o) => `<span class="skeleton" style="--w:${v8esc(o.width || "60%")};--h:${v8esc(o.height || "14px")}" aria-hidden="true"></span>`,
-  empty: (o) => `<div class="block-empty"><span class="be-mark" aria-hidden="true">${v8esc(o.mark || "∅")}</span><b>${v8esc(o.title || "Nothing here")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}</div>`,
+  empty: (o) => `<div class="block-empty"><span class="empty-ico be-mark" aria-hidden="true">${v8esc(o.mark || "∅")}</span><b>${v8esc(o.title || "Nothing here")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}</div>`,
   kpi: (o) => `<div class="kpi"><small>${v8esc(o.label || "")}</small><b>${v8esc(o.value || "")}</b>${o.note ? `<span>${v8esc(o.note)}</span>` : ""}</div>`,
   banner: (o) => `<div class="banner" role="status"><span>${v8esc(o.text || "")}</span>${o.action ? `<a class="banner-act" href="${v8esc(o.href || "#")}">${v8esc(o.action)}</a>` : ""}</div>`,
   heading: (o) => {

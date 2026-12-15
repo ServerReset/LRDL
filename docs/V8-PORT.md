@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 266
-- not carried: 179
+- carried by v8: 271
+- not carried: 174
 
 ### Carried
 
@@ -377,6 +377,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.logo` -> the same name
 - `.logo-mark` -> the same name
 - `.lottie` -> the same name
+- `.magnetic` -> the same name
 - `.masonry` -> the same name
 - `.member` -> the same name
 - `.meter` -> the same name
@@ -414,10 +415,14 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.row-ico` -> the same name
 - `.row-trail` -> the same name
 - `.savebar` -> the same name
+- `.scramble` -> the same name
 - `.section-head` -> the same name
 - `.segmented` -> the same name
 - `.select-native` -> `select`
 - `.sidenote` -> the same name
+- `.sig` -> the same name
+- `.sig-canvas` -> the same name
+- `.sig-head` -> the same name
 - `.skeleton` -> the same name
 - `.slider` -> the same name
 - `.snackbar` -> the same name
@@ -559,7 +564,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.lb-media`
 - `.loader`
 - `.loader-ring`
-- `.magnetic`
 - `.marquee`
 - `.marquee-track`
 - `.masthead`
@@ -630,16 +634,12 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.rs-b`
 - `.rs-handle`
 - `.rs-pane`
-- `.scramble`
 - `.scroller`
 - `.scrollprogress`
 - `.searchbar`
 - `.settings-sub`
 - `.shelf`
 - `.sidebar-lay`
-- `.sig`
-- `.sig-canvas`
-- `.sig-head`
 - `.slider-field`
 - `.slider-head`
 - `.speak`
