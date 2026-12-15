@@ -729,3 +729,11 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .section-head .h2 { font-size: clamp(26px, 3.8vw, 46px); }
 .quote { margin: 0; padding: var(--s4) var(--s5); border-left: 4px solid var(--accent); font: italic 500 clamp(17px, 2vw, 21px)/1.5 var(--serif); }
 .quote cite { display: block; margin-top: 8px; font: 700 11.5px/1.3 var(--sans); font-style: normal; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+
+.section > * + * { margin-top: var(--s4); }
+.block-hero > * + * { margin-top: var(--s2); }
+.bar-more, .bar-group { transition: background 160ms var(--ease), color 160ms var(--ease), scale 160ms var(--spring); }
+.bar-more:active, .bar-group:active { scale: 0.94; }
+.bar-group[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.bar-links a:active { scale: 0.97; }
+@media (max-width: 480px) { .cat-item { padding: var(--s3) 0; } .cat-name { font-size: 9px; } }
