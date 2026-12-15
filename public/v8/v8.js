@@ -130,6 +130,9 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  signature: (o) => `<div class="sig"><div class="sig-head"><span>${v8esc(o.label || "Signature")}</span><button class="btn ghost" type="button" data-sig-clear>Clear</button></div><canvas class="sig-canvas" width="600" height="180" aria-label="${v8esc(o.label || "Signature pad")}" tabindex="0"></canvas></div>`,
+  magnetic: (o) => `<button class="btn magnetic" type="button" data-magnetic>${v8esc(o.text || "Magnetic")}</button>`,
+  scramble: (o) => `<span class="scramble" data-scramble="${v8esc(o.text || "Assembled.")}" aria-label="${v8esc(o.text || "Assembled.")}">${v8esc(o.text || "Assembled.")}</span>`,
   team: (o) => `<div class="team">${v8pairs(o.items || "").map(([n, r]) => `<div class="member"><span class="avatar" aria-hidden="true">${v8esc(n.slice(0, 1).toUpperCase())}</span><b>${v8esc(n)}</b>${r ? `<span>${v8esc(r)}</span>` : ""}</div>`).join("")}</div>`,
   themeswitch: (o) => `<div class="themeswitch" role="group" aria-label="${v8esc(o.label || "Theme")}"><button type="button" data-theme-set="light" aria-pressed="false">${v8esc(o.sun || "\u2600")}</button><button type="button" data-theme-set="dark" aria-pressed="false">${v8esc(o.moon || "\u263e")}</button><button type="button" data-theme-set="auto" aria-pressed="true">Auto</button></div>`,
   typing: (o) => `<span class="typing" role="status" aria-label="${v8esc(o.label || "Typing")}"><i></i><i></i><i></i></span>`,
@@ -495,6 +498,65 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll(".sig-canvas").forEach((cv) => {
+    if (cv.__sg) return;
+    cv.__sg = true;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = getComputedStyle(cv).color || "#111";
+    let on = false;
+    const pt = (e) => {
+      const r = cv.getBoundingClientRect();
+      return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
+    };
+    cv.addEventListener("pointerdown", (e) => {
+      on = true;
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      const p = pt(e);
+      ctx.beginPath();
+      ctx.moveTo(p[0], p[1]);
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!on) return;
+      const p = pt(e);
+      ctx.lineTo(p[0], p[1]);
+      ctx.stroke();
+    });
+    const stop = () => { on = false; };
+    cv.addEventListener("pointerup", stop);
+    cv.addEventListener("pointercancel", stop);
+    const box = cv.closest(".sig");
+    const clr = box ? box.querySelector("[data-sig-clear]") : null;
+    if (clr) clr.addEventListener("click", () => ctx.clearRect(0, 0, cv.width, cv.height));
+  });
+  root.querySelectorAll("[data-magnetic]").forEach((b) => {
+    if (b.__mg) return;
+    b.__mg = true;
+    b.addEventListener("pointermove", (e) => {
+      const r = b.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / r.width * 10;
+      const dy = (e.clientY - (r.top + r.height / 2)) / r.height * 10;
+      b.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    });
+    b.addEventListener("pointerleave", () => { b.style.transform = ""; });
+  });
+  root.querySelectorAll("[data-scramble]").forEach((el) => {
+    if (el.__sc) return;
+    el.__sc = true;
+    const final = el.getAttribute("data-scramble") || el.textContent;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const chars = "!<>-_/[]{}-=+*^?#";
+    let frame = 0;
+    const total = Math.max(8, final.length * 2);
+    const iv = setInterval(() => {
+      frame++;
+      el.textContent = final.split("").map((ch, i) => (ch === " " ? " " : i < frame / 2 ? ch : chars[Math.floor(Math.random() * chars.length)])).join("");
+      if (frame >= total) { clearInterval(iv); el.textContent = final; }
+    }, 40);
   });
   root.querySelectorAll("[data-theme-set]").forEach((b) => {
     const box = b.closest(".themeswitch");

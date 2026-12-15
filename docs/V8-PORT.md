@@ -5,8 +5,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v5
 
 - base classes checked: 188
-- carried by v8: 108
-- not carried: 80
+- carried by v8: 110
+- not carried: 78
 
 ### Carried
 
@@ -83,6 +83,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-logo-mark` -> `logo-mark`
 - `.v5-lottie` -> `lottie`
 - `.v5-masonry` -> `masonry`
+- `.v5-member` -> `member`
 - `.v5-menu` -> `menu`
 - `.v5-meter` -> `meter`
 - `.v5-otp` -> `otp`
@@ -111,6 +112,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-sticky` -> `sticky`
 - `.v5-switcher` -> `switcher`
 - `.v5-tabbar` -> `tabbar`
+- `.v5-team` -> `team`
 - `.v5-terminal` -> `terminal`
 - `.v5-testimonial` -> `testimonial`
 - `.v5-textarea` -> `textarea`
@@ -153,7 +155,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-loader`
 - `.v5-lottie-burst`
 - `.v5-lottie-inline`
-- `.v5-member`
 - `.v5-model`
 - `.v5-model-btn`
 - `.v5-model-cap`
@@ -197,7 +198,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-searchbar`
 - `.v5-shelf`
 - `.v5-statusrow`
-- `.v5-team`
 - `.v5-term-dot`
 - `.v5-term-head`
 - `.v5-time`
@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 262
-- not carried: 183
+- carried by v8: 266
+- not carried: 179
 
 ### Carried
 
@@ -378,6 +378,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.logo-mark` -> the same name
 - `.lottie` -> the same name
 - `.masonry` -> the same name
+- `.member` -> the same name
 - `.meter` -> the same name
 - `.metric` -> the same name
 - `.mq-set` -> the same name
@@ -446,9 +447,11 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.tabs` -> the same name
 - `.tag` -> the same name
 - `.tagsinput` -> the same name
+- `.team` -> the same name
 - `.terminal` -> the same name
 - `.testimonial` -> the same name
 - `.text-link` -> the same name
+- `.themeswitch` -> the same name
 - `.ti-input` -> the same name
 - `.ti-tag` -> the same name
 - `.ti-tags` -> the same name
@@ -467,6 +470,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.tour-head` -> the same name
 - `.tour-text` -> the same name
 - `.tree` -> the same name
+- `.typing` -> the same name
 - `.video` -> the same name
 - `.waveform` -> the same name
 - `.zoom` -> the same name
@@ -563,7 +567,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.masthead-dot`
 - `.masthead-label`
 - `.masthead-parts`
-- `.member`
 - `.meta`
 - `.meter-head`
 - `.metrics`
@@ -649,13 +652,10 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.table-wrap`
 - `.tablist`
 - `.tabpanel`
-- `.team`
-- `.themeswitch`
 - `.ti-box`
 - `.time`
 - `.toast-region`
 - `.ts-ico`
 - `.ts-moon`
 - `.ts-sun`
-- `.typing`
 
