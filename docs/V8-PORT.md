@@ -5,8 +5,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v5
 
 - base classes checked: 188
-- carried by v8: 102
-- not carried: 86
+- carried by v8: 103
+- not carried: 85
 
 ### Carried
 
@@ -102,6 +102,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-split` -> `split`
 - `.v5-statband` -> `statband`
 - `.v5-status` -> `status`
+- `.v5-statuspage` -> `statuspage`
 - `.v5-stepper` -> `stepper`
 - `.v5-sticky` -> `sticky`
 - `.v5-switcher` -> `switcher`
@@ -194,7 +195,6 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.v5-searchbar`
 - `.v5-shelf`
 - `.v5-snackbar`
-- `.v5-statuspage`
 - `.v5-statusrow`
 - `.v5-tabbar`
 - `.v5-team`
@@ -205,8 +205,8 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 ## v6
 
 - base classes checked: 445
-- carried by v8: 232
-- not carried: 213
+- carried by v8: 241
+- not carried: 204
 
 ### Carried
 
@@ -421,10 +421,15 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.stat` -> the same name
 - `.statband` -> the same name
 - `.status` -> the same name
+- `.status-row` -> the same name
+- `.statuspage` -> the same name
 - `.stepper` -> the same name
 - `.steps` -> the same name
 - `.sticker` -> the same name
 - `.sticky` -> the same name
+- `.strength` -> the same name
+- `.strength-head` -> the same name
+- `.strength-track` -> the same name
 - `.swatch` -> the same name
 - `.swatches` -> the same name
 - `.switch` -> the same name
@@ -432,9 +437,13 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.table` -> the same name
 - `.tabs` -> the same name
 - `.tag` -> the same name
+- `.tagsinput` -> the same name
 - `.terminal` -> the same name
 - `.testimonial` -> the same name
 - `.text-link` -> the same name
+- `.ti-input` -> the same name
+- `.ti-tag` -> the same name
+- `.ti-tags` -> the same name
 - `.timeline` -> the same name
 - `.tip` -> the same name
 - `.toast` -> the same name
@@ -619,12 +628,7 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.splitbtn`
 - `.spotlight`
 - `.sr-only`
-- `.status-row`
-- `.statuspage`
 - `.step`
-- `.strength`
-- `.strength-head`
-- `.strength-track`
 - `.swatches-note`
 - `.switch-track`
 - `.tab`
@@ -632,13 +636,9 @@ Generated from the v5/v6 and v8 stylesheets: every reference base class, and whe
 - `.table-wrap`
 - `.tablist`
 - `.tabpanel`
-- `.tagsinput`
 - `.team`
 - `.themeswitch`
 - `.ti-box`
-- `.ti-input`
-- `.ti-tag`
-- `.ti-tags`
 - `.tilt`
 - `.time`
 - `.timer`

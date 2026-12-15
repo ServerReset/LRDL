@@ -1052,3 +1052,23 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .ti-x { width: 15px; height: 15px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent); color: inherit; cursor: pointer; font: 700 10px/1 var(--sans); }
 .ti-x:hover { background: var(--ink); color: var(--paper); }
 .ti-input { flex: 1 1 90px; min-width: 60px; border: 0; background: none; color: var(--ink); font: 500 13.5px/1.4 var(--sans); outline: none; padding: 4px 2px; }
+
+/* ══ ported from v6/v5: waveform, zoom, timer, tour ═══════════════════ */
+.waveform { display: flex; align-items: center; gap: 2px; height: 56px; padding: 6px 8px; border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); overflow: hidden; }
+.waveform i { flex: 1 1 0; min-width: 2px; height: var(--h, 40%); border-radius: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.waveform i.is-on { background: var(--accent); }
+.zoom { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.zoom-stage { position: relative; aspect-ratio: var(--ar, 4 / 3); border: var(--line) solid var(--ink); border-radius: var(--r2); overflow: hidden; cursor: zoom-in; touch-action: pan-y; }
+.zoom-stage:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.zoom-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.zoom-lens { position: absolute; width: 130px; height: 130px; border-radius: 50%; border: var(--line) solid var(--ink); box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ink) 55%, transparent); background-repeat: no-repeat; translate: -50% -50%; opacity: 0; pointer-events: none; transition: opacity var(--dur) var(--ease); }
+.zoom figcaption { font: 600 12px/1.35 var(--sans); color: var(--ink-soft); }
+.timer { display: grid; gap: var(--s3); padding: var(--s4); border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--raised); max-width: 360px; }
+.timer-display { font: 800 clamp(30px, 4vw, 42px)/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.timer-laps { margin: 0; padding-left: 1.3em; display: grid; gap: 3px; font: 600 12.5px/1.4 var(--mono); color: var(--ink-soft); max-height: 120px; overflow: auto; }
+.timer-laps:empty { display: none; }
+.tour { width: min(460px, 92vw); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: var(--s2); }
+.tour-count { font: 800 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.tour-text { color: var(--ink-soft); font-size: 14px; margin: 6px 0 0; }
+.tour-actions { margin-top: var(--s4); justify-content: space-between; }

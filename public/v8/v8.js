@@ -130,6 +130,19 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  waveform: (o) => {
+    const vals = String(o.values || "3,5,8,4,9,6,7,5,8,3,6,9,4,7,5,8").split(",").map(Number);
+    const hi = Math.max(1, ...vals);
+    const played = Number(o.played) || 5;
+    return `<div class="waveform" role="img" aria-label="${v8esc(o.label || "Waveform")}">${vals.map((n, i) => `<i style="--h:${(n / hi * 100).toFixed(0)}%"${i < played ? ' class="is-on"' : ""}></i>`).join("")}</div>`;
+  },
+  zoom: (o) => `<figure class="zoom"><div class="zoom-stage" tabindex="0" data-zoom data-src="${v8esc(o.src || "/test/media/photo-2.png")}"><img src="${v8esc(o.src || "/test/media/photo-2.png")}" alt="${v8esc(o.alt || "A photo to zoom")}" loading="lazy"><span class="zoom-lens" aria-hidden="true"></span></div>${o.caption ? `<figcaption>${v8esc(o.caption)}</figcaption>` : ""}</figure>`,
+  timer: (o) => `<div class="timer" data-timer><span class="timer-display" role="timer">${v8esc(o.time || "00:00.0")}</span><div class="cluster"><button class="btn" type="button" data-timer-go>Start</button><button class="btn ghost" type="button" data-timer-lap>Lap</button><button class="btn ghost" type="button" data-timer-reset>Reset</button></div><ol class="timer-laps"></ol></div>`,
+  tour: (o) => {
+    const id = "v8-tour-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" popovertarget="${id}">${v8esc(o.text || "Take the tour")}</button>`
+      + `<div class="tour v8-pop" id="${id}" popover role="dialog" aria-label="${v8esc(o.title || "Tour")}"><header class="tour-head"><b>${v8esc(o.title || "A tour")}</b><span class="tour-count">${v8esc(o.count || "1 / 3")}</span></header><p class="tour-text">${v8esc(o.body || "")}</p><div class="cluster tour-actions"><button class="btn ghost" type="button" popovertarget="${id}" popovertargetaction="hide">${v8esc(o.skip || "Skip")}</button><button class="btn" type="button" popovertarget="${id}" popovertargetaction="hide">${v8esc(o.next || "Next")}</button></div></div>`;
+  },
   statuspage: (o) => `<div class="statuspage">${v8pairs(o.items || "").map(([n, st]) => {
     const k = String(st || "").toLowerCase();
     const state = k.includes("down") || k.includes("out") ? "down" : k.includes("slow") || k.includes("degraded") ? "slow" : "up";
@@ -468,6 +481,64 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-zoom]").forEach((st) => {
+    if (st.__zm) return;
+    st.__zm = true;
+    const img = st.querySelector("img");
+    const lens = st.querySelector(".zoom-lens");
+    if (!img || !lens) return;
+    lens.style.backgroundImage = `url("${st.getAttribute("data-src") || img.src}")`;
+    st.addEventListener("pointermove", (e) => {
+      const r = st.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const lw = lens.offsetWidth || 130;
+      const lh = lens.offsetHeight || 130;
+      lens.style.left = x + "px";
+      lens.style.top = y + "px";
+      lens.style.backgroundSize = r.width * 2 + "px " + r.height * 2 + "px";
+      lens.style.backgroundPosition = `${lw / 2 - x * 2}px ${lh / 2 - y * 2}px`;
+      lens.style.opacity = "1";
+    });
+    st.addEventListener("pointerleave", () => { lens.style.opacity = "0"; });
+  });
+  root.querySelectorAll("[data-timer]").forEach((box) => {
+    if (box.__tm) return;
+    box.__tm = true;
+    const disp = box.querySelector(".timer-display");
+    const laps = box.querySelector(".timer-laps");
+    const go = box.querySelector("[data-timer-go]");
+    let t = 0;
+    let iv = null;
+    const fmt = (ms) => {
+      const m = Math.floor(ms / 60000);
+      const sec = Math.floor((ms % 60000) / 1000);
+      const d = Math.floor((ms % 1000) / 100);
+      return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0") + "." + d;
+    };
+    box.addEventListener("click", (e) => {
+      if (e.target.closest("[data-timer-go]") && go) {
+        if (iv) { clearInterval(iv); iv = null; go.textContent = "Start"; }
+        else {
+          const at = Date.now() - t;
+          iv = setInterval(() => { t = Date.now() - at; if (disp) disp.textContent = fmt(t); }, 100);
+          go.textContent = "Pause";
+        }
+      }
+      if (e.target.closest("[data-timer-lap]") && laps && disp) {
+        const li = document.createElement("li");
+        li.textContent = disp.textContent;
+        laps.prepend(li);
+      }
+      if (e.target.closest("[data-timer-reset]")) {
+        if (iv) { clearInterval(iv); iv = null; }
+        t = 0;
+        if (disp) disp.textContent = fmt(0);
+        if (laps) laps.innerHTML = "";
+        if (go) go.textContent = "Start";
+      }
+    });
   });
   root.querySelectorAll("[data-tagsinput]").forEach((box) => {
     if (box.__ti) return;
