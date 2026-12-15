@@ -130,6 +130,19 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  drawer: (o) => {
+    const id = "v8-drw-" + Math.random().toString(36).slice(2, 7);
+    return `<button class="btn" type="button" popovertarget="${id}">${v8esc(o.text || "Open the drawer")}</button>`
+      + `<div class="drawer" id="${id}" popover role="dialog" aria-label="${v8esc(o.title || "Drawer")}"><header class="drawer-head"><b>${v8esc(o.title || "Drawer")}</b><button class="drawer-close" type="button" popovertarget="${id}" popovertargetaction="hide" aria-label="Close">&times;</button></header>`
+      + `<input class="drawer-search" type="search" placeholder="${v8esc(o.placeholder || "Filter…")}" aria-label="Filter">`
+      + `<ul class="drawer-list">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li><a href="#">${v8esc(x)}</a></li>`).join("")}</ul></div>`;
+  },
+  draglist: (o) => `<ul class="draglist" data-draglist>${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x) => `<li class="dl-item" draggable="true"><span class="dl-grip" aria-hidden="true">⠿</span><span class="dl-text">${v8esc(x)}</span></li>`).join("")}</ul>`,
+  ctxmenu: (o) => {
+    const id = "v8-ctx-" + Math.random().toString(36).slice(2, 7);
+    return `<div class="ctx-zone" tabindex="0" data-ctx-zone="${id}">${v8esc(o.text || "Right-click for a menu")}</div>`
+      + `<div class="menu ctxmenu" id="${id}" popover role="menu" aria-label="Context menu">${v8pairs(o.items || "").map(([l, h]) => `<a role="menuitem" href="${v8esc(h || "#")}">${v8esc(l)}</a>`).join("")}</div>`;
+  },
   countdown: (o) => `<div class="countdown" role="timer">${v8esc(o.time || "02:14:36")}</div>`,
   counter: (o) => `<span class="counter">${v8esc(o.value || "0")}${o.label ? `<small>${v8esc(o.label)}</small>` : ""}</span>`,
   colorpick: (o) => `<div class="colorpick" data-colorpick><div class="cp-row"><input class="cp-swatch" type="color" value="${v8esc(o.value || "#2fb27a")}" aria-label="${v8esc(o.label || "Colour")}"><input class="input cp-text" type="text" value="${v8esc(o.value || "#2fb27a")}" aria-label="${v8esc(o.label || "Colour")} value"></div></div>`,
@@ -411,6 +424,48 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll("[data-draglist]").forEach((list) => {
+    if (list.__dl) return;
+    list.__dl = true;
+    let from = null;
+    list.addEventListener("dragstart", (e) => {
+      const li = e.target.closest(".dl-item");
+      if (!li) return;
+      from = li;
+      li.classList.add("is-dragging");
+      if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch (_) {} }
+    });
+    list.addEventListener("dragend", () => {
+      if (from) from.classList.remove("is-dragging");
+      from = null;
+    });
+    list.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      const to = e.target.closest(".dl-item");
+      if (!to || !from || to === from) return;
+      const r = to.getBoundingClientRect();
+      list.insertBefore(from, e.clientY > r.top + r.height / 2 ? to.nextSibling : to);
+    });
+  });
+  root.querySelectorAll("[data-ctx-zone]").forEach((zone) => {
+    if (zone.__cz) return;
+    zone.__cz = true;
+    const menu = document.getElementById(zone.getAttribute("data-ctx-zone"));
+    if (!menu) return;
+    const openAt = (x, y) => {
+      menu.style.left = Math.max(8, Math.min(x, innerWidth - 200)) + "px";
+      menu.style.top = Math.max(8, Math.min(y, innerHeight - 160)) + "px";
+      if (menu.showPopover) menu.showPopover();
+    };
+    zone.addEventListener("contextmenu", (e) => { e.preventDefault(); openAt(e.clientX, e.clientY); });
+    zone.addEventListener("keydown", (e) => {
+      if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+        e.preventDefault();
+        const r = zone.getBoundingClientRect();
+        openAt(r.left + 12, r.top + 12);
+      }
+    });
   });
   root.querySelectorAll("[data-colorpick]").forEach((box) => {
     if (box.__cp) return;
