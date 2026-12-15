@@ -3,8 +3,8 @@
 Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 carries it.
 
 - v6 base classes checked: 445
-- carried by v8: 175
-- not carried: 270
+- carried by v8: 185
+- not carried: 260
 
 ## Carried
 
@@ -78,12 +78,22 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.crumbs` -> the same name
 - `.ct-preview` -> the same name
 - `.cta` -> the same name
+- `.ctx-zone` -> the same name
+- `.ctxmenu` -> the same name
 - `.datagrid` -> the same name
 - `.delta` -> the same name
 - `.dialog` -> the same name
 - `.diff` -> the same name
 - `.divider` -> the same name
+- `.dl-grip` -> the same name
+- `.dl-item` -> the same name
+- `.dl-text` -> the same name
 - `.donut` -> the same name
+- `.draglist` -> the same name
+- `.drawer` -> the same name
+- `.drawer-close` -> the same name
+- `.drawer-head` -> the same name
+- `.drawer-search` -> the same name
 - `.dropzone` -> the same name
 - `.embed` -> the same name
 - `.empty` -> the same name
@@ -224,8 +234,6 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.ct-result`
 - `.ct-tab`
 - `.ct-tabs`
-- `.ctx-zone`
-- `.ctxmenu`
 - `.details-native`
 - `.dg`
 - `.dg-foot`
@@ -234,18 +242,10 @@ Generated from the v6 and v8 stylesheets: every v6 base class, and whether v8 ca
 - `.diffstat`
 - `.dl`
 - `.dl-btns`
-- `.dl-grip`
-- `.dl-item`
-- `.dl-text`
 - `.dl-up`
 - `.dock-snap`
 - `.donut-wrap`
 - `.dot`
-- `.draglist`
-- `.drawer`
-- `.drawer-close`
-- `.drawer-head`
-- `.drawer-search`
 - `.ds-add`
 - `.ds-bar`
 - `.ds-del`

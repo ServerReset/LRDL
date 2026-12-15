@@ -130,6 +130,11 @@ const blocks = {
     + `<span class="cmp-handle" aria-hidden="true"></span>`
     + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${v8esc(o.label || "Compare")}">`
     + `</div>`,
+  checkgroup: (o) => `<div class="checkgroup" role="group" aria-label="${v8esc(o.label || "Choose")}">${String(o.items || "").split(/\s*[;|]\s*/).filter(Boolean).map((x, i) => `<label class="check-row"><input type="checkbox"${i === 0 ? " checked" : ""}><span>${v8esc(x)}</span></label>`).join("")}</div>`,
+  eq: (o) => `<span class="eq" role="img" aria-label="${v8esc(o.label || "Playing")}">${Array.from({ length: Math.max(1, Number(o.bars) || 5) }, () => "<i></i>").join("")}</span>`,
+  event: (o) => `<div class="event"><span class="event-date"><b>${v8esc(o.day || "14")}</b><small>${v8esc(o.month || "DEC")}</small></span><div class="event-body"><b>${v8esc(o.title || "")}</b>${o.text ? `<p>${v8esc(o.text)}</p>` : ""}</div></div>`,
+  editor: (o) => `<div class="editor"><div class="ed-toolbar" role="toolbar" aria-label="Format"><button class="ed-btn" type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button><button class="ed-btn" type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button><button class="ed-btn" type="button" data-cmd="underline" aria-label="Underline"><u>U</u></button><button class="ed-btn" type="button" data-cmd="insertUnorderedList" aria-label="List">•</button></div><div class="ed-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${v8esc(o.label || "Editor")}">${o.text ? `<p>${v8esc(o.text)}</p>` : "<p>Write here.</p>"}</div></div>`,
+  confetti: (o) => `<div class="confetti" aria-hidden="true">${Array.from({ length: Math.max(1, Number(o.bits) || 12) }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--c:${["var(--mint)", "var(--sun)", "var(--sky)", "var(--accent)"][i % 4]};--d:${(i % 5) * 60}ms;--r:${(i * 47) % 360}deg"></i>`).join("")}</div>`,
   drawer: (o) => {
     const id = "v8-drw-" + Math.random().toString(36).slice(2, 7);
     return `<button class="btn" type="button" popovertarget="${id}">${v8esc(o.text || "Open the drawer")}</button>`
@@ -424,6 +429,19 @@ const assemble = (root = document) => {
     const html = render(parse(text));
     if (src.tagName === "SCRIPT") src.replaceWith(document.createRange().createContextualFragment(html));
     else src.innerHTML = html;
+  });
+  root.querySelectorAll(".editor").forEach((box) => {
+    if (box.__ed) return;
+    box.__ed = true;
+    const body = box.querySelector(".ed-body");
+    box.querySelectorAll("[data-cmd]").forEach((b) => b.addEventListener("click", () => {
+      if (!body) return;
+      body.focus();
+      const cmd = b.getAttribute("data-cmd");
+      if (document.execCommand) {
+        try { document.execCommand(cmd, false, null); } catch (_) {}
+      }
+    }));
   });
   root.querySelectorAll("[data-draglist]").forEach((list) => {
     if (list.__dl) return;
