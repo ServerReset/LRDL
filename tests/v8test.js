@@ -160,6 +160,23 @@ let fails = 0; const P = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' 
     var left=[].filter.call(document.querySelectorAll('.bar-links a'),function(a){return a.getAttribute('aria-current')==='page'}).map(function(a){return a.textContent});
     return JSON.stringify({on:on, left:left})})()`));
   P('the bar marks the section you are reading', spy.on.join() === 'The bar' && spy.left.indexOf('The bar') < 0, spy);
+  // the settings popup opens and its chips act
+  const setts = JSON.parse(await ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var bar=document.querySelector('.bar');
+    var gear=bar.querySelector('.bar-btn');
+    if(!gear) return JSON.stringify({gear:false});
+    gear.click(); await w(300);
+    var pop=document.getElementById(gear.getAttribute('popovertarget'));
+    var open=pop?pop.matches(':popover-open'):false;
+    var chips=pop?pop.querySelectorAll('.bar-set-chip').length:0;
+    var back=pop?pop.querySelector('[data-edge-choice="bottom"]'):null;
+    pop.querySelector('[data-edge-choice="left"]').click(); await w(250);
+    var edge=bar.getAttribute('data-edge');
+    back.click(); await w(250);
+    var edgeBack=bar.getAttribute('data-edge');
+    pop.hidePopover(); await w(150);
+    return JSON.stringify({gear:true, open:open, chips:chips, edge:edge, edgeBack:edgeBack})})()`));
+  P('the settings popup opens and its chips act', setts.gear === true && setts.open === true && setts.chips >= 8 && setts.edge === 'left' && setts.edgeBack === 'bottom', setts);
 
   // ── the catalog page: every block once, and a toc that reads the page ──
   await size(1440, 1000);
