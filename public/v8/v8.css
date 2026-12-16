@@ -1266,3 +1266,4 @@ html[data-bar-edge="left"] body { padding-bottom: 0; padding-left: calc(var(--ba
 html[data-bar-edge="right"] body { padding-bottom: 0; padding-right: calc(var(--bar-w, 56px) + 28px); }
 html[data-bar-edge=top] body{padding:84px 0 0}
 .scrollprogress{height:4px;border-radius:999px;background:rgba(0,0,0,.12);overflow:hidden}.scrollprogress i{display:block;height:100%;width:0;background:var(--accent)}
+.paletteswitch{display:inline-flex;flex-wrap:wrap;padding:4px;gap:2px;border:var(--line) solid var(--ink);border-radius:var(--pill);background:var(--glass)}.paletteswitch button{padding:7px 11px;border:0;border-radius:var(--pill);background:transparent;color:var(--ink);cursor:pointer;font:700 11.5px/1 var(--sans);text-transform:capitalize}.paletteswitch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
