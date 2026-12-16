@@ -1264,3 +1264,4 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 html body { padding-bottom: calc(var(--bar-h, 56px) + 28px); }
 html[data-bar-edge="left"] body { padding-bottom: 0; padding-left: calc(var(--bar-w, 56px) + 28px); }
 html[data-bar-edge="right"] body { padding-bottom: 0; padding-right: calc(var(--bar-w, 56px) + 28px); }
+html[data-bar-edge=top] body{padding:84px 0 0}
