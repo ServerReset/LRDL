@@ -1048,35 +1048,39 @@ class LrdlBar extends HTMLElement {
   connectedCallback() {
     if (this.__built) return;
     this.__built = true;
-    const brand = this.getAttribute("brand") || "";
-    // a row that starts with ">" is a child of the row before it
-    this.__items = [];
+    // the items: a row that starts with ">" is a child of the row before it
+    this.items = [];
     v8pairs(this.getAttribute("items") || "").forEach(([l, h]) => {
       const depth = (l.match(/^>+/) || [""])[0].length;
-      const node = { label: l.replace(/^>+\s*/, ""), href: h || "#", children: [] };
-      if (!depth) { this.__items.push(node); return; }
-      let parent = this.__items[this.__items.length - 1];
+      const node = { label: l.replace(/^>+\s*/, ""), href: h || "#", children: [], el: null, sub: null };
+      if (!depth) { this.items.push(node); return; }
+      let parent = this.items[this.items.length - 1];
       for (let k = 1; k < depth && parent; k++) parent = parent.children.length ? parent.children[parent.children.length - 1] : null;
       if (parent) parent.children.push(node);
     });
-    const menuId = "v8-more-" + Math.random().toString(36).slice(2, 7);
-    const settsId = menuId + "-set";
+    this.build();
+    this.wire();
+  }
+
+  build() {
+    const brand = this.getAttribute("brand") || "";
+    const uid = "v8-bar-" + Math.random().toString(36).slice(2, 7);
+    this.menuId = uid + "-menu";
+    this.settingsId = uid + "-set";
     const chip = (attr, n) => '<button class="bar-set-chip" type="button" ' + attr + '="' + n + '" aria-pressed="false">' + n + '</button>';
-    const edgeChips = ["bottom", "top", "left", "right"].map((n) => chip("data-edge-choice", n)).join("");
-    const themeChips = ["auto", "light", "dark"].map((n) => chip("data-theme-choice", n)).join("");
     this.innerHTML = `<nav class="bar" data-bar data-edge="bottom" aria-label="${v8esc(this.getAttribute("label") || "Site")}">`
       + `<span class="bar-progress" aria-hidden="true"></span>`
       + `<button class="bar-grip" type="button" data-grip aria-label="Move the bar. Arrow keys move it, Home puts it back.">⠿</button>`
       + `${brand ? `<a class="bar-brand" href="#top">${v8esc(brand)}</a>` : ""}`
       + `<div class="bar-links" data-links></div>`
-      + `<button class="bar-more" type="button" data-more popovertarget="${menuId}" aria-haspopup="menu" aria-controls="${menuId}" aria-expanded="false" aria-label="More links" hidden>•••</button>`
-      + `<button class="bar-btn" type="button" popovertarget="${settsId}" aria-haspopup="dialog" aria-label="Bar settings">⚙</button>`
-      + `<div class="bar-menu" id="${menuId}" data-menu popover aria-label="More links"><div class="bar-menu-list" data-menu-list role="menu" aria-label="More links"></div></div>`
-      + `<div class="bar-settings" id="${settsId}" popover aria-label="Bar settings"><b>Bar settings</b>`
-      + `<div class="bar-set-group"><span class="bar-set-label">Edge</span><div class="bar-set-chips">${edgeChips}</div></div>`
-      + `<div class="bar-set-group"><span class="bar-set-label">Theme</span><div class="bar-set-chips">${themeChips}</div></div>`
+      + `<button class="bar-more" type="button" data-more popovertarget="${this.menuId}" aria-haspopup="menu" aria-controls="${this.menuId}" aria-expanded="false" aria-label="More links" hidden>•••</button>`
+      + `<button class="bar-btn" type="button" popovertarget="${this.settingsId}" aria-haspopup="dialog" aria-label="Bar settings">⚙</button>`
+      + `<div class="bar-menu" id="${this.menuId}" data-menu popover aria-label="More links"><div class="bar-menu-list" data-menu-list role="menu" aria-label="More links"></div></div>`
+      + `<div class="bar-settings" id="${this.settingsId}" popover aria-label="Bar settings"><b>Bar settings</b>`
+      + `<div class="bar-set-group"><span class="bar-set-label">Edge</span><div class="bar-set-chips">${["bottom", "top", "left", "right"].map((n) => chip("data-edge-choice", n)).join("")}</div></div>`
+      + `<div class="bar-set-group"><span class="bar-set-label">Theme</span><div class="bar-set-chips">${["auto", "light", "dark"].map((n) => chip("data-theme-choice", n)).join("")}</div></div>`
+      + `<div class="bar-set-group"><span class="bar-set-label">Size</span><div class="bar-set-chips"><button class="bar-set-chip" type="button" data-mini-choice aria-pressed="false">Mini</button></div></div>`
       + `</div></nav>`;
-    this.wire();
   }
 
   wire() {
@@ -1084,21 +1088,61 @@ class LrdlBar extends HTMLElement {
     const links = this.querySelector("[data-links]");
     const more = this.querySelector("[data-more]");
     const menu = this.querySelector("[data-menu]");
-    const menuList = this.querySelector("[data-menu-list]");
-    const renderSub = (nodes) => nodes.map((c) => c.children.length
-      ? `<div class="bar-subgroup" role="group" aria-label="${v8esc(c.label)}"><b>${v8esc(c.label)}</b>`
-        + `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>${renderSub(c.children)}</div>`
+    const list = this.querySelector("[data-menu-list]");
+    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
+    const store = (k, v) => {
+      try {
+        if (v === undefined) return localStorage.getItem(k);
+        if (v === null) localStorage.removeItem(k);
+        else localStorage.setItem(k, v);
+      } catch (_) {}
+      return null;
+    };
+
+    // ── the links ─────────────────────────────────────────────────────
+    const subHtml = (nodes) => nodes.map((c) => c.children.length
+      ? `<div class="bar-subgroup" role="group" aria-label="${v8esc(c.label)}"><b>${v8esc(c.label)}</b><a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>${subHtml(c.children)}</div>`
       : `<a role="menuitem" href="${v8esc(c.href)}">${v8esc(c.label)}</a>`).join("");
+    this.items.forEach((it, i) => {
+      if (!it.children.length) {
+        const a = document.createElement("a");
+        a.href = it.href;
+        a.textContent = it.label;
+        links.appendChild(a);
+        it.el = a;
+        return;
+      }
+      const subId = menu.id + "-g" + i;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bar-group";
+      b.setAttribute("popovertarget", subId);
+      b.setAttribute("aria-haspopup", "menu");
+      b.setAttribute("aria-expanded", "false");
+      b.innerHTML = `${v8esc(it.label)}<span aria-hidden="true">▾</span>`;
+      links.appendChild(b);
+      const sub = document.createElement("div");
+      sub.className = "bar-menu bar-submenu";
+      sub.id = subId;
+      sub.setAttribute("popover", "");
+      sub.setAttribute("role", "menu");
+      sub.setAttribute("aria-label", it.label);
+      sub.innerHTML = `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>` + subHtml(it.children);
+      sub.addEventListener("toggle", (e) => b.setAttribute("aria-expanded", String(e.newState === "open")));
+      bar.appendChild(sub);
+      it.el = b;
+      it.sub = sub;
+    });
+
     // ── the edge: drag it by the grip, arrow it, or pick it in settings ──
     const setEdge = (edge, save) => {
       bar.dataset.edge = edge;
-      this.querySelectorAll("[data-edge-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-edge-choice") === edge)));
-      if (save !== false) { try { localStorage.setItem("v8-bar-edge", edge); } catch (_) {} }
-      requestAnimationFrame(fit);
+      this.querySelectorAll("[data-edge-choice]").forEach((x) => x.setAttribute("aria-pressed", String(x.getAttribute("data-edge-choice") === edge)));
+      if (save !== false) store("v8-bar-edge", edge);
+      requestAnimationFrame(() => fit());
     };
-    let savedEdge = "bottom";
-    try { savedEdge = localStorage.getItem("v8-bar-edge") || "bottom"; } catch (_) {}
-    setEdge(savedEdge, false);
+    setEdge(store("v8-bar-edge") || "bottom", false);
     const grip = this.querySelector("[data-grip]");
     if (grip) {
       let drag = null;
@@ -1132,6 +1176,7 @@ class LrdlBar extends HTMLElement {
         bar.classList.remove("is-dragging");
         clear();
         setEdge(edge);
+        buzz(10);
       };
       grip.addEventListener("pointerup", drop);
       grip.addEventListener("pointercancel", () => { drag = null; bar.classList.remove("is-dragging"); clear(); });
@@ -1141,77 +1186,55 @@ class LrdlBar extends HTMLElement {
         else if (e.key === "Home") { e.preventDefault(); setEdge("bottom"); }
       });
     }
-    this.querySelectorAll("[data-edge-choice]").forEach((b) => b.addEventListener("click", () => setEdge(b.getAttribute("data-edge-choice"))));
-    const syncTheme = () => this.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === (document.documentElement.dataset.theme || "auto"))));
-    this.querySelectorAll("[data-theme-choice]").forEach((b) => b.addEventListener("click", () => {
-      const name = b.getAttribute("data-theme-choice");
+    this.querySelectorAll("[data-edge-choice]").forEach((x) => x.addEventListener("click", () => setEdge(x.getAttribute("data-edge-choice"))));
+
+    // ── the theme and the mini state ─────────────────────────────────
+    const syncTheme = () => this.querySelectorAll("[data-theme-choice]").forEach((x) => x.setAttribute("aria-pressed", String(x.getAttribute("data-theme-choice") === (document.documentElement.dataset.theme || "auto"))));
+    this.querySelectorAll("[data-theme-choice]").forEach((x) => x.addEventListener("click", () => {
+      const name = x.getAttribute("data-theme-choice");
       if (name === "auto") delete document.documentElement.dataset.theme;
       else document.documentElement.dataset.theme = name;
       syncTheme();
     }));
     syncTheme();
-    // one element per item: a link, or a group with its own submenu
-    this.__items.forEach((it, i) => {
-      if (!it.children.length) {
-        const a = document.createElement("a");
-        a.href = it.href;
-        a.textContent = it.label;
-        links.appendChild(a);
-        it.el = a;
-        return;
-      }
-      const subId = menu.id + "-g" + i;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "bar-group";
-      b.setAttribute("popovertarget", subId);
-      b.setAttribute("aria-haspopup", "menu");
-      b.innerHTML = `${v8esc(it.label)}<span aria-hidden="true">▾</span>`;
-      links.appendChild(b);
-      const sub = document.createElement("div");
-      sub.className = "bar-menu bar-submenu";
-      sub.id = subId;
-      sub.setAttribute("popover", "");
-      sub.setAttribute("role", "menu");
-      sub.setAttribute("aria-label", it.label);
-      sub.innerHTML = `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>` + renderSub(it.children);
-      b.setAttribute("aria-expanded", "false");
-      sub.addEventListener("toggle", (e) => b.setAttribute("aria-expanded", String(e.newState === "open")));
-      bar.appendChild(sub);
-      it.el = b;
-      it.sub = sub;
-    });
-    const all = this.__items;
-    // the link for the section you are reading
+    const mini = this.querySelector("[data-mini-choice]");
+    const setMini = (on) => {
+      if (on) bar.setAttribute("data-mini", ""); else bar.removeAttribute("data-mini");
+      if (mini) mini.setAttribute("aria-pressed", String(on));
+      store("v8-bar-mini", on ? "1" : null);
+    };
+    if (mini) mini.addEventListener("click", () => setMini(!bar.hasAttribute("data-mini")));
+    setMini(store("v8-bar-mini") === "1");
+
+    // ── the section you are reading ──────────────────────────────────
     let current = null;
     const mark = () => {
-      all.forEach((it) => {
+      this.items.forEach((it) => {
         if (!it.el) return;
         if (it.href === "#" + current) it.el.setAttribute("aria-current", "page");
         else it.el.removeAttribute("aria-current");
       });
-      menuList.querySelectorAll("a").forEach((a) => {
+      list.querySelectorAll("a").forEach((a) => {
         if (a.getAttribute("href") === "#" + current) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");
       });
     };
+
+    // ── the dodge: what does not fit goes into the ••• ──────────────
     let last = -1;
     const fit = () => {
-      // a submenu whose trigger is about to move must not be left open
       bar.querySelectorAll(".bar-submenu:popover-open").forEach((pp) => { try { pp.hidePopover(); } catch (_) {} });
       // a rebuild must not lose what you were searching for
-      const oldSearch = menuList.querySelector("[data-menu-search]");
+      const oldSearch = list.querySelector("[data-menu-search]");
       const keep = oldSearch ? { q: oldSearch.value, on: document.activeElement === oldSearch } : null;
-      all.forEach((it) => {
+      this.items.forEach((it) => {
         if (!it.el.isConnected) links.appendChild(it.el);
         if (it.sub && !it.sub.isConnected) bar.appendChild(it.sub);
         it.el.hidden = false;
       });
-      // the ••• button's own width counts: reserve it while measuring, or the
-      // bar overflows again the moment it appears
+      // the ••• button's own width counts while measuring
       more.hidden = false;
-      menuList.innerHTML = "";
-      const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+      list.innerHTML = "";
       let n = 0;
       while (links.scrollWidth > links.clientWidth + 1 && links.children.length > 1) {
         const leaver = links.lastElementChild;
@@ -1220,17 +1243,19 @@ class LrdlBar extends HTMLElement {
         leaver.remove();
         n++;
         if (calm()) continue;
-        // the leaver flies into the ••• button...
+        // the leaver flies into the ••• ...
         const to = more.getBoundingClientRect();
         const ghost = leaver.cloneNode(true);
         ghost.setAttribute("aria-hidden", "true");
         ghost.style.cssText = `position:fixed;left:${from.left}px;top:${from.top}px;margin:0;pointer-events:none;z-index:73;`;
         document.body.appendChild(ghost);
+        const tx = Math.max(2 - from.left, Math.min(to.left + to.width / 2 - (from.left + from.width / 2), innerWidth - 2 - from.right));
+        const ty = to.top + to.height / 2 - (from.top + from.height / 2);
         ghost.animate([
           { transform: "none", opacity: 1 },
-          { transform: `translate(${Math.max(2 - from.left, Math.min(to.left + to.width / 2 - (from.left + from.width / 2), innerWidth - 2 - from.right))}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) scale(0.2)`, opacity: 0 },
+          { transform: `translate(${tx}px, ${ty}px) scale(0.2)`, opacity: 0 },
         ], { duration: 280, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = () => ghost.remove();
-        // ...and the rest slide over
+        // ... and the rest slide over
         stays.forEach(({ c, r }) => {
           const now = c.getBoundingClientRect();
           const dx = r.left - now.left;
@@ -1239,15 +1264,15 @@ class LrdlBar extends HTMLElement {
       }
       more.setAttribute("aria-label", n ? `More links (${n})` : "More links");
       if (n) {
-        const dodged = all.slice(all.length - n);
+        const dodged = this.items.slice(this.items.length - n);
         const entries = dodged.reduce((acc, it) => acc + 1 + it.children.length, 0);
-        menuList.innerHTML = (entries >= 4 ? `<input class="bar-menu-search" type="search" placeholder="Find a link…" aria-label="Find a link" data-menu-search>` : "")
+        list.innerHTML = (entries >= 4 ? `<input class="bar-menu-search" type="search" placeholder="Find a link…" aria-label="Find a link" data-menu-search>` : "")
           + dodged.map((it) => it.children.length
             ? `<div class="bar-menu-group"><b>${v8esc(it.label)}</b>`
               + `<a role="menuitem" href="${v8esc(it.href)}">${v8esc(it.label)}</a>`
-              + renderSub(it.children) + `</div>`
+              + subHtml(it.children) + `</div>`
             : `<a role="menuitem" href="${v8esc(it.href || "#")}">${v8esc(it.label)}</a>`).join("");
-        const search = menuList.querySelector("[data-menu-search]");
+        const search = list.querySelector("[data-menu-search]");
         if (search && keep && keep.q) {
           search.value = keep.q;
           search.dispatchEvent(new Event("input"));
@@ -1255,34 +1280,36 @@ class LrdlBar extends HTMLElement {
         }
         if (search) search.addEventListener("input", () => {
           const q = search.value.trim().toLowerCase();
-          menuList.querySelectorAll("a").forEach((a) => { a.hidden = !!q && !a.textContent.toLowerCase().includes(q); });
-          menuList.querySelectorAll(".bar-menu-group").forEach((g) => {
+          list.querySelectorAll("a").forEach((a) => { a.hidden = !!q && !a.textContent.toLowerCase().includes(q); });
+          list.querySelectorAll(".bar-menu-group").forEach((g) => {
             g.hidden = ![...g.querySelectorAll("a")].some((a) => !a.hidden);
           });
-          const any = [...menuList.querySelectorAll("a")].some((a) => !a.hidden);
-          let empty = menuList.querySelector(".bar-menu-empty");
+          const any = [...list.querySelectorAll("a")].some((a) => !a.hidden);
+          let empty = list.querySelector(".bar-menu-empty");
           if (!any && !empty) {
             empty = document.createElement("p");
             empty.className = "bar-menu-empty";
             empty.textContent = "No links match.";
-            menuList.appendChild(empty);
+            list.appendChild(empty);
           } else if (any && empty) empty.remove();
         });
       } else more.hidden = true;
       if (!n && menu.matches(":popover-open")) menu.hidePopover();
       mark();
-      if (n !== last && last >= 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (n !== last && last >= 0 && !calm()) {
         bar.animate([{ scale: "0.98" }, { scale: "1" }], { duration: 220, easing: "ease-out" });
-        try { if (navigator.vibrate) navigator.vibrate(4); } catch (_) {}
+        buzz(4);
       }
       last = n;
     };
-    // reading progress, and the bar steps aside while you read down
+
+    // ── reading progress, and the bar steps aside while you read down ──
     let lastY = scrollY;
     addEventListener("scroll", () => {
       const max = document.documentElement.scrollHeight - innerHeight;
       bar.style.setProperty("--read", (max > 0 ? Math.max(0, Math.min(100, scrollY / max * 100)) : 0).toFixed(1) + "%");
-      const y = scrollY, dy = y - lastY;
+      const y = scrollY;
+      const dy = y - lastY;
       lastY = y;
       if (menu.matches(":popover-open") || bar.matches(":hover") || bar.contains(document.activeElement)) return;
       if (y < 120) bar.removeAttribute("data-hidden");
@@ -1291,15 +1318,17 @@ class LrdlBar extends HTMLElement {
         bar.querySelectorAll("[popover]:popover-open").forEach((pp) => { try { pp.hidePopover(); } catch (_) {} });
       } else if (dy < -12) bar.removeAttribute("data-hidden");
     }, { passive: true });
+
     addEventListener("resize", fit, { passive: true });
     addEventListener("load", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     fit();
-    // the page may still be assembling (its sections are blocks): watch after
+
+    // ── the spy: the page may still be assembling ───────────────────
     const setupSpy = () => {
       if (this.__spy) return;
       const secs = [];
-      all.forEach((it) => {
+      this.items.forEach((it) => {
         const id = (it.href || "").replace(/^#/, "");
         const sec = id && document.getElementById(id);
         if (sec && secs.indexOf(sec) < 0) secs.push(sec);
@@ -1324,13 +1353,16 @@ class LrdlBar extends HTMLElement {
     };
     document.addEventListener("lrdl8:assembled", setupSpy, { once: true });
     setTimeout(setupSpy, 0);
+
+    // ── the overflow menu: focus in, arrows, Escape, focus back ─────
+    let picked = false;
     menu.addEventListener("toggle", (e) => {
       more.setAttribute("aria-expanded", String(e.newState === "open"));
       if (e.newState === "open") {
         const first = menu.querySelector("a");
         if (first) first.focus();
       } else if (!picked && menu.contains(document.activeElement)) {
-        more.focus(); // closing without a pick gives the focus back
+        more.focus();
       }
       picked = false;
     });
@@ -1341,10 +1373,9 @@ class LrdlBar extends HTMLElement {
       else if (e.key === "ArrowUp") { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
       else if (e.key === "Escape") { e.preventDefault(); if (menu.hidePopover) menu.hidePopover(); more.focus(); }
     });
-    let picked = false;
     menu.addEventListener("click", (e) => {
       if (!e.target.closest("a") || !menu.hidePopover) return;
-      picked = true; // a chosen link takes the focus with it
+      picked = true;
       menu.hidePopover();
     });
   }
