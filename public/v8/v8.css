@@ -1261,3 +1261,6 @@ mark { background: color-mix(in srgb, var(--sun) 65%, transparent); color: var(-
 .shelf-item:nth-child(3n+3) { background: color-mix(in srgb, var(--mint) 22%, var(--raised)); }
 .searchbar { display: flex; gap: 8px; min-width: 0; }
 .searchbar .input { flex: 1 1 auto; }
+html body { padding-bottom: calc(var(--bar-h, 56px) + 28px); }
+html[data-bar-edge="left"] body { padding-bottom: 0; padding-left: calc(var(--bar-w, 56px) + 28px); }
+html[data-bar-edge="right"] body { padding-bottom: 0; padding-right: calc(var(--bar-w, 56px) + 28px); }
