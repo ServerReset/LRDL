@@ -354,7 +354,7 @@ html.no-motion .marquee-track { animation: none; }
 .disc.mini .disc-inner { padding: 0 var(--s2) var(--s2); }
 
 /* ── segmented: the multiple-choice cards ─────────────────────────────── */
-.seg { display: grid; gap: 6px; grid-template-columns: repeat(4, 1fr); }
+.seg { display: grid; gap: 6px; grid-template-columns: none; }
 .seg-intent { grid-template-columns: 1fr 1fr; width: fit-content; }
 .seg-btn {
   border: var(--line) solid var(--ink); border-radius: var(--r2);
