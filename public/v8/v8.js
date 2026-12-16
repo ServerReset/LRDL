@@ -1138,6 +1138,9 @@ class LrdlBar extends HTMLElement {
     // ── the edge: drag it by the grip, arrow it, or pick it in settings ──
     const setEdge = (edge, save) => {
       bar.dataset.edge = edge;
+      document.documentElement.dataset.barEdge = edge;
+      document.documentElement.style.setProperty("--bar-w", bar.getBoundingClientRect().width + "px");
+      document.documentElement.style.setProperty("--bar-h", bar.getBoundingClientRect().height + "px");
       this.querySelectorAll("[data-edge-choice]").forEach((x) => x.setAttribute("aria-pressed", String(x.getAttribute("data-edge-choice") === edge)));
       if (save !== false) store("v8-bar-edge", edge);
       requestAnimationFrame(() => fit());
