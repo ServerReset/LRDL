@@ -6,8 +6,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 ## v5
 
 - base classes checked: 191
-- carried by v8 (name, family or equivalent): 152
-- not carried: 39
+- carried by v8 (name, family or equivalent): 155
+- not carried: 36
 
 ### Carried
 
@@ -111,6 +111,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-newsletter` -> `newsletter`
 - `.v5-nl-row` -> `nl-row`
 - `.v5-otp` -> `otp`
+- `.v5-pagehead` -> `pagehead`
+- `.v5-paletteswitch` -> `paletteswitch`
 - `.v5-pdf` -> `pdf`
 - `.v5-pdf-bar` -> `pdf-bar`
 - `.v5-pdf-btn` -> `pdf-btn`
@@ -140,6 +142,7 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-rating-summary` -> `rating` (family)
 - `.v5-readingtime` -> `readingtime`
 - `.v5-savebar` -> `savebar`
+- `.v5-scrollprogress` -> `scrollprogress`
 - `.v5-searchbar` -> `searchbar`
 - `.v5-shelf` -> `shelf`
 - `.v5-sidebar` -> `sidebar`
@@ -191,26 +194,23 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.v5-loader`
 - `.v5-nav`
 - `.v5-page`
-- `.v5-pagehead`
 - `.v5-pal`
 - `.v5-pal-item`
 - `.v5-pal-lead`
 - `.v5-pal-line`
 - `.v5-pal-tile`
-- `.v5-paletteswitch`
 - `.v5-photogrid`
 - `.v5-sb-actions`
 - `.v5-sb-text`
 - `.v5-scroller`
-- `.v5-scrollprogress`
 - `.v5-term-dot`
 - `.v5-term-head`
 
 ## v6
 
 - base classes checked: 445
-- carried by v8 (name, family or equivalent): 371
-- not carried: 74
+- carried by v8 (name, family or equivalent): 374
+- not carried: 71
 
 ### Carried
 
@@ -453,6 +453,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.mq-set` -> `mq-set`
 - `.newsletter` -> `newsletter`
 - `.otp` -> `otp`
+- `.pagehead` -> `pagehead`
+- `.pagehead-brand` -> `pagehead` (family)
 - `.pager` -> `pager`
 - `.pager-arrow` -> `pager-arrow`
 - `.pager-gap` -> `pager` (family)
@@ -509,6 +511,7 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.rs-pane` -> `rs-pane`
 - `.savebar` -> `savebar`
 - `.scramble` -> `scramble`
+- `.scrollprogress` -> `scrollprogress`
 - `.searchbar` -> `searchbar`
 - `.section-head` -> `section-head`
 - `.segmented` -> `segmented`
@@ -628,8 +631,6 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.marquee-track`
 - `.metrics`
 - `.nav-sep`
-- `.pagehead`
-- `.pagehead-brand`
 - `.parallax`
 - `.photo`
 - `.pl-back`
@@ -650,7 +651,6 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.quad-y`
 - `.reveal`
 - `.scroller`
-- `.scrollprogress`
 - `.settings-sub`
 - `.speak`
 - `.sr-only`
