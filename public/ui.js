@@ -1428,7 +1428,7 @@
       } else if (kind === "custom" || it.html) {
         body = it.html || "";
       } else {
-        body = `<img src="${esc(it.src)}" alt="${esc(it.alt || it.label || "")}" loading="lazy" decoding="async">`;
+        body = `<img src="${esc(it.src)}" alt="${esc(it.alt || it.label || "")}" width="1600" height="1000" loading="lazy" decoding="async">`;
       }
       const data = kind === "audio" ? ' style="--ar:1"' : ratio;
       const pano = kind !== "audio" && Number(it.ratio) > 1.9 ? " is-pano" : "";

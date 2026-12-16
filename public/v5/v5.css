@@ -1384,3 +1384,4 @@ html.no-motion.dock-settled .v5-page { transition: none; }
 .v5-shelf.is-grabbing { cursor: grabbing; scroll-snap-type: none; }
 .v5-shelf.is-grabbing * { pointer-events: none; }
 .seg-btn { min-width: 0; overflow-wrap: anywhere; }
+.carousel-slide > * { max-width: 100%; }
