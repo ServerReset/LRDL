@@ -5,14 +5,15 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 
 ## v5
 
-- base classes checked: 188
-- carried by v8 (name, family or equivalent): 151
-- not carried: 37
+- base classes checked: 191
+- carried by v8 (name, family or equivalent): 152
+- not carried: 39
 
 ### Carried
 
 - `.bars` -> `bars`
 - `.callout` -> `callout`
+- `.carousel-slide` -> `carousel` (family)
 - `.like` -> `rating-input`
 - `.v5-accordion` -> `accordion`
 - `.v5-address` -> `address`
@@ -166,6 +167,8 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 ### Not carried
 
 - `.script`
+- `.seg`
+- `.seg-btn`
 - `.v5-cc-bar`
 - `.v5-cl-empty`
 - `.v5-cl-group`
