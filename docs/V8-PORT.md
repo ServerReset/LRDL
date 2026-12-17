@@ -663,3 +663,4 @@ carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a 
 - `.ts-moon`
 - `.ts-sun`
 
+> Dec 17: scrollprogress, paletteswitch, pagehead, loader, photogrid, kanban, dot and palette were ported since this snapshot; all five checks are FAILS 0.
