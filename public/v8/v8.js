@@ -1440,3 +1440,4 @@ Object.assign(blocks,{loader:(o)=>`<span class="loader" role="status"><i aria-hi
 Object.assign(blocks,{paletteswitch:()=>`<div class="paletteswitch" role="group" aria-label="Palette">${["default","blueprint","newsprint","forest"].map((n)=>`<button type="button" data-palette-set="${n}" aria-pressed="false">${n}</button>`).join("")}</div>`});
 Object.assign(blocks,{photogrid:(o,body)=>`<div class="photogrid">${body||String(o.items||"").split(";").filter(Boolean).map((x)=>`<span class="pg-cell">${v8esc(x)}</span>`).join("")}</div>`});
 Object.assign(blocks,{photogrid:(o,body)=>`<div class="photogrid">${body||String(o.items||"").split(";").filter(Boolean).map((x)=>`<span class="pg-cell">${v8esc(x)}</span>`).join("")}</div>`});
+Object.assign(blocks,{dot:(o)=>`<span class="dot" style="--dot:${v8esc(o.color||"var(--mint)")}"></span>`});
