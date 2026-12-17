@@ -1438,3 +1438,5 @@ Object.assign(blocks,{scrollprogress:(o)=>`<div class="scrollprogress" role="pro
 Object.assign(blocks,{pagehead:(o,body)=>`<header class="pagehead"><div class="ph-main"><b>${v8esc(o.title||"")}</b>${o.meta?`<span>${v8esc(o.meta)}</span>`:""}</div>${body||""}</header>`});
 Object.assign(blocks,{loader:(o)=>`<span class="loader" role="status"><i aria-hidden="true"></i>${v8esc(o.text||"Loading…")}</span>`});
 Object.assign(blocks,{paletteswitch:()=>`<div class="paletteswitch" role="group" aria-label="Palette">${["default","blueprint","newsprint","forest"].map((n)=>`<button type="button" data-palette-set="${n}" aria-pressed="false">${n}</button>`).join("")}</div>`});
+Object.assign(blocks,{photogrid:(o,body)=>`<div class="photogrid">${body||String(o.items||"").split(";").filter(Boolean).map((x)=>`<span class="pg-cell">${v8esc(x)}</span>`).join("")}</div>`});
+Object.assign(blocks,{photogrid:(o,body)=>`<div class="photogrid">${body||String(o.items||"").split(";").filter(Boolean).map((x)=>`<span class="pg-cell">${v8esc(x)}</span>`).join("")}</div>`});

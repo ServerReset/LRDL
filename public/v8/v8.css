@@ -1271,3 +1271,4 @@ html[data-bar-edge=top] body{padding:84px 0 0}
 .loader{display:inline-flex;align-items:center;gap:10px;font:700 12.5px/1 var(--sans)}.loader i{width:18px;height:18px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--ink) 25%,transparent);border-top-color:var(--ink);animation:v8ldr .7s linear infinite}@keyframes v8ldr{to{rotate:360deg}}
 .shelf:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .kanban:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.photogrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}.photogrid .pg-cell{display:grid;place-items:center;aspect-ratio:1;border:var(--line) solid var(--ink);border-radius:var(--r2);background:color-mix(in srgb,var(--sky) 35%,var(--paper));font:800 12px/1.2 var(--sans)}
