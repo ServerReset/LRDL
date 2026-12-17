@@ -1441,3 +1441,4 @@ Object.assign(blocks,{paletteswitch:()=>`<div class="paletteswitch" role="group"
 Object.assign(blocks,{photogrid:(o,body)=>`<div class="photogrid">${body||String(o.items||"").split(";").filter(Boolean).map((x)=>`<span class="pg-cell">${v8esc(x)}</span>`).join("")}</div>`});
 Object.assign(blocks,{photogrid:(o,body)=>`<div class="photogrid">${body||String(o.items||"").split(";").filter(Boolean).map((x)=>`<span class="pg-cell">${v8esc(x)}</span>`).join("")}</div>`});
 Object.assign(blocks,{dot:(o)=>`<span class="dot" style="--dot:${v8esc(o.color||"var(--mint)")}"></span>`});
+Object.assign(blocks,{palette:(o)=>`<div class="palette">${v8pairs(o.items||"").map(([n])=>`<span class="pal-item">${v8esc(n)}</span>`).join("")}</div>`});
