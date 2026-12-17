@@ -1273,3 +1273,4 @@ html[data-bar-edge=top] body{padding:84px 0 0}
 .kanban:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .photogrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}.photogrid .pg-cell{display:grid;place-items:center;aspect-ratio:1;border:var(--line) solid var(--ink);border-radius:var(--r2);background:color-mix(in srgb,var(--sky) 35%,var(--paper));font:800 12px/1.2 var(--sans)}
 .palette{display:grid;gap:6px}.pal-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:var(--line) solid var(--ink);border-radius:var(--r1);background:var(--raised);font:700 12.5px/1 var(--sans)}
+.parallax{position:relative;overflow:hidden;min-height:160px;display:grid;place-items:center;border:var(--line) solid var(--ink);border-radius:var(--r2);background:color-mix(in srgb,var(--sky) 25%,var(--paper))}.parallax .px-mark{font:800 44px/1 var(--serif);will-change:transform}
