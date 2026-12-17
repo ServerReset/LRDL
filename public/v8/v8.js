@@ -1430,7 +1430,7 @@ Object.assign(blocks,{readingtime:(o)=>`<span class="readingtime"><span aria-hid
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => wire(), { once: true });
   else setTimeout(() => wire(), 0);
 })();
-Object.assign(blocks,{shelf:(o,body)=>`<div class="shelf">${body||String(o.items||"").split(/;|\\|/).filter(Boolean).map((x)=>`<div class="shelf-item">${v8esc(x)}</div>`).join("")}</div>`});
+Object.assign(blocks,{shelf:(o,body)=>`<div class="shelf" tabindex="0" aria-label="Shelf">${body||String(o.items||"").split(/;|\\|/).filter(Boolean).map((x)=>`<div class="shelf-item">${v8esc(x)}</div>`).join("")}</div>`});
 Object.assign(blocks,{searchbar:(o)=>`<div class="searchbar" role="search"><input class="input" type="search" placeholder="${v8esc(o.placeholder||"Search…")}" aria-label="${v8esc(o.label||"Search")}"><button class="btn" type="button">${v8esc(o.action||"Go")}</button></div>`});
 Object.assign(blocks,{scrollprogress:(o)=>`<div class="scrollprogress" role="progressbar" aria-label="${v8esc(o.label||"Page progress")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>`});
 (()=>{const s=()=>{const m=document.documentElement.scrollHeight-innerHeight;const p=m>0?scrollY/m*100:0;document.querySelectorAll(".scrollprogress").forEach(b=>{const i=b.querySelector("i");if(i)i.style.width=p.toFixed(1)+"%";b.setAttribute("aria-valuenow",String(Math.round(p)))});};addEventListener("scroll",s,{passive:true});s();})();
