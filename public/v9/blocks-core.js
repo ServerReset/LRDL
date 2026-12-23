@@ -53,7 +53,7 @@ export const core = {
   bleed: (o, body) => `<div class="${clsx(o, "bleed")}">${body || ""}</div>`,
   sticky: (o, body) => `<div class="${clsx(o, "sticky")}"${o.top ? ` style="--top:${esc(o.top)}"` : ""}>${body || ""}</div>`,
   aspect: (o, body) => {
-    const ratio = /^[\d.\s/]+$/.test(o.ratio || "") ? o.ratio : "16 / 9";
+    const ratio = /^\d+(\.\d+)?\s*(\/\s*\d+(\.\d+)?)?$/.test(o.ratio || "") ? o.ratio : "16 / 9";
     return `<div class="${clsx(o, "aspect")}" style="--ar:${ratio}">${body || esc(o.text || "")}</div>`;
   },
   spacer: (o) => `<div class="spacer" style="--size:${esc(o.size || "24px")}" aria-hidden="true"></div>`,
