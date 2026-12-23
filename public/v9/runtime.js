@@ -323,11 +323,14 @@ function wireDialogs(root) {
       if (d.showModal) d.showModal(); else d.setAttribute("open", "");
       const release = trapFocus(d, close);
       d.addEventListener("close", () => { release(); opener.focus(); }, { once: true });
-      d.addEventListener("click", (e) => {
-        if (e.target !== d) return;
-        const r = d.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
-      });
+      if (!d.__backdrop) {
+        d.__backdrop = true;
+        d.addEventListener("click", (e) => {
+          if (e.target !== d) return;
+          const r = d.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+        });
+      }
     });
   });
   $$("[data-dlg-close]", root).forEach((b) => {
