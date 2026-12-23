@@ -29,14 +29,15 @@ const prefs = {
   apply() {
     const html = document.documentElement;
     const p = this._all();
+    /* only touch what was actually chosen - never wipe a theme a page set */
     if (p.theme === "light" || p.theme === "dark") html.dataset.theme = p.theme;
-    else delete html.dataset.theme;
+    else if ("theme" in p) delete html.dataset.theme;
     if (p.motion === "off") html.dataset.motion = "off";
-    else delete html.dataset.motion;
+    else if ("motion" in p) delete html.dataset.motion;
     if (p.contrast === "more") html.dataset.contrast = "more";
-    else delete html.dataset.contrast;
+    else if ("contrast" in p) delete html.dataset.contrast;
     if (p.palette && p.palette !== "default") html.dataset.palette = p.palette;
-    else delete html.dataset.palette;
+    else if ("palette" in p) delete html.dataset.palette;
   },
 };
 

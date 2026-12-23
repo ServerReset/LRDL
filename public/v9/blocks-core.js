@@ -27,7 +27,7 @@ export const core = {
     `${o.kicker ? `<p class="eyebrow">${esc(o.kicker)}</p>` : ""}<h1 class="h1">${rich(o.title || "", o.em)}</h1>${o.lead ? `<p class="lead">${esc(o.lead)}</p>` : ""}${body || ""}`,
   )}</header>`,
 
-  section: (o, body) => `<section class="${clsx(o, "section")}"${has(o, "id") ? ` id="${esc(o.id)}"` : ""}>${wrapAround(
+  section: (o, body) => `<section class="${clsx(o, "section")}"${has(o, "id") ? ` id="${esc(o.id)}"` : ""}${o.nav ? ` data-nav="${esc(o.nav)}"` : ""}>${wrapAround(
     `${o.title || o.lead || o.kicker ? `<header class="section-head">${o.kicker ? `<p class="eyebrow">${esc(o.kicker)}</p>` : ""}${o.title ? `<h2 class="h2">${rich(o.title, o.em)}</h2>` : ""}${o.lead ? `<p class="lead">${esc(o.lead)}</p>` : ""}</header>` : ""}${body || ""}`,
   )}</section>`,
 

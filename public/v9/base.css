@@ -150,6 +150,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .rise.in { opacity: 1; transform: none; }
 html.no-js .rise, html[data-motion="off"] .rise { opacity: 1; transform: none; }
 
+[popover]:not(:popover-open) { display: none !important; }
+[popover] { margin: auto; }
+
 /* shared keyframes */
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes spin { to { transform: rotate(360deg); } }

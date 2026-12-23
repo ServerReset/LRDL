@@ -18,6 +18,20 @@ The Pi keeps a local checkout at **`/share/projects/LRDL`**. nginx serves it at
 <script type="module" src="/lrdl/v5/lrdl.js"></script>
 ```
 
+### v9 - Paperback (the current clean break)
+
+**v9 is the current layer**: the Bloo paper look, one line per element, and a
+horizontal-only floating bar (top or bottom, no side rail). It is a clean
+break, not an increment.
+
+```html
+<link rel="stylesheet" href="/lrdl/v9/lrdl.css">
+<script type="module" src="/lrdl/v9/lrdl.js"></script>
+```
+
+Read [`docs/V9.md`](V9.md) for the page language, the ~200-block library, the
+bar and the palette. The v5/v6 material below stays as the historical reference.
+
 That is the whole import: `lrdl.css` pulls in the design system (fonts,
 tokens, base, layout, components, dock) plus the v5 glue, and `lrdl.js` loads
 the runtime (`ui.js`, `reflow.js`, `dock.js`) and the v5 component tags.
