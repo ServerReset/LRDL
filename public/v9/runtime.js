@@ -1031,6 +1031,9 @@ function wirePdf(root) {
     if (!canvas || !stage || !box.dataset.src) { if (note) note.textContent = "No PDF file."; return; }
     let doc = null, page = 1, zoom = 1;
     const fail = (msg) => { if (note) { note.hidden = false; note.textContent = msg; } };
+    const watchdog = setTimeout(() => {
+      if (!doc) fail("The PDF is taking too long. Reload the page to try again.");
+    }, 15000);
     const draw = async () => {
       if (!doc) return;
       const p = await doc.getPage(page);
@@ -1055,8 +1058,13 @@ function wirePdf(root) {
     $("[data-pdf-out]", box)?.addEventListener("click", () => { zoom = Math.max(0.5, zoom - 0.25); draw(); });
     whenNear(stage, () => {
       loadPdf().then((lib) => lib.getDocument({ url: box.dataset.src, useSystemFonts: true }).promise)
-        .then((d) => { doc = d; return draw(); })
-        .catch(() => fail("This PDF could not be opened."));
+        .then((d) => {
+          doc = d;
+          clearTimeout(watchdog);
+          if (count) count.textContent = `– / ${d.numPages}`;
+          return draw();
+        })
+        .catch(() => { clearTimeout(watchdog); fail("This PDF could not be opened."); });
     });
   });
 }

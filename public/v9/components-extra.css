@@ -86,6 +86,8 @@
 .brandbar b { font-family: var(--serif); font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 .brandbar i { font-family: var(--serif); font-style: italic; color: var(--rust-ink); font-weight: 400; }
 .brandbar .bar-mark { width: 30px; height: 30px; font-size: 15px; }
+.brandbar-actions { display: inline-flex; gap: 6px; margin-left: 6px; }
+.brandbar-actions .btn { min-height: 30px; padding: 5px 12px; font-size: 12.5px; }
 
 /* ── parallax ───────────────────────────────────────────────────────── */
 .parallax { position: relative; overflow: hidden; border: var(--line-3) solid var(--ink); border-radius: var(--r4); min-height: var(--h, 220px); display: grid; place-items: center; background: var(--tint-sky); }

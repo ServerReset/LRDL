@@ -29,7 +29,7 @@ break, not an increment.
 <script type="module" src="/lrdl/v9/lrdl.js"></script>
 ```
 
-Read [`docs/V9.md`](V9.md) for the page language, the 323-block library, the
+Read [`docs/V9.md`](V9.md) for the page language, the 331-block library, the
 bar and the palette. The v5/v6 material below stays as the historical reference.
 
 That is the whole import: `lrdl.css` pulls in the design system (fonts,
