@@ -88,7 +88,7 @@ export const extra = {
   /* ── decorative layout ───────────────────────────────────────────── */
   parallax: (o, body) => `<div class="parallax" data-parallax style="--h:${esc(o.height || "220px")}"><div class="pl-layer" data-speed="0.35" aria-hidden="true">${esc(o.back || "✦ ✦ ✦")}</div><div class="pl-layer pl-front" data-speed="-0.2">${body || esc(o.text || "Parallax")}</div></div>`,
   shelf: (o, body) => `<div class="shelf" tabindex="0" role="region" aria-label="${esc(o.label || "Shelf")}">${body || ""}</div>`,
-  mask: (o) => `<div class="mask${has(o, "circle") ? " circle" : ""}"><img src="${esc(o.src || "")}" alt="${esc(o.alt || "")}" loading="lazy"></div>`,
+  mask: (o) => `<div class="mask${has(o, "circle") ? " circle" : ""}">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy">` : `<span class="image-frame" style="--ar:1 / 1" aria-hidden="true">✦</span>`}</div>`,
   imposter: (o, body) => `<div class="imposter" style="--min:${esc(o.min || "60vh")}">${body || ""}</div>`,
   container: (o, body) => `<div class="center" style="--max:${esc(o.width || "1120px")}">${body || ""}</div>`,
   reveal: (o, body) => `<div class="rise">${body || esc(o.text || "")}</div>`,
@@ -102,7 +102,7 @@ export const extra = {
   events: (o) => `<div>${pairs(o.items).map(([d, t]) => `<div class="event"><span class="event-date"><b>${esc(String(d).split(" ")[0] || "14")}</b><small>${esc(String(d).split(" ")[1] || "DEC")}</small></span><div class="event-body"><b>${esc(t || "")}</b></div></div>`).join("")}</div>`,
   postlist: (o) => `<div class="grid">${pairs(o.items).map(([t, b, m]) => `<article class="post-card"><h3 class="h3">${esc(t)}</h3><p>${esc(b || "")}</p><small>${esc(m || "")}</small></article>`).join("")}</div>`,
   photo: (o) => `<figure class="photo">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy" style="--ar:${/^[\d.\s/]+$/.test(o.ratio || "") ? o.ratio : "4 / 3"}">` : `<span class="image-frame" style="--ar:4 / 3" aria-hidden="true">✦</span>`}<figcaption><span>${esc(o.label || "")}</span><span>${esc(o.meta || "")}</span></figcaption></figure>`,
-  gitem: (o) => `<figure class="gitem"><img src="${esc(o.src || "")}" alt="${esc(o.alt || "")}" loading="lazy"><figcaption>${esc(o.label || "")}</figcaption></figure>`,
+  gitem: (o) => `<figure class="gitem">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy">` : `<span class="image-frame" style="--ar:1 / 1" aria-hidden="true">✦</span>`}<figcaption>${esc(o.label || "")}</figcaption></figure>`,
   "gallery-grid": (o) => `<div class="gallery-grid">${pairs(o.items).map(([src, l]) => `<figure class="gitem"><img src="${esc(src)}" alt="${esc(l || "")}" loading="lazy"><figcaption>${esc(l || "")}</figcaption></figure>`).join("")}</div>`,
   file: (o) => files(o),
 

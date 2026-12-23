@@ -635,6 +635,7 @@ function wirePlayful(root) {
     if (b.__mg) return;
     b.__mg = true;
     b.addEventListener("pointermove", (e) => {
+      if (reduced()) return;
       const r = b.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / r.width * 12;
       const dy = (e.clientY - (r.top + r.height / 2)) / r.height * 12;
@@ -660,6 +661,7 @@ function wirePlayful(root) {
     if (box.__tl) return;
     box.__tl = true;
     box.addEventListener("pointermove", (e) => {
+      if (reduced()) return;
       const r = box.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
@@ -671,6 +673,7 @@ function wirePlayful(root) {
     if (box.__sp) return;
     box.__sp = true;
     box.addEventListener("pointermove", (e) => {
+      if (reduced()) return;
       const r = box.getBoundingClientRect();
       box.style.setProperty("--mx", `${e.clientX - r.left}px`);
       box.style.setProperty("--my", `${e.clientY - r.top}px`);

@@ -66,9 +66,9 @@ export const core = {
 
   /* ── type ───────────────────────────────────────────────────────────── */
   display: (o) => `<p class="display">${rich(o.text || "", o.em)}</p>`,
-  h1: (o) => `<h1 class="h1">${rich(o.text || o.title || "", o.em)}</h1>`,
-  h2: (o) => `<h2 class="h2">${rich(o.text || o.title || "", o.em)}</h2>`,
-  h3: (o) => `<h3 class="h3">${esc(o.text || o.title || "")}</h3>`,
+  h1: (o) => (o.text || o.title ? `<h1 class="h1">${rich(o.text || o.title, o.em)}</h1>` : ""),
+  h2: (o) => (o.text || o.title ? `<h2 class="h2">${rich(o.text || o.title, o.em)}</h2>` : ""),
+  h3: (o) => (o.text || o.title ? `<h3 class="h3">${esc(o.text || o.title)}</h3>` : ""),
   heading: (o) => {
     const n = num(o.level, 2, 1, 6);
     const cls = n === 1 ? "h1" : n === 2 ? "h2" : n === 3 ? "h3" : "";
@@ -199,7 +199,10 @@ export const core = {
     const items = Array.isArray(o.items) ? o.items : list(o.items);
     return `<div class="stack stack-tight"><label class="field-label" for="${id}">${esc(o.label || "Tags")}</label><div class="tagsinput" data-tagsinput><span class="ti-tags" aria-live="polite">${items.map((x) => `<span class="ti-tag">${esc(x)}<button type="button" class="ti-x" aria-label="Remove ${esc(x)}" data-ti-x>×</button></span>`).join("")}</span><input class="ti-input" id="${id}" type="text" placeholder="${esc(o.placeholder || "Add a tag…")}"></div></div>`;
   },
-  "rating-input": (o) => `<div class="rating-input" role="radiogroup" aria-label="${esc(o.label || "Rating")}">${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="${esc(o.name || uid("rt"))}" value="${n}"${n === num(o.value, 0) ? " checked" : ""}><span aria-hidden="true">★</span><span class="sr-only">${n} of 5</span></label>`).join("")}</div>`,
+  "rating-input": (o) => {
+    const name = o.name || uid("rt");
+    return `<div class="rating-input" role="radiogroup" aria-label="${esc(o.label || "Rating")}">${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="${esc(name)}" value="${n}"${n === num(o.value, 0) ? " checked" : ""}><span aria-hidden="true">★</span><span class="sr-only">${n} of 5</span></label>`).join("")}</div>`;
+  },
   rating: (o) => {
     const v = num(o.value, 0, 0, 5);
     return `<span class="rating" role="img" aria-label="${v} of 5">${[1, 2, 3, 4, 5].map((n) => `<span${n <= v ? ' class="on"' : ""}>★</span>`).join("")}</span>`;

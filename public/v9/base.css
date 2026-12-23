@@ -162,16 +162,21 @@ html[data-font="plain"] { --sans: "Atkinson Hyperlegible Next", system-ui, -appl
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
   animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
 }
+html[data-motion="off"] { scroll-behavior: auto; }
 
 /* entrance: the .rise class is added by the runtime and settles to place */
 .rise { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.9s var(--spring); transition-delay: var(--d, 0s); }
