@@ -104,6 +104,9 @@
 }
 .pullquote figcaption { margin-top: var(--s3); font-size: 14px; color: var(--muted); }
 
+.time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.anchor { text-decoration: none; font-family: var(--mono); color: var(--muted); padding: 6px; border-radius: var(--r0); }
+.anchor:hover, .anchor:focus-visible { color: var(--rust-ink); background: var(--tint); }
 .toc {
   border: var(--line-3) solid var(--ink);
   border-radius: var(--r4);
@@ -125,7 +128,7 @@
 .banner-act { background: var(--sun); color: var(--on-bright); border-radius: var(--pill); padding: 8px 16px; text-decoration: none; font-weight: 800; }
 
 .ribbon-wrap { position: relative; border: var(--line-3) solid var(--ink); border-radius: var(--r4); background: var(--white); padding: var(--s5); overflow: hidden; }
-.ribbon { position: absolute; top: 14px; right: -34px; transform: rotate(35deg); background: var(--rust); color: var(--on-accent); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 40px; }
+.ribbon { position: absolute; top: 14px; right: -34px; transform: rotate(35deg); white-space: nowrap; background: var(--rust); color: var(--on-accent); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 40px; }
 
 /* ── buttons ──────────────────────────────────────────────────────────── */
 .btn {

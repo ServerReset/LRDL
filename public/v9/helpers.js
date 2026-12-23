@@ -33,3 +33,12 @@ export const pct = (v) => `${num(v, 0, 0, 100)}%`;
 
 /* a safe-ish attribute: escaped, with an empty value when the author left it */
 export const attr = (o, k) => (has(o, k) ? esc(o[k]) : "");
+
+/* never let a link attribute carry a script URL */
+export const safeHref = (v, fallback = "#") => {
+  const raw = String(v ?? "").trim();
+  if (!raw) return fallback;
+  const flat = raw.replace(/[\s\u0000-\u001f]/g, "").toLowerCase();
+  if (/^(javascript|data|vbscript|file):/.test(flat)) return fallback;
+  return raw;
+};

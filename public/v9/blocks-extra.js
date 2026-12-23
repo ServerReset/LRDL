@@ -104,7 +104,7 @@ export const extra = {
   postlist: (o) => `<div class="grid">${pairs(o.items).map(([t, b, m]) => `<article class="post-card"><h3 class="h3">${esc(t)}</h3><p>${esc(b || "")}</p><small>${esc(m || "")}</small></article>`).join("")}</div>`,
   photo: (o) => `<figure class="photo">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy" style="--ar:${/^[\d.\s/]+$/.test(o.ratio || "") ? o.ratio : "4 / 3"}">` : `<span class="image-frame" style="--ar:4 / 3" aria-hidden="true">✦</span>`}<figcaption><span>${esc(o.label || "")}</span><span>${esc(o.meta || "")}</span></figcaption></figure>`,
   gitem: (o) => `<figure class="gitem">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy">` : `<span class="image-frame" style="--ar:1 / 1" aria-hidden="true">✦</span>`}<figcaption>${esc(o.label || "")}</figcaption></figure>`,
-  "gallery-grid": (o) => `<div class="gallery-grid">${pairs(o.items).map(([src, l]) => `<figure class="gitem"><img src="${esc(src)}" alt="${esc(l || "")}" loading="lazy"><figcaption>${esc(l || "")}</figcaption></figure>`).join("")}</div>`,
+  "gallery-grid": (o) => `<div class="gallery-grid">${pairs(o.items).filter(([src]) => src).map(([src, l]) => `<figure class="gitem"><img src="${esc(src)}" alt="${esc(l || "")}" loading="lazy"><figcaption>${esc(l || "")}</figcaption></figure>`).join("")}</div>`,
   file: (o) => files(o),
 
   /* ── media players ───────────────────────────────────────────────── */

@@ -179,7 +179,7 @@ export const more = {
     const rows = pairs(o.items);
     return `<div class="tabs v9-codetabs" data-tabs><div class="tablist" role="tablist" aria-label="${esc(o.label || "Code")}">${rows.map(([t], i) => `<button class="tab" type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(t)}</button>`).join("")}</div>${rows.map(([, code], i) => `<div class="tabpanel" role="tabpanel" tabindex="0" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><pre class="block-code" tabindex="0"><code>${esc(code || "")}</code></pre></div>`).join("")}</div>`;
   },
-  fold: (o, body) => `<details class="fold"${o.open ? " open" : ""}><summary>${esc(o.title || "More")}</summary><div class="fold-body">${body || `<p>${esc(o.text || "")}</p>`}</div></details>`,
+  fold: (o, body) => `<details class="fold"${has(o, "open") && o.open !== "false" ? " open" : ""}><summary>${esc(o.title || "More")}</summary><div class="fold-body">${body || `<p>${esc(o.text || "")}</p>`}</div></details>`,
   accordion: (o, body) => `<div class="block-accordion">${body || pairs(o.items).map(([q, a]) => `<details class="fold"><summary>${esc(q)}</summary><div class="fold-body"><p>${esc(a || "")}</p></div></details>`).join("")}</div>`,
   faq: (o, body) => more.accordion(o, body),
   tour: (o) => {

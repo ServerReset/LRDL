@@ -24,6 +24,7 @@ img { height: auto; }
 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a:hover { color: var(--rust-ink); }
 p { margin: 0 0 16px; }
+address { font-style: normal; }
 p:last-child { margin-bottom: 0; }
 ul, ol { margin: 0 0 16px; padding-inline-start: 24px; }
 li { margin: 4px 0; }

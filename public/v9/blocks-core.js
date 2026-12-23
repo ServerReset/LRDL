@@ -1,7 +1,7 @@
 /* LRDL v9 - core blocks: layout, type, surfaces, buttons, atoms, forms,
    feedback. Each block is one line in a page and returns real markup. */
 
-import { esc, pairs, list, has, clsx, uid, num } from "./helpers.js";
+import { esc, pairs, list, has, clsx, uid, num, safeHref } from "./helpers.js";
 
 /* italicise one accent word inside otherwise-plain text */
 const rich = (text, em) => {
@@ -65,7 +65,7 @@ export const core = {
   cover: (o, body) => `<div class="${clsx(o, "cover")}"${o.min ? ` style="--min:${esc(o.min)}"` : ""}>${body || ""}</div>`,
 
   /* ── type ───────────────────────────────────────────────────────────── */
-  display: (o) => `<p class="display">${rich(o.text || "", o.em)}</p>`,
+  display: (o) => (o.text ? `<${o.as === "h1" ? "h1" : "p"} class="display">${rich(o.text, o.em)}</${o.as === "h1" ? "h1" : "p"}>` : ""),
   h1: (o) => (o.text || o.title ? `<h1 class="h1">${rich(o.text || o.title, o.em)}</h1>` : ""),
   h2: (o) => (o.text || o.title ? `<h2 class="h2">${rich(o.text || o.title, o.em)}</h2>` : ""),
   h3: (o) => (o.text || o.title ? `<h3 class="h3">${esc(o.text || o.title)}</h3>` : ""),
@@ -74,7 +74,7 @@ export const core = {
     return `<h${n} class="h${n}">${rich(o.text || "", o.em)}</h${n}>`;
   },
   text: (o) => `<p class="${clsx(o, "text")}">${rich(o.text || "", o.em)}</p>`,
-  lead: (o) => `<p class="lead">${rich(o.text || "", o.em)}</p>`,
+  lead: (o) => `<p class="${clsx(o, "lead")}">${rich(o.text || "", o.em)}</p>`,
   lede: (o) => `<p class="lede">${rich(o.text || "", o.em)}</p>`,
   eyebrow: (o) => `<p class="eyebrow">${esc(o.text || "")}</p>`,
   kicker: (o) => `<span class="kicker">${esc(o.text || "")}</span>`,
@@ -82,7 +82,7 @@ export const core = {
   caption: (o) => `<p class="caption">${esc(o.text || "")}</p>`,
   mark: (o) => `<p><mark>${esc(o.text || "")}</mark></p>`,
   quote: (o) => `<blockquote class="quote">${rich(o.text || "", o.em)}${o.cite ? `<cite>${esc(o.cite)}</cite>` : ""}</blockquote>`,
-  pullquote: (o) => `<figure class="pullquote"><blockquote>${esc(o.text || "")}</blockquote>${o.cite ? `<figcaption>${esc(o.cite)}</figcaption>` : ""}</figure>`,
+  pullquote: (o) => `<figure class="pullquote"><blockquote>${rich(o.text || "", o.em)}</blockquote>${o.cite ? `<figcaption>${esc(o.cite)}</figcaption>` : ""}</figure>`,
   byline: (o) => `<p class="meta" style="display:flex;align-items:center;gap:10px"><span class="avatar sm" aria-hidden="true">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><b>${esc(o.name || "")}</b><span>${esc(o.note || "")}</span></p>`,
   "code-inline": (o) => `<code>${esc(o.text || "")}</code>`,
   kbd: (o) => `<kbd class="kbd">${esc(o.text || "")}</kbd>`,
@@ -115,12 +115,12 @@ export const core = {
   btn: (o) => {
     const cls = `btn${o.kind ? ` ${esc(o.kind)}` : ""}${o.size ? ` ${esc(o.size)}` : ""}${has(o, "wide") ? " wide" : ""}`;
     const label = `${esc(o.text || "Action")}${o.arrow ? ` <span aria-hidden="true">→</span>` : ""}`;
-    return o.href ? `<a class="${cls}" href="${esc(o.href)}">${label}</a>` : `<button class="${cls}" type="${esc(o.type || "button")}">${label}</button>`;
+    return o.href ? `<a class="${cls}" href="${esc(safeHref(o.href))}">${label}</a>` : `<button class="${cls}" type="${esc(o.type || "button")}">${label}</button>`;
   },
-  buttons: (o) => `<div class="cluster">${pairs(o.items).map(([l, h], i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(h || "#")}">${esc(l)}</a>`).join("")}</div>`,
+  buttons: (o) => `<div class="cluster">${pairs(o.items).map(([l, h], i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(safeHref(h))}">${esc(l)}</a>`).join("")}</div>`,
   link: (o) => `<a class="text-link" href="${esc(o.href || "#")}">${esc(o.text || "A link")}</a>`,
-  links: (o) => `<div class="cluster">${pairs(o.items).map(([l, h]) => `<a class="pill" href="${esc(h || "#")}">${esc(l)}</a>`).join("")}</div>`,
-  pill: (o) => `<a class="pill" href="${esc(o.href || "#")}">${esc(o.text || "Pill")}</a>`,
+  links: (o) => `<div class="cluster">${pairs(o.items).map(([l, h]) => `<a class="pill" href="${esc(safeHref(h))}">${esc(l)}</a>`).join("")}</div>`,
+  pill: (o) => `<a class="pill" href="${esc(safeHref(o.href))}">${esc(o.text || "Pill")}</a>`,
   tag: (o) => `<span class="tag"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${esc(o.text || "Tag")}</span>`,
   tags: (o) => `<div class="cluster">${pairs(o.items).map(([t, tone]) => `<span class="tag"${tone ? ` data-tone="${esc(tone)}"` : ""}>${esc(t)}</span>`).join("")}</div>`,
   badge: (o) => `<span class="badge"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${has(o, "dot") ? `<span class="dot" aria-hidden="true"></span>` : ""}${esc(o.text || "Badge")}</span>`,
