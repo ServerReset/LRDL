@@ -125,7 +125,7 @@ mark { background: var(--sun); color: var(--on-bright); padding: 0 4px; border-r
   border-radius: var(--pill); font-weight: 700; text-decoration: none;
 }
 .skip:focus { transform: none; }
-.prose { max-width: 68ch; }
+.prose { max-width: 68ch; overflow-wrap: anywhere; }
 .prose > p { font-size: 18px; color: var(--ink-soft); }
 .prose h2, .prose h3 { margin-top: var(--s6); }
 .prose > *:first-child { margin-top: 0; }

@@ -111,7 +111,10 @@ export const extra = {
     const names = [["default", "Cream", "#fbf6ec"], ["blueprint", "Blueprint", "#eef4fb"], ["newsprint", "Newsprint", "#f4f1e8"], ["forest", "Forest", "#f2f7ee"]];
     return `<div class="palette-chips" role="group" aria-label="${esc(o.label || "Palette")}">${names.map(([id, l, c]) => `<button class="pal-chip" type="button" data-palette-set="${id}" aria-pressed="false"><i style="--c:${c}" aria-hidden="true"></i>${l}</button>`).join("")}</div>`;
   },
-  searchbar: (o) => `<form class="input-row" role="search" action="#"><label class="sr-only" for="${uid("sb")}">${esc(o.label || "Search")}</label><input class="input" id="${uid("sb")}" type="search" placeholder="${esc(o.placeholder || "Search…")}" name="${esc(o.name || "q")}"><button class="btn" type="submit">${esc(o.text || "Search")}</button></form>`,
+  searchbar: (o) => {
+    const id = uid("sb");
+    return `<form class="input-row" role="search" action="#"><label class="sr-only" for="${id}">${esc(o.label || "Search")}</label><input class="input" id="${id}" type="search" placeholder="${esc(o.placeholder || "Search…")}" name="${esc(o.name || "q")}"><button class="btn" type="submit">${esc(o.text || "Search")}</button></form>`;
+  },
   filterbar: (o) => `<div class="filterbar" data-filterbar><input class="filterbar-input" type="search" placeholder="${esc(o.placeholder || "Filter…")}" aria-label="${esc(o.label || "Filter")}"><span class="filterbar-count" data-count aria-live="polite">${list(o.items).length}</span><button class="btn sm filterbar-clear" type="button" data-clear hidden>Clear</button></div><ul class="filter-list">${list(o.items).map((x) => `<li class="filter-item">${esc(x)}</li>`).join("")}</ul>`,
   draglist: (o) => `<ul class="draglist" data-draglist aria-label="${esc(o.label || "Reorderable list")}">${list(o.items).map((x) => `<li class="dl-item" draggable="true"><span class="dl-grip" aria-hidden="true">⠿</span><span class="dl-text">${esc(x)}</span></li>`).join("")}</ul>`,
 
@@ -148,8 +151,11 @@ export const extra = {
     const kind = String(o.kind || "line").toLowerCase();
     if (kind === "pie") return extra.pie(o);
     if (kind === "area") return extra.area(o);
-    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
+    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map((n) => { const x = Number(n); return Number.isFinite(x) ? x : 0; });
     const hi = Math.max(1, ...vals);
+    if (kind === "bars") {
+      return `<svg class="mini-chart" viewBox="0 0 240 90" role="img" aria-label="${esc(o.label || "Chart")}">${vals.map((n, i) => `<rect x="${(i * 240 / vals.length + 2).toFixed(1)}" y="${(90 - n / hi * 90).toFixed(1)}" width="${(240 / vals.length - 4).toFixed(1)}" height="${(n / hi * 90).toFixed(1)}"/>`).join("")}</svg>`;
+    }
     const pts = vals.map((n, i) => `${(i / Math.max(1, vals.length - 1) * 240).toFixed(1)},${(90 - n / hi * 90).toFixed(1)}`).join(" ");
     return `<svg class="mini-chart" viewBox="0 0 240 90" role="img" aria-label="${esc(o.label || "Chart")}"><polyline points="${pts}"/></svg>`;
   },
@@ -159,25 +165,32 @@ export const extra = {
     const colours = ["var(--rust)", "var(--sun)", "var(--sky)", "var(--mint)", "var(--plum)"];
     let a0 = -Math.PI / 2;
     const slices = vals.map((v, i) => {
-      const a1 = a0 + (v / total) * Math.PI * 2;
-      const large = a1 - a0 > Math.PI ? 1 : 0;
-      const x0 = 50 + 40 * Math.cos(a0), y0 = 50 + 40 * Math.sin(a0);
-      const x1 = 50 + 40 * Math.cos(a1), y1 = 50 + 40 * Math.sin(a1);
-      const d = `M50 50 L${x0.toFixed(2)} ${y0.toFixed(2)} A40 40 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+      const share = v / total;
+      const a1 = a0 + share * Math.PI * 2;
+      const colour = colours[i % colours.length];
+      let shape;
+      if (share >= 0.9999) {
+        shape = `<circle cx="50" cy="50" r="40" fill="${colour}" stroke="var(--ink)" stroke-width="1.5"/>`;
+      } else {
+        const large = a1 - a0 > Math.PI ? 1 : 0;
+        const x0 = 50 + 40 * Math.cos(a0), y0 = 50 + 40 * Math.sin(a0);
+        const x1 = 50 + 40 * Math.cos(a1), y1 = 50 + 40 * Math.sin(a1);
+        shape = `<path d="M50 50 L${x0.toFixed(2)} ${y0.toFixed(2)} A40 40 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${colour}" stroke="var(--ink)" stroke-width="1.5"/>`;
+      }
       a0 = a1;
-      return `<path d="${d}" fill="${colours[i % colours.length]}" stroke="var(--ink)" stroke-width="1.5"/>`;
+      return shape;
     }).join("");
     return `<figure class="pie-fig"><svg class="pie" viewBox="0 0 100 100" role="img" aria-label="${esc(o.label || "Pie chart")}">${slices}<circle cx="50" cy="50" r="17" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg>${o.label ? `<figcaption>${esc(o.label)}</figcaption>` : ""}</figure>`;
   },
   area: (o) => {
-    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
+    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map((n) => { const x = Number(n); return Number.isFinite(x) ? x : 0; });
     const hi = Math.max(1, ...vals);
     const pts = vals.map((n, i) => [i / Math.max(1, vals.length - 1) * 240, 90 - (n / hi) * 90]);
     const line = pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
     const fill = `M0,90 ${pts.map((p) => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")} L240,90 Z`;
     return `<svg class="mini-chart area-chart" viewBox="0 0 240 90" role="img" aria-label="${esc(o.label || "Area chart")}"><path d="${fill}"/><polyline points="${line}"/></svg>`;
   },
-  map: (o) => `<figure class="map-fig"><div class="map" role="img" aria-label="${esc(o.label || "Map")}">${pairs(o.items).map(([n, pos]) => {
+  map: (o) => `<figure class="map-fig"><div class="map" role="img" aria-label="${esc(o.label || "Map")}${pairs(o.items).length ? `: ${pairs(o.items).map(([n]) => n).join(", ")}` : ""}">${pairs(o.items).map(([n, pos]) => {
     const [x, y] = String(pos || "50,50").split(",").map(Number);
     return `<span class="map-pin" style="--x:${num(x, 50, 0, 100)}%;--y:${num(y, 50, 0, 100)}%"></span><span class="map-label" style="--x:${num(x, 50, 0, 100)}%;--y:${num(y, 50, 0, 100)}%">${esc(n)}</span>`;
   }).join("")}</div>${o.caption ? `<figcaption>${esc(o.caption)}</figcaption>` : ""}</figure>`,

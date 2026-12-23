@@ -23,13 +23,13 @@ export const more = {
   metrics: (o, body) => `<div class="metrics">${body || pairs(o.items).map(([v, l]) => `<div class="metric"><b>${esc(v)}</b><small>${esc(l || "")}</small></div>`).join("")}</div>`,
   delta: (o) => `<span class="delta" data-dir="${esc(o.dir || "up")}">${o.dir === "down" ? "↓" : "↑"} ${esc(o.text || "")}</span>`,
   spark: (o) => {
-    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
+    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map((n) => { const x = Number(n); return Number.isFinite(x) ? x : 0; });
     const hi = Math.max(1, ...vals);
     const pts = vals.map((n, i) => `${(i / Math.max(1, vals.length - 1) * 120).toFixed(1)},${(36 - n / hi * 36).toFixed(1)}`).join(" ");
     return `<svg class="spark" viewBox="0 0 120 36" role="img" aria-label="${esc(o.label || "Trend")}"><polyline points="${pts}"/></svg>`;
   },
   bars: (o) => {
-    const vals = String(o.values || "4,7,5,9,6").split(",").map(Number);
+    const vals = String(o.values || "4,7,5,9,6").split(",").map((n) => { const x = Number(n); return Number.isFinite(x) ? x : 0; });
     const hi = Math.max(1, ...vals);
     return `<div class="mini-bars" role="img" aria-label="${esc(o.label || "Bars")}">${vals.map((n) => `<i style="--h:${(n / hi * 100).toFixed(0)}%"></i>`).join("")}</div>`;
   },
@@ -47,17 +47,21 @@ export const more = {
     const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     return `<div class="mini-heat" role="img" aria-label="${esc(o.label || "Activity")}">${Array.from({ length: weeks * 7 }, () => `<i style="--l:${Math.floor(rnd() * 4)}"></i>`).join("")}</div>`;
   },
-  legend: (o) => `<div class="legend">${pairs(o.items).map(([l, c]) => `<span><i class="dot" style="--c:${esc(c || "var(--mint)")}" aria-hidden="true"></i>${esc(l)}</span>`).join("")}</div>`,
-  funnel: (o) => `<div class="funnel">${pairs(o.items).map(([l, n], i) => {
-    const v = num(n, 0, 0, 100);
-    return `<div class="fn-row"><span>${esc(l)}</span><span class="fn-bar"><i style="--v:${v}%;--i:${i}"></i></span><span class="fn-n">${esc(n)}</span></div>`;
-  }).join("")}</div>`,
+  legend: (o) => `<ul class="legend" role="list">${pairs(o.items).map(([l, c]) => `<li><i class="dot" style="--c:${esc(c || "var(--mint)")}" aria-hidden="true"></i>${esc(l)}</li>`).join("")}</ul>`,
+  funnel: (o) => {
+    const rows = pairs(o.items).map(([l, n]) => [l, Number(n) || 0]);
+    const top = Math.max(1, ...rows.map((r) => r[1]));
+    return `<div class="funnel">${rows.map(([l, n], i) => {
+      const v = (n / top * 100).toFixed(1);
+      return `<div class="fn-row"><span>${esc(l)}</span><span class="fn-bar"><i style="--v:${v}%;--i:${i}"></i></span><span class="fn-n">${esc(n)}</span></div>`;
+    }).join("")}</div>`;
+  },
   gantt: (o) => `<table class="gantt">${o.caption ? `<caption class="meta" style="text-align:left;margin-bottom:8px">${esc(o.caption)}</caption>` : ""}<tbody>${pairs(o.items).map(([task, span]) => {
     const [s, len] = String(span || "").split("-").map(Number);
     const st = num(s, 0, 0, 100), l = num(len, 20, 2, 100 - st);
     return `<tr><th scope="row">${esc(task)}</th><td><span class="g-track"><i style="--s:${st}%;--l:${l}%"></i></span></td></tr>`;
   }).join("")}</tbody></table>`,
-  quadrant: (o) => `<figure class="quadrant"><div class="quad-grid" role="img" aria-label="${esc(o.label || "Quadrant")}">${pairs(o.items).map(([n, pos]) => {
+  quadrant: (o) => `<figure class="quadrant"><div class="quad-grid" role="img" aria-label="${esc(o.label || "Quadrant")}${pairs(o.items).length ? `: ${pairs(o.items).map(([n, pos]) => `${n} (${pos || "50,50"})`).join(", ")}` : ""}">${pairs(o.items).map(([n, pos]) => {
     const [x, y] = String(pos || "50,50").split(",").map(Number);
     return `<span class="q-dot" style="--x:${num(x, 50, 0, 100)}%;--y:${num(y, 50, 0, 100)}%" title="${esc(n)}"></span>`;
   }).join("")}${o.x ? `<span class="q-axis q-x" aria-hidden="true">${esc(o.x)}</span>` : ""}${o.y ? `<span class="q-axis q-y" aria-hidden="true">${esc(o.y)}</span>` : ""}</div>${o.caption ? `<figcaption>${esc(o.caption)}</figcaption>` : ""}</figure>`,
@@ -73,7 +77,7 @@ export const more = {
     const ratio = ((Math.max(lum(bg), lum(fg)) + 0.05) / (Math.min(lum(bg), lum(fg)) + 0.05)).toFixed(2);
     return `<div class="contrast"><div class="ct-preview" style="--bg:${esc(bg)};--fg:${esc(fg)}"><b>Aa</b><span>The quick brown fox</span><small>jumps over the lazy dog</small></div><div class="ct-row"><span class="badge">${ratio}:1</span><span class="caption">${Number(ratio) >= 4.5 ? "AA text" : "below AA"}</span></div></div>`;
   },
-  keys: (o) => `<div class="keys">${pairs(o.items).map(([k, l]) => `<div class="key-row"><span>${esc(l)}</span><span class="key-combo">${String(k).split("+").map((x) => `<kbd class="kbd">${esc(x.trim())}</kbd>`).join("")}</span></div>`).join("")}</div>`,
+  keys: (o) => `<div class="keys">${pairs(o.items).map(([k, l]) => `<div class="key-row"><span>${esc(l)}</span><span class="key-combo">${String(k).split("+").filter(Boolean).map((x) => `<kbd class="kbd">${esc(x.trim())}</kbd>`).join("")}</span></div>`).join("")}</div>`,
   diff: (o) => `<pre class="block-diff" tabindex="0">${String(o.lines || "").split(";").filter(Boolean).map((l) => `<i data-k="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : "same"}">${esc(l)}</i>`).join("")}</pre>`,
   diffstat: (o) => {
     const a = Math.max(0, Number(o.added) || 0), d = Math.max(0, Number(o.deleted) || 0);
@@ -87,11 +91,14 @@ export const more = {
   terminal: (o) => `<pre class="block-terminal" tabindex="0"><header aria-hidden="true"><i></i><i></i><i></i></header><code>${esc(String(o.text || "$ echo hello\\nhello").replace(/\\n/g, "\n"))}</code></pre>`,
   log: (o) => `<ol class="block-log">${String(o.items || "").split(";").filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`,
   tree: (o) => `<ul class="block-tree">${String(o.items || "").split(";").filter(Boolean).map((x) => `<li style="--d:${(x.match(/^\s*/) || [""])[0].length}">${esc(x.trim())}</li>`).join("")}</ul>`,
-  activity: (o) => `<ul class="activity">${pairs(o.items).map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><span>${esc(t)}</span>${w ? `<time>${esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
-  timeline: (o) => `<ul class="timeline">${pairs(o.items).map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><b>${esc(t)}</b>${w ? `<time>${esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
-  steps: (o) => `<ol class="block-steps">${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`,
-  changelog: (o) => `<ol class="changelog">${pairs(o.items).map(([v, d]) => `<li><b>${esc(v)}</b><span>${esc(d)}</span></li>`).join("")}</ol>`,
-  countdown: (o) => `<div class="countdown" role="timer" data-countdown data-to="${esc(o.to || "")}">${esc(o.time || "00:00:00")}</div>`,
+  activity: (o) => `<ul class="activity" role="list">${pairs(o.items).map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><span>${esc(t)}</span>${w ? `<time>${esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
+  timeline: (o, body) => `<ul class="timeline">${body || pairs(o.items).map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><b>${esc(t)}</b>${w ? `<time>${esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
+  steps: (o) => `<ol class="block-steps" role="list">${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`,
+  changelog: (o) => `<ol class="changelog" role="list">${pairs(o.items).map(([v, d]) => `<li><b>${esc(v)}</b><span>${esc(d)}</span></li>`).join("")}</ol>`,
+  countdown: (o) => {
+    const to = Date.parse(o.to || "");
+    return `<div class="countdown" role="timer"${Number.isFinite(to) ? ` data-countdown data-to="${esc(o.to)}"` : ""}>${Number.isFinite(to) ? esc(o.time || "00:00:00") : "—"}</div>`;
+  },
   calendar: (o) => {
     const month = num(o.month, 12, 1, 12), year = num(o.year, 2026, 1970, 2100);
     const first = new Date(year, month - 1, 1);
@@ -195,7 +202,7 @@ export const more = {
   },
 
   /* ── navigation ─────────────────────────────────────────────────────── */
-  crumbs: (o) => `<nav aria-label="Breadcrumb"><div class="crumbs">${list(o.items).map((x, i, all) => i === all.length - 1 ? `<span aria-current="page">${esc(x)}</span>` : `<a href="#">${esc(x)}</a><i aria-hidden="true">/</i>`).join("")}</div></nav>`,
+  crumbs: (o) => `<nav aria-label="Breadcrumb"><ol class="crumbs">${list(o.items).map((x, i, all) => i === all.length - 1 ? `<li><span aria-current="page">${esc(x)}</span></li>` : `<li><a href="#">${esc(x)}</a><i aria-hidden="true">/</i></li>`).join("")}</ol></nav>`,
   pager: (o) => {
     const pages = num(o.pages, 5, 1, 20), page = num(o.page, 1, 1, pages);
     return `<nav class="pager" aria-label="${esc(o.label || "Pages")}"><a href="#"${page === 1 ? ' aria-disabled="true"' : ""} aria-label="Previous page">‹</a>${Array.from({ length: pages }, (_, i) => i + 1).map((n) => `<a href="#"${n === page ? ' aria-current="page"' : ""} aria-label="Page ${n}">${n}</a>`).join("")}<a href="#"${page === pages ? ' aria-disabled="true"' : ""} aria-label="Next page">›</a></nav>`;
@@ -225,8 +232,8 @@ export const more = {
   error: (o) => `<div class="block-error"><b>${esc(o.code || "404")}</b><h2 class="h2">${esc(o.title || "Not found")}</h2><p>${esc(o.text || "")}</p>${o.href ? `<a class="btn" href="${esc(o.href)}">${esc(o.link || "Go home")}</a>` : ""}</div>`,
   marquee: (o) => {
     const words = list(o.text || "one|two|three");
-    const set = [...words, ...words];
-    return `<div class="marquee" aria-hidden="true"><div class="marquee-track">${set.map((w) => `<span>${esc(w)}</span>`).join("")}</div></div>`;
+    const half = words.map((w, i) => `<span${i % 2 ? ' class="alt"' : ""}>${esc(w)}</span>`).join("");
+    return `<div class="marquee" aria-hidden="true"><div class="marquee-track">${half}${half}</div></div>`;
   },
 
   /* ── playful ────────────────────────────────────────────────────────── */

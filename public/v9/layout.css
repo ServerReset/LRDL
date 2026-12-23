@@ -46,7 +46,7 @@
 .sidebar-lay { display: grid; gap: var(--s6); grid-template-columns: 1fr; align-items: start; }
 @media (min-width: 900px) {
   .sidebar-lay { grid-template-columns: var(--side, 260px) minmax(0, 1fr); }
-  .sidebar-lay.flip { grid-template-columns: minmax(0, 1fr) var(--side, 260px); }
+  .sidebar-lay.sidebar-rev { grid-template-columns: minmax(0, 1fr) var(--side, 260px); }
 }
 
 .bleed { width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
@@ -89,7 +89,7 @@
 
 .divider { display: flex; align-items: center; gap: var(--s3); margin: var(--s5) 0; color: var(--muted); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
 .divider::before, .divider::after { content: ""; flex: 1; height: 2px; background: var(--hairline); }
-.divider.start::after { display: none; }
+.divider.start::before { display: none; }
 .divider.subtle::before, .divider.subtle::after { height: 1px; background: var(--hairline-soft); }
 .divider.vertical { flex-direction: column; margin: 0 var(--s2); }
 .divider.vertical::before, .divider.vertical::after { width: 2px; height: auto; flex: 1; }

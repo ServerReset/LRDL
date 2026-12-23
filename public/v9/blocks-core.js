@@ -38,17 +38,24 @@ export const core = {
   grid: (o, body) => {
     const cols = Number(o.cols);
     const cls = cols >= 2 && cols <= 4 ? `grid-${cols}` : "grid";
-    const style = o.min ? ` style="--min:${esc(o.min)}"` : "";
+    const min = /^\d+(px|rem|em)$/.test(o.min || "") ? o.min : "";
+    const style = min ? ` style="--min:${min}"` : "";
     return `<div class="${clsx(o, cls)}"${style}>${body || ""}</div>`;
   },
   stack: (o, body) => `<div class="${clsx(o, "stack")}${has(o, "tight") ? " stack-tight" : ""}">${body || ""}</div>`,
   cluster: (o, body) => `<div class="${clsx(o, "cluster")}${has(o, "tight") ? " cluster-tight" : ""}${has(o, "between") ? " cluster-between" : ""}">${body || ""}</div>`,
   split: (o, body) => `<div class="${clsx(o, "split")}"${o.ratio ? ` style="--split:${esc(o.ratio)}"` : ""}>${body || ""}</div>`,
-  sidebar: (o, body) => `<div class="${clsx(o, "sidebar-lay")}${has(o, "flip") ? " flip" : ""}"${o.side ? ` style="--side:${esc(o.side)}"` : ""}>${body || ""}</div>`,
-  center: (o, body) => `<div class="${clsx(o, "center")}"${o.max ? ` style="--max:${esc(o.max)}"` : ""}>${body || ""}</div>`,
+  sidebar: (o, body) => `<div class="${clsx(o, "sidebar-lay")}${has(o, "flip") ? " sidebar-rev" : ""}"${o.side ? ` style="--side:${esc(o.side)}"` : ""}>${body || ""}</div>`,
+  center: (o, body) => {
+    const max = /^\d+(px|rem|em|ch|%)$/.test(o.max || "") ? o.max : "68ch";
+    return `<div class="${clsx(o, "center")}" style="--max:${max}">${body || ""}</div>`;
+  },
   bleed: (o, body) => `<div class="${clsx(o, "bleed")}">${body || ""}</div>`,
   sticky: (o, body) => `<div class="${clsx(o, "sticky")}"${o.top ? ` style="--top:${esc(o.top)}"` : ""}>${body || ""}</div>`,
-  aspect: (o, body) => `<div class="${clsx(o, "aspect")}" style="--ar:${esc(o.ratio || "16 / 9")}">${body || esc(o.text || "")}</div>`,
+  aspect: (o, body) => {
+    const ratio = /^[\d.\s/]+$/.test(o.ratio || "") ? o.ratio : "16 / 9";
+    return `<div class="${clsx(o, "aspect")}" style="--ar:${ratio}">${body || esc(o.text || "")}</div>`;
+  },
   spacer: (o) => `<div class="spacer" style="--size:${esc(o.size || "24px")}" aria-hidden="true"></div>`,
   columns: (o, body) => `<div class="${clsx(o, "columns")}"${o.cols ? ` style="--cols:${num(o.cols, 2, 1, 4)}"` : ""}>${body || ""}</div>`,
   switcher: (o, body) => `<div class="${clsx(o, "switcher")}"${o.each ? ` style="--each:${esc(o.each)}"` : ""}>${body || ""}</div>`,
@@ -95,7 +102,10 @@ export const core = {
     + `${o.title || o.kicker || o.actions ? `<div class="panel-title"><div>${o.kicker ? `<p class="eyebrow">${esc(o.kicker)}</p>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}</div>${o.actions ? `<div class="panel-actions">${pairs(o.actions).map(([l, h]) => `<a class="btn sm ghost" href="${esc(h || "#")}">${esc(l)}</a>`).join("")}</div>` : ""}</div>` : ""}`
     + `${o.text ? `<p class="text">${esc(o.text)}</p>` : ""}${body || ""}</article>`,
   card: (o, body) => `<div class="${clsx(o, "card")}">${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p class="text">${esc(o.text)}</p>` : ""}${body || ""}</div>`,
-  sticker: (o, body) => `<div class="${clsx(o, "sticker")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${o.rotate ? ` style="--rot:${esc(o.rotate)}"` : ""}>${o.num ? `<span class="num">${esc(o.num)}</span>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`,
+  sticker: (o, body) => {
+    const rot = /^-?\d+(\.\d+)?(deg|turn|rad)$/.test(o.rotate || "") ? o.rotate : "-1deg";
+    return `<div class="${clsx(o, "sticker")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${o.rotate ? ` style="--rot:${rot}"` : ""}>${o.num ? `<span class="num">${esc(o.num)}</span>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
+  },
   callout: (o, body) => `<div class="${clsx(o, "callout")}" role="note"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.title ? `<b>${esc(o.title)}</b>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`,
   aside: (o, body) => `<aside class="${clsx(o, "aside")}">${o.title ? `<h2 class="h2">${rich(o.title, o.em)}</h2>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</aside>`,
   toc: (o) => `<nav class="toc" aria-label="${esc(o.label || "On this page")}"><h3 class="h3">${esc(o.label || "On this page")}</h3><ol>${pairs(o.items).map(([l, h]) => `<li><a href="${esc(h || "#")}">${esc(l)}</a></li>`).join("")}</ol></nav>`,

@@ -7,7 +7,7 @@
 .codeblock .code-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 6px 8px 6px 14px; background: color-mix(in srgb, var(--code-ink) 10%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--code-ink) 18%, transparent); }
 .codeblock .code-lang { font: 700 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--code-ink); opacity: 0.75; }
 .codeblock .code-copy { border: 0; border-radius: var(--pill); padding: 5px 11px; background: var(--sun); color: var(--on-bright); font: 700 11.5px var(--sans); cursor: pointer; }
-.codeblock .code-copy:hover { background: var(--paper); }
+.codeblock .code-copy:hover { background: var(--ink); color: var(--paper); }
 .codeblock pre { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; color: var(--code-ink); padding: var(--s4) var(--s5); overflow: auto; font: 400 14px/1.6 var(--mono); }
 .codeblock pre:focus-visible { outline: 3px solid var(--rust); outline-offset: -3px; }
 
