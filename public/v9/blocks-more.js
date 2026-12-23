@@ -7,7 +7,7 @@ export const more = {
   /* ── data ───────────────────────────────────────────────────────────── */
   table: (o) => {
     const head = list(o.head);
-    return `<div class="table-wrap" tabindex="0"><table class="table${has(o, "stack") ? " stack" : ""}">${o.caption ? `<caption>${esc(o.caption)}</caption>` : ""}<thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${pairs(o.rows).map((r) => `<tr>${r.map((c, j) => `<td${has(o, "stack") ? ` data-label="${esc(head[j] || "")}"` : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(o.label || o.caption || "Table")}"><table class="table${has(o, "stack") ? " stack" : ""}">${o.caption ? `<caption>${esc(o.caption)}</caption>` : ""}<thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${pairs(o.rows).map((r) => `<tr>${r.map((c, j) => `<td${has(o, "stack") ? ` data-label="${esc(head[j] || "")}"` : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   },
   datagrid: (o) => {
     const head = list(o.head);

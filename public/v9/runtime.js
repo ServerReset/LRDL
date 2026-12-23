@@ -547,11 +547,13 @@ function wireFilterbars(root) {
     const clear = $("[data-clear]", box);
     const list = box.nextElementSibling;
     if (!input || !list) return;
-    const items = $$(".filter-item", list);
+    const items = $$(".filter-item", list).filter((it) => !it.classList.contains("filter-empty"));
+    const emptyRow = $(".filter-empty", list);
     const run = () => {
       const q = input.value.trim().toLowerCase();
       let n = 0;
       items.forEach((it) => { const hit = !q || it.textContent.toLowerCase().includes(q); it.hidden = !hit; if (hit) n++; });
+      if (emptyRow) emptyRow.hidden = n > 0;
       if (count) count.textContent = String(n);
       if (clear) clear.hidden = !q;
     };
