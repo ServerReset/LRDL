@@ -159,6 +159,16 @@ body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(72px + var(--safe-bott
   .bar { transition: left 0.34s var(--spring), max-width 0.34s var(--spring), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
 }
 
+/* ultrawide: the content is narrower than the screen, so on very wide
+   screens the card docks to the content column - and nothing is padded.
+   Below this there is not enough room beside a 1440 column, so the card
+   keeps the normal side-panel behaviour. */
+@media (min-width: 2300px) {
+  body.bar-card-open { padding-right: 0; }
+  body.bar-card-open .bar { left: 50%; max-width: calc(100vw - 44px); }
+  .bar-card[data-edge] { right: calc((100vw - var(--wrap)) / 2 - var(--card-w) - 16px); }
+}
+
 /* phones: the card pops up over the content, anchored above/below the bar */
 @media (max-width: 1023px) {
   .bar-card { box-shadow: var(--drop-3); }

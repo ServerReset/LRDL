@@ -105,3 +105,8 @@
 .page-head .h1 { margin-bottom: var(--s3); }
 
 .height-min { min-height: var(--min, 60vh); }
+
+/* ultrawide: one step up, so a 4K screen is not a narrow island */
+@media (min-width: 1600px) {
+  :root { --wrap: min(1440px, 100% - 40px); }
+}
