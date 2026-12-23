@@ -25,7 +25,7 @@ p:last-child { margin-bottom: 0; }
 ul, ol { margin: 0 0 16px; padding-left: 24px; }
 li { margin: 4px 0; }
 hr { border: 0; border-top: var(--line) solid var(--hairline); margin: var(--s6) 0; }
-::selection { background: var(--sun); color: var(--ink); }
+::selection { background: var(--sun); color: var(--on-bright); }
 :focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; border-radius: var(--r0); }
 
 /* type ---------------------------------------------------------------- */
@@ -108,7 +108,7 @@ hr { border: 0; border-top: var(--line) solid var(--hairline); margin: var(--s6)
 .tall-word { display: inline-block; transform: scaleY(1.45); transform-origin: bottom; }
 .mono { font-family: var(--mono); }
 code, kbd, samp { font-family: var(--mono); font-size: 0.9em; }
-mark { background: var(--sun); color: var(--ink); padding: 0 4px; border-radius: 4px; }
+mark { background: var(--sun); color: var(--on-bright); padding: 0 4px; border-radius: 4px; }
 
 /* atoms ---------------------------------------------------------------- */
 .sr-only {

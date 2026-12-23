@@ -35,6 +35,7 @@
 .bar-mark {
   display: inline-grid; place-items: center; width: 32px; height: 32px;
   border-radius: 50%; background: var(--sun); border: var(--line) solid var(--ink);
+  color: var(--on-bright);
   font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1; flex: none;
 }
 
@@ -46,7 +47,7 @@
   color: var(--ink);
   transition: background 0.22s var(--ease), color 0.22s var(--ease), transform 0.3s var(--spring);
 }
-.bar-link:hover { background: var(--sun); }
+.bar-link:hover { background: var(--sun); color: var(--on-bright); }
 .bar-link:active { transform: scale(0.96); }
 .bar-link[aria-current="page"], .bar-link[aria-current="true"] { background: var(--ink); color: var(--paper); }
 .bar-link[aria-current="page"]:hover { background: var(--ink); }
@@ -59,7 +60,7 @@
   cursor: pointer; font-size: 15px; line-height: 1;
   transition: background 0.2s var(--ease), transform 0.3s var(--spring);
 }
-.bar-btn:hover { background: var(--sun); }
+.bar-btn:hover { background: var(--sun); color: var(--on-bright); }
 .bar-btn:active { transform: scale(0.9); }
 .bar-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
 .bar-btn svg { width: 18px; height: 18px; display: block; }
@@ -99,7 +100,7 @@
   padding: 10px 12px; border-radius: var(--r2);
   text-decoration: none; font-size: 14.5px; font-weight: 600;
 }
-.bar-list a:hover { background: var(--sun); }
+.bar-list a:hover { background: var(--sun); color: var(--on-bright); }
 .bar-list a[aria-current="true"] { background: var(--ink); color: var(--paper); }
 .bar-list .bar-n {
   font-family: var(--mono); font-size: 11px; opacity: 0.65; min-width: 20px;
@@ -115,7 +116,7 @@
   border-radius: var(--pill); padding: 7px 13px; font: 700 13px var(--sans);
   cursor: pointer; transition: background 0.2s, transform 0.25s var(--spring);
 }
-.bar-chip:hover { background: var(--sun); }
+.bar-chip:hover { background: var(--sun); color: var(--on-bright); }
 .bar-chip:active { transform: scale(0.95); }
 .bar-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .bar-note { font-size: 12.5px; color: var(--muted); padding: 0 4px; margin: 0; }

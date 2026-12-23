@@ -113,6 +113,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --bar-h: 0px;
+  --on-plum: #fbf6ec;
   color-scheme: light;
 
   /* z scale */
@@ -138,7 +139,7 @@
   --pal-code: #17130d;
   --pal-code-ink: #f7f1e4;
   --pal-on-bright: #15130f;
-  --pal-on-accent: #fffdf8;
+  --pal-on-accent: #15130f;
 }
 
 /* dark: remap the palette only; every derived token follows */
