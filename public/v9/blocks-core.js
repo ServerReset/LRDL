@@ -75,7 +75,7 @@ export const core = {
   },
   text: (o) => `<p class="${clsx(o, "text")}">${rich(o.text || "", o.em)}</p>`,
   lead: (o) => `<p class="${clsx(o, "lead")}">${rich(o.text || "", o.em)}</p>`,
-  lede: (o) => `<p class="lede">${rich(o.text || "", o.em)}</p>`,
+  lede: (o) => `<p class="${clsx(o, "lede")}">${rich(o.text || "", o.em)}</p>`,
   eyebrow: (o) => `<p class="eyebrow">${esc(o.text || "")}</p>`,
   kicker: (o) => `<span class="kicker">${esc(o.text || "")}</span>`,
   meta: (o) => `<p class="meta">${esc(o.text || "")}</p>`,
