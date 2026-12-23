@@ -6,6 +6,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--bar-h) + 24px);
   interpolate-size: allow-keywords;
+  overflow-x: clip;
 }
 body {
   margin: 0;

@@ -1044,7 +1044,7 @@ function wirePdf(root) {
       canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
       canvas.style.height = `${Math.floor(vp.height / dpr)}px`;
       canvas.setAttribute("aria-label", `${box.dataset.title} - page ${page} of ${doc.numPages}`);
-      await p.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+      await p.render({ canvasContext: canvas.getContext("2d"), viewport: vp, intent: "print" }).promise;
       if (count) count.textContent = `${page} / ${doc.numPages}`;
       if (prev) prev.disabled = page <= 1;
       if (next) next.disabled = page >= doc.numPages;
