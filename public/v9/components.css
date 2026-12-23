@@ -81,6 +81,7 @@
   font-family: var(--serif); font-size: 300px; line-height: 1;
   color: color-mix(in srgb, var(--sun) 18%, transparent); pointer-events: none;
 }
+@media (max-width: 520px) { .aside::after { display: none; } }
 
 .quote {
   margin: var(--s6) 0;
@@ -178,7 +179,7 @@
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .chip .chip-x { margin-left: 2px; opacity: 0.6; }
 .pill { background: var(--ink); color: var(--paper); text-decoration: none; }
-.pill:hover { background: var(--rust); }
+.pill:hover { background: var(--rust); color: var(--on-accent); }
 
 .avatar {
   display: inline-grid; place-items: center; width: 36px; height: 36px;

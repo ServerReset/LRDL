@@ -217,7 +217,7 @@ export const more = {
   tabbar: (o) => `<nav class="tabbar" aria-label="${esc(o.label || "Views")}">${pairs(o.items).map(([l, h], i) => `<a href="${esc(h || "#")}"${i === num(o.current, 0) ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`,
   logo: (o) => `<a class="logo" href="${esc(o.href || "#top")}"><span class="logo-mark" aria-hidden="true">${esc(o.mark || "◆")}</span>${esc(o.text || "LRDL")}</a>`,
   footer: (o) => `<footer class="footer"><div class="wrap"><div>${esc(o.brand || "")}</div><small class="meta">${esc(o.note || "")}</small></div></footer>`,
-  "footer-cols": (o) => `<footer class="footer-cols">${pairs(o.items).map(([t, l]) => `<div><b>${esc(t)}</b>${String(l || "").split(",").filter(Boolean).map((x) => `<a href="#">${esc(x)}</a>`).join("")}</div>`).join("")}</footer>`,
+  "footer-cols": (o) => `<div class="footer-cols">${pairs(o.items).map(([t, l]) => `<div><b>${esc(t)}</b>${String(l || "").split(",").filter(Boolean).map((x) => `<a href="#">${esc(x)}</a>`).join("")}</div>`).join("")}</div>`,
 
   /* ── patterns ───────────────────────────────────────────────────────── */
   post: (o) => `<article class="post-card">${o.kicker ? `<span class="kicker">${esc(o.kicker)}</span>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.meta ? `<small>${esc(o.meta)}</small>` : ""}</article>`,

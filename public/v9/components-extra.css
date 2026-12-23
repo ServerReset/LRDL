@@ -82,7 +82,7 @@
 .fab { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: var(--line-3) solid var(--ink); background: var(--rust); color: var(--on-accent); font-size: 24px; box-shadow: var(--shadow-s); cursor: pointer; transition: transform 0.3s var(--spring); }
 .fab:hover { transform: translateY(-3px) rotate(6deg); }
 .fab.inline { position: static; }
-.brandbar { display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; padding: 7px 18px 7px 7px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--drop-1); }
+.brandbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: max-content; max-width: 100%; padding: 7px 18px 7px 7px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--drop-1); }
 .brandbar b { font-family: var(--serif); font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 .brandbar i { font-family: var(--serif); font-style: italic; color: var(--rust-ink); font-weight: 400; }
 .brandbar .bar-mark { width: 30px; height: 30px; font-size: 15px; }

@@ -71,8 +71,7 @@ export const core = {
   h3: (o) => (o.text || o.title ? `<h3 class="h3">${esc(o.text || o.title)}</h3>` : ""),
   heading: (o) => {
     const n = num(o.level, 2, 1, 6);
-    const cls = n === 1 ? "h1" : n === 2 ? "h2" : n === 3 ? "h3" : "";
-    return `<h${n}${cls ? ` class="${cls}"` : ""}>${rich(o.text || "", o.em)}</h${n}>`;
+    return `<h${n} class="h${n}">${rich(o.text || "", o.em)}</h${n}>`;
   },
   text: (o) => `<p class="${clsx(o, "text")}">${rich(o.text || "", o.em)}</p>`,
   lead: (o) => `<p class="lead">${rich(o.text || "", o.em)}</p>`,
@@ -101,7 +100,7 @@ export const core = {
   panel: (o, body) => `<article class="${clsx(o, "panel")}${has(o, "flat") ? " flat" : ""}${has(o, "tint") ? " tint" : ""}"${o.id ? ` id="${esc(o.id)}"` : ""}>`
     + `${o.title || o.kicker || o.actions ? `<div class="panel-title"><div>${o.kicker ? `<p class="eyebrow">${esc(o.kicker)}</p>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}</div>${o.actions ? `<div class="panel-actions">${pairs(o.actions).map(([l, h]) => `<a class="btn sm ghost" href="${esc(h || "#")}">${esc(l)}</a>`).join("")}</div>` : ""}</div>` : ""}`
     + `${o.text ? `<p class="text">${esc(o.text)}</p>` : ""}${body || ""}</article>`,
-  card: (o, body) => `<div class="${clsx(o, "card")}">${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p class="text">${esc(o.text)}</p>` : ""}${body || ""}</div>`,
+  card: (o, body) => { const lvl = num(o.level, 3, 2, 6); return `<div class="${clsx(o, "card")}">${o.title ? `<h${lvl} class="h${lvl === 2 ? "2" : lvl === 3 ? "3" : lvl}">${esc(o.title)}</h${lvl}>` : ""}${o.text ? `<p class="text">${esc(o.text)}</p>` : ""}${body || ""}</div>`; },
   sticker: (o, body) => {
     const rot = /^-?\d+(\.\d+)?(deg|turn|rad)$/.test(o.rotate || "") ? o.rotate : "-1deg";
     return `<div class="${clsx(o, "sticker")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${o.rotate ? ` style="--rot:${rot}"` : ""}>${o.num ? `<span class="num">${esc(o.num)}</span>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
@@ -109,7 +108,7 @@ export const core = {
   callout: (o, body) => `<div class="${clsx(o, "callout")}" role="note"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.title ? `<b>${esc(o.title)}</b>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`,
   aside: (o, body) => `<aside class="${clsx(o, "aside")}">${o.title ? `<h2 class="h2">${rich(o.title, o.em)}</h2>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</aside>`,
   toc: (o) => `<nav class="toc" aria-label="${esc(o.label || "On this page")}"><h3 class="h3">${esc(o.label || "On this page")}</h3><ol>${pairs(o.items).map(([l, h]) => `<li><a href="${esc(h || "#")}">${esc(l)}</a></li>`).join("")}</ol></nav>`,
-  banner: (o) => `<div class="banner" role="status"><span>${esc(o.text || "")}</span>${o.action ? `<a class="banner-act" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : ""}</div>`,
+  banner: (o) => `<div class="banner"><span>${esc(o.text || "")}</span>${o.action ? `<a class="banner-act" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : ""}</div>`,
   ribbon: (o) => `<div class="ribbon-wrap"><span class="ribbon">${esc(o.text || "New")}</span><div>${esc(o.body || "A card with a corner ribbon.")}</div></div>`,
 
   /* ── buttons + links ────────────────────────────────────────────────── */
@@ -138,7 +137,10 @@ export const core = {
       + `${o.hint ? `<small class="field-hint" id="${id}-hint">${esc(o.hint)}</small>` : ""}</label>`;
   },
   "input-group": (o) => `<label class="field"><span>${esc(o.label || "Value")}</span><span class="input-group">${o.prefix ? `<span class="addon">${esc(o.prefix)}</span>` : ""}<input type="${esc(o.type || "text")}"${o.name ? ` name="${esc(o.name)}"` : ""} placeholder="${esc(o.placeholder || "")}">${o.suffix ? `<span class="addon">${esc(o.suffix)}</span>` : ""}</span></label>`,
-  textarea: (o) => `<label class="field"><span>${esc(o.label || "Message")}</span><textarea rows="${num(o.rows, 4, 2, 20)}"${o.name ? ` name="${esc(o.name)}"` : ""} placeholder="${esc(o.placeholder || "")}">${esc(o.value || "")}</textarea></label>`,
+  textarea: (o) => {
+    const id = uid("ta");
+    return `<label class="field"><span>${esc(o.label || "Message")}</span><textarea rows="${num(o.rows, 4, 2, 20)}"${o.name ? ` name="${esc(o.name)}"` : ""}${o.autocomplete ? ` autocomplete="${esc(o.autocomplete)}"` : ""}${has(o, "required") ? " required" : ""} placeholder="${esc(o.placeholder || "")}"${o.hint ? ` aria-describedby="${id}-hint"` : ""}>${esc(o.value || "")}</textarea>${o.hint ? `<small class="field-hint" id="${id}-hint">${esc(o.hint)}</small>` : ""}</label>`;
+  },
   select: (o) => {
     const opts = pairs(o.options);
     const chosen = Math.max(0, opts.findIndex(([, v]) => v === o.value));
@@ -218,12 +220,12 @@ export const core = {
 
   /* ── feedback ───────────────────────────────────────────────────────── */
   alert: (o) => `<div class="alert" role="status"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.title ? `<b>${esc(o.title)}</b>` : ""}${o.text ? `<span>${esc(o.text)}</span>` : ""}${o.action ? `<a class="alert-act" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : ""}${has(o, "closable") ? `<button class="alert-x" type="button" aria-label="Dismiss" data-alert-x>×</button>` : ""}</div>`,
-  notice: (o) => `<div class="notice"><b>${esc(o.title || "")}</b><span>${esc(o.text || "")}</span></div>`,
+  notice: (o) => `<div class="notice" role="note"><b>${esc(o.title || "")}</b><span>${esc(o.text || "")}</span></div>`,
   "notice-list": (o) => `<div class="stack stack-tight">${pairs(o.items).map(([t, d]) => `<div class="notice"><b>${esc(t)}</b><span>${esc(d || "")}</span></div>`).join("")}</div>`,
   toast: (o) => `<div class="toast"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} role="status">${esc(o.text || "Saved quietly")}</div>`,
   "toast-region": (o, body) => `<div class="toast-region" role="region" aria-label="${esc(o.label || "Notifications")}">${body || ""}</div>`,
   snackbar: (o) => `<div class="snackbar" role="status"><span>${esc(o.text || "")}</span>${o.action ? `<button type="button">${esc(o.action)}</button>` : ""}</div>`,
-  status: (o) => `<span class="status"${o.state ? ` data-state="${esc(o.state)}"` : ""}><i aria-hidden="true"></i>${esc(o.text || "")}</span>`,
+  status: (o) => `<span class="status"${o.state ? ` data-state="${esc(o.state)}"` : ""}><i aria-hidden="true"></i>${esc(o.text || o.state || "status")}</span>`,
   dot: (o) => `<span class="dot" style="--c:${esc(o.color || "var(--mint)")}"${o.label ? ` title="${esc(o.label)}"` : ""}></span>`,
   progress: (o) => {
     const v = num(o.value, 0, 0, 100);
@@ -240,6 +242,6 @@ export const core = {
   }).join("")}</div>`,
   spinner: (o) => `<span class="spinner" role="status">${esc(o.text || "Loading…")}</span>`,
   skeleton: (o) => `<span class="skeleton" style="--w:${esc(o.width || "60%")};--h:${esc(o.height || "14px")}" aria-hidden="true"></span>`,
-  "loading-row": (o) => `<div class="loading-row" aria-hidden="true">${Array.from({ length: num(o.rows, 3, 1, 8) }, () => `<span class="skeleton" style="--w:100%;--h:12px"></span>`).join("")}</div>`,
+  "loading-row": (o) => `<div class="loading-row" role="status" aria-label="${esc(o.label || "Loading")}">${Array.from({ length: num(o.rows, 3, 1, 8) }, () => `<span class="skeleton" style="--w:100%;--h:12px"></span>`).join("")}</div>`,
   empty: (o) => `<div class="empty"><span class="empty-ico" aria-hidden="true">${esc(o.mark || "∅")}</span><h3 class="h3">${esc(o.title || "Nothing here")}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.action ? (o.href ? `<a class="btn sm" href="${esc(o.href)}">${esc(o.action)}</a>` : `<button class="btn sm" type="button">${esc(o.action)}</button>`) : ""}</div>`,
 };
