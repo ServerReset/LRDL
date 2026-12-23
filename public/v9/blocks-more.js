@@ -228,7 +228,7 @@ export const more = {
   contact: (o) => `<div class="contact">${pairs(o.items).map(([k, v]) => `<div class="contact-row"><b>${esc(k)}</b><span>${esc(v || "")}</span></div>`).join("")}</div>`,
   newsletter: (o) => {
     const id = uid("nl");
-    return `<div class="newsletter"><h3 class="h3">${esc(o.title || "Stay posted")}</h3><p>${esc(o.text || "")}</p><div class="nl-row"><label class="sr-only" for="${id}">${esc(o.label || "Email")}</label><input class="input" type="email" id="${id}" placeholder="${esc(o.placeholder || "you@example.com")}"><button class="btn" type="button">${esc(o.button || "Subscribe")}</button></div></div>`;
+    return `<div class="newsletter"><h3 class="h3">${esc(o.title || "Stay posted")}</h3><p>${esc(o.text || "")}</p><form class="nl-row" action="${esc(o.action || "#")}" method="post"><label class="sr-only" for="${id}">${esc(o.label || "Email")}</label><input class="input" type="email" id="${id}" name="email" autocomplete="email" placeholder="${esc(o.placeholder || "you@example.com")}"><button class="btn" type="submit">${esc(o.button || "Subscribe")}</button></form></div>`;
   },
   cta: (o, body) => `<div class="block-cta"><div>${o.title ? `<h2 class="h2">${esc(o.title)}</h2>` : ""}${o.text ? `<p class="lead">${esc(o.text)}</p>` : ""}</div>${body || (o.action ? `<a class="btn" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : "")}</div>`,
   feature: (o) => `<div class="feature"><span class="feature-ico" aria-hidden="true">${esc(o.icon || "✦")}</span><b>${esc(o.title || "")}</b>${o.text ? `<p>${esc(o.text)}</p>` : ""}</div>`,

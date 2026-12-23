@@ -43,7 +43,7 @@
 .int-text { display: grid; min-width: 0; }
 .int-text b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .int-text small { color: var(--muted); font-size: 12px; }
-.int-val { margin-left: auto; font: 700 12px var(--mono); white-space: nowrap; }
+.int-val { margin-inline-start: auto; font: 700 12px var(--mono); white-space: nowrap; }
 .int-link { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
 
 .statuspage { display: grid; gap: 8px; }
@@ -51,7 +51,7 @@
 .status-row i { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); border: 2px solid var(--ink); flex: none; }
 .status-row[data-state="down"] i { background: var(--rust); }
 .status-row[data-state="slow"] i { background: var(--sun); }
-.status-row .status { margin-left: auto; color: var(--muted); }
+.status-row .status { margin-inline-start: auto; color: var(--muted); }
 
 /* ── navigation list ─────────────────────────────────────────────────── */
 .nav-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -140,7 +140,7 @@
 /* ── media player ──────────────────────────────────────────────────── */
 .player { display: grid; gap: var(--s3); border: var(--line-3) solid var(--ink); border-radius: var(--r4); padding: var(--s4); background: var(--white); box-shadow: var(--shadow-s); max-width: 420px; }
 .player-top { display: flex; gap: var(--s3); align-items: center; }
-.player-art { width: 64px; height: 64px; border-radius: var(--r2); border: 2px solid var(--ink); background: var(--sun); display: grid; place-items: center; font-size: 26px; flex: none; }
+.player-art { width: 64px; height: 64px; border-radius: var(--r2); border: 2px solid var(--ink); background: var(--sun); color: var(--on-bright); display: grid; place-items: center; font-size: 26px; flex: none; }
 .player-meta { display: grid; gap: 2px; min-width: 0; }
 .player-meta b { font-size: 15px; }
 .player-meta span { font-size: 13px; color: var(--muted); }
@@ -154,7 +154,7 @@
 .pdf-bar { display: flex; align-items: center; gap: var(--s3); padding: 8px 12px; background: var(--tint); border-bottom: var(--line) solid var(--ink); flex-wrap: wrap; }
 .pdf-name { font-family: var(--serif); font-size: 16px; }
 .pdf-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.pdf-tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.pdf-tools { margin-inline-start: auto; display: flex; align-items: center; gap: 4px; }
 .pdf-btn { min-width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); color: var(--ink); cursor: pointer; display: inline-grid; place-items: center; font-weight: 800; text-decoration: none; font-size: 14px; }
 .pdf-btn:hover:not([disabled]) { background: var(--sun); color: var(--on-bright); }
 .pdf-btn[disabled] { opacity: 0.4; pointer-events: none; }
@@ -264,10 +264,10 @@
 .ticket { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; border: var(--line-3) solid var(--ink); border-radius: var(--r4); background: var(--white); overflow: hidden; box-shadow: var(--shadow-s); }
 .ticket-main { padding: var(--s5); display: grid; gap: 6px; align-content: start; }
 .ticket-main .h3 { margin: 0; }
-.ticket-stub { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; padding: var(--s5); background: var(--sun); border-left: 3px dashed var(--ink); min-width: 110px; text-align: center; color: var(--on-bright); }
+.ticket-stub { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; padding: var(--s5); background: var(--sun); border-inline-start: 3px dashed var(--ink); min-width: 110px; text-align: center; color: var(--on-bright); }
 .ticket-stub b { font-family: var(--serif); font-size: 20px; }
 .ticket-stub small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
-.ticket::before, .ticket::after { content: ""; position: absolute; right: 103px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: var(--line-3) solid var(--ink); z-index: 1; }
+.ticket::before, .ticket::after { content: ""; position: absolute; inset-inline-end: 103px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: var(--line-3) solid var(--ink); z-index: 1; }
 .ticket::before { top: -14px; }
 .ticket::after { bottom: -14px; }
 .invoice { display: grid; gap: var(--s4); max-width: 680px; padding: var(--s5); border: var(--line-3) solid var(--ink); border-radius: var(--r4); background: var(--white); box-shadow: var(--shadow-s); }
@@ -352,7 +352,7 @@
 .card-link { display: flex; align-items: center; gap: 10px; border: 2px solid var(--ink); border-radius: var(--r3); padding: 12px 16px; background: var(--white); text-decoration: none; box-shadow: var(--shadow-xs); transition: transform 0.3s var(--spring), background 0.2s; }
 .card-link b { font-family: var(--serif); font-size: 17px; }
 .card-link span { font-size: 13px; color: var(--muted); }
-.card-link i { margin-left: auto; }
+.card-link i { margin-inline-start: auto; }
 .card-link:hover { background: var(--sun); color: var(--on-bright); transform: translateY(-2px); }
 .link-list { list-style: none; margin: 0; padding: 0; }
 .link-list li { margin: 0; border-bottom: 2px solid var(--hairline); }
@@ -370,3 +370,20 @@
 .price-line b { font-family: var(--serif); font-size: 38px; letter-spacing: -0.03em; }
 .price-line small { color: var(--muted); }
 .price-line span { font-size: 12.5px; color: var(--muted); }
+
+/* forced colors: backgrounds vanish, so meaning must live in borders,
+   markers and text - and true colour previews opt out. */
+@media (forced-colors: active) {
+  .badge, .tag, .chip, .alert, .toast, .sticker, .callout, .stat, .panel, .card,
+  .event-date, .kpi, .notice, .snackbar, .banner, .select-btn, .tabbar a,
+  .pager a, .bar-link, .bar-chip { border: 1px solid CanvasText; }
+  .delta, .status { border: 1px solid CanvasText; border-radius: var(--pill); padding: 1px 6px; }
+  .progress > span, .strength-track i, .fn-bar i, .g-track i, .poll-bar i { background: Highlight !important; }
+  .progress, .strength-track, .fn-bar, .g-track { border: 1px solid CanvasText; }
+  .block-diff i[data-k="add"] { border-inline-start: 6px solid Highlight; }
+  .block-diff i[data-k="del"] { border-inline-start: 6px solid CanvasText; text-decoration: line-through; }
+  .table th { border-bottom: 2px solid CanvasText; }
+  .ct-preview, .swatch, .color i, .ramp-cell, .terminal header i, .diffstat .ds-add, .diffstat .ds-del { forced-color-adjust: none; }
+  .status i, .dot { forced-color-adjust: none; }
+  .rise { opacity: 1 !important; transform: none !important; }
+}

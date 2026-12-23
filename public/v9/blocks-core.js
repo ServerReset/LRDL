@@ -170,30 +170,30 @@ export const core = {
       + `</div></div>`;
   },
   check: (o) => `<label class="check-row"><input type="checkbox"${has(o, "checked") ? " checked" : ""}${o.name ? ` name="${esc(o.name)}"` : ""}><span>${esc(o.label || "")}</span></label>`,
-  checkgroup: (o) => `<div class="stack stack-tight" role="group" aria-label="${esc(o.label || "Choose")}">${list(o.items).map((x) => `<label class="check-row"><input type="checkbox"><span>${esc(x)}</span></label>`).join("")}</div>`,
+  checkgroup: (o) => `<div class="stack stack-tight" role="group" aria-label="${esc(o.label || "Choose")}">${list(o.items).map((x) => `<label class="check-row"><input type="checkbox"${o.name ? ` name="${esc(o.name)}"` : ""}><span>${esc(x)}</span></label>`).join("")}</div>`,
   radio: (o) => {
     const name = o.name || uid("rg");
     return `<div class="stack stack-tight" role="radiogroup" aria-label="${esc(o.label || "Choose one")}">${list(o.items).map((x, i) => `<label class="radio-row"><input type="radio" name="${esc(name)}"${i === 0 ? " checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div>`;
   },
-  switch: (o) => `<label class="switch-row"><span>${esc(o.label || "")}${o.hint ? `<small class="field-hint" style="display:block">${esc(o.hint)}</small>` : ""}</span><span class="switch"><input type="checkbox" role="switch"${has(o, "checked") ? " checked" : ""} aria-label="${esc(o.label || "Toggle")}"><span class="track" aria-hidden="true"></span></span></label>`,
+  switch: (o) => `<label class="switch-row"><span>${esc(o.label || "")}${o.hint ? `<small class="field-hint" style="display:block">${esc(o.hint)}</small>` : ""}</span><span class="switch"><input type="checkbox" role="switch"${has(o, "checked") ? " checked" : ""}${o.name ? ` name="${esc(o.name)}"` : ""} aria-label="${esc(o.label || "Toggle")}"><span class="track" aria-hidden="true"></span></span></label>`,
   segmented: (o) => {
     const items = list(o.items);
     const chosen = num(o.value, 1, 1, Math.max(1, items.length)) - 1;
     const id = uid("sg");
-    return `<div class="segmented${has(o, "cards") ? " cards" : ""}" role="radiogroup" aria-label="${esc(o.label || "View")}">${items.map((x, i) => `<label><input type="radio" name="${id}"${i === chosen ? " checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div>`;
+    return `<div class="segmented${has(o, "cards") ? " cards" : ""}" role="radiogroup" aria-label="${esc(o.label || "View")}">${items.map((x, i) => `<label><input type="radio" name="${esc(o.name || id)}"${i === chosen ? " checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div>`;
   },
   stepper: (o) => {
     const id = uid("stp");
     return `<div class="stack stack-tight"><span class="field-label" id="${id}-l">${esc(o.label || "Amount")}</span><div class="stepper" data-stepper data-min="${num(o.min, 0)}" data-max="${num(o.max, 99)}" role="group" aria-labelledby="${id}-l"><button type="button" data-step="-1" aria-label="Less">−</button><output data-value aria-live="polite">${num(o.value, 1)}</output><button type="button" data-step="1" aria-label="More">+</button></div></div>`;
   },
-  otp: (o) => `<div class="stack stack-tight"><span class="field-label">${esc(o.label || "One-time code")}</span><div class="otp" role="group" aria-label="${esc(o.label || "One-time code")}">${Array.from({ length: num(o.length, 6, 4, 8) }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${i + 1}" autocomplete="${i === 0 ? "one-time-code" : "off"}">`).join("")}</div></div>`,
+  otp: (o) => `<div class="stack stack-tight"><span class="field-label">${esc(o.label || "One-time code")}</span><div class="otp" role="group" aria-label="${esc(o.label || "One-time code")}">${Array.from({ length: num(o.length, 6, 4, 8) }, (_, i) => `<input inputmode="numeric" maxlength="1"${o.name ? ` name="${esc(o.name)}"` : ""} aria-label="Digit ${i + 1}" autocomplete="${i === 0 ? "one-time-code" : "off"}">`).join("")}</div></div>`,
   search: (o) => `<label class="field"><span class="sr-only">${esc(o.label || "Search")}</span><input class="input" type="search" placeholder="${esc(o.placeholder || "Search…")}" aria-label="${esc(o.label || "Search")}"></label>`,
   form: (o, body) => `<form class="${clsx(o, "block-form")}"${o.action ? ` action="${esc(o.action)}"` : ""} method="${esc(o.method || "get")}">${body || ""}</form>`,
   submit: (o) => `<button class="btn" type="submit">${esc(o.text || "Submit")}</button>`,
   "submit-row": (o) => `<div class="cluster submit-row"><button class="btn" type="submit">${esc(o.submit || "Save")}</button>${o.cancel ? `<button class="btn ghost" type="button">${esc(o.cancel)}</button>` : ""}</div>`,
   fieldset: (o, body) => `<fieldset class="fieldset">${o.legend ? `<legend>${esc(o.legend)}</legend>` : ""}${body || ""}</fieldset>`,
   "form-row": (o, body) => `<div class="form-row">${body || ""}</div>`,
-  dropzone: (o) => `<label class="dropzone"><input type="file" multiple class="sr-only"><span class="dz-mark" aria-hidden="true">⇪</span><b>${esc(o.title || "Drop files here")}</b><span>${esc(o.text || "or click to choose")}</span></label>`,
+  dropzone: (o) => `<label class="dropzone"><input type="file" multiple class="sr-only"${o.name ? ` name="${esc(o.name)}"` : ""}><span class="dz-mark" aria-hidden="true">⇪</span><b>${esc(o.title || "Drop files here")}</b><span>${esc(o.text || "or click to choose")}</span></label>`,
   tagsinput: (o) => {
     const id = uid("ti");
     const items = Array.isArray(o.items) ? o.items : list(o.items);
