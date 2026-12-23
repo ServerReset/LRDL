@@ -189,7 +189,7 @@ export const core = {
     return `<div class="stack stack-tight"><span class="field-label" id="${id}-l">${esc(o.label || "Amount")}</span><div class="stepper" data-stepper data-min="${num(o.min, 0)}" data-max="${num(o.max, 99)}" role="group" aria-labelledby="${id}-l"><button type="button" data-step="-1" aria-label="Less">−</button><output data-value aria-live="polite">${num(o.value, 1)}</output><button type="button" data-step="1" aria-label="More">+</button>${o.name ? `<input type="hidden" name="${esc(o.name)}" value="${num(o.value, 1)}" data-stepper-input>` : ""}</div></div>`;
   },
   otp: (o) => `<div class="stack stack-tight"><span class="field-label">${esc(o.label || "One-time code")}</span><div class="otp" role="group" aria-label="${esc(o.label || "One-time code")}">${Array.from({ length: num(o.length, 6, 4, 8) }, (_, i) => `<input inputmode="numeric" maxlength="1"${o.name ? ` name="${esc(o.name)}"` : ""} aria-label="Digit ${i + 1}" autocomplete="${i === 0 ? "one-time-code" : "off"}">`).join("")}</div></div>`,
-  search: (o) => `<label class="field"><span class="sr-only">${esc(o.label || "Search")}</span><input class="input" type="search" placeholder="${esc(o.placeholder || "Search…")}" aria-label="${esc(o.label || "Search")}"></label>`,
+  search: (o) => `<label class="field"><span class="sr-only">${esc(o.label || "Search")}</span><input class="input" type="search"${o.name ? ` name="${esc(o.name)}"` : " name=\"q\""}${o.value ? ` value="${esc(o.value)}"` : ""} placeholder="${esc(o.placeholder || "Search…")}" autocomplete="${esc(o.autocomplete || "search")}"${has(o, "required") ? " required" : ""} aria-label="${esc(o.label || "Search")}"></label>`,
   form: (o, body) => `<form class="${clsx(o, "block-form")}"${o.action ? ` action="${esc(o.action)}"` : ""} method="${esc(o.method || "get")}">${body || ""}</form>`,
   submit: (o) => `<button class="btn" type="submit">${esc(o.text || "Submit")}</button>`,
   "submit-row": (o) => `<div class="cluster submit-row"><button class="btn" type="submit">${esc(o.submit || "Save")}</button>${o.cancel ? `<button class="btn ghost" type="button">${esc(o.cancel)}</button>` : ""}</div>`,
@@ -209,7 +209,7 @@ export const core = {
     const v = num(o.value, 0, 0, 5);
     return `<span class="rating" role="img" aria-label="${v} of 5">${[1, 2, 3, 4, 5].map((n) => `<span${n <= v ? ' class="on"' : ""}>★</span>`).join("")}</span>`;
   },
-  date: (o) => `<label class="field"><span>${esc(o.label || "Date")}</span><input class="input" type="date"${o.name ? ` name="${esc(o.name)}"` : ""}${o.value ? ` value="${esc(o.value)}"` : ""}></label>`,
+  date: (o) => `<label class="field"><span>${esc(o.label || "Date")}</span><input class="input" type="date"${o.name ? ` name="${esc(o.name)}"` : ""}${o.value ? ` value="${esc(o.value)}"` : ""}${o.min ? ` min="${esc(o.min)}"` : ""}${o.max ? ` max="${esc(o.max)}"` : ""} autocomplete="${esc(o.autocomplete || "bday")}"></label>`,
   copy: (o) => `<div class="input-row"><input class="input" readonly value="${esc(o.value || "")}" aria-label="${esc(o.label || "Value")}"><button class="btn" type="button" data-copy="${esc(o.value || "")}">${esc(o.text || "Copy")}</button></div>`,
   copyfield: (o) => `<div class="field"><span>${esc(o.label || "Value")}</span><div class="input-row"><input class="input" readonly value="${esc(o.value || "")}" aria-label="${esc(o.label || "Value")}"><button class="btn ghost" type="button" data-copy="${esc(o.value || "")}">Copy</button></div></div>`,
 

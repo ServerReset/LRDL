@@ -484,7 +484,8 @@ function wireCopy(root) {
       copyText(b.dataset.copy || "");
       const old = b.textContent;
       b.textContent = "Copied";
-      setTimeout(() => { b.textContent = old; }, 1400);
+      clearTimeout(b.__cpTimer);
+      b.__cpTimer = setTimeout(() => { b.textContent = old; }, 1400);
     });
   });
 }

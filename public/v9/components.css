@@ -265,6 +265,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .input-group .addon { display: grid; place-items: center; padding: 0 12px; background: var(--tint); font-size: 14px; color: var(--ink-soft); border-right: 2px solid var(--hairline); }
 .input-group .addon:last-child { border-right: 0; border-left: 2px solid var(--hairline); }
 .input-group input { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; min-height: 44px; }
+.input-group:focus-within { box-shadow: var(--focus-ring); border-color: var(--rust); }
 
 .check-row, .switch-row, .radio-row {
   display: flex; align-items: center; gap: 12px;
@@ -372,7 +373,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
   padding: var(--s6) var(--s4); background: var(--white); cursor: pointer;
   transition: background 0.2s var(--ease);
 }
-.dropzone:hover, .dropzone.is-over { background: var(--tint-sun); }
+.dropzone:hover, .dropzone.is-over, .dropzone:focus-within { background: var(--tint-sun); box-shadow: var(--focus-ring); }
 .dropzone .dz-mark { font-size: 30px; line-height: 1; }
 .dropzone b { font-size: 16px; }
 .dropzone span { font-size: 14px; color: var(--muted); }
@@ -706,7 +707,8 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .fv-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fv-size { margin-inline-start: auto; color: var(--muted); white-space: nowrap; }
 .fv-body { padding: var(--s4); }
-.fv-code { margin: 0; font: 13px/1.6 var(--mono); overflow: auto; }
+.fv-code { margin: 0; font: 13px/1.6 var(--mono); overflow: auto; outline: 2px solid transparent; }
+.fv-code:focus-visible { outline: 3px solid var(--rust); outline-offset: -2px; }
 .fv-empty { margin: 0; color: var(--muted); }
 .zoom { margin: 0; }
 .zoom-stage { position: relative; overflow: hidden; border: var(--line-3) solid var(--ink); border-radius: var(--r4); cursor: zoom-in; }
