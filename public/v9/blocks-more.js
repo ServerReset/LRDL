@@ -11,13 +11,13 @@ export const more = {
   },
   datagrid: (o) => {
     const head = list(o.head);
-    return `<div class="dg" data-datagrid><div class="table-wrap"><table class="table"><thead><tr>${head.map((h, i) => `<th scope="col"><button class="dg-sort" type="button" data-col="${i}">${esc(h)} <span aria-hidden="true">↕</span></button></th>`).join("")}</tr></thead><tbody>${pairs(o.rows).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    return `<div class="dg" data-datagrid><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(o.label || o.caption || "Data table")}"><table class="table"${o.label || o.caption ? ` aria-label="${esc(o.label || o.caption)}"` : ""}><thead><tr>${head.map((h, i) => `<th scope="col"><button class="dg-sort" type="button" data-col="${i}">${esc(h)} <span aria-hidden="true">↕</span></button></th>`).join("")}</tr></thead><tbody>${pairs(o.rows).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
   },
   kv: (o) => `<dl class="kv">${pairs(o.items).map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d || "")}</dd></div>`).join("")}</dl>`,
-  stat: (o) => `<div class="stat"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><b${has(o, "count") ? ` data-count="${num(o.value)}"` : ""}>${esc(o.value || "")}</b><span>${esc(o.label || "")}</span></div>`,
+  stat: (o) => `<div class="stat"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><b${has(o, "count") && /^\d+$/.test(o.value || "") ? ` data-count="${Number(o.value)}"` : ""}>${esc(o.value || "")}</b><span>${esc(o.label || "")}</span></div>`,
   stats: (o) => `<div class="stats">${pairs(o.items).map(([v, l], i) => `<div class="stat"${["", "sun", "mint", "sky"][i % 4] ? ` data-tone="${["", "sun", "mint", "sky"][i % 4]}"` : ""}><b>${esc(v)}</b><span>${esc(l || "")}</span></div>`).join("")}</div>`,
   statband: (o) => `<div class="statband">${pairs(o.items).map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l || "")}</span></div>`).join("")}</div>`,
-  bignum: (o) => `<div class="bignum"><b${has(o, "count") ? ` data-count="${num(o.value)}"` : ""}>${esc(o.value || "")}</b><span>${esc(o.label || "")}</span></div>`,
+  bignum: (o) => `<div class="bignum"><b${has(o, "count") && /^\d+(\.\d+)?$/.test(o.value || "") ? ` data-count="${Number(o.value)}"` : ""}>${esc(o.value || "")}</b><span>${esc(o.label || "")}</span></div>`,
   kpi: (o) => `<div class="kpi"><small>${esc(o.label || "")}</small><b>${esc(o.value || "")}</b>${o.note ? `<span>${esc(o.note)}</span>` : ""}</div>`,
   metric: (o) => `<div class="metric"><small>${esc(o.label || "")}</small><b>${esc(o.value || "")}</b>${o.delta ? `<span class="delta" data-dir="${esc(o.dir || "up")}">${o.dir === "down" ? "↓" : "↑"} ${esc(o.delta)}</span>` : ""}</div>`,
   metrics: (o, body) => `<div class="metrics">${body || pairs(o.items).map(([v, l]) => `<div class="metric"><b>${esc(v)}</b><small>${esc(l || "")}</small></div>`).join("")}</div>`,
@@ -119,7 +119,11 @@ export const more = {
   chart: (o) => more.spark(o),
 
   /* ── media ──────────────────────────────────────────────────────────── */
-  image: (o) => `<figure class="image">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy" style="--ar:${esc(o.ratio || "auto")}">` : `<span class="image-frame" style="--ar:${esc(o.ratio || "4 / 3")};--tint:${esc(o.tint || "var(--mint)")}" aria-hidden="true">${esc(o.mark || "✦")}</span>`}${o.caption ? `<figcaption>${esc(o.caption)}</figcaption>` : ""}</figure>`,
+  image: (o) => {
+    const ratio = /^[\d.\s/]+$/.test(o.ratio || "") ? o.ratio : "auto";
+    const tint = String(o.tint || "var(--mint)").replace(/[;}<>]/g, "");
+    return `<figure class="image">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy" style="--ar:${ratio}">` : `<span class="image-frame" style="--ar:${ratio === "auto" ? "4 / 3" : ratio};--tint:${esc(tint)}" aria-hidden="true">${esc(o.mark || "✦")}</span>`}${o.caption ? `<figcaption>${esc(o.caption)}</figcaption>` : ""}</figure>`;
+  },
   picture: (o) => more.image(o),
   figure: (o) => more.image({ ...o, tint: o.tint || "var(--sky)" }),
   video: (o) => `<figure class="block-media"><video class="bm-video" controls playsinline preload="metadata"${o.poster ? ` poster="${esc(o.poster)}"` : ""} src="${esc(o.src || "")}"${o.caption ? ` aria-label="${esc(o.caption)}"` : ""}></video>${o.caption ? `<figcaption>${esc(o.caption)}</figcaption>` : ""}</figure>`,
@@ -205,7 +209,10 @@ export const more = {
   crumbs: (o) => `<nav aria-label="Breadcrumb"><ol class="crumbs">${list(o.items).map((x, i, all) => i === all.length - 1 ? `<li><span aria-current="page">${esc(x)}</span></li>` : `<li><a href="#">${esc(x)}</a><i aria-hidden="true">/</i></li>`).join("")}</ol></nav>`,
   pager: (o) => {
     const pages = num(o.pages, 5, 1, 20), page = num(o.page, 1, 1, pages);
-    return `<nav class="pager" aria-label="${esc(o.label || "Pages")}"><a href="#"${page === 1 ? ' aria-disabled="true"' : ""} aria-label="Previous page">‹</a>${Array.from({ length: pages }, (_, i) => i + 1).map((n) => `<a href="#"${n === page ? ' aria-current="page"' : ""} aria-label="Page ${n}">${n}</a>`).join("")}<a href="#"${page === pages ? ' aria-disabled="true"' : ""} aria-label="Next page">›</a></nav>`;
+    const arrow = (dir, label, dead) => dead
+      ? `<span class="pager-arrow" aria-disabled="true" aria-label="${label}">${dir}</span>`
+      : `<a class="pager-arrow" href="#" aria-label="${label}">${dir}</a>`;
+    return `<nav class="pager" aria-label="${esc(o.label || "Pages")}">${arrow("‹", "Previous page", page === 1)}${Array.from({ length: pages }, (_, i) => i + 1).map((n) => `<a href="#"${n === page ? ' aria-current="page"' : ""} aria-label="Page ${n}">${n}</a>`).join("")}${arrow("›", "Next page", page === pages)}</nav>`;
   },
   tabbar: (o) => `<nav class="tabbar" aria-label="${esc(o.label || "Views")}">${pairs(o.items).map(([l, h], i) => `<a href="${esc(h || "#")}"${i === num(o.current, 0) ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`,
   logo: (o) => `<a class="logo" href="${esc(o.href || "#top")}"><span class="logo-mark" aria-hidden="true">${esc(o.mark || "◆")}</span>${esc(o.text || "LRDL")}</a>`,
@@ -213,22 +220,22 @@ export const more = {
   "footer-cols": (o) => `<footer class="footer-cols">${pairs(o.items).map(([t, l]) => `<div><b>${esc(t)}</b>${String(l || "").split(",").filter(Boolean).map((x) => `<a href="#">${esc(x)}</a>`).join("")}</div>`).join("")}</footer>`,
 
   /* ── patterns ───────────────────────────────────────────────────────── */
-  post: (o) => `<article class="post-card">${o.kicker ? `<span class="kicker">${esc(o.kicker)}</span>` : ""}<h3 class="h3">${esc(o.title || "")}</h3><p>${esc(o.text || "")}</p><small>${esc(o.meta || "")}</small></article>`,
+  post: (o) => `<article class="post-card">${o.kicker ? `<span class="kicker">${esc(o.kicker)}</span>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.meta ? `<small>${esc(o.meta)}</small>` : ""}</article>`,
   pricing: (o) => `<div class="pricing${has(o, "featured") ? " is-featured" : ""}"><b>${esc(o.title || "Plan")}</b><div class="price">${esc(o.price || "")}<small>${esc(o.per || "")}</small></div><ul>${list(o.features).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${o.action ? `<a class="btn" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : ""}</div>`,
   profile: (o) => `<div class="profile"><span class="avatar lg" aria-hidden="true" style="--av:${esc(o.color || "var(--sky)")}">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${esc(o.name || "")}</b><span>${esc(o.role || "")}</span></div></div>`,
-  testimonial: (o) => `<figure class="testimonial"><blockquote>${esc(o.text || "")}</blockquote><figcaption>— ${esc(o.cite || "")}</figcaption></figure>`,
+  testimonial: (o) => `<figure class="testimonial"><blockquote>${esc(o.text || "")}</blockquote>${o.cite ? `<figcaption>— ${esc(o.cite)}</figcaption>` : ""}</figure>`,
   team: (o) => `<div class="team">${pairs(o.items).map(([n, r]) => `<div class="member"><span class="avatar" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span><b>${esc(n)}</b>${r ? `<span>${esc(r)}</span>` : ""}</div>`).join("")}</div>`,
   contact: (o) => `<div class="contact">${pairs(o.items).map(([k, v]) => `<div class="contact-row"><b>${esc(k)}</b><span>${esc(v || "")}</span></div>`).join("")}</div>`,
   newsletter: (o) => {
     const id = uid("nl");
     return `<div class="newsletter"><h3 class="h3">${esc(o.title || "Stay posted")}</h3><p>${esc(o.text || "")}</p><div class="nl-row"><label class="sr-only" for="${id}">${esc(o.label || "Email")}</label><input class="input" type="email" id="${id}" placeholder="${esc(o.placeholder || "you@example.com")}"><button class="btn" type="button">${esc(o.button || "Subscribe")}</button></div></div>`;
   },
-  cta: (o, body) => `<div class="block-cta"><div>${o.title ? `<b class="h2">${esc(o.title)}</b>` : ""}${o.text ? `<p class="lead">${esc(o.text)}</p>` : ""}</div>${body || (o.action ? `<a class="btn" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : "")}</div>`,
+  cta: (o, body) => `<div class="block-cta"><div>${o.title ? `<h2 class="h2">${esc(o.title)}</h2>` : ""}${o.text ? `<p class="lead">${esc(o.text)}</p>` : ""}</div>${body || (o.action ? `<a class="btn" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : "")}</div>`,
   feature: (o) => `<div class="feature"><span class="feature-ico" aria-hidden="true">${esc(o.icon || "✦")}</span><b>${esc(o.title || "")}</b>${o.text ? `<p>${esc(o.text)}</p>` : ""}</div>`,
   event: (o) => `<div class="event"><span class="event-date"><b>${esc(o.day || "14")}</b><small>${esc(o.month || "DEC")}</small></span><div class="event-body"><b>${esc(o.title || "")}</b>${o.text ? `<p>${esc(o.text)}</p>` : ""}</div></div>`,
-  comments: (o) => `<div class="comments">${pairs(o.items).map(([n, t]) => `<div class="comment"><span class="avatar" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span><div class="comment-body"><b>${esc(n)}</b><p>${esc(t)}</p></div></div>`).join("")}</div>`,
+  comments: (o) => `<ol class="comments" role="list">${pairs(o.items).map(([n, t]) => `<li class="comment"><span class="avatar" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span><div class="comment-body"><b>${esc(n)}</b><p>${esc(t)}</p></div></li>`).join("")}</ol>`,
   chat: (o) => `<div class="chat">${pairs(o.items).map(([who, msg]) => `<div class="bubble" data-who="${esc(who.toLowerCase() === "me" ? "me" : "them")}"><b>${esc(who)}</b><span>${esc(msg)}</span></div>`).join("")}</div>`,
-  "hero-media": (o) => `<header class="hero-media"><div>${o.kicker ? `<p class="eyebrow">${esc(o.kicker)}</p>` : ""}<h1 class="h1">${richTitle(o.title, o.em)}</h1>${o.lead ? `<p class="lead">${esc(o.lead)}</p>` : ""}</div><div class="hm-figure" style="--tint:${esc(o.tint || "var(--sky)")}" aria-hidden="true">${esc(o.mark || "✦")}</div></header>`,
+  "hero-media": (o) => `<header class="hero-media"><div>${o.kicker ? `<p class="eyebrow">${esc(o.kicker)}</p>` : ""}<h1 class="h1">${richTitle(o.title, o.em)}</h1>${o.lead ? `<p class="lead">${esc(o.lead)}</p>` : ""}</div><div class="hm-figure" style="--hm-tint:${esc(String(o.tint || "var(--sky)").replace(/[;}]/g, ""))}" aria-hidden="true">${esc(o.mark || "✦")}</div></header>`,
   error: (o) => `<div class="block-error"><b>${esc(o.code || "404")}</b><h2 class="h2">${esc(o.title || "Not found")}</h2><p>${esc(o.text || "")}</p>${o.href ? `<a class="btn" href="${esc(o.href)}">${esc(o.link || "Go home")}</a>` : ""}</div>`,
   marquee: (o) => {
     const words = list(o.text || "one|two|three");

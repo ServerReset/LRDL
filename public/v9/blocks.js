@@ -6,7 +6,7 @@
 import { core } from "./blocks-core.js";
 import { more } from "./blocks-more.js";
 import { extra } from "./blocks-extra.js";
-import { esc, has, list } from "./helpers.js";
+import { esc, has, list, num } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const blocks = {
@@ -22,7 +22,7 @@ const blocks = {
   sep: () => '<span class="sep" aria-hidden="true"></span>',
   separator: () => '<span class="sep" aria-hidden="true"></span>',
   end: () => '<span class="end"></span>',
-  masonry: (o, body) => `<div class="masonry"${o.cols ? ` style="--mcols:${Number(o.cols) || 3}"` : ""}>${body || ""}</div>`,
+  masonry: (o, body) => `<div class="masonry"${o.cols ? ` style="--mcols:${num(o.cols, 3, 1, 6)}"` : ""}>${body || ""}</div>`,
   sidenote: (o, body) => `<aside class="sidenote">${body || esc(o.text || "")}</aside>`,
   details: (o, body) => blocks.fold(o, body),
   skip: (o) => `<a class="skip" href="${esc(o.href || "#main")}">${esc(o.text || "Skip to content")}</a>`,
@@ -82,10 +82,10 @@ const parse = (src) => {
 
 const render = (node) => {
   if (node.name === "root") return node.children.map(render).join("");
-  const fn = blocks[node.name];
+  const fn = Object.hasOwn(blocks, node.name) ? blocks[node.name] : null;
   const kids = node.children.map(render);
   const body = kids.join("");
-  if (!fn) return `<div class="unknown" data-block="${esc(node.name)}">${body}</div>`;
+  if (typeof fn !== "function") return `<div class="unknown" data-block="${esc(node.name)}">${body}</div>`;
   return fn(node.attrs, body, kids);
 };
 
