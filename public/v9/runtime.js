@@ -151,6 +151,8 @@ function wire(root = document) {
   wireDraglists(root);
   wireContextMenus(root);
   wireDatagrids(root);
+  wireCookies(root);
+  wireTransfers(root);
   wireClocks(root);
   wireTimeagos(root);
   wireReadingTimes(root);
@@ -734,6 +736,35 @@ function wireContextMenus(root) {
       menu.style.top = `${e.clientY}px`;
       try { menu.showPopover(); } catch { /* ignore */ }
     });
+  });
+}
+
+function wireCookies(root) {
+  $$("[data-cookie]", root).forEach((box) => {
+    if (box.__ck) return; box.__ck = true;
+    $$("[data-cookie-ok],[data-cookie-no]", box).forEach((b) => b.addEventListener("click", () => {
+      const ok = b.hasAttribute("data-cookie-ok");
+      try { localStorage.setItem("lrdl-cookie", ok ? "ok" : "no"); } catch { /* ignore */ }
+      box.hidden = true;
+      toast({ text: ok ? "Cookies on." : "Cookies off.", tone: ok ? "ok" : "info" });
+    }));
+  });
+}
+
+function wireTransfers(root) {
+  $$("[data-transfer]", root).forEach((box) => {
+    if (box.__tr) return; box.__tr = true;
+    const [left, right] = $$(".transfer-list", box);
+    if (!left || !right) return;
+    const move = (from, to) => {
+      [...from.querySelectorAll("input:checked")].forEach((inp) => {
+        const label = inp.closest("label");
+        inp.checked = false;
+        to.appendChild(label);
+      });
+    };
+    $("[data-transfer-add]", box)?.addEventListener("click", () => move(left, right));
+    $("[data-transfer-remove]", box)?.addEventListener("click", () => move(right, left));
   });
 }
 

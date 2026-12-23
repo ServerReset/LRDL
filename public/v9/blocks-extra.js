@@ -138,4 +138,57 @@ export const extra = {
   notification: (o) => `<button class="bell" type="button" aria-label="${esc(o.label || "Notifications")}${o.count ? `: ${esc(o.count)} unread` : ""}"><span aria-hidden="true">🔔</span>${o.count ? `<b class="bell-count" aria-hidden="true">${esc(o.count)}</b>` : ""}</button>`,
   presence: (o) => `<div class="presence"><span class="avatar" aria-hidden="true">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${esc(o.name || "")}</b><span class="status"${o.state ? ` data-state="${esc(o.state)}"` : ""}><i aria-hidden="true"></i>${esc(o.note || "Online")}</span></div></div>`,
   price: (o) => `<div class="price-line"><b>${esc(o.value || "")}</b><small>${esc(o.per || "")}</small>${o.note ? `<span>${esc(o.note)}</span>` : ""}</div>`,
+
+  /* ── a second wave ─────────────────────────────────────────────────── */
+  chart: (o) => {
+    const kind = String(o.kind || "line").toLowerCase();
+    if (kind === "pie") return extra.pie(o);
+    if (kind === "area") return extra.area(o);
+    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
+    const hi = Math.max(1, ...vals);
+    const pts = vals.map((n, i) => `${(i / Math.max(1, vals.length - 1) * 240).toFixed(1)},${(90 - n / hi * 90).toFixed(1)}`).join(" ");
+    return `<svg class="mini-chart" viewBox="0 0 240 90" role="img" aria-label="${esc(o.label || "Chart")}"><polyline points="${pts}"/></svg>`;
+  },
+  pie: (o) => {
+    const vals = String(o.values || "3,5,4,8").split(",").map((n) => Math.max(0, Number(n) || 0));
+    const total = vals.reduce((a, b) => a + b, 0) || 1;
+    const colours = ["var(--rust)", "var(--sun)", "var(--sky)", "var(--mint)", "var(--plum)"];
+    let a0 = -Math.PI / 2;
+    const slices = vals.map((v, i) => {
+      const a1 = a0 + (v / total) * Math.PI * 2;
+      const large = a1 - a0 > Math.PI ? 1 : 0;
+      const x0 = 50 + 40 * Math.cos(a0), y0 = 50 + 40 * Math.sin(a0);
+      const x1 = 50 + 40 * Math.cos(a1), y1 = 50 + 40 * Math.sin(a1);
+      const d = `M50 50 L${x0.toFixed(2)} ${y0.toFixed(2)} A40 40 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+      a0 = a1;
+      return `<path d="${d}" fill="${colours[i % colours.length]}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    }).join("");
+    return `<figure class="pie-fig"><svg class="pie" viewBox="0 0 100 100" role="img" aria-label="${esc(o.label || "Pie chart")}">${slices}<circle cx="50" cy="50" r="17" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg>${o.label ? `<figcaption>${esc(o.label)}</figcaption>` : ""}</figure>`;
+  },
+  area: (o) => {
+    const vals = String(o.values || "3,5,4,8,6,9,7").split(",").map(Number);
+    const hi = Math.max(1, ...vals);
+    const pts = vals.map((n, i) => [i / Math.max(1, vals.length - 1) * 240, 90 - (n / hi) * 90]);
+    const line = pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+    const fill = `M0,90 ${pts.map((p) => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")} L240,90 Z`;
+    return `<svg class="mini-chart area-chart" viewBox="0 0 240 90" role="img" aria-label="${esc(o.label || "Area chart")}"><path d="${fill}"/><polyline points="${line}"/></svg>`;
+  },
+  map: (o) => `<figure class="map-fig"><div class="map" role="img" aria-label="${esc(o.label || "Map")}">${pairs(o.items).map(([n, pos]) => {
+    const [x, y] = String(pos || "50,50").split(",").map(Number);
+    return `<span class="map-pin" style="--x:${num(x, 50, 0, 100)}%;--y:${num(y, 50, 0, 100)}%"></span><span class="map-label" style="--x:${num(x, 50, 0, 100)}%;--y:${num(y, 50, 0, 100)}%">${esc(n)}</span>`;
+  }).join("")}</div>${o.caption ? `<figcaption>${esc(o.caption)}</figcaption>` : ""}</figure>`,
+  cookie: (o) => `<div class="cookie${has(o, "inline") ? " inline" : ""}" data-cookie role="${has(o, "inline") ? "region" : "dialog"}" aria-label="${esc(o.label || "Cookies")}"><b class="h3">${esc(o.title || "A biscuit?")}</b><p>${esc(o.text || "")}</p><div class="cookie-actions"><button class="btn sm" type="button" data-cookie-ok>${esc(o.accept || "Fine")}</button><button class="btn ghost sm" type="button" data-cookie-no>${esc(o.reject || "No thanks")}</button></div></div>`,
+  "logo-cloud": (o) => `<div class="logo-cloud" role="list" aria-label="${esc(o.label || "Trusted by")}">${list(o.items).map((x) => `<span role="listitem">${esc(x)}</span>`).join("")}</div>`,
+  "hover-card": (o) => {
+    const id = uid("hc");
+    return `<span class="hovercard"><button class="hovercard-trigger" type="button" aria-describedby="${id}">${esc(o.text || "Hover me")}</button><span class="hovercard-body" id="${id}" role="tooltip">${o.title ? `<b>${esc(o.title)}</b><br>` : ""}${esc(o.body || "")}</span></span>`;
+  },
+  ticket: (o) => `<div class="ticket"><div class="ticket-main"><span class="kicker">${esc(o.kicker || "Admit one")}</span><div class="h3">${esc(o.title || "")}</div><p class="meta">${esc(o.meta || "")}</p></div><div class="ticket-stub"><b>${esc(o.stub || "№ 001")}</b><small>${esc(o.stubNote || "")}</small></div></div>`,
+  invoice: (o) => `<div class="invoice"><div class="invoice-head"><div><b>${esc(o.from || "Lord Reset")}</b><p class="meta">${esc(o.fromNote || "")}</p></div><div class="right"><div class="h3">${esc(o.title || "Invoice")}</div><p class="meta">${esc(o.number || "#001")} · ${esc(o.date || "")}</p></div></div><table class="table"><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col" class="right">Amount</th></tr></thead><tbody>${pairs(o.items).map(([n, q, a]) => `<tr><td>${esc(n)}</td><td>${esc(q || "1")}</td><td class="right">${esc(a || "")}</td></tr>`).join("")}</tbody></table><div class="invoice-total"><span>Total</span><span>${esc(o.total || "")}</span></div></div>`,
+  transfer: (o) => `<div class="transfer" data-transfer><div class="transfer-list" role="group" aria-label="${esc(o.leftLabel || "Available")}">${list(o.items).map((x) => `<label><input type="checkbox" value="${esc(x)}"><span>${esc(x)}</span></label>`).join("")}</div><div class="transfer-mid"><button type="button" data-transfer-add aria-label="Move right">→</button><button type="button" data-transfer-remove aria-label="Move left">←</button></div><div class="transfer-list" role="group" aria-label="${esc(o.rightLabel || "Chosen")}"></div></div>`,
+  daterange: (o) => `<div class="daterange"><label class="field"><span>${esc(o.from || "From")}</span><input class="input" type="date" name="${esc(o.name || "from")}"></label><label class="field"><span>${esc(o.to || "To")}</span><input class="input" type="date" name="${esc((o.name || "from") + "-to")}"></label></div>`,
+  ticker: (o) => {
+    const items = pairs(o.items).map(([k, v]) => `<span class="ticker-item"><b>${esc(k)}</b> ${esc(v || "")}</span>`).join("");
+    return `<div class="ticker" aria-label="${esc(o.label || "Ticker")}"><div class="ticker-track">${items}${items}</div></div>`;
+  },
 };

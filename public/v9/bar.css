@@ -94,7 +94,7 @@
 }
 .bar-card[data-edge="top"] { top: calc(70px + var(--safe-top)); --from: -10px; }
 .bar-card[data-edge="bottom"] { bottom: calc(70px + var(--safe-bottom)); --from: 10px; }
-.bar-card.is-open { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0) scale(1); }
+.bar-card.is-open { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0) scale(1); transition: opacity 0.22s var(--ease), transform 0.32s var(--spring); }
 .bar-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 2px 4px var(--s3); }
 .bar-card-head b { font-family: var(--serif); font-size: 22px; }
 .bar-close { border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink); width: 34px; height: 34px; border-radius: 50%; }
@@ -151,7 +151,7 @@ body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(72px + var(--safe-bott
     visibility: hidden;
     transition: transform 0.34s var(--spring), opacity 0.24s var(--ease), visibility 0.24s;
   }
-  .bar-card[data-edge].is-open { transform: none; opacity: 1; visibility: visible; }
+  .bar-card[data-edge].is-open { transform: none; opacity: 1; visibility: visible; transition: transform 0.34s var(--spring), opacity 0.24s var(--ease); }
 
   /* the page makes room; the bar centres in what is left */
   body.bar-card-open { padding-right: calc(var(--card-w) + 24px); }
