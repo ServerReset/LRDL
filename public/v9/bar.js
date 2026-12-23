@@ -25,7 +25,6 @@ class LrdlBar extends HTMLElement {
     this.__init = true;
     this._build();
     this._place(this._savedEdge(), false);
-    this._spy();
     this._fit();
     document.fonts?.ready?.then(() => this._fit());
 
@@ -270,13 +269,14 @@ class LrdlBar extends HTMLElement {
   close(returnFocus = true) {
     if (!this._openCard) return;
     const card = this._openCard;
+    const opener = this._openBtn;
     card.classList.remove("is-open");
     setTimeout(() => { if (!card.classList.contains("is-open")) card.hidden = true; }, 240);
-    this._openBtn?.setAttribute("aria-expanded", "false");
+    opener?.setAttribute("aria-expanded", "false");
     this._scrim.classList.remove("is-open");
     document.body.classList.remove("bar-card-open");
     this._release?.();
-    if (!returnFocus) { /* the next card takes focus itself */ }
+    if (returnFocus && opener) opener.focus();
     this._openCard = null;
     this._openBtn = null;
     this._fit();
