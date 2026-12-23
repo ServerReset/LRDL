@@ -210,7 +210,7 @@ class LrdlBar extends HTMLElement {
   _savedEdge() {
     const saved = (() => { try { return localStorage.getItem("v9-bar-edge"); } catch { return null; } })();
     if (saved === "top" || saved === "bottom") return saved;
-    return innerWidth >= 1025 ? "top" : "bottom";
+    return innerWidth >= 1024 ? "top" : "bottom";
   }
 
   _place(edge, save) {

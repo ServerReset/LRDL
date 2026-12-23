@@ -1226,6 +1226,7 @@ function wirePdf(root) {
     zin?.addEventListener("click", () => { zoom = Math.min(3, zoom + 0.25); draw(); });
     zout?.addEventListener("click", () => { zoom = Math.max(0.5, zoom - 0.25); draw(); });
     syncControls();
+    if ("ResizeObserver" in window) new ResizeObserver(() => { if (doc) draw(); }).observe(stage);
     whenNear(stage, () => {
       const watchdog = setTimeout(() => { if (!doc) fail("The PDF is taking too long. Reload the page to try again."); }, 15000);
       loadPdf().then((lib) => lib.getDocument({ url: box.dataset.src, useSystemFonts: true }).promise)
@@ -1280,6 +1281,8 @@ function wireModels(root) {
     if (!stage || !canvas) return;
     if (!src) { if (note) note.textContent = "No model file."; return; }
     whenNear(stage, () => {
+      let done = false;
+      const watchdog = setTimeout(() => { if (!done && note) { note.hidden = false; note.textContent = "The model is taking too long. Try again later."; } }, 15000);
       Promise.all([loadThree(), fetch(src).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })])
         .then(([THREE, buf]) => {
           const pos = parseSTL(buf);
@@ -1371,9 +1374,14 @@ function wireModels(root) {
             rx = 0.35; ry = 0.7; cam.position.copy(home); cam.lookAt(0, 0, 0); draw();
           });
           if (note) note.hidden = true;
+          done = true;
+          clearTimeout(watchdog);
+          fig.__renderer = renderer;
           draw();
         })
         .catch(() => {
+          done = true;
+          clearTimeout(watchdog);
           if (note) {
             note.hidden = false;
             note.textContent = "This model could not be opened.";
@@ -1406,6 +1414,8 @@ function wireLotties(root) {
     box.__lot = true;
     box.setAttribute("aria-busy", "true");
     whenNear(box, () => {
+      let done = false;
+      const watchdog = setTimeout(() => { if (!done) box.setAttribute("aria-label", `${box.getAttribute("aria-label") || "Animation"} (still loading)`); }, 15000);
       Promise.all([loadLottie(), fetch(box.dataset.src).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })])
         .then(([lottie, data]) => {
           const still = reduced();
@@ -1414,8 +1424,12 @@ function wireLotties(root) {
           if (still) anim.addEventListener("DOMLoaded", () => anim.goToAndStop(0, true));
           box.classList.add("is-ready");
           box.setAttribute("aria-busy", "false");
+          done = true;
+          clearTimeout(watchdog);
         })
         .catch(() => {
+          done = true;
+          clearTimeout(watchdog);
           box.classList.add("is-error");
           box.setAttribute("aria-busy", "false");
           box.setAttribute("aria-label", `${box.getAttribute("aria-label") || "Animation"} (could not load)`);
@@ -1424,6 +1438,11 @@ function wireLotties(root) {
     });
   });
 }
+
+addEventListener("pagehide", () => {
+  $$("[data-lottie]").forEach((b) => b.__anim?.destroy?.());
+  $$("[data-model]").forEach((f) => f.__renderer?.dispose?.());
+});
 
 /* ── the public runtime ────────────────────────────────────────────── */
 const DS = {
