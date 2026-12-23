@@ -789,7 +789,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .drawer-list a { display: block; padding: 11px 14px; border-radius: var(--r1); text-decoration: none; font-weight: 600; font-size: 14.5px; }
 .drawer-list a:hover { background: var(--sun); }
 
-.tabs { display: grid; gap: var(--s4); }
+.tabs { display: grid; gap: var(--s4); min-width: 0; }
 .tablist { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: var(--line) solid var(--ink); }
 .tab {
   border: 0; border-bottom: 4px solid transparent; background: transparent;
