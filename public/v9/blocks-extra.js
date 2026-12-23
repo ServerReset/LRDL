@@ -28,12 +28,12 @@ export const extra = {
 
   /* ── compare, kanban, resizer ──────────────────────────────────────── */
   compare: (o) => `<div class="compare" data-compare style="--ar:${esc(o.ratio || "16 / 9")}"><img class="cmp-before" src="${esc(o.before || "")}" alt="${esc(o.beforeAlt || "Before")}" loading="lazy"><img class="cmp-after" src="${esc(o.after || "")}" alt="${esc(o.afterAlt || "After")}" loading="lazy"><span class="cmp-handle" aria-hidden="true"></span><input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${esc(o.label || "Compare before and after")}"></div>`,
-  kanban: (o) => `<div class="kanban">${String(o.items || "").split(";").filter(Boolean).map((col) => {
+  kanban: (o) => `<div class="kanban" tabindex="0" role="region" aria-label="${esc(o.label || "Board")}">${String(o.items || "").split(";").filter(Boolean).map((col) => {
     const bits = col.split(">").map((x) => x.trim()).filter(Boolean);
     const title = bits.shift() || "Column";
     return `<section class="kb-col" aria-label="${esc(title)}"><header class="kb-head"><span class="kb-title">${esc(title)}</span><span class="kb-count">${bits.length}</span></header>${bits.map((c) => `<div class="kb-card">${esc(c)}</div>`).join("")}</section>`;
   }).join("")}</div>`,
-  resizer: (o, body, kids = []) => `<div class="resizer" data-resizer><div class="rs-pane">${kids[0] || esc(o.a || "The left pane")}</div><div class="rs-handle" role="separator" aria-orientation="vertical" aria-label="${esc(o.label || "Resize")}" tabindex="0"></div><div class="rs-pane">${kids[1] || esc(o.b || "The right pane")}</div></div>`,
+  resizer: (o, body, kids = []) => `<div class="resizer" data-resizer><div class="rs-pane">${kids[0] || esc(o.a || "The left pane")}</div><div class="rs-handle" role="separator" aria-orientation="vertical" aria-label="${esc(o.label || "Resize")}" aria-valuemin="15" aria-valuemax="85" aria-valuenow="50" tabindex="0"></div><div class="rs-pane">${kids[1] || esc(o.b || "The right pane")}</div></div>`,
 
   /* ── status ────────────────────────────────────────────────────────── */
   integration: (o) => `<div class="integration"${o.state ? ` data-state="${esc(o.state)}"` : ""}><span class="int-ico" aria-hidden="true">${esc(o.icon || "◆")}</span><span class="int-text"><b>${esc(o.name || "")}</b>${o.note ? `<small>${esc(o.note)}</small>` : ""}</span>${o.value ? `<span class="int-val">${esc(o.value)}</span>` : ""}${o.href ? `<a class="int-link" href="${esc(o.href)}">${esc(o.action || "Open")}</a>` : ""}</div>`,
@@ -44,7 +44,7 @@ export const extra = {
   }).join("")}</div>`,
 
   /* ── navigation ───────────────────────────────────────────────────── */
-  nav: (o) => `<nav aria-label="${esc(o.label || "Sections")}"><ul class="nav-list">${pairs(o.items).map(([l, h]) => l === "-" ? `<li class="nav-sep" role="presentation"></li>` : `<li><a href="${esc(h || "#")}"${o.current === l ? ' aria-current="page"' : ""}>${esc(l)}</a></li>`).join("")}</ul></nav>`,
+  nav: (o) => `<nav aria-label="${esc(o.label || "Sections")}"><ul class="nav-list">${pairs(o.items).map(([l, h]) => l === "-" ? `<li class="nav-sep" aria-hidden="true"></li>` : `<li><a href="${esc(h || "#")}"${o.current === l ? ' aria-current="page"' : ""}>${esc(l)}</a></li>`).join("")}</ul></nav>`,
   spy: (o) => `<nav class="spy" aria-label="${esc(o.label || "On this page")}" data-spy>${pairs(o.items).map(([l, h]) => `<a href="${esc(h || "#")}" data-spy-target="${esc((h || "").replace(/^#/, ""))}">${esc(l)}</a>`).join("")}</nav>`,
   scrollprogress: (o) => `<div class="scrollprogress" data-scrollprogress role="progressbar" aria-label="${esc(o.label || "Page progress")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>`,
   backtotop: (o) => `<button class="backtotop" type="button" data-backtotop aria-label="${esc(o.label || "Back to top")}">↑</button>`,
@@ -60,7 +60,7 @@ export const extra = {
 
   /* ── decorative layout ───────────────────────────────────────────── */
   parallax: (o, body) => `<div class="parallax" data-parallax style="--h:${esc(o.height || "220px")}"><div class="pl-layer" data-speed="0.35" aria-hidden="true">${esc(o.back || "✦ ✦ ✦")}</div><div class="pl-layer pl-front" data-speed="-0.2">${body || esc(o.text || "Parallax")}</div></div>`,
-  shelf: (o, body) => `<div class="shelf">${body || ""}</div>`,
+  shelf: (o, body) => `<div class="shelf" tabindex="0" role="region" aria-label="${esc(o.label || "Shelf")}">${body || ""}</div>`,
   mask: (o) => `<div class="mask${has(o, "circle") ? " circle" : ""}"><img src="${esc(o.src || "")}" alt="${esc(o.alt || "")}" loading="lazy"></div>`,
   imposter: (o, body) => `<div class="imposter" style="--min:${esc(o.min || "60vh")}">${body || ""}</div>`,
   container: (o, body) => `<div class="center" style="--max:${esc(o.width || "1120px")}">${body || ""}</div>`,
@@ -116,7 +116,7 @@ export const extra = {
   msg: (o) => `<div class="msg"><span class="avatar sm" aria-hidden="true">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div class="msg-body"><b>${esc(o.name || "")}</b><p>${esc(o.text || "")}</p></div></div>`,
   comment: (o) => `<div class="comment"><span class="avatar" aria-hidden="true">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div class="comment-body"><b>${esc(o.name || "")}</b><p>${esc(o.text || "")}</p></div></div>`,
   chip: (o) => `<span class="chip">${esc(o.text || "Chip")}</span>`,
-  tab: (o) => `<button class="tab" type="button" role="tab" aria-selected="${has(o, "active")}">${esc(o.title || o.text || "Tab")}</button>`,
+  tab: (o) => `<div class="tablist" role="tablist" aria-label="${esc(o.label || "Tabs")}"><button class="tab" type="button" role="tab" aria-selected="${has(o, "active")}">${esc(o.title || o.text || "Tab")}</button></div>`,
   tabpanel: (o, body) => `<div class="tabpanel" role="tabpanel" aria-label="${esc(o.label || "")}">${body || esc(o.text || "")}</div>`,
   theme: (o, body) => `<div data-theme="${esc(o.name || "dark")}"${o.palette ? ` data-palette="${esc(o.palette)}"` : ""}>${body || ""}</div>`,
   "rating-summary": (o) => {

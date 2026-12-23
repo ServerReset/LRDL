@@ -155,7 +155,7 @@ function wire(root = document) {
   wireEditors(root);
   wireColorpicks(root);
   wireLikes(root);
-  wirePlayers(root);
+  wireMediaPlayers(root);
   wirePdf(root);
   wireModels(root);
   wireLotties(root);
@@ -845,6 +845,7 @@ function wireResizers(root) {
       const r = box.getBoundingClientRect();
       const pct = Math.max(15, Math.min(85, ((x - r.left) / r.width) * 100));
       box.style.gridTemplateColumns = `${pct}fr 12px ${100 - pct}fr`;
+      handle.setAttribute("aria-valuenow", String(Math.round(pct)));
     };
     handle.addEventListener("pointerdown", (e) => {
       dragging = true;
@@ -863,6 +864,7 @@ function wireResizers(root) {
       if (!total) return;
       const pct = Math.max(15, Math.min(85, ((cols[0] + (e.key === "ArrowRight" ? 10 : -10)) / total) * 100));
       box.style.gridTemplateColumns = `${pct}fr 12px ${100 - pct}fr`;
+      handle.setAttribute("aria-valuenow", String(Math.round(pct)));
     });
   });
 }
@@ -917,7 +919,7 @@ function wireLikes(root) {
   });
 }
 
-function wirePlayers(root) {
+function wireMediaPlayers(root) {
   $$("[data-player]", root).forEach((box) => {
     if (box.__pl) return; box.__pl = true;
     const main = $("[data-player-main]", box);

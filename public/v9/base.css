@@ -16,6 +16,8 @@ body {
   overflow-x: hidden;
   min-height: 100dvh;
 }
+/* a scope that changes the palette must re-resolve inherited text too */
+[data-theme], [data-palette] { color: var(--ink); }
 img, svg, video, canvas { max-width: 100%; display: block; }
 img { height: auto; }
 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }

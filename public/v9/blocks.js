@@ -41,7 +41,7 @@ const aliases = {
   bottombar: "brandbar", box: "panel", button: "btn", codetabs: "code-tabs",
   commandlist: "command", contextmenu: "ctxmenu", dl: "kv", errorpage: "error",
   filter: "filterbar", flipcard: "flip", heat: "heatmap", inlineedit: "inline-edit",
-  input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner",
+  input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner", modal: "dialog",
   pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
   sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
   "theme-toggle": "theme-switch", themeswitch: "theme-switch", toolsep: "sep",
