@@ -44,7 +44,7 @@ const aliases = {
   input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner", media: "figure", modal: "dialog",
   pad: "spacer", pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
   "range-input": "range", sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
-  "theme-toggle": "theme-switch", themeswitch: "theme-switch", toolsep: "sep",
+  "theme-toggle": "theme-switch", themeswitch: "theme-switch", toggle: "switch", toolsep: "sep",
 };
 for (const [from, to] of Object.entries(aliases)) {
   if (!blocks[from]) blocks[from] = (...args) => blocks[to](...args);
