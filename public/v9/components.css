@@ -292,6 +292,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .segmented.cards label { flex: 1 1 160px; }
 .segmented.cards span { display: block; border: var(--line-3) solid var(--ink); border-radius: var(--r4); padding: var(--s4); background: var(--white); }
 .segmented.cards input:checked + span { background: var(--sun); color: var(--ink); box-shadow: var(--shadow-s); }
+.segmented.cards input:focus-visible + span { outline: 3px solid var(--rust); outline-offset: 2px; }
 
 /* select: a real pop-up, never the native menu */
 .select { position: relative; }
