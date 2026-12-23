@@ -41,7 +41,7 @@ class LrdlBar extends HTMLElement {
     });
     this._obs.observe(main, { childList: true, subtree: true });
     document.addEventListener("click", (e) => {
-      if (!this.contains(e.target) && !this._cards.some((c) => c.contains(e.target))) this.close(false);
+      if (!this.contains(e.target) && !this._cards.some((c) => c.contains(e.target))) this.close(true);
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this._openCard) { e.preventDefault(); this.close(); }
