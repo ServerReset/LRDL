@@ -153,7 +153,7 @@ export const core = {
   },
   slider: (o) => {
     const id = uid("sl");
-    const min = num(o.min, 0), max = num(o.max, 100);
+    const min = num(o.min, 0); const max = Math.max(min, num(o.max, 100));
     const v = num(o.value, 50, min, max);
     return `<div class="slider-field"><div class="slider-head"><label for="${id}">${esc(o.label || "Value")}</label><output for="${id}" data-slider-out>${v}</output></div>`
       + `<input class="slider" id="${id}" type="range" min="${min}" max="${max}" value="${v}"${o.name ? ` name="${esc(o.name)}"` : ""}>`
@@ -161,7 +161,7 @@ export const core = {
   },
   range: (o) => {
     const id = uid("rg");
-    const min = num(o.min, 0), max = num(o.max, 100);
+    const min = num(o.min, 0); const max = Math.max(min, num(o.max, 100));
     const lo = num(o.low, 20, min, max), hi = num(o.high, 70, lo, max);
     const p = (x) => (((x - min) / Math.max(1, max - min)) * 100).toFixed(1);
     return `<div class="slider-field" role="group" aria-labelledby="${id}-l"><div class="slider-head"><span id="${id}-l">${esc(o.label || "Range")}</span><output data-range-out>${lo} - ${hi}</output></div>`
