@@ -144,6 +144,22 @@ function wire(root = document) {
   wireOtp(root);
   wireDraglists(root);
   wireContextMenus(root);
+  wireClocks(root);
+  wireTimeagos(root);
+  wireReadingTimes(root);
+  wireScrollProgress(root);
+  wireSpies(root);
+  wireParallax(root);
+  wireResizers(root);
+  wireCompares(root);
+  wireEditors(root);
+  wireColorpicks(root);
+  wireLikes(root);
+  wirePlayers(root);
+  wirePdf(root);
+  wireModels(root);
+  wireLotties(root);
+  wireActions(root);
 
   $$("[data-theme-set]", root).forEach((b) => {
     const box = b.closest(".themeswitch");
@@ -710,6 +726,465 @@ function wireContextMenus(root) {
       menu.style.left = `${e.clientX}px`;
       menu.style.top = `${e.clientY}px`;
       try { menu.showPopover(); } catch { /* ignore */ }
+    });
+  });
+}
+
+/* ── the rest of the runtime ────────────────────────────────────────── */
+const whenNear = (el, fn) => {
+  if (!("IntersectionObserver" in window)) { fn(); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.disconnect(); fn();
+  }), { rootMargin: "240px" });
+  io.observe(el);
+};
+
+function wireClocks(root) {
+  $$("[data-clock]", root).forEach((el) => {
+    if (el.__clk) return; el.__clk = true;
+    const draw = () => {
+      const d = new Date();
+      const f = el.dataset.format || "time";
+      el.textContent = f === "date" ? d.toLocaleDateString() : f === "both" ? d.toLocaleString() : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      el.setAttribute("datetime", d.toISOString());
+    };
+    draw(); setInterval(draw, 20000);
+  });
+}
+
+function wireTimeagos(root) {
+  const ago = (t) => {
+    const s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 45) return "just now";
+    if (s < 90) return "a minute ago";
+    if (s < 3600) return `${Math.round(s / 60)} minutes ago`;
+    if (s < 7200) return "an hour ago";
+    if (s < 86400) return `${Math.round(s / 3600)} hours ago`;
+    if (s < 172800) return "yesterday";
+    if (s < 2592000) return `${Math.round(s / 86400)} days ago`;
+    if (s < 31536000) return `${Math.round(s / 2592000)} months ago`;
+    return `${Math.round(s / 31536000)} years ago`;
+  };
+  $$("[data-timeago]", root).forEach((el) => {
+    if (el.__tag) return; el.__tag = true;
+    const at = el.dataset.epoch ? Number(el.dataset.epoch) * 1000 : Date.parse(el.dataset.at || "");
+    if (!isFinite(at)) return;
+    el.setAttribute("datetime", new Date(at).toISOString());
+    const draw = () => { el.textContent = ago(at); };
+    draw(); setInterval(draw, 60000);
+  });
+}
+
+function wireReadingTimes(root) {
+  $$("[data-readingtime]", root).forEach((el) => {
+    if (el.__rt) return; el.__rt = true;
+    const target = el.dataset.target ? $(el.dataset.target) : null;
+    const text = (target ? target.textContent : el.dataset.text) || "";
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    if (!words) return;
+    const mins = Math.max(1, Math.round(words / Number(el.dataset.wpm || 220)));
+    el.textContent = `${mins} min read`;
+  });
+}
+
+function wireScrollProgress(root) {
+  $$("[data-scrollprogress]", root).forEach((el) => {
+    if (el.__spg) return; el.__spg = true;
+    const run = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      const p = h > 0 ? Math.min(100, Math.max(0, (scrollY / h) * 100)) : 0;
+      el.style.setProperty("--p", `${p.toFixed(1)}%`);
+      el.setAttribute("aria-valuenow", String(Math.round(p)));
+    };
+    addEventListener("scroll", run, { passive: true });
+    addEventListener("resize", run, { passive: true });
+    run();
+  });
+}
+
+function wireSpies(root) {
+  $$("[data-spy]", root).forEach((nav) => {
+    if (nav.__spy) return; nav.__spy = true;
+    const links = $$("[data-spy-target]", nav);
+    const run = () => {
+      let active = null;
+      links.forEach((a) => {
+        const t = document.getElementById(a.dataset.spyTarget);
+        if (t && t.getBoundingClientRect().top <= 140) active = a;
+      });
+      links.forEach((a) => a.setAttribute("aria-current", String(a === active)));
+    };
+    addEventListener("scroll", run, { passive: true });
+    run();
+  });
+}
+
+function wireParallax(root) {
+  $$("[data-parallax]", root).forEach((box) => {
+    if (box.__plx) return; box.__plx = true;
+    const layers = $$("[data-speed]", box);
+    const run = () => {
+      if (reduced()) return;
+      const r = box.getBoundingClientRect();
+      const off = (r.top + r.height / 2 - innerHeight / 2);
+      layers.forEach((l) => { l.style.transform = `translateY(${(off * Number(l.dataset.speed || 0.2)).toFixed(1)}px)`; });
+    };
+    addEventListener("scroll", run, { passive: true });
+    run();
+  });
+}
+
+function wireResizers(root) {
+  $$("[data-resizer]", root).forEach((box) => {
+    if (box.__rs) return; box.__rs = true;
+    const handle = $(".rs-handle", box);
+    if (!handle) return;
+    let dragging = false;
+    const set = (x) => {
+      const r = box.getBoundingClientRect();
+      const pct = Math.max(15, Math.min(85, ((x - r.left) / r.width) * 100));
+      box.style.gridTemplateColumns = `${pct}fr 12px ${100 - pct}fr`;
+    };
+    handle.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      handle.classList.add("is-dragging");
+      try { handle.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    });
+    handle.addEventListener("pointermove", (e) => { if (dragging) set(e.clientX); });
+    const stop = () => { dragging = false; handle.classList.remove("is-dragging"); };
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+    handle.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const cols = getComputedStyle(box).gridTemplateColumns.split(" ").map(parseFloat);
+      const total = cols[0] + cols[2];
+      if (!total) return;
+      const pct = Math.max(15, Math.min(85, ((cols[0] + (e.key === "ArrowRight" ? 10 : -10)) / total) * 100));
+      box.style.gridTemplateColumns = `${pct}fr 12px ${100 - pct}fr`;
+    });
+  });
+}
+
+function wireCompares(root) {
+  $$("[data-compare]", root).forEach((box) => {
+    if (box.__cmp) return; box.__cmp = true;
+    const input = $(".cmp-range", box);
+    if (!input) return;
+    const run = () => box.style.setProperty("--cut", `${input.value}%`);
+    input.addEventListener("input", run);
+    run();
+  });
+}
+
+function wireEditors(root) {
+  $$(".editor", root).forEach((box) => {
+    if (box.__ed) return; box.__ed = true;
+    const body = $(".ed-body", box);
+    $$("[data-cmd]", box).forEach((b) => b.addEventListener("click", () => {
+      if (!body) return;
+      body.focus();
+      if (document.execCommand) {
+        try { document.execCommand(b.dataset.cmd, false, b.dataset.arg || null); } catch { /* ignore */ }
+      }
+    }));
+  });
+}
+
+function wireColorpicks(root) {
+  $$("[data-colorpick]", root).forEach((box) => {
+    if (box.__cpk) return; box.__cpk = true;
+    const swatch = $(".cp-swatch", box);
+    const text = $(".cp-text", box);
+    if (!swatch || !text) return;
+    swatch.addEventListener("input", () => { text.value = swatch.value; });
+    text.addEventListener("change", () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) swatch.value = text.value; });
+  });
+}
+
+function wireLikes(root) {
+  $$("[data-like]", root).forEach((b) => {
+    if (b.__lk) return; b.__lk = true;
+    const out = $("[data-like-count]", b);
+    const base = Number(out?.textContent || 0);
+    b.addEventListener("click", () => {
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      if (out) out.textContent = String(base + (on ? 1 : 0));
+      DS.haptic(10);
+    });
+  });
+}
+
+function wirePlayers(root) {
+  $$("[data-player]", root).forEach((box) => {
+    if (box.__pl) return; box.__pl = true;
+    const main = $("[data-player-main]", box);
+    const audio = $("[data-player-audio]", box);
+    if (!main) return;
+    main.addEventListener("click", () => {
+      if (audio) {
+        if (audio.paused) audio.play?.().catch(() => {});
+        else audio.pause();
+      } else {
+        const on = main.textContent.trim() === "▶";
+        main.textContent = on ? "❚❚" : "▶";
+        main.setAttribute("aria-label", on ? "Pause" : "Play");
+      }
+    });
+    if (audio) {
+      audio.addEventListener("play", () => { main.textContent = "❚❚"; main.setAttribute("aria-label", "Pause"); });
+      audio.addEventListener("pause", () => { main.textContent = "▶"; main.setAttribute("aria-label", "Play"); });
+    }
+  });
+}
+
+function wireActions(root) {
+  $$("[data-backtotop]", root).forEach((b) => {
+    if (b.__btt) return; b.__btt = true;
+    b.addEventListener("click", () => scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }));
+  });
+  $$("[data-share]", root).forEach((b) => {
+    if (b.__shr) return; b.__shr = true;
+    b.addEventListener("click", async () => {
+      const data = { title: b.dataset.title || document.title, url: b.dataset.url || location.href };
+      try {
+        if (navigator.share) { await navigator.share(data); return; }
+        await navigator.clipboard.writeText(data.url);
+        toast({ text: "Link copied", tone: "ok" });
+      } catch { /* cancelled */ }
+    });
+  });
+  $$("[data-print]", root).forEach((b) => {
+    if (b.__prt) return; b.__prt = true;
+    b.addEventListener("click", () => window.print());
+  });
+  $$("[data-speak]", root).forEach((b) => {
+    if (b.__spk) return; b.__spk = true;
+    b.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) { toast({ text: "No speech here", tone: "warn" }); return; }
+      if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+      speechSynthesis.speak(new SpeechSynthesisUtterance(b.dataset.text || document.body.innerText.slice(0, 400)));
+    });
+  });
+  $$("[data-toast]", root).forEach((b) => {
+    if (b.__tst) return; b.__tst = true;
+    b.addEventListener("click", () => toast({ text: b.dataset.toast, tone: b.dataset.tone }));
+  });
+  $$("[data-palette-set]", root).forEach((b) => {
+    if (b.__ps) return; b.__ps = true;
+    b.addEventListener("click", () => {
+      DS.prefs.set("palette", b.dataset.paletteSet === "default" ? null : b.dataset.paletteSet);
+      root.querySelectorAll("[data-palette-set]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    });
+  });
+}
+
+/* ── the real media engines, loaded only when they come near ────────── */
+let pdfLib = null;
+const loadPdf = () => (pdfLib = pdfLib || import("/lrdl/vendor/pdfjs/pdf.min.js"))
+  .then((lib) => { lib.GlobalWorkerOptions.workerSrc = "/lrdl/vendor/pdfjs/pdf.worker.min.js"; return lib; });
+
+function wirePdf(root) {
+  $$("[data-pdf]", root).forEach((box) => {
+    if (box.__pdf) return; box.__pdf = true;
+    const canvas = $("[data-pdf-canvas]", box);
+    const stage = $("[data-pdf-stage]", box);
+    const note = $("[data-pdf-note]", box);
+    const count = $("[data-pdf-count]", box);
+    const prev = $("[data-pdf-prev]", box), next = $("[data-pdf-next]", box);
+    if (!canvas || !stage || !box.dataset.src) { if (note) note.textContent = "No PDF file."; return; }
+    let doc = null, page = 1, zoom = 1;
+    const fail = (msg) => { if (note) { note.hidden = false; note.textContent = msg; } };
+    const draw = async () => {
+      if (!doc) return;
+      const p = await doc.getPage(page);
+      const base = Math.max(120, stage.clientWidth - 24) / p.getViewport({ scale: 1 }).width;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const vp = p.getViewport({ scale: base * zoom * dpr });
+      canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+      canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
+      canvas.style.height = `${Math.floor(vp.height / dpr)}px`;
+      canvas.setAttribute("aria-label", `${box.dataset.title} - page ${page} of ${doc.numPages}`);
+      await p.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+      if (count) count.textContent = `${page} / ${doc.numPages}`;
+      if (prev) prev.disabled = page <= 1;
+      if (next) next.disabled = page >= doc.numPages;
+      const scale = $("[data-pdf-scale]", box);
+      if (scale) scale.textContent = `${Math.round(zoom * 100)}%`;
+      if (note) note.hidden = true;
+    };
+    prev?.addEventListener("click", () => { if (page > 1) { page--; draw(); } });
+    next?.addEventListener("click", () => { if (doc && page < doc.numPages) { page++; draw(); } });
+    $("[data-pdf-in]", box)?.addEventListener("click", () => { zoom = Math.min(3, zoom + 0.25); draw(); });
+    $("[data-pdf-out]", box)?.addEventListener("click", () => { zoom = Math.max(0.5, zoom - 0.25); draw(); });
+    whenNear(stage, () => {
+      loadPdf().then((lib) => lib.getDocument({ url: box.dataset.src, useSystemFonts: true }).promise)
+        .then((d) => { doc = d; return draw(); })
+        .catch(() => fail("This PDF could not be opened."));
+    });
+  });
+}
+
+let threeLib = null;
+const loadThree = () => (threeLib = threeLib || import("/lrdl/vendor/three/three.module.js"));
+
+function parseSTL(buf) {
+  const dv = new DataView(buf);
+  if (buf.byteLength >= 84) {
+    const n = dv.getUint32(80, true);
+    if (n > 0 && 84 + n * 50 === buf.byteLength) {
+      const pos = new Float32Array(n * 9);
+      let o = 84, p = 0;
+      for (let i = 0; i < n; i++) {
+        o += 12;
+        for (let v = 0; v < 3; v++) {
+          pos[p++] = dv.getFloat32(o, true); pos[p++] = dv.getFloat32(o + 4, true); pos[p++] = dv.getFloat32(o + 8, true);
+          o += 12;
+        }
+        o += 2;
+      }
+      return pos;
+    }
+  }
+  const text = new TextDecoder().decode(buf);
+  const nums = [];
+  const re = /vertex\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
+  let m;
+  while ((m = re.exec(text))) nums.push(+m[1], +m[2], +m[3]);
+  return new Float32Array(nums);
+}
+
+function wireModels(root) {
+  $$("[data-model]", root).forEach((fig) => {
+    if (fig.__mdl) return; fig.__mdl = true;
+    const stage = $("[data-model-stage]", fig);
+    const canvas = $("[data-model-canvas]", fig);
+    const note = $("[data-model-note]", fig);
+    const src = fig.dataset.src;
+    if (!stage || !canvas) return;
+    if (!src) { if (note) note.textContent = "No model file."; return; }
+    whenNear(stage, () => {
+      Promise.all([loadThree(), fetch(src).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })])
+        .then(([THREE, buf]) => {
+          const pos = parseSTL(buf);
+          if (!pos.length) throw new Error("empty STL");
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+          geo.computeVertexNormals(); geo.center(); geo.computeBoundingSphere();
+          const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+          const scene = new THREE.Scene();
+          const cam = new THREE.PerspectiveCamera(36, 1, 0.01, 1000);
+          const R = geo.boundingSphere.radius || 1;
+          const home = new THREE.Vector3(0.55, 0.42, 0.72).normalize().multiplyScalar(R * 3.1);
+          cam.position.copy(home);
+          cam.near = R / 100; cam.far = R * 40; cam.updateProjectionMatrix(); cam.lookAt(0, 0, 0);
+          scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+          const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 5, 4); scene.add(key);
+          const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(-4, -2, -3); scene.add(rim);
+          const read = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#8fe3b1";
+          const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(read("--mint")), roughness: 0.5, metalness: 0.15, flatShading: true });
+          const mesh = new THREE.Mesh(geo, mat);
+          const group = new THREE.Group(); group.add(mesh); scene.add(group);
+          let rx = 0.35, ry = 0.7, spin = false, raf = 0, on = true;
+          const draw = () => {
+            const w = stage.clientWidth, h = stage.clientHeight;
+            if (!w || !h) return;
+            renderer.setSize(w, h, false);
+            cam.aspect = w / h; cam.updateProjectionMatrix();
+            group.rotation.set(rx, ry, 0);
+            renderer.render(scene, cam);
+          };
+          const loop = () => {
+            if (!on || !spin) { raf = 0; return; }
+            ry += 0.012; draw(); raf = requestAnimationFrame(loop);
+          };
+          const startSpin = () => { if (!raf && spin && on) raf = requestAnimationFrame(loop); };
+          if ("ResizeObserver" in window) new ResizeObserver(draw).observe(stage);
+          if ("IntersectionObserver" in window) new IntersectionObserver((es) => es.forEach((e) => { on = e.isIntersecting; if (on) startSpin(); })).observe(stage);
+          let drag = null;
+          const live = new Map();
+          let pinch = 0;
+          canvas.addEventListener("pointerdown", (e) => {
+            live.set(e.pointerId, [e.clientX, e.clientY]);
+            drag = [e.clientX, e.clientY];
+            try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+          });
+          canvas.addEventListener("pointermove", (e) => {
+            if (!live.has(e.pointerId)) return;
+            live.set(e.pointerId, [e.clientX, e.clientY]);
+            if (live.size === 2) {
+              const [[x1, y1], [x2, y2]] = [...live.values()];
+              const d = Math.hypot(x2 - x1, y2 - y1);
+              if (pinch && d > 0) { cam.position.multiplyScalar(pinch / d); draw(); }
+              pinch = d; return;
+            }
+            if (!drag) return;
+            ry += (e.clientX - drag[0]) * 0.008;
+            rx = Math.max(-1.5, Math.min(1.5, rx + (e.clientY - drag[1]) * 0.008));
+            drag = [e.clientX, e.clientY];
+            draw();
+          });
+          const up = (e) => { live.delete(e.pointerId); if (!live.size) { drag = null; pinch = 0; } };
+          canvas.addEventListener("pointerup", up);
+          canvas.addEventListener("pointercancel", up);
+          canvas.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            cam.position.multiplyScalar(e.deltaY > 0 ? 1.08 : 0.92);
+            draw();
+          }, { passive: false });
+          canvas.addEventListener("keydown", (e) => {
+            const k = e.key;
+            if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-"].includes(k)) return;
+            e.preventDefault();
+            if (k === "ArrowLeft") ry -= 0.1;
+            if (k === "ArrowRight") ry += 0.1;
+            if (k === "ArrowUp") rx = Math.max(-1.5, rx - 0.1);
+            if (k === "ArrowDown") rx = Math.min(1.5, rx + 0.1);
+            if (k === "+" || k === "=") cam.position.multiplyScalar(0.92);
+            if (k === "-") cam.position.multiplyScalar(1.08);
+            draw();
+          });
+          $("[data-model-spin]", fig)?.addEventListener("click", (e) => {
+            spin = !spin; e.currentTarget.setAttribute("aria-pressed", String(spin)); startSpin();
+          });
+          $("[data-model-wire]", fig)?.addEventListener("click", (e) => {
+            mat.wireframe = !mat.wireframe; e.currentTarget.setAttribute("aria-pressed", String(mat.wireframe)); draw();
+          });
+          $("[data-model-reset]", fig)?.addEventListener("click", () => {
+            rx = 0.35; ry = 0.7; cam.position.copy(home); cam.lookAt(0, 0, 0); draw();
+          });
+          if (note) note.hidden = true;
+          draw();
+        })
+        .catch(() => { if (note) { note.hidden = false; note.textContent = "This model could not be opened."; } });
+    });
+  });
+}
+
+let lottieLib = null;
+const loadLottie = () => (lottieLib = lottieLib || new Promise((resolve, reject) => {
+  if (window.lottie) { resolve(window.lottie); return; }
+  const s = document.createElement("script");
+  s.src = "/lrdl/vendor/lottie/lottie_light.min.js";
+  s.onload = () => (window.lottie ? resolve(window.lottie) : reject(new Error("lottie missing")));
+  s.onerror = reject;
+  document.head.appendChild(s);
+}));
+
+function wireLotties(root) {
+  $$("[data-lottie]", root).forEach((box) => {
+    if (box.__lot) return; box.__lot = true;
+    whenNear(box, () => {
+      Promise.all([loadLottie(), fetch(box.dataset.src).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })])
+        .then(([lottie, data]) => {
+          if (reduced()) return;
+          box.__anim = lottie.loadAnimation({ container: box, renderer: "svg", loop: true, autoplay: true, animationData: data });
+          box.classList.add("is-ready");
+        })
+        .catch(() => box.classList.add("is-error"));
     });
   });
 }

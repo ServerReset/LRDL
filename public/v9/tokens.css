@@ -9,7 +9,7 @@
 
    Re-skin a site: set the ten --pal-* values after this import. */
 
-:root, [data-palette] {
+:root, [data-palette], [data-theme] {
   /* 2. semantic aliases */
   --paper: var(--pal-paper);
   --white: var(--pal-paper-raised);
@@ -143,7 +143,7 @@
 }
 
 /* dark: remap the palette only; every derived token follows */
-html[data-theme="dark"] {
+[data-theme="dark"] {
   --pal-paper: #14110d;
   --pal-paper-raised: #1d1913;
   --pal-ink: #fbf6ec;
@@ -158,7 +158,7 @@ html[data-theme="dark"] {
   --tint-rust: #5c2e20;
   color-scheme: dark;
 }
-html[data-theme="light"] {
+[data-theme="light"] {
   --pal-paper: #fbf6ec;
   --pal-paper-raised: #fffdf8;
   --pal-ink: #15130f;

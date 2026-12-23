@@ -5,12 +5,15 @@
 
 import { core } from "./blocks-core.js";
 import { more } from "./blocks-more.js";
-import { esc, num } from "./helpers.js";
+import { extra } from "./blocks-extra.js";
+import { esc, has, list } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const blocks = {
   ...core,
   ...more,
+  ...extra,
+
   /* an escape hatch for a page's own markup; the owner writes these pages */
   raw: (o, body) => body || o.html || "",
   /* tiny inline pieces so a line can carry its own odds and ends */
@@ -18,17 +21,38 @@ const blocks = {
   inline: (o, body) => body || esc(o.text || ""),
   sep: () => '<span class="sep" aria-hidden="true"></span>',
   separator: () => '<span class="sep" aria-hidden="true"></span>',
-  masonry: (o, body) => `<div class="masonry"${o.cols ? ` style="--mcols:${num(o.cols, 3, 1, 6)}"` : ""}>${body || ""}</div>`,
+  end: () => '<span class="end"></span>',
+  masonry: (o, body) => `<div class="masonry"${o.cols ? ` style="--mcols:${Number(o.cols) || 3}"` : ""}>${body || ""}</div>`,
   sidenote: (o, body) => `<aside class="sidenote">${body || esc(o.text || "")}</aside>`,
   details: (o, body) => blocks.fold(o, body),
   skip: (o) => `<a class="skip" href="${esc(o.href || "#main")}">${esc(o.text || "Skip to content")}</a>`,
   palette: (o, body) => `<div data-palette="${esc(o.name || "blueprint")}">${body || ""}</div>`,
   bar: (o) => `<lrdl-bar brand="${esc(o.brand || "Site")}"${o.mark ? ` mark="${esc(o.mark)}"` : ""}${o.items ? ` items="${esc(o.items)}"` : ""}></lrdl-bar>`,
   dock: (o) => blocks.bar(o),
-  /* aliases that existed in earlier revisions and are still worth keeping */
-  modal: (...a) => blocks.dialog(...a),
-  faq: (...a) => blocks.accordion(...a),
+  list: (o) => {
+    const tag = has(o, "ordered") ? "ol" : "ul";
+    return `<${tag}>${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
+  },
 };
+
+/* every historical name keeps working: aliases to the one real block */
+const aliases = {
+  actions: "cluster", article: "prose", barrow: "meter", beforeafter: "compare",
+  bottombar: "brandbar", box: "panel", button: "btn", codetabs: "code-tabs",
+  commandlist: "command", contextmenu: "ctxmenu", dl: "kv", errorpage: "error",
+  filter: "filterbar", flipcard: "flip", heat: "heatmap", inlineedit: "inline-edit",
+  input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner",
+  pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
+  sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
+  "theme-toggle": "theme-switch", themeswitch: "theme-switch", toolsep: "sep",
+};
+for (const [from, to] of Object.entries(aliases)) {
+  if (!blocks[from]) blocks[from] = (...args) => blocks[to](...args);
+}
+const typed = (type) => (o, body, kids) => blocks.field({ ...o, type }, body, kids);
+blocks.email = blocks.email || typed("email");
+blocks.password = blocks.password || typed("password");
+blocks.number = blocks.number || typed("number");
 
 const parseLine = (raw) => {
   const line = raw.trim();
@@ -77,7 +101,7 @@ const assemble = (root = document) => {
   DS.wire(root);
 };
 
-const LRDL9 = { blocks, parse, render, assemble };
+const LRDL9 = { blocks, parse, render, assemble, aliases };
 window.LRDL9 = LRDL9;
 
 export { blocks, parse, render, assemble, LRDL9 };
