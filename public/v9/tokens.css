@@ -1,0 +1,222 @@
+/* LRDL v9 "Paperback" - tokens.
+   The Bloo look from serverreset.github.io/Bloo: cream paper, ink borders,
+   sticker shadows, Fraunces display + Roboto Flex UI, rust/sun/sky/mint.
+
+   Three layers, same contract as every revision:
+     1. PALETTE   --pal-*   the only colours a site edits
+     2. SEMANTIC  --paper, --ink, --rust ...  aliases, never hand-set
+     3. DERIVED   --on-*, --hairline, --glass ...  computed with color-mix
+
+   Re-skin a site: set the ten --pal-* values after this import. */
+
+:root, [data-palette] {
+  /* 2. semantic aliases */
+  --paper: var(--pal-paper);
+  --white: var(--pal-paper-raised);
+  --ink: var(--pal-ink);
+  --ink-soft: var(--pal-ink-soft);
+  --rust: var(--pal-accent);
+  --rust-ink: var(--pal-accent-deep);
+  --sun: var(--pal-sun);
+  --sky: var(--pal-sky);
+  --mint: var(--pal-mint);
+  --plum: var(--pal-plum);
+  --code-bg: var(--pal-code);
+  --code-ink: var(--pal-code-ink);
+
+  /* 3. derived - every component names these, never a raw colour */
+  --on-ink: var(--paper);
+  --on-bright: var(--pal-on-bright);
+  --on-accent: var(--pal-on-accent);
+  --tint-base: #f8f3e7;
+  --tint-mint: #beeac9;
+  --tint-sun: #fcdb8a;
+  --tint-sky: #add9f4;
+  --tint-rust: #d99679;
+  --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--ink) 9%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--ink) 28%, transparent);
+  --tint: color-mix(in srgb, var(--ink) 5%, transparent);
+  --tint-strong: color-mix(in srgb, var(--ink) 12%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 64%, transparent);
+  --scrim: color-mix(in srgb, var(--ink) 22%, transparent);
+  --sheen: color-mix(in srgb, var(--white) 55%, transparent);
+
+  --sun-1: color-mix(in srgb, var(--sun) 58%, var(--white));
+  --sun-3: color-mix(in srgb, var(--sun) 80%, var(--ink));
+  --accent-1: color-mix(in srgb, var(--rust) 60%, var(--white));
+  --accent-3: color-mix(in srgb, var(--rust) 84%, var(--ink));
+  --mint-1: color-mix(in srgb, var(--mint) 58%, var(--white));
+  --mint-3: color-mix(in srgb, var(--mint) 82%, var(--ink));
+  --sky-1: color-mix(in srgb, var(--sky) 55%, var(--white));
+  --sky-3: color-mix(in srgb, var(--sky) 80%, var(--ink));
+
+  /* glass + depth */
+  --glass: color-mix(in srgb, var(--white) 72%, transparent);
+  --glass-strong: color-mix(in srgb, var(--paper) 88%, transparent);
+  --glass-bar: color-mix(in srgb, var(--paper) 30%, transparent);
+  --glass-blur: blur(22px) saturate(1.7);
+  --drop-1: 0 10px 34px -14px color-mix(in srgb, var(--ink) 45%, transparent);
+  --drop-2: 0 16px 40px -16px color-mix(in srgb, var(--ink) 60%, transparent);
+  --drop-3: 0 30px 80px -30px color-mix(in srgb, var(--ink) 55%, transparent);
+
+  /* type */
+  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --sans: "Roboto Flex", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* one interaction language */
+  --lift: -2px;
+  --lift-card: -4px;
+  --press: 0.97;
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--rust) 45%, transparent);
+
+  /* motion - one spring for the whole system */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-soft: cubic-bezier(0.26, 1.08, 0.38, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 0.14s;
+  --dur: 0.24s;
+  --dur-slow: 0.42s;
+
+  /* one spacing scale */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+
+  /* one radius set */
+  --r0: 6px; --r1: 10px; --r2: 14px; --r3: 18px; --r4: 22px;
+  --r5: 28px; --r6: 40px; --pill: 999px;
+
+  /* one border + sticker shadow set */
+  --line: 2px;
+  --line-3: 3px;
+  --shadow-xs: 2px 2px 0 var(--ink);
+  --shadow-s: 3px 3px 0 var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-l: 8px 8px 0 var(--ink);
+  --shadow-xl: 12px 12px 0 var(--ink);
+  --shadow-extent: 8px;
+
+  /* the one row - every line in a list is this */
+  --row-h: 46px;
+  --row-y: 11px;
+  --row-x: 14px;
+  --row-r: var(--r2);
+  --row-gap: 4px;
+  --row-font: 14.5px;
+
+  /* page */
+  --wrap: min(1180px, 100% - 40px);
+  --wrap-wide: min(1440px, 100% - 40px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --bar-h: 0px;
+  color-scheme: light;
+
+  /* z scale */
+  --z-bar: 60;
+  --z-card: 70;
+  --z-pop: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+}
+
+:root {
+  /* 1. palette - the only colours you edit */
+  --pal-paper: #fbf6ec;
+  --pal-paper-raised: #fffdf8;
+  --pal-ink: #15130f;
+  --pal-ink-soft: #3d3a33;
+  --pal-accent: #e2552b;
+  --pal-accent-deep: #b23a14;
+  --pal-sun: #ffc83d;
+  --pal-sky: #6fc3ff;
+  --pal-mint: #8fe3b1;
+  --pal-plum: #3b1f4a;
+  --pal-code: #17130d;
+  --pal-code-ink: #f7f1e4;
+  --pal-on-bright: #15130f;
+  --pal-on-accent: #fffdf8;
+}
+
+/* dark: remap the palette only; every derived token follows */
+html[data-theme="dark"] {
+  --pal-paper: #14110d;
+  --pal-paper-raised: #1d1913;
+  --pal-ink: #fbf6ec;
+  --pal-ink-soft: #d8d0bf;
+  --pal-accent-deep: #ff9a78;
+  --pal-plum: #2a1638;
+  --pal-code: #0e0b07;
+  --tint-base: #241f18;
+  --tint-mint: #2e5640;
+  --tint-sun: #5c4a22;
+  --tint-sky: #26425c;
+  --tint-rust: #5c2e20;
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --pal-paper: #fbf6ec;
+  --pal-paper-raised: #fffdf8;
+  --pal-ink: #15130f;
+  --pal-ink-soft: #3d3a33;
+  --pal-accent-deep: #b23a14;
+  --pal-plum: #3b1f4a;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pal-paper: #14110d;
+    --pal-paper-raised: #1d1913;
+    --pal-ink: #fbf6ec;
+    --pal-ink-soft: #d8d0bf;
+    --pal-accent-deep: #ff9a78;
+    --pal-plum: #2a1638;
+    --pal-code: #0e0b07;
+    --tint-base: #241f18;
+    --tint-mint: #2e5640;
+    --tint-sun: #5c4a22;
+    --tint-sky: #26425c;
+    --tint-rust: #5c2e20;
+    color-scheme: dark;
+  }
+}
+
+/* alternate palettes - one attribute re-skins a page or a section */
+[data-palette="blueprint"] {
+  --pal-paper: #eef4fb; --pal-paper-raised: #ffffff; --pal-ink: #0d2137;
+  --pal-ink-soft: #33506d; --pal-accent: #1f6feb; --pal-accent-deep: #144fae;
+  --pal-sun: #ffd05a; --pal-sky: #8fd0ff; --pal-mint: #9be6c4; --pal-plum: #1b2a4a;
+  --tint-base: #ffffff; --tint-mint: #c8f1df; --tint-sun: #ffe5a4;
+  --tint-sky: #c1e5ff; --tint-rust: #84b0f4;
+}
+[data-palette="newsprint"] {
+  --pal-paper: #f4f1e8; --pal-paper-raised: #fffefb; --pal-ink: #171512;
+  --pal-ink-soft: #4a453c; --pal-accent: #b3261e; --pal-accent-deep: #8a1c16;
+  --pal-sun: #f2c94c; --pal-sky: #a8c7dd; --pal-mint: #b7d8b1; --pal-plum: #2d2433;
+  --tint-base: #fffefb; --tint-mint: #d7e9d2; --tint-sun: #f8e19b;
+  --tint-sky: #cfe0ea; --tint-rust: #d58781;
+}
+[data-palette="forest"] {
+  --pal-paper: #f2f7ee; --pal-paper-raised: #fbfdf8; --pal-ink: #10251a;
+  --pal-ink-soft: #34523f; --pal-accent: #2f6b3a; --pal-accent-deep: #1d4a27;
+  --pal-sun: #e3c95a; --pal-sky: #a9d6e8; --pal-mint: #b7e4c7; --pal-plum: #2b1f3a;
+  --tint-base: #fbfdf8; --tint-mint: #d6efdd; --tint-sun: #eee0a1;
+  --tint-sky: #cee8ef; --tint-rust: #8bad90;
+}
+
+/* high contrast follows the same contract */
+@media (prefers-contrast: more) {
+  :root {
+    --hairline: color-mix(in srgb, var(--ink) 45%, transparent);
+    --hairline-soft: color-mix(in srgb, var(--ink) 30%, transparent);
+    --muted: color-mix(in srgb, var(--ink) 82%, transparent);
+  }
+}
+html[data-contrast="more"] {
+  --hairline: color-mix(in srgb, var(--ink) 45%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--ink) 30%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 82%, transparent);
+}
