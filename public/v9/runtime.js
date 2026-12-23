@@ -217,7 +217,7 @@ function wireReveals(root) {
     if (!e.isIntersecting) return;
     e.target.classList.add("in");
     io.unobserve(e.target);
-  }), { threshold: 0.12, rootMargin: "0px 0px -4% 0px" });
+  }), { threshold: 0, rootMargin: "0px 0px -4% 0px" });
   els.forEach((el) => io.observe(el));
 }
 
