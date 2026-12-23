@@ -136,10 +136,6 @@ body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(72px + var(--safe-bott
   .bar-link { padding: 9px 11px; font-size: 13.5px; }
   .bar-card { max-height: min(76vh, 620px); }
 }
-@media (max-width: 380px) {
-  .bar-link-label { display: none; }
-  .bar-link::before { content: attr(data-short); }
-}
 
 /* the bar's icons */
 .bar-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
