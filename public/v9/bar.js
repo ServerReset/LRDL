@@ -238,7 +238,7 @@ class LrdlBar extends HTMLElement {
     bar.classList.remove("is-mid", "is-compact");
     const links = [...bar.querySelectorAll(".bar-link")];
     links.forEach((l) => { l.hidden = false; });
-    const beside = document.body.classList.contains("bar-card-open") && innerWidth >= 900;
+    const beside = document.body.classList.contains("bar-card-open") && innerWidth >= 1024;
     const max = innerWidth - 16 - (beside ? PANEL_W + 24 : 0);
     const fits = () => bar.scrollWidth <= max;
     this._measure();

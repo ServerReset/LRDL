@@ -135,7 +135,7 @@ body.has-bar[data-bar-edge="top"] { --bar-top: calc(72px + var(--safe-top)); }
 body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(72px + var(--safe-bottom)); }
 
 /* ── wide screens: the card is a side panel beside the content ──────── */
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   :root { --card-w: 380px; }
   .bar-scrim { display: none; }
 
@@ -160,7 +160,7 @@ body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(72px + var(--safe-bott
 }
 
 /* phones: the card pops up over the content, anchored above/below the bar */
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   .bar-card { box-shadow: var(--drop-3); }
 }
 
