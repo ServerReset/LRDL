@@ -55,14 +55,18 @@ const toastHost = () => {
     host.id = "v9-toasts";
     host.className = "toast-region";
     host.setAttribute("aria-live", "polite");
-    host.style.cssText = "position:fixed;left:50%;bottom:calc(var(--bar-bottom, 76px) + 12px);transform:translateX(-50%);z-index:var(--z-toast);width:max-content;max-width:calc(100vw - 24px);align-items:center;";
+    host.style.cssText = "position:fixed;left:50%;bottom:calc(var(--bar-bottom, 76px) + 12px);transform:translateX(-50%);z-index:var(--z-toast);width:max-content;max-width:calc(100vw - 24px);align-items:center;pointer-events:none;";
     document.body.appendChild(host);
   }
   return host;
 };
 function toast(input, ms = 3600) {
   const o = typeof input === "string" ? { text: input } : (input || {});
+  const host = toastHost();
+  const live = [...host.querySelectorAll(".toast")];
+  if (live.length >= 4) live[0].remove();
   const el = document.createElement("div");
+  el.style.pointerEvents = "auto";
   el.className = "toast";
   if (o.tone) el.dataset.tone = o.tone;
   el.setAttribute("role", "status");

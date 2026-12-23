@@ -53,6 +53,7 @@ class LrdlBar extends HTMLElement {
     removeEventListener("resize", this._onResize);
     removeEventListener("scroll", this._onScroll);
     this._obs?.disconnect();
+    this.__init = false;
   }
 
   /* ── build ─────────────────────────────────────────────────────────── */
