@@ -141,9 +141,9 @@ body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(var(--bar-h, 56px) + 1
 
   .bar-card[data-edge] {
     left: auto;
-    right: 12px;
-    top: 12px;
-    bottom: 12px;
+    right: calc(12px + var(--safe-right));
+    top: calc(12px + var(--safe-top));
+    bottom: calc(12px + var(--safe-bottom));
     width: var(--card-w);
     max-height: none;
     transform: translateX(calc(100% + 28px));

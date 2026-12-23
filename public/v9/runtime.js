@@ -717,6 +717,8 @@ function wireSteppers(root) {
       if (!b || !out) return;
       const v = Math.max(min, Math.min(max, (Number(out.textContent) || 0) + Number(b.dataset.step)));
       out.textContent = String(v);
+      const input = $("[data-stepper-input]", box);
+      if (input) input.value = String(v);
     });
   });
 }

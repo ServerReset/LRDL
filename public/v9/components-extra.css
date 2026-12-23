@@ -267,7 +267,7 @@
 .ticket-stub { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; padding: var(--s5); background: var(--sun); border-inline-start: 3px dashed var(--ink); min-width: 110px; text-align: center; color: var(--on-bright); }
 .ticket-stub b { font-family: var(--serif); font-size: 20px; }
 .ticket-stub small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
-.ticket::before, .ticket::after { content: ""; position: absolute; inset-inline-end: 103px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: var(--line-3) solid var(--ink); z-index: 1; }
+.ticket::before, .ticket::after { content: ""; position: absolute; inset-inline-end: 99px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: var(--line-3) solid var(--ink); z-index: 1; }
 .ticket::before { top: -14px; }
 .ticket::after { bottom: -14px; }
 .invoice { display: grid; gap: var(--s4); max-width: 680px; padding: var(--s5); border: var(--line-3) solid var(--ink); border-radius: var(--r4); background: var(--white); box-shadow: var(--shadow-s); }

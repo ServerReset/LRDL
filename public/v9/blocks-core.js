@@ -184,7 +184,7 @@ export const core = {
   },
   stepper: (o) => {
     const id = uid("stp");
-    return `<div class="stack stack-tight"><span class="field-label" id="${id}-l">${esc(o.label || "Amount")}</span><div class="stepper" data-stepper data-min="${num(o.min, 0)}" data-max="${num(o.max, 99)}" role="group" aria-labelledby="${id}-l"><button type="button" data-step="-1" aria-label="Less">−</button><output data-value aria-live="polite">${num(o.value, 1)}</output><button type="button" data-step="1" aria-label="More">+</button></div></div>`;
+    return `<div class="stack stack-tight"><span class="field-label" id="${id}-l">${esc(o.label || "Amount")}</span><div class="stepper" data-stepper data-min="${num(o.min, 0)}" data-max="${num(o.max, 99)}" role="group" aria-labelledby="${id}-l"><button type="button" data-step="-1" aria-label="Less">−</button><output data-value aria-live="polite">${num(o.value, 1)}</output><button type="button" data-step="1" aria-label="More">+</button>${o.name ? `<input type="hidden" name="${esc(o.name)}" value="${num(o.value, 1)}" data-stepper-input>` : }</div></div>`;
   },
   otp: (o) => `<div class="stack stack-tight"><span class="field-label">${esc(o.label || "One-time code")}</span><div class="otp" role="group" aria-label="${esc(o.label || "One-time code")}">${Array.from({ length: num(o.length, 6, 4, 8) }, (_, i) => `<input inputmode="numeric" maxlength="1"${o.name ? ` name="${esc(o.name)}"` : ""} aria-label="Digit ${i + 1}" autocomplete="${i === 0 ? "one-time-code" : "off"}">`).join("")}</div></div>`,
   search: (o) => `<label class="field"><span class="sr-only">${esc(o.label || "Search")}</span><input class="input" type="search" placeholder="${esc(o.placeholder || "Search…")}" aria-label="${esc(o.label || "Search")}"></label>`,
