@@ -57,7 +57,8 @@ export const extra = {
   kanban: (o) => `<div class="kanban" tabindex="0" role="region" aria-label="${esc(o.label || "Board")}">${String(o.items || "").split(";").filter(Boolean).map((col) => {
     const bits = col.split(">").map((x) => x.trim()).filter(Boolean);
     const title = bits.shift() || "Column";
-    return `<section class="kb-col" aria-labelledby="kb-${uid("c")}"><header class="kb-head"><h3 class="kb-title" id="kb-${uid("h")}">${esc(title)}</h3><span class="kb-count">${bits.length}</span></header>${bits.map((c) => `<div class="kb-card">${esc(c)}</div>`).join("")}</section>`;
+    const cid = `kb-${uid("c")}`;
+    return `<section class="kb-col" aria-labelledby="${cid}"><header class="kb-head"><h3 class="kb-title" id="${cid}">${esc(title)}</h3><span class="kb-count">${bits.length}</span></header>${bits.map((c) => `<div class="kb-card">${esc(c)}</div>`).join("")}</section>`;
   }).join("")}</div>`,
   resizer: (o, body, kids = []) => `<div class="resizer" data-resizer><div class="rs-pane">${kids[0] || esc(o.a || "The left pane")}</div><div class="rs-handle" role="separator" aria-orientation="vertical" aria-label="${esc(o.label || "Resize")}" aria-valuemin="15" aria-valuemax="85" aria-valuenow="50" tabindex="0"></div><div class="rs-pane">${kids[1] || esc(o.b || "The right pane")}</div></div>`,
 

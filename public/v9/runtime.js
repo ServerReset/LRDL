@@ -79,7 +79,9 @@ function toast(input, ms = 3600) {
   el.addEventListener("keydown", (e) => {
     if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); }
   });
-  if (life > 0) setTimeout(close, life);
+  let timer = life > 0 ? setTimeout(close, life) : null;
+  el.addEventListener("focusin", () => { if (timer) { clearTimeout(timer); timer = null; } });
+  el.addEventListener("focusout", () => { if (life > 0 && !timer) timer = setTimeout(close, 2200); });
   return el;
 }
 
@@ -278,6 +280,7 @@ function wireSelects(root) {
     };
     btn.addEventListener("click", () => open(menu.hidden, true));
     btn.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") { open(false); return; }
       if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
       e.preventDefault();
       if (menu.hidden) open(true, false);
@@ -291,6 +294,7 @@ function wireSelects(root) {
     opts.forEach((o, i) => {
       o.addEventListener("click", () => choose(o));
       o.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") { open(false); return; }
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
           cursor = (i + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
@@ -1186,6 +1190,8 @@ function wirePdf(root) {
       if (zin) zin.disabled = !doc;
       if (zout) zout.disabled = !doc;
       if (scaleOut) scaleOut.textContent = `${Math.round(zoom * 100)}%`;
+      /* a disabled button cannot hold focus: hand it to the stage */
+      if (stage && document.activeElement instanceof HTMLElement && document.activeElement.disabled && box.contains(document.activeElement)) stage.focus();
     };
     const draw = async () => {
       if (!doc) return;
