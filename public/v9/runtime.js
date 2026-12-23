@@ -1258,28 +1258,33 @@ let threeLib = null;
 const loadThree = () => (threeLib = threeLib || import("/lrdl/vendor/three/three.module.js"));
 
 function parseSTL(buf) {
+  if (!buf || buf.byteLength < 84) return new Float32Array([]);
   const dv = new DataView(buf);
-  if (buf.byteLength >= 84) {
-    const n = dv.getUint32(80, true);
-    if (n > 0 && 84 + n * 50 === buf.byteLength) {
-      const pos = new Float32Array(n * 9);
-      let o = 84, p = 0;
-      for (let i = 0; i < n; i++) {
+  const n = dv.getUint32(80, true);
+  if (n > 0 && n < 2000000 && 84 + n * 50 === buf.byteLength) {
+    const pos = new Float32Array(n * 9);
+    let o = 84, p = 0;
+    let finite = true;
+    for (let i = 0; i < n && finite; i++) {
+      o += 12;
+      for (let v = 0; v < 3 && finite; v++) {
+        const x = dv.getFloat32(o, true), y = dv.getFloat32(o + 4, true), z = dv.getFloat32(o + 8, true);
+        if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) { finite = false; break; }
+        pos[p++] = x; pos[p++] = y; pos[p++] = z;
         o += 12;
-        for (let v = 0; v < 3; v++) {
-          pos[p++] = dv.getFloat32(o, true); pos[p++] = dv.getFloat32(o + 4, true); pos[p++] = dv.getFloat32(o + 8, true);
-          o += 12;
-        }
-        o += 2;
       }
-      return pos;
+      o += 2;
     }
+    if (finite && p === n * 9) return pos;
   }
   const text = new TextDecoder().decode(buf);
   const nums = [];
   const re = /vertex\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+(-?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
   let m;
-  while ((m = re.exec(text))) nums.push(+m[1], +m[2], +m[3]);
+  while ((m = re.exec(text))) {
+    const x = +m[1], y = +m[2], z = +m[3];
+    if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) nums.push(x, y, z);
+  }
   return new Float32Array(nums);
 }
 
