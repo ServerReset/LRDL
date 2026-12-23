@@ -385,7 +385,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 }
 .ti-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--tint-sky); border: 2px solid var(--ink); border-radius: var(--pill); padding: 3px 8px 3px 10px; font-size: 13px; font-weight: 700; }
 .ti-x { border: 0; background: transparent; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px; color: inherit; }
-.ti-input { flex: 1 1 120px; min-width: 80px; border: 0; outline: none; background: transparent; font: 400 14.5px var(--sans); color: var(--ink); padding: 6px; }
+.ti-input { flex: 1 1 120px; min-width: 80px; border: 0; outline: none; background: transparent; font: 400 16px var(--sans); color: var(--ink); padding: 6px; }
 .tagsinput:focus-within { box-shadow: var(--focus-ring); border-color: var(--rust); }
 
 .rating-input { display: inline-flex; gap: 2px; }
