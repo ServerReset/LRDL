@@ -41,7 +41,7 @@ class LrdlBar extends HTMLElement {
     });
     this._obs.observe(main, { childList: true, subtree: true });
     document.addEventListener("click", (e) => {
-      if (!this.contains(e.target) && !this._cards.some((c) => c.contains(e.target))) this.close();
+      if (!this.contains(e.target) && !this._cards.some((c) => c.contains(e.target))) this.close(false);
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this._openCard) { e.preventDefault(); this.close(); }
@@ -123,7 +123,8 @@ class LrdlBar extends HTMLElement {
     this._contents.addEventListener("click", () => this._toggle(this._settings, this.querySelector('[id$="contents"]'), this._contents));
     this._settings.addEventListener("click", () => this._toggle(this._contents, this._settingsCard, this._settings));
     this.querySelectorAll("[data-bar-close]").forEach((b) => b.addEventListener("click", () => this.close()));
-    this._scrim.addEventListener("click", () => this.close());
+    this._scrim.addEventListener("click", () => this.close(false));
+    this.querySelector(".bar-links")?.addEventListener("click", () => this.close(false));
 
     /* one delegated handler for every setting in the card */
     this._settingsCard.addEventListener("click", (e) => {
@@ -238,7 +239,7 @@ class LrdlBar extends HTMLElement {
     const links = [...bar.querySelectorAll(".bar-link")];
     links.forEach((l) => { l.hidden = false; });
     const beside = document.body.classList.contains("bar-card-open") && innerWidth >= 1024;
-    const max = innerWidth - 16 - (beside ? PANEL_W + 24 : 0);
+    const max = innerWidth - 20 - (beside ? PANEL_W + 24 : 0);
     const fits = () => bar.scrollWidth <= max;
     this._measure();
     for (let i = links.length - 1; i >= 0 && !fits(); i--) links[i].hidden = true;
@@ -271,11 +272,11 @@ class LrdlBar extends HTMLElement {
     const card = this._openCard;
     const opener = this._openBtn;
     card.classList.remove("is-open");
-    setTimeout(() => { if (!card.classList.contains("is-open")) card.hidden = true; }, 240);
+    setTimeout(() => { if (!card.classList.contains("is-open")) card.hidden = true; }, 380);
     opener?.setAttribute("aria-expanded", "false");
     this._scrim.classList.remove("is-open");
     document.body.classList.remove("bar-card-open");
-    this._release?.();
+    this._release?.(returnFocus);
     if (returnFocus && opener) opener.focus();
     this._openCard = null;
     this._openBtn = null;

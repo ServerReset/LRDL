@@ -130,9 +130,9 @@ function trapFocus(root, onClose) {
     else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); }
   };
   root.addEventListener("keydown", onKey);
-  return () => {
+  return (restore = true) => {
     root.removeEventListener("keydown", onKey);
-    if (prev && prev.focus) prev.focus();
+    if (restore && prev && prev.focus) prev.focus();
   };
 }
 
