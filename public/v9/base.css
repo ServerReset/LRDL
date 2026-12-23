@@ -137,6 +137,22 @@ html[data-invert="on"] { filter: invert(1) hue-rotate(180deg); }
 html[data-links="underline"] a { text-decoration: underline !important; }
 html[data-font="plain"] { --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif; }
 
+/* printing: the paper look on paper. No bar, no card, no clipped content. */
+@media print {
+  .bar, .bar-card, .bar-scrim, .marquee, .skip, .toast-region, .cookie,
+  .scrollprogress, .confetti, .backtotop, .skip, .bar-tools { display: none !important; }
+  body { padding: 0 !important; background: #fff !important; color: #000 !important; }
+  .rise { opacity: 1 !important; transform: none !important; }
+  .panel, .sticker, .card, .callout, .stat, .table-wrap, .block-code, .block-terminal, .block-json, .block-diff {
+    box-shadow: none !important; break-inside: avoid;
+  }
+  .table-wrap, .block-code, .block-terminal, .block-json, .block-diff, .scroller, .kanban, .shelf { overflow: visible !important; max-height: none !important; }
+  .table { min-width: 0 !important; }
+  a { text-decoration: underline !important; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; font-weight: 400; }
+  .pdf-stage, .model-stage, .car-track { max-height: none !important; }
+}
+
 /* motion --------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -156,7 +172,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 /* entrance: the .rise class is added by the runtime and settles to place */
 .rise { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.9s var(--spring); transition-delay: var(--d, 0s); }
 .rise.in { opacity: 1; transform: none; }
-html.no-js .rise, html[data-motion="off"] .rise { opacity: 1; transform: none; }
+@media (scripting: none) { .rise { opacity: 1; transform: none; } }
 
 [popover]:not(:popover-open) { display: none !important; }
 [popover] { margin: auto; }

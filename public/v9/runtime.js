@@ -909,7 +909,12 @@ function wireClocks(root) {
     const draw = () => {
       const d = new Date();
       const f = el.dataset.format || "time";
-      el.textContent = f === "date" ? d.toLocaleDateString() : f === "both" ? d.toLocaleString() : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const tz = el.dataset.tz ? { timeZone: el.dataset.tz } : {};
+      try {
+        el.textContent = f === "date" ? d.toLocaleDateString(undefined, tz) : f === "both" ? d.toLocaleString(undefined, tz) : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...tz });
+      } catch {
+        el.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
       el.setAttribute("datetime", d.toISOString());
     };
     draw(); setInterval(draw, 20000);

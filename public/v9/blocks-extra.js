@@ -19,6 +19,32 @@ const files = (o) => {
   return `<div class="filelist">${rows.map(([n, s]) => `<div class="file-row"><span class="file-ico" aria-hidden="true">${esc((n.split(".").pop() || "?").slice(0, 3).toUpperCase())}</span><span>${esc(n)}</span><small>${esc(s || "")}</small>${o.href ? `<a class="file-open" href="${esc(o.href)}">Open</a>` : ""}</div>`).join("")}</div>`;
 };
 
+/* a tiny markdown renderer: headings, lists, quotes, code, bold, italic, links */
+const mdRender = (src) => {
+  const inline = (t) => esc(t)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, l, u) => `<a href="${esc(u)}">${l}</a>`);
+  const out = [];
+  let inList = false, inQuote = false;
+  const shut = () => {
+    if (inList) { out.push("</ul>"); inList = false; }
+    if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+  };
+  for (const raw of String(src || "").replace(/\\n/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (!line) { shut(); continue; }
+    let m;
+    if ((m = line.match(/^(#{1,3})\s+(.*)$/))) { shut(); const n = Math.min(4, m[1].length + 1); out.push(`<h${n}>${inline(m[2])}</h${n}>`); }
+    else if ((m = line.match(/^[-*]\s+(.*)$/))) { if (!inList) { shut(); out.push("<ul>"); inList = true; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if ((m = line.match(/^>\s?(.*)$/))) { if (!inQuote) { shut(); out.push("<blockquote>"); inQuote = true; } out.push(`<p>${inline(m[1])}</p>`); }
+    else { shut(); out.push(`<p>${inline(line)}</p>`); }
+  }
+  shut();
+  return out.join("");
+};
+
 export const extra = {
   /* ── code, editors ─────────────────────────────────────────────────── */
   code: (o) => `<div class="codeblock"><div class="code-bar"><span class="code-lang">${esc(o.lang || "code")}</span><button class="code-copy" type="button" data-copy="${esc(o.text || "")}">Copy</button></div><pre tabindex="0"><code>${esc(String(o.text || "").replace(/\\n/g, "\n"))}</code></pre></div>`,
@@ -208,4 +234,24 @@ export const extra = {
     const items = pairs(o.items).map(([k, v]) => `<span class="ticker-item"><b>${esc(k)}</b> ${esc(v || "")}</span>`).join("");
     return `<div class="ticker" aria-label="${esc(o.label || "Ticker")}"><div class="ticker-track">${items}${items}</div></div>`;
   },
+
+  /* ── specimens: the system, shown to itself ──────────────────────── */
+  "font-specimen": (o) => {
+    const fam = { serif: "var(--serif)", sans: "var(--sans)", mono: "var(--mono)" }[o.family] || "var(--serif)";
+    return `<div class="font-specimen"><p class="fs-name">${esc(o.name || "Fraunces")}</p>${[12, 18, 28, 40].map((n) => `<p class="fs-line" style="font-size:${n}px;font-family:${fam};font-weight:${n > 30 ? 800 : 400}">${esc(o.text || "The quick brown fox jumps over the lazy dog")}</p>`).join("")}</div>`;
+  },
+  "type-scale": () => `<div class="token-table">${[["display", "72px", "Fraunces 800"], ["h1", "48px", "Fraunces 800"], ["h2", "34px", "Fraunces 700"], ["h3", "26px", "Fraunces 650"], ["lead", "22px", "Roboto Flex"], ["text", "18px", "Roboto Flex"], ["meta", "14px", "Roboto Flex"]].map(([n, s, f]) => `<div class="token-row"><code>${n}</code><span style="font-size:min(${s}, 10vw)">Aa</span><span>${s} · ${f}</span></div>`).join("")}</div>`,
+  "shadow-spec": () => `<div class="shadow-grid">${["xs", "s", "", "l", "xl"].map((k) => `<div class="shadow-tile" style="box-shadow:var(--shadow${k ? `-${k}` : ""})">--shadow${k ? `-${k}` : ""}</div>`).join("")}</div>`,
+  "radius-spec": () => `<div class="radius-grid">${["--r0", "--r1", "--r2", "--r3", "--r4", "--r5", "--r6", "--pill"].map((t) => `<div class="radius-tile" style="--r:var(${t})">${t.replace("--", "")}</div>`).join("")}</div>`,
+  "spacing-spec": () => `<div class="spacing-grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<div class="spacing-row"><span style="width:34px">s${n}</span><span class="spacing-bar" style="--w:var(--s${n})"></span><span>var(--s${n})</span></div>`).join("")}</div>`,
+  "token-table": (o) => `<div class="token-table">${pairs(o.items).map(([n, v]) => {
+    const safe = String(v || "").replace(/[;}]/g, "");
+    return `<div class="token-row"><code>${esc(n)}</code><span>${esc(v || "")}</span>${/^(#|var\(|rgb)/.test(safe) ? `<span class="token-swatch" style="--c:${esc(safe)}"></span>` : ""}</div>`;
+  }).join("")}</div>`,
+  "palette-ramp": () => `<div class="palette-ramp">${["--rust", "--sun", "--sky", "--mint", "--plum"].map((t) => `<div class="ramp-row"><code>${t}</code>${[20, 45, 70, 100].map((p) => `<span class="ramp-cell" style="--c:color-mix(in srgb, var(${t}) ${p}%, var(--paper))" title="${p}%"></span>`).join("")}</div>`).join("")}</div>`,
+  "world-clock": (o) => `<div class="world-clock">${pairs(o.items).map(([city, tz]) => `<div class="wc-row"><span>${esc(city)}</span><time data-clock data-tz="${esc(tz || "")}">--:--</time></div>`).join("")}</div>`,
+  receipt: (o) => `<div class="receipt"><div class="receipt-head"><b>${esc(o.title || "RECEIPT")}</b><span>${esc(o.meta || "")}</span></div><div class="receipt-rule"></div>${pairs(o.items).map(([n, p]) => `<div class="receipt-row"><span>${esc(n)}</span><span>${esc(p || "")}</span></div>`).join("")}<div class="receipt-rule"></div><div class="receipt-total"><span>Total</span><span>${esc(o.total || "")}</span></div><p class="receipt-row" style="margin:8px 0 0"><span>${esc(o.note || "Thank you")}</span></p></div>`,
+  stamp: (o) => `<span class="stamp"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${esc(o.text || "Approved")}</span>`,
+  markdown: (o, body) => `<div class="md">${body || mdRender(o.text || "")}</div>`,
+  "motion-demo": (o) => `<div class="motion-demo"><div class="motion-box" tabindex="0">${esc(o.text || "Hover me")}</div><p class="meta">${esc(o.note || "One spring for the whole system: hover to lift, press to settle.")}</p></div>`,
 };

@@ -305,6 +305,49 @@
 .ticker-item b { color: var(--rust-ink); }
 .ticker-item::after { content: "·"; margin-left: var(--s6); color: var(--muted); }
 
+/* ── the specimen family: the design system, shown to itself ───────── */
+.font-specimen { display: grid; gap: var(--s3); border: 2px solid var(--ink); border-radius: var(--r4); padding: var(--s5); background: var(--white); }
+.fs-name { font: 800 12px var(--sans); text-transform: uppercase; letter-spacing: 0.08em; margin: 0; color: var(--muted); }
+.fs-line { margin: 0; line-height: 1.1; overflow-wrap: anywhere; }
+.token-table { display: grid; border: 2px solid var(--ink); border-radius: var(--r3); overflow: hidden; background: var(--white); }
+.token-row { display: grid; grid-template-columns: 120px 1fr auto; gap: var(--s3); align-items: center; padding: 8px 12px; border-bottom: 2px solid var(--hairline); font-size: 13px; }
+.token-row:last-child { border-bottom: 0; }
+.token-row code { font-family: var(--mono); font-size: 12px; }
+.token-swatch { width: 26px; height: 26px; border-radius: var(--r0); border: 2px solid var(--ink); background: var(--c); }
+.shadow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s4); }
+.shadow-tile { background: var(--white); border: 2px solid var(--ink); border-radius: var(--r2); padding: var(--s4); text-align: center; font: 12px var(--mono); }
+.radius-grid { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.radius-tile { width: 64px; height: 64px; background: var(--sun); border: 2px solid var(--ink); border-radius: var(--r); display: grid; place-items: center; font: 700 11px var(--mono); color: var(--on-bright); }
+.spacing-grid { display: grid; gap: 6px; }
+.spacing-row { display: flex; align-items: center; gap: var(--s3); font: 12px var(--mono); }
+.spacing-bar { height: 14px; background: var(--rust); border-radius: 2px; width: var(--w); }
+.palette-ramp { display: grid; gap: var(--s2); }
+.ramp-row { display: grid; grid-template-columns: 76px repeat(4, 1fr); gap: 4px; align-items: center; font: 700 11px var(--mono); }
+.ramp-cell { height: 26px; border-radius: 4px; background: var(--c); border: 1px solid var(--ink); }
+.world-clock { display: grid; }
+.wc-row { display: flex; justify-content: space-between; gap: var(--s3); padding: 8px 0; border-bottom: 2px solid var(--hairline); font-size: 14px; }
+.wc-row:last-child { border-bottom: 0; }
+.wc-row time { font-family: var(--serif); font-size: 18px; font-variant-numeric: tabular-nums; }
+.receipt { width: min(320px, 100%); background: var(--white); border: 2px solid var(--ink); padding: var(--s5); font-family: var(--mono); font-size: 12.5px; box-shadow: var(--shadow-s); }
+.receipt-head { text-align: center; display: grid; gap: 2px; margin-bottom: var(--s3); }
+.receipt-head b { font-family: var(--serif); font-size: 20px; letter-spacing: 0.05em; }
+.receipt-rule { border-top: 2px dashed var(--ink); margin: var(--s3) 0; }
+.receipt-row { display: flex; justify-content: space-between; gap: var(--s2); }
+.receipt-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; }
+.stamp { display: inline-block; transform: rotate(-6deg); border: 3px double currentColor; border-radius: 6px; padding: 4px 12px; font: 800 12px var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--rust-ink); }
+.stamp[data-tone="ok"] { color: color-mix(in srgb, var(--mint) 35%, var(--ink)); }
+.stamp[data-tone="ink"] { color: var(--ink); }
+.md { max-width: 68ch; }
+.md h2, .md h3 { font-family: var(--serif); margin: var(--s4) 0 8px; }
+.md p { margin: 0 0 10px; }
+.md ul { padding-left: 22px; }
+.md code { background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.md blockquote { border-left: 5px solid var(--sun); margin: var(--s3) 0; padding: 4px 0 4px var(--s4); font-style: italic; font-family: var(--serif); font-size: 19px; }
+.motion-demo { display: grid; gap: var(--s3); justify-items: start; }
+.motion-box { width: 120px; height: 60px; border-radius: var(--r3); background: var(--sun); border: 2px solid var(--ink); display: grid; place-items: center; font: 800 12px var(--sans); transition: transform 0.45s var(--spring), background 0.25s; cursor: pointer; color: var(--on-bright); }
+.motion-box:hover, .motion-box:focus-visible { transform: translateY(-6px) rotate(-2deg); background: var(--mint); }
+.motion-box:active { transform: scale(0.94); }
+
 /* ── the last of the v8 patterns ────────────────────────────────────── */
 .card-link { display: flex; align-items: center; gap: 10px; border: 2px solid var(--ink); border-radius: var(--r3); padding: 12px 16px; background: var(--white); text-decoration: none; box-shadow: var(--shadow-xs); transition: transform 0.3s var(--spring), background 0.2s; }
 .card-link b { font-family: var(--serif); font-size: 17px; }
