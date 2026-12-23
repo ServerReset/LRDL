@@ -285,6 +285,7 @@ function wireSelects(root) {
     btn.addEventListener("click", () => open(menu.hidden, true));
     btn.addEventListener("keydown", (e) => {
       if (e.key === "Tab") { open(false); return; }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); open(false); btn.focus(); return; }
       if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
       e.preventDefault();
       if (menu.hidden) open(true, false);
