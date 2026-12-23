@@ -213,3 +213,26 @@
 .rating-summary { display: flex; align-items: center; gap: var(--s3); }
 .rating-summary .avg { font-family: var(--serif); font-size: 30px; font-weight: 800; line-height: 1; }
 .rating-summary small { color: var(--muted); font-size: 12.5px; }
+
+/* ── the last of the v8 patterns ────────────────────────────────────── */
+.card-link { display: flex; align-items: center; gap: 10px; border: 2px solid var(--ink); border-radius: var(--r3); padding: 12px 16px; background: var(--white); text-decoration: none; box-shadow: var(--shadow-xs); transition: transform 0.3s var(--spring), background 0.2s; }
+.card-link b { font-family: var(--serif); font-size: 17px; }
+.card-link span { font-size: 13px; color: var(--muted); }
+.card-link i { margin-left: auto; }
+.card-link:hover { background: var(--sun); color: var(--on-bright); transform: translateY(-2px); }
+.link-list { list-style: none; margin: 0; padding: 0; }
+.link-list li { margin: 0; border-bottom: 2px solid var(--hairline); }
+.link-list a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 2px; text-decoration: none; font-weight: 600; font-size: 14.5px; }
+.link-list a i { transition: transform 0.3s var(--spring); }
+.link-list a:hover i { transform: translateX(4px); }
+.bell { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--white); cursor: pointer; font-size: 17px; }
+.bell:hover { background: var(--sun); }
+.bell-count { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: var(--pill); background: var(--rust); color: var(--on-accent); font: 800 11px var(--sans); display: grid; place-items: center; border: 2px solid var(--paper); }
+.presence { display: flex; gap: 10px; align-items: center; }
+.presence > div { display: grid; }
+.presence b { font-size: 14px; }
+.presence .status { font-size: 12px; }
+.price-line { display: flex; align-items: baseline; gap: 8px; }
+.price-line b { font-family: var(--serif); font-size: 38px; letter-spacing: -0.03em; }
+.price-line small { color: var(--muted); }
+.price-line span { font-size: 12.5px; color: var(--muted); }

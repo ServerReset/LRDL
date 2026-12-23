@@ -38,12 +38,12 @@ const blocks = {
 /* every historical name keeps working: aliases to the one real block */
 const aliases = {
   actions: "cluster", article: "prose", barrow: "meter", beforeafter: "compare",
-  bottombar: "brandbar", box: "panel", button: "btn", codetabs: "code-tabs",
+  bottombar: "brandbar", box: "panel", breadcrumb: "crumbs", button: "btn", codetabs: "code-tabs",
   commandlist: "command", contextmenu: "ctxmenu", dl: "kv", errorpage: "error",
   filter: "filterbar", flipcard: "flip", heat: "heatmap", inlineedit: "inline-edit",
-  input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner", modal: "dialog",
-  pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
-  sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
+  input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner", media: "figure", modal: "dialog",
+  pad: "spacer", pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
+  "range-input": "range", sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
   "theme-toggle": "theme-switch", themeswitch: "theme-switch", toolsep: "sep",
 };
 for (const [from, to] of Object.entries(aliases)) {

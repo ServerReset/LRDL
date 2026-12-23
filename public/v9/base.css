@@ -131,6 +131,11 @@ mark { background: var(--sun); color: var(--on-bright); padding: 0 4px; border-r
 .prose a { color: var(--rust-ink); font-weight: 600; }
 .prose code { background: var(--tint); padding: 2px 6px; border-radius: var(--r0); overflow-wrap: anywhere; }
 
+/* user preferences that change the whole page */
+html[data-invert="on"] { filter: invert(1) hue-rotate(180deg); }
+html[data-links="underline"] a { text-decoration: underline !important; }
+html[data-font="plain"] { --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif; }
+
 /* motion --------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -1,6 +1,11 @@
 /* LRDL v9 - <lrdl-bar>: the floating bar. Top and bottom only.
    One horizontal glass pill with the brand, the page's sections, a
-   contents card and a settings card. No side rail, no drag, no lane. */
+   contents card and a settings + accessibility card.
+
+   The card is responsive: on a phone it pops up over the content (with a
+   scrim, anchored to the bar's edge); from 900px it docks beside the
+   content as a full-height side panel and the page makes room for it.
+   The bar itself never leaves the top or bottom edge. */
 
 import { DS } from "./runtime.js";
 
@@ -11,6 +16,8 @@ const ICONS = {
   gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
 };
+
+const PANEL_W = 380;
 
 class LrdlBar extends HTMLElement {
   connectedCallback() {
@@ -55,7 +62,7 @@ class LrdlBar extends HTMLElement {
     const href = this.getAttribute("href") || "#top";
     const label = this.getAttribute("label") || "Site";
     const mark = this.getAttribute("mark") || brand.slice(0, 1);
-    const id = (suffix) => `bar-${(this.id || "main")}-${suffix}`;
+    const id = (suffix) => `bar-${this.id || "main"}-${suffix}`;
 
     this.innerHTML = `
       <nav class="bar" data-edge="top" aria-label="${escBar(label)}">
@@ -66,14 +73,15 @@ class LrdlBar extends HTMLElement {
         <div class="bar-links"></div>
         <div class="bar-tools">
           <button class="bar-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${id("contents")}" aria-label="Contents" title="Contents">${ICONS.list}</button>
-          <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${id("settings")}" aria-label="Settings" title="Settings">${ICONS.gear}</button>
+          <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${id("settings")}" aria-label="Settings and accessibility" title="Settings and accessibility">${ICONS.gear}</button>
         </div>
       </nav>
+      <div class="bar-scrim" data-bar-scrim></div>
       <div class="bar-card" id="${id("contents")}" data-edge="top" aria-label="Contents" role="region" hidden>
         <div class="bar-card-head"><b>Contents</b><button class="bar-close" type="button" data-bar-close aria-label="Close">${ICONS.close}</button></div>
         <ul class="bar-list" data-bar-outline></ul>
       </div>
-      <div class="bar-card" id="${id("settings")}" data-edge="top" aria-label="Settings" role="region" hidden>
+      <div class="bar-card" id="${id("settings")}" data-edge="top" aria-label="Settings and accessibility" role="region" hidden>
         <div class="bar-card-head"><b>Settings</b><button class="bar-close" type="button" data-bar-close aria-label="Close">${ICONS.close}</button></div>
         <div class="bar-set">
           <div class="bar-set-group"><span class="bar-set-label">Theme</span><div class="bar-set-chips" data-set="theme">
@@ -82,61 +90,63 @@ class LrdlBar extends HTMLElement {
           <div class="bar-set-group"><span class="bar-set-label">Bar edge</span><div class="bar-set-chips" data-set="edge">
             ${this._chip("top", "Top")}${this._chip("bottom", "Bottom")}
           </div></div>
+          <div class="bar-set-group"><span class="bar-set-label">Palette</span><div class="bar-set-chips" data-set="palette">
+            ${this._chip("default", "Cream")}${this._chip("blueprint", "Blueprint")}${this._chip("newsprint", "Newsprint")}${this._chip("forest", "Forest")}
+          </div></div>
+
+          <div class="bar-set-sec" id="${id("a11y")}">Accessibility</div>
           <div class="bar-set-group"><span class="bar-set-label">Motion</span><div class="bar-set-chips" data-set="motion">
             ${this._chip("on", "Full")}${this._chip("off", "Reduced")}
           </div></div>
           <div class="bar-set-group"><span class="bar-set-label">Contrast</span><div class="bar-set-chips" data-set="contrast">
             ${this._chip("normal", "Default")}${this._chip("more", "High")}
           </div></div>
-          <div class="bar-set-group"><span class="bar-set-label">Palette</span><div class="bar-set-chips" data-set="palette">
-            ${this._chip("default", "Cream")}${this._chip("blueprint", "Blueprint")}${this._chip("newsprint", "Newsprint")}${this._chip("forest", "Forest")}
+          <div class="bar-set-group"><span class="bar-set-label">Invert colours</span><div class="bar-set-chips" data-set="invert">
+            ${this._chip("off", "Off")}${this._chip("on", "On")}
           </div></div>
-          <p class="bar-note">The bar sits on the top or bottom edge only. Preferences are remembered in this browser.</p>
+          <div class="bar-set-group"><span class="bar-set-label">Links</span><div class="bar-set-chips" data-set="links">
+            ${this._chip("normal", "Normal")}${this._chip("underline", "Underlined")}
+          </div></div>
+          <div class="bar-set-group"><span class="bar-set-label">Typeface</span><div class="bar-set-chips" data-set="font">
+            ${this._chip("standard", "Standard")}${this._chip("plain", "Plain")}
+          </div></div>
+          <p class="bar-note">Preferences are remembered in this browser. On a phone this card pops up over the page; on a wide screen it sits beside it.</p>
         </div>
       </div>`;
 
     this._bar = this.querySelector(".bar");
     this._cards = [...this.querySelectorAll(".bar-card")];
-    this._contents = this.querySelector('[aria-controls$="contents"], [data-bar-contents]');
+    this._scrim = this.querySelector("[data-bar-scrim]");
+    this._contents = this.querySelector("[data-bar-contents]");
     this._settings = this.querySelector("[data-bar-settings]");
+    this._settingsCard = this.querySelector('[id$="settings"]');
 
     this._contents.addEventListener("click", () => this._toggle(this._settings, this.querySelector('[id$="contents"]'), this._contents));
-    this._settings.addEventListener("click", () => this._toggle(this._contents, this.querySelector('[id$="settings"]'), this._settings));
+    this._settings.addEventListener("click", () => this._toggle(this._contents, this._settingsCard, this._settings));
     this.querySelectorAll("[data-bar-close]").forEach((b) => b.addEventListener("click", () => this.close()));
-    this.querySelector('[data-set="edge"]')?.addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-chip]");
-      if (chip) this._place(chip.dataset.chip, true);
-    });
-    document.querySelectorAll('[data-set="theme"] [data-chip]').forEach(() => {});
-    this.querySelector('[data-set="theme"]')?.addEventListener("click", (e) => {
+    this._scrim.addEventListener("click", () => this.close());
+
+    /* one delegated handler for every setting in the card */
+    this._settingsCard.addEventListener("click", (e) => {
       const chip = e.target.closest("[data-chip]");
       if (!chip) return;
+      const set = chip.closest("[data-set]")?.dataset.set;
       const v = chip.dataset.chip;
-      DS.prefs.set("theme", v === "auto" ? null : v);
-      if (v === "auto") delete document.documentElement.dataset.theme;
+      if (set === "edge") this._place(v, true);
+      else if (set === "theme") {
+        DS.prefs.set("theme", v === "auto" ? null : v);
+        if (v === "auto") delete document.documentElement.dataset.theme;
+      } else if (set === "palette") DS.prefs.set("palette", v === "default" ? null : v);
+      else if (set === "motion") DS.prefs.set("motion", v === "off" ? "off" : null);
+      else if (set === "contrast") DS.prefs.set("contrast", v === "more" ? "more" : null);
+      else if (set === "invert") DS.prefs.set("invert", v === "on" ? "on" : null);
+      else if (set === "links") DS.prefs.set("links", v === "underline" ? "underline" : null);
+      else if (set === "font") DS.prefs.set("font", v === "plain" ? "plain" : null);
       this._syncSettings();
     });
-    this.querySelector('[data-set="motion"]')?.addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-chip]");
-      if (!chip) return;
-      DS.prefs.set("motion", chip.dataset.chip === "off" ? "off" : null);
-      this._syncSettings();
-    });
-    this.querySelector('[data-set="contrast"]')?.addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-chip]");
-      if (!chip) return;
-      DS.prefs.set("contrast", chip.dataset.chip === "more" ? "more" : null);
-      this._syncSettings();
-    });
-    this.querySelector('[data-set="palette"]')?.addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-chip]");
-      if (!chip) return;
-      DS.prefs.set("palette", chip.dataset.chip === "default" ? null : chip.dataset.chip);
-      this._syncSettings();
-    });
+
     this._syncSettings();
 
-    /* deep links in the contents card close it after the jump */
     this.querySelector("[data-bar-outline]")?.addEventListener("click", (e) => {
       if (e.target.closest("a")) this.close();
     });
@@ -158,20 +168,22 @@ class LrdlBar extends HTMLElement {
         s.dataset.nav || s.querySelector("h1, h2, h3")?.textContent.trim() || s.id,
         `#${s.id}`,
       ]);
-    const entriesWithSubs = items ? entries.map((e) => ({ label: e[0], href: e[1] || "#", subs: [] })) : entries.map((e, i) => ({
-      label: e[0],
-      href: e[1],
-      subs: [...(sections[i]?.querySelectorAll("h3[id]") || [])].map((h) => ({ label: h.textContent.trim(), href: `#${h.id}` })),
-    }));
+    const entriesWithSubs = items
+      ? entries.map((e) => ({ label: e[0], href: e[1] || "#", subs: [] }))
+      : entries.map((e, i) => ({
+        label: e[0],
+        href: e[1],
+        subs: [...(sections[i]?.querySelectorAll("h3[id]") || [])].map((h) => ({ label: h.textContent.trim(), href: `#${h.id}` })),
+      }));
 
     this._entries = entriesWithSubs;
     const links = this.querySelector(".bar-links");
     if (links) {
-      links.innerHTML = entriesWithSubs.map((e, i) => `<a class="bar-link" href="${e.href}" data-short="${(e.label || "").slice(0, 1)}" data-i="${i}"><span class="bar-link-label">${e.label}</span></a>`).join("");
+      links.innerHTML = entriesWithSubs.map((e, i) => `<a class="bar-link" href="${e.href}" data-short="${escBar((e.label || "").slice(0, 1))}" data-i="${i}"><span class="bar-link-label">${escBar(e.label)}</span></a>`).join("");
     }
     const outline = this.querySelector("[data-bar-outline]");
     if (outline) {
-      outline.innerHTML = entriesWithSubs.map((e, i) => `<li><a href="${e.href}" data-i="${i}"><span class="bar-n">${String(i + 1).padStart(2, "0")}</span>${e.label}</a>${e.subs.map((s) => `<a class="bar-sub" href="${s.href}">${s.label}</a>`).join("")}</li>`).join("");
+      outline.innerHTML = entriesWithSubs.map((e, i) => `<li><a href="${e.href}" data-i="${i}"><span class="bar-n">${String(i + 1).padStart(2, "0")}</span>${escBar(e.label)}</a>${e.subs.map((s) => `<a class="bar-sub" href="${s.href}">${escBar(s.label)}</a>`).join("")}</li>`).join("");
     }
     this._updateActive();
     this._fit();
@@ -219,14 +231,15 @@ class LrdlBar extends HTMLElement {
     document.documentElement.style.setProperty("--bar-h", `${Math.round(h)}px`);
   }
 
-  /* ── fit: keep as many links as fit; the brand text goes last ─────── */
+  /* ── fit: as many links as fit; the brand text goes last ──────────── */
   _fit() {
     if (!this._bar) return;
     const bar = this._bar;
     bar.classList.remove("is-mid", "is-compact");
     const links = [...bar.querySelectorAll(".bar-link")];
     links.forEach((l) => { l.hidden = false; });
-    const max = innerWidth - 16;
+    const beside = document.body.classList.contains("bar-card-open") && innerWidth >= 900;
+    const max = innerWidth - 16 - (beside ? PANEL_W + 24 : 0);
     const fits = () => bar.scrollWidth <= max;
     this._measure();
     for (let i = links.length - 1; i >= 0 && !fits(); i--) links[i].hidden = true;
@@ -235,7 +248,7 @@ class LrdlBar extends HTMLElement {
     this._measure();
   }
 
-  /* ── the cards ─────────────────────────────────────────────────────── */
+  /* ── the cards ────────────────────────────────────────────────────── */
   _toggle(otherBtn, card, btn) {
     if (!card) return;
     if (this._openCard === card) { this.close(); return; }
@@ -246,9 +259,12 @@ class LrdlBar extends HTMLElement {
     card.classList.add("is-open");
     btn.setAttribute("aria-expanded", "true");
     otherBtn?.setAttribute("aria-expanded", "false");
+    this._scrim.classList.add("is-open");
+    document.body.classList.add("bar-card-open");
     this._openCard = card;
     this._openBtn = btn;
     this._release = DS.trapFocus(card, () => this.close());
+    this._fit();
   }
 
   close(returnFocus = true) {
@@ -257,16 +273,17 @@ class LrdlBar extends HTMLElement {
     card.classList.remove("is-open");
     setTimeout(() => { if (!card.classList.contains("is-open")) card.hidden = true; }, 240);
     this._openBtn?.setAttribute("aria-expanded", "false");
+    this._scrim.classList.remove("is-open");
+    document.body.classList.remove("bar-card-open");
     this._release?.();
-    if (!returnFocus) {
-      /* the opener already took focus via trapFocus; nothing else to do */
-    }
+    if (!returnFocus) { /* the next card takes focus itself */ }
     this._openCard = null;
     this._openBtn = null;
+    this._fit();
   }
 
   openContents() { this._toggle(this._settings, this.querySelector('[id$="contents"]'), this._contents); }
-  openSettings() { this._toggle(this._contents, this.querySelector('[id$="settings"]'), this._settings); }
+  openSettings() { this._toggle(this._contents, this._settingsCard, this._settings); }
 
   _syncSettings() {
     const p = DS.prefs.all();
@@ -275,6 +292,9 @@ class LrdlBar extends HTMLElement {
       edge: this._bar?.dataset.edge || this._savedEdge(),
       motion: p.motion === "off" ? "off" : "on",
       contrast: p.contrast === "more" ? "more" : "normal",
+      invert: p.invert === "on" ? "on" : "off",
+      links: p.links === "underline" ? "underline" : "normal",
+      font: p.font === "plain" ? "plain" : "standard",
       palette: p.palette || "default",
     };
     for (const [set, value] of Object.entries(current)) {

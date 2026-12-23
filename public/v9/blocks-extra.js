@@ -130,4 +130,11 @@ export const extra = {
   print: (o) => `<button class="btn ghost" type="button" data-print>${esc(o.text || "Print")}</button>`,
   speak: (o) => `<button class="btn ghost" type="button" data-speak data-text="${esc(o.text || "")}">${esc(o.label || "Read it aloud")}</button>`,
   toastbutton: (o) => `<button class="btn" type="button" data-toast="${esc(o.text || "Saved")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${esc(o.label || o.text || "Toast")}</button>`,
+  "card-link": (o) => `<a class="card-link" href="${esc(o.href || "#")}"><b>${esc(o.title || "A linked card")}</b>${o.text ? `<span>${esc(o.text)}</span>` : ""}<i aria-hidden="true">→</i></a>`,
+  "hero-actions": (o) => `<div class="cluster">${pairs(o.items).map(([t, h], i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(h || "#")}">${esc(t)}</a>`).join("")}</div>`,
+  "link-list": (o) => `<ul class="link-list">${pairs(o.items).map(([l, h]) => `<li><a href="${esc(h || "#")}">${esc(l)}<i aria-hidden="true">→</i></a></li>`).join("")}</ul>`,
+  note: (o, body) => `<aside class="sidenote">${body || esc(o.text || "")}</aside>`,
+  notification: (o) => `<button class="bell" type="button" aria-label="${esc(o.label || "Notifications")}${o.count ? `: ${esc(o.count)} unread` : ""}"><span aria-hidden="true">🔔</span>${o.count ? `<b class="bell-count" aria-hidden="true">${esc(o.count)}</b>` : ""}</button>`,
+  presence: (o) => `<div class="presence"><span class="avatar" aria-hidden="true">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${esc(o.name || "")}</b><span class="status"${o.state ? ` data-state="${esc(o.state)}"` : ""}><i aria-hidden="true"></i>${esc(o.note || "Online")}</span></div></div>`,
+  price: (o) => `<div class="price-line"><b>${esc(o.value || "")}</b><small>${esc(o.per || "")}</small>${o.note ? `<span>${esc(o.note)}</span>` : ""}</div>`,
 };

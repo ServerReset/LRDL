@@ -36,6 +36,12 @@ const prefs = {
     else if ("motion" in p) delete html.dataset.motion;
     if (p.contrast === "more") html.dataset.contrast = "more";
     else if ("contrast" in p) delete html.dataset.contrast;
+    if (p.invert === "on") html.dataset.invert = "on";
+    else if ("invert" in p) delete html.dataset.invert;
+    if (p.links === "underline") html.dataset.links = "underline";
+    else if ("links" in p) delete html.dataset.links;
+    if (p.font === "plain") html.dataset.font = "plain";
+    else if ("font" in p) delete html.dataset.font;
     if (p.palette && p.palette !== "default") html.dataset.palette = p.palette;
     else if ("palette" in p) delete html.dataset.palette;
   },
@@ -144,6 +150,7 @@ function wire(root = document) {
   wireOtp(root);
   wireDraglists(root);
   wireContextMenus(root);
+  wireDatagrids(root);
   wireClocks(root);
   wireTimeagos(root);
   wireReadingTimes(root);
@@ -727,6 +734,31 @@ function wireContextMenus(root) {
       menu.style.top = `${e.clientY}px`;
       try { menu.showPopover(); } catch { /* ignore */ }
     });
+  });
+}
+
+function wireDatagrids(root) {
+  $$("[data-datagrid]", root).forEach((box) => {
+    if (box.__dg) return; box.__dg = true;
+    const tbody = $("table tbody", box);
+    if (!tbody) return;
+    $$(".dg-sort", box).forEach((btn) => btn.addEventListener("click", () => {
+      const col = Number(btn.dataset.col) || 0;
+      const dir = btn.dataset.dir === "asc" ? "desc" : "asc";
+      btn.dataset.dir = dir;
+      const rows = [...tbody.rows];
+      rows.sort((a, b) => {
+        const av = a.cells[col]?.textContent.trim() || "";
+        const bv = b.cells[col]?.textContent.trim() || "";
+        const an = parseFloat(av.replace(/[^0-9.-]/g, ""));
+        const bn = parseFloat(bv.replace(/[^0-9.-]/g, ""));
+        const cmp = Number.isFinite(an) && Number.isFinite(bn) ? an - bn : av.localeCompare(bv, undefined, { numeric: true });
+        return dir === "asc" ? cmp : -cmp;
+      });
+      rows.forEach((r) => tbody.appendChild(r));
+      $$("th", box).forEach((th) => th.removeAttribute("aria-sort"));
+      btn.closest("th")?.setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
+    }));
   });
 }
 
