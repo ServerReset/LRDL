@@ -120,6 +120,7 @@ export const more = {
   "audio-player": (o) => `<div class="player-audio" data-audio-player><button type="button" data-ap-toggle aria-label="Play">▶</button><input type="range" min="0" max="100" value="0" aria-label="Seek" data-ap-seek><span class="time" data-ap-time>0:00</span><audio preload="metadata" src="${esc(o.src || "")}" data-ap-audio></audio></div>`,
   carousel: (o) => {
     const imgs = String(o.images || "").split("|").map((x) => x.trim()).filter(Boolean);
+    if (!imgs.length) return "";
     return `<div class="carousel" data-carousel><div class="car-track" tabindex="0" role="region" aria-label="${esc(o.label || "Carousel")}">${imgs.map((src, i) => `<figure class="car-slide"><img src="${esc(src)}" alt="${esc(o.alt || "Slide")} ${i + 1}" loading="lazy"></figure>`).join("")}</div><div class="car-nav"><button class="car-btn" type="button" data-prev aria-label="Previous">‹</button><button class="car-btn" type="button" data-next aria-label="Next">›</button></div></div>`;
   },
   gallery: (o, body) => `<div class="mini-gallery">${body || list(o.items).map((x) => `<span class="mg-cell">${esc(x)}</span>`).join("")}</div>`,
@@ -156,19 +157,18 @@ export const more = {
   tooltip: (o) => `<span class="tip" tabindex="0" data-tip="${esc(o.tip || "The tip.")}">${esc(o.text || "Hover me")}</span>`,
   tabs: (o, body, kids = []) => {
     const id = uid("tabs");
-    const titles = o.items ? pairs(o.items).map(([t]) => t) : list(o.items);
-    const panels = o.items && pairs(o.items).some((r) => r[1])
-      ? pairs(o.items).map(([, b]) => `<div class="tabpanel" role="tabpanel">${esc(b || "")}</div>`)
-      : kids.length ? kids.map((k) => `<div class="tabpanel" role="tabpanel">${k}</div>`) : [];
-    const names = titles.length ? titles : panels.map((_, i) => `Tab ${i + 1}`);
-    return `<div class="tabs" data-tabs><div class="tablist" role="tablist" aria-label="${esc(o.label || "Tabs")}">${names.map((t, i) => `<button class="tab" type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(t)}</button>`).join("")}</div>${panels.map((p, i) => p.replace('class="tabpanel"', `class="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}`)).join("")}</div>`;
+    const rows = pairs(o.items);
+    const panels = rows.some((r) => r[1]) ? rows.map(([, b]) => esc(b || "")) : kids;
+    if (!panels.length) return "";
+    const names = rows.map(([t]) => t);
+    return `<div class="tabs" data-tabs><div class="tablist" role="tablist" aria-label="${esc(o.label || "Tabs")}">${panels.map((_, i) => `<button class="tab" type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(names[i] || `Tab ${i + 1}`)}</button>`).join("")}</div>${panels.map((p, i) => `<div class="tabpanel" role="tabpanel" tabindex="0" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}>${p}</div>`).join("")}</div>`;
   },
   "code-tabs": (o) => {
     const id = uid("ct");
     const rows = pairs(o.items);
-    return `<div class="tabs v9-codetabs" data-tabs><div class="tablist" role="tablist" aria-label="Code">${rows.map(([t], i) => `<button class="tab" type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(t)}</button>`).join("")}</div>${rows.map(([, code], i) => `<div class="tabpanel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><pre class="block-code" tabindex="0"><code>${esc(code || "")}</code></pre></div>`).join("")}</div>`;
+    return `<div class="tabs v9-codetabs" data-tabs><div class="tablist" role="tablist" aria-label="${esc(o.label || "Code")}">${rows.map(([t], i) => `<button class="tab" type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(t)}</button>`).join("")}</div>${rows.map(([, code], i) => `<div class="tabpanel" role="tabpanel" tabindex="0" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><pre class="block-code" tabindex="0"><code>${esc(code || "")}</code></pre></div>`).join("")}</div>`;
   },
-  fold: (o, body) => `<details class="fold"${has(o, "open") ? " open" : ""}><summary>${esc(o.title || "More")}</summary><div class="fold-body">${body || `<p>${esc(o.text || "")}</p>`}</div></details>`,
+  fold: (o, body) => `<details class="fold"${o.open ? " open" : ""}><summary>${esc(o.title || "More")}</summary><div class="fold-body">${body || `<p>${esc(o.text || "")}</p>`}</div></details>`,
   accordion: (o, body) => `<div class="block-accordion">${body || pairs(o.items).map(([q, a]) => `<details class="fold"><summary>${esc(q)}</summary><div class="fold-body"><p>${esc(a || "")}</p></div></details>`).join("")}</div>`,
   faq: (o, body) => more.accordion(o, body),
   tour: (o) => {

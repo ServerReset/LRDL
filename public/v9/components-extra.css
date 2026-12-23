@@ -280,12 +280,23 @@
 .transfer { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s3); align-items: center; }
 .transfer-list { border: 2px solid var(--ink); border-radius: var(--r3); background: var(--white); min-height: 160px; padding: 6px; display: grid; align-content: start; gap: 2px; }
 .transfer-list label { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: var(--r1); font-size: 13.5px; cursor: pointer; }
-.transfer-list label:hover { background: var(--tint); }
+.transfer-list label:hover, .transfer-list label:focus-within { background: var(--tint); }
+.transfer-list label span { min-width: 0; overflow-wrap: anywhere; }
 .transfer-list input { accent-color: var(--rust); }
 .transfer-mid { display: grid; gap: 6px; }
-.transfer-mid button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sun); color: var(--on-bright); cursor: pointer; font-weight: 800; }
-.transfer-mid button:hover { background: var(--ink); color: var(--paper); }
-@media (max-width: 620px) { .transfer { grid-template-columns: 1fr; } .transfer-mid { grid-auto-flow: column; justify-content: center; } }
+.transfer-mid button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sun); color: var(--on-bright); cursor: pointer; font-weight: 800; }
+.transfer-mid button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+.transfer-mid button:disabled { opacity: 0.35; cursor: not-allowed; }
+@media (max-width: 620px) {
+  .transfer { grid-template-columns: 1fr; }
+  .transfer-mid { grid-auto-flow: column; justify-content: center; }
+  .transfer-mid [data-transfer-add] { order: 2; }
+  .transfer-mid [data-transfer-remove] { order: 1; }
+  .transfer-mid [data-transfer-add]::before { content: "↓"; }
+  .transfer-mid [data-transfer-remove]::before { content: "↑"; }
+  .transfer-mid [data-transfer-add], .transfer-mid [data-transfer-remove] { font-size: 0; }
+  .transfer-mid [data-transfer-add]::before, .transfer-mid [data-transfer-remove]::before { font-size: 18px; }
+}
 .daterange { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; }
 .daterange .field { flex: 1 1 150px; }
 .ticker { overflow: hidden; border-block: 2px solid var(--ink); background: var(--white); padding: 7px 0; }

@@ -178,11 +178,11 @@ class LrdlBar extends HTMLElement {
     this._entries = entriesWithSubs;
     const links = this.querySelector(".bar-links");
     if (links) {
-      links.innerHTML = entriesWithSubs.map((e, i) => `<a class="bar-link" href="${e.href}" data-short="${escBar((e.label || "").slice(0, 1))}" data-i="${i}"><span class="bar-link-label">${escBar(e.label)}</span></a>`).join("");
+      links.innerHTML = entriesWithSubs.map((e, i) => `<a class="bar-link" href="${escBar(e.href)}" data-short="${escBar((e.label || "").slice(0, 1))}" data-i="${i}"><span class="bar-link-label">${escBar(e.label)}</span></a>`).join("");
     }
     const outline = this.querySelector("[data-bar-outline]");
     if (outline) {
-      outline.innerHTML = entriesWithSubs.map((e, i) => `<li><a href="${e.href}" data-i="${i}"><span class="bar-n">${String(i + 1).padStart(2, "0")}</span>${escBar(e.label)}</a>${e.subs.map((s) => `<a class="bar-sub" href="${s.href}">${escBar(s.label)}</a>`).join("")}</li>`).join("");
+      outline.innerHTML = entriesWithSubs.map((e, i) => `<li><a href="${escBar(e.href)}" data-i="${i}"><span class="bar-n">${String(i + 1).padStart(2, "0")}</span>${escBar(e.label)}</a>${e.subs.map((s) => `<a class="bar-sub" href="${escBar(s.href)}">${escBar(s.label)}</a>`).join("")}</li>`).join("");
     }
     this._updateActive();
     this._fit();

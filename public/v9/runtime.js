@@ -66,11 +66,19 @@ function toast(input, ms = 3600) {
   el.className = "toast";
   if (o.tone) el.dataset.tone = o.tone;
   el.setAttribute("role", "status");
+  el.tabIndex = 0;
   el.textContent = o.text || "";
   toastHost().appendChild(el);
   const life = o.ms ?? ms;
   const close = () => { el.style.opacity = "0"; el.style.transition = "opacity .2s"; setTimeout(() => el.remove(), 220); };
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "toast-x"; x.setAttribute("aria-label", "Dismiss"); x.textContent = "×";
+  x.addEventListener("click", (e) => { e.stopPropagation(); close(); });
+  el.appendChild(x);
   el.addEventListener("click", close);
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); }
+  });
   if (life > 0) setTimeout(close, life);
   return el;
 }
@@ -151,6 +159,8 @@ function wire(root = document) {
   wireDraglists(root);
   wireContextMenus(root);
   wireDatagrids(root);
+  wireSliders(root);
+  wireAlerts(root);
   wireCookies(root);
   wireTransfers(root);
   wireClocks(root);
@@ -209,8 +219,8 @@ function wireTabs(root) {
   $$("[data-tabs]", root).forEach((box) => {
     if (box.__tabs) return;
     box.__tabs = true;
-    const tabs = $$('[role="tab"]', box);
-    const panels = $$('[role="tabpanel"]', box);
+    const tabs = $$(':scope > .tablist > [role="tab"]', box);
+    const panels = $$(':scope > [role="tabpanel"]', box);
     const pick = (i, focus) => {
       tabs.forEach((t, j) => {
         const on = i === j;
@@ -223,9 +233,10 @@ function wireTabs(root) {
     tabs.forEach((t, i) => {
       t.addEventListener("click", () => pick(i));
       t.addEventListener("keydown", (e) => {
+        const vertical = t.closest('[role="tablist"]')?.getAttribute("aria-orientation") === "vertical";
         let n = null;
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % tabs.length;
-        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === "ArrowRight" || (vertical && e.key === "ArrowDown")) n = (i + 1) % tabs.length;
+        else if (e.key === "ArrowLeft" || (vertical && e.key === "ArrowUp")) n = (i - 1 + tabs.length) % tabs.length;
         else if (e.key === "Home") n = 0;
         else if (e.key === "End") n = tabs.length - 1;
         if (n === null) return;
@@ -248,10 +259,13 @@ function wireSelects(root) {
     if (!btn || !menu) return;
     const opts = $$('[role="option"]', menu);
     let cursor = Math.max(0, opts.findIndex((o) => o.getAttribute("aria-selected") === "true"));
-    const open = (on) => {
+    const open = (on, focus) => {
       btn.setAttribute("aria-expanded", String(on));
       menu.hidden = !on;
-      if (on) { opts.forEach((o) => (o.tabIndex = -1)); const o = opts[cursor]; if (o) { o.tabIndex = 0; o.focus(); } }
+      if (!on) return;
+      opts.forEach((o) => (o.tabIndex = -1));
+      const o = opts[cursor];
+      if (o) { o.tabIndex = 0; if (focus) o.focus(); }
     };
     const choose = (o) => {
       opts.forEach((x) => x.setAttribute("aria-selected", String(x === o)));
@@ -262,7 +276,18 @@ function wireSelects(root) {
       open(false);
       btn.focus();
     };
-    btn.addEventListener("click", () => open(menu.hidden));
+    btn.addEventListener("click", () => open(menu.hidden, true));
+    btn.addEventListener("keydown", (e) => {
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+      e.preventDefault();
+      if (menu.hidden) open(true, false);
+      if (e.key === "Home") cursor = 0;
+      else if (e.key === "End") cursor = opts.length - 1;
+      else cursor = (cursor + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+      opts.forEach((o) => (o.tabIndex = -1));
+      const o = opts[cursor];
+      if (o) { o.tabIndex = 0; o.focus(); }
+    });
     opts.forEach((o, i) => {
       o.addEventListener("click", () => choose(o));
       o.addEventListener("keydown", (e) => {
@@ -271,7 +296,7 @@ function wireSelects(root) {
           cursor = (i + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
           opts[cursor].focus();
         } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(o); }
-        else if (e.key === "Escape") { open(false); btn.focus(); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); open(false); btn.focus(); }
       });
     });
     document.addEventListener("click", (e) => { if (!box.contains(e.target) && !menu.hidden) open(false); });
@@ -285,8 +310,16 @@ function wireDialogs(root) {
     b.addEventListener("click", () => {
       const d = document.getElementById(b.dataset.dlgOpen);
       if (!d) return;
+      const opener = b;
+      const close = () => { if (typeof d.close === "function" && d.open) d.close(); else d.removeAttribute("open"); };
       if (d.showModal) d.showModal(); else d.setAttribute("open", "");
-      trapFocus(d, () => { d.close ? d.close() : d.removeAttribute("open"); });
+      const release = trapFocus(d, close);
+      d.addEventListener("close", () => { release(); opener.focus(); }, { once: true });
+      d.addEventListener("click", (e) => {
+        if (e.target !== d) return;
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+      });
     });
   });
   $$("[data-dlg-close]", root).forEach((b) => {
@@ -314,9 +347,10 @@ function wireCarousels(root) {
     const prev = $("[data-prev]", box);
     const next = $("[data-next]", box);
     if (!track) return;
+    const gap = () => parseFloat(getComputedStyle(track).columnGap) || 16;
     const step = () => {
       const first = track.firstElementChild;
-      return first ? first.getBoundingClientRect().width + 16 : track.clientWidth * 0.9;
+      return first ? first.getBoundingClientRect().width + gap() : track.clientWidth * 0.9;
     };
     if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: reduced() ? "auto" : "smooth" }));
     if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: reduced() ? "auto" : "smooth" }));
@@ -461,6 +495,7 @@ function wireTagsInputs(root) {
     const add = (v) => {
       const text = String(v || "").trim();
       if (!text) return;
+      if ([...tags.querySelectorAll(".ti-tag")].some((t) => (t.firstChild?.textContent || "").trim() === text)) return;
       const tag = document.createElement("span");
       tag.className = "ti-tag";
       tag.textContent = text;
@@ -475,7 +510,9 @@ function wireTagsInputs(root) {
     });
     tags.addEventListener("click", (e) => {
       const x = e.target.closest("[data-ti-x]");
-      x?.closest(".ti-tag")?.remove();
+      if (!x) return;
+      x.closest(".ti-tag")?.remove();
+      input.focus();
     });
   });
 }
@@ -684,7 +721,14 @@ function wireOtp(root) {
     const inputs = $$("input", box);
     inputs.forEach((inp, i) => {
       inp.addEventListener("input", () => {
-        inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
+        const digits = inp.value.replace(/\D/g, "");
+        if (digits.length > 1) {
+          let j = i;
+          for (const ch of digits) { if (inputs[j]) { inputs[j].value = ch; j += 1; } }
+          inputs[Math.min(inputs.length - 1, j)].focus();
+          return;
+        }
+        inp.value = digits.slice(0, 1);
         if (inp.value && inputs[i + 1]) inputs[i + 1].focus();
       });
       inp.addEventListener("keydown", (e) => {
@@ -755,16 +799,65 @@ function wireTransfers(root) {
   $$("[data-transfer]", root).forEach((box) => {
     if (box.__tr) return; box.__tr = true;
     const [left, right] = $$(".transfer-list", box);
+    const addBtn = $("[data-transfer-add]", box);
+    const remBtn = $("[data-transfer-remove]", box);
     if (!left || !right) return;
+    const sync = () => {
+      if (addBtn) addBtn.disabled = !left.querySelector("input:checked");
+      if (remBtn) remBtn.disabled = !right.querySelector("input:checked");
+    };
     const move = (from, to) => {
-      [...from.querySelectorAll("input:checked")].forEach((inp) => {
+      const moved = [...from.querySelectorAll("input:checked")].map((inp) => {
         const label = inp.closest("label");
         inp.checked = false;
         to.appendChild(label);
+        return label.querySelector("input");
       });
+      sync();
+      moved[0]?.focus();
+      const status = $("[data-transfer-status]", box);
+      if (status && moved.length) status.textContent = `${moved.length} item${moved.length === 1 ? "" : "s"} moved to ${to.getAttribute("aria-label")}`;
     };
-    $("[data-transfer-add]", box)?.addEventListener("click", () => move(left, right));
-    $("[data-transfer-remove]", box)?.addEventListener("click", () => move(right, left));
+    addBtn?.addEventListener("click", () => move(left, right));
+    remBtn?.addEventListener("click", () => move(right, left));
+    box.addEventListener("change", sync);
+    sync();
+  });
+}
+
+function wireSliders(root) {
+  $$(".slider", root).forEach((inp) => {
+    if (inp.__sl) return; inp.__sl = true;
+    const box = inp.closest(".slider-field");
+    const out = box?.querySelector("output");
+    const sync = () => { if (out) out.textContent = inp.value; };
+    inp.addEventListener("input", sync);
+    sync();
+  });
+  $$("[data-range]", root).forEach((box) => {
+    if (box.__rg) return; box.__rg = true;
+    const lo = $("[data-range-lo]", box), hi = $("[data-range-hi]", box);
+    const fill = $("[data-range-fill]", box);
+    const out = box.closest(".slider-field")?.querySelector("[data-range-out]");
+    const min = Number(box.dataset.min), max = Number(box.dataset.max);
+    if (!lo || !hi) return;
+    const sync = () => {
+      let a = Number(lo.value), b = Number(hi.value);
+      if (a > b) { if (document.activeElement === lo) b = a; else a = b; lo.value = a; hi.value = b; }
+      const p = (x) => ((x - min) / Math.max(1, max - min) * 100).toFixed(1);
+      if (fill) { fill.style.marginLeft = `${p(a)}%`; fill.style.width = `${(Number(p(b)) - Number(p(a))).toFixed(1)}%`; }
+      if (out) out.textContent = `${a} - ${b}`;
+    };
+    lo.addEventListener("input", sync);
+    hi.addEventListener("input", sync);
+    sync();
+  });
+}
+
+function wireAlerts(root) {
+  $$("[data-alert-x]", root).forEach((b) => {
+    if (b.__ax) return; b.__ax = true;
+    b.addEventListener("click", () => b.closest(".alert")?.remove());
   });
 }
 
@@ -773,22 +866,29 @@ function wireDatagrids(root) {
     if (box.__dg) return; box.__dg = true;
     const tbody = $("table tbody", box);
     if (!tbody) return;
-    $$(".dg-sort", box).forEach((btn) => btn.addEventListener("click", () => {
+    const buttons = $$(".dg-sort", box);
+    let sort = { col: -1, dir: "asc" };
+    buttons.forEach((b) => b.closest("th")?.setAttribute("aria-sort", "none"));
+    const numeric = (s) => /^-?[$€£]?\d[\d,.\s]*%?$/.test(s.trim());
+    buttons.forEach((btn) => btn.addEventListener("click", () => {
       const col = Number(btn.dataset.col) || 0;
-      const dir = btn.dataset.dir === "asc" ? "desc" : "asc";
-      btn.dataset.dir = dir;
+      sort = { col, dir: sort.col === col && sort.dir === "asc" ? "desc" : "asc" };
       const rows = [...tbody.rows];
       rows.sort((a, b) => {
         const av = a.cells[col]?.textContent.trim() || "";
         const bv = b.cells[col]?.textContent.trim() || "";
-        const an = parseFloat(av.replace(/[^0-9.-]/g, ""));
-        const bn = parseFloat(bv.replace(/[^0-9.-]/g, ""));
-        const cmp = Number.isFinite(an) && Number.isFinite(bn) ? an - bn : av.localeCompare(bv, undefined, { numeric: true });
-        return dir === "asc" ? cmp : -cmp;
+        const cmp = numeric(av) && numeric(bv)
+          ? parseFloat(av.replace(/[^0-9.-]/g, "")) - parseFloat(bv.replace(/[^0-9.-]/g, ""))
+          : av.localeCompare(bv, undefined, { numeric: true });
+        return sort.dir === "asc" ? cmp : -cmp;
       });
       rows.forEach((r) => tbody.appendChild(r));
-      $$("th", box).forEach((th) => th.removeAttribute("aria-sort"));
-      btn.closest("th")?.setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
+      buttons.forEach((x) => {
+        const th = x.closest("th");
+        if (th) th.setAttribute("aria-sort", x === btn ? (sort.dir === "asc" ? "ascending" : "descending") : "none");
+        const glyph = x.querySelector("span[aria-hidden]");
+        if (glyph) glyph.textContent = x === btn ? (sort.dir === "asc" ? "↑" : "↓") : "↕";
+      });
     }));
   });
 }
@@ -1048,51 +1148,78 @@ function wireActions(root) {
 
 /* ── the real media engines, loaded only when they come near ────────── */
 let pdfLib = null;
-const loadPdf = () => (pdfLib = pdfLib || import("/lrdl/vendor/pdfjs/pdf.min.js"))
-  .then((lib) => { lib.GlobalWorkerOptions.workerSrc = "/lrdl/vendor/pdfjs/pdf.worker.min.js"; return lib; });
+const loadPdf = () => {
+  if (!pdfLib) {
+    pdfLib = import("/lrdl/vendor/pdfjs/pdf.min.js").then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = "/lrdl/vendor/pdfjs/pdf.worker.min.js";
+      return lib;
+    });
+  }
+  return pdfLib.catch((e) => { pdfLib = null; throw e; });
+};
 
 function wirePdf(root) {
   $$("[data-pdf]", root).forEach((box) => {
-    if (box.__pdf) return; box.__pdf = true;
+    if (box.__pdf) return;
+    box.__pdf = true;
     const canvas = $("[data-pdf-canvas]", box);
     const stage = $("[data-pdf-stage]", box);
     const note = $("[data-pdf-note]", box);
     const count = $("[data-pdf-count]", box);
     const prev = $("[data-pdf-prev]", box), next = $("[data-pdf-next]", box);
+    const zin = $("[data-pdf-in]", box), zout = $("[data-pdf-out]", box);
+    const scaleOut = $("[data-pdf-scale]", box);
     if (!canvas || !stage || !box.dataset.src) { if (note) note.textContent = "No PDF file."; return; }
-    let doc = null, page = 1, zoom = 1;
+    let doc = null, page = 1, zoom = 1, task = null, want = 0;
     const fail = (msg) => { if (note) { note.hidden = false; note.textContent = msg; } };
-    const watchdog = setTimeout(() => {
-      if (!doc) fail("The PDF is taking too long. Reload the page to try again.");
-    }, 15000);
+    const syncControls = () => {
+      if (prev) prev.disabled = !doc || page <= 1;
+      if (next) next.disabled = !doc || page >= doc.numPages;
+      if (zin) zin.disabled = !doc;
+      if (zout) zout.disabled = !doc;
+      if (scaleOut) scaleOut.textContent = `${Math.round(zoom * 100)}%`;
+    };
     const draw = async () => {
       if (!doc) return;
-      const p = await doc.getPage(page);
-      const base = Math.max(120, stage.clientWidth - 24) / p.getViewport({ scale: 1 }).width;
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      const vp = p.getViewport({ scale: base * zoom * dpr });
-      canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
-      canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
-      canvas.style.height = `${Math.floor(vp.height / dpr)}px`;
-      canvas.setAttribute("aria-label", `${box.dataset.title} - page ${page} of ${doc.numPages}`);
-      await p.render({ canvasContext: canvas.getContext("2d"), viewport: vp, intent: "print" }).promise;
-      if (count) count.textContent = `${page} / ${doc.numPages}`;
-      if (prev) prev.disabled = page <= 1;
-      if (next) next.disabled = page >= doc.numPages;
-      const scale = $("[data-pdf-scale]", box);
-      if (scale) scale.textContent = `${Math.round(zoom * 100)}%`;
-      if (note) note.hidden = true;
+      const my = ++want;
+      if (task) { try { task.cancel(); } catch { /* ignore */ } task = null; }
+      try {
+        const p = await doc.getPage(page);
+        if (my !== want) return;
+        const base = Math.max(120, stage.clientWidth - 24) / p.getViewport({ scale: 1 }).width;
+        const dpr = Math.min(2, devicePixelRatio || 1);
+        const vp = p.getViewport({ scale: base * zoom * dpr });
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
+        canvas.style.height = `${Math.floor(vp.height / dpr)}px`;
+        canvas.setAttribute("aria-label", `${box.dataset.title} - page ${page} of ${doc.numPages}`);
+        /* print intent: a static page preview, and it renders without rAF
+           (headless tabs do not always produce frames) */
+        task = p.render({ canvasContext: canvas.getContext("2d"), viewport: vp, intent: "print" });
+        await task.promise;
+        task = null;
+        if (my !== want) return;
+        if (count) count.textContent = `${page} / ${doc.numPages}`;
+        if (note) note.hidden = true;
+        syncControls();
+      } catch (e) {
+        if (my === want && e?.name !== "RenderingCancelledException") fail("This PDF could not be drawn.");
+      }
     };
-    prev?.addEventListener("click", () => { if (page > 1) { page--; draw(); } });
-    next?.addEventListener("click", () => { if (doc && page < doc.numPages) { page++; draw(); } });
-    $("[data-pdf-in]", box)?.addEventListener("click", () => { zoom = Math.min(3, zoom + 0.25); draw(); });
-    $("[data-pdf-out]", box)?.addEventListener("click", () => { zoom = Math.max(0.5, zoom - 0.25); draw(); });
+    prev?.addEventListener("click", () => { if (page > 1) { page -= 1; draw(); } });
+    next?.addEventListener("click", () => { if (doc && page < doc.numPages) { page += 1; draw(); } });
+    zin?.addEventListener("click", () => { zoom = Math.min(3, zoom + 0.25); draw(); });
+    zout?.addEventListener("click", () => { zoom = Math.max(0.5, zoom - 0.25); draw(); });
+    syncControls();
     whenNear(stage, () => {
+      const watchdog = setTimeout(() => { if (!doc) fail("The PDF is taking too long. Reload the page to try again."); }, 15000);
       loadPdf().then((lib) => lib.getDocument({ url: box.dataset.src, useSystemFonts: true }).promise)
         .then((d) => {
           doc = d;
           clearTimeout(watchdog);
           if (count) count.textContent = `– / ${d.numPages}`;
+          syncControls();
           return draw();
         })
         .catch(() => { clearTimeout(watchdog); fail("This PDF could not be opened."); });
@@ -1232,32 +1359,54 @@ function wireModels(root) {
           if (note) note.hidden = true;
           draw();
         })
-        .catch(() => { if (note) { note.hidden = false; note.textContent = "This model could not be opened."; } });
+        .catch(() => {
+          if (note) {
+            note.hidden = false;
+            note.textContent = "This model could not be opened.";
+            note.setAttribute("role", "status");
+          }
+          $$("[data-model-spin],[data-model-wire],[data-model-reset]", fig).forEach((b) => { b.disabled = true; });
+        });
     });
   });
 }
 
 let lottieLib = null;
-const loadLottie = () => (lottieLib = lottieLib || new Promise((resolve, reject) => {
-  if (window.lottie) { resolve(window.lottie); return; }
-  const s = document.createElement("script");
-  s.src = "/lrdl/vendor/lottie/lottie_light.min.js";
-  s.onload = () => (window.lottie ? resolve(window.lottie) : reject(new Error("lottie missing")));
-  s.onerror = reject;
-  document.head.appendChild(s);
-}));
+const loadLottie = () => {
+  if (!lottieLib) {
+    lottieLib = new Promise((resolve, reject) => {
+      if (window.lottie) { resolve(window.lottie); return; }
+      const s = document.createElement("script");
+      s.src = "/lrdl/vendor/lottie/lottie_light.min.js";
+      s.onload = () => (window.lottie ? resolve(window.lottie) : reject(new Error("lottie missing")));
+      s.onerror = () => { s.remove(); reject(new Error("lottie failed")); };
+      document.head.appendChild(s);
+    });
+  }
+  return lottieLib.catch((e) => { lottieLib = null; throw e; });
+};
 
 function wireLotties(root) {
   $$("[data-lottie]", root).forEach((box) => {
-    if (box.__lot) return; box.__lot = true;
+    if (box.__lot) return;
+    box.__lot = true;
+    box.setAttribute("aria-busy", "true");
     whenNear(box, () => {
-      Promise.all([loadLottie(), fetch(box.dataset.src).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })])
+      Promise.all([loadLottie(), fetch(box.dataset.src).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })])
         .then(([lottie, data]) => {
-          if (reduced()) return;
-          box.__anim = lottie.loadAnimation({ container: box, renderer: "svg", loop: true, autoplay: true, animationData: data });
+          const still = reduced();
+          const anim = lottie.loadAnimation({ container: box, renderer: "svg", loop: !still, autoplay: !still, animationData: data });
+          box.__anim = anim;
+          if (still) anim.addEventListener("DOMLoaded", () => anim.goToAndStop(0, true));
           box.classList.add("is-ready");
+          box.setAttribute("aria-busy", "false");
         })
-        .catch(() => box.classList.add("is-error"));
+        .catch(() => {
+          box.classList.add("is-error");
+          box.setAttribute("aria-busy", "false");
+          box.setAttribute("aria-label", `${box.getAttribute("aria-label") || "Animation"} (could not load)`);
+          box.__lot = false;
+        });
     });
   });
 }

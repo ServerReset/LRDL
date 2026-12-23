@@ -39,7 +39,7 @@
   --tint: color-mix(in srgb, var(--ink) 5%, transparent);
   --tint-strong: color-mix(in srgb, var(--ink) 12%, transparent);
   --muted: color-mix(in srgb, var(--ink) 64%, transparent);
-  --scrim: color-mix(in srgb, var(--ink) 22%, transparent);
+  --scrim: color-mix(in srgb, #0d0b08 48%, transparent);
   --sheen: color-mix(in srgb, var(--white) 55%, transparent);
 
   --sun-1: color-mix(in srgb, var(--sun) 58%, var(--white));
