@@ -255,4 +255,27 @@ export const extra = {
   stamp: (o) => `<span class="stamp"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${esc(o.text || "Approved")}</span>`,
   markdown: (o, body) => `<div class="md">${body || mdRender(o.text || "")}</div>`,
   "motion-demo": (o) => `<div class="motion-demo"><div class="motion-box" tabindex="0">${esc(o.text || "Hover me")}</div><p class="meta">${esc(o.note || "One spring for the whole system: hover to lift, press to settle.")}</p></div>`,
+
+  /* ── more patterns (keep growing) ─────────────────────────────────── */
+  feature: (o) => `<div class="feature"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><span class="feature-icon" aria-hidden="true">${icon(o.icon || "star")}</span><div><p class="feature-title">${esc(o.title || "Feature")}</p><p class="meta">${esc(o.text || "")}</p></div></div>`,
+  testimonial: (o) => `<figure class="testimonial"><blockquote>“${esc(o.quote || "")}”</blockquote><figcaption><span class="avatar"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true">${esc(initials(o.name || "A"))}</span><div><b>${esc(o.name || "")}</b><span class="meta">${esc(o.role || "")}</span></div></figcaption></figure>`,
+  cta: (o) => `<div class="cta-band"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div><p class="kicker">${esc(o.kicker || "Ready?")}</p><p class="h2">${esc(o.title || "")}</p>${o.text ? `<p class="meta">${esc(o.text)}</p>` : ""}</div>${o.href ? `<a class="btn primary" href="${esc(o.href)}">${esc(o.label || "Go")}</a>` : `<button class="btn primary" type="button">${esc(o.label || "Go")}</button>`}</div>`,
+  numlist: (o) => `<ol class="numlist">${pairs(o.items).map(([n, t]) => `<li><span class="numlist-n">${esc(n)}</span><span>${esc(t || n)}</span></li>`).join("")}</ol>`,
+  iconlist: (o) => `<ul class="iconlist">${pairs(o.items).map(([ic, t]) => `<li><span class="iconlist-ic" aria-hidden="true">${icon(ic || "check")}</span><span>${esc(t || "")}</span></li>`).join("")}</ul>`,
+  "logo-cloud": (o) => `<div class="logo-cloud" aria-label="${esc(o.label || "Logos")}">${list(o.items).map((n) => `<span class="logo-pill">${esc(n)}</span>`).join("")}</div>`,
+  price: (o) => `<div class="price-card"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.tag ? `<span class="tag" data-tone="sun">${esc(o.tag)}</span>` : ""}<p class="price-name">${esc(o.name || "Plan")}</p><p class="price-val"><b>${esc(o.price || "$0")}</b><span>${esc(o.per || "/mo")}</span></p><p class="meta">${esc(o.text || "")}</p>${o.href ? `<a class="btn${o.primary ? " primary" : ""}" href="${esc(o.href)}">${esc(o.label || "Choose")}</a>` : ""}</div>`,
+  spoiler: (o) => `<details class="spoiler"${has(o, "open") ? " open" : ""}><summary class="spoiler-sum">${esc(o.label || "Reveal")}</summary><div class="spoiler-body">${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.html || ""}</div></details>`,
+  sidenav: (o) => `<nav class="sidenav" aria-label="${esc(o.label || "Section")}">${o.title ? `<p class="sidenav-title">${esc(o.title)}</p>` : ""}<ul>${pairs(o.items).map(([l, h], i) => `<li><a href="${esc(h || "#")}"${i === 0 && has(o, "current") ? ` aria-current="page"` : ""}>${esc(l)}</a></li>`).join("")}</ul></nav>`,
+  breadcrumb: (o) => {
+    const items = pairs(o.items);
+    return `<nav class="breadcrumb" aria-label="${esc(o.label || "Breadcrumb")}"><ol>${items.map(([l, h], i) => `<li>${i === items.length - 1 ? `<span aria-current="page">${esc(l)}</span>` : `<a href="${esc(h || "#")}">${esc(l)}</a>`}</li>`).join("")}</ol></nav>`;
+  },
+  pagination: (o) => {
+    const cur = Math.max(1, num(o.page, 1));
+    const total = Math.max(1, num(o.pages, 5));
+    const href = (n) => `#${esc(o.prefix || "page")}-${n}`;
+    const nums = [];
+    for (let i = 1; i <= total && i <= 7; i++) nums.push(i);
+    return `<nav class="pagination" aria-label="${esc(o.label || "Pagination")}"><a class="page-link${cur <= 1 ? " is-disabled" : ""}" href="${cur > 1 ? href(cur - 1) : "#"}" aria-label="Previous page"${cur <= 1 ? ` aria-disabled="true" tabindex="-1"` : ""}>←</a>${nums.map((n) => `<a class="page-link${n === cur ? " is-current" : ""}" href="${href(n)}"${n === cur ? ` aria-current="page"` : ""}>${n}</a>`).join("")}<a class="page-link${cur >= total ? " is-disabled" : ""}" href="${cur < total ? href(cur + 1) : "#"}" aria-label="Next page"${cur >= total ? ` aria-disabled="true" tabindex="-1"` : ""}>→</a></nav>`;
+  },
 };

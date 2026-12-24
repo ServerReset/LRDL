@@ -371,12 +371,45 @@
 .price-line small { color: var(--muted); }
 .price-line span { font-size: 12.5px; color: var(--muted); }
 
+/* feature / testimonial / cta / lists / logo-cloud / price */
+.feature { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: var(--line) solid var(--ink); border-radius: var(--r3); background: var(--paper); box-shadow: var(--drop-1); }
+.feature-icon { width: 42px; height: 42px; display: inline-grid; place-items: center; border: var(--line) solid var(--ink); border-radius: 12px; background: var(--tint2); flex: 0 0 auto; }
+.feature-icon svg { width: 20px; height: 20px; }
+.feature-title { font-weight: 800; margin: 0 0 4px; }
+.feature[data-tone="sun"] { background: var(--sun-100); }
+.feature[data-tone="mint"] { background: var(--mint-100); }
+.feature[data-tone="sky"] { background: var(--sky-100); }
+.testimonial { margin: 0; padding: 20px; border: var(--line) solid var(--ink); border-radius: var(--r3); background: var(--paper); box-shadow: var(--drop-1); }
+.testimonial blockquote { margin: 0 0 14px; font-family: var(--serif); font-size: clamp(20px, 3vw, 28px); line-height: 1.25; }
+.testimonial figcaption { display: flex; gap: 12px; align-items: center; }
+.testimonial figcaption b { display: block; }
+.cta-band { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 24px; border: var(--line) solid var(--ink); border-radius: var(--r4); background: var(--sun-100); box-shadow: var(--drop-2); }
+.cta-band[data-tone="sky"] { background: var(--sky-100); }
+.cta-band[data-tone="mint"] { background: var(--mint-100); }
+.cta-band[data-tone="rust"] { background: var(--rust-100); }
+.cta-band .h2 { margin: 4px 0; }
+.numlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.numlist li { display: flex; gap: 12px; align-items: flex-start; }
+.numlist-n { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; font-weight: 800; font-size: 13px; background: var(--sun-100); flex: 0 0 auto; }
+.iconlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.iconlist li { display: flex; gap: 10px; align-items: flex-start; }
+.iconlist-ic { width: 24px; height: 24px; display: inline-grid; place-items: center; color: var(--mint-700); flex: 0 0 auto; }
+.iconlist-ic svg { width: 20px; height: 20px; }
+.logo-cloud { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.logo-pill { display: inline-flex; align-items: center; padding: 10px 16px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--paper); box-shadow: 2px 2px 0 rgba(21,19,15,.1); font-weight: 800; font-size: 14px; }
+.price-card { display: grid; gap: 10px; padding: 22px; border: var(--line) solid var(--ink); border-radius: var(--r3); background: var(--paper); box-shadow: var(--drop-2); align-content: start; }
+.price-card[data-tone="sun"] { background: var(--sun-100); }
+.price-name { font-weight: 800; margin: 0; }
+.price-val { margin: 0; display: flex; align-items: baseline; gap: 4px; }
+.price-val b { font-family: var(--serif); font-size: 46px; line-height: 1; letter-spacing: -0.03em; }
+.price-val span { color: var(--muted); font-weight: 600; }
+
 /* forced colors: backgrounds vanish, so meaning must live in borders,
    markers and text - and true colour previews opt out. */
 @media (forced-colors: active) {
   .badge, .tag, .chip, .alert, .toast, .sticker, .callout, .stat, .panel, .card,
   .event-date, .kpi, .notice, .snackbar, .banner, .select-btn, .tabbar a,
-  .pager a, .bar-link, .bar-chip { border: 1px solid CanvasText; }
+  .pager a, .bar-link, .bar-chip, .feature, .testimonial, .cta-band, .logo-pill, .price-card, .numlist-n { border: 1px solid CanvasText; }
   .delta, .status { border: 1px solid CanvasText; border-radius: var(--pill); padding: 1px 6px; }
   .progress > span, .strength-track i, .fn-bar i, .g-track i, .poll-bar i { background: Highlight !important; }
   .progress, .strength-track, .fn-bar, .g-track { border: 1px solid CanvasText; }
