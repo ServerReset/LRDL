@@ -7,7 +7,11 @@ import { esc, pairs, list, has, clsx, uid, num, safeHref } from "./helpers.js";
 const rich = (text, em) => {
   const t = String(text ?? "");
   if (!em) return esc(t);
-  return esc(t).split(esc(em)).join(`<em>${esc(em)}</em>`);
+  const needle = esc(em);
+  const haystack = esc(t);
+  const parts = haystack.split(needle);
+  if (parts.length < 2) return haystack;
+  return parts.join(`<em>${needle}</em>`);
 };
 const wrapAround = (body, cls = "wrap") => `<div class="${cls}">${body || ""}</div>`;
 
