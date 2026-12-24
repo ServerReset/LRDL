@@ -187,3 +187,25 @@ main .section h3[id], main .section h4[id] {
   main .section, .bar-link { transition: none !important; }
 }
 html[data-motion="off"] main .section, html[data-motion="off"] .bar-link { transition: none !important; }
+
+/* ── Polished boxes, shadows & large-screen side-by-side layout ─────── */
+main .panel {
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r3, 14px);
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.25s var(--spring), box-shadow 0.2s var(--ease);
+}
+main .panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-s); }
+
+@media (min-width: 1400px) {
+  main .section {
+    width: min(100% - 2 * var(--s6), 1320px);
+    padding: clamp(28px, 3vw, 48px);
+  }
+  main .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  main .grid {
+    gap: var(--s5);
+  }
+}

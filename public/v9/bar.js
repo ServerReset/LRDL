@@ -211,6 +211,39 @@ class LrdlBar extends HTMLElement {
       if (!this._wide()) this.close(false);
     });
     this.querySelector(".bar-links").addEventListener("click", () => { if (this._mode && !this._wide()) this.close(false); });
+    /* Drag the bar strip to snap to top, bottom, left, or right */
+    this._strip.addEventListener("pointerdown", (e) => {
+      if (this._mode || e.button !== 0 || e.target.closest("a, button, input")) return;
+      const sx = e.clientX, sy = e.clientY;
+      let moved = false;
+      const onMove = (ev) => {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) {
+          moved = true;
+          this._bar.classList.add("is-dragging");
+        }
+        if (moved) {
+          const dx = ev.clientX - sx, dy = ev.clientY - sy;
+          this._bar.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+      };
+      const onUp = (ev) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (!moved) return;
+        this._bar.classList.remove("is-dragging");
+        this._bar.style.transform = "";
+        const dTop = ev.clientY;
+        const dBot = innerHeight - ev.clientY;
+        const dLeft = ev.clientX;
+        const dRight = innerWidth - ev.clientX;
+        const m = Math.min(dTop, dBot, dLeft, dRight);
+        const next = m === dLeft ? "left" : m === dRight ? "right" : m === dBot ? "bottom" : "top";
+        this._place(next, true);
+        this._fit();
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
 
     this._syncSettings();
   }
@@ -259,7 +292,7 @@ class LrdlBar extends HTMLElement {
               <div class="bar-set-sec">Appearance</div>
               ${this._group("Theme", "theme", c("theme", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]))}
               ${this._group("Palette", "palette", swatches, "is-swatches")}
-              ${this._group("Bar position", "edge", c("edge", [["top", "Top"], ["bottom", "Bottom"]]))}
+              ${this._group("Bar position", "edge", c("edge", [["top", "Top"], ["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]))}
               ${this._group("Paper grain", "grain", c("grain", [["off", "Off"], ["on", "On"]]))}
               <div class="bar-set-sec">Reading</div>
               ${this._group("Text size", "textSize", c("textSize", [["sm", "A−"], ["md", "A"], ["lg", "A+"], ["xl", "A++"]]))}
@@ -427,12 +460,12 @@ class LrdlBar extends HTMLElement {
   /* ── edge ──────────────────────────────────────────────────────────── */
   _savedEdge() {
     const saved = (() => { try { return localStorage.getItem("v9-bar-edge"); } catch { return null; } })();
-    if (saved === "top" || saved === "bottom") return saved;
+    if (saved === "top" || saved === "bottom" || saved === "left" || saved === "right") return saved;
     return innerWidth >= 1024 ? "top" : "bottom";
   }
 
   _place(edge, save) {
-    const e = edge === "bottom" ? "bottom" : "top";
+    const e = (edge === "bottom" || edge === "left" || edge === "right") ? edge : "top";
     if (this._bar) this._bar.dataset.edge = e;
     document.body.dataset.barEdge = e;
     document.body.classList.add("has-bar");
@@ -445,7 +478,9 @@ class LrdlBar extends HTMLElement {
     if (!this._strip) return;
     const h = this._bar.classList.contains("is-expanded") ? (this._pillH || 56) : this._bar.getBoundingClientRect().height;
     this._pillH = h;
+    const r = this._bar.getBoundingClientRect();
     document.documentElement.style.setProperty("--bar-h", `${Math.round(h)}px`);
+    document.documentElement.style.setProperty("--bar-w", `${Math.round(r.width)}px`);
   }
 
   /* ── fit: labels -> icons -> fewer icons; the brand text goes last ── */
@@ -617,6 +652,7 @@ class LrdlBar extends HTMLElement {
         if (token !== this._token) return;
         this._side.hidden = true;
         this._hold.appendChild(this._panel);
+        this._fit();
       }, 420);
       this._fit();
     } else if (DS.reduced()) {

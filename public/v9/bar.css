@@ -367,3 +367,43 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
 @media (prefers-reduced-motion: reduce) {
   .bar-subs, .bar-subl, .bar-link, .bar-more, .bar-set > *, .bar-set-group { animation: none !important; transition: none !important; }
 }
+
+/* ── 4-edge draggable bar: top, bottom, left, right ─────────────────── */
+.bar.is-dragging { cursor: grabbing; opacity: 0.92; transition: none !important; z-index: 90; }
+.bar[data-edge="left"],
+.bar[data-edge="right"] {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  max-height: calc(100dvh - 24px);
+  width: auto;
+  max-width: 240px;
+}
+.bar[data-edge="left"] { left: calc(12px + var(--safe-left, 0px)); right: auto; }
+.bar[data-edge="right"] { right: calc(12px + var(--safe-right, 0px)); left: auto; }
+.bar[data-edge="left"] .bar-strip,
+.bar[data-edge="right"] .bar-strip,
+.bar[data-edge="left"] .bar-links,
+.bar[data-edge="right"] .bar-links,
+.bar[data-edge="left"] .bar-tools,
+.bar[data-edge="right"] .bar-tools {
+  flex-direction: column;
+  align-items: center;
+}
+.bar[data-edge="left"] .bar-subs,
+.bar[data-edge="right"] .bar-subs { display: none; }
+.bar[data-edge="left"] .bar-brand-text,
+.bar[data-edge="right"] .bar-brand-text { display: none; }
+.bar[data-edge="left"] .bar-brand,
+.bar[data-edge="right"] .bar-brand { padding-inline-end: 4px; }
+.bar[data-edge="left"] .bar-link-label,
+.bar[data-edge="right"] .bar-link-label { display: none; }
+.bar[data-edge="left"] .bar-link-short,
+.bar[data-edge="right"] .bar-link-short { display: inline-grid; place-items: center; }
+.bar[data-edge="left"] .bar-link,
+.bar[data-edge="right"] .bar-link { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; }
+
+body.has-bar[data-bar-edge="left"] { padding-inline-start: calc(var(--bar-w, 68px) + 24px + var(--safe-left, 0px)); }
+body.has-bar[data-bar-edge="right"] { padding-inline-end: calc(var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); }
+body.has-bar.bar-side-open[data-bar-edge="left"] { padding-inline-start: calc(var(--sidebar-w) + var(--bar-w, 68px) + 24px); }
+body.has-bar.bar-side-open[data-bar-edge="left"] .bar[data-edge="left"] { left: calc(var(--sidebar-w) + 12px); }
