@@ -852,7 +852,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .autocomplete { position: relative; }
 .ac-list { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; background: var(--white); border: var(--line) solid var(--ink); border-radius: var(--r2); box-shadow: var(--shadow-s); max-height: 240px; overflow: auto; }
 .ac-item { padding: 9px 12px; border-radius: var(--r1); font-size: 14px; cursor: pointer; }
-.ac-item:hover, .ac-item.is-cursor { background: var(--sun); }
+.ac-item:hover, .ac-item.is-cursor { background: var(--sun); color: var(--on-bright); }
 .ac-empty { padding: 9px 12px; color: var(--muted); font-size: 13.5px; }
 
 .splitbtn { display: inline-flex; }
