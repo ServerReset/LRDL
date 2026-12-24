@@ -165,9 +165,9 @@ export const extra = {
   print: (o) => `<button class="btn ghost" type="button" data-print>${esc(o.text || "Print")}</button>`,
   speak: (o) => `<button class="btn ghost" type="button" data-speak data-text="${esc(o.text || "")}">${esc(o.label || "Read it aloud")}</button>`,
   toastbutton: (o) => `<button class="btn" type="button" data-toast="${esc(o.text || "Saved")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${esc(o.label || o.text || "Toast")}</button>`,
-  "card-link": (o) => `<a class="card-link" href="${esc(o.href || "#")}"><b>${esc(o.title || "A linked card")}</b>${o.text ? `<span>${esc(o.text)}</span>` : ""}<i aria-hidden="true">→</i></a>`,
-  "hero-actions": (o) => `<div class="cluster">${pairs(o.items).map(([t, h], i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(h || "#")}">${esc(t)}</a>`).join("")}</div>`,
-  "link-list": (o) => `<ul class="link-list">${pairs(o.items).map(([l, h]) => `<li><a href="${esc(h || "#")}">${esc(l)}<i aria-hidden="true">→</i></a></li>`).join("")}</ul>`,
+  "card-link": (o) => `<a class="card-link" href="${esc(safeHref(o.href || "#"))}"><b>${esc(o.title || "A linked card")}</b>${o.text ? `<span>${esc(o.text)}</span>` : ""}<i aria-hidden="true">→</i></a>`,
+  "hero-actions": (o) => `<div class="cluster">${pairs(o.items).map(([t, h], i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(safeHref(h || "#"))}">${esc(t)}</a>`).join("")}</div>`,
+  "link-list": (o) => `<ul class="link-list">${pairs(o.items).map(([l, h]) => `<li><a href="${esc(safeHref(h || "#"))}">${esc(l)}<i aria-hidden="true">→</i></a></li>`).join("")}</ul>`,
   note: (o, body) => `<aside class="sidenote">${body || esc(o.text || "")}</aside>`,
   notification: (o) => `<button class="bell" type="button" aria-label="${esc(o.label || "Notifications")}${o.count ? `: ${esc(o.count)} unread` : ""}"><span aria-hidden="true">🔔</span>${o.count ? `<b class="bell-count" aria-hidden="true">${esc(o.count)}</b>` : ""}</button>`,
   presence: (o) => `<div class="presence"><span class="avatar" aria-hidden="true">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${esc(o.name || "")}</b><span class="status"${o.state ? ` data-state="${esc(o.state)}"` : ""}><i aria-hidden="true"></i>${esc(o.note || (o.state === "off" ? "Offline" : o.state === "away" ? "Away" : "Online"))}</span></div></div>`,
@@ -267,7 +267,7 @@ export const extra = {
     const ini = nm.split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "A";
     return `<figure class="testimonial"><blockquote>“${esc(o.quote || "")}”</blockquote><figcaption><span class="avatar"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true">${esc(ini)}</span><div><b>${esc(nm)}</b><span class="meta">${esc(o.role || "")}</span></div></figcaption></figure>`;
   },
-  cta: (o) => `<div class="cta-band"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div><p class="kicker">${esc(o.kicker || "Ready?")}</p><p class="h2">${esc(o.title || "")}</p>${o.text ? `<p class="meta">${esc(o.text)}</p>` : ""}</div>${o.href ? `<a class="btn primary" href="${esc(o.href)}">${esc(o.label || "Go")}</a>` : `<button class="btn primary" type="button">${esc(o.label || "Go")}</button>`}</div>`,
+  cta: (o) => `<div class="cta-band"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div><p class="kicker">${esc(o.kicker || "Ready?")}</p><p class="h2">${esc(o.title || "")}</p>${o.text ? `<p class="meta">${esc(o.text)}</p>` : ""}</div>${o.href ? `<a class="btn primary" href="${esc(safeHref(o.href))}">${esc(o.label || "Go")}</a>` : `<button class="btn primary" type="button">${esc(o.label || "Go")}</button>`}</div>`,
   numlist: (o) => `<ol class="numlist">${pairs(o.items).map(([n, t]) => `<li><span class="numlist-n">${esc(n)}</span><span>${esc(t || n)}</span></li>`).join("")}</ol>`,
   iconlist: (o) => {
     const icons = { star: "★", shield: "🛡", bolt: "⚡", check: "✓", heart: "♥", info: "i", dot: "•" };
@@ -276,10 +276,10 @@ export const extra = {
   "logo-cloud": (o) => `<div class="logo-cloud" aria-label="${esc(o.label || "Logos")}">${list(o.items).map((n) => `<span class="logo-pill">${esc(n)}</span>`).join("")}</div>`,
   price: (o) => `<div class="price-card"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.tag ? `<span class="tag" data-tone="sun">${esc(o.tag)}</span>` : ""}<p class="price-name">${esc(o.name || "Plan")}</p><p class="price-val"><b>${esc(o.price || "$0")}</b><span>${esc(o.per || "/mo")}</span></p><p class="meta">${esc(o.text || "")}</p>${o.href ? `<a class="btn${o.primary ? " primary" : ""}" href="${esc(o.href)}">${esc(o.label || "Choose")}</a>` : ""}</div>`,
   spoiler: (o) => `<details class="spoiler"${has(o, "open") ? " open" : ""}><summary class="spoiler-sum">${esc(o.label || "Reveal")}</summary><div class="spoiler-body">${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.html || ""}</div></details>`,
-  sidenav: (o) => `<nav class="sidenav" aria-label="${esc(o.label || "Section")}">${o.title ? `<p class="sidenav-title">${esc(o.title)}</p>` : ""}<ul>${pairs(o.items).map(([l, h], i) => `<li><a href="${esc(h || "#")}"${i === 0 && has(o, "current") ? ` aria-current="page"` : ""}>${esc(l)}</a></li>`).join("")}</ul></nav>`,
+  sidenav: (o) => `<nav class="sidenav" aria-label="${esc(o.label || "Section")}">${o.title ? `<p class="sidenav-title">${esc(o.title)}</p>` : ""}<ul>${pairs(o.items).map(([l, h], i) => `<li><a href="${esc(safeHref(h || "#"))}"${i === 0 && has(o, "current") ? ` aria-current="page"` : ""}>${esc(l)}</a></li>`).join("")}</ul></nav>`,
   breadcrumb: (o) => {
     const items = pairs(o.items);
-    return `<nav class="breadcrumb" aria-label="${esc(o.label || "Breadcrumb")}"><ol>${items.map(([l, h], i) => `<li>${i === items.length - 1 ? `<span aria-current="page">${esc(l)}</span>` : `<a href="${esc(h || "#")}">${esc(l)}</a>`}</li>`).join("")}</ol></nav>`;
+    return `<nav class="breadcrumb" aria-label="${esc(o.label || "Breadcrumb")}"><ol>${items.map(([l, h], i) => `<li>${i === items.length - 1 ? `<span aria-current="page">${esc(l)}</span>` : `<a href="${esc(safeHref(h || "#"))}">${esc(l)}</a>`}</li>`).join("")}</ol></nav>`;
   },
   pagination: (o) => {
     const total = Math.max(1, Math.floor(num(o.pages, 5)));

@@ -222,7 +222,11 @@ export const more = {
   /* ── patterns ───────────────────────────────────────────────────────── */
   post: (o) => `<article class="post-card">${o.kicker ? `<span class="kicker">${esc(o.kicker)}</span>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.meta ? `<small>${esc(o.meta)}</small>` : ""}</article>`,
   pricing: (o) => `<div class="pricing${has(o, "featured") ? " is-featured" : ""}"><b>${esc(o.title || "Plan")}</b><div class="price">${esc(o.price || "")}<small>${esc(o.per || "")}</small></div><ul>${list(o.features).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${o.action ? `<a class="btn" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : ""}</div>`,
-  profile: (o) => `<div class="profile"><span class="avatar lg" aria-hidden="true" style="--av:${esc(o.color || "var(--sky)")}">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${esc(o.name || "")}</b><span>${esc(o.role || "")}</span></div></div>`,
+  profile: (o) => {
+    const color = /^(?:#[0-9a-fA-F]{3,8}|var\(--[a-z0-9-]+\)|(?:rgb|hsl)a?\([0-9.,% \/\-]+\)|[a-zA-Z]{2,20})$/.test(String(o.color || "")) ? String(o.color) : "var(--sky)";
+    const nm = String(o.name || "?").trim() || "?";
+    return `<div class="profile"><span class="avatar lg" aria-hidden="true" style="--av:${esc(color)}">${esc(nm.slice(0, 1).toUpperCase())}</span><div><b>${esc(nm)}</b><span>${esc(o.role || "")}</span></div></div>`;
+  },
   testimonial: (o) => `<figure class="testimonial"><blockquote>${esc(o.text || "")}</blockquote>${o.cite ? `<figcaption>— ${esc(o.cite)}</figcaption>` : ""}</figure>`,
   team: (o) => `<div class="team">${pairs(o.items).map(([n, r]) => `<div class="member"><span class="avatar" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span><b>${esc(n)}</b>${r ? `<span>${esc(r)}</span>` : ""}</div>`).join("")}</div>`,
   contact: (o) => `<div class="contact">${pairs(o.items).map(([k, v]) => `<div class="contact-row"><b>${esc(k)}</b><span>${esc(v || "")}</span></div>`).join("")}</div>`,

@@ -177,9 +177,10 @@
 .tag[data-tone="rust"], .badge[data-tone="bad"] { background: var(--tint-rust); }
 .badge[data-tone="neutral"] { background: var(--white); }
 .badge[data-tone="warn"] { background: var(--tint-sun); }
-.tag .dot, .badge .dot { width: 8px; height: 8px; border-radius: 50%; border: 0; background: currentColor; }
-.chip { cursor: pointer; background: var(--white); transition: background 0.2s var(--ease), transform 0.3s var(--spring); }
-.chip:hover { background: var(--sun); }
+.tag .dot, .badge .dot { width: 8px; height: 8px; border-radius: 50%; border: 0; background: currentColor; flex: 0 0 auto; }
+.chip { background: var(--white); transition: background 0.2s var(--ease), transform 0.3s var(--spring); }
+button.chip, a.chip, .chip[aria-pressed], .chip[role="button"] { cursor: pointer; }
+button.chip:hover, a.chip:hover, .chip[aria-pressed]:hover, .chip[role="button"]:hover { background: var(--sun); }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .chip .chip-x { margin-left: 2px; opacity: 0.6; }
 .pill { background: var(--ink); color: var(--paper); text-decoration: none; }
@@ -457,8 +458,13 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .progress[data-tone="sun"] > span { background: var(--sun); }
 .progress[data-tone="sky"] > span { background: var(--sky); }
 .progress.big { height: 20px; min-height: 20px; }
-.meter-row { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr auto; align-items: center; gap: var(--s3); font-size: 14px; }
+.meter-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--s3); font-size: 14px; }
+.meter-row > span { min-width: 0; overflow-wrap: anywhere; }
 .meter-row b { font-family: var(--serif); font-size: 18px; }
+@media (max-width: 420px) {
+  .meter-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .meter-row .progress { grid-column: 1 / -1; order: 3; }
+}
 .progresslist { display: grid; gap: 12px; }
 .progresslist > div { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr auto; align-items: center; gap: var(--s3); font-size: 14px; }
 

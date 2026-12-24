@@ -138,7 +138,11 @@ export const core = {
   tag: (o) => `<span class="tag"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${esc(o.text || "Tag")}</span>`,
   tags: (o) => `<div class="cluster">${pairs(o.items).map(([t, tone]) => `<span class="tag"${tone ? ` data-tone="${esc(tone)}"` : ""}>${esc(t)}</span>`).join("")}</div>`,
   badge: (o) => `<span class="badge"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${has(o, "dot") ? `<span class="dot" aria-hidden="true"></span>` : ""}${esc(o.text || "Badge")}</span>`,
-  avatar: (o) => `<span class="avatar ${esc(o.size || "")}" style="--av:${esc(o.color || "var(--sun)")}" role="img" aria-label="${esc(o.name || "?")}" title="${esc(o.name || "")}">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span>`,
+  avatar: (o) => {
+    const color = /^(?:#[0-9a-fA-F]{3,8}|var\(--[a-z0-9-]+\)|(?:rgb|hsl)a?\([0-9.,% \/\-]+\)|[a-zA-Z]{2,20})$/.test(String(o.color || "")) ? String(o.color) : "var(--sun)";
+    const nm = String(o.name || "?").trim() || "?";
+    return `<span class="avatar ${esc(o.size || "")}" style="--av:${esc(color)}" role="img" aria-label="${esc(nm)}" title="${esc(nm)}">${esc(nm.slice(0, 1).toUpperCase())}</span>`;
+  },
   avatars: (o) => `<div class="avatar-row" role="group" aria-label="${esc(o.label || "People")}">${list(o.names).map((n) => `<span class="avatar" role="img" aria-label="${esc(n)}" title="${esc(n)}">${esc(n.slice(0, 1).toUpperCase())}</span>`).join("")}${o.more ? `<span class="avatar avatar-more" role="img" aria-label="${esc(o.more)} more" title="${esc(o.more)} more">+${esc(o.more)}</span>` : ""}</div>`,
   chips: (o) => `<div class="cluster">${list(o.items).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>`,
   chipset: (o) => `<div class="cluster" data-chipset>${list(o.items).map((x, i) => `<button class="chip" type="button" aria-pressed="${i === 0}">${esc(x)}${has(o, "removable") ? `<span class="chip-x" aria-hidden="true">×</span>` : ""}</button>`).join("")}</div>`,
