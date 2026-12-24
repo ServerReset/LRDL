@@ -164,6 +164,7 @@ function wire(root = document) {
   wireOtp(root);
   wireDraglists(root);
   wireContextMenus(root);
+  wireChipsets(root);
   wireDatagrids(root);
   wireSliders(root);
   wireAlerts(root);
