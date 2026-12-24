@@ -37,12 +37,15 @@ export const core = {
 
   grid: (o, body) => {
     const cols = Number(o.cols);
-    const cls = cols >= 2 && cols <= 4 ? `grid-${cols}` : "grid";
+    const cls = cols >= 2 && cols <= 4 ? `grid-${Math.round(cols)}` : "grid";
     const min = /^\d+(px|rem|em)$/.test(o.min || "") ? o.min : "";
     const style = min ? ` style="--min:${min}"` : "";
     return `<div class="${clsx(o, cls)}"${style}>${body || ""}</div>`;
   },
-  stack: (o, body) => `<div class="${clsx(o, "stack")}${has(o, "tight") ? " stack-tight" : ""}">${body || ""}</div>`,
+  stack: (o, body) => {
+    const gap = /^\d+(px|rem|em)$/.test(o.gap || "") ? o.gap : "";
+    return `<div class="${clsx(o, "stack")}${has(o, "tight") ? " stack-tight" : ""}${has(o, "between") ? " cluster-between" : ""}"${gap ? ` style="--gap:${gap}"` : ""}>${body || ""}</div>`;
+  },
   cluster: (o, body) => `<div class="${clsx(o, "cluster")}${has(o, "tight") ? " cluster-tight" : ""}${has(o, "between") ? " cluster-between" : ""}">${body || ""}</div>`,
   split: (o, body) => `<div class="${clsx(o, "split")}"${o.ratio ? ` style="--split:${esc(o.ratio)}"` : ""}>${body || ""}</div>`,
   sidebar: (o, body) => `<div class="${clsx(o, "sidebar-lay")}${has(o, "flip") ? " sidebar-rev" : ""}"${o.side ? ` style="--side:${esc(o.side)}"` : ""}>${body || ""}</div>`,
@@ -56,7 +59,10 @@ export const core = {
     const ratio = /^\d+(\.\d+)?\s*(\/\s*\d+(\.\d+)?)?$/.test(o.ratio || "") ? o.ratio : "16 / 9";
     return `<div class="${clsx(o, "aspect")}" style="--ar:${ratio}">${body || esc(o.text || "")}</div>`;
   },
-  spacer: (o) => `<div class="spacer" style="--size:${esc(o.size || "24px")}" aria-hidden="true"></div>`,
+  spacer: (o) => {
+    const size = /^\d+(\.\d+)?(px|rem|em)$/.test(o.size || "") ? o.size : "24px";
+    return `<div class="spacer" style="--size:${size}" aria-hidden="true"></div>`;
+  },
   columns: (o, body) => `<div class="${clsx(o, "columns")}"${o.cols ? ` style="--cols:${Math.round(num(o.cols, 2, 1, 4))}` : ""}>${body || ""}</div>`,
   switcher: (o, body) => `<div class="${clsx(o, "switcher")}"${o.each ? ` style="--each:${esc(o.each)}"` : ""}>${body || ""}</div>`,
   flow: (o, body) => `<div class="${clsx(o, "flow")}"${o.gap ? ` style="--gap:${esc(o.gap)}"` : ""}>${body || ""}</div>`,
