@@ -180,7 +180,11 @@ class LrdlBar extends HTMLElement {
     this._entries = entriesWithSubs;
     const links = this.querySelector(".bar-links");
     if (links) {
-      links.innerHTML = entriesWithSubs.map((e, i) => `<a class="bar-link" href="${escBar(e.href)}" data-short="${escBar((e.label || "").slice(0, 1))}" data-i="${i}"><span class="bar-link-label">${escBar(e.label)}</span></a>`).join("");
+      links.innerHTML = entriesWithSubs.map((e, i) => {
+        const label = String(e.label || "");
+        const short = (label.trim().slice(0, 1) || "•").toUpperCase();
+        return `<a class="bar-link" href="${escBar(e.href)}" data-i="${i}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${escBar(short)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
+      }).join("");
     }
     const outline = this.querySelector("[data-bar-outline]");
     if (outline) {
@@ -232,17 +236,18 @@ class LrdlBar extends HTMLElement {
     document.documentElement.style.setProperty("--bar-h", `${Math.round(h)}px`);
   }
 
-  /* ── fit: as many links as fit; the brand text goes last ──────────── */
+  /* ── fit: labels -> icons -> fewer icons; the brand text goes last ── */
   _fit() {
     if (!this._bar) return;
     const bar = this._bar;
-    bar.classList.remove("is-mid", "is-compact");
+    bar.classList.remove("is-mid", "is-compact", "is-icons");
     const links = [...bar.querySelectorAll(".bar-link")];
     links.forEach((l) => { l.hidden = false; });
     const beside = document.body.classList.contains("bar-card-open") && innerWidth >= 1024;
     const max = innerWidth - 20 - (beside ? PANEL_W + 24 : 0);
     const fits = () => bar.scrollWidth <= max;
     this._measure();
+    if (!fits()) { bar.classList.add("is-icons"); this._measure(); }
     for (let i = links.length - 1; i >= 0 && !fits(); i--) links[i].hidden = true;
     if (!fits()) bar.classList.add("is-mid");
     bar.classList.toggle("is-compact", links.length > 0 && links.every((l) => l.hidden));

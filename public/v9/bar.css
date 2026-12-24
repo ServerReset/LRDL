@@ -176,6 +176,24 @@ body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(var(--bar-h, 56px) + 1
 
 /* phones: the brand text and then the links condense; the contents card
    carries the full list. Never a second row, never a scroll inside the bar. */
+.bar-link-short {
+  display: none;
+  width: 18px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+.bar.is-icons .bar-link-label { display: none; }
+.bar.is-icons .bar-link-short { display: inline-grid; place-items: center; }
+.bar.is-icons .bar-link {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
 .bar.is-mid .bar-brand-text { display: none; }
 .bar.is-compact .bar-links { display: none; }
 @media (max-width: 640px) {
