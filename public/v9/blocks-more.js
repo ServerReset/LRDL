@@ -13,7 +13,7 @@ export const more = {
     const head = list(o.head);
     return `<div class="dg" data-datagrid><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(o.label || o.caption || "Data table")}"><table class="table"${o.label || o.caption ? ` aria-label="${esc(o.label || o.caption)}"` : ""}><thead><tr>${head.map((h, i) => `<th scope="col"><button class="dg-sort" type="button" data-col="${i}">${esc(h)} <span aria-hidden="true">↕</span></button></th>`).join("")}</tr></thead><tbody>${pairs(o.rows).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
   },
-  kv: (o) => `<dl class="kv">${pairs(o.items).map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d || "")}</dd></div>`).join("")}</dl>`,
+  kv: (o) => `<dl class="kv">${String(o.items || "").split(";").map((r) => r.split("|").slice(0, 2).map((c) => c.trim())).filter((r) => r.length && r[0]).map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d || "")}</dd></div>`).join("")}</dl>`,
   stat: (o) => `<div class="stat"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><b${has(o, "count") && /^\d+$/.test(o.value || "") ? ` data-count="${Number(o.value)}"` : ""}>${esc(o.value || "")}</b><span>${esc(o.label || "")}</span></div>`,
   stats: (o) => `<div class="stats">${pairs(o.items).map(([v, l], i) => `<div class="stat"${["", "sun", "mint", "sky"][i % 4] ? ` data-tone="${["", "sun", "mint", "sky"][i % 4]}"` : ""}><b>${esc(v)}</b><span>${esc(l || "")}</span></div>`).join("")}</div>`,
   statband: (o) => `<div class="statband">${pairs(o.items).map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l || "")}</span></div>`).join("")}</div>`,
