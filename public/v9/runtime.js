@@ -141,6 +141,17 @@ function trapFocus(root, onClose) {
 }
 
 /* ── the wiring ────────────────────────────────────────────────────── */
+function wireChipsets(root) {
+  $$("[data-chipset]", root).forEach((box) => {
+    if (box.__chipset) return; box.__chipset = true;
+    box.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn || !box.contains(btn)) return;
+      $$(".chip", box).forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    });
+  });
+}
+
 function wire(root = document) {
   wireReveals(root);
   wireTabs(root);
@@ -1299,7 +1310,7 @@ function wireModels(root) {
     const src = fig.dataset.src;
     if (!stage || !canvas) return;
     if (!src) { if (note) note.textContent = "No model file."; return; }
-    whenNear(stage, () => {
+    (() => {
       let done = false;
       const watchdog = setTimeout(() => { if (!done && note) { note.hidden = false; note.textContent = "The model is taking too long. Try again later."; } }, 15000);
       Promise.all([loadThree(), fetch(src).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })])
@@ -1408,7 +1419,7 @@ function wireModels(root) {
           }
           $$("[data-model-spin],[data-model-wire],[data-model-reset]", fig).forEach((b) => { b.disabled = true; });
         });
-    });
+    })();
   });
 }
 
