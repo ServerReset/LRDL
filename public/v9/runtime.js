@@ -9,41 +9,56 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /* ── preferences ───────────────────────────────────────────────────── */
 const PREF_KEY = "lrdl-v9-prefs";
+/* every preference is one data-* attribute on <html>; value -> attribute value
+   (null removes it). One table drives apply(), reset() and the bar. */
+const PREF_ATTRS = {
+  theme: (v) => (v === "light" || v === "dark" ? v : null),
+  motion: (v) => (v === "off" || v === "gentle" ? v : null),
+  contrast: (v) => (v === "more" ? "more" : null),
+  invert: (v) => (v === "on" ? "on" : null),
+  links: (v) => (v === "underline" ? "underline" : null),
+  font: (v) => (v === "plain" ? "plain" : null),
+  palette: (v) => (v && v !== "default" ? String(v) : null),
+  textSize: (v) => (["sm", "lg", "xl"].includes(v) ? v : null),
+  leading: (v) => (["tight", "relaxed", "loose"].includes(v) ? v : null),
+  measure: (v) => (["narrow", "wide"].includes(v) ? v : null),
+  focus: (v) => (v === "more" ? "more" : null),
+  grain: (v) => (v === "on" ? "on" : null),
+};
+let memPrefs = null; /* fallback when storage is unavailable */
+const prefListeners = new Set();
 const prefs = {
   _all() {
-    try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch { return {}; }
+    try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch { return memPrefs || {}; }
   },
   get(key) { return this._all()[key]; },
   set(key, value) {
     const all = this._all();
-    all[key] = value;
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(all)); } catch { /* private mode */ }
+    all[key] = value ?? null; /* null is kept so apply() clears the attribute */
+    memPrefs = all;
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(all)); } catch { /* private mode: memory only */ }
     this.apply();
     return value;
   },
   all() { return this._all(); },
   reset() {
+    memPrefs = {};
     try { localStorage.removeItem(PREF_KEY); } catch { /* ignore */ }
+    const html = document.documentElement;
+    for (const k of Object.keys(PREF_ATTRS)) delete html.dataset[k];
     this.apply();
   },
+  onChange(fn) { prefListeners.add(fn); return () => prefListeners.delete(fn); },
   apply() {
     const html = document.documentElement;
     const p = this._all();
     /* only touch what was actually chosen - never wipe a theme a page set */
-    if (p.theme === "light" || p.theme === "dark") html.dataset.theme = p.theme;
-    else if ("theme" in p) delete html.dataset.theme;
-    if (p.motion === "off") html.dataset.motion = "off";
-    else if ("motion" in p) delete html.dataset.motion;
-    if (p.contrast === "more") html.dataset.contrast = "more";
-    else if ("contrast" in p) delete html.dataset.contrast;
-    if (p.invert === "on") html.dataset.invert = "on";
-    else if ("invert" in p) delete html.dataset.invert;
-    if (p.links === "underline") html.dataset.links = "underline";
-    else if ("links" in p) delete html.dataset.links;
-    if (p.font === "plain") html.dataset.font = "plain";
-    else if ("font" in p) delete html.dataset.font;
-    if (p.palette && p.palette !== "default") html.dataset.palette = p.palette;
-    else if ("palette" in p) delete html.dataset.palette;
+    for (const [k, map] of Object.entries(PREF_ATTRS)) {
+      if (!(k in p)) continue;
+      const v = map(p[k]);
+      if (v == null) delete html.dataset[k]; else html.dataset[k] = v;
+    }
+    prefListeners.forEach((fn) => { try { fn(p); } catch { /* listener errors never break prefs */ } });
   },
 };
 
@@ -97,7 +112,7 @@ function confetti(x, y, count = 18) {
   const colours = ["var(--rust)", "var(--sun)", "var(--sky)", "var(--mint)"];
   for (let i = 0; i < count; i++) {
     const bit = document.createElement("i");
-    bit.style.cssText = `--x:${(Math.random() * 160 - 80).toFixed(0)}px;--c:${colours[i % 4]};--d:${(Math.random() * 160).toFixed(0)}ms;--r:${(Math.random() * 360).toFixed(0)}deg;left:0;top:0`;
+    bit.style.cssText = `--x:${(Math.random() * 160 - 80).toFixed(0)}px;--c:${colours[i % 4]};--d:${(Math.random() * 160).toFixed(0)}ms;--r:${(Math.random() * 360).toFixed(0)}deg;`;
     host.appendChild(bit);
   }
   document.body.appendChild(host);

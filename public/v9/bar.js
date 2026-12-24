@@ -1,60 +1,92 @@
 /* LRDL v9 - <lrdl-bar>: the floating bar. Top and bottom only.
-   One horizontal glass pill with the brand, the page's sections, a
-   contents card and a settings + accessibility card.
 
-   The card is responsive: on a phone it pops up over the content (with a
-   scrim, anchored to the bar's edge); from 900px it docks beside the
-   content as a full-height side panel and the page makes room for it.
-   The bar itself never leaves the top or bottom edge. */
+   One panel, two homes:
+   - under 1024px the bar IS the menu. Tapping Contents or Settings grows the
+     very same glass surface out of the pill (width, height and corner radius
+     are animated from the pill's rect to the panel's rect) and it shrinks back
+     into the pill when it closes. No second popup, no cross-fade of cards.
+   - from 1024px the panel slides in as a full-height sidebar on the LEFT and
+     shoves the whole page (and the bar) over. No scrim, it stays open while
+     you read and navigate.
+
+   The panel has two panes: Contents (search, reading progress, read times,
+   nested headings) and Settings (appearance, reading, accessibility, motion
+   and feedback, merged). */
 
 import { DS } from "./runtime.js";
 
 const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const WPM = 220;
+const WIDE = "(min-width: 1024px)";
 
 const ICONS = {
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
 };
 
-const PANEL_W = 380;
+const PALETTES = [
+  ["default", "Cream"], ["blueprint", "Blueprint"], ["newsprint", "Newsprint"], ["forest", "Forest"],
+  ["terracotta", "Terracotta"], ["matcha", "Matcha"], ["studio", "Studio"], ["ink", "Ink"],
+  ["rosepaper", "Rose"], ["midnight", "Midnight"],
+];
 
 class LrdlBar extends HTMLElement {
   connectedCallback() {
     if (this.__init) return;
     this.__init = true;
+    this._mode = null; /* "contents" | "settings" | null */
+    this._token = 0;
+    this._mq = matchMedia(WIDE);
     this._build();
     this._place(this._savedEdge(), false);
     this._fit();
     document.fonts?.ready?.then(() => this._fit());
 
-    this._onResize = () => this._fit();
+    this._onResize = () => { this._fit(); };
     addEventListener("resize", this._onResize, { passive: true });
-    this._onScroll = () => this._updateActive();
+    this._onScroll = () => {
+      if (this._raf) return;
+      this._raf = requestAnimationFrame(() => { this._raf = 0; this._updateActive(); });
+    };
     addEventListener("scroll", this._onScroll, { passive: true });
-    /* a page that assembles or changes later keeps the bar honest */
+    this._onMq = () => this._remount();
+    this._mq.addEventListener?.("change", this._onMq);
     const main = document.querySelector("main") || document.body;
-    this._obs = new MutationObserver(() => {
+    this._obs = new MutationObserver((muts) => {
+      if (muts.every((m) => this.contains(m.target))) return;
       if (this._obsQueued) return;
       this._obsQueued = true;
       requestAnimationFrame(() => { this._obsQueued = false; this.refresh(); });
     });
     this._obs.observe(main, { childList: true, subtree: true });
-    document.addEventListener("click", (e) => {
-      if (!this.contains(e.target) && !this._cards.some((c) => c.contains(e.target))) this.close(true);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && this._openCard) { e.preventDefault(); this.close(); }
-    });
+    this._onDocClick = (e) => {
+      if (!this._mode || this._wide()) return; /* the sidebar stays put while you read */
+      if (!this.contains(e.target)) this.close(false);
+    };
+    this._onKey = (e) => {
+      if (e.key === "Escape" && this._mode) { e.preventDefault(); this.close(); }
+    };
+    document.addEventListener("click", this._onDocClick);
+    document.addEventListener("keydown", this._onKey);
     this.refresh();
   }
 
   disconnectedCallback() {
     removeEventListener("resize", this._onResize);
     removeEventListener("scroll", this._onScroll);
+    this._mq?.removeEventListener?.("change", this._onMq);
+    document.removeEventListener("click", this._onDocClick);
+    document.removeEventListener("keydown", this._onKey);
     this._obs?.disconnect();
+    document.body.classList.remove("bar-card-open", "bar-side-open", "has-bar");
     this.__init = false;
   }
+
+  _wide() { return this._mq.matches; }
 
   /* ── build ─────────────────────────────────────────────────────────── */
   _build() {
@@ -62,154 +94,305 @@ class LrdlBar extends HTMLElement {
     const href = this.getAttribute("href") || "#top";
     const label = this.getAttribute("label") || "Site";
     const mark = this.getAttribute("mark") || brand.slice(0, 1);
-    const id = (suffix) => `bar-${this.id || "main"}-${suffix}`;
+    const pid = `bar-${this.id || "main"}-panel`;
+    this._pid = pid;
 
     this.innerHTML = `
-      <nav class="bar" data-edge="top" aria-label="${escBar(label)}">
-        <a class="bar-brand" href="${escBar(href)}">
-          <span class="bar-mark" aria-hidden="true">${escBar(mark)}</span>
-          <span class="bar-brand-text">${escBar(brand)}</span>
-        </a>
-        <div class="bar-links"></div>
-        <div class="bar-tools">
-          <button class="bar-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${id("contents")}" aria-label="Contents" title="Contents">${ICONS.list}</button>
-          <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${id("settings")}" aria-label="Settings and accessibility" title="Settings and accessibility">${ICONS.gear}</button>
-        </div>
-      </nav>
-      <div class="bar-scrim" data-bar-scrim></div>
-      <div class="bar-card" id="${id("contents")}" data-edge="top" aria-label="Contents" role="region" hidden>
-        <div class="bar-card-head"><b>Contents</b><button class="bar-close" type="button" data-bar-close aria-label="Close">${ICONS.close}</button></div>
-        <ul class="bar-list" data-bar-outline></ul>
+      <div class="bar" data-edge="top">
+        <nav class="bar-strip" aria-label="${escBar(label)}">
+          <a class="bar-brand" href="${escBar(href)}">
+            <span class="bar-mark" aria-hidden="true">${escBar(mark)}</span>
+            <span class="bar-brand-text">${escBar(brand)}</span>
+          </a>
+          <div class="bar-links"></div>
+          <div class="bar-tools">
+            <button class="bar-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${pid}" aria-label="Table of contents" title="Table of contents">${ICONS.list}</button>
+            <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${pid}" aria-label="Settings and accessibility" title="Settings and accessibility">${ICONS.gear}</button>
+          </div>
+        </nav>
+        <div class="bar-morph" hidden></div>
       </div>
-      <div class="bar-card" id="${id("settings")}" data-edge="top" aria-label="Settings and accessibility" role="region" hidden>
-        <div class="bar-card-head"><b>Settings</b><button class="bar-close" type="button" data-bar-close aria-label="Close">${ICONS.close}</button></div>
-        <div class="bar-set">
-          <div class="bar-set-group"><span class="bar-set-label">Theme</span><div class="bar-set-chips" data-set="theme">
-            ${this._chip("auto", "Auto")}${this._chip("light", "Light")}${this._chip("dark", "Dark")}
-          </div></div>
-          <div class="bar-set-group"><span class="bar-set-label">Bar edge</span><div class="bar-set-chips" data-set="edge">
-            ${this._chip("top", "Top")}${this._chip("bottom", "Bottom")}
-          </div></div>
-          <div class="bar-set-group"><span class="bar-set-label">Palette</span><div class="bar-set-chips" data-set="palette">
-            ${this._chip("default", "Cream")}${this._chip("blueprint", "Blueprint")}${this._chip("newsprint", "Newsprint")}${this._chip("forest", "Forest")}
-          </div></div>
-
-          <div class="bar-set-sec" id="${id("a11y")}">Accessibility</div>
-          <div class="bar-set-group"><span class="bar-set-label">Motion</span><div class="bar-set-chips" data-set="motion">
-            ${this._chip("on", "Full")}${this._chip("off", "Reduced")}
-          </div></div>
-          <div class="bar-set-group"><span class="bar-set-label">Contrast</span><div class="bar-set-chips" data-set="contrast">
-            ${this._chip("normal", "Default")}${this._chip("more", "High")}
-          </div></div>
-          <div class="bar-set-group"><span class="bar-set-label">Invert colours</span><div class="bar-set-chips" data-set="invert">
-            ${this._chip("off", "Off")}${this._chip("on", "On")}
-          </div></div>
-          <div class="bar-set-group"><span class="bar-set-label">Links</span><div class="bar-set-chips" data-set="links">
-            ${this._chip("normal", "Normal")}${this._chip("underline", "Underlined")}
-          </div></div>
-          <div class="bar-set-group"><span class="bar-set-label">Typeface</span><div class="bar-set-chips" data-set="font">
-            ${this._chip("standard", "Standard")}${this._chip("plain", "Plain")}
-          </div></div>
-          <p class="bar-note">Preferences are remembered in this browser. On a phone this card pops up over the page; on a wide screen it sits beside it.</p>
-        </div>
-      </div>`;
+      <div class="bar-scrim" data-bar-scrim></div>
+      <aside class="bar-sidebar" aria-label="${escBar(label)} menu" hidden></aside>
+      <div class="bar-hold" hidden>${this._panelHtml(pid)}</div>`;
 
     this._bar = this.querySelector(".bar");
-    this._cards = [...this.querySelectorAll(".bar-card")];
+    this._strip = this.querySelector(".bar-strip");
+    this._morph = this.querySelector(".bar-morph");
+    this._side = this.querySelector(".bar-sidebar");
+    this._hold = this.querySelector(".bar-hold");
     this._scrim = this.querySelector("[data-bar-scrim]");
-    this._contents = this.querySelector("[data-bar-contents]");
-    this._settings = this.querySelector("[data-bar-settings]");
-    this._settingsCard = this.querySelector('[id$="settings"]');
+    this._panel = this.querySelector(".bar-panel");
+    this._contentsBtn = this.querySelector("[data-bar-contents]");
+    this._settingsBtn = this.querySelector("[data-bar-settings]");
 
-    this._contents.addEventListener("click", () => this._toggle(this._settings, this.querySelector('[id$="contents"]'), this._contents));
-    this._settings.addEventListener("click", () => this._toggle(this._contents, this._settingsCard, this._settings));
-    this.querySelectorAll("[data-bar-close]").forEach((b) => b.addEventListener("click", () => this.close()));
+    this._contentsBtn.addEventListener("click", () => this._toggle("contents"));
+    this._settingsBtn.addEventListener("click", () => this._toggle("settings"));
     this._scrim.addEventListener("click", () => this.close(false));
-    this.querySelector(".bar-links")?.addEventListener("click", () => this.close(false));
+    this._panel.querySelector("[data-bar-close]").addEventListener("click", () => this.close());
 
-    /* one delegated handler for every setting in the card */
-    this._settingsCard.addEventListener("click", (e) => {
+    /* the two panes share one header */
+    this._panel.querySelectorAll("[data-pane-tab]").forEach((t) => {
+      t.addEventListener("click", () => { if (this._mode) this._switch(t.dataset.paneTab); });
+      t.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const next = t.dataset.paneTab === "contents" ? "settings" : "contents";
+        this._switch(next);
+        this._panel.querySelector(`[data-pane-tab="${next}"]`).focus();
+      });
+    });
+
+    /* settings: one delegated handler */
+    this._panel.querySelector('[data-pane="settings"]').addEventListener("click", (e) => {
+      const reset = e.target.closest("[data-bar-reset]");
+      if (reset) { this._resetAll(); return; }
       const chip = e.target.closest("[data-chip]");
       if (!chip) return;
       const set = chip.closest("[data-set]")?.dataset.set;
-      const v = chip.dataset.chip;
-      if (set === "edge") this._place(v, true);
-      else if (set === "theme") {
-        DS.prefs.set("theme", v === "auto" ? null : v);
-        if (v === "auto") delete document.documentElement.dataset.theme;
-      } else if (set === "palette") DS.prefs.set("palette", v === "default" ? null : v);
-      else if (set === "motion") DS.prefs.set("motion", v === "off" ? "off" : null);
-      else if (set === "contrast") DS.prefs.set("contrast", v === "more" ? "more" : null);
-      else if (set === "invert") DS.prefs.set("invert", v === "on" ? "on" : null);
-      else if (set === "links") DS.prefs.set("links", v === "underline" ? "underline" : null);
-      else if (set === "font") DS.prefs.set("font", v === "plain" ? "plain" : null);
+      this._applySetting(set, chip.dataset.chip);
+      DS.haptic?.(6);
       this._syncSettings();
     });
 
-    this._syncSettings();
-
-    this.querySelector("[data-bar-outline]")?.addEventListener("click", (e) => {
-      if (e.target.closest("a")) this.close();
+    /* contents: search + links */
+    this._search = this._panel.querySelector(".bar-search-input");
+    this._search.addEventListener("input", () => this._filter());
+    this._search.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); this._visibleLinks()[0]?.focus(); }
+      else if (e.key === "Enter") { const a = this._visibleLinks()[0]; if (a) { e.preventDefault(); a.click(); } }
+      else if (e.key === "Escape" && this._search.value) { e.stopPropagation(); this._search.value = ""; this._filter(); }
     });
+    this._panel.querySelector("[data-bar-clear]").addEventListener("click", () => { this._search.value = ""; this._filter(); this._search.focus(); });
+    this._list = this._panel.querySelector("[data-bar-outline]");
+    this._list.addEventListener("keydown", (e) => {
+      const links = this._visibleLinks();
+      const i = links.indexOf(document.activeElement);
+      if (i < 0) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); links[Math.min(i + 1, links.length - 1)].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); (i === 0 ? this._search : links[i - 1]).focus(); }
+      else if (e.key === "Home") { e.preventDefault(); links[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); links[links.length - 1].focus(); }
+    });
+    this._list.addEventListener("click", (e) => {
+      if (!e.target.closest("a")) return;
+      DS.haptic?.(8);
+      if (!this._wide()) this.close(false);
+    });
+    this._panel.querySelector("[data-bar-top]").addEventListener("click", () => {
+      scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
+      if (!this._wide()) this.close(false);
+    });
+    this.querySelector(".bar-links").addEventListener("click", () => { if (this._mode && !this._wide()) this.close(false); });
+
+    this._syncSettings();
   }
 
-  _chip(value, label) {
-    return `<button class="bar-chip" type="button" data-chip="${value}" aria-pressed="false">${label}</button>`;
+  _chip(value, label, extra = "") {
+    return `<button class="bar-chip" type="button" data-chip="${value}" aria-pressed="false"${extra}>${label}</button>`;
+  }
+  _group(label, set, chips, cls = "") {
+    return `<div class="bar-set-group"><span class="bar-set-label" id="${this._pid}-${set}">${label}</span><div class="bar-set-chips ${cls}" data-set="${set}" role="group" aria-labelledby="${this._pid}-${set}">${chips}</div></div>`;
+  }
+
+  _panelHtml(pid) {
+    this._pid = pid;
+    const c = (set, items) => items.map(([v, l]) => this._chip(v, l)).join("");
+    const swatches = PALETTES.map(([v, l]) =>
+      `<button class="bar-chip bar-sw" type="button" data-chip="${v}" data-palette="${v}" aria-pressed="false"><span class="bar-sw-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${l}</span></button>`).join("");
+    return `
+      <div class="bar-panel" id="${pid}" role="region" aria-label="Menu" tabindex="-1">
+        <div class="bar-panel-head">
+          <div class="bar-tabs" role="tablist" aria-label="Menu section">
+            <button class="bar-tab" type="button" role="tab" id="${pid}-tab-contents" data-pane-tab="contents" aria-selected="true" aria-controls="${pid}-pane-contents">${ICONS.list}<span>Contents</span></button>
+            <button class="bar-tab" type="button" role="tab" id="${pid}-tab-settings" data-pane-tab="settings" aria-selected="false" tabindex="-1" aria-controls="${pid}-pane-settings">${ICONS.gear}<span>Settings</span></button>
+          </div>
+          <button class="bar-close" type="button" data-bar-close aria-label="Close menu">${ICONS.close}</button>
+        </div>
+        <div class="bar-panes">
+          <div class="bar-pane" data-pane="contents" role="tabpanel" id="${pid}-pane-contents" aria-labelledby="${pid}-tab-contents">
+            <div class="bar-read" aria-live="off">
+              <div class="bar-read-row"><b data-read-total>–</b><span data-read-left></span><span class="bar-read-pct" data-read-pct>0%</span></div>
+              <div class="bar-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+            </div>
+            <label class="bar-search">${ICONS.search}<span class="sr-only">Filter sections</span>
+              <input class="bar-search-input" type="search" placeholder="Filter sections" autocomplete="off" enterkeyhint="go">
+              <span class="bar-count" data-bar-count aria-live="polite"></span>
+              <button class="bar-clear" type="button" data-bar-clear aria-label="Clear filter" hidden>${ICONS.close}</button>
+            </label>
+            <ul class="bar-list" data-bar-outline></ul>
+            <p class="bar-empty" data-bar-empty hidden></p>
+            <div class="bar-foot"><span class="bar-here" data-bar-here></span><button class="bar-top" type="button" data-bar-top>${ICONS.up}<span>Top</span></button></div>
+          </div>
+          <div class="bar-pane" data-pane="settings" role="tabpanel" id="${pid}-pane-settings" aria-labelledby="${pid}-tab-settings" hidden>
+            <div class="bar-preview" aria-hidden="true">
+              <b>Aa</b><span>The quick brown fox, <u>a link</u>, and a <mark>highlight</mark>.</span>
+            </div>
+            <div class="bar-set">
+              <div class="bar-set-sec">Appearance</div>
+              ${this._group("Theme", "theme", c("theme", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]))}
+              ${this._group("Palette", "palette", swatches, "is-swatches")}
+              ${this._group("Bar position", "edge", c("edge", [["top", "Top"], ["bottom", "Bottom"]]))}
+              ${this._group("Paper grain", "grain", c("grain", [["off", "Off"], ["on", "On"]]))}
+              <div class="bar-set-sec">Reading</div>
+              ${this._group("Text size", "textSize", c("textSize", [["sm", "A−"], ["md", "A"], ["lg", "A+"], ["xl", "A++"]]))}
+              ${this._group("Line spacing", "leading", c("leading", [["tight", "Tight"], ["normal", "Normal"], ["relaxed", "Relaxed"], ["loose", "Loose"]]))}
+              ${this._group("Line length", "measure", c("measure", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]]))}
+              ${this._group("Typeface", "font", c("font", [["standard", "Standard"], ["plain", "Plain (Atkinson)"]]))}
+              <div class="bar-set-sec">Accessibility</div>
+              ${this._group("Contrast", "contrast", c("contrast", [["normal", "Default"], ["more", "High"]]))}
+              ${this._group("Invert colours", "invert", c("invert", [["off", "Off"], ["on", "On"]]))}
+              ${this._group("Links", "links", c("links", [["normal", "Normal"], ["underline", "Underlined"]]))}
+              ${this._group("Focus ring", "focus", c("focus", [["normal", "Normal"], ["more", "Strong"]]))}
+              <div class="bar-set-sec">Motion and feedback</div>
+              ${this._group("Motion", "motion", c("motion", [["on", "Full"], ["gentle", "Gentle"], ["off", "Off"]]))}
+              ${this._group("Haptics", "haptics", c("haptics", [["on", "On"], ["off", "Off"]]))}
+              <div class="bar-set-foot">
+                <button class="bar-reset" type="button" data-bar-reset>Reset everything</button>
+                <p class="bar-note">Remembered in this browser. Under 1024px this menu grows out of the bar; on a wide screen it sits on the left and moves the page over.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ── settings ─────────────────────────────────────────────────────── */
+  _applySetting(set, v) {
+    const P = DS.prefs;
+    if (set === "edge") { this._place(v, true); return; }
+    if (set === "theme") { P.set("theme", v === "auto" ? null : v); if (v === "auto") delete document.documentElement.dataset.theme; return; }
+    if (set === "palette") { P.set("palette", v === "default" ? null : v); return; }
+    if (set === "motion") { P.set("motion", v === "on" ? null : v); return; }
+    if (set === "haptics") { P.set("haptics", v === "off" ? "off" : null); return; }
+    const off = { contrast: "normal", invert: "off", links: "normal", font: "standard", textSize: "md", leading: "normal", measure: "normal", focus: "normal", grain: "off" }[set];
+    const on = { contrast: "more", invert: "on", links: "underline", font: "plain", focus: "more", grain: "on" }[set];
+    P.set(set, v === off ? null : (on ?? v));
+  }
+
+  _resetAll() {
+    DS.prefs.reset();
+    document.documentElement.removeAttribute("data-theme");
+    try { localStorage.removeItem("v9-bar-edge"); } catch { /* ignore */ }
+    this._place(this._savedEdge(), false);
+    this._syncSettings();
+    DS.toast?.({ text: "Preferences reset", tone: "ok", ms: 1800 });
+  }
+
+  _syncSettings() {
+    const p = DS.prefs.all();
+    const current = {
+      theme: p.theme || "auto",
+      edge: this._bar?.dataset.edge || this._savedEdge(),
+      motion: p.motion === "off" ? "off" : p.motion === "gentle" ? "gentle" : "on",
+      contrast: p.contrast === "more" ? "more" : "normal",
+      invert: p.invert === "on" ? "on" : "off",
+      links: p.links === "underline" ? "underline" : "normal",
+      font: p.font === "plain" ? "plain" : "standard",
+      palette: p.palette || "default",
+      textSize: p.textSize || "md",
+      leading: p.leading || "normal",
+      measure: p.measure || "normal",
+      focus: p.focus === "more" ? "more" : "normal",
+      grain: p.grain === "on" ? "on" : "off",
+      haptics: p.haptics === "off" ? "off" : "on",
+    };
+    for (const [set, value] of Object.entries(current)) {
+      this.querySelectorAll(`[data-set="${set}"] [data-chip]`).forEach((chip) => {
+        chip.setAttribute("aria-pressed", String(chip.dataset.chip === value));
+      });
+    }
   }
 
   /* ── the section list ──────────────────────────────────────────────── */
   refresh() {
     if (!this._bar) return;
     const sections = [...document.querySelectorAll("main section[id], main article[id], main [data-nav]")]
-      .filter((s) => !s.closest(".bar, .bar-card, dialog"));
+      .filter((s) => !s.closest(".bar, .bar-panel, dialog") && s.id);
     const items = this.getAttribute("items");
-    const entries = items
-      ? items.split(";").map((r) => r.split("|").map((x) => x.trim())).filter((r) => r[0])
-      : sections.map((s) => [
-        s.dataset.nav || s.querySelector("h1, h2, h3")?.textContent.trim() || s.id,
-        `#${s.id}`,
-      ]);
-    const entriesWithSubs = items
-      ? entries.map((e) => ({ label: e[0], href: e[1] || "#", subs: [] }))
-      : entries.map((e, i) => ({
-        label: e[0],
-        href: e[1],
-        subs: [...(sections[i]?.querySelectorAll("h3[id]") || [])].map((h) => ({ label: h.textContent.trim(), href: `#${h.id}` })),
-      }));
+    const wordsIn = (el) => (el?.textContent || "").trim().split(/\s+/).filter(Boolean).length;
+    let entries;
+    if (items) {
+      entries = items.split(";").map((r) => r.split("|").map((x) => x.trim())).filter((r) => r[0])
+        .map((e) => ({ label: e[0], href: e[1] || "#", subs: [], words: 0 }));
+    } else {
+      entries = sections.map((s) => {
+        const own = s.querySelector("h1, h2, h3");
+        const subs = [...s.querySelectorAll("h2[id], h3[id], h4[id]")]
+          .filter((h) => h.id !== s.id && h !== own)
+          .map((h) => ({ label: h.textContent.trim(), href: `#${h.id}`, depth: h.tagName === "H4" ? 2 : 1 }));
+        return { label: s.dataset.nav || own?.textContent.trim() || s.id, href: `#${s.id}`, subs, words: wordsIn(s) };
+      });
+    }
+    this._entries = entries;
+    this._totalWords = entries.reduce((n, e) => n + e.words, 0) || wordsIn(document.querySelector("main"));
 
-    this._entries = entriesWithSubs;
     const links = this.querySelector(".bar-links");
     if (links) {
-      links.innerHTML = entriesWithSubs.map((e, i) => {
+      links.innerHTML = entries.map((e, i) => {
         const label = String(e.label || "");
         const short = (label.trim().slice(0, 1) || "•").toUpperCase();
         return `<a class="bar-link" href="${escBar(e.href)}" data-i="${i}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${escBar(short)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
       }).join("");
     }
-    const outline = this.querySelector("[data-bar-outline]");
-    if (outline) {
-      outline.innerHTML = entriesWithSubs.map((e, i) => `<li><a href="${escBar(e.href)}" data-i="${i}"><span class="bar-n">${String(i + 1).padStart(2, "0")}</span>${escBar(e.label)}</a>${e.subs.map((s) => `<a class="bar-sub" href="${escBar(s.href)}">${escBar(s.label)}</a>`).join("")}</li>`).join("");
-    }
+    this._renderList();
     this._updateActive();
     this._fit();
   }
 
+  _renderList(q = "") {
+    if (!this._list) return;
+    const re = q ? new RegExp(`(${escRe(escBar(q))})`, "gi") : null;
+    const hi = (t) => (re ? escBar(t).replace(re, "<mark>$1</mark>") : escBar(t));
+    const want = q.toLowerCase();
+    let shown = 0;
+    const rows = (this._entries || []).map((e, i) => {
+      const selfHit = !want || String(e.label).toLowerCase().includes(want);
+      const subs = e.subs.filter((s) => !want || selfHit || s.label.toLowerCase().includes(want));
+      const subHit = want && e.subs.some((s) => s.label.toLowerCase().includes(want));
+      if (!selfHit && !subHit) return "";
+      shown++;
+      const mins = e.words ? (e.words < 160 ? "<1m" : `${Math.round(e.words / WPM)}m`) : "";
+      const subHtml = subs.map((s) => `<a class="bar-sub" data-depth="${s.depth}" href="${escBar(s.href)}">${hi(s.label)}</a>`).join("");
+      return `<li style="--i:${shown}"><a href="${escBar(e.href)}" data-i="${i}"><span class="bar-n">${String(i + 1).padStart(2, "0")}</span><span class="bar-t">${hi(e.label)}</span>${mins ? `<span class="bar-m">${mins}</span>` : ""}</a>${subHtml}</li>`;
+    }).join("");
+    this._list.innerHTML = rows;
+    const empty = this._panel.querySelector("[data-bar-empty]");
+    empty.hidden = shown > 0 || !want;
+    if (!empty.hidden) empty.textContent = `No sections match “${q}”.`;
+    const count = this._panel.querySelector("[data-bar-count]");
+    count.textContent = want ? `${shown}/${this._entries.length}` : "";
+    this._panel.querySelector("[data-bar-clear]").hidden = !want;
+    this._updateActive();
+  }
+
+  _filter() { this._renderList(this._search.value.trim()); }
+  _visibleLinks() { return [...this._list.querySelectorAll("a")]; }
+
   _updateActive() {
     if (!this._entries?.length) return;
-    const targets = this._entries.map((e) => (e.href.startsWith("#") ? document.getElementById(e.href.slice(1)) : null));
+    const targets = this._entries.map((e) => (e.href.startsWith("#") && e.href.length > 1 ? document.getElementById(e.href.slice(1)) : null));
     let active = 0;
     const line = 120;
-    targets.forEach((t, i) => {
-      if (t && t.getBoundingClientRect().top <= line) active = i;
-    });
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= line) active = i; });
     this.querySelectorAll(".bar-link").forEach((a) => {
-      if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
+      if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    this.querySelectorAll(".bar-list a:not(.bar-sub)").forEach((a) => {
-      if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "true");
-      else a.removeAttribute("aria-current");
+    this._list?.querySelectorAll("li > a:not(.bar-sub)").forEach((a) => {
+      if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
+    /* reading progress */
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const pct = Math.max(0, Math.min(100, Math.round((scrollY / max) * 100)));
+    const total = Math.max(1, Math.round(this._totalWords / WPM));
+    const left = Math.max(0, Math.ceil(total * (1 - pct / 100)));
+    const set = (sel, fn) => { const el = this._panel?.querySelector(sel); if (el) fn(el); };
+    set("[data-read-total]", (el) => { el.textContent = this._totalWords ? `${total} min read` : "Contents"; });
+    set("[data-read-left]", (el) => { el.textContent = this._totalWords ? (pct >= 99 ? "finished" : `${left} min left`) : ""; });
+    set("[data-read-pct]", (el) => { el.textContent = `${pct}%`; });
+    set(".bar-progress", (el) => { el.setAttribute("aria-valuenow", String(pct)); el.firstElementChild.style.width = `${pct}%`; });
+    set("[data-bar-here]", (el) => { el.textContent = this._entries[active]?.label || ""; });
+    this._active = active;
   }
 
   /* ── edge ──────────────────────────────────────────────────────────── */
@@ -222,7 +405,6 @@ class LrdlBar extends HTMLElement {
   _place(edge, save) {
     const e = edge === "bottom" ? "bottom" : "top";
     if (this._bar) this._bar.dataset.edge = e;
-    this._cards.forEach((c) => { c.dataset.edge = e; });
     document.body.dataset.barEdge = e;
     document.body.classList.add("has-bar");
     if (save) { try { localStorage.setItem("v9-bar-edge", e); } catch { /* ignore */ } }
@@ -231,21 +413,23 @@ class LrdlBar extends HTMLElement {
   }
 
   _measure() {
-    if (!this._bar) return;
-    const h = this._bar.getBoundingClientRect().height;
+    if (!this._strip) return;
+    const h = this._bar.classList.contains("is-expanded") ? (this._pillH || 56) : this._bar.getBoundingClientRect().height;
+    this._pillH = h;
     document.documentElement.style.setProperty("--bar-h", `${Math.round(h)}px`);
   }
 
   /* ── fit: labels -> icons -> fewer icons; the brand text goes last ── */
   _fit() {
-    if (!this._bar) return;
+    if (!this._bar || this._bar.classList.contains("is-expanded")) return;
     const bar = this._bar;
+    const strip = this._strip;
     bar.classList.remove("is-mid", "is-compact", "is-icons");
     const links = [...bar.querySelectorAll(".bar-link")];
     links.forEach((l) => { l.hidden = false; });
-    const beside = document.body.classList.contains("bar-card-open") && innerWidth >= 1024;
-    const max = innerWidth - 20 - (beside ? PANEL_W + 24 : 0);
-    const fits = () => bar.scrollWidth <= max;
+    const beside = this._wide() && !!this._mode;
+    const max = innerWidth - 20 - (beside ? this._sideW() : 0);
+    const fits = () => strip.scrollWidth <= strip.clientWidth + 1 && strip.scrollWidth <= max;
     this._measure();
     if (!fits()) { bar.classList.add("is-icons"); this._measure(); }
     for (let i = links.length - 1; i >= 0 && !fits(); i--) links[i].hidden = true;
@@ -254,62 +438,188 @@ class LrdlBar extends HTMLElement {
     this._measure();
   }
 
-  /* ── the cards ────────────────────────────────────────────────────── */
-  _toggle(otherBtn, card, btn) {
-    if (!card) return;
-    if (this._openCard === card) { this.close(); return; }
-    this.close(false);
-    card.hidden = false;
-    card.dataset.edge = this._bar.dataset.edge;
-    void card.offsetWidth;
-    card.classList.add("is-open");
-    btn.setAttribute("aria-expanded", "true");
-    otherBtn?.setAttribute("aria-expanded", "false");
-    this._scrim.classList.add("is-open");
+  _sideW() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sidebar-w")) || 360; }
+
+  /* ── open / close / switch ─────────────────────────────────────────── */
+  _toggle(mode) {
+    if (this._mode === mode) { this.close(); return; }
+    if (this._mode) { this._switch(mode); return; }
+    this._open(mode);
+  }
+
+  _setPane(mode) {
+    this._panel.querySelectorAll("[data-pane-tab]").forEach((t) => {
+      const on = t.dataset.paneTab === mode;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    this._panel.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== mode; });
+    this._contentsBtn.setAttribute("aria-expanded", String(mode === "contents"));
+    this._settingsBtn.setAttribute("aria-expanded", String(mode === "settings"));
+    this._panel.setAttribute("aria-label", mode === "contents" ? "Table of contents" : "Settings and accessibility");
+    if (mode === "contents") this._updateActive();
+  }
+
+  _switch(mode) {
+    if (!this._mode || this._mode === mode) return;
+    const token = ++this._token;
+    const animate = !this._wide() && !DS.reduced();
+    const box = this._bar;
+    const h0 = animate ? box.getBoundingClientRect().height : 0;
+    this._mode = mode;
+    this._setPane(mode);
+    if (!animate) return;
+    const h1 = box.getBoundingClientRect().height;
+    if (Math.abs(h1 - h0) < 2) return;
+    box.style.height = `${h0}px`;
+    box.style.overflow = "hidden";
+    void box.offsetHeight;
+    box.style.transition = "height 0.34s var(--bar-spring, var(--ease))";
+    box.style.height = `${h1}px`;
+    const done = () => { if (token !== this._token) return; box.style.height = ""; box.style.overflow = ""; box.style.transition = ""; };
+    setTimeout(done, 380);
+  }
+
+  _open(mode) {
+    const token = ++this._token;
+    const wide = this._wide();
+    this._mode = mode;
+    this._opener = mode === "contents" ? this._contentsBtn : this._settingsBtn;
     document.body.classList.add("bar-card-open");
-    this._openCard = card;
-    this._openBtn = btn;
-    this._release = DS.trapFocus(card, () => this.close());
-    this._fit();
+    this._setPane(mode);
+
+    if (wide) {
+      this._side.hidden = false;
+      this._side.appendChild(this._panel);
+      void this._side.offsetWidth;
+      this._side.classList.add("is-open");
+      document.body.classList.add("bar-side-open");
+      this._fit();
+      this._focusPanel();
+      return;
+    }
+
+    /* small screens: the bar itself becomes the panel */
+    const bar = this._bar;
+    const first = bar.getBoundingClientRect();
+    this._morph.hidden = false;
+    this._morph.appendChild(this._panel);
+    bar.classList.add("is-expanded");
+    this._scrim.classList.add("is-open");
+    this._release = DS.trapFocus(bar, () => this.close());
+    if (DS.reduced()) { this._measure(); return; }
+    const last = bar.getBoundingClientRect();
+    const r0 = Math.round(first.height / 2);
+    bar.style.cssText = `width:${first.width}px;height:${first.height}px;border-radius:${r0}px;overflow:hidden;transition:none`;
+    this._morph.style.opacity = "0";
+    this._morph.style.transform = `translateY(${bar.dataset.edge === "top" ? -6 : 6}px)`;
+    void bar.offsetHeight;
+    bar.style.transition = "width .44s var(--bar-spring), height .44s var(--bar-spring), border-radius .4s var(--ease), box-shadow .3s var(--ease), background .25s var(--ease)";
+    bar.style.width = `${last.width}px`;
+    bar.style.height = `${last.height}px`;
+    bar.style.borderRadius = "var(--r5)";
+    this._morph.style.transition = "opacity .24s var(--ease) .1s, transform .34s var(--ease-out-expo) .08s";
+    this._morph.style.opacity = "1";
+    this._morph.style.transform = "none";
+    setTimeout(() => {
+      if (token !== this._token) return;
+      bar.style.cssText = "";
+      this._morph.style.cssText = "";
+      this._measure();
+    }, 480);
   }
 
   close(returnFocus = true) {
-    if (!this._openCard) return;
-    const card = this._openCard;
-    const opener = this._openBtn;
-    card.classList.remove("is-open");
-    setTimeout(() => { if (!card.classList.contains("is-open")) card.hidden = true; }, 380);
-    opener?.setAttribute("aria-expanded", "false");
-    this._scrim.classList.remove("is-open");
+    if (!this._mode) return;
+    const token = ++this._token;
+    const opener = this._opener || (this._mode === "contents" ? this._contentsBtn : this._settingsBtn);
+    this._opener = null;
+    const wide = this._wide();
+    this._mode = null;
+    this._contentsBtn.setAttribute("aria-expanded", "false");
+    this._settingsBtn.setAttribute("aria-expanded", "false");
     document.body.classList.remove("bar-card-open");
-    this._release?.(returnFocus);
-    if (returnFocus && opener) opener.focus();
-    this._openCard = null;
-    this._openBtn = null;
-    this._fit();
-  }
+    this._scrim.classList.remove("is-open");
+    this._release?.(false);
+    this._release = null;
 
-  openContents() { this._toggle(this._settings, this.querySelector('[id$="contents"]'), this._contents); }
-  openSettings() { this._toggle(this._contents, this._settingsCard, this._settings); }
-
-  _syncSettings() {
-    const p = DS.prefs.all();
-    const current = {
-      theme: p.theme || "auto",
-      edge: this._bar?.dataset.edge || this._savedEdge(),
-      motion: p.motion === "off" ? "off" : "on",
-      contrast: p.contrast === "more" ? "more" : "normal",
-      invert: p.invert === "on" ? "on" : "off",
-      links: p.links === "underline" ? "underline" : "normal",
-      font: p.font === "plain" ? "plain" : "standard",
-      palette: p.palette || "default",
+    const finish = () => {
+      if (token !== this._token) return;
+      this._bar.classList.remove("is-expanded");
+      this._bar.style.cssText = "";
+      this._morph.style.cssText = "";
+      this._morph.hidden = true;
+      this._hold.appendChild(this._panel);
+      if (returnFocus && opener) opener.focus();
+      this._strip.classList.add("is-back");
+      setTimeout(() => this._strip.classList.remove("is-back"), 320);
+      this._fit();
     };
-    for (const [set, value] of Object.entries(current)) {
-      this.querySelectorAll(`[data-set="${set}"] [data-chip]`).forEach((chip) => {
-        chip.setAttribute("aria-pressed", String(chip.dataset.chip === value));
-      });
+
+    if (wide || !this._bar.classList.contains("is-expanded")) {
+      document.body.classList.remove("bar-side-open");
+      this._side.classList.remove("is-open");
+      setTimeout(() => {
+        if (token !== this._token) return;
+        this._side.hidden = true;
+        this._hold.appendChild(this._panel);
+      }, 420);
+      this._fit();
+    } else if (DS.reduced()) {
+      finish();
+    } else {
+      const bar = this._bar;
+      const first = bar.getBoundingClientRect();
+      /* measure the pill without painting: collapse, read, re-expand */
+      bar.classList.remove("is-expanded");
+      this._morph.hidden = true;
+      bar.style.cssText = "";
+      this._fit();
+      const last = bar.getBoundingClientRect();
+      bar.classList.add("is-expanded");
+      this._morph.hidden = false;
+      bar.style.cssText = `width:${first.width}px;height:${first.height}px;border-radius:var(--r5);overflow:hidden;transition:none`;
+      void bar.offsetHeight;
+      bar.style.transition = "width .38s var(--bar-spring), height .38s var(--bar-spring), border-radius .34s var(--ease)";
+      bar.style.width = `${last.width}px`;
+      bar.style.height = `${last.height}px`;
+      bar.style.borderRadius = `${Math.round(last.height / 2)}px`;
+      this._morph.style.transition = "opacity .14s var(--ease)";
+      this._morph.style.opacity = "0";
+      setTimeout(finish, 420);
     }
+    if (returnFocus && opener && !this._bar.classList.contains("is-expanded")) opener.focus();
+    else if (returnFocus && opener && wide) opener.focus();
   }
+
+  /* the viewport crossed 1024px while the panel was open: rehome it */
+  _remount() {
+    if (!this._mode) { this._fit(); return; }
+    const mode = this._mode;
+    this._token++;
+    this._release?.(false);
+    this._release = null;
+    this._bar.classList.remove("is-expanded");
+    this._bar.style.cssText = "";
+    this._morph.style.cssText = "";
+    this._morph.hidden = true;
+    this._scrim.classList.remove("is-open");
+    this._side.classList.remove("is-open");
+    this._side.hidden = true;
+    document.body.classList.remove("bar-side-open", "bar-card-open");
+    this._hold.appendChild(this._panel);
+    this._mode = null;
+    this._fit();
+    this._open(mode);
+  }
+
+  _focusPanel() {
+    const t = this._panel.querySelector(`[data-pane-tab="${this._mode}"]`);
+    setTimeout(() => (this._mode === "contents" ? this._search : t)?.focus({ preventScroll: true }), 60);
+  }
+
+  openContents() { if (this._mode !== "contents") this._toggle("contents"); }
+  openSettings() { if (this._mode !== "settings") this._toggle("settings"); }
 }
 
 if (!customElements.get("lrdl-bar")) customElements.define("lrdl-bar", LrdlBar);

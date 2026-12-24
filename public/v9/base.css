@@ -12,9 +12,9 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 18px/1.55 var(--sans);
+  font: 400 calc(18px * var(--text-scale, 1))/var(--leading, 1.55) var(--sans);
   font-variation-settings: "wdth" 100;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100dvh;
 }
 /* a scope that changes the palette must re-resolve inherited text too */
@@ -130,8 +130,8 @@ mark { background: var(--sun); color: var(--on-bright); padding: 0 4px; border-r
   border-radius: var(--pill); font-weight: 700; text-decoration: none;
 }
 .skip:focus { transform: none; }
-.prose { max-width: 68ch; overflow-wrap: anywhere; }
-.prose > p { font-size: 18px; color: var(--ink-soft); }
+.prose { max-width: var(--measure, 68ch); overflow-wrap: anywhere; }
+.prose > p { font-size: calc(18px * var(--text-scale, 1)); color: var(--ink-soft); }
 .prose h2, .prose h3 { margin-top: var(--s6); }
 .prose > *:first-child { margin-top: 0; }
 .prose a { color: var(--rust-ink); font-weight: 600; }
@@ -140,12 +140,38 @@ mark { background: var(--sun); color: var(--on-bright); padding: 0 4px; border-r
 /* user preferences that change the whole page */
 html[data-invert="on"] { filter: invert(1) hue-rotate(180deg); }
 html[data-links="underline"] a { text-decoration: underline !important; }
-html[data-font="plain"] { --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html[data-font="plain"] { --sans: var(--font-plain); --serif: var(--font-plain); }
+html[data-font="plain"] .display, html[data-font="plain"] .h1, html[data-font="plain"] .h2, html[data-font="plain"] .h3 { font-variation-settings: normal; letter-spacing: -0.01em; }
+html[data-invert="on"] img, html[data-invert="on"] video, html[data-invert="on"] canvas,
+html[data-invert="on"] picture, html[data-invert="on"] [data-no-invert] { filter: invert(1) hue-rotate(180deg); }
+
+/* reading preferences (set from the bar) */
+html[data-text-size="sm"] { --text-scale: 0.9; }
+html[data-text-size="lg"] { --text-scale: 1.125; }
+html[data-text-size="xl"] { --text-scale: 1.25; }
+html[data-leading="tight"] { --leading: 1.35; }
+html[data-leading="relaxed"] { --leading: 1.8; }
+html[data-leading="loose"] { --leading: 2.05; }
+html[data-measure="narrow"] { --measure: 52ch; }
+html[data-measure="wide"] { --measure: 86ch; }
+html[data-focus="more"] :focus-visible {
+  outline: 4px solid var(--rust) !important; outline-offset: 4px !important;
+  box-shadow: 0 0 0 7px var(--sun), 0 0 0 9px var(--ink) !important;
+}
+html[data-grain="on"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 150; pointer-events: none;
+  background: var(--grain); opacity: var(--grain-opacity, 0.045); mix-blend-mode: multiply;
+}
+html[data-grain="on"][data-theme="dark"] body::after { mix-blend-mode: screen; }
+html[data-contrast="more"][data-grain="on"] body::after { display: none; }
+/* gentle motion: keep the movement, lose the overshoot */
+html[data-motion="gentle"] { --spring: var(--ease-out-expo); --spring-soft: var(--ease-out-expo); --spring-snappy: var(--ease-out-expo); --spring-bouncy: var(--ease-out-expo); --bar-spring: var(--ease-out-expo); }
 
 /* printing: the paper look on paper. No bar, no card, no clipped content. */
 @media print {
   .bar, .bar-card, .bar-scrim, .marquee, .skip, .toast-region, .cookie,
-  .scrollprogress, .confetti, .backtotop, .skip, .bar-tools { display: none !important; }
+  .scrollprogress, .confetti, .backtotop, .bar-tools, .bar-sidebar, .bar-panel { display: none !important; }
+  body::after { display: none !important; }
   body { padding: 0 !important; background: #fff !important; color: #000 !important; }
   .rise { opacity: 1 !important; transform: none !important; }
   .panel, .sticker, .card, .callout, .stat, .table-wrap, .block-code, .block-terminal, .block-json, .block-diff {
@@ -180,7 +206,13 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 html[data-motion="off"] { scroll-behavior: auto; }
 
 /* entrance: the .rise class is added by the runtime and settles to place */
-.rise { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.9s var(--spring); transition-delay: var(--d, 0s); }
+.rise { opacity: 0; transform: translateY(20px); transition: opacity 0.6s var(--ease), transform 0.8s var(--ease-out-expo); transition-delay: var(--d, 0s); }
+.rise[data-reveal="down"] { transform: translateY(-20px); }
+.rise[data-reveal="left"] { transform: translateX(-28px); }
+.rise[data-reveal="right"] { transform: translateX(28px); }
+.rise[data-reveal="scale"] { transform: scale(0.94); }
+.rise[data-reveal="blur"] { filter: blur(8px); transition-property: opacity, transform, filter; }
+.rise[data-reveal="blur"].in { filter: none; }
 .rise.in { opacity: 1; transform: none; }
 @media (scripting: none) { .rise { opacity: 1; transform: none; } }
 
@@ -193,9 +225,25 @@ html[data-motion="off"] { scroll-behavior: auto; }
 @keyframes blink { 50% { opacity: 0.25; } }
 @keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+@keyframes float { 50% { transform: translateY(-6px); } }
+@keyframes breathe { 50% { transform: scale(1.04); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes wiggle { 20% { transform: rotate(-8deg); } 50% { transform: rotate(7deg); } 80% { transform: rotate(-3deg); } }
+@keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.38); } 70% { transform: scale(0.92); } 100% { transform: scale(1); } }
+@keyframes tab-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes select-open { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@keyframes pulse-ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rust) 45%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
+@keyframes slide-up-spring { from { opacity: 0; transform: translateY(24px); } }
 @keyframes skeleton { to { background-position: -200% 0; } }
 
 @media (forced-colors: active) {
   .btn, .panel, .sticker, .tag, .badge { border: 2px solid ButtonText; }
   :focus-visible { outline: 3px solid Highlight; }
+}
+
+/* zero-JS scrubbed reveal, only where supported and motion is welcome */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) .scroll-reveal { animation: slide-up-spring linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  }
 }
