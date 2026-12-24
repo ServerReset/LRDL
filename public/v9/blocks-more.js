@@ -1,7 +1,7 @@
 /* LRDL v9 - extended blocks: data, media, overlays, navigation, page
    patterns and the playful pieces. */
 
-import { esc, pairs, list, has, clsx, uid, num } from "./helpers.js";
+import { esc, pairs, list, has, clsx, uid, num, safeHref } from "./helpers.js";
 
 export const more = {
   /* ── data ───────────────────────────────────────────────────────────── */
