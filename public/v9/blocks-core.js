@@ -45,7 +45,10 @@ export const core = {
     return `<div class="${clsx(o, "stack")}${has(o, "tight") ? " stack-tight" : ""}${has(o, "between") ? " cluster-between" : ""}"${gap ? ` style="--gap:${gap}"` : ""}>${body || ""}</div>`;
   },
   cluster: (o, body) => `<div class="${clsx(o, "cluster")}${has(o, "tight") ? " cluster-tight" : ""}${has(o, "between") ? " cluster-between" : ""}">${body || ""}</div>`,
-  split: (o, body) => `<div class="${clsx(o, "split")}"${o.ratio ? ` style="--split:${esc(o.ratio)}"` : ""}>${body || ""}</div>`,
+  split: (o, body) => {
+    const ratio = /^[\d.\s/]+$/.test(o.ratio || "") ? o.ratio : "";
+    return `<div class="${clsx(o, "split")}"${ratio ? ` style="--split:${ratio}"` : ""}>${body || ""}</div>`;
+  },
   sidebar: (o, body) => `<div class="${clsx(o, "sidebar-lay")}${has(o, "flip") ? " sidebar-rev" : ""}"${o.side ? ` style="--side:${esc(o.side)}"` : ""}>${body || ""}</div>`,
   center: (o, body) => {
     const max = /^\d+(px|rem|em|ch|%)$/.test(o.max || "") ? o.max : "68ch";
