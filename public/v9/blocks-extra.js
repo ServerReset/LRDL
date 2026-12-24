@@ -78,7 +78,7 @@ export const extra = {
 
   /* ── reader furniture ─────────────────────────────────────────────── */
   clock: (o) => `<time class="clock" data-clock${o.format ? ` data-format="${esc(o.format)}"` : ""}>--:--</time>`,
-  timeago: (o) => `<time class="timeago" data-timeago data-at="${esc(o.at || "")}"${o.at && /^\d+$/.test(o.at) ? ` data-epoch="${esc(o.at)}"` : ""}>${esc(o.text || "just now")}</time>`,
+  timeago: (o) => `<time class="timeago" data-timeago${o.at ? ` data-at="${esc(o.at)}"` : ""}${o.at && /^\d+$/.test(o.at) ? ` data-epoch="${esc(o.at)}"` : ""} datetime="${esc(o.at || new Date().toISOString())}">${esc(o.text || "just now")}</time>`,
   readingtime: (o) => `<span class="readingtime" data-readingtime data-target="${esc(o.target || "")}" data-wpm="${num(o.wpm, 220, 80, 500)}" data-text="${esc(o.text || "")}">a minute or two</span>`,
   counter: (o) => `<div class="counter"><span data-count="${num(o.value, 0)}">${num(o.value, 0)}</span>${o.label ? `<small>${esc(o.label)}</small>` : ""}</div>`,
   like: (o) => `<button class="like" type="button" data-like aria-pressed="false"><span class="heart" aria-hidden="true">♥</span><span data-like-count aria-live="polite">${num(o.count, 0)}</span><span class="sr-only">likes</span></button>`,

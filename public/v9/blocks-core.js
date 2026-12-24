@@ -69,7 +69,7 @@ export const core = {
   flow: (o, body) => `<div class="${clsx(o, "flow")}"${o.gap ? ` style="--gap:${esc(o.gap)}"` : ""}>${body || ""}</div>`,
   toolbar: (o, body) => `<div class="${clsx(o, "toolbar")}" role="toolbar" aria-label="${esc(o.label || "Tools")}">${body || ""}</div>`,
   scroller: (o, body) => `<div class="${clsx(o, "scroller")}" tabindex="0" aria-label="${esc(o.label || "Scrollable content")}">${body || ""}</div>`,
-  cover: (o, body) => `<div class="${clsx(o, "cover")}"${o.min ? ` style="--min:${esc(o.min)}"` : ""}>${body || ""}</div>`,
+  cover: (o, body) => { const min = /^\d+(px|rem|em|vh)$/.test(o.min || "") ? o.min : "60vh"; return `<div class="${clsx(o, "cover")}" style="--min:${min}">${body || ""}</div>`; },
 
   /* ── type ───────────────────────────────────────────────────────────── */
   display: (o) => (o.text ? `<${o.as === "h1" ? "h1" : "p"} class="display">${rich(o.text, o.em)}</${o.as === "h1" ? "h1" : "p"}>` : ""),
