@@ -323,7 +323,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
   border: 0; background: transparent; padding: 10px 12px; border-radius: var(--r1);
   font: 500 14.5px var(--sans); color: var(--ink); cursor: pointer; text-align: left;
 }
-.select-opt:hover, .select-opt.is-cursor { background: var(--sun); }
+.select-opt:hover, .select-opt.is-cursor { background: var(--sun); color: var(--on-bright); }
 .select-opt[aria-selected="true"] { font-weight: 800; }
 .select-opt[aria-selected="true"]::after { content: "✓"; }
 
@@ -403,7 +403,9 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .fieldset { border: var(--line-3) solid var(--ink); border-radius: var(--r4); padding: var(--s5); margin: 0; background: var(--white); }
 .fieldset legend { font-family: var(--serif); font-weight: 700; font-size: 20px; padding: 0 8px; }
 .form-row { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-.submit-row { margin-top: var(--s5); }
+.block-form { display: grid; gap: var(--s4); min-width: 0; }
+.submit-row { margin-top: var(--s2); }
+.block-form .submit-row { margin-top: 0; }
 .error-summary { border: var(--line-3) solid var(--rust); border-radius: var(--r3); background: var(--tint-rust); padding: var(--s4) var(--s5); }
 .error-summary b { display: block; font-size: 18px; margin-bottom: 6px; }
 .error-summary ul { margin: 0; }
@@ -845,7 +847,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .command { display: grid; gap: var(--s2); }
 .cmd-list { display: grid; gap: 2px; max-height: 260px; overflow: auto; }
 .cmd-item { display: block; padding: 9px 12px; border-radius: var(--r1); text-decoration: none; font-size: 14px; }
-.cmd-item:hover, .cmd-item.is-cursor { background: var(--sun); }
+.cmd-item:hover, .cmd-item.is-cursor { background: var(--sun); color: var(--on-bright); }
 .cmd-empty { margin: 0; padding: var(--s3); color: var(--muted); font-size: 14px; }
 .autocomplete { position: relative; }
 .ac-list { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; background: var(--white); border: var(--line) solid var(--ink); border-radius: var(--r2); box-shadow: var(--shadow-s); max-height: 240px; overflow: auto; }

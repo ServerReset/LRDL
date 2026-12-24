@@ -282,8 +282,8 @@ export const extra = {
     return `<nav class="breadcrumb" aria-label="${esc(o.label || "Breadcrumb")}"><ol>${items.map(([l, h], i) => `<li>${i === items.length - 1 ? `<span aria-current="page">${esc(l)}</span>` : `<a href="${esc(h || "#")}">${esc(l)}</a>`}</li>`).join("")}</ol></nav>`;
   },
   pagination: (o) => {
-    const cur = Math.max(1, num(o.page, 1));
-    const total = Math.max(1, num(o.pages, 5));
+    const total = Math.max(1, Math.floor(num(o.pages, 5)));
+    const cur = Math.min(total, Math.max(1, Math.floor(num(o.page, 1))));
     const href = (n) => `#${esc(o.prefix || "page")}-${n}`;
     const nums = [];
     for (let i = 1; i <= total && i <= 7; i++) nums.push(i);
