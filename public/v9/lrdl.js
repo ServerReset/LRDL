@@ -2,6 +2,7 @@
    <script type="module" src="/lrdl/v9/lrdl.js"></script> */
 import { DS } from "./runtime.js";
 import { assemble } from "./blocks.js";
+import "./blocks-design.js";
 import "./bar.js";
 
 DS.ready(() => {
