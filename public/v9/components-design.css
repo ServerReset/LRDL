@@ -141,3 +141,49 @@ html[data-motion="off"] .qz-opt { transition: none !important; }
 @media (forced-colors: active) {
   .mx-cell, .stk-wrap, .blt, .lb-row, .chk-box, .rxn-btn, .wz-step, .wn-item, .cns-bar, .hc-card, .qz-box, .diff-box { border: 2px solid CanvasText; }
 }
+
+/* ── Standard section card with divider & shared shadow ─────────────── */
+:root { --card-shadow: var(--shadow-s, 0 8px 24px -6px rgb(from var(--shadow-color, #000) r g b / 0.18)); }
+main .section {
+  background: var(--white);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r4, 18px);
+  box-shadow: var(--card-shadow);
+  padding: clamp(24px, 4vw, 44px);
+  margin: var(--s6) auto;
+  width: min(100% - 2 * var(--s4), var(--max-w, 1120px));
+  scroll-margin-top: calc(var(--bar-h, 64px) + var(--s5));
+  transition: box-shadow 0.25s var(--ease), transform 0.3s var(--spring);
+}
+main .section > .wrap { padding: 0; max-width: none; }
+main .section > .wrap > .h2,
+main .section > .h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin: 0 0 var(--s5);
+  padding-bottom: var(--s4);
+  border-bottom: var(--line) solid var(--hairline-strong);
+}
+main .section > .wrap > .h2::after,
+main .section > .h2::after {
+  content: "";
+  flex: 1;
+  height: var(--line);
+  background: var(--hairline);
+}
+main .section h3[id], main .section h4[id] {
+  scroll-margin-top: calc(var(--bar-h, 64px) + var(--s5));
+}
+
+/* Smooth animated transition between active bar links */
+.bar-link {
+  transition: background 0.28s var(--ease-out-expo, var(--ease)), color 0.2s var(--ease), transform 0.32s var(--spring), box-shadow 0.25s var(--ease);
+}
+.bar-link[aria-current="page"] {
+  transition: background 0.28s var(--ease-out-expo, var(--ease)), color 0.2s var(--ease), transform 0.32s var(--spring), box-shadow 0.25s var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  main .section, .bar-link { transition: none !important; }
+}
+html[data-motion="off"] main .section, html[data-motion="off"] .bar-link { transition: none !important; }

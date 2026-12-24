@@ -78,6 +78,31 @@ section id="motion" nav="Motion" title="The bar is the menu."
 </div>
 </div>
 </section>
+
+<section id="components" class="section" data-nav="Components">
+<div class="wrap">
+<h2 class="h2">New design components</h2>
+<h3 class="h3" id="d-data">Data &amp; progress</h3>
+<script type="text/ldl">
+stacked title="Time spent by area" data="Design:42,Motion:24,Accessibility:20,Tests:14"
+bullet label="Lighthouse score" value="94" target="95" max="100"
+leaderboard label="Top contributors" items="Paper|980|Tokens & palettes,Ink|910|Typography & grid,Motion|860|Morphing bar"
+</script>
+<h3 class="h3" id="d-interactive" style="margin-top:24px">Interactive</h3>
+<script type="text/ldl">
+checklist title="Release checklist" items="Morphing bar on mobile|done,Left push sidebar on desktop|done,Icon + overflow collapse|done,Standard section shadows"
+reactions label="Rate this kit" items="👍|12,❤️|8,🔥|5"
+quiz q="Where does the bar panel live on screens 1024px and wider?" options="Floating popup,Left push sidebar,Bottom sheet" answer="1"
+</script>
+<h3 class="h3" id="d-content" style="margin-top:24px">Content &amp; UI</h3>
+<script type="text/ldl">
+wizard-steps steps="Draft,Review,Polish,Ship" current="3"
+matrix cols="2" items="Zero CDNs|Everything is self-hosted in one folder.,Three-layer tokens|Palette, semantic and derived colours stay decoupled."
+diff-view title="Sandbox hardening" removed="allow-scripts allow-same-origin allow-popups" added="allow-scripts allow-popups"
+whatsnew version="v9.1" date="Dec 2026" title="Design pack & boxed sections" text="Added 15 new blocks, consistent section shadows with header dividers, and animated bar transitions."
+</script>
+</div>
+</section>
 </main>
 </body>
 </html>
