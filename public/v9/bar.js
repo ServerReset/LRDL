@@ -28,6 +28,30 @@ const ICONS = {
   up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
 };
 
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+ICONS.more = svg("M5 12h.01M12 12h.01M19 12h.01");
+/* section glyphs: matched on the heading text, else the first letter */
+const GLYPHS = [
+  [/content|toc|index|outline/i, svg("M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01")],
+  [/setting|prefer|option|config/i, svg("M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4")],
+  [/filter|search|find/i, svg("M3 5h18l-7 8v6l-4-2v-4z")],
+  [/progress|status|track/i, svg("M4 12h16M4 12l4-4M4 12l4 4")],
+  [/layout|grid|page/i, svg("M3 4h18v16H3zM3 10h18M9 10v10")],
+  [/motion|anim|move/i, svg("M3 12c3-8 6-8 9 0s6 8 9 0")],
+  [/palette|colou?r|theme|design|style/i, svg("M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11Z")],
+  [/start|intro|hello|welcome|home|overview|about/i, svg("M3 11 12 4l9 7v9h-6v-6H9v6H3z")],
+  [/block|component|part|element|kit/i, svg("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z")],
+  [/type|font|text|read|write|prose/i, svg("M5 7V5h14v2M12 5v14M9 19h6")],
+  [/access|a11y|inclus/i, svg("M12 5a1.5 1.5 0 1 0 0 .01M5 9l7 1.5L19 9M12 10.5V16m0 0-3 5m3-5 3 5")],
+  [/price|plan|cost|buy|pay/i, svg("M12 3v18M16 7.5C15 6 13.5 5.5 12 5.5c-2 0-3.5 1-3.5 2.5s1.5 2.2 3.5 2.7 3.5 1.2 3.5 2.8-1.500 2.500-3.500 2.500c-1.600 0-3.200-.6-4-2")],
+  [/faq|help|question|support/i, svg("M9.5 9a2.5 2.5 0 1 1 3.500 2.300c-.700.400-1 1-1 1.700M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18")],
+  [/contact|mail|message|news/i, svg("M3 6h18v12H3zM3 7l9 6 9-6")],
+  [/data|chart|stat|number|metric/i, svg("M4 20V10M10 20V4M16 20v-7M22 20H2")],
+  [/code|dev|api|build/i, svg("m8 7-5 5 5 5M16 7l5 5-5 5")],
+  [/team|people|author|who/i, svg("M16 20v-1.500a3.500 3.500 0 0 0-3.500-3.500h-3A3.500 3.500 0 0 0 6 18.500V20M11 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6")],
+];
+const glyphFor = (label) => { for (const [re, g] of GLYPHS) if (re.test(label)) return g; return ""; };
+
 const PALETTES = [
   ["default", "Cream"], ["blueprint", "Blueprint"], ["newsprint", "Newsprint"], ["forest", "Forest"],
   ["terracotta", "Terracotta"], ["matcha", "Matcha"], ["studio", "Studio"], ["ink", "Ink"],
@@ -105,7 +129,9 @@ class LrdlBar extends HTMLElement {
             <span class="bar-brand-text">${escBar(brand)}</span>
           </a>
           <div class="bar-links"></div>
+          <div class="bar-subs" aria-label="In this section" hidden></div>
           <div class="bar-tools">
+            <button class="bar-btn bar-more" type="button" data-bar-more hidden aria-label="More sections" title="More sections">${ICONS.more}<span class="bar-more-n"></span></button>
             <button class="bar-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${pid}" aria-label="Table of contents" title="Table of contents">${ICONS.list}</button>
             <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${pid}" aria-label="Settings and accessibility" title="Settings and accessibility">${ICONS.gear}</button>
           </div>
@@ -179,6 +205,7 @@ class LrdlBar extends HTMLElement {
       DS.haptic?.(8);
       if (!this._wide()) this.close(false);
     });
+    this.querySelector("[data-bar-more]").addEventListener("click", () => this._toggle("contents"));
     this._panel.querySelector("[data-bar-top]").addEventListener("click", () => {
       scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
       if (!this._wide()) this.close(false);
@@ -332,7 +359,7 @@ class LrdlBar extends HTMLElement {
       links.innerHTML = entries.map((e, i) => {
         const label = String(e.label || "");
         const short = (label.trim().slice(0, 1) || "•").toUpperCase();
-        return `<a class="bar-link" href="${escBar(e.href)}" data-i="${i}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${escBar(short)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
+        return `<a class="bar-link" style="--i:${i}" href="${escBar(e.href)}" data-i="${i}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${glyphFor(label) || escBar(short)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
       }).join("");
     }
     this._renderList();
@@ -392,7 +419,9 @@ class LrdlBar extends HTMLElement {
     set("[data-read-pct]", (el) => { el.textContent = `${pct}%`; });
     set(".bar-progress", (el) => { el.setAttribute("aria-valuenow", String(pct)); el.firstElementChild.style.width = `${pct}%`; });
     set("[data-bar-here]", (el) => { el.textContent = this._entries[active]?.label || ""; });
+    const changed = this._active !== active;
     this._active = active;
+    if (changed || !this._subsDone) { this._subsDone = true; this._renderSubs(); }
   }
 
   /* ── edge ──────────────────────────────────────────────────────────── */
@@ -424,18 +453,43 @@ class LrdlBar extends HTMLElement {
     if (!this._bar || this._bar.classList.contains("is-expanded")) return;
     const bar = this._bar;
     const strip = this._strip;
-    bar.classList.remove("is-mid", "is-compact", "is-icons");
+    bar.classList.remove("is-mid", "is-compact", "is-icons", "is-nosubs");
     const links = [...bar.querySelectorAll(".bar-link")];
     links.forEach((l) => { l.hidden = false; });
+    const more = bar.querySelector("[data-bar-more]");
+    more.hidden = true;
     const beside = this._wide() && !!this._mode;
     const max = innerWidth - 20 - (beside ? this._sideW() : 0);
     const fits = () => strip.scrollWidth <= strip.clientWidth + 1 && strip.scrollWidth <= max;
     this._measure();
-    if (!fits()) { bar.classList.add("is-icons"); this._measure(); }
-    for (let i = links.length - 1; i >= 0 && !fits(); i--) links[i].hidden = true;
+    /* 1. subsections go first */
+    if (!fits()) bar.classList.add("is-nosubs");
+    /* 2. then section text becomes icons */
+    if (!fits()) bar.classList.add("is-icons");
+    /* 3. then trailing sections fold into the overflow button */
+    let hidden = 0;
+    if (!fits()) {
+      more.hidden = false;
+      for (let i = links.length - 1; i >= 0 && !fits(); i--) { links[i].hidden = true; hidden++; }
+    }
+    /* 4. finally the brand name */
     if (!fits()) bar.classList.add("is-mid");
     bar.classList.toggle("is-compact", links.length > 0 && links.every((l) => l.hidden));
+    const n = more.querySelector(".bar-more-n");
+    if (n) n.textContent = hidden ? `+${hidden}` : "";
     this._measure();
+  }
+
+  _renderSubs() {
+    const box = this.querySelector(".bar-subs");
+    if (!box) return;
+    const subs = this._entries?.[this._active || 0]?.subs || [];
+    const key = subs.map((x) => x.href).join("|") + "@" + (this._active || 0);
+    if (box.__key === key) return;
+    box.__key = key;
+    box.hidden = !subs.length;
+    box.innerHTML = subs.slice(0, 6).map((x) => `<a class="bar-subl" href="${escBar(x.href)}" title="${escBar(x.label)}">${escBar(x.label)}</a>`).join("");
+    this._fit();
   }
 
   _sideW() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sidebar-w")) || 360; }

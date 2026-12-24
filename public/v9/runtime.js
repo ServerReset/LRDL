@@ -212,6 +212,7 @@ function wire(root = document) {
   wireModels(root);
   wireLotties(root);
   wireActions(root);
+  _wirers.forEach((fn) => { try { fn(root, DS); } catch (e) { console.error(e); } });
 
   $$("[data-theme-set]", root).forEach((b) => {
     const box = b.closest(".themeswitch");
@@ -425,14 +426,18 @@ function wireCounters(root) {
     if (el.__cu) return;
     el.__cu = true;
     const to = Number(el.dataset.count);
-    if (!isFinite(to) || reduced()) return;
+    if (!isFinite(to)) return;
+    if (el.closest("[data-filterbar]")) return;
+    const dec = (String(el.dataset.count).split(".")[1] || "").length;
+    const fmt = (n) => n.toFixed(dec);
+    if (reduced()) { el.textContent = fmt(to); return; }
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
       const t0 = performance.now();
       const step = (t) => {
         const p = Math.min(1, (t - t0) / 900);
-        el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+        el.textContent = fmt(to * (1 - Math.pow(1 - p, 3)));
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -517,10 +522,10 @@ function wireCopy(root) {
     b.__cp = true;
     b.addEventListener("click", () => {
       copyText(b.dataset.copy || "");
-      const old = b.textContent;
+      if (b.__cpOld === undefined) b.__cpOld = b.textContent;
       b.textContent = "Copied";
       clearTimeout(b.__cpTimer);
-      b.__cpTimer = setTimeout(() => { b.textContent = old; }, 1400);
+      b.__cpTimer = setTimeout(() => { b.textContent = b.__cpOld; b.__cpOld = undefined; }, 1400);
     });
   });
 }
@@ -1490,7 +1495,9 @@ addEventListener("pagehide", () => {
 });
 
 /* ── the public runtime ────────────────────────────────────────────── */
+const _wirers = [];
 const DS = {
+  addWirer(fn) { if (typeof fn === "function") { _wirers.push(fn); } },
   wire, toast, confetti, prefs, copy: copyText, reduced, trapFocus,
   haptic(pattern = 8) {
     if (prefs.get("haptics") === "off") return;

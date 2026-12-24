@@ -152,3 +152,9 @@
 
 /* a tinted editorial band; it lives inside .wrap so it follows whatever pushes the page */
 .band { padding: clamp(24px, 4vw, 48px); background: var(--tint-base); border: var(--line-3) solid var(--ink); border-radius: var(--r5); }
+
+/* descenders clear the lede; breathing room between the stacked hero parts */
+.hero-title { padding-block-end: 0.14em; }
+.hero > .eyebrow + .hero-title, .hero .eyebrow { margin-block-end: var(--s4); }
+.hero .lede { margin-block-start: var(--s5); }
+.hero .lede + * { margin-block-start: var(--s5); }

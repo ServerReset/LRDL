@@ -247,3 +247,7 @@ html[data-motion="off"] { scroll-behavior: auto; }
     html:not([data-motion="off"]) .scroll-reveal { animation: slide-up-spring linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
   }
 }
+
+/* No browser tap box on touch, no ring on mouse clicks; keyboard focus keeps its ring. */
+* { -webkit-tap-highlight-color: transparent; }
+:focus:not(:focus-visible) { outline: none; }
