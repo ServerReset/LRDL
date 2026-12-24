@@ -436,12 +436,13 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
   border-radius: var(--r3); padding: 12px 16px;
   box-shadow: var(--shadow-s); font-size: 14.5px; font-weight: 600;
   animation: toast-in 0.35s var(--spring);
+  overflow-wrap: anywhere; min-width: 0;
 }
 .toast[data-tone="ok"] { background: var(--tint-mint); }
 .toast[data-tone="warn"] { background: var(--tint-sun); }
 .toast[data-tone="bad"] { background: var(--tint-rust); }
 .toast[data-tone="info"] { background: var(--tint-sky); }
-.toast-x { margin-inline-start: auto; border: 0; background: transparent; font-size: 17px; line-height: 1; cursor: pointer; color: inherit; padding: 2px 4px; }
+.toast-x { margin-inline-start: auto; border: 0; background: transparent; font-size: 17px; line-height: 1; cursor: pointer; color: inherit; padding: 8px; min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; flex: 0 0 auto; }
 .toast-region { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
 .snackbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); background: var(--ink); color: var(--paper); border-radius: var(--r2); padding: 12px 16px; font-size: 14.5px; }
 .snackbar button { background: var(--sun); color: var(--on-bright); border: 0; border-radius: var(--pill); padding: 7px 14px; font-weight: 800; cursor: pointer; }
@@ -808,13 +809,16 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .fold summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
   padding: 18px 4px; font-family: var(--serif); font-weight: 650; font-size: clamp(18px, 2.2vw, 24px);
+  overflow-wrap: anywhere; min-width: 0;
 }
 .fold summary::-webkit-details-marker { display: none; }
-.fold summary::after { content: "+"; font-family: var(--sans); font-weight: 800; font-size: 26px; transition: transform 0.4s var(--spring); flex: none; }
+.fold summary::after { content: "+" / ""; font-family: var(--sans); font-weight: 800; font-size: 26px; transition: transform 0.4s var(--spring); flex: none; }
 .fold[open] summary::after { transform: rotate(135deg); }
 .fold summary:hover { color: var(--rust-ink); }
-.fold-body { padding: 0 4px var(--s4); color: var(--ink-soft); font-size: 16px; }
-.fold[open] > .fold-body { animation: fold-in 0.35s var(--spring); }
+.fold-body { padding: 0 4px var(--s4); color: var(--ink-soft); font-size: 16px; overflow-wrap: anywhere; }
+@supports not (interpolate-size: allow-keywords) {
+  .fold[open] > .fold-body { animation: fold-in 0.35s var(--spring); }
+}
 @keyframes fold-in { from { opacity: 0; transform: translateY(-6px); } }
 /* where supported, the open/close itself animates instead of snapping */
 .fold::details-content {

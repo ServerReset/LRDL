@@ -404,6 +404,30 @@
 .price-val b { font-family: var(--serif); font-size: 46px; line-height: 1; letter-spacing: -0.03em; }
 .price-val span { color: var(--muted); font-weight: 600; }
 
+/* spoiler / sidenav / breadcrumb / pagination */
+.spoiler { border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--paper); box-shadow: var(--drop-1); overflow: hidden; }
+.spoiler-sum { padding: 12px 16px; font-weight: 700; cursor: pointer; list-style: none; }
+.spoiler-sum::-webkit-details-marker { display: none; }
+.spoiler-sum::before { content: "▸ "; color: var(--muted); }
+.spoiler[open] .spoiler-sum::before { content: "▾ "; }
+.spoiler-body { padding: 0 16px 16px; color: var(--muted); }
+.sidenav { border: var(--line) solid var(--ink); border-radius: var(--r3); background: var(--paper); box-shadow: var(--drop-1); padding: 14px; }
+.sidenav-title { font-weight: 800; margin: 0 0 8px; font-size: 14px; }
+.sidenav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sidenav a { display: block; padding: 8px 10px; border-radius: 10px; text-decoration: none; color: var(--ink); font-weight: 600; }
+.sidenav a:hover { background: var(--tint2); }
+.sidenav a[aria-current="page"] { background: var(--tint-sun); box-shadow: inset 0 0 0 2px var(--ink); }
+.breadcrumb ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; }
+.breadcrumb li + li::before { content: "/"; margin-inline-end: 8px; color: var(--muted); }
+.breadcrumb a { color: var(--rust-ink); text-underline-offset: 3px; }
+.breadcrumb [aria-current="page"] { color: var(--ink); }
+.pagination { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.page-link { min-width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); text-decoration: none; color: var(--ink); font-weight: 700; box-shadow: 2px 2px 0 rgba(21,19,15,.1); }
+.page-link:hover { background: var(--tint2); }
+.page-link.is-current { background: var(--sun); }
+.page-link.is-disabled { opacity: 0.45; pointer-events: none; }
+.page-link:focus-visible, .sidenav a:focus-visible, .breadcrumb a:focus-visible, .spoiler-sum:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+
 /* forced colors: backgrounds vanish, so meaning must live in borders,
    markers and text - and true colour previews opt out. */
 @media (forced-colors: active) {
