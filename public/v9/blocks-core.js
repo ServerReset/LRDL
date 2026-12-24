@@ -69,7 +69,7 @@ export const core = {
     return `<div class="spacer" style="--size:${size}" aria-hidden="true"></div>`;
   },
   columns: (o, body) => `<div class="${clsx(o, "columns")}"${o.cols ? ` style="--cols:${Math.round(num(o.cols, 2, 1, 4))}` : ""}>${body || ""}</div>`,
-  switcher: (o, body) => `<div class="${clsx(o, "switcher")}"${o.each ? ` style="--each:${esc(o.each)}"` : ""}>${body || ""}</div>`,
+  switcher: (o, body) => { const each = /^\d+(px|rem|em)$/.test(o.each || "") ? o.each : ""; return `<div class="${clsx(o, "switcher")}"${each ? ` style="--each:${each}"` : ""}>${body || ""}</div>`; },
   flow: (o, body) => { const gap = /^\d+(px|rem|em)$/.test(o.gap || "") ? o.gap : ""; return `<div class="${clsx(o, "flow")}"${gap ? ` style="--gap:${gap}"` : ""}>${body || ""}</div>`; },
   toolbar: (o, body) => `<div class="${clsx(o, "toolbar")}" role="toolbar" aria-label="${esc(o.label || "Tools")}">${body || ""}</div>`,
   scroller: (o, body) => `<div class="${clsx(o, "scroller")}" tabindex="0" aria-label="${esc(o.label || "Scrollable content")}">${body || ""}</div>`,
