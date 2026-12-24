@@ -71,7 +71,7 @@ export const core = {
   columns: (o, body) => `<div class="${clsx(o, "columns")}"${o.cols ? ` style="--cols:${Math.round(num(o.cols, 2, 1, 4))}` : ""}>${body || ""}</div>`,
   switcher: (o, body) => { const each = /^\d+(px|rem|em)$/.test(o.each || "") ? o.each : ""; return `<div class="${clsx(o, "switcher")}"${each ? ` style="--each:${each}"` : ""}>${body || ""}</div>`; },
   flow: (o, body) => { const gap = /^\d+(px|rem|em)$/.test(o.gap || "") ? o.gap : ""; return `<div class="${clsx(o, "flow")}"${gap ? ` style="--gap:${gap}"` : ""}>${body || ""}</div>`; },
-  toolbar: (o, body) => `<div class="${clsx(o, "toolbar")}" role="toolbar" aria-label="${esc(o.label || "Tools")}">${body || ""}</div>`,
+  toolbar: (o, body) => `<div class="${clsx(o, "toolbar")}" role="group" aria-label="${esc(o.label || "Tools")}">${body || ""}</div>`,
   scroller: (o, body) => `<div class="${clsx(o, "scroller")}" tabindex="0" aria-label="${esc(o.label || "Scrollable content")}">${body || ""}</div>`,
   cover: (o, body) => { const min = /^\d+(px|rem|em|vh)$/.test(o.min || "") ? o.min : "60vh"; return `<div class="${clsx(o, "cover")}" style="--min:${min}">${body || ""}</div>`; },
 
@@ -121,8 +121,8 @@ export const core = {
   },
   callout: (o, body) => `<div class="${clsx(o, "callout")}" role="note"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.title ? `<b>${esc(o.title)}</b>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`,
   aside: (o, body) => `<aside class="${clsx(o, "aside")}">${o.title ? `<h2 class="h2">${rich(o.title, o.em)}</h2>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</aside>`,
-  toc: (o) => `<nav class="toc" aria-label="${esc(o.label || "On this page")}"><h3 class="h3">${esc(o.label || "On this page")}</h3><ol>${pairs(o.items).map(([l, h]) => `<li><a href="${esc(h || "#")}">${esc(l)}</a></li>`).join("")}</ol></nav>`,
-  banner: (o) => `<div class="banner"><span>${esc(o.text || "")}</span>${o.action ? `<a class="banner-act" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : ""}</div>`,
+  toc: (o) => `<nav class="toc" aria-label="${esc(o.label || "On this page")}"><h3 class="h3">${esc(o.label || "On this page")}</h3><ol>${pairs(o.items).map(([l, h]) => `<li><a href="${esc(safeHref(h || "#"))}">${esc(l)}</a></li>`).join("")}</ol></nav>`,
+  banner: (o) => `<div class="banner"><span>${esc(o.text || "")}</span>${o.action ? `<a class="banner-act" href="${esc(safeHref(o.href || "#"))}">${esc(o.action)}</a>` : ""}</div>`,
   ribbon: (o) => `<div class="ribbon-wrap"><span class="ribbon">${esc(o.text || "New")}</span><div>${esc(o.body || "A card with a corner ribbon.")}</div></div>`,
 
   /* ── buttons + links ────────────────────────────────────────────────── */
@@ -233,7 +233,11 @@ export const core = {
   savebar: (o) => `<div class="savebar" role="region" aria-label="Unsaved changes"><span>${esc(o.text || "Unsaved changes")}</span><div class="cluster"><button class="btn" type="button">${esc(o.save || "Save")}</button><button class="btn ghost" type="button">${esc(o.discard || "Discard")}</button></div></div>`,
 
   /* ── feedback ───────────────────────────────────────────────────────── */
-  alert: (o) => `<div class="alert" role="status"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.title ? `<b>${esc(o.title)}</b>` : ""}${o.text ? `<span>${esc(o.text)}</span>` : ""}${o.action ? `<a class="alert-act" href="${esc(o.href || "#")}">${esc(o.action)}</a>` : ""}${has(o, "closable") ? `<button class="alert-x" type="button" aria-label="Dismiss" data-alert-x>×</button>` : ""}</div>`,
+  alert: (o) => {
+    const bad = o.tone === "bad";
+    const closable = has(o, "closable") && !/^(false|0|no)$/i.test(String(o.closable));
+    return `<div class="alert" role="${bad ? "alert" : "status"}"${bad ? ` aria-live="assertive"` : ""} aria-atomic="true"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.title ? `<b>${esc(o.title)}</b>` : ""}${o.text ? `<span>${esc(o.text)}</span>` : ""}${o.action ? (o.href ? `<a class="alert-act" href="${esc(safeHref(o.href))}">${esc(o.action)}</a>` : `<button class="alert-act" type="button">${esc(o.action)}</button>`) : ""}${closable ? `<button class="alert-x" type="button" aria-label="Dismiss" data-alert-x>×</button>` : ""}</div>`;
+  },
   notice: (o) => `<div class="notice" role="note"><b>${esc(o.title || "")}</b><span>${esc(o.text || "")}</span></div>`,
   "notice-list": (o) => `<div class="stack stack-tight">${pairs(o.items).map(([t, d]) => `<div class="notice"><b>${esc(t)}</b><span>${esc(d || "")}</span></div>`).join("")}</div>`,
   toast: (o) => `<div class="toast"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} role="status">${esc(o.text || "Saved quietly")}</div>`,
@@ -254,8 +258,14 @@ export const core = {
     const p = num(v, 0, 0, 100);
     return `<div><span>${esc(l)}</span><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${esc(l)}"><span style="--v:${p}%"></span></div><b>${p}%</b></div>`;
   }).join("")}</div>`,
-  spinner: (o) => `<span class="spinner" role="status">${esc(o.text || "Loading…")}</span>`,
-  skeleton: (o) => `<span class="skeleton" style="--w:${esc(o.width || "60%")};--h:${esc(o.height || "14px")}" aria-hidden="true"></span>`,
+  spinner: (o) => `<span class="${clsx(o, "spinner")}" role="status">${esc(o.text || "Loading…")}</span>`,
+  skeleton: (o) => {
+    const cssLen = (v, d) => {
+      const s = String(v ?? d);
+      return /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%|rem|em|vh|vw)?$/.test(s) ? s : d;
+    };
+    return `<div class="skeleton" style="--w:${cssLen(o.width, "60%")};--h:${cssLen(o.height, "14px")}" aria-hidden="true"></div>`;
+  },
   "loading-row": (o) => `<div class="loading-row" role="status" aria-label="${esc(o.label || "Loading")}">${Array.from({ length: num(o.rows, 3, 1, 8) }, () => `<span class="skeleton" style="--w:100%;--h:12px"></span>`).join("")}</div>`,
-  empty: (o) => `<div class="empty"><span class="empty-ico" aria-hidden="true">${esc(o.mark || "∅")}</span><h3 class="h3">${esc(o.title || "Nothing here")}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.action ? (o.href ? `<a class="btn sm" href="${esc(o.href)}">${esc(o.action)}</a>` : `<button class="btn sm" type="button">${esc(o.action)}</button>`) : ""}</div>`,
+  empty: (o) => `<div class="empty"><span class="empty-ico" aria-hidden="true">${esc(o.mark || "∅")}</span><h3 class="h3">${esc(o.title || "Nothing here")}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.action ? (o.href ? `<a class="btn sm" href="${esc(safeHref(o.href))}">${esc(o.action)}</a>` : `<button class="btn sm" type="button">${esc(o.action)}</button>`) : ""}</div>`,
 };

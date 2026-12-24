@@ -90,7 +90,7 @@ export const more = {
   },
   terminal: (o) => `<pre class="block-terminal" tabindex="0"><header aria-hidden="true"><i></i><i></i><i></i></header><code>${esc(String(o.text || "$ echo hello\\nhello").replace(/\\n/g, "\n"))}</code></pre>`,
   log: (o) => `<ol class="block-log">${String(o.items || "").split(";").filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`,
-  tree: (o) => `<ul class="block-tree">${String(o.items || "").split(";").filter(Boolean).map((x) => `<li style="--d:${(x.match(/^\s*/) || [""])[0].length}">${esc(x.trim())}</li>`).join("")}</ul>`,
+  tree: (o) => `<ul class="block-tree" tabindex="0" aria-label="${esc(o.label || "Tree")}">${String(o.items || "").split(";").filter(Boolean).map((x) => `<li style="--d:${(x.match(/^\s*/) || [""])[0].length}">${esc(x.trim())}</li>`).join("")}</ul>`,
   activity: (o) => `<ul class="activity" role="list">${pairs(o.items).map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><span>${esc(t)}</span>${w ? `<time>${esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
   timeline: (o, body) => `<ul class="timeline">${body || pairs(o.items).map(([t, w], i) => `<li${i === 0 ? ' class="is-now"' : ""}><b>${esc(t)}</b>${w ? `<time>${esc(w)}</time>` : ""}</li>`).join("")}</ul>`,
   steps: (o) => `<ol class="block-steps" role="list">${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`,

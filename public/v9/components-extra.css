@@ -434,6 +434,7 @@
   .badge, .tag, .chip, .alert, .toast, .sticker, .callout, .stat, .panel, .card,
   .event-date, .kpi, .notice, .snackbar, .banner, .select-btn, .tabbar a,
   .pager a, .bar-link, .bar-chip, .feature, .testimonial, .cta-band, .logo-pill, .price-card, .numlist-n { border: 1px solid CanvasText; }
+  .tabbar a[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .delta, .status { border: 1px solid CanvasText; border-radius: var(--pill); padding: 1px 6px; }
   .progress > span, .strength-track i, .fn-bar i, .g-track i, .poll-bar i { background: Highlight !important; }
   .progress, .strength-track, .fn-bar, .g-track { border: 1px solid CanvasText; }

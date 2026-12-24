@@ -3,7 +3,7 @@
    Merged after the core + extended sets, so an entry here can also refine an
    earlier one (lottie is the real player now). */
 
-import { esc, pairs, list, has, clsx, uid, num } from "./helpers.js";
+import { esc, pairs, list, has, clsx, uid, num, safeHref } from "./helpers.js";
 
 const richTitle = (text, em) => {
   const t = String(text ?? "");
@@ -71,8 +71,8 @@ export const extra = {
   }).join("")}</div>`,
 
   /* ── navigation ───────────────────────────────────────────────────── */
-  nav: (o) => `<nav aria-label="${esc(o.label || "Sections")}"><ul class="nav-list">${pairs(o.items).map(([l, h]) => l === "-" ? `<li class="nav-sep" aria-hidden="true"></li>` : `<li><a href="${esc(h || "#")}"${o.current === l ? ' aria-current="page"' : ""}>${esc(l)}</a></li>`).join("")}</ul></nav>`,
-  spy: (o) => `<nav class="spy" aria-label="${esc(o.label || "On this page")}" data-spy>${pairs(o.items).map(([l, h]) => `<a href="${esc(h || "#")}" data-spy-target="${esc((h || "").replace(/^#/, ""))}">${esc(l)}</a>`).join("")}</nav>`,
+  nav: (o) => `<nav aria-label="${esc(o.label || "Sections")}"><ul class="nav-list">${pairs(o.items).map(([l, h]) => l === "-" ? `<li class="nav-sep" aria-hidden="true"></li>` : `<li><a href="${esc(safeHref(h || "#"))}"${o.current === l ? ' aria-current="page"' : ""}>${esc(l)}</a></li>`).join("")}</ul></nav>`,
+  spy: (o) => `<nav class="spy" aria-label="${esc(o.label || "On this page")}" data-spy>${pairs(o.items).map(([l, h]) => `<a href="${esc(safeHref(h || "#"))}" data-spy-target="${esc((h || "").replace(/^#/, ""))}">${esc(l)}</a>`).join("")}</nav>`,
   scrollprogress: (o) => `<div class="scrollprogress" data-scrollprogress role="progressbar" aria-label="${esc(o.label || "Page progress")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>`,
   backtotop: (o) => `<button class="backtotop" type="button" data-backtotop aria-label="${esc(o.label || "Back to top")}">↑</button>`,
 
