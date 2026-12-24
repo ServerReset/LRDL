@@ -7,9 +7,7 @@ import { esc, pairs, list, has, clsx, uid, num, safeHref } from "./helpers.js";
 const rich = (text, em) => {
   const t = String(text ?? "");
   if (!em) return esc(t);
-  const i = t.indexOf(em);
-  if (i < 0) return esc(t);
-  return esc(t.slice(0, i)) + `<em>${esc(em)}</em>` + esc(t.slice(i + em.length));
+  return esc(t).split(esc(em)).join(`<em>${esc(em)}</em>`);
 };
 const wrapAround = (body, cls = "wrap") => `<div class="${cls}">${body || ""}</div>`;
 
@@ -95,7 +93,7 @@ export const core = {
   anchor: (o) => `<a class="anchor" href="#${esc(o.id || "top")}" aria-label="${esc(o.label || "Permalink to this section")}">#</a>`,
   time: (o) => `<time class="time"${o.datetime ? ` datetime="${esc(o.datetime)}"` : ""}>${esc(o.text || "14:32")}</time>`,
   address: (o) => `<address class="meta">${o.name ? `<b>${esc(o.name)}</b><br>` : ""}${list(o.lines).map(esc).join("<br>")}</address>`,
-  footnotes: (o, body) => `<ol class="meta footnotes" style="max-width:60ch">${body || list(o.items).map((x, i) => `<li id="fn-${i + 1}">${esc(x)} <a href="#fnref-${i + 1}" aria-label="Back to the text">↩</a></li>`).join("")}</ol>`,
+  footnotes: (o, body) => `<ol class="meta footnotes" aria-label="Footnotes" style="max-width:60ch">${body || list(o.items).map((x, i) => `<li id="fn-${i + 1}">${esc(x)} <a href="#fnref-${i + 1}" aria-label="Back to the reference">↩</a></li>`).join("")}</ol>`,
   divider: (o) => `<div class="divider${has(o, "start") ? " start" : ""}${has(o, "subtle") ? " subtle" : ""}${has(o, "vertical") ? " vertical" : ""}" role="separator">${o.label ? `<span>${esc(o.label)}</span>` : ""}</div>`,
   prose: (o, body) => `<div class="prose">${body || `<p>${esc(o.text || "")}</p>`}</div>`,
 

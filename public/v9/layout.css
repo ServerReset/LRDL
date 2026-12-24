@@ -75,7 +75,7 @@
 .imposter { display: grid; place-items: center; min-height: var(--min, 60vh); }
 .cover { display: grid; place-items: center; min-height: var(--min, 60vh); padding: var(--s6) 0; }
 
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2); border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--white); box-shadow: var(--shadow-s); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2); border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--white); box-shadow: var(--shadow-s); min-width: 0; max-width: 100%; }
 .toolbar .sep { width: 2px; height: 22px; background: var(--hairline); margin: 0 var(--s1); }
 .toolbar .end { margin-inline-start: auto; }
 
