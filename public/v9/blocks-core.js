@@ -95,7 +95,10 @@ export const core = {
   kbd: (o) => `<kbd class="kbd">${esc(o.text || "")}</kbd>`,
   anchor: (o) => `<a class="anchor" href="#${esc(o.id || "top")}" aria-label="${esc(o.label || "Permalink to this section")}">#</a>`,
   time: (o) => `<time class="time"${o.datetime ? ` datetime="${esc(o.datetime)}"` : ""}>${esc(o.text || "14:32")}</time>`,
-  address: (o) => `<address class="meta">${o.name ? `<b>${esc(o.name)}</b><br>` : ""}${list(o.lines).map(esc).join("<br>")}</address>`,
+  address: (o) => {
+    const parts = [o.name ? `<b>${esc(o.name)}</b>` : "", ...list(o.lines).map(esc)].filter(Boolean);
+    return `<address class="meta">${parts.join("<br>")}</address>`;
+  },
   footnotes: (o, body) => `<ol class="meta footnotes" aria-label="Footnotes" style="max-width:60ch">${body || list(o.items).map((x, i) => `<li id="fn-${i + 1}">${esc(x)} <a href="#fnref-${i + 1}" aria-label="Back to the reference">↩</a></li>`).join("")}</ol>`,
   divider: (o) => `<div class="divider${has(o, "start") ? " start" : ""}${has(o, "subtle") ? " subtle" : ""}${has(o, "vertical") ? " vertical" : ""}" role="separator">${o.label ? `<span>${esc(o.label)}</span>` : ""}</div>`,
   prose: (o, body) => `<div class="prose">${body || `<p>${esc(o.text || "")}</p>`}</div>`,
