@@ -373,7 +373,7 @@
 
 /* feature / testimonial / cta / lists / logo-cloud / price */
 .feature { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: var(--line) solid var(--ink); border-radius: var(--r3); background: var(--paper); box-shadow: var(--drop-1); }
-.feature-icon { width: 42px; height: 42px; display: inline-grid; place-items: center; border: var(--line) solid var(--ink); border-radius: 12px; background: var(--tint2); flex: 0 0 auto; }
+.feature-icon { width: 42px; height: 42px; display: inline-grid; place-items: center; border: var(--line) solid var(--ink); border-radius: 12px; background: var(--tint2); flex: 0 0 auto; font-size: 20px; line-height: 1; }
 .feature-icon svg { width: 20px; height: 20px; }
 .feature-title { font-weight: 800; margin: 0 0 4px; }
 .feature[data-tone="sun"] { background: var(--sun-100); }
@@ -393,7 +393,7 @@
 .numlist-n { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; font-weight: 800; font-size: 13px; background: var(--sun-100); flex: 0 0 auto; }
 .iconlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .iconlist li { display: flex; gap: 10px; align-items: flex-start; }
-.iconlist-ic { width: 24px; height: 24px; display: inline-grid; place-items: center; color: var(--mint-700); flex: 0 0 auto; }
+.iconlist-ic { width: 24px; height: 24px; display: inline-grid; place-items: center; color: var(--mint-700); flex: 0 0 auto; font-size: 18px; line-height: 1; font-weight: 800; }
 .iconlist-ic svg { width: 20px; height: 20px; }
 .logo-cloud { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .logo-pill { display: inline-flex; align-items: center; padding: 10px 16px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--paper); box-shadow: 2px 2px 0 rgba(21,19,15,.1); font-weight: 800; font-size: 14px; }
