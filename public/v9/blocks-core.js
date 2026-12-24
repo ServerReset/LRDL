@@ -66,7 +66,7 @@ export const core = {
   },
   columns: (o, body) => `<div class="${clsx(o, "columns")}"${o.cols ? ` style="--cols:${Math.round(num(o.cols, 2, 1, 4))}` : ""}>${body || ""}</div>`,
   switcher: (o, body) => `<div class="${clsx(o, "switcher")}"${o.each ? ` style="--each:${esc(o.each)}"` : ""}>${body || ""}</div>`,
-  flow: (o, body) => `<div class="${clsx(o, "flow")}"${o.gap ? ` style="--gap:${esc(o.gap)}"` : ""}>${body || ""}</div>`,
+  flow: (o, body) => { const gap = /^\d+(px|rem|em)$/.test(o.gap || "") ? o.gap : ""; return `<div class="${clsx(o, "flow")}"${gap ? ` style="--gap:${gap}"` : ""}>${body || ""}</div>`; },
   toolbar: (o, body) => `<div class="${clsx(o, "toolbar")}" role="toolbar" aria-label="${esc(o.label || "Tools")}">${body || ""}</div>`,
   scroller: (o, body) => `<div class="${clsx(o, "scroller")}" tabindex="0" aria-label="${esc(o.label || "Scrollable content")}">${body || ""}</div>`,
   cover: (o, body) => { const min = /^\d+(px|rem|em|vh)$/.test(o.min || "") ? o.min : "60vh"; return `<div class="${clsx(o, "cover")}" style="--min:${min}">${body || ""}</div>`; },
