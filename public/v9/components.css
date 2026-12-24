@@ -100,7 +100,7 @@
 .pullquote { margin: var(--s6) 0; text-align: center; }
 .pullquote blockquote {
   margin: 0; font-family: var(--serif); font-weight: 800; font-style: italic;
-  font-size: clamp(30px, 5vw, 58px); line-height: 1.02; letter-spacing: -0.02em;
+  font-size: clamp(30px, 5vw, 58px); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance;
 }
 .pullquote figcaption { margin-top: var(--s3); font-size: 14px; color: var(--muted); }
 
