@@ -16,7 +16,7 @@ export const pairs = (v) => String(v ?? "")
 /* "a|b;c" -> ["a","b","c"] */
 export const list = (v) => String(v ?? "").split(/[;|]/).map((x) => x.trim()).filter(Boolean);
 
-export const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+export const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k) && String(o[k]).toLowerCase() !== "false";
 
 /* merge an author's cls onto a block's own classes, keeping it class-safe */
 export const clsx = (o, base = "") => {

@@ -258,7 +258,7 @@ button.chip:hover, a.chip:hover, .chip[aria-pressed]:hover, .chip[role="button"]
   font: 400 16px/1.4 var(--sans);
   transition: box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
 }
-.input:focus, .field input:focus, .field textarea:focus, .field select:focus { outline: none; box-shadow: var(--focus-ring); border-color: var(--rust); }
+.input:focus, .field input:not([type="checkbox"]):not([type="radio"]):focus, .field textarea:focus, .field select:focus { outline: none; box-shadow: var(--focus-ring); border-color: var(--rust); }
 .input::placeholder, .field input::placeholder, .field textarea::placeholder { color: var(--muted); }
 textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .input-row { display: flex; gap: var(--s2); }
@@ -358,7 +358,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 
 .stepper { display: inline-flex; align-items: center; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--white); overflow: hidden; }
 .stepper button { width: 42px; height: 42px; border: 0; background: transparent; font-size: 20px; cursor: pointer; color: var(--ink); }
-.stepper button:hover { background: var(--sun); }
+.stepper button:hover { background: var(--sun); color: var(--on-bright); }
 .stepper output { min-width: 42px; text-align: center; font-weight: 800; }
 
 .otp { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -393,9 +393,10 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .rating-input { display: inline-flex; gap: 2px; }
 .rating-input label { cursor: pointer; }
 .rating-input input { position: absolute; opacity: 0; }
-.rating-input span[aria-hidden] { font-size: 28px; color: var(--hairline-strong); transition: color 0.15s, transform 0.2s var(--spring); }
+.rating-input span[aria-hidden] { display: inline-block; font-size: 28px; color: var(--hairline-strong); transition: color 0.15s, transform 0.2s var(--spring); }
 .rating-input input:checked ~ span[aria-hidden] { color: var(--hairline-strong); }
-.rating-input label:has(input:checked) span[aria-hidden] { color: var(--sun); text-shadow: 0 2px 0 var(--ink); }
+.rating-input label:has(input:checked) span[aria-hidden],
+.rating-input label:has(~ label input:checked) span[aria-hidden] { color: var(--sun); text-shadow: 0 2px 0 var(--ink); }
 .rating-input label:hover span[aria-hidden] { transform: scale(1.15); }
 .rating-input input:focus-visible + span[aria-hidden] { outline: 3px solid var(--rust); outline-offset: 2px; border-radius: 4px; }
 .rating { display: inline-flex; gap: 2px; font-size: 22px; color: color-mix(in srgb, var(--ink) 45%, transparent); }
@@ -481,6 +482,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .savebar { position: sticky; bottom: calc(12px + var(--bar-bottom, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); background: var(--ink); color: var(--paper); border-radius: var(--pill); padding: 10px 12px 10px 20px; box-shadow: var(--shadow-s); }
 .savebar .btn { background: var(--sun); color: var(--on-bright); border-color: var(--sun); }
 .savebar .btn.ghost { background: transparent; color: var(--paper); border-color: var(--paper); }
+.savebar .btn.ghost:hover { background: var(--paper); color: var(--ink); }
 
 /* ── tables ──────────────────────────────────────────────────────────── */
 .table-wrap { width: 100%; overflow-x: auto; border: var(--line-3) solid var(--ink); border-radius: var(--r4); background: var(--white); box-shadow: var(--shadow-s); }
@@ -659,7 +661,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s3); }
 .cal-title { font-family: var(--serif); font-size: 20px; }
 .cal-nav { width: 34px; height: 34px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--white); cursor: pointer; font-size: 16px; }
-.cal-nav:hover { background: var(--sun); }
+.cal-nav:hover { background: var(--sun); color: var(--on-bright); }
 .cal-grid { width: 100%; border-collapse: collapse; }
 .cal-grid th { font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 4px; }
 .cal-grid td { text-align: center; padding: 2px; }
@@ -787,7 +789,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); font-size: 14px; }
 
 .drawer {
-  margin-block: 0; margin-inline: 0 auto; height: 100dvh; max-height: none; width: min(420px, 100vw);
+  margin-block: 0; margin-inline: auto 0; height: 100dvh; max-height: none; width: min(420px, 100vw);
   border: 0; border-inline-start: var(--line-3) solid var(--ink);
   background: var(--paper); color: var(--ink); padding: 0;
   box-shadow: var(--drop-3);

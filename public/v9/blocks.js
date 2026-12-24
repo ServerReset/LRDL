@@ -101,7 +101,20 @@ const assemble = (root = document) => {
   DS.wire(root);
 };
 
-const LRDL9 = { blocks, parse, render, assemble, aliases };
+function register(pack, { override = false } = {}) {
+  if (!pack || typeof pack !== "object") return 0;
+  let added = 0;
+  for (const [k, fn] of Object.entries(pack)) {
+    if (typeof fn !== "function") continue;
+    if (override || !Object.prototype.hasOwnProperty.call(blocks, k)) {
+      blocks[k] = fn;
+      added++;
+    }
+  }
+  return added;
+}
+
+const LRDL9 = { blocks, parse, render, assemble, aliases, register };
 window.LRDL9 = LRDL9;
 
-export { blocks, parse, render, assemble, LRDL9 };
+export { blocks, parse, render, assemble, register, LRDL9 };

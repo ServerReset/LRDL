@@ -472,7 +472,8 @@ function wireTimers(root) {
   $$("[data-countdown]", root).forEach((el) => {
     if (el.__cd) return;
     el.__cd = true;
-    const to = new Date(el.dataset.to || Date.now() + 3600e3).getTime();
+    const parsed = new Date(el.dataset.to || Date.now() + 3600e3).getTime();
+    const to = Number.isFinite(parsed) ? parsed : Date.now() + 3600e3;
     const draw = () => {
       const d = Math.max(0, to - Date.now());
       const h = Math.floor(d / 3600e3), m = Math.floor((d % 3600e3) / 60e3), s = Math.floor((d % 60e3) / 1000);
@@ -568,13 +569,15 @@ function wireInlineEdits(root) {
     box.__ie = true;
     const t = $(".ie-text", box);
     if (!t) return;
-    const start = () => { if (t.isContentEditable) return; t.contentEditable = "true"; t.focus(); };
+    let before = t.textContent;
+    const start = () => { if (t.isContentEditable) return; before = t.textContent; t.contentEditable = "true"; t.focus(); };
     const stop = () => { if (!t.isContentEditable) return; t.contentEditable = "false"; };
     t.addEventListener("click", start);
     t.addEventListener("focus", start);
     t.addEventListener("blur", stop);
     t.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); t.blur(); }
+      if (e.key === "Escape") { e.preventDefault(); t.textContent = before; t.blur(); }
+      else if (e.key === "Enter") { e.preventDefault(); t.blur(); }
     });
   });
 }
@@ -644,15 +647,22 @@ function wireAutocompletes(root) {
       if (empty) empty.hidden = n > 0;
     };
     input.addEventListener("input", run);
+    let idx = -1;
+    const vis = () => items.filter((it) => !it.hidden);
+    const mark = (v) => v.forEach((it, i) => it.classList.toggle("is-active", i === idx));
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { list.hidden = true; input.setAttribute("aria-expanded", "false"); }
+      const v = vis();
+      if (e.key === "Escape") { list.hidden = true; idx = -1; mark(v); input.setAttribute("aria-expanded", "false"); }
+      else if (e.key === "ArrowDown" && v.length) { e.preventDefault(); list.hidden = false; input.setAttribute("aria-expanded", "true"); idx = (idx + 1) % v.length; mark(v); }
+      else if (e.key === "ArrowUp" && v.length) { e.preventDefault(); list.hidden = false; input.setAttribute("aria-expanded", "true"); idx = (idx - 1 + v.length) % v.length; mark(v); }
+      else if (e.key === "Enter" && !list.hidden && v[idx]) { e.preventDefault(); v[idx].click(); idx = -1; }
     });
     items.forEach((it) => it.addEventListener("click", () => {
       input.value = it.textContent.trim();
       list.hidden = true;
       input.setAttribute("aria-expanded", "false");
     }));
-    document.addEventListener("click", (e) => { if (!box.contains(e.target)) list.hidden = true; });
+    document.addEventListener("click", (e) => { if (!box.contains(e.target)) { list.hidden = true; input.setAttribute("aria-expanded", "false"); } });
   });
 }
 
@@ -669,7 +679,7 @@ function wireSignature(root) {
       const r = cv.getBoundingClientRect();
       return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
     };
-    cv.addEventListener("pointerdown", (e) => { on = true; try { cv.setPointerCapture(e.pointerId); } catch { /* ignore */ } const p = pt(e); ctx.beginPath(); ctx.moveTo(p[0], p[1]); });
+    cv.addEventListener("pointerdown", (e) => { on = true; ctx.strokeStyle = getComputedStyle(cv).color || "#111"; try { cv.setPointerCapture(e.pointerId); } catch { /* ignore */ } const p = pt(e); ctx.beginPath(); ctx.moveTo(p[0], p[1]); });
     cv.addEventListener("pointermove", (e) => { if (!on) return; const p = pt(e); ctx.lineTo(p[0], p[1]); ctx.stroke(); });
     const stop = () => { on = false; };
     cv.addEventListener("pointerup", stop);
