@@ -1234,6 +1234,7 @@ function ensureCmdkModal() {
     if (overlay.hidden) return;
     overlay.hidden = true;
     document.body.classList.remove("cmdk-open");
+    document.dispatchEvent(new CustomEvent("lrdl:side-change"));
     if (activeTrigger) activeTrigger.setAttribute("aria-expanded", "false");
     releaseTrap?.(true);
     releaseTrap = null;
@@ -1254,6 +1255,7 @@ function ensureCmdkModal() {
     input.value = "";
     overlay.hidden = false;
     document.body.classList.add("cmdk-open");
+    document.dispatchEvent(new CustomEvent("lrdl:side-change"));
     renderList("");
     releaseTrap = DS.trapFocus(dialog, close);
     input.focus();

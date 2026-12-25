@@ -262,10 +262,7 @@ body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(var(--bar-h, 56px) + 1
 
   /* the page moves over; the bar re-centres in what is left */
   body.has-bar { padding-inline-start: 0; transition: padding 0.42s var(--ease-out-expo); }
-  body.bar-side-open { padding-inline-start: var(--sidebar-w); }
   .bar { transition: left 0.42s var(--ease-out-expo), max-width 0.42s var(--ease-out-expo), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
-  body.bar-side-open .bar { left: calc(50% + var(--sidebar-w) / 2); max-width: calc(100vw - var(--sidebar-w) - 20px); }
-  body.bar-side-open #v9-toasts { left: calc(50% + var(--sidebar-w) / 2) !important; }
 }
 
 /* the strip condenses: brand text and then links go; the contents pane carries the full list */
@@ -404,8 +401,6 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
 
 body.has-bar[data-bar-edge="left"] { padding-inline-start: calc(var(--bar-w, 68px) + 24px + var(--safe-left, 0px)); }
 body.has-bar[data-bar-edge="right"] { padding-inline-end: calc(var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); }
-body.has-bar.bar-side-open[data-bar-edge="left"] { padding-inline-start: calc(var(--sidebar-w) + var(--bar-w, 68px) + 24px); }
-body.has-bar.bar-side-open[data-bar-edge="left"] .bar[data-edge="left"] { left: calc(var(--sidebar-w) + 12px); }
 
 /* ── Bottom-centric first + curved palette-matched rainbow progress ──── */
 .bar { overflow: hidden; }
@@ -792,6 +787,7 @@ body.side-r-open { --side-r: var(--sidebar-w); }
 }
 html[data-motion="gentle"] .bar-rainbow i,
 html[data-motion="gentle"] .bar-progress i { animation: none !important; }
+html[data-motion="off"] body.has-bar,
 html[data-motion="off"] .bar,
 html[data-motion="off"] .bar-link,
 html[data-motion="off"] .bar-btn,

@@ -1466,6 +1466,9 @@ function wireUnifiedMedia(el) {
     if (n === idx) return;
     idx = n;
     slides.forEach((sl, i) => {
+      if (i !== idx && !sl.hidden) {
+        sl.querySelectorAll("audio, video").forEach((m) => { try { m.pause(); } catch {} });
+      }
       sl.hidden = i !== idx;
       sl.classList.toggle("is-active", i === idx);
     });
@@ -1478,6 +1481,21 @@ function wireUnifiedMedia(el) {
   el.querySelector("[data-um-prev]")?.addEventListener("click", () => go(idx - 1));
   el.querySelector("[data-um-next]")?.addEventListener("click", () => go(idx + 1));
   dots.forEach((d) => d.addEventListener("click", () => go(Number(d.dataset.umDot))));
+  const stage = el.querySelector(".um-stage");
+  if (stage) {
+    let sx = 0, sy = 0, tracking = false;
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".ms-pan-stage, input, select, textarea, button, label, [contenteditable]")) return;
+      sx = e.clientX; sy = e.clientY; tracking = true;
+    });
+    stage.addEventListener("pointerup", (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(idx + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener("pointercancel", () => { tracking = false; });
+  }
   el.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }

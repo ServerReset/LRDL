@@ -371,7 +371,12 @@ function wireSelects(root) {
   });
 }
 
+const notifySide = () => document.dispatchEvent(new CustomEvent("lrdl:side-change"));
 function wireDialogs(root) {
+  $$(".drawer[popover]", root).forEach((dr) => {
+    if (dr.__drSide) return; dr.__drSide = true;
+    dr.addEventListener("toggle", notifySide);
+  });
   $$("[data-dlg-open]", root).forEach((b) => {
     if (b.__dlg) return;
     b.__dlg = true;

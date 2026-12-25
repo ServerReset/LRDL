@@ -734,9 +734,9 @@ class LrdlBar extends HTMLElement {
     links.forEach((l) => { l.hidden = false; });
     setMore(0);
 
-    const rootCS = getComputedStyle(document.documentElement);
-    const sideL = this._wide() ? (parseFloat(rootCS.getPropertyValue("--side-l")) || 0) : 0;
-    const sideR = this._wide() ? (parseFloat(rootCS.getPropertyValue("--side-r")) || 0) : 0;
+    const bodyCS = getComputedStyle(document.body);
+    const sideL = this._wide() ? (parseFloat(bodyCS.getPropertyValue("--side-l")) || 0) : 0;
+    const sideR = this._wide() ? (parseFloat(bodyCS.getPropertyValue("--side-r")) || 0) : 0;
     const barCS = getComputedStyle(bar);
     const borderX = (parseFloat(barCS.borderLeftWidth) || 0) + (parseFloat(barCS.borderRightWidth) || 0);
     const max = Math.max(120, innerWidth - 20 - sideL - sideR - borderX);
@@ -1012,7 +1012,7 @@ class LrdlBar extends HTMLElement {
         this._side.hidden = true;
         this._hold.appendChild(this._panel);
         this._fit();
-      }, 420);
+      }, DS.reduced() ? 0 : 440);
       this._fit();
     } else if (DS.reduced()) {
       finish();

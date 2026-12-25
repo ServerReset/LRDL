@@ -151,10 +151,11 @@ main .section {
   box-shadow: none;
   padding: clamp(32px, 5vw, 56px) 0 0;
   margin: clamp(36px, 5vw, 64px) auto 0;
-  width: min(100% - 20px, 1440px);
+  width: var(--wrap);
   scroll-margin-top: calc(var(--bar-h, 64px) + var(--s5));
 }
-main .section > .wrap { padding: 0; max-width: none; }
+main .section > .wrap:not(.prose) { padding: 0; max-width: none; }
+main .section > .wrap.prose { padding: 0; max-width: var(--measure, 68ch); }
 main .section > .wrap > .h2,
 main .section > .h2 {
   display: flex;
@@ -210,7 +211,7 @@ main .panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-s); }
 }
 
 /* ── Global ban on horizontal scrolling (vertical scroll only) ──────── */
-html, body, main, main section, .wrap, .wrap-wide {
+html, body, main, .wrap, .wrap-wide {
   overflow-x: clip;
   max-width: 100%;
 }
@@ -428,7 +429,7 @@ main .section .section-head {
 
 /* ── Unified Desktop Right Side-Panel Squeeze (--side-r) ─────────────── */
 @media (min-width: 1024px) {
-  body:has(dialog.v9-dialog[open], dialog.modal[open], dialog.drawer[open], .drawer:popover-open, .cmdk-overlay:not([hidden])) {
+  html:has(dialog.v9-dialog[open], dialog.modal[open], dialog.lb-dialog[open], dialog.drawer[open], .drawer:popover-open, .cmdk-overlay:not([hidden])) {
     --side-r: var(--sidebar-w);
   }
   dialog.v9-dialog[open],
@@ -604,7 +605,21 @@ main .section > .wrap {
   gap: var(--rhythm-block);
 }
 main .section > .wrap > .h2 { margin: 0; }
-main .section > .wrap > .h3 { margin: var(--rhythm-sub) 0 0; }
+main .section > .wrap > .h3 { margin: calc(var(--rhythm-sub) - var(--rhythm-block)) 0 0; }
 main .section > .wrap > .h2 + .h3 { margin-top: 0; }
-main .section > .wrap > h4 { margin: var(--rhythm-block) 0 0; }
+main .section > .wrap > h4 { margin: 0; }
 main .section > .wrap > p { margin: 0; }
+
+/* Smooth horizontal compression for ALL pop-up panels on large displays */
+@media (min-width: 1024px) {
+  body.has-bar {
+    transition: padding-inline-start 0.42s var(--ease-out-expo), padding-inline-end 0.42s var(--ease-out-expo);
+  }
+  html:has(dialog.v9-dialog[open], dialog.modal[open], dialog.lb-dialog[open], dialog.drawer[open], .drawer:popover-open, .cmdk-overlay:not([hidden])) body {
+    padding-inline-end: var(--sidebar-w);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.has-bar { transition: none !important; }
+}
+html[data-motion="off"] body.has-bar { transition: none !important; }

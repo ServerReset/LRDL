@@ -688,3 +688,21 @@ html[data-motion="off"] .ms-svg-viewport {
 html[data-motion="off"] .um-slide.is-active,
 html[data-motion="off"] .um-btn,
 html[data-motion="off"] .um-dot { animation: none !important; transition: none !important; }
+
+/* Compression, touch swipe & forced-colors polish */
+.ms-card { container-type: inline-size; min-width: 0; }
+.ms-panel { min-width: 0; }
+.ms-stats dd { overflow-wrap: anywhere; text-align: end; }
+.um-stage { touch-action: pan-y; }
+.um-nav { max-width: 100%; flex-wrap: wrap; }
+.um-dot { position: relative; }
+.um-dot::after { content: ""; position: absolute; inset: -8px; }
+@media (forced-colors: active) {
+  .ms-card:focus-visible, .ms-btn:focus-visible, .ms-seg-btn:focus-visible,
+  .ms-pan-stage:focus-visible, .ms-select:focus-visible, .um-btn:focus-visible, .um-dot:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .um-btn, .um-dot { border: 1px solid CanvasText; }
+  .um-dot.is-active { background: Highlight; border-color: Highlight; forced-color-adjust: none; }
+}
