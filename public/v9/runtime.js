@@ -1012,7 +1012,11 @@ function wireTagsInputs(root) {
     const add = (v) => {
       const text = String(v || "").trim();
       if (!text) return;
-      if ([...tags.querySelectorAll(".ti-tag")].some((t) => (t.firstChild?.textContent || "").trim() === text)) return;
+      if ([...tags.querySelectorAll(".ti-tag")].some((t) => (t.firstChild?.textContent || "").trim() === text)) {
+        motion.shake(input);
+        kit.haptic("warn", input);
+        return;
+      }
       const tag = document.createElement("span");
       tag.className = "ti-tag";
       tag.textContent = text;
@@ -1020,15 +1024,21 @@ function wireTagsInputs(root) {
       x.type = "button"; x.className = "ti-x"; x.dataset.tiX = "";
       x.setAttribute("aria-label", `Remove ${text}`); x.textContent = "×";
       tag.appendChild(x); tags.appendChild(tag);
+      motion.pulse(tag, 1.08);
+      kit.haptic("tick", input);
     };
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && input.value.trim()) { e.preventDefault(); add(input.value); input.value = ""; }
-      else if (e.key === "Backspace" && !input.value && tags.lastElementChild) tags.lastElementChild.remove();
+      else if (e.key === "Backspace" && !input.value && tags.lastElementChild) {
+        tags.lastElementChild.remove();
+        kit.haptic("tap", input);
+      }
     });
     tags.addEventListener("click", (e) => {
       const x = e.target.closest("[data-ti-x]");
       if (!x) return;
       x.closest(".ti-tag")?.remove();
+      kit.haptic("tap", input);
       input.focus();
     });
   });
@@ -1062,6 +1072,7 @@ function wireFilterbars(root) {
     const clear = $("[data-clear]", box);
     const list = box.nextElementSibling;
     if (!input || !list) return;
+    if (count && !count.hasAttribute("aria-live")) count.setAttribute("aria-live", "polite");
     const items = $$(".filter-item", list).filter((it) => !it.classList.contains("filter-empty"));
     const emptyRow = $(".filter-empty", list);
     const run = () => {
@@ -1073,7 +1084,10 @@ function wireFilterbars(root) {
       if (clear) clear.hidden = !q;
     };
     input.addEventListener("input", run);
-    clear?.addEventListener("click", () => { input.value = ""; run(); input.focus(); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && input.value) { e.preventDefault(); input.value = ""; run(); kit.haptic("tap", input); }
+    });
+    clear?.addEventListener("click", () => { input.value = ""; run(); kit.haptic("tap", clear); input.focus(); });
   });
 }
 
@@ -1085,23 +1099,33 @@ function wireCommands(root) {
     const items = $$(".cmd-item", box);
     const empty = $(".cmd-empty", box);
     if (!input) return;
+    let idx = -1;
+    const vis = () => items.filter((it) => !it.hidden);
+    const mark = (v) => v.forEach((it, i) => it.classList.toggle("is-active", i === idx));
     const run = () => {
       const q = input.value.trim().toLowerCase();
       let n = 0;
       items.forEach((it) => { const hit = !q || it.textContent.toLowerCase().includes(q); it.hidden = !hit; if (hit) n++; });
       if (empty) empty.hidden = n > 0;
+      idx = -1;
+      mark(vis());
     };
     input.addEventListener("input", run);
     input.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      const first = items.find((i) => !i.hidden);
-      if (first) { e.preventDefault(); first.click(); }
+      const v = vis();
+      if (e.key === "ArrowDown" && v.length) { e.preventDefault(); idx = (idx + 1) % v.length; mark(v); v[idx]?.scrollIntoView?.({ block: "nearest" }); }
+      else if (e.key === "ArrowUp" && v.length) { e.preventDefault(); idx = (idx - 1 + v.length) % v.length; mark(v); v[idx]?.scrollIntoView?.({ block: "nearest" }); }
+      else if (e.key === "Escape" && input.value) { e.preventDefault(); input.value = ""; run(); kit.haptic("tap", input); }
+      else if (e.key === "Enter") {
+        const target = (idx >= 0 && v[idx]) || v[0];
+        if (target) { e.preventDefault(); kit.haptic("tick", target); target.click(); }
+      }
     });
   });
 }
 
 function wireAutocompletes(root) {
-  $$("[data-autocomplete]", root).forEach((box) => {
+  $$("[data-autocomplete]", root).forEach((box, boxIdx) => {
     if (box.__ac) return;
     box.__ac = true;
     const input = $("input", box);
@@ -1109,6 +1133,15 @@ function wireAutocompletes(root) {
     const empty = $(".ac-empty", box);
     const items = $$(".ac-item", box);
     if (!input || !list) return;
+    items.forEach((it, i) => { if (!it.id) it.id = `ac-opt-${boxIdx}-${i}`; });
+    let idx = -1;
+    const vis = () => items.filter((it) => !it.hidden);
+    const mark = (v) => {
+      v.forEach((it, i) => it.classList.toggle("is-active", i === idx));
+      const act = v[idx];
+      if (act?.id) input.setAttribute("aria-activedescendant", act.id);
+      else input.removeAttribute("aria-activedescendant");
+    };
     const run = () => {
       const q = input.value.trim().toLowerCase();
       let n = 0;
@@ -1116,24 +1149,26 @@ function wireAutocompletes(root) {
       list.hidden = !q;
       input.setAttribute("aria-expanded", String(!!q));
       if (empty) empty.hidden = n > 0;
+      idx = -1;
+      mark(vis());
     };
     input.addEventListener("input", run);
-    let idx = -1;
-    const vis = () => items.filter((it) => !it.hidden);
-    const mark = (v) => v.forEach((it, i) => it.classList.toggle("is-active", i === idx));
     input.addEventListener("keydown", (e) => {
       const v = vis();
       if (e.key === "Escape") { list.hidden = true; idx = -1; mark(v); input.setAttribute("aria-expanded", "false"); }
       else if (e.key === "ArrowDown" && v.length) { e.preventDefault(); list.hidden = false; input.setAttribute("aria-expanded", "true"); idx = (idx + 1) % v.length; mark(v); }
       else if (e.key === "ArrowUp" && v.length) { e.preventDefault(); list.hidden = false; input.setAttribute("aria-expanded", "true"); idx = (idx - 1 + v.length) % v.length; mark(v); }
-      else if (e.key === "Enter" && !list.hidden && v[idx]) { e.preventDefault(); v[idx].click(); idx = -1; }
+      else if (e.key === "Enter" && !list.hidden && v[idx]) { e.preventDefault(); v[idx].click(); idx = -1; mark(v); }
     });
     items.forEach((it) => it.addEventListener("click", () => {
       input.value = it.textContent.trim();
       list.hidden = true;
+      idx = -1;
+      mark(vis());
       input.setAttribute("aria-expanded", "false");
+      kit.haptic("tick", input);
     }));
-    document.addEventListener("click", (e) => { if (!box.contains(e.target)) { list.hidden = true; input.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("click", (e) => { if (!box.contains(e.target)) { list.hidden = true; idx = -1; mark(vis()); input.setAttribute("aria-expanded", "false"); } });
   });
 }
 
