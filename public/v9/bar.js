@@ -588,8 +588,10 @@ class LrdlBar extends HTMLElement {
     }
     const nh = Math.round(stripH);
     const nw = Math.round(r.width);
+    const totalH = Math.round(r.height);
     if (nh !== this._lastBarH) { this._lastBarH = nh; document.documentElement.style.setProperty("--bar-h", `${nh}px`); }
     if (nw !== this._lastBarW) { this._lastBarW = nw; document.documentElement.style.setProperty("--bar-w", `${nw}px`); }
+    if (totalH !== this._lastTotalH) { this._lastTotalH = totalH; document.documentElement.style.setProperty("--bar-total-h", `${totalH}px`); }
   }
 
   /* ── fit cascade: words+icons+subs -> icons+subs -> icons only
@@ -677,6 +679,7 @@ class LrdlBar extends HTMLElement {
     if (this._tray.hidden === !has && this._bar.classList.contains("has-tray") === has) return;
     this._tray.hidden = !has;
     this._bar.classList.toggle("has-tray", has);
+    document.body.classList.toggle("bar-tray-open", has);
     this._scheduleMeasure();
   }
 
