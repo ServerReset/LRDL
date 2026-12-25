@@ -627,13 +627,19 @@ function wireCelebrate(card) {
   const countEl = card.querySelector("[data-cel-count]");
   const comboEl = card.querySelector("[data-cel-combo]");
   const btn = card.querySelector("[data-cel-btn]");
-  let count = num(card.dataset.celInit, 0), combo = 0, lastTap = 0, resetT = 0;
+  const key = `lrdl-cel-${card.id || "default"}`;
+  if (countEl && !countEl.hasAttribute("aria-live")) countEl.setAttribute("aria-live", "polite");
+  const saved = safeLoad(key, null);
+  let count = Number.isFinite(saved) ? saved : num(card.dataset.celInit, 0);
+  countEl.textContent = String(count);
+  let combo = 0, lastTap = 0, resetT = 0;
 
   btn.addEventListener("click", () => {
     const now = performance.now();
     combo = now - lastTap < 650 ? combo + 1 : 1;
     lastTap = now;
     count += combo;
+    safeSave(key, count);
     countEl.textContent = String(count);
     comboEl.hidden = combo < 2;
     comboEl.textContent = `×${combo}`;
@@ -644,6 +650,7 @@ function wireCelebrate(card) {
     clearTimeout(resetT);
     resetT = setTimeout(() => { combo = 0; comboEl.hidden = true; }, 1200);
   });
+  addEventListener("pagehide", () => { clearTimeout(resetT); combo = 0; comboEl.hidden = true; });
 }
 
 function wireMood(card) {
