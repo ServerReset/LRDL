@@ -676,12 +676,12 @@ display: flex;
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after {
+  .um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .space-seg, .space-spec-row {
     animation: none !important;
     transition: none !important;
   }
 }
-html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after) {
+html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .space-seg, .space-spec-row) {
   animation: none !important;
   transition: none !important;
 }
@@ -690,7 +690,8 @@ html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag,
   .v9-tab[aria-selected="true"], .vdemo-flag[aria-pressed="true"], .btn { background: Highlight; color: HighlightText; }
 }
 @media print {
-  .vdemo-bar, .um-arrow, .um-dots { display: none !important; }
+  .vdemo-bar, .um-arrow, .um-dots, [data-sp-guides], html[data-space-debug] [data-dyn-gap]::after { display: none !important; }
+  html[data-space-debug] [data-dyn-gap] { outline: none !important; }
 }
 
 /* ── Hero standard shadow-aware rhythm ──────────────────────────────── */
@@ -763,6 +764,7 @@ html[data-space-debug] [data-dyn-gap]::after {
 }
 .space-spec-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: var(--dyn-computed-gap, var(--gap-card));
   padding: var(--s3);
@@ -771,7 +773,7 @@ html[data-space-debug] [data-dyn-gap]::after {
   background: var(--tint);
   transition: gap var(--dur) var(--ease-out-expo);
 }
-.space-spec-row > .lrdl-box { flex: 1; text-align: center; padding: var(--s3); font: 800 13px/1.2 var(--mono); }
+.space-spec-row > .lrdl-box { flex: 1 1 140px; text-align: center; padding: var(--s3); font: 800 13px/1.2 var(--mono); }
 .space-spec-gap {
   font: 800 12px/1 var(--mono);
   font-variant-numeric: tabular-nums;
