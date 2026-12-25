@@ -380,11 +380,10 @@ body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r, 0px) + v
 .bar-set-group, .bar-preview, .bar-toc-card {
   background: var(--white); border: var(--line) solid var(--hairline-strong); border-radius: var(--r3, 14px);
   padding: 12px 10px 12px; box-shadow: var(--shadow-xs);
-  transition: box-shadow 0.25s var(--ease), transform 0.3s var(--spring), border-color 0.2s var(--ease);
+  transition: transform 0.24s var(--spring), border-color 0.2s var(--ease);
 }
 .bar-set-group:hover { box-shadow: var(--shadow-s); border-color: var(--ink); transform: translateY(-1px); }
 .bar-list li > a { border-radius: var(--r2, 10px); }
-.bar-list li { transition: transform 0.3s var(--spring), background 0.2s var(--ease); }
 .bar-search { box-shadow: var(--shadow-xs); }
 .bar-set-foot { border: var(--line) solid var(--hairline-strong); border-radius: var(--r3, 14px); padding: 12px; background: var(--white); box-shadow: var(--shadow-xs); }
 .bar-set > * { animation: bar-rise 0.5s var(--ease-out-expo, var(--ease)) both; animation-delay: calc(var(--k, 0) * 25ms); }
@@ -1091,9 +1090,10 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 @keyframes bar-item-in-left   { from { opacity: 0; transform: translateX(-10px) scale(0.96); } }
 @keyframes bar-item-in-right  { from { opacity: 0; transform: translateX(10px) scale(0.96); } }
 .bar-toast, .bar-notice {
-  animation: bar-item-in-bottom 0.3s var(--bar-spring, var(--spring)) both !important;
-  transition: opacity 0.2s var(--ease), transform 0.22s var(--ease);
+  animation: bar-item-in-bottom 0.28s var(--bar-spring, var(--spring)) backwards;
+  transition: opacity 0.18s var(--ease), transform 0.2s var(--ease);
 }
+.bar-toast.is-leaving, .bar-notice.is-leaving { animation: none; }
 .bar[data-edge="top"] .bar-toast,
 .bar[data-edge="top"] .bar-notice { animation-name: bar-item-in-top !important; }
 .bar[data-edge="left"] .bar-toast,
