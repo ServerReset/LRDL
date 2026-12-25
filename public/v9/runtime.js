@@ -1830,11 +1830,14 @@ function wireLikes(root) {
   $$("[data-like]", root).forEach((b) => {
     if (b.__lk) return; b.__lk = true;
     const out = $("[data-like-count]", b);
-    const base = Number(out?.textContent || 0);
+    const initiallyOn = b.getAttribute("aria-pressed") === "true";
+    const base = Number(out?.textContent || 0) - (initiallyOn ? 1 : 0);
     b.addEventListener("click", () => {
       const on = b.getAttribute("aria-pressed") !== "true";
       b.setAttribute("aria-pressed", String(on));
       if (out) out.textContent = String(base + (on ? 1 : 0));
+      motion.pulse(b, on ? 1.12 : 0.96);
+      kit.haptic(on ? "select" : "tap", b);
     });
   });
 }
@@ -1845,19 +1848,24 @@ function wireMediaPlayers(root) {
     const main = $("[data-player-main]", box);
     const audio = $("[data-player-audio]", box);
     if (!main) return;
+    const setUi = (playing) => {
+      main.textContent = playing ? "❚❚" : "▶";
+      main.setAttribute("aria-label", playing ? "Pause" : "Play");
+    };
     main.addEventListener("click", () => {
       if (audio) {
         if (audio.paused) audio.play?.().catch(() => {});
         else audio.pause();
       } else {
-        const on = main.textContent.trim() === "▶";
-        main.textContent = on ? "❚❚" : "▶";
-        main.setAttribute("aria-label", on ? "Pause" : "Play");
+        setUi(main.textContent.trim() === "▶");
       }
+      kit.haptic("toggle", main);
     });
     if (audio) {
-      audio.addEventListener("play", () => { main.textContent = "❚❚"; main.setAttribute("aria-label", "Pause"); });
-      audio.addEventListener("pause", () => { main.textContent = "▶"; main.setAttribute("aria-label", "Play"); });
+      audio.addEventListener("play", () => setUi(true));
+      audio.addEventListener("pause", () => setUi(false));
+      audio.addEventListener("ended", () => setUi(false));
+      addEventListener("pagehide", () => { try { audio.pause(); } catch { /* ignore */ } });
     }
   });
 }
