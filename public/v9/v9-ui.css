@@ -116,6 +116,7 @@
 .lead { margin: 0 0 var(--s4); font-size: 1.05rem; color: var(--ink-soft); max-width: 58ch; }
 .section {
   display: grid;
+  scroll-margin-top: calc(16px + var(--safe-top, 0px));
   gap: var(--gap-block);
   align-content: start;
   padding: var(--gap-section) 0;
@@ -235,7 +236,7 @@
 .stat[data-tone="rust"] { background: var(--tint-rust); }
 
 .meter { display: grid; gap: 6px; }
-.meter-head { display: flex; justify-content: space-between; font: 700 13px/1.2 var(--sans); }
+.meter-head { display: flex; justify-content: space-between; font: 700 13px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
 .meter-track {
   height: 12px;
   border: var(--line) solid var(--box-border);
@@ -490,7 +491,7 @@
   transition: width var(--dur) var(--bar-spring), background-color var(--dur-fast) var(--ease);
 }
 .um-dot.is-active { width: 24px; background: var(--ink); }
-.um-count { font: 700 11.5px/1 var(--mono); color: var(--muted); margin-inline-start: 6px; }
+.um-count { font: 700 11.5px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); margin-inline-start: 6px; }
 .um-cmp { position: relative; overflow: hidden; border-radius: var(--r4); user-select: none; aspect-ratio: 16 / 9; background: var(--tint); }
 .um-cmp-before, .um-cmp-after { position: absolute; inset: 0; }
 .um-cmp-before svg, .um-cmp-after svg { width: 100%; height: 100%; display: block; object-fit: cover; }
@@ -503,8 +504,31 @@
   width: 3px;
   transform: translateX(-50%);
   background: var(--white);
-  box-shadow: 0 0 0 1px var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
   pointer-events: none;
+}
+.um-cmp-line::after {
+  content: "‹›";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: var(--line) solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  font: 800 13px/1 var(--mono);
+  letter-spacing: -1px;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-fast) var(--spring-snappy);
+}
+.um-cmp:focus-within .um-cmp-line::after {
+  outline: var(--line-3) solid var(--rust);
+  outline-offset: 2px;
 }
 .um-cmp-range {
   position: absolute;
