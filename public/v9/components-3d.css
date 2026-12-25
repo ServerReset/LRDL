@@ -122,6 +122,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (min-width: 720px) {
+  .m3d-hud-name { max-width: 34ch; }
+}
 
 .m3d-hud-stat,
 .m3d-hud-dim {

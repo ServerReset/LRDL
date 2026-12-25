@@ -45,14 +45,57 @@ const aliases = {
   pad: "spacer", pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
   "range-input": "range", sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
   "theme-toggle": "theme-switch", themeswitch: "theme-switch", toggle: "switch", toolsep: "sep",
+  alert: ["callout", { tone: "rust" }],
+  info: ["callout", { tone: "sky" }],
+  warn: ["callout", { tone: "sun" }],
+  success: ["callout", { tone: "mint" }],
 };
-for (const [from, to] of Object.entries(aliases)) {
-  if (!blocks[from] && typeof blocks[to] === "function") blocks[from] = (...args) => blocks[to](...args);
+for (const [from, spec] of Object.entries(aliases)) {
+  if (blocks[from]) continue;
+  if (Array.isArray(spec)) {
+    const [to, preset] = spec;
+    if (typeof blocks[to] === "function") {
+      blocks[from] = (o, body, kids) => blocks[to]({ ...preset, ...o }, body, kids);
+    }
+  } else if (typeof blocks[spec] === "function") {
+    blocks[from] = (...args) => blocks[spec](...args);
+  }
 }
 const typed = (type) => (o, body, kids) => blocks.field({ ...o, type }, body, kids);
 blocks.email = blocks.email || typed("email");
 blocks.password = blocks.password || typed("password");
 blocks.number = blocks.number || typed("number");
+
+/* Render a single block line cleanly for live variant-flag demos */
+const renderDemoSpec = (name, attrs, body, kids) => {
+  const fn = Object.hasOwn(blocks, name) ? blocks[name] : null;
+  if (typeof fn !== "function") return `<div class="unknown" data-block="${esc(name)}">${body}</div>`;
+  return fn(attrs, body, kids);
+};
+
+const buildDemoBar = (name, attrs, flagsRaw) => {
+  const groups = String(flagsRaw || "").split(";").map((g) => g.trim()).filter(Boolean).map((g) => {
+    const eq = g.indexOf("=");
+    if (eq === -1) return { key: g, vals: ["", "true"] };
+    const key = g.slice(0, eq).trim();
+    const vals = g.slice(eq + 1).split(",").map((v) => v.trim()).filter(Boolean);
+    return { key, vals };
+  });
+  if (!groups.length) return "";
+  const controls = groups.map((g) => {
+    const cur = attrs[g.key] ?? g.vals[0];
+    const btns = g.vals.map((v) => {
+      const label = v === "" ? "off" : v;
+      const active = String(cur) === String(v);
+      return `<button type="button" class="vdemo-flag" data-vkey="${esc(g.key)}" data-vval="${esc(v)}" aria-pressed="${active}">${esc(label)}</button>`;
+    }).join("");
+    return `<span class="vdemo-group"><span class="vdemo-label">${esc(g.key)}</span>${btns}</span>`;
+  }).join("");
+  const snippetAttrs = Object.entries(attrs).filter(([k]) => k !== "demo" && k !== "flags")
+    .map(([k, v]) => (v === "" ? k : `${k}="${v}"`)).join(" ");
+  const snippet = `${name}${snippetAttrs ? " " + snippetAttrs : ""}`;
+  return `<div class="vdemo-bar" role="group" aria-label="Live variant flags for ${esc(name)}">${controls}<button type="button" class="vdemo-copy" data-vdemo-copy aria-label="Copy LRDL snippet">Copy</button><code class="vdemo-code" data-vdemo-code>${esc(snippet)}</code></div>`;
+};
 
 const parseLine = (raw) => {
   const line = raw.trim();
@@ -90,7 +133,64 @@ const render = (node) => {
   const kids = node.children.map(render);
   const body = kids.join("");
   if (typeof fn !== "function") return `<div class="unknown" data-block="${esc(node.name)}">${body}</div>`;
-  return fn(node.attrs, body, kids);
+  const hasDemo = Object.hasOwn(node.attrs, "demo") && node.attrs.flags;
+  if (!hasDemo) return fn(node.attrs, body, kids);
+  const cleanAttrs = { ...node.attrs };
+  const flagsRaw = cleanAttrs.flags;
+  delete cleanAttrs.demo;
+  delete cleanAttrs.flags;
+  const rendered = renderDemoSpec(node.name, cleanAttrs, body, kids);
+  const bar = buildDemoBar(node.name, cleanAttrs, flagsRaw);
+  const cfg = JSON.stringify({ name: node.name, attrs: cleanAttrs, body });
+  return `<div class="vdemo" data-vdemo="${esc(cfg)}"><div class="vdemo-stage" data-vdemo-stage>${rendered}</div>${bar}</div>`;
+};
+
+const wireVariantDemos = (root = document) => {
+  root.querySelectorAll("[data-vdemo]").forEach((host) => {
+    if (host.__vdemo) return;
+    host.__vdemo = true;
+    let state;
+    try { state = JSON.parse(host.dataset.vdemo || "{}"); } catch { return; }
+    const stage = host.querySelector("[data-vdemo-stage]");
+    const codeEl = host.querySelector("[data-vdemo-code]");
+    const syncCode = () => {
+      if (!codeEl) return;
+      const parts = Object.entries(state.attrs || {})
+        .filter(([, v]) => v !== "" && v !== false && v !== "false")
+        .map(([k, v]) => (v === true || v === "true" ? k : `${k}="${v}"`));
+      codeEl.textContent = `${state.name}${parts.length ? " " + parts.join(" ") : ""}`;
+    };
+    host.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest("[data-vdemo-copy]");
+      if (copyBtn) {
+        const txt = codeEl?.textContent || "";
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        DS.haptic?.("success");
+        DS.toast?.({ text: "Snippet copied", tone: "ok", ms: 1400 });
+        return;
+      }
+      const btn = e.target.closest(".vdemo-flag");
+      if (!btn || !stage) return;
+      const key = btn.dataset.vkey;
+      const val = btn.dataset.vval;
+      if (val === "") delete state.attrs[key];
+      else state.attrs[key] = val;
+      host.querySelectorAll(`.vdemo-flag[data-vkey="${CSS.escape(key)}"]`).forEach((b) => {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      const update = () => {
+        stage.innerHTML = renderDemoSpec(state.name, state.attrs, state.body || "", []);
+        DS.wire(stage);
+      };
+      if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.motion !== "off") {
+        document.startViewTransition(update);
+      } else {
+        update();
+      }
+      DS.haptic?.("select");
+      syncCode();
+    });
+  });
 };
 
 const assemble = (root = document) => {
@@ -103,6 +203,7 @@ const assemble = (root = document) => {
     else src.innerHTML = html;
   });
   DS.wire(root);
+  wireVariantDemos(root);
 };
 
 function register(pack, { override = false } = {}) {

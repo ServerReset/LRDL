@@ -217,7 +217,6 @@ class LrdlBar extends HTMLElement {
       if (!chip) return;
       const set = chip.closest("[data-set]")?.dataset.set;
       this._applySetting(set, chip.dataset.chip);
-      DS.haptic?.(6);
       this._syncSettings();
     });
 
@@ -251,9 +250,21 @@ class LrdlBar extends HTMLElement {
     });
     this.querySelector(".bar-links").addEventListener("click", (e) => {
       const a = e.target.closest(".bar-link");
-      if (a) { this._active = Number(a.dataset.i) || 0; (this._barLinks || []).forEach((x) => { if (x === a) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); this._moveIndicator(true); }
+      if (a) {
+        const idx = Number(a.dataset.i) || 0;
+        this._active = idx;
+        this._navLock = { idx, until: performance.now() + 900 };
+        clearTimeout(this._navLockTimer);
+        this._navLockTimer = setTimeout(() => { this._navLock = null; this._updateActive(); }, 920);
+        (this._barLinks || []).forEach((x) => { if (x === a) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+        (this._listLinks || []).forEach((x) => { if (Number(x.dataset.i) === idx) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
+        this._moveIndicator(true);
+      }
       if (this._mode && !this._wide()) this.close(false);
     });
+    const unlockNav = () => { if (this._navLock) { this._navLock = null; clearTimeout(this._navLockTimer); } };
+    addEventListener("wheel", unlockNav, { passive: true });
+    addEventListener("touchstart", unlockNav, { passive: true });
     /* Drag or fling by grabbing the logo (.bar-brand) or empty strip; no handle, no tooltip */
     let suppressBrandClick = false;
     this._strip.querySelector(".bar-brand")?.addEventListener("click", (e) => {
@@ -550,6 +561,8 @@ class LrdlBar extends HTMLElement {
   _updateActive() {
     this._updateProgress();
     if (!this._entries?.length) return;
+    if (this._navLock && performance.now() < this._navLock.until) return;
+    this._navLock = null;
     const targets = this._targets || [];
     let active = 0;
     const line = 120;

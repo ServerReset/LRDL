@@ -32,20 +32,51 @@ export function setHapticsCheck(fn) {
   if (typeof fn === "function") _hapticsEnabled = fn;
 }
 
-export function haptic(kind = "tap") {
-  if (!_hapticsEnabled()) return false;
-  const pat = Array.isArray(kind) || typeof kind === "number"
-    ? kind
-    : (HAPTIC_PATTERNS[kind] ?? HAPTIC_PATTERNS.tap);
+const _canPulseFallback = () => {
   try {
-    return Boolean(navigator.vibrate?.(pat));
+    if (typeof navigator.vibrate === "function") return false;
+    if (!matchMedia("(pointer: coarse)").matches) return false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    return document.documentElement.dataset.motion !== "off";
+  } catch {
+    return false;
+  }
+};
+
+function _visualPulse(el, kind) {
+  if (!el || typeof el.animate !== "function" || !_canPulseFallback()) return false;
+  const key = typeof kind === "string" ? kind : "tap";
+  const frames = key === "error" || key === "warn"
+    ? [{ transform: "translateX(0)" }, { transform: "translateX(-2px)" }, { transform: "translateX(2px)" }, { transform: "translateX(0)" }]
+    : key === "open" || key === "success" || key === "snap"
+      ? [{ transform: "scale(1)" }, { transform: "scale(1.035)" }, { transform: "scale(1)" }]
+      : key === "tick" || key === "drag"
+        ? [{ transform: "scale(1)" }, { transform: "scale(0.985)" }, { transform: "scale(1)" }]
+        : [{ transform: "scale(1)" }, { transform: "scale(0.965)" }, { transform: "scale(1)" }];
+  const dur = key === "error" ? 160 : key === "tick" || key === "drag" ? 80 : 120;
+  try {
+    el.animate(frames, { duration: dur, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    return true;
   } catch {
     return false;
   }
 }
 
+export function haptic(kind = "tap", el = null) {
+  if (!_hapticsEnabled()) return false;
+  const pat = Array.isArray(kind) || typeof kind === "number"
+    ? kind
+    : (HAPTIC_PATTERNS[kind] ?? HAPTIC_PATTERNS.tap);
+  try {
+    if (typeof navigator.vibrate === "function") {
+      return Boolean(navigator.vibrate(pat));
+    }
+  } catch { /* fall through to visual pulse */ }
+  return _visualPulse(el, kind);
+}
+
 export const haptics = Object.freeze(
-  Object.fromEntries(Object.keys(HAPTIC_PATTERNS).map((k) => [k, () => haptic(k)]))
+  Object.fromEntries(Object.keys(HAPTIC_PATTERNS).map((k) => [k, (el) => haptic(k, el)]))
 );
 
 /* ── Delimiter-safe parsers (never split pipe-delimited fields on |) ── */
@@ -170,7 +201,7 @@ export function wireFullscreen(target, btn) {
   if (!target || !btn || btn.__kitFs) return;
   btn.__kitFs = true;
   btn.addEventListener("click", () => {
-    haptic("toggle");
+    if (!btn.matches?.("button")) haptic("toggle", btn);
     if (document.fullscreenElement === target) {
       document.exitFullscreen?.().catch(() => {});
     } else {
@@ -192,7 +223,7 @@ export function wireTabs(root, { tabSel = '[role="tab"]', panelSel = '[role="tab
       t.tabIndex = on ? 0 : -1;
     });
     panels.forEach((p, i) => { p.hidden = i !== idx; });
-    haptic("select");
+    if (!tabs[idx]?.matches?.("[role='tab']")) haptic("select", tabs[idx]);
     onChange?.(idx, tabs[idx], panels[idx]);
   };
   tabs.forEach((t, i) => t.addEventListener("click", () => activate(i)));

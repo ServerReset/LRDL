@@ -218,8 +218,6 @@ html, body {
 main, .wrap, .wrap-wide {
   max-width: 100%;
 }
-.table-wrap,
-.block-tree,
 .diff-grid pre,
 .codeblock pre,
 .block-code,
@@ -231,21 +229,25 @@ main, .wrap, .wrap-wide {
 .dv-json-body,
 .dv-json-raw,
 .dv-hex-scroll,
-.dv-sheet-wrap,
-.dv-arc-tree,
 .dv-prev-code,
 .wb-fb-pre,
-.wb-tablist,
-.cs-tabs,
-.mds-preview pre,
-.pdf-tabs {
+.mds-preview pre {
   overflow-x: hidden !important;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   white-space: pre-wrap;
 }
-.rs-pane { overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; }
-.table-wrap table { width: 100%; table-layout: fixed; min-width: 0; }
-.table-wrap td, .table-wrap th { overflow-wrap: anywhere; word-break: break-word; }
+.table-wrap,
+.block-tree,
+.dv-sheet-wrap,
+.dv-arc-tree,
+.wb-tablist,
+.cs-tabs,
+.pdf-tabs {
+  overflow-x: hidden !important;
+}
+.rs-pane { overflow-y: auto; overflow-x: hidden; overflow-wrap: break-word; }
+.table-wrap table { width: 100%; table-layout: auto; min-width: 0; }
+.table-wrap td, .table-wrap th { overflow-wrap: break-word; word-break: normal; }
 
 /* Convert horizontal carousels, shelves, kanbans, tabbars & scrollers into wrapping grids/flows */
 .car-track,
@@ -424,17 +426,16 @@ main .section .section-head {
 .mds-preview .mds-pre,
 .block-terminal,
 .block-json,
-.block-diff,
-.cs-input,
-.cs-highlight {
+.block-diff {
   white-space: pre-wrap !important;
 }
-.block-diff i { width: 100% !important; min-width: 0 !important; overflow-wrap: anywhere; }
-.block-tree li { white-space: normal !important; overflow-wrap: anywhere; }
+.block-diff i { width: 100% !important; min-width: 0 !important; overflow-wrap: break-word; }
+.block-tree li { white-space: normal !important; overflow-wrap: break-word; }
 .table { min-width: 0 !important; }
 .dv-hex-grid { min-width: 0 !important; width: 100% !important; }
 .dv-table { table-layout: fixed; width: 100%; }
-.dv-table thead th, .gantt th { white-space: normal !important; overflow-wrap: anywhere; }
+.dv-table thead th { white-space: normal; word-break: normal; overflow-wrap: normal; }
+.gantt th { white-space: nowrap !important; word-break: normal; overflow-wrap: normal; padding-inline-end: 12px; }
 .cs-tabs, .wb-tablist { flex-wrap: wrap !important; overflow-x: hidden !important; }
 @media (max-width: 820px) {
   .pdf-rail { flex-wrap: wrap !important; overflow-x: hidden !important; overflow-y: visible !important; }
@@ -795,7 +796,7 @@ html[data-motion="off"] .v9-hover-tip { transition: none !important; }
     font: 600 12.5px/1.35 var(--sans);
     letter-spacing: 0.01em;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     pointer-events: none;
     opacity: 0;
     scale: 0.96;
@@ -808,3 +809,102 @@ html[data-motion="off"] .v9-hover-tip { transition: none !important; }
     scale: 1;
   }
 }
+
+/* ── Universal Default Motion Layer (zero-specificity :where) ───────────
+   Applies tactile press scale, desktop hover lift, and smooth state
+   transitions to every component automatically without custom per-block CSS.
+   Never animates [popover] opacity from 0. */
+:where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .bar-link, .vdemo-flag) {
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+}
+:where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .vdemo-flag):not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(0.965);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(.card, .bento-item, .stat, .tile, .feature):hover {
+    transform: translateY(-2px);
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease;
+  }
+}
+:where(details) > :where(*:not(summary)) {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .bar-link, .card, .bento-item, .stat, .tile, .feature, .vdemo-flag) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+html[data-motion="off"] :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .bar-link, .card, .bento-item, .stat, .tile, .feature, .vdemo-flag) {
+  transition: none !important;
+  transform: none !important;
+}
+
+/* ── Live Variant-Flag Demo Switcher (.vdemo) ───────────────────────── */
+.vdemo {
+  display: grid;
+  gap: var(--s3);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r4);
+  padding: var(--s4);
+  background: var(--paper-2, var(--white));
+  box-shadow: var(--shadow-xs);
+  max-width: 100%;
+}
+.vdemo-stage {
+  min-width: 0;
+}
+.vdemo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: var(--s3);
+  border-top: 1px dashed var(--hairline-strong, var(--hairline));
+}
+.vdemo-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.vdemo-label {
+  font: 700 11px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-inline-end: 2px;
+}
+.vdemo-flag,
+.vdemo-copy {
+  appearance: none;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--ink);
+  font: 700 12px/1 var(--sans);
+  padding: 5px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vdemo-flag[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.vdemo-copy {
+  margin-inline-start: auto;
+  background: var(--sun);
+  color: var(--on-bright, var(--ink));
+}
+.vdemo-code {
+  flex: 1 1 100%;
+  font: 500 12px/1.4 var(--mono);
+  color: var(--ink-soft, var(--ink));
+  background: var(--tint);
+  padding: 6px 10px;
+  border-radius: var(--r2);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+

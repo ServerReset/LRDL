@@ -125,7 +125,7 @@ function confetti(x, y, count = 18) {
 
 /* ── small helpers ─────────────────────────────────────────────────── */
 function copyText(text) {
-  const done = () => toast({ text: "Copied", tone: "ok", ms: 1600 });
+  const done = () => { kit.haptic("success"); toast({ text: "Copied", tone: "ok", ms: 1600 }); };
   if (navigator.clipboard?.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => fallback());
   } else fallback();
@@ -247,22 +247,85 @@ function wire(root = document) {
   }
   if (!root.__lrdlHaptics) {
     root.__lrdlHaptics = true;
+    const isOff = (el) => Boolean(el?.closest?.("[data-haptic='off']"));
+    let lastTick = 0;
+    let lastInvalid = 0;
+
     root.addEventListener("click", (e) => {
       const explicit = e.target.closest?.("[data-haptic]");
       if (explicit) {
         const kind = explicit.dataset.haptic;
-        if (kind !== "off") kit.haptic(kind || "tap");
+        if (kind !== "off") kit.haptic(kind || "tap", explicit);
         return;
       }
-      if (e.target.closest?.("button, [role='tab'], summary, .chip, .bar-link, [data-dlg-open], [data-lb-open]")) {
-        kit.haptic("tap");
-      }
+      const el = e.target.closest?.(
+        "button, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='switch'], [role='checkbox'], [role='radio'], summary, .chip, .bar-link, [data-dlg-open], [data-lb-open], a[download]"
+      );
+      if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      if (el.matches("a[download]")) kit.haptic("success", el);
+      else if (el.matches("[data-dlg-open], [data-lb-open]")) kit.haptic("open", el);
+      else if (el.matches("[role='tab'], [role='option'], [role='menuitem']")) kit.haptic("select", el);
+      else if (el.matches("[role='switch'], [role='checkbox'], [role='radio'], [aria-pressed]")) kit.haptic("toggle", el);
+      else if (el.matches("summary")) return; /* handled by details toggle event */
+      else kit.haptic("tap", el);
     }, { passive: true });
+
     root.addEventListener("change", (e) => {
       const t = e.target;
-      if (t.closest?.("[data-haptic='off']")) return;
-      if (t.matches?.("input[type='checkbox'], input[type='radio']")) kit.haptic("toggle");
-      else if (t.matches?.("select")) kit.haptic("select");
+      if (isOff(t)) return;
+      if (t.matches?.("input[type='checkbox'], input[type='radio']")) kit.haptic("toggle", t);
+      else if (t.matches?.("select")) kit.haptic("select", t);
+      else if (t.matches?.("input[type='range']")) kit.haptic("snap", t);
+    }, { passive: true });
+
+    root.addEventListener("input", (e) => {
+      const t = e.target;
+      if (isOff(t) || !t.matches?.("input[type='range']")) return;
+      const now = performance.now();
+      const v = Number(t.value), min = Number(t.min || 0), max = Number(t.max || 100);
+      if (v === min || v === max) {
+        if (now - lastTick > 120) { lastTick = now; kit.haptic("snap", t); }
+      } else if (now - lastTick > 55) {
+        lastTick = now; kit.haptic("tick", t);
+      }
+    }, { passive: true });
+
+    root.addEventListener("toggle", (e) => {
+      const t = e.target;
+      if (isOff(t)) return;
+      if (t.matches?.("details")) kit.haptic(t.open ? "open" : "close", t.querySelector("summary") || t);
+      else if (t.matches?.("[popover]")) kit.haptic(e.newState === "open" ? "open" : "close", t);
+    }, { capture: true, passive: true });
+
+    root.addEventListener("close", (e) => {
+      const t = e.target;
+      if (isOff(t) || !t.matches?.("dialog")) return;
+      kit.haptic("close", t);
+    }, { capture: true, passive: true });
+
+    root.addEventListener("dragstart", (e) => {
+      const t = e.target?.closest?.("[draggable='true'], .dl-item");
+      if (t && !isOff(t)) kit.haptic("drag", t);
+    }, { passive: true });
+
+    root.addEventListener("drop", (e) => {
+      const t = e.target?.closest?.("[data-draglist], [data-wb-drop], [data-model3d], [data-pdf-stage]");
+      if (t && !isOff(t)) kit.haptic("select", t);
+    }, { passive: true });
+
+    root.addEventListener("invalid", (e) => {
+      const t = e.target;
+      if (isOff(t)) return;
+      const now = performance.now();
+      if (now - lastInvalid > 250) { lastInvalid = now; kit.haptic("error", t); }
+    }, { capture: true, passive: true });
+
+    root.addEventListener("keydown", (e) => {
+      const t = e.target;
+      if (isOff(t)) return;
+      if (t.matches?.("[role='tab']") && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
+        kit.haptic("select", t);
+      }
     }, { passive: true });
   }
   _wirers.forEach((fn) => { try { fn(root, DS); } catch (e) { console.error(e); } });
@@ -1490,7 +1553,6 @@ function wireLikes(root) {
       const on = b.getAttribute("aria-pressed") !== "true";
       b.setAttribute("aria-pressed", String(on));
       if (out) out.textContent = String(base + (on ? 1 : 0));
-      DS.haptic(10);
     });
   });
 }
@@ -1530,6 +1592,7 @@ function wireActions(root) {
       try {
         if (navigator.share) { await navigator.share(data); return; }
         await navigator.clipboard.writeText(data.url);
+        kit.haptic("success", b);
         toast({ text: "Link copied", tone: "ok" });
       } catch { /* cancelled */ }
     });
