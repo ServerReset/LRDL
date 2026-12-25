@@ -262,7 +262,7 @@ body.has-bar.bar-tray-open[data-bar-edge="right"] .fab {
 .lottie-box.is-error { border: var(--line) dashed var(--rust); border-radius: 50%; }
 
 /* ── scroll progress + spy ─────────────────────────────────────────── */
-.scrollprogress { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--rust), var(--sun), var(--mint)); z-index: 120; width: var(--p, 0%); }
+.scrollprogress { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--rust), var(--sun), var(--mint)); z-index: 45; width: var(--p, 0%); }
 .spy { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .spy a { padding: 6px 12px; border-radius: var(--pill); text-decoration: none; font-size: 13px; font-weight: 600; color: var(--ink); transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
 .spy a:hover { background: var(--tint); }

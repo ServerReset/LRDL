@@ -211,8 +211,11 @@ main .panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-s); }
 }
 
 /* ── Global ban on horizontal scrolling (vertical scroll only) ──────── */
-html, body, main, .wrap, .wrap-wide {
+html, body {
   overflow-x: clip;
+  max-width: 100%;
+}
+main, .wrap, .wrap-wide {
   max-width: 100%;
 }
 .table-wrap,
@@ -495,12 +498,30 @@ main .section::before {
   position: absolute;
   top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% - var(--bleed-shift, 0px)));
   width: 100vw;
   height: 1px;
   background: var(--hairline-strong);
   pointer-events: none;
   z-index: 0;
+}
+/* Full-width scrolling bars (.marquee & .ticker) span edge-to-edge behind floating bar & sidebars */
+.marquee,
+.ticker {
+  position: relative;
+  width: 100vw;
+  z-index: 0;
+  left: 50%;
+  transform: translateX(calc(-50% - var(--bleed-shift, 0px)));
+}
+body.has-bar {
+  --bleed-shift: calc((var(--side-l, 0px) - var(--side-r, 0px)) / 2);
+}
+body.has-bar[data-bar-edge="left"] {
+  --bleed-shift: calc((var(--side-l, 0px) + var(--bar-w, 68px) + 24px - var(--side-r, 0px)) / 2);
+}
+body.has-bar[data-bar-edge="right"] {
+  --bleed-shift: calc((var(--side-l, 0px) - var(--side-r, 0px) - var(--bar-w, 68px) - 24px) / 2);
 }
 .bar-sidebar {
   z-index: 70;
