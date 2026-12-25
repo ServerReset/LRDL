@@ -1743,7 +1743,7 @@ const motion = {
 };
 
 /* ── the public runtime ────────────────────────────────────────────── */
-kit.setHapticsCheck(() => prefs.get("haptics") !== "off");
+kit.setHapticsCheck(() => document.documentElement.dataset.haptics !== "off" && prefs.get("haptics") !== "off");
 
 const _wirers = [];
 const DS = {
