@@ -761,33 +761,40 @@ function wirePassgen(card) {
   const bar = card.querySelector("[data-pg-bar]");
   const sets = { upper: "ABCDEFGHJKLMNPQRSTUVWXYZ", lower: "abcdefghijkmnopqrstuvwxyz", num: "23456789", sym: "!@#$%^&*-_+=" };
 
-  const gen = () => {
+  const gen = (animate = true) => {
     let pool = "";
     card.querySelectorAll("[data-pg-opt]").forEach((b) => {
       if (b.getAttribute("aria-pressed") === "true") pool += sets[b.dataset.pgOpt] || "";
     });
-    if (!pool) pool = sets.lower;
+    if (!pool) {
+      const lowerBtn = card.querySelector('[data-pg-opt="lower"]');
+      lowerBtn?.setAttribute("aria-pressed", "true");
+      pool = sets.lower;
+    }
     const len = num(range.value, 16, 6, 64);
-    lenEl.textContent = `${len} chars`;
+    const bits = Math.round(len * Math.log2(pool.length));
+    const strength = bits >= 96 ? "Strong" : bits >= 64 ? "Good" : "Weak";
+    lenEl.textContent = `${len} chars · ${strength} (${bits}b)`;
     const arr = new Uint32Array(len);
     crypto.getRandomValues(arr);
     let str = "";
     for (let i = 0; i < len; i++) str += pool[arr[i] % pool.length];
     out.textContent = str;
-    const entropy = Math.min(1, (len * Math.log2(pool.length)) / 128);
+    const entropy = Math.min(1, bits / 128);
     bar.style.transform = `scaleX(${entropy.toFixed(3)})`;
-    DS.motion.pop(out);
+    bar.style.backgroundColor = bits >= 96 ? "var(--mint)" : bits >= 64 ? "var(--sun)" : "var(--rust)";
+    if (animate) DS.motion.pop(out);
   };
-  range.addEventListener("input", gen);
+  range.addEventListener("input", () => gen(false));
   card.querySelectorAll("[data-pg-opt]").forEach((b) => b.addEventListener("click", () => {
     const on = b.getAttribute("aria-pressed") === "true";
     b.setAttribute("aria-pressed", String(!on));
     DS.haptic("toggle", b);
-    gen();
+    gen(true);
   }));
-  card.querySelector("[data-pg-gen]").addEventListener("click", () => { DS.haptic("snap", out); gen(); });
+  card.querySelector("[data-pg-gen]").addEventListener("click", () => { DS.haptic("snap", out); gen(true); });
   card.querySelector("[data-pg-copy]").addEventListener("click", () => { kit.copyText(out.textContent); DS.toast({ text: "Token copied", tone: "ok" }); });
-  gen();
+  gen(false);
 }
 
 function wireQuickTasks(card) {
@@ -814,13 +821,18 @@ function wireQuickTasks(card) {
     listEl.innerHTML = items.map((x, i) => `<li class="qt-item${x.d ? " is-done" : ""}">
       <input type="checkbox" data-qt-chk="${i}" ${x.d ? "checked" : ""} aria-label="${esc(x.t)}">
       <span>${esc(x.t)}</span>
-      <button type="button" class="qt-del" data-qt-del="${i}" aria-label="Remove">×</button>
+      <button type="button" class="qt-del" data-qt-del="${i}" aria-label="Remove ${esc(x.t)}">×</button>
     </li>`).join("");
   };
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const v = input.value.trim();
-    if (!v) return;
+    if (!v) {
+      DS.motion.shake(input);
+      DS.haptic("warn", input);
+      input.focus();
+      return;
+    }
     items.push({ t: v, d: false });
     input.value = "";
     DS.haptic("select", form);
