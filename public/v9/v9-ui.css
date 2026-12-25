@@ -671,7 +671,7 @@ display: flex;
 .qt-item button { margin-inline-start: auto; border: 0; background: transparent; cursor: pointer; font: 800 16px/1 var(--mono); color: var(--muted); }
 
 /* ── Focus, Reduced Motion, Forced Colors & Print ───────────────────── */
-:is(.btn, .vdemo-flag, .vdemo-copy, .v9-tab, .um-arrow, .um-dot, .habit-dot, .pal-btn, .ms-track, .fold summary):focus-visible {
+:is(.btn, .vdemo-flag, .vdemo-copy, .v9-tab, .um, .um-arrow, .um-dot, .habit-dot, .pal-btn, .ms-track, .dice-stage, .qt-item button, .fold summary):focus-visible {
   outline: var(--line-3) solid var(--rust);
   outline-offset: 2px;
 }
@@ -686,7 +686,7 @@ html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag,
   transition: none !important;
 }
 @media (forced-colors: active) {
-  .btn, .badge, .vdemo-flag, .tool-big, .pal-btn, .dice-die, .breathe-orb { border: var(--line) solid CanvasText; }
+  .btn, .badge, .vdemo-flag, .tool-big, .pal-btn, .dice-die, .breathe-orb, .um-arrow, .um-cmp-line::after, .space-ruler { border: var(--line) solid CanvasText; }
   .v9-tab[aria-selected="true"], .vdemo-flag[aria-pressed="true"], .btn { background: Highlight; color: HighlightText; }
 }
 @media print {
