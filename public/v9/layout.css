@@ -32,7 +32,7 @@
 
 .stack { display: flex; flex-direction: column; gap: var(--dyn-computed-gap, var(--gap-card)); }
 .stack-tight { gap: var(--dyn-computed-gap, var(--gap-tight)); }
-.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dyn-computed-gap, var(--gap-tight)); }
 .cluster-tight { gap: var(--s2); }
 .cluster-between { justify-content: space-between; }
 .center { width: min(var(--max, var(--measure, 68ch)), 100%); margin-inline: auto; }
@@ -55,11 +55,11 @@
 .sticky { position: sticky; top: calc(var(--bar-h) + var(--top, 16px)); align-self: start; }
 
 .columns { columns: var(--cols, 2) 260px; column-gap: var(--dyn-computed-gap, var(--gap-block)); }
-.columns > * { break-inside: avoid; margin-bottom: var(--gap-card); }
+.columns > * { break-inside: avoid; margin-bottom: var(--dyn-computed-gap, var(--gap-card)); }
 @media (max-width: 620px) { .columns { columns: 1; } }
 
 .masonry { columns: var(--mcols, 3) 220px; column-gap: var(--dyn-computed-gap, var(--gap-card)); }
-.masonry > * { break-inside: avoid; margin-bottom: var(--gap-card); }
+.masonry > * { break-inside: avoid; margin-bottom: var(--dyn-computed-gap, var(--gap-card)); }
 @media (max-width: 760px) { .masonry { columns: 2 180px; } }
 @media (max-width: 480px) { .masonry { columns: 1; } }
 

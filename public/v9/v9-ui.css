@@ -3,13 +3,15 @@
    surface.css (--box-*). Every transition uses tokens.css (--dur*, --spring*, --ease*). */
 
 /* Shadow-safe container breathing room so offset sticker shadows never clip */
-.wrap, .wrap-wide { padding-inline: max(12px, var(--shadow-pad)); box-sizing: border-box; }
+.wrap, .wrap-wide { padding-inline: clamp(14px, 2.2vw, 24px); box-sizing: border-box; }
 .lrdl-box { box-sizing: border-box; max-width: 100%; }
 
 /* ── Live Variant Demo Wrapper ──────────────────────────────────────── */
 .vdemo {
   display: grid;
-  gap: var(--s3);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--gap-tight);
   padding: 0;
   border: 0;
   background: transparent;
@@ -19,13 +21,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2);
+  gap: 10px;
   padding: var(--s2);
   border-radius: var(--r3);
   background: var(--tint);
   border: var(--line) dashed var(--hairline-strong);
 }
-.vdemo-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.vdemo-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .vdemo-label {
   font: 700 10.5px/1 var(--mono);
   text-transform: uppercase;
@@ -120,12 +122,15 @@
 .lead { margin: 0 0 var(--s4); font-size: 1.05rem; color: var(--ink-soft); max-width: 58ch; }
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   scroll-margin-top: calc(16px + var(--safe-top, 0px));
   gap: var(--dyn-computed-gap, var(--gap-block));
   align-content: start;
   padding: var(--gap-section) 0;
   position: relative;
 }
+.section > * { min-width: 0; }
 .section > :is(.h2, .h3, .h4, .lead, p) { margin: 0; }
 .section > .lead { margin-top: calc(var(--s2) * -1); }
 .section + .section::before {
@@ -140,7 +145,7 @@
 
 /* ── Layout Primitives ──────────────────────────────────────────────── */
 .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dyn-computed-gap, var(--gap-tight)); }
-.stack { display: grid; gap: var(--dyn-computed-gap, var(--gap-card)); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--dyn-computed-gap, var(--gap-card)); }
 .grid {
   display: grid;
   gap: var(--dyn-computed-gap, var(--gap-card));
@@ -432,7 +437,7 @@
 .code-box[data-kind="diff"] .del { color: var(--rust); display: block; }
 
 /* ── Unified Media Component ────────────────────────────────────────── */
-.um { display: grid; gap: var(--s3); min-width: 0; }
+.um { display: grid; gap: var(--gap-tight); min-width: 0; }
 .um-stage {
   position: relative;
   overflow: hidden;
@@ -584,8 +589,8 @@ display: flex;
   gap: var(--s3);
   padding: var(--s2) var(--s3);
 }
-.tool-card { display: grid; gap: var(--s4); align-content: start; height: 100%; }
-.tool-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.tool-card { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--s4); align-content: start; height: 100%; }
+.tool-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); }
 .tool-title { margin: 0; font-family: var(--serif); font-size: 1.15rem; font-weight: 800; }
 .tool-big {
   font: 900 2rem/1 var(--mono);
@@ -694,7 +699,7 @@ display: flex;
   border-radius: var(--r3);
   background: var(--white);
 }
-.qt-list { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.qt-list { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
 .qt-item {
   display: flex;
   align-items: center;
@@ -775,7 +780,7 @@ html[data-space-debug] [data-dyn-gap]::after {
   pointer-events: none;
   box-shadow: var(--shadow-xs);
 }
-.space-ref { display: grid; gap: var(--s4); }
+.space-ref { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--s4); }
 .space-ruler {
   display: flex;
   align-items: stretch;
@@ -803,7 +808,7 @@ html[data-space-debug] [data-dyn-gap]::after {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s3);
+  gap: var(--s3) var(--s4);
   font: 700 12px/1.2 var(--mono);
   font-variant-numeric: tabular-nums;
 }
@@ -820,6 +825,8 @@ html[data-space-debug] [data-dyn-gap]::after {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
   gap: var(--dyn-computed-gap, var(--gap-card));
   padding: var(--s3);
   border: 1.5px dashed var(--hairline-strong);
