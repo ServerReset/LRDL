@@ -30,6 +30,7 @@ const ICONS = {
 
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 ICONS.more = svg("M5 12h.01M12 12h.01M19 12h.01");
+ICONS.grip = svg("M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01");
 /* section glyphs: matched on the heading text, else the first letter */
 const GLYPHS = [
   [/\b3d\b|model|mesh|cube|geometry|scene|webgl/i, svg("M12 3 4 7.5v9L12 21l8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5")],
@@ -143,6 +144,7 @@ class LrdlBar extends HTMLElement {
       <div class="bar" data-edge="bottom">
         <div class="bar-tray" data-bar-tray aria-live="polite" hidden></div>
         <nav class="bar-strip" aria-label="${escBar(label)}">
+          <button class="bar-grip" type="button" data-bar-grip aria-label="Drag to move bar" title="Drag or fling to snap bar to top, bottom, left, or right">${ICONS.grip}</button>
           <a class="bar-brand" href="${escBar(href)}" aria-label="${escBar(brand)}" title="${escBar(brand)}">
             <span class="bar-mark" aria-hidden="true">${escBar(mark)}</span>
             <span class="bar-brand-text">${escBar(brand)}</span>
@@ -158,6 +160,7 @@ class LrdlBar extends HTMLElement {
         <div class="bar-morph" hidden></div>
         <div class="bar-rainbow" aria-hidden="true"><i data-bar-rainbow></i></div>
       </div>
+      <div class="bar-drop-zone" data-bar-drop aria-hidden="true" hidden></div>
       <div class="bar-scrim" data-bar-scrim></div>
       <aside class="bar-sidebar" aria-label="${escBar(label)} menu" hidden></aside>
       <div class="bar-hold" hidden>${this._panelHtml(pid)}</div>`;
@@ -171,6 +174,8 @@ class LrdlBar extends HTMLElement {
     this._moreBtn = this.querySelector("[data-bar-more]");
     this._linksBox = this.querySelector(".bar-links");
     this._subsBox = this.querySelector(".bar-subs");
+    this._grip = this.querySelector("[data-bar-grip]");
+    this._dropZone = this.querySelector("[data-bar-drop]");
     this._hold = this.querySelector(".bar-hold");
     this._scrim = this.querySelector("[data-bar-scrim]");
     this._panel = this.querySelector(".bar-panel");
@@ -205,6 +210,110 @@ class LrdlBar extends HTMLElement {
       DS.haptic?.(6);
       this._syncSettings();
     });
+
+    /* contents: search + links */
+    this._search = this._panel.querySelector(".bar-search-input");
+    this._search.addEventListener("input", () => this._filter());
+    this._search.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); this._visibleLinks()[0]?.focus(); }
+      else if (e.key === "Enter") { const a = this._visibleLinks()[0]; if (a) { e.preventDefault(); a.click(); } }
+      else if (e.key === "Escape" && this._search.value) { e.stopPropagation(); this._search.value = ""; this._filter(); }
+    });
+    this._panel.querySelector("[data-bar-clear]").addEventListener("click", () => { this._search.value = ""; this._filter(); this._search.focus(); });
+    this._list = this._panel.querySelector("[data-bar-outline]");
+    this._list.addEventListener("keydown", (e) => {
+      const links = this._visibleLinks();
+      const i = links.indexOf(document.activeElement);
+      if (i < 0) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); links[Math.min(i + 1, links.length - 1)].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); (i === 0 ? this._search : links[i - 1]).focus(); }
+      else if (e.key === "Home") { e.preventDefault(); links[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); links[links.length - 1].focus(); }
+    });
+    this._list.addEventListener("click", (e) => {
+      if (!e.target.closest("a")) return;
+      DS.haptic?.(8);
+      if (!this._wide()) this.close(false);
+    });
+    this.querySelector("[data-bar-more]")?.addEventListener("click", (e) => { this._opener = e.currentTarget; this._toggle("contents"); });
+    this._panel.querySelector("[data-bar-top]").addEventListener("click", () => {
+      scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
+      if (!this._wide()) this.close(false);
+    });
+    this.querySelector(".bar-links").addEventListener("click", (e) => {
+      const a = e.target.closest(".bar-link");
+      if (a) { this._active = Number(a.dataset.i) || 0; (this._barLinks || []).forEach((x) => { if (x === a) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); this._moveIndicator(true); }
+      if (this._mode && !this._wide()) this.close(false);
+    });
+    /* Drag or fling from grip handle or empty strip to snap to top, bottom, left, or right */
+    this._strip.addEventListener("pointerdown", (e) => {
+      if (this._mode || e.button !== 0) return;
+      const onGrip = !!e.target.closest("[data-bar-grip]");
+      if (!onGrip && e.target.closest("a, button, input")) return;
+      const pid = e.pointerId;
+      const sx = e.clientX, sy = e.clientY;
+      let lx = sx, ly = sy, lt = performance.now(), vx = 0, vy = 0;
+      const edge = this._bar.dataset.edge || "bottom";
+      const base = (edge === "left" || edge === "right") ? "translateY(-50%) " : "translateX(-50%) ";
+      let moved = false, dragRaf = 0, lastDx = 0, lastDy = 0, targetEdge = edge;
+      const pickEdge = (x, y, fvx, fvy) => {
+        /* Strong fling overrides proximity */
+        if (Math.hypot(fvx, fvy) > 0.65) {
+          return Math.abs(fvx) > Math.abs(fvy) ? (fvx < 0 ? "left" : "right") : (fvy < 0 ? "top" : "bottom");
+        }
+        const dTop = y, dBot = innerHeight - y, dLeft = x, dRight = innerWidth - x;
+        const m = Math.min(dTop, dBot, dLeft, dRight);
+        return m === dLeft ? "left" : m === dRight ? "right" : m === dBot ? "bottom" : "top";
+      };
+      const onMove = (ev) => {
+        if (ev.pointerId !== pid) return;
+        const now = performance.now();
+        const dt = Math.max(8, now - lt);
+        vx = vx * 0.4 + ((ev.clientX - lx) / dt) * 0.6;
+        vy = vy * 0.4 + ((ev.clientY - ly) / dt) * 0.6;
+        lx = ev.clientX; ly = ev.clientY; lt = now;
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) > 8) {
+          moved = true;
+          this._bar.classList.add("is-dragging");
+          try { this._strip.setPointerCapture(pid); } catch { /* ignore */ }
+          if (this._dropZone) this._dropZone.hidden = false;
+        }
+        if (!moved) return;
+        lastDx = dx; lastDy = dy;
+        targetEdge = pickEdge(ev.clientX, ev.clientY, vx, vy);
+        if (!dragRaf) {
+          dragRaf = requestAnimationFrame(() => {
+            dragRaf = 0;
+            this._bar.style.transform = `${base}translate(${lastDx}px, ${lastDy}px)`;
+            if (this._dropZone) this._dropZone.dataset.edge = targetEdge;
+          });
+        }
+      };
+      const onUp = (ev) => {
+        if (ev.pointerId !== pid) return;
+        cancelAnimationFrame(dragRaf);
+        this._strip.removeEventListener("pointermove", onMove);
+        this._strip.removeEventListener("pointerup", onUp);
+        this._strip.removeEventListener("pointercancel", onUp);
+        try { this._strip.releasePointerCapture(pid); } catch { /* ignore */ }
+        if (this._dropZone) this._dropZone.hidden = true;
+        if (!moved) {
+          if (onGrip) this.showToast({ text: "Drag or fling this handle to move the bar to top, bottom, left, or right.", ms: 2600 });
+          return;
+        }
+        this._bar.classList.remove("is-dragging");
+        this._bar.style.transform = "";
+        const next = pickEdge(ev.clientX, ev.clientY, vx, vy);
+        this._place(next, true);
+        this._fit();
+        this.showToast({ text: `Bar snapped to ${next}`, tone: "ok", ms: 1600 });
+      };
+      this._strip.addEventListener("pointermove", onMove);
+      this._strip.addEventListener("pointerup", onUp);
+      this._strip.addEventListener("pointercancel", onUp);
+    });
+
 
     /* contents: search + links */
     this._search = this._panel.querySelector(".bar-search-input");
@@ -621,13 +730,14 @@ class LrdlBar extends HTMLElement {
     const barCS = getComputedStyle(bar);
     const borderX = (parseFloat(barCS.borderLeftWidth) || 0) + (parseFloat(barCS.borderRightWidth) || 0);
     const max = Math.max(120, innerWidth - 20 - sideL - sideR - borderX);
-    const fits = () => { const sw = strip.scrollWidth; return sw <= strip.clientWidth && sw <= max; };
+    /* Compare required strip width against target available width (not stale transitioning clientWidth) */
+    const fits = () => strip.scrollWidth <= max;
 
-    /* 1. words+icons -> icons only (keep subheadings if they fit) */
-    if (!fits()) bar.classList.add("is-icons");
-    /* 2. drop subheadings */
+    /* 1. Try full: words + icons + subsections */
     if (!fits()) bar.classList.add("is-nosubs");
-    /* 3. drop lowest-ranked non-active headings one by one, showing +more */
+    /* 2. If still tight, drop section words -> icons only */
+    if (!fits()) bar.classList.add("is-icons");
+    /* 3. Drop lowest-ranked non-active headings one by one, showing +more */
     let hiddenCount = 0;
     if (!fits() && links.length > 0) {
       if (more) more.hidden = false;
@@ -645,12 +755,12 @@ class LrdlBar extends HTMLElement {
         more.hidden = hiddenCount === 0;
       }
     }
-    /* 4. minimal bar: brand + index + settings */
+    /* 4. Minimal bar: brand + index + settings */
     if (!fits()) {
       bar.classList.add("is-compact");
       if (more) more.hidden = true;
     }
-    /* 5. very small displays: drop service name, keep icon only */
+    /* 5. Very small displays: drop service name, keep icon only */
     if (!fits() || (innerWidth <= 360 && bar.classList.contains("is-compact"))) {
       bar.classList.add("is-mid");
     }

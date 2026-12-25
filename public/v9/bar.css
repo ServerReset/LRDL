@@ -809,3 +809,52 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 @media (prefers-reduced-motion: reduce) {
   .bar-mark, .bar-btn:hover svg, .bar-brand, .bar-rainbow i, .bar-progress i { animation: none !important; transition: none !important; }
 }
+
+/* ── Visible grab handle & live snap drop-zone preview ───────────────── */
+.bar-grip {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  flex: none;
+  touch-action: none;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.bar-grip:hover { background: var(--tint); color: var(--ink); }
+.bar-grip:active, .bar.is-dragging .bar-grip { cursor: grabbing; color: var(--ink); background: var(--tint-strong); }
+.bar-grip:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+.bar-grip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.bar[data-edge="left"] .bar-grip,
+.bar[data-edge="right"] .bar-grip { width: 32px; height: 22px; transform: rotate(90deg); }
+
+.bar-drop-zone {
+  position: fixed;
+  z-index: 85;
+  pointer-events: none;
+  border-radius: var(--pill);
+  background: color-mix(in oklab, var(--rust) 22%, transparent);
+  border: 2px dashed var(--rust);
+  transition: all 0.16s var(--ease);
+}
+.bar-drop-zone[hidden] { display: none; }
+.bar-drop-zone[data-edge="top"] { top: 10px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); height: 52px; }
+.bar-drop-zone[data-edge="bottom"] { bottom: 10px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); height: 52px; }
+.bar-drop-zone[data-edge="left"] { left: 10px; top: 50%; transform: translateY(-50%); width: 56px; height: min(420px, calc(100dvh - 40px)); }
+.bar-drop-zone[data-edge="right"] { right: 10px; top: 50%; transform: translateY(-50%); width: 56px; height: min(420px, calc(100dvh - 40px)); }
+
+/* Compact desktop bar-link padding so full words + icons fit comfortably on wide screens */
+@media (min-width: 1024px) {
+  .bar-link { padding: 7px 11px 7px 7px; font-size: 13.5px; gap: 5px; }
+}
+@media (min-width: 1440px) {
+  .bar-link { padding: 8px 12px 8px 8px; font-size: 14px; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-grip, .bar-drop-zone { transition: none !important; }
+}
