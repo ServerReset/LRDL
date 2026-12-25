@@ -466,3 +466,129 @@ main .section .section-head {
     backdrop-filter: none;
   }
 }
+
+/* ── Full-width dividers & scrolling elements go BEHIND the sidebar ─── */
+.scrollprogress {
+  z-index: 45 !important; /* below .bar-sidebar so it slides cleanly behind it */
+}
+main .section {
+  position: relative;
+  border-top: 0;
+}
+main .section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 1px;
+  background: var(--hairline-strong);
+  pointer-events: none;
+  z-index: 0;
+}
+.bar-sidebar {
+  z-index: 70;
+}
+
+/* ── ALL pop-up window controls anchored to the BOTTOM + animated ───── */
+@keyframes popup-slide-up {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes popup-slide-side {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Drawer: header/close & search at BOTTOM, scrollable list fills above */
+.drawer:popover-open {
+  display: flex !important;
+  flex-direction: column-reverse;
+  animation: popup-slide-up 0.34s var(--bar-spring, var(--spring)) both;
+}
+.drawer-head {
+  position: static !important;
+  border-bottom: 0 !important;
+  border-top: 1px solid var(--hairline-strong);
+  margin-top: auto;
+  flex: none;
+}
+.drawer-search {
+  flex: none;
+  margin: var(--s3) var(--s4);
+}
+.drawer-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--s3) var(--s4);
+}
+
+/* Command palette: search row & Esc close at BOTTOM below results */
+.cmdk-dialog {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  animation: popup-slide-up 0.3s var(--bar-spring, var(--spring)) both;
+}
+.cmdk-search-row {
+  border-bottom: 0 !important;
+  border-top: 1px solid var(--hairline-strong);
+  flex: none;
+}
+.cmdk-results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Modal dialog: actions pinned cleanly at BOTTOM */
+dialog.v9-dialog[open] {
+  display: flex !important;
+  flex-direction: column;
+  animation: popup-slide-up 0.32s var(--bar-spring, var(--spring)) both;
+}
+dialog.v9-dialog .dialog-actions {
+  margin-top: auto;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--hairline);
+}
+
+/* Lightbox dialog: smooth entrance, controls pinned at bottom */
+dialog.lb-dialog[open] {
+  animation: popup-slide-up 0.32s var(--bar-spring, var(--spring)) both;
+}
+
+/* Desktop right-docked side panels slide in smoothly from the right */
+@media (min-width: 1024px) {
+  dialog.v9-dialog[open],
+  dialog.modal[open],
+  .drawer:popover-open,
+  .cmdk-overlay:not([hidden]) .cmdk-dialog {
+    animation: popup-slide-side 0.38s var(--bar-spring, var(--spring)) both;
+  }
+}
+
+/* Savebar subtle entrance */
+.savebar {
+  animation: popup-slide-up 0.32s var(--bar-spring, var(--spring)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer:popover-open,
+  .cmdk-dialog,
+  dialog.v9-dialog[open],
+  dialog.lb-dialog[open],
+  .savebar {
+    animation: none !important;
+  }
+}
+html[data-motion="off"] .drawer:popover-open,
+html[data-motion="off"] .cmdk-dialog,
+html[data-motion="off"] dialog.v9-dialog[open],
+html[data-motion="off"] dialog.lb-dialog[open],
+html[data-motion="off"] .savebar {
+  animation: none !important;
+}

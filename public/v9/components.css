@@ -496,7 +496,7 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .empty h3, .empty b { color: var(--ink); font-size: 18px; margin: 0; }
 .empty p { margin: 0; max-width: 44ch; }
 
-.savebar { position: sticky; bottom: calc(12px + var(--bar-bottom, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); background: var(--ink); color: var(--paper); border-radius: var(--pill); padding: 10px 12px 10px 20px; box-shadow: var(--shadow-s); }
+.savebar { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s4); background: var(--ink); color: var(--paper); border-radius: var(--r4); padding: 12px 16px; box-shadow: var(--shadow-s); }
 .savebar .btn { background: var(--sun); color: var(--on-bright); border-color: var(--sun); }
 .savebar .btn.ghost { background: transparent; color: var(--paper); border-color: var(--paper); }
 .savebar .btn.ghost:hover { background: var(--paper); color: var(--ink); }

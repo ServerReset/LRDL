@@ -266,7 +266,6 @@ body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(var(--bar-h, 56px) + 1
   .bar { transition: left 0.42s var(--ease-out-expo), max-width 0.42s var(--ease-out-expo), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
   body.bar-side-open .bar { left: calc(50% + var(--sidebar-w) / 2); max-width: calc(100vw - var(--sidebar-w) - 20px); }
   body.bar-side-open #v9-toasts { left: calc(50% + var(--sidebar-w) / 2) !important; }
-  body.bar-side-open .bleed { width: 100%; margin-inline: 0; }
 }
 
 /* the strip condenses: brand text and then links go; the contents pane carries the full list */
@@ -689,8 +688,6 @@ body.side-r-open { --side-r: var(--sidebar-w); }
     max-width: calc(100vw - var(--side-l) - var(--side-r) - 20px);
   }
   #v9-toasts { left: calc(50% + (var(--side-l) - var(--side-r)) / 2) !important; }
-  body.bar-side-open .bleed,
-  body.side-r-open .bleed { width: 100%; margin-inline: 0; }
   body.has-bar[data-bar-edge="left"] { padding-inline-start: calc(var(--side-l) + var(--bar-w, 68px) + 24px + var(--safe-left, 0px)); }
   body.has-bar[data-bar-edge="right"] { padding-inline-end: calc(var(--side-r) + var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); }
   .bar[data-edge="left"] { left: calc(var(--side-l) + 12px + var(--safe-left, 0px)); right: auto; }
