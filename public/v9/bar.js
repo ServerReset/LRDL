@@ -282,22 +282,44 @@ class LrdlBar extends HTMLElement {
       else if (e.key === "Home") { e.preventDefault(); links[0].focus(); }
       else if (e.key === "End") { e.preventDefault(); links[links.length - 1].focus(); }
     });
+    const jumpTo = (a) => {
+      const href = a.getAttribute("href") || "";
+      if (!href.startsWith("#")) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      const idx = Number(a.dataset.i);
+      const hasIdx = Number.isFinite(idx) && a.dataset.i !== undefined;
+      if (hasIdx) {
+        this._active = idx;
+        this._navLock = { idx, until: performance.now() + 950 };
+        clearTimeout(this._navLockTimer);
+        this._navLockTimer = setTimeout(() => { this._navLock = null; this._updateActive(); }, 980);
+        (this._barLinks || []).forEach((x) => { if (Number(x.dataset.i) === idx) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+        (this._listLinks || []).forEach((x) => { if (Number(x.dataset.i) === idx) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
+        this._subsDone = true;
+        this._renderSubs();
+        this._moveIndicator(true);
+      }
+      const edge = this._bar?.dataset.edge || "bottom";
+      const topClear = edge === "top" ? Math.ceil((this._bar?.offsetHeight || 56) + 28) : 24;
+      const y = Math.max(0, Math.round(target.getBoundingClientRect().top + scrollY - topClear));
+      scrollTo({ top: y, behavior: DS.reduced() ? "auto" : "smooth" });
+      if (href !== location.hash) history.replaceState?.(null, "", href);
+    };
     this._list.addEventListener("click", (e) => {
-      if (!e.target.closest("a")) return;
+      const a = e.target.closest("a");
+      if (!a) return;
+      e.preventDefault();
       DS.haptic?.(8);
+      jumpTo(a);
       if (!this._wide()) this.close(false);
     });
     this.querySelector(".bar-links").addEventListener("click", (e) => {
       const a = e.target.closest(".bar-link");
       if (a) {
-        const idx = Number(a.dataset.i) || 0;
-        this._active = idx;
-        this._navLock = { idx, until: performance.now() + 900 };
-        clearTimeout(this._navLockTimer);
-        this._navLockTimer = setTimeout(() => { this._navLock = null; this._updateActive(); }, 920);
-        (this._barLinks || []).forEach((x) => { if (x === a) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
-        (this._listLinks || []).forEach((x) => { if (Number(x.dataset.i) === idx) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
-        this._moveIndicator(true);
+        e.preventDefault();
+        DS.haptic?.("select", a);
+        jumpTo(a);
       }
       if (this._mode && !this._wide()) this.close(false);
     });
@@ -717,10 +739,16 @@ class LrdlBar extends HTMLElement {
     this._navLock = null;
     const targets = this._targets || [];
     let active = 0;
-    const line = 120;
-    for (let i = 0; i < targets.length; i++) {
-      const t = targets[i];
-      if (t && t.getBoundingClientRect().top <= line) active = i;
+    const edge = this._bar?.dataset.edge || "bottom";
+    const line = edge === "top" ? Math.ceil((this._bar?.offsetHeight || 56) + 64) : 148;
+    const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    if (atBottom && targets.length) {
+      active = targets.length - 1;
+    } else {
+      for (let i = 0; i < targets.length; i++) {
+        const t = targets[i];
+        if (t && t.getBoundingClientRect().top <= line) active = i;
+      }
     }
     if (active === this._active && this._subsDone) return;
     this._active = active;

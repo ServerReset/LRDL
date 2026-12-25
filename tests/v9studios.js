@@ -111,7 +111,7 @@ const P = (name, ok, detail) => {
     return getComputedStyle(el).getPropertyValue('--cut').trim() === '72%';
   })()`));
 
-  /* 5. Data, JSON, Hex & Archive Viewers */
+  /* 5. Data, JSON, Hex & Archive Viewers (inside unified data-viewer hub) */
   const sheet = await ev(`(() => {
     const el = document.querySelector('[data-dv-sheet]');
     return { exists: !!el, hasCalc: el?.innerText.includes('540') || false };
@@ -119,27 +119,39 @@ const P = (name, ok, detail) => {
   P("spreadsheet mounted and evaluated =B1*C1 formula (120*4.5=540)", sheet.exists && sheet.hasCalc, sheet);
 
   P("json-viewer mounted with tree", await ev(`(() => {
+    document.querySelector('[data-hub-tab="json"]')?.click();
     const el = document.querySelector('[data-dv-json]');
     return !!el && el.innerText.includes('Paperback');
   })()`));
 
   P("hex-viewer mounted with hex bytes", await ev(`(() => {
+    document.querySelector('[data-hub-tab="hex"]')?.click();
     const el = document.querySelector('[data-dv-hex]');
     return !!el && el.innerText.includes('00000000');
   })()`));
 
   P("archive-viewer mounted with demo zip tree", await ev(`(() => {
+    document.querySelector('[data-hub-tab="archive"]')?.click();
     const el = document.querySelector('[data-dv-arc]');
     return !!el && el.innerText.includes('lrdl');
   })()`));
 
-  /* 6. Dev, Diagram, GeoJSON & Font Studios */
+  /* 6. Dev, Diagram, GeoJSON & Font Studios (inside unified dev-studio hub) */
   P("code-studio mounted with sandboxed preview iframe", await ev(`!!document.querySelector('[data-code-studio] iframe')`));
-  P("diagram-viewer mounted with SVG nodes", await ev(`document.querySelectorAll('[data-diagram-viewer] svg g, [data-diagram-viewer] svg rect').length >= 3`));
-  P("geojson-map mounted with SVG map", await ev(`!!document.querySelector('[data-geojson-map] svg')`));
-  P("font-studio mounted", await ev(`!!document.querySelector('[data-font-studio]')`));
+  P("diagram-viewer mounted with SVG nodes", await ev(`(() => {
+    document.querySelector('[data-hub-tab="diagram"]')?.click();
+    return document.querySelectorAll('[data-diagram-viewer] svg g, [data-diagram-viewer] svg rect').length >= 3;
+  })()`));
+  P("geojson-map mounted with SVG map", await ev(`(() => {
+    document.querySelector('[data-hub-tab="map"]')?.click();
+    return !!document.querySelector('[data-geojson-map] svg');
+  })()`));
+  P("font-studio mounted", await ev(`(() => {
+    document.querySelector('[data-hub-tab="font"]')?.click();
+    return !!document.querySelector('[data-font-studio]');
+  })()`));
 
-  /* 7. Workbench, Palette Studio, Motion Studio & Command Palette */
+  /* 7. Workbench, Palette Studio, Motion Studio & Command Palette (inside unified design-lab hub) */
   const wb = await ev(`(() => {
     const el = document.querySelector('[data-file-workbench]');
     const btn = el?.querySelector('[data-wb-sample]');
@@ -148,8 +160,14 @@ const P = (name, ok, detail) => {
   })()`);
   await sleep(500);
   P("file-workbench mounted and launches sample", wb.exists && wb.clicked, wb);
-  P("palette-studio mounted with 10 palettes", await ev(`document.querySelectorAll('[data-palette-studio] [data-palette]').length >= 10`));
-  P("motion-studio mounted", await ev(`!!document.querySelector('[data-motion-studio]')`));
+  P("palette-studio mounted with 10 palettes", await ev(`(() => {
+    document.querySelector('[data-hub-tab="palette"]')?.click();
+    return document.querySelectorAll('[data-palette-studio] [data-palette]').length >= 10;
+  })()`));
+  P("motion-studio mounted", await ev(`(() => {
+    document.querySelector('[data-hub-tab="motion"]')?.click();
+    return !!document.querySelector('[data-motion-studio]');
+  })()`));
   P("command-palette mounted", await ev(`!!document.querySelector('[data-cmdk-open]')`));
 
   /* 8. Curved rainbow progress updates on scroll + no horizontal overflow */

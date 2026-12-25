@@ -1554,7 +1554,8 @@ function renderMediaBlock(o = {}) {
       + `<button class="um-btn" type="button" data-um-next aria-label="Next media">›</button>`
       + `</div>`
     : "";
-  return `<section class="${clsx(o, "um-media")}" data-um-media data-um-total="${items.length}"${solo ? " data-um-solo" : ""} aria-label="${esc(title)}" tabindex="0">`
+  const showControls = Object.hasOwn(o, "controls") && String(o.controls).toLowerCase() !== "false";
+  return `<section class="${clsx(o, "um-media")}" data-um-media data-um-total="${items.length}"${solo ? " data-um-solo" : ""}${showControls ? " data-um-controls" : ""} aria-label="${esc(title)}" tabindex="0">`
     + `<div class="um-stage">${pages}${edgeArrows}</div>`
     + controls
     + `</section>`;

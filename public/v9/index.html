@@ -143,56 +143,47 @@ media title="Media Reel" items="demo:image|Editorial Print,demo:video|Motion Str
 
 <section id="data" class="section" data-nav="Data">
 <div class="wrap">
-<h2 class="h2">Data, JSON, Hex &amp; Archive Viewers</h2>
-<h3 class="h3" id="dt-sheet">Spreadsheet &amp; JSON Explorer</h3>
+<h2 class="h2">Data &amp; Files</h2>
+<p class="lead">Spreadsheet, JSON explorer, hex/binary inspector, and ZIP archive viewer — unified in one line.</p>
 <script type="text/ldl">
-spreadsheet title="Print Run Budget" csv="Item,Qty,Unit,Total\nCream Paper,120,4.5,=B1*C1\nSoy Ink,40,18,=B2*C2\nThread Binding,60,9,=B3*C3"
-json-viewer title="LRDL Manifest" data='{"name":"LRDL","version":9,"codename":"Paperback","zeroCDN":true,"palettes":10,"viewers":["model3d","pdf-viewer","audio-studio","spreadsheet","hex-viewer","archive-viewer"]}'
-</script>
-<h3 class="h3" id="dt-bin">Hex / Binary &amp; ZIP Archive Inspector</h3>
-<script type="text/ldl">
-hex-viewer title="Binary Payload Inspector" text="LRDL v9 Paperback — click any byte to inspect uint8, uint16, uint32 & binary!"
-archive-viewer demo="lrdl" title="LRDL v9 Release Bundle (.zip)"
+data-viewer title="Data & Files" version="sheet"
 </script>
 </div>
 </section>
 
-<section id="dev" class="section" data-nav="Dev &amp; Geo">
+<section id="dev" class="section" data-nav="Studios">
 <div class="wrap">
-<h2 class="h2">Code, Diagram, GeoJSON Map &amp; Font Studios</h2>
-<h3 class="h3" id="dv-code">Live Code Studio &amp; Flowchart</h3>
+<h2 class="h2">Code &amp; Design Studios</h2>
+<p class="lead">Live HTML playground, pipeline diagram, GeoJSON map, and typography studio — one tabbed surface.</p>
 <script type="text/ldl">
-code-studio title="HTML Playground" lang="html" run="true" code="<style>body{font-family:system-ui;padding:24px;display:grid;place-items:center}button{padding:12px 24px;border-radius:99px;border:2px solid #111;background:#ffc83d;font-weight:800;font-size:15px;cursor:pointer}</style><button onclick=this.textContent=String.fromCharCode(67,108,105,99,107,101,100,33)>Run interactive preview</button>"
-diagram-viewer title="LRDL Pipeline" edges="LDL Text->Parser,Parser->AST,AST->411 Blocks,411 Blocks->HTML,HTML->Runtime Wirers,Runtime Wirers->Floating Bar"
-</script>
-<h3 class="h3" id="dv-geo">GeoJSON Map &amp; Font Studio</h3>
-<script type="text/ldl">
-geojson-map title="Global Edge Nodes" points="San Francisco|37.77|-122.42,New York|40.71|-74.01,London|51.51|-0.13,Tokyo|35.68|139.65,Sydney|-33.87|151.21"
-font-studio title="Typography Playground — Drop any .woff2 / .ttf / .otf" sample="Sphinx of black quartz, judge my vow."
+dev-studio title="Code & Design Studios" version="code"
 </script>
 </div>
 </section>
 
-<section id="workbench" class="section" data-nav="Workbench">
+<section id="workbench" class="section" data-nav="Labs">
 <div class="wrap">
-<h2 class="h2">Universal File Workbench &amp; Design Labs</h2>
-<h3 class="h3" id="wb-uni">Drop Any File</h3>
+<h2 class="h2">Workbench &amp; Labs</h2>
+<p class="lead">Drop any file, inspect live WCAG contrast across all 10 palettes, tune springs, or press Ctrl+K.</p>
 <script type="text/ldl">
-file-workbench title="Universal File Workbench — Drop any file or launch a sample"
-</script>
-<h3 class="h3" id="wb-labs">Palette Contrast, Motion Lab &amp; Command Palette</h3>
-<script type="text/ldl">
-palette-studio title="10-Palette Contrast Studio (Live WCAG Ratios)"
-motion-studio title="Spring & Easing Lab"
-command-palette shortcut="k"
+design-lab title="Workbench & Labs" version="workbench"
 </script>
 </div>
 </section>
 
 <section id="playground" class="section" data-nav="Play">
 <div class="wrap">
-<h2 class="h2">Fun &amp; Useful Tools</h2>
-<p class="lead">Twelve one-line interactive components built strictly on the shared haptics, spring motion, dynamic spacing, and token engines.</p>
+<h2 class="h2">Interactive Tools</h2>
+<p class="lead">Twelve one-line components built on the shared haptics, spring motion, dynamic spacing, and modifier engines.</p>
+<div class="hub-bar play-filter-bar" data-play-filter>
+  <div class="hub-tabs" role="tablist" aria-label="Filter tools">
+    <button type="button" class="hub-tab" role="tab" data-pf="all" aria-selected="true">All</button>
+    <button type="button" class="hub-tab" role="tab" data-pf="focus" aria-selected="false">Focus</button>
+    <button type="button" class="hub-tab" role="tab" data-pf="fun" aria-selected="false">Fun</button>
+    <button type="button" class="hub-tab" role="tab" data-pf="utils" aria-selected="false">Utils</button>
+  </div>
+  <span class="hub-kicker" data-pf-count>13 tools</span>
+</div>
 <div class="play-grid">
 <script type="text/ldl">
 pomodoro label="Focus Timer" work="25" break="5" badge="Focus" tone="rust" tooltip="Start a sprint with haptic completion"

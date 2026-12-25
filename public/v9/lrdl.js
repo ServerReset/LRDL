@@ -10,6 +10,7 @@ import "./blocks-data.js";
 import "./blocks-dev.js";
 import "./blocks-workbench.js";
 import "./blocks-play.js";
+import "./blocks-hub.js";
 import "./bar.js";
 
 DS.ready(() => {

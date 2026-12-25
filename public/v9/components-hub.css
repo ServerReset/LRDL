@@ -1,0 +1,156 @@
+/* LRDL v9 — Unified Hub Switcher (Data Viewer, Dev Studio, Design Lab).
+   100% token-driven, zero hardcoded colors/curves, zero horizontal overflow. */
+
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  padding: var(--s2) var(--s3);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r4);
+  background: var(--white);
+  box-shadow: var(--shadow-s);
+}
+
+.hub-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.hub-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 7px 14px;
+  border: var(--line) solid transparent;
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--ink);
+  font: 700 0.86rem/1.15 var(--sans);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.hub-tab:hover { background: var(--tint); }
+.hub-tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+.hub-tab:active { transform: scale(var(--press)); }
+
+.hub-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.hub-kicker {
+  font: 700 0.72rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: var(--pill);
+  background: var(--tint);
+}
+
+.hub-stage {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hub-pane {
+  min-width: 0;
+  max-width: 100%;
+  animation: hub-pane-in var(--dur) var(--ease-out-expo);
+}
+.hub-pane[hidden] { display: none; }
+
+/* Remove excessive stacked double-margins inside hub panes */
+.hub-pane > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  max-width: 100%;
+}
+
+@keyframes hub-pane-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Overflow containment for all redesigned sections below #media */
+#data, #dev, #workbench, #playground {
+  overflow-x: clip;
+}
+#data .wrap, #dev .wrap, #workbench .wrap, #playground .wrap {
+  min-width: 0;
+}
+
+/* Equal-height balanced filterable Tool Deck for #playground */
+.play-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s5);
+}
+
+.play-grid {
+  align-items: stretch !important;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.play-grid > .lrdl-mod {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.play-grid > .lrdl-mod > .play-card,
+.play-grid > .play-card {
+  height: 100%;
+  box-shadow: var(--shadow-s);
+}
+
+.play-card[hidden],
+.lrdl-mod[hidden] {
+  display: none !important;
+}
+
+.play-card > .play-row-between:last-child,
+.play-card > .play-meta:last-child,
+.play-card > .dice-history:last-child {
+  margin-top: auto;
+}
+
+@media (max-width: 719px) {
+  .hub-bar { padding: var(--s2); }
+  .hub-tab { padding: 6px 11px; font-size: 0.8rem; }
+  .hub-meta { margin-inline-start: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-pane { animation: none !important; }
+  .hub-tab { transition: none !important; }
+}
+html[data-motion="off"] .hub-pane { animation: none !important; }
+html[data-motion="off"] .hub-tab { transition: none !important; }

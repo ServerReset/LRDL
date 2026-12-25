@@ -780,3 +780,50 @@ html[data-motion="off"] .um-dot { animation: none !important; transition: none !
   .um-btn, .um-dot { border: 1px solid CanvasText; }
   .um-dot.is-active { background: Highlight; border-color: Highlight; forced-color-adjust: none; }
 }
+
+/* Clean fit-to-frame default for unified media (add controls attribute to show full studio toolbars) */
+.um-media:not([data-um-controls]) .ms-image > .ms-head,
+.um-media:not([data-um-controls]) .ms-image .ms-panel,
+.um-media:not([data-um-controls]) .ms-image .ms-toolbar,
+.um-media:not([data-um-controls]) .ms-image .ms-zoom-chip,
+.um-media:not([data-um-controls]) .ms-svg > .ms-head,
+.um-media:not([data-um-controls]) .ms-svg .ms-panel,
+.um-media:not([data-um-controls]) .ms-svg .ms-toolbar {
+  display: none;
+}
+.um-media:not([data-um-controls]) .ms-image > .ms-split,
+.um-media:not([data-um-controls]) .ms-svg > .ms-split {
+  display: block;
+  padding: 0;
+  gap: 0;
+}
+.um-media:not([data-um-controls]) .ms-card.ms-image,
+.um-media:not([data-um-controls]) .ms-card.ms-svg {
+  border-radius: var(--r4);
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.um-media:not([data-um-controls]) .ms-stage {
+  border: 0;
+  border-radius: var(--r4);
+}
+.um-media:not([data-um-controls]) .ms-stage img,
+.um-media:not([data-um-controls]) .ms-stage canvas,
+.um-media:not([data-um-controls]) .um-plain-fig img {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+}
+.um-media[data-um-controls] .ms-card {
+  display: flex;
+  flex-direction: column;
+}
+.um-media[data-um-controls] .ms-head {
+  order: 2;
+  border-top: var(--line) solid var(--hairline);
+  border-bottom: 0;
+}
