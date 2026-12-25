@@ -154,3 +154,12 @@
 }
 html[data-motion="off"] .hub-pane { animation: none !important; }
 html[data-motion="off"] .hub-tab { transition: none !important; }
+
+.hub-tab:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .hub-tab:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .hub-tab[aria-selected="true"] { border-color: Highlight; background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}

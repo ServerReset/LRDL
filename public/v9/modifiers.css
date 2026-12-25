@@ -102,3 +102,11 @@ html:not([data-motion="off"]) .lrdl-mod[data-lrdl-motion="float"] {
 @media (prefers-reduced-motion: reduce) {
   .lrdl-mod[data-lrdl-motion="float"] { animation: none !important; }
 }
+.lrdl-mod-btn:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .lrdl-mod-btn:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .lrdl-mod-badge { border: 1px solid CanvasText; }
+}

@@ -543,3 +543,20 @@
 html[data-motion="off"] :is(.play-card, .play-btn, .play-chip, .play-meter > i, .pomo-ring, .habit-dot, .mood-btn, .ratio-frame, .scratch-canvas) {
   transition: none !important;
 }
+
+:is(.play-btn, .play-chip, .habit-dot, .mood-btn, .play-input, .play-range, .qt-del):focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  :is(.play-btn, .play-chip, .habit-dot, .mood-btn, .play-input, .play-range, .qt-del):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  :is(.play-btn, .play-chip, .habit-dot, .mood-btn)[aria-pressed="true"] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
