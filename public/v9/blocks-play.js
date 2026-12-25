@@ -360,6 +360,20 @@ function wireScratch(card) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   let drawing = false, revealed = false, lastTick = 0;
 
+  const resolveColor = (name, fallback) => {
+    const raw = DS.token(name, fallback);
+    try {
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:fixed;opacity:0;pointer-events:none;color:" + raw;
+      document.body.appendChild(probe);
+      const out = getComputedStyle(probe).color;
+      probe.remove();
+      return out || fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
   const paintFoil = () => {
     const r = box.getBoundingClientRect();
     const w = Math.max(200, Math.round(r.width));
@@ -367,16 +381,16 @@ function wireScratch(card) {
     canvas.width = w;
     canvas.height = h;
     ctx.globalCompositeOperation = "source-over";
-    const c1 = DS.token("--ink", "#15130f");
-    const c2 = DS.token("--rust", "#e2552b");
-    const c3 = DS.token("--sun", "#ffc83d");
+    const c1 = resolveColor("--ink", "#15130f");
+    const c2 = resolveColor("--rust", "#e2552b");
+    const c3 = resolveColor("--sun", "#ffc83d");
     const grad = ctx.createLinearGradient(0, 0, w, h);
     grad.addColorStop(0, c1);
     grad.addColorStop(0.55, c2);
     grad.addColorStop(1, c3);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = DS.token("--paper", "#fbf6ec");
+    ctx.fillStyle = resolveColor("--paper", "#fbf6ec");
     ctx.font = `700 13px ${DS.token("--sans", "sans-serif")}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -429,6 +443,9 @@ function wireScratch(card) {
   card.querySelector("[data-scr-reveal]").addEventListener("click", revealAll);
   card.querySelector("[data-scr-reset]").addEventListener("click", () => { paintFoil(); DS.motion.pop(box); DS.haptic("tap", box); });
   requestAnimationFrame(paintFoil);
+  new MutationObserver(() => {
+    if (!revealed && pctEl.textContent === "0%") requestAnimationFrame(paintFoil);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
 }
 
 function wireDice(card) {
