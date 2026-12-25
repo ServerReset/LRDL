@@ -217,6 +217,9 @@ class LrdlBar extends HTMLElement {
     this._scrim = this.querySelector("[data-bar-scrim]");
     this._panel = this.querySelector(".bar-panel");
     this._customPane = this._panel.querySelector('[data-pane="custom"]');
+    this._searchDock = this._panel.querySelector("[data-bar-search-dock]");
+    this._tabsBox = this._panel.querySelector(".bar-tabs");
+    this._actionsBox = this._panel.querySelector("[data-bar-actions]");
     this._contentsBtn = this.querySelector("[data-bar-contents]");
     this._moreCount = this._contentsBtn?.querySelector("[data-bar-more-n]");
     this._settingsBtn = this.querySelector("[data-bar-settings]");
@@ -472,24 +475,12 @@ class LrdlBar extends HTMLElement {
       `<button class="bar-chip bar-sw" type="button" data-chip="${v}" data-palette="${v}" aria-pressed="false"><span class="bar-sw-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${l}</span></button>`).join("");
     return `
       <div class="bar-panel" id="${pid}" role="region" aria-label="Menu" tabindex="-1">
-        <div class="bar-panel-head">
-          <div class="bar-tabs" role="tablist" aria-label="Menu section">
-            <button class="bar-tab" type="button" role="tab" id="${pid}-tab-contents" aria-label="Contents" data-pane-tab="contents" aria-selected="true" aria-controls="${pid}-pane-contents">${ICONS.list}<span>Contents</span></button>
-            <button class="bar-tab" type="button" role="tab" id="${pid}-tab-settings" aria-label="Settings" data-pane-tab="settings" aria-selected="false" tabindex="-1" aria-controls="${pid}-pane-settings">${ICONS.gear}<span>Settings</span></button>
-          </div>
-          <button class="bar-close" type="button" data-bar-close aria-label="Close menu">${ICONS.close}</button>
-        </div>
         <div class="bar-panes">
           <div class="bar-pane" data-pane="contents" role="tabpanel" id="${pid}-pane-contents" aria-labelledby="${pid}-tab-contents">
             <div class="bar-read" aria-live="off">
               <div class="bar-read-row"><b data-read-total>–</b><span data-read-left></span><span class="bar-read-pct" data-read-pct>0%</span></div>
               <div class="bar-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
             </div>
-            <label class="bar-search">${ICONS.search}<span class="sr-only">Filter sections</span>
-              <input class="bar-search-input" type="search" placeholder="Filter sections" autocomplete="off" enterkeyhint="go">
-              <span class="bar-count" data-bar-count aria-live="polite"></span>
-              <button class="bar-clear" type="button" data-bar-clear aria-label="Clear filter" hidden>${ICONS.close}</button>
-            </label>
             <ul class="bar-list" data-bar-outline></ul>
             <p class="bar-empty" data-bar-empty hidden></p>
             <div class="bar-foot"><span class="bar-here" data-bar-here></span><button class="bar-top" type="button" data-bar-top>${ICONS.up}<span>Top</span></button></div>
@@ -519,11 +510,28 @@ class LrdlBar extends HTMLElement {
               ${this._group("Haptics", "haptics", c("haptics", [["on", "On"], ["off", "Off"]]))}
               <div class="bar-set-foot">
                 <button class="bar-reset" type="button" data-bar-reset>Reset everything</button>
-                <p class="bar-note">Remembered in this browser. Under 720px this menu grows out of the bar; on a wide screen it sits on the left and moves the page over.</p>
+                <p class="bar-note">Remembered in this browser. Under 720px this menu grows out of the bar; on a wide screen it pulls over to the left and moves the page over.</p>
               </div>
             </div>
           </div>
           <div class="bar-pane bar-pane-custom" data-pane="custom" role="region" aria-label="Panel" hidden></div>
+        </div>
+        <div class="bar-panel-dock" data-bar-dock>
+          <div class="bar-search-dock" data-bar-search-dock>
+            <label class="bar-search">${ICONS.search}<span class="sr-only">Filter sections</span>
+              <input class="bar-search-input" type="search" placeholder="Filter sections" autocomplete="off" enterkeyhint="go">
+              <span class="bar-count" data-bar-count aria-live="polite"></span>
+              <button class="bar-clear" type="button" data-bar-clear aria-label="Clear filter" hidden>${ICONS.close}</button>
+            </label>
+          </div>
+          <div class="bar-panel-head">
+            <div class="bar-tabs" role="tablist" aria-label="Menu section">
+              <button class="bar-tab" type="button" role="tab" id="${pid}-tab-contents" aria-label="Contents" data-pane-tab="contents" aria-selected="true" aria-controls="${pid}-pane-contents">${ICONS.list}<span>Contents</span></button>
+              <button class="bar-tab" type="button" role="tab" id="${pid}-tab-settings" aria-label="Settings" data-pane-tab="settings" aria-selected="false" tabindex="-1" aria-controls="${pid}-pane-settings">${ICONS.gear}<span>Settings</span></button>
+            </div>
+            <div class="bar-panel-actions" data-bar-actions hidden></div>
+            <button class="bar-close" type="button" data-bar-close aria-label="Close menu">${ICONS.close}</button>
+          </div>
         </div>
       </div>`;
   }
@@ -1033,6 +1041,10 @@ class LrdlBar extends HTMLElement {
       t.tabIndex = on || (mode === "custom" && t.dataset.paneTab === "contents") ? 0 : -1;
     });
     this._panel.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== mode; });
+    if (this._searchDock) this._searchDock.hidden = mode !== "contents";
+    const hasActions = mode === "custom" && Boolean(this._actionsBox && this._actionsBox.childNodes.length);
+    if (this._tabsBox) this._tabsBox.hidden = hasActions;
+    if (this._actionsBox) this._actionsBox.hidden = !hasActions;
     this._contentsBtn.setAttribute("aria-expanded", String(mode === "contents"));
     this._settingsBtn.setAttribute("aria-expanded", String(mode === "settings"));
     this._panel.setAttribute(
@@ -1293,13 +1305,15 @@ class LrdlBar extends HTMLElement {
     this._custom = null;
     try { onClose?.(); } catch { /* ignore */ }
     if (this._customPane) this._customPane.innerHTML = "";
+    if (this._actionsBox) { this._actionsBox.innerHTML = ""; this._actionsBox.hidden = true; }
+    if (this._tabsBox) this._tabsBox.hidden = false;
   }
 
   isCustomOpen(id) {
     return this._mode === "custom" && (!id || this._custom?.id === String(id));
   }
 
-  openCustomPanel({ id, title, content, opener, onClose } = {}) {
+  openCustomPanel({ id, title, content, actions, opener, onClose } = {}) {
     if (!this._customPane) return false;
     const cid = id ? String(id) : "custom";
     if (this.isCustomOpen(cid)) { this.close(); return false; }
@@ -1309,6 +1323,12 @@ class LrdlBar extends HTMLElement {
     this._customPane.setAttribute("aria-label", this._custom.title);
     if (content instanceof Node) this._customPane.appendChild(content);
     else if (content != null) this._customPane.innerHTML = String(content);
+    if (this._actionsBox) {
+      this._actionsBox.innerHTML = "";
+      if (actions instanceof Node) this._actionsBox.appendChild(actions);
+      else if (Array.isArray(actions)) actions.forEach((n) => { if (n instanceof Node) this._actionsBox.appendChild(n); });
+      else if (actions != null) this._actionsBox.innerHTML = String(actions);
+    }
     this._opener = opener || document.activeElement || null;
     if (this._mode === "custom") {
       this._setPane("custom");

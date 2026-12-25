@@ -94,7 +94,7 @@
 }
 .bar.is-expanded .bar-strip { display: none; }
 .bar.is-expanded .bar-morph { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.bar.is-expanded .bar-panel { display: flex; flex-direction: column-reverse; min-height: 0; flex: 1; }
+.bar.is-expanded .bar-panel { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 
 .bar-scrim {
   position: fixed; inset: 0; z-index: 55;
@@ -105,12 +105,32 @@
 .bar-scrim.is-open { opacity: 1; visibility: visible; }
 
 /* the panel (one element, two homes) */
-.bar-panel { outline: none; min-height: 0; display: flex; flex-direction: column; }
+.bar-panel { outline: none; min-height: 0; display: flex; flex-direction: column; height: 100%; }
+.bar-panel-dock {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  border-top: 1px solid var(--hairline-strong, var(--hairline));
+  background: var(--glass-strong, var(--paper));
+}
+.bar-search-dock {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+.bar-search-dock[hidden] { display: none; }
+.bar-search-dock .bar-search { margin: 0; }
 .bar-panel-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
-  padding: 10px 10px 8px; flex: none;
+  padding: 8px 10px; flex: none;
 }
+.bar-panel-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  flex: 1; min-width: 0;
+}
+.bar-panel-actions[hidden] { display: none; }
 .bar-tabs { display: inline-flex; gap: 2px; padding: 3px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--tint); }
+.bar-tabs[hidden] { display: none; }
 .bar-tab {
   display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 0; border-radius: var(--pill);
   background: transparent; color: var(--ink); font: 700 13.5px var(--sans); cursor: pointer;
@@ -122,14 +142,14 @@
 .bar-tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
 .bar-close {
   display: grid; place-items: center; border: 0; background: transparent; color: var(--ink);
-  width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+  width: 36px; height: 36px; border-radius: 50%; cursor: pointer; flex: none;
   transition: background 0.2s var(--ease), transform 0.35s var(--spring);
 }
 .bar-close:hover { background: var(--tint-strong); transform: rotate(90deg); }
-.bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 4px 12px 14px; scrollbar-width: thin; }
+.bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 8px 12px 12px; scrollbar-width: thin; }
 .bar-pane { animation: tab-in 0.3s var(--ease-out-expo); }
 .bar-pane[hidden] { display: none; }
-/* custom panel pane (dialogs / lightbox hosted inside lrdl-bar) */
+/* custom panel pane (dialogs / lightbox / popovers / menus hosted inside lrdl-bar) */
 .bar-pane-custom { display: grid; gap: 12px; padding: 6px 4px 2px; }
 .bar-pane-custom .bar-custom-body { display: grid; gap: 12px; }
 .bar-pane-custom .dialog-actions,
@@ -511,7 +531,7 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
 
 /* Mobile morph panel: thumb-reachable tabs & close button at the BOTTOM */
 .bar-morph .bar-panel {
-  flex-direction: column-reverse;
+  flex-direction: column;
 }
 .bar-morph .bar-panel-head {
   border-bottom: 0;
@@ -944,15 +964,15 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
   .bar-contents-btn.has-count { min-width: 40px; padding-inline: 12px; }
 }
 
-/* Move panel tab buttons & close button to the BOTTOM on BOTH mobile and desktop sidebar */
+/* .bar-panel DOM order is already top content box -> bottom attached dock */
 .bar-panel {
-  flex-direction: column-reverse;
+  flex-direction: column;
 }
 .bar-panel-head {
   border-bottom: 0;
-  border-top: 1px solid var(--hairline);
-  padding-top: 10px;
-  padding-bottom: 12px;
+  border-top: 0;
+  padding-top: 8px;
+  padding-bottom: 10px;
 }
 /* Inside Contents pane: search & Top button at bottom above the tabs */
 .bar-pane[data-pane="contents"]:not([hidden]) {

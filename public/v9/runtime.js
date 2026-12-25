@@ -788,6 +788,65 @@ function wireDialogs(root) {
       else document.querySelector("lrdl-bar")?.close?.();
     });
   });
+
+  /* Route all [popovertarget] drawers/menus/tours/popconfirms/splitbtns into lrdl-bar */
+  if (!root.__lrdlPopRoute) {
+    root.__lrdlPopRoute = true;
+    root.addEventListener("click", (e) => {
+      const btn = e.target.closest?.("[popovertarget]");
+      if (!btn) return;
+      const bar = document.querySelector("lrdl-bar");
+      if (!bar || typeof bar.openCustomPanel !== "function") return;
+      if (btn.getAttribute("popovertargetaction") === "hide") {
+        if (btn.closest(".bar-panel")) {
+          e.preventDefault();
+          bar.close();
+        }
+        return;
+      }
+      const id = btn.getAttribute("popovertarget");
+      const pop = id ? document.getElementById(id) : null;
+      if (!pop || !pop.matches(".drawer, .v9-pop")) return;
+      e.preventDefault();
+      if (bar.isCustomOpen?.(id)) { bar.close(); return; }
+      const title = pop.getAttribute("aria-label")
+        || pop.querySelector("b, .drawer-head b, .tour-head b")?.textContent.trim()
+        || btn.getAttribute("aria-label")
+        || btn.textContent.trim()
+        || "Menu";
+      DS.flyToBar(btn, () => {
+        if (bar.isCustomOpen?.(id)) return;
+        const wrap = document.createElement("div");
+        wrap.className = "bar-custom-body";
+        const actRow = pop.querySelector(".tour-actions, .dialog-actions, .cluster");
+        const restoreList = [];
+        let actionsNode = null;
+        if (actRow && actRow.querySelector("button")) {
+          actionsNode = actRow;
+          restoreList.push({ node: actRow, parent: actRow.parentNode, next: actRow.nextSibling });
+        }
+        while (pop.firstChild) wrap.appendChild(pop.firstChild);
+        const opened = DS.openBarPanel({
+          id,
+          title,
+          content: wrap,
+          actions: actionsNode,
+          opener: btn,
+          onClose: () => {
+            while (wrap.firstChild) pop.appendChild(wrap.firstChild);
+            restoreList.forEach(({ node, parent, next }) => {
+              if (!parent) return;
+              if (next && next.parentNode === parent) parent.insertBefore(node, next);
+              else parent.appendChild(node);
+            });
+          },
+        });
+        if (!opened) {
+          while (wrap.firstChild) pop.appendChild(wrap.firstChild);
+        }
+      });
+    }, { capture: true });
+  }
 }
 
 function wireCarousels(root) {

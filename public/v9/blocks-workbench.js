@@ -1332,7 +1332,10 @@ function wireCommandPalettes(root) {
       });
     };
 
-    btn?.addEventListener("click", openThis);
+    btn?.addEventListener("click", () => {
+      if (DS.flyToBar) DS.flyToBar(btn, openThis);
+      else openThis();
+    });
 
     if (!window.__lrdlCmdkKeys) window.__lrdlCmdkKeys = new Set();
     if (!window.__lrdlCmdkKeys.has(key)) {
