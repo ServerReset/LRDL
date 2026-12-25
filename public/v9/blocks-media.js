@@ -1406,27 +1406,104 @@ DS.addWirer((root) => {
 
 
 /* ── unified adaptive multi-page media component ─────────────────────── */
+const NEXTGEN_MIME = Object.freeze({
+  jxl: "image/jxl",
+  avif: "image/avif",
+  webp: "image/webp",
+  heic: "image/heic",
+  heif: "image/heif",
+  apng: "image/apng",
+  jp2: "image/jp2",
+  j2k: "image/jp2",
+  qoi: "image/qoi",
+  tif: "image/tiff",
+  tiff: "image/tiff",
+  bmp: "image/bmp",
+  ico: "image/x-icon",
+  gif: "image/gif",
+});
+
+function getExt(src) {
+  const clean = String(src || "").split(/[?#]/)[0].toLowerCase();
+  const dot = clean.lastIndexOf(".");
+  return dot > -1 ? clean.slice(dot + 1) : "";
+}
+
 function detectMediaKind(src) {
   const v = String(src || "").trim().toLowerCase();
-  if (v === "demo:3d" || v === "demo:model" || v.startsWith("demo:3d:") || v.startsWith("model:") || /\.(stl|obj|ply)(\?|$)/.test(v)) return "3d";
+  if (v === "demo:compare" || v.startsWith("compare:")) return "compare";
+  if (v === "demo:3d" || v === "demo:model" || v.startsWith("demo:3d:") || v.startsWith("model:") || /\.(stl|obj|ply|gltf|glb|3mf|dae|fbx)(\?|$)/.test(v)) return "3d";
   if (v === "demo:gif" || /\.gif(\?|$)/.test(v)) return "gif";
-  if (v === "demo:audio" || /\.(mp3|wav|ogg|m4a|flac)(\?|$)/.test(v)) return "audio";
-  if (v === "demo:video" || /\.(mp4|webm|mov)(\?|$)/.test(v)) return "video";
+  if (v === "demo:audio" || /\.(mp3|wav|ogg|m4a|flac|opus|aac)(\?|$)/.test(v)) return "audio";
+  if (v === "demo:video" || /\.(mp4|webm|mov|mkv|ogv|m4v)(\?|$)/.test(v)) return "video";
   if (v === "demo:svg" || /\.svg(\?|$)/.test(v)) return "svg";
+  const ext = getExt(v);
+  if (ext && NEXTGEN_MIME[ext]) return "picture";
   return "image";
+}
+
+function renderComparePair(beforeSrc, afterSrc, opts = {}) {
+  const mkSvg = (label, bg, fg) => `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="${bg}"/><circle cx="400" cy="225" r="115" fill="${fg}" opacity="0.9"/><text x="400" y="236" text-anchor="middle" font-family="sans-serif" font-size="38" font-weight="800" fill="${bg}">${label}</text></svg>`
+  )}`;
+  const b = beforeSrc ? safeHref(beforeSrc, "") : mkSvg("BEFORE", "#15130f", "#ffc83d");
+  const a = afterSrc ? safeHref(afterSrc, "") : mkSvg("AFTER", "#fbf6ec", "#e2552b");
+  const bLabel = opts.beforeLabel || "Before";
+  const aLabel = opts.afterLabel || "After";
+  const ratio = opts.ratio || "16 / 9";
+  return `<div class="compare um-compare" data-compare style="--ar:${esc(ratio)}">`
+    + `<img class="cmp-before" src="${esc(b)}" alt="${esc(bLabel)}" loading="lazy">`
+    + `<img class="cmp-after" src="${esc(a)}" alt="${esc(aLabel)}" loading="lazy">`
+    + `<span class="um-cmp-label um-cmp-before-lbl" aria-hidden="true">${esc(bLabel)}</span>`
+    + `<span class="um-cmp-label um-cmp-after-lbl" aria-hidden="true">${esc(aLabel)}</span>`
+    + `<span class="cmp-handle" aria-hidden="true"></span>`
+    + `<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${esc(opts.label || "Compare before and after")}">`
+    + `</div>`;
+}
+
+function renderPictureFigure(src, ext, altText, label) {
+  const mime = NEXTGEN_MIME[ext] || "";
+  const badge = ext ? `<span class="um-fmt-badge" aria-hidden="true">${esc(ext.toUpperCase())}</span>` : "";
+  const source = mime ? `<source srcset="${esc(src)}" type="${esc(mime)}">` : "";
+  return `<figure class="um-plain-fig" data-um-fmt="${esc(ext)}">${badge}<picture>${source}<img src="${esc(src)}" alt="${esc(altText || label)}" loading="lazy" data-um-img></picture><div class="um-fallback" data-um-fallback hidden>Browser cannot decode <b>${esc(ext.toUpperCase())}</b> natively. Try converting to WebP/AVIF or opening in a browser with ${esc(ext.toUpperCase())} support.</div></figure>`;
 }
 
 function renderMediaBlock(o) {
   const title = o.title || "Media";
-  const rawItems = o.items
-    ? String(o.items).split(/[;,]/).map((entry) => {
-        const parts = entry.split("|").map((s) => s.trim());
-        const src = parts[0] || "";
-        const alt = parts.length >= 3 ? parts[1] : (parts[1] || "");
-        const caption = parts.length >= 3 ? parts[2] : (parts[1] || "");
-        return { src, alt, caption };
-      }).filter((x) => x.src)
-    : [{ src: o.src || o.demo || "demo:image", alt: o.alt || o.caption || "", caption: o.caption || "" }];
+  const versionFlag = String(o.version || o.variant || "").toLowerCase();
+  const solo = Object.hasOwn(o, "solo");
+  let rawItems;
+  if (versionFlag === "compare" || (o.before && o.after) || o.compare) {
+    let b = o.before || "";
+    let a = o.after || "";
+    if (o.compare && !b && !a) {
+      const pair = String(o.compare).split(/[|~]/).map((s) => s.trim());
+      b = pair[0] || "";
+      a = pair[1] || "";
+    }
+    rawItems = [{
+      src: `compare:${b}~${a}`,
+      alt: o.alt || o.caption || "Side-by-side comparison",
+      caption: o.caption || "",
+      before: b,
+      after: a,
+      beforeLabel: o["before-label"] || o.beforeLabel || "Before",
+      afterLabel: o["after-label"] || o.afterLabel || "After",
+      ratio: o.ratio || "16 / 9",
+    }];
+  } else if (o.items) {
+    rawItems = String(o.items).split(/[;,]/).map((entry) => {
+      const parts = entry.split("|").map((s) => s.trim());
+      const src = parts[0] || "";
+      const alt = parts.length >= 3 ? parts[1] : (parts[1] || "");
+      const caption = parts.length >= 3 ? parts[2] : (parts[1] || "");
+      return { src, alt, caption };
+    }).filter((x) => x.src);
+  } else if (versionFlag && !o.src) {
+    rawItems = [{ src: `demo:${versionFlag}`, alt: o.alt || o.caption || "", caption: o.caption || "" }];
+  } else {
+    rawItems = [{ src: o.src || o.demo || "demo:image", alt: o.alt || o.caption || "", caption: o.caption || "" }];
+  }
   const items = rawItems.length ? rawItems : [{ src: "demo:image", alt: "", caption: "" }];
   const multi = items.length > 1;
   const pages = items.map((it, i) => {
@@ -1435,17 +1512,30 @@ function renderMediaBlock(o) {
     const src = isDemo ? "" : safeHref(it.src);
     const label = it.caption || it.alt || title;
     const altText = it.alt || it.caption || "";
-    const inner = kind === "3d"
-      ? pack3d.model3d({ src: isDemo ? "" : it.src, demo: isDemo ? (it.src.split(":")[2] || "torus") : "", title: label, caption: "" })
-      : kind === "gif"
-        ? `<figure class="um-plain-fig"><img src="${esc(src)}" alt="${esc(altText || label)}" loading="lazy"></figure>`
-        : kind === "audio"
-          ? pack["audio-studio"]({ src, title: label, demo: isDemo ? "ambient" : "" })
-          : kind === "video"
-            ? pack["video-studio"]({ src, title: label })
-            : kind === "svg"
-              ? pack["svg-studio"]({ src, title: label })
-              : pack["image-studio"]({ src, title: label });
+    let inner;
+    if (kind === "compare") {
+      let b = it.before || "";
+      let a = it.after || "";
+      if (!b && !a && it.src.startsWith("compare:")) {
+        const pair = it.src.slice(8).split("~");
+        b = pair[0] || "";
+        a = pair[1] || "";
+      }
+      inner = renderComparePair(b, a, it);
+    } else if (kind === "3d") {
+      inner = pack3d.model3d({ src: isDemo ? "" : it.src, demo: isDemo ? (it.src.split(":")[2] || "torus") : "", title: label, caption: "" });
+    } else if (kind === "gif" || kind === "picture") {
+      const ext = kind === "gif" ? "gif" : getExt(it.src);
+      inner = isDemo ? pack["image-studio"]({ src: "", title: label }) : renderPictureFigure(src, ext, altText, label);
+    } else if (kind === "audio") {
+      inner = pack["audio-studio"]({ src, title: label, demo: isDemo ? "ambient" : "" });
+    } else if (kind === "video") {
+      inner = pack["video-studio"]({ src, title: label });
+    } else if (kind === "svg") {
+      inner = pack["svg-studio"]({ src, title: label });
+    } else {
+      inner = pack["image-studio"]({ src, title: label });
+    }
     const altOverlay = altText ? `<figcaption class="um-alt" data-um-alt aria-hidden="true">${esc(altText)}</figcaption>` : "";
     return `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}" role="tabpanel" aria-label="${esc(altText || `Item ${i + 1} of ${items.length}`)}"${i === 0 ? "" : " hidden"}>${inner}${altOverlay}</div>`;
   }).join("");
@@ -1464,7 +1554,7 @@ function renderMediaBlock(o) {
       + `<button class="um-btn" type="button" data-um-next aria-label="Next media">›</button>`
       + `</div>`
     : "";
-  return `<section class="${clsx(o, "um-media")}" data-um-media data-um-total="${items.length}" aria-label="${esc(title)}" tabindex="0">`
+  return `<section class="${clsx(o, "um-media")}" data-um-media data-um-total="${items.length}"${solo ? " data-um-solo" : ""} aria-label="${esc(title)}" tabindex="0">`
     + `<div class="um-stage">${pages}${edgeArrows}</div>`
     + controls
     + `</section>`;
@@ -1473,12 +1563,19 @@ function renderMediaBlock(o) {
 function wireUnifiedMedia(el) {
   if (el.__um) return;
   el.__um = true;
+  // Graceful decode-error fallback for upcoming/niche formats (e.g. JXL, HEIC, QOI)
+  el.querySelectorAll("[data-um-img]").forEach((img) => {
+    img.addEventListener("error", () => {
+      const fb = img.closest("[data-um-fmt]")?.querySelector("[data-um-fallback]");
+      if (fb) { fb.hidden = false; img.hidden = true; }
+    }, { once: true });
+  });
   const slides = [...el.querySelectorAll("[data-um-slide]")];
   // Mobile tap-toggle for alt text overlay on plain image/GIF slides
   slides.forEach((sl) => {
     sl.addEventListener("click", (e) => {
       if (matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-      if (e.target.closest("button, input, select, textarea, .m3d-stage, .ms-pan-stage, video, audio")) return;
+      if (e.target.closest("button, input, select, textarea, .m3d-stage, .ms-pan-stage, .um-compare, video, audio")) return;
       if (sl.querySelector("[data-um-alt]")) sl.classList.toggle("is-alt-open");
     });
   });
@@ -1505,6 +1602,7 @@ function wireUnifiedMedia(el) {
       d.setAttribute("aria-selected", String(i === idx));
     });
     if (count) count.textContent = `${idx + 1} / ${slides.length}`;
+    DS.haptic?.("select");
     if (slides[idx]?.querySelector("[data-model3d]")) {
       requestAnimationFrame(() => dispatchEvent(new Event("resize")));
     }
@@ -1516,7 +1614,7 @@ function wireUnifiedMedia(el) {
   if (stage) {
     let sx = 0, sy = 0, tracking = false;
     stage.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest(".ms-pan-stage, .m3d-stage, .m3d-canvas, input, select, textarea, button, label, [contenteditable]")) return;
+      if (e.button !== 0 || e.target.closest(".ms-pan-stage, .m3d-stage, .m3d-canvas, .um-compare, input, select, textarea, button, label, [contenteditable]")) return;
       sx = e.clientX; sy = e.clientY; tracking = true;
     });
     stage.addEventListener("pointerup", (e) => {
@@ -1528,14 +1626,58 @@ function wireUnifiedMedia(el) {
     stage.addEventListener("pointercancel", () => { tracking = false; });
   }
   el.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select, [contenteditable], .m3d-canvas, [data-video-studio]")) return;
+    if (e.target.closest("input, textarea, select, [contenteditable], .m3d-canvas, [data-video-studio], .um-compare")) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
   });
 }
 
+/* Auto-group consecutive single-item media siblings into one paged bouncy deck */
+function mergeAdjacentMedia(root) {
+  const singles = [...root.querySelectorAll('[data-um-media][data-um-total="1"]:not([data-um-solo]):not([data-um-merged])')];
+  for (let i = 0; i < singles.length; i++) {
+    const first = singles[i];
+    if (!first.isConnected || first.closest(".vdemo")) continue;
+    const group = [first];
+    let cur = first.nextElementSibling;
+    while (cur && cur.matches('[data-um-media][data-um-total="1"]:not([data-um-solo]):not([data-um-merged])') && !cur.closest(".vdemo")) {
+      group.push(cur);
+      cur = cur.nextElementSibling;
+    }
+    if (group.length < 2) continue;
+    const stage = first.querySelector(".um-stage");
+    if (!stage) continue;
+    first.dataset.umTotal = String(group.length);
+    first.dataset.umMerged = "1";
+    const dots = [];
+    group.forEach((node, idx) => {
+      const slide = node.querySelector("[data-um-slide]");
+      if (!slide) return;
+      if (idx > 0) {
+        slide.dataset.umSlide = String(idx);
+        slide.hidden = true;
+        slide.classList.remove("is-active");
+        stage.appendChild(slide);
+        node.remove();
+      }
+      dots.push(`<button class="um-dot${idx === 0 ? " is-active" : ""}" type="button" data-um-dot="${idx}" role="tab" aria-selected="${idx === 0}" aria-label="Slide ${idx + 1}"></button>`);
+    });
+    stage.insertAdjacentHTML("beforeend",
+      `<button class="um-edge-btn um-edge-prev" type="button" data-um-prev aria-label="Previous media">‹</button>`
+      + `<button class="um-edge-btn um-edge-next" type="button" data-um-next aria-label="Next media">›</button>`
+    );
+    first.insertAdjacentHTML("beforeend",
+      `<div class="um-nav"><button class="um-btn" type="button" data-um-prev aria-label="Previous media">‹</button>`
+      + `<div class="um-dots" role="tablist" aria-label="Media pages">${dots.join("")}</div>`
+      + `<span class="um-count" data-um-count aria-live="polite">1 / ${group.length}</span>`
+      + `<button class="um-btn" type="button" data-um-next aria-label="Next media">›</button></div>`
+    );
+  }
+}
+
 register({ media: renderMediaBlock, "media-viewer": renderMediaBlock, "gallery-viewer": renderMediaBlock }, { override: true });
 DS.addWirer((root) => {
+  mergeAdjacentMedia(root);
   root.querySelectorAll("[data-um-media]").forEach(wireUnifiedMedia);
 });
 

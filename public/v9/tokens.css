@@ -152,6 +152,9 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --bar-h: 0px;
+  --vv-top: 0px;
+  --vv-bottom: 0px;
+  --vv-h: 100dvh;
   --on-plum: #fbf6ec;
   color-scheme: light;
 

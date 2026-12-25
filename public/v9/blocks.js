@@ -88,6 +88,12 @@ const aliases = {
   success: ["notice", { version: "success" }],
   "icon-btn": ["btn", { icon: "" }],
   "cta-btn": ["btn", { kind: "primary", size: "lg" }],
+  picture: ["media", { version: "image" }],
+  img: ["media", { version: "image" }],
+  gif: ["media", { version: "gif" }],
+  gallery: "media",
+  slideshow: "media",
+  "side-by-side": ["media", { version: "compare" }],
 };
 for (const [from, spec] of Object.entries(aliases)) {
   if (blocks[from]) continue;

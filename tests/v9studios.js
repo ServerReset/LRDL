@@ -92,7 +92,7 @@ const P = (name, ok, detail) => {
 
   /* 4. Unified Media Component (Image + Video + Audio + SVG with page indicators) */
   const um = await ev(`(() => {
-    const el = document.querySelector('[data-um-media]');
+    const el = document.querySelector('#media [data-um-media]') || document.querySelector('[data-um-media][data-um-total="4"]');
     if (!el) return { ok: false };
     el.querySelector('[data-um-next]')?.click();
     return {
@@ -102,6 +102,14 @@ const P = (name, ok, detail) => {
     };
   })()`);
   P("unified media component switches pages with indicators (2 / 4)", um.ok, um);
+  P("unified media compare slider mounted", await ev(`(() => {
+    const el = document.querySelector('#components .um-compare') || document.querySelector('.um-compare');
+    const r = el?.querySelector('.cmp-range');
+    if (!el || !r) return false;
+    r.value = '72';
+    r.dispatchEvent(new Event('input', { bubbles: true }));
+    return getComputedStyle(el).getPropertyValue('--cut').trim() === '72%';
+  })()`));
 
   /* 5. Data, JSON, Hex & Archive Viewers */
   const sheet = await ev(`(() => {

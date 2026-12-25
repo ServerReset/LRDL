@@ -1240,7 +1240,7 @@ function ensureCmdkModal() {
     if (activeTrigger) activeTrigger.setAttribute("aria-expanded", "false");
     releaseTrap?.(true);
     releaseTrap = null;
-    if (innerWidth >= 1024 && !DS.reduced()) {
+    if (innerWidth >= 720 && !DS.reduced()) {
       overlay.classList.add("is-closing");
       document.dispatchEvent(new CustomEvent("lrdl:side-change"));
       closeTimer = setTimeout(() => {
@@ -1275,7 +1275,7 @@ function ensureCmdkModal() {
     input.placeholder = placeholder;
     input.value = "";
     overlay.hidden = false;
-    const isDesk = innerWidth >= 1024;
+    const isDesk = innerWidth >= 720;
     dialog.setAttribute("aria-modal", String(!isDesk));
     document.body.classList.add("cmdk-open");
     document.dispatchEvent(new CustomEvent("lrdl:side-change"));

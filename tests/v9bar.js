@@ -64,7 +64,7 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
   await ev(`document.querySelector('[data-bar-close]').click(); 1`);
   await sleep(600);
   await ev(`document.querySelector('lrdl-bar')?.clearTray?.(); 1`);
-  await sleep(100);
+  await sleep(360);
   const back = await ev(R(".bar"));
   P("shrinks back into the pill", Math.abs(back.h - pill.h) < 3 && Math.abs(back.w - pill.w) < 3, { pill, back });
   P("opener focus restored", await ev(`String(document.activeElement===document.querySelector('[data-bar-contents]')||document.activeElement.outerHTML.slice(0,80))`).then(v=>v==='true'));

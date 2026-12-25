@@ -401,7 +401,7 @@ main .section .section-head {
 .group-head { flex-wrap: wrap; }
 
 /* ── Unified Desktop Right Side-Panel Squeeze (--side-r) ─────────────── */
-@media (min-width: 1024px) {
+@media (min-width: 720px) {
   html:has(dialog.v9-dialog[open]:not(.is-closing), dialog.modal[open]:not(.is-closing), dialog.lb-dialog[open]:not(.is-closing), dialog.drawer[open]:not(.is-closing), .drawer:popover-open:not(.is-closing), .v9-pop:not(.menu):popover-open:not(.is-closing), .cmdk-overlay:not([hidden]):not(.is-closing)) {
     --side-r: var(--sidebar-w);
   }
@@ -565,10 +565,10 @@ body.has-bar[data-bar-edge="right"] {
   flex: none;
   border-top: 1px solid var(--hairline);
 }
-@media (max-width: 1023px) {
+@media (max-width: 719px) {
   .cmdk-overlay:not([hidden]) {
     place-items: end center;
-    padding: var(--s4) var(--s4) calc(var(--bar-bottom, 76px) + 12px);
+    padding: var(--s4) var(--s4) calc(var(--bar-bottom, 76px) + 12px + var(--vv-bottom, 0px));
   }
 }
 
@@ -601,7 +601,7 @@ dialog.lb-dialog .lb-bar {
 }
 
 /* Desktop right-docked side panels slide in smoothly from off-screen right */
-@media (min-width: 1024px) {
+@media (min-width: 720px) {
   dialog.v9-dialog[open],
   dialog.modal[open],
   dialog.lb-dialog[open],
@@ -722,7 +722,7 @@ main .section > .wrap-wide > p { margin: 0; }
 :where(.token-row) { padding: max(10px, var(--s2)) var(--s4); }
 
 /* Smooth horizontal compression for ALL pop-up panels on large displays */
-@media (min-width: 1024px) {
+@media (min-width: 720px) {
   body.has-bar {
     transition: padding-inline-start 0.42s var(--ease-out-expo), padding-inline-end 0.42s var(--ease-out-expo);
   }

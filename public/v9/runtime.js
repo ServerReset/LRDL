@@ -72,7 +72,7 @@ const toastHost = () => {
     host.id = "v9-toasts";
     host.className = "toast-region";
     host.setAttribute("aria-live", "polite");
-    host.style.cssText = "position:fixed;left:50%;bottom:calc(var(--bar-bottom, 76px) + 12px);transform:translateX(-50%);z-index:var(--z-toast);width:max-content;max-width:calc(100vw - 24px);align-items:center;pointer-events:none;";
+    host.style.cssText = "position:fixed;left:50%;bottom:calc(var(--bar-bottom, 76px) + 12px);transform:translate3d(-50%,calc(var(--vv-bottom, 0px) * -1),0);z-index:var(--z-toast);width:max-content;max-width:calc(100vw - 24px);align-items:center;pointer-events:none;";
     document.body.appendChild(host);
   }
   return host;
@@ -587,7 +587,7 @@ function closeDialogSide(d) {
     else d.removeAttribute("open");
     notifySide();
   };
-  if (innerWidth >= 1024 && !reduced()) {
+  if (innerWidth >= 720 && !reduced()) {
     const tok = (d.__closeTok = (d.__closeTok || 0) + 1);
     d.classList.add("is-closing");
     notifySide();
@@ -621,7 +621,7 @@ function wireDialogs(root) {
       d.__closeTok = (d.__closeTok || 0) + 1;
       d.classList.remove("is-closing");
       const opener = b;
-      const desktopSide = innerWidth >= 1024;
+      const desktopSide = innerWidth >= 720;
       if (desktopSide && d.show) d.show();
       else if (d.showModal) d.showModal();
       else d.setAttribute("open", "");
@@ -631,7 +631,7 @@ function wireDialogs(root) {
       if (!d.__backdrop) {
         d.__backdrop = true;
         d.addEventListener("click", (e) => {
-          if (e.target !== d || innerWidth >= 1024) return;
+          if (e.target !== d || innerWidth >= 720) return;
           const r = d.getBoundingClientRect();
           if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialogSide(d);
         });
@@ -652,7 +652,7 @@ function wireDialogs(root) {
       d.__closeTok = (d.__closeTok || 0) + 1;
       d.classList.remove("is-closing");
       const opener = b;
-      if (innerWidth >= 1024 && d.show) d.show();
+      if (innerWidth >= 720 && d.show) d.show();
       else if (d.showModal) d.showModal();
       else d.setAttribute("open", "");
       notifySide();
@@ -1969,6 +1969,42 @@ const DS = {
     const bar = document.querySelector("lrdl-bar");
     if (bar && typeof bar.showNotice === "function") return bar.showNotice(opts);
     return null;
+  },
+  flyToBar(sourceEl, onArrive) {
+    const bar = document.querySelector("lrdl-bar .bar");
+    const done = () => {
+      if (bar && !reduced()) motion.pulse(bar, 1.05);
+      if (sourceEl) kit.haptic("open", sourceEl);
+      onArrive?.();
+    };
+    if (!sourceEl || !bar || reduced() || typeof document.body.animate !== "function") {
+      done();
+      return;
+    }
+    const from = sourceEl.getBoundingClientRect();
+    const to = bar.getBoundingClientRect();
+    if (!from.width || !to.width) { done(); return; }
+    const ghost = document.createElement("span");
+    ghost.className = "bar-fly-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.textContent = (sourceEl.textContent || "").trim().slice(0, 24);
+    const cs = getComputedStyle(sourceEl);
+    ghost.style.cssText =
+      `position:fixed;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;` +
+      `border-radius:${cs.borderRadius};background:${cs.backgroundColor};color:${cs.color};` +
+      `display:inline-flex;align-items:center;justify-content:center;font:${cs.font};` +
+      `white-space:nowrap;overflow:hidden;pointer-events:none;z-index:var(--z-toast, 200);` +
+      `box-shadow:var(--drop-2);transform-origin:center;`;
+    document.body.appendChild(ghost);
+    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    const lift = Math.min(from.top, to.top) > 48 ? -28 : 0;
+    const anim = ghost.animate([
+      { transform: "translate3d(0,0,0) scale(1)", opacity: 1 },
+      { transform: `translate3d(${dx * 0.5}px,${dy * 0.5 + lift}px,0) scale(0.85)`, opacity: 0.95, offset: 0.5 },
+      { transform: `translate3d(${dx}px,${dy}px,0) scale(0.45)`, opacity: 0.2 },
+    ], { duration: 240, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "forwards" });
+    anim.finished.catch(() => {}).finally(() => { ghost.remove(); done(); });
   },
   wire, toast, confetti, prefs, motion, kit, haptics: kit.haptics, haptic: kit.haptic, copy: copyText, reduced, trapFocus,
   motionOff: reduced,
