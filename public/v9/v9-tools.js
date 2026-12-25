@@ -66,7 +66,11 @@ const TOOLS = {
       const syncGuides = () => {
         const on = DS.spacing?.isGuidesOn?.() || false;
         guidesBtn?.setAttribute("aria-pressed", String(on));
-        if (guidesBtn) guidesBtn.textContent = on ? "Hide spacing guides" : "Show spacing guides";
+        if (guidesBtn) {
+          guidesBtn.textContent = on ? "Hide spacing guides" : "Show spacing guides";
+          if (on) delete guidesBtn.dataset.kind;
+          else guidesBtn.dataset.kind = "ghost";
+        }
       };
       const syncReadout = () => {
         const m = DS.spacing?.measureElement?.(boxes[0]) || { base: 16, bleed: 0, motion: 10, total: 26 };
@@ -81,6 +85,8 @@ const TOOLS = {
         if (sb) { sb.style.flexGrow = String(Math.max(1, m.base)); sb.textContent = `${m.base}`; }
         if (ss) { ss.style.flexGrow = String(Math.max(0.01, m.bleed)); ss.textContent = m.bleed > 0 ? `${m.bleed}` : ""; }
         if (sm) { sm.style.flexGrow = String(Math.max(0.01, m.motion)); sm.textContent = m.motion > 0 ? `${m.motion}` : ""; }
+        const ruler = host.querySelector("[data-sp-ruler]");
+        if (ruler) ruler.setAttribute("aria-label", `Spacing breakdown: ${m.base}px base + ${m.bleed}px shadow + ${m.motion}px motion = ${m.total}px total`);
         if (row) row.style.setProperty("--dyn-computed-gap", `${m.total}px`);
         DS.spacing?.refresh?.(document);
       };
