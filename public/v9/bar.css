@@ -119,22 +119,26 @@
 /* the panel (one element, two homes) */
 .bar-panel { outline: none; min-height: 0; display: flex; flex-direction: column; height: 100%; }
 .bar-panel-dock {
+  position: relative;
+  z-index: 2;
   flex: none;
   display: flex;
   flex-direction: column;
-  margin-top: auto;
-  border-top: 1px solid var(--hairline-strong, var(--hairline));
-  background: var(--glass-strong, var(--paper));
+  margin-top: -12px;
+  border-top: 1.5px solid var(--hairline-strong, var(--hairline));
+  border-radius: 22px 22px var(--r5, 24px) var(--r5, 24px);
+  background: var(--white, var(--paper));
+  box-shadow: 0 -10px 26px -18px color-mix(in srgb, var(--shadow-color) 42%, transparent);
 }
 .bar-search-dock {
-  padding: 8px 10px;
+  padding: 10px 10px 8px;
   border-bottom: 1px solid var(--hairline);
 }
 .bar-search-dock[hidden] { display: none; }
 .bar-search-dock .bar-search { margin: 0; }
 .bar-panel-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
-  padding: 8px 10px; flex: none;
+  padding: 8px 10px 10px; flex: none;
 }
 .bar-panel-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
@@ -158,7 +162,7 @@
   transition: background 0.2s var(--ease), transform 0.35s var(--spring);
 }
 .bar-close:hover { background: var(--tint-strong); transform: rotate(90deg); }
-.bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 8px 12px 12px; scrollbar-width: thin; }
+.bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 10px 14px 14px; scrollbar-width: thin; }
 .bar-pane { animation: tab-in 0.3s var(--ease-out-expo); }
 .bar-pane[hidden] { display: none; }
 /* custom panel pane (dialogs / lightbox / popovers / menus hosted inside lrdl-bar) */
@@ -789,6 +793,11 @@ body.side-r-open { --side-r: var(--sidebar-w); }
   #v9-toasts { left: calc(50% + (var(--side-l) - var(--side-r)) / 2) !important; }
   body.has-bar[data-bar-edge="left"] { padding-left: calc(var(--side-l) + var(--bar-w, 68px) + 24px + var(--safe-left, 0px)); padding-right: var(--side-r); }
   body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r) + var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); padding-left: var(--side-l); }
+  body.has-bar.bar-side-open[data-bar-edge="left"],
+  body.has-bar.bar-side-open[data-bar-edge="right"] {
+    padding-left: var(--side-l, 0px);
+    padding-right: var(--side-r, 0px);
+  }
   .bar[data-edge="left"] { left: calc(var(--side-l) + 12px + var(--safe-left, 0px)); right: auto; }
   .bar[data-edge="right"] { right: calc(var(--side-r) + 12px + var(--safe-right, 0px)); left: auto; }
 }
