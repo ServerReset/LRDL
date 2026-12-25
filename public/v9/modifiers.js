@@ -150,7 +150,7 @@ DS.addWirer((root) => {
         const host = btn.closest(".lrdl-mod");
         if (host) {
           const clone = host.cloneNode(true);
-          clone.querySelectorAll(".lrdl-mod-actions, .lrdl-mod-badge").forEach((n) => n.remove());
+          clone.querySelectorAll(".lrdl-mod-actions, .lrdl-mod-badge, script, style").forEach((n) => n.remove());
           txt = (clone.textContent || "").replace(/\s+/g, " ").trim();
         } else {
           txt = "";
@@ -158,9 +158,14 @@ DS.addWirer((root) => {
       }
       DS.copy?.(txt);
       DS.haptic?.("success", btn);
-      const prev = btn.textContent;
+      if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent || "Copy";
+      clearTimeout(btn.__copyTimer);
       btn.textContent = "Copied";
-      setTimeout(() => { btn.textContent = prev; }, 1200);
+      btn.setAttribute("aria-label", "Copied to clipboard");
+      btn.__copyTimer = setTimeout(() => {
+        btn.textContent = btn.dataset.origLabel;
+        btn.setAttribute("aria-label", btn.dataset.origLabel);
+      }, 1200);
     });
   });
 
