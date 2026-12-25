@@ -22,9 +22,12 @@
 }
 .bar[data-edge="top"] { top: calc(12px + var(--safe-top)); }
 .bar[data-edge="bottom"] { bottom: calc(12px + var(--safe-bottom)); }
-.bar-strip { display: flex; align-items: center; gap: 6px; padding: 7px; min-width: 0; }
-.bar-strip.is-back { animation: bar-strip-in 0.3s var(--ease); }
-@keyframes bar-strip-in { from { opacity: 0; transform: scale(0.97); } }
+.bar-strip { display: flex; align-items: center; gap: 6px; padding: 7px; min-width: 0; transform-origin: center; }
+.bar-strip.is-back { animation: bar-strip-in 0.32s var(--ease-out-expo); }
+@keyframes bar-strip-in {
+  from { opacity: 0; transform: scale(0.94) translate3d(0, 3px, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
 
 .bar-brand {
   display: inline-flex; align-items: center; gap: 9px;
@@ -165,8 +168,12 @@
 }
 .bar-close:hover { background: var(--tint-strong); transform: rotate(90deg); }
 .bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 10px 14px 14px; scrollbar-width: thin; touch-action: pan-y; }
-.bar-pane { animation: tab-in 0.3s var(--ease-out-expo); will-change: transform, opacity; }
+.bar-pane { animation: tab-in 0.28s var(--ease-out-expo); will-change: transform, opacity; }
 .bar-pane[hidden] { display: none; }
+/* Prevent re-parenting handoff from double-firing the tab-in keyframe */
+.bar-panel.is-handoff .bar-pane,
+.bar.is-side-morphing .bar-pane,
+.bar.is-morphing .bar-pane { animation: none !important; }
 /* custom panel pane (dialogs / lightbox / popovers / user pages hosted inside lrdl-bar) */
 .bar-pane-custom,
 .bar-pane-user { display: grid; gap: 12px; padding: 6px 4px 2px; }
@@ -1226,6 +1233,17 @@ body.has-bar .scrollprogress {
   }
   .bar { transition: opacity 0.2s var(--ease) 0.06s, transform 0.28s var(--ease-out-expo), background-color 0.22s var(--ease); }
 }
+/* Allow the floating bar strip to fade/tuck smoothly inside the same element on mobile too */
+.bar.is-expanded.is-emptying .bar-strip {
+  display: flex !important;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: inherit;
+  pointer-events: none;
+  z-index: 3;
+}
+.bar.is-expanded.is-emptying .bar-morph { will-change: transform, opacity; }
 .bar.is-expanded[data-edge] {
   flex-direction: column;
   align-items: stretch;

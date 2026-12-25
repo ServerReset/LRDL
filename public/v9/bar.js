@@ -1396,6 +1396,7 @@ class LrdlBar extends HTMLElement {
 
       /* Single-element morph: this._bar itself empties, reshapes into the side window, then slides page content in */
       document.body.classList.add("bar-is-morphing-side");
+      this._panel.classList.add("is-handoff");
       this._morph.hidden = false;
       this._morph.appendChild(this._panel);
       bar.classList.add("is-expanded", "is-side-morphing", "is-emptying");
@@ -1432,19 +1433,19 @@ class LrdlBar extends HTMLElement {
       );
       const stripAnim = this._strip.animate(
         [
-          { opacity: 1, transform: "scale(1)", offset: 0 },
-          { opacity: 0, transform: "scale(0.95)", offset: 1 },
+          { opacity: 1, transform: "scale(1) translate3d(0, 0, 0)", offset: 0 },
+          { opacity: 0, transform: `scale(0.94) translate3d(0, ${isVert ? 0 : 4}px, 0)`, offset: 1 },
         ],
-        { duration: 120, easing: "ease-out", fill: "forwards" }
+        { duration: 140, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }
       );
       const contentAnims = [...this._panel.children].map((el, i) =>
         el.animate(
           [
-            { opacity: 0, transform: `translate3d(${slideX}px, ${isVert ? 0 : 12}px, 0)`, offset: 0 },
-            { opacity: 0, transform: `translate3d(${slideX}px, ${isVert ? 0 : 12}px, 0)`, offset: 0.3 },
-            { opacity: 1, transform: "translate3d(0, 0, 0)", offset: 1 },
+            { opacity: 0, transform: `translate3d(${slideX}px, ${isVert ? 0 : 10}px, 0) scale(0.985)`, offset: 0 },
+            { opacity: 0, transform: `translate3d(${slideX}px, ${isVert ? 0 : 10}px, 0) scale(0.985)`, offset: 0.28 },
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)", offset: 1 },
           ],
-          { duration: 390 + i * 36, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          { duration: 400 + i * 42, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         )
       );
       this._sideAnim = [shellAnim, stripAnim, ...contentAnims];
@@ -1461,6 +1462,9 @@ class LrdlBar extends HTMLElement {
         document.body.classList.remove("bar-is-morphing-side");
         this._sideAnim = null;
         this._fit();
+        requestAnimationFrame(() => {
+          if (token === this._token) this._panel.classList.remove("is-handoff");
+        });
       };
       shellAnim.onfinish = handoff;
       shellAnim.oncancel = () => {
@@ -1476,19 +1480,20 @@ class LrdlBar extends HTMLElement {
     const bar = this._bar;
     const first = bar.getBoundingClientRect();
     this._clearFlip();
+    this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+    this._mobAnim = null;
+    this._panel.classList.add("is-handoff");
     this._morph.hidden = false;
     this._morph.appendChild(this._panel);
-    bar.classList.add("is-morphing", "is-expanded");
+    bar.classList.add("is-morphing", "is-expanded", "is-emptying");
     this._scrim.classList.add("is-open");
     this._release = DS.trapFocus(this._morph, () => this.close());
-    if (DS.reduced()) { bar.classList.remove("is-morphing"); this._measure(); return; }
+    if (DS.reduced()) { bar.classList.remove("is-morphing", "is-emptying"); this._panel.classList.remove("is-handoff"); this._measure(); return; }
     const last = bar.getBoundingClientRect();
     const r0 = Math.round(first.height / 2);
     const dx = first.left - last.left;
     const dy = first.top - last.top;
     bar.style.cssText = `left:${last.left}px;top:${last.top}px;right:auto;bottom:auto;width:${first.width}px;height:${first.height}px;border-radius:${r0}px;transform:translate3d(${dx}px,${dy}px,0);overflow:hidden;transition:none`;
-    this._morph.style.opacity = "0";
-    this._morph.style.transform = "translate3d(0, 10px, 0)";
     void bar.offsetHeight;
     bar.classList.remove("is-morphing");
     bar.style.transition = "transform .38s var(--ease-out-expo), width .38s var(--ease-out-expo), height .38s var(--ease-out-expo), border-radius .34s var(--ease), box-shadow .28s var(--ease), background .24s var(--ease)";
@@ -1496,14 +1501,35 @@ class LrdlBar extends HTMLElement {
     bar.style.width = `${last.width}px`;
     bar.style.height = `${last.height}px`;
     bar.style.borderRadius = "var(--r5)";
-    this._morph.style.transition = "opacity .24s var(--ease) .06s, transform .3s var(--ease-out-expo) .06s";
-    this._morph.style.opacity = "1";
-    this._morph.style.transform = "translate3d(0, 0, 0)";
+    const mobStripOut = this._strip.animate(
+      [
+        { opacity: 1, transform: "scale(1) translate3d(0, 0, 0)", offset: 0 },
+        { opacity: 0, transform: "scale(0.94) translate3d(0, 4px, 0)", offset: 1 },
+      ],
+      { duration: 130, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }
+    );
+    const mobKidsIn = [...this._panel.children].map((el, i) =>
+      el.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.985)", offset: 0 },
+          { opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.985)", offset: 0.26 },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)", offset: 1 },
+        ],
+        { duration: 380 + i * 38, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      )
+    );
+    this._mobAnim = [mobStripOut, ...mobKidsIn];
     setTimeout(() => {
       if (token !== this._token) return;
+      this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+      this._mobAnim = null;
+      bar.classList.remove("is-emptying");
       this._clearFlip();
       this._measure();
-    }, 420);
+      requestAnimationFrame(() => {
+        if (token === this._token) this._panel.classList.remove("is-handoff");
+      });
+    }, 430);
   }
 
   close(returnFocus = true) {
@@ -1523,17 +1549,18 @@ class LrdlBar extends HTMLElement {
 
     const finish = () => {
       if (token !== this._token) return;
+      this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+      this._mobAnim = null;
       this._bar.classList.add("is-morphing");
-      this._bar.classList.remove("is-expanded");
+      this._bar.classList.remove("is-expanded", "is-emptying");
       this._bar.style.cssText = "";
       this._morph.style.cssText = "";
       this._morph.hidden = true;
       this._hold.appendChild(this._panel);
+      this._panel.classList.remove("is-handoff");
       void this._bar.offsetWidth;
       this._bar.classList.remove("is-morphing");
       if (returnFocus && opener) opener.focus();
-      this._strip.classList.add("is-back");
-      setTimeout(() => this._strip.classList.remove("is-back"), 320);
       this._fit();
     };
 
@@ -1564,6 +1591,7 @@ class LrdlBar extends HTMLElement {
         this._morph.style.cssText = "";
         this._morph.hidden = true;
         this._hold.appendChild(this._panel);
+        this._panel.classList.remove("is-handoff");
         document.body.classList.remove("bar-is-morphing-side");
         this._sideAnim = null;
         this._fit();
@@ -1573,7 +1601,9 @@ class LrdlBar extends HTMLElement {
       if (!canAnim) {
         doneWide();
       } else {
+        const closeSlideX = (this._side.dataset.side === "right") ? 14 : -14;
         document.body.classList.add("bar-is-morphing-side");
+        this._panel.classList.add("is-handoff");
         this._morph.hidden = false;
         this._morph.appendChild(this._panel);
         bar.classList.add("is-expanded", "is-side-morphing", "is-emptying");
@@ -1608,15 +1638,18 @@ class LrdlBar extends HTMLElement {
         );
         const fadeOutAnims = [...this._panel.children].map((el) =>
           el.animate(
-            [{ opacity: 1 }, { opacity: 0 }],
-            { duration: 110, easing: "ease-out", fill: "forwards" }
+            [
+              { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+              { opacity: 0, transform: `translate3d(${closeSlideX}px, 0, 0) scale(0.985)` },
+            ],
+            { duration: 130, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }
           )
         );
         const stripInAnim = this._strip.animate(
           [
-            { opacity: 0, transform: "scale(0.95)", offset: 0 },
-            { opacity: 0, transform: "scale(0.95)", offset: 0.5 },
-            { opacity: 1, transform: "scale(1)", offset: 1 },
+            { opacity: 0, transform: "scale(0.94) translate3d(0, 3px, 0)", offset: 0 },
+            { opacity: 0, transform: "scale(0.94) translate3d(0, 3px, 0)", offset: 0.42 },
+            { opacity: 1, transform: "scale(1) translate3d(0, 0, 0)", offset: 1 },
           ],
           { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
@@ -1641,7 +1674,9 @@ class LrdlBar extends HTMLElement {
       bar.style.cssText = "";
       this._fit();
       const last = bar.getBoundingClientRect();
-      bar.classList.add("is-expanded");
+      this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+      this._panel.classList.add("is-handoff");
+      bar.classList.add("is-expanded", "is-emptying");
       this._morph.hidden = false;
       const dx = last.left - first.left;
       const dy = last.top - first.top;
@@ -1653,8 +1688,24 @@ class LrdlBar extends HTMLElement {
       bar.style.width = `${last.width}px`;
       bar.style.height = `${last.height}px`;
       bar.style.borderRadius = `${Math.round(last.height / 2)}px`;
-      this._morph.style.transition = "opacity .14s var(--ease)";
-      this._morph.style.opacity = "0";
+      const mobKidsOut = [...this._panel.children].map((el) =>
+        el.animate(
+          [
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+            { opacity: 0, transform: "translate3d(0, 10px, 0) scale(0.985)" },
+          ],
+          { duration: 120, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }
+        )
+      );
+      const mobStripIn = this._strip.animate(
+        [
+          { opacity: 0, transform: "scale(0.94) translate3d(0, 3px, 0)", offset: 0 },
+          { opacity: 0, transform: "scale(0.94) translate3d(0, 3px, 0)", offset: 0.44 },
+          { opacity: 1, transform: "scale(1) translate3d(0, 0, 0)", offset: 1 },
+        ],
+        { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+      this._mobAnim = [mobStripIn, ...mobKidsOut];
       setTimeout(finish, 400);
     }
     if (returnFocus && opener && !this._bar.classList.contains("is-expanded")) opener.focus();
@@ -1667,6 +1718,9 @@ class LrdlBar extends HTMLElement {
     this._token++;
     this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
     this._sideAnim = null;
+    this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+    this._mobAnim = null;
+    this._panel.classList.remove("is-handoff");
     try { this._dockAnim?.cancel(); } catch {}
     this._dockAnim = null;
     this._release?.(false);
