@@ -456,11 +456,15 @@
   transition: opacity var(--dur-fast) var(--ease), transform var(--dur) var(--spring);
 }
 .um-stage:hover .um-alt,
-.um-stage.show-alt .um-alt { opacity: 1; transform: translate3d(0, 0, 0); }
+.um-stage.show-alt .um-alt,
+.um:focus-visible .um-alt { opacity: 1; transform: translate3d(0, 0, 0); }
 .um-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
   width: 40px;
   height: 40px;
   border: var(--line) solid var(--box-border);
@@ -481,6 +485,7 @@
 .um-arrow.next { inset-inline-end: 10px; }
 .um-dots { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .um-dot {
+  position: relative;
   width: 9px;
   height: 9px;
   padding: 0;
@@ -489,6 +494,11 @@
   background: var(--hairline-strong);
   cursor: pointer;
   transition: width var(--dur) var(--bar-spring), background-color var(--dur-fast) var(--ease);
+}
+.um-dot::before {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
 }
 .um-dot.is-active { width: 24px; background: var(--ink); }
 .um-count { font: 700 11.5px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); margin-inline-start: 6px; }
