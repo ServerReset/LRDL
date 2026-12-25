@@ -644,21 +644,59 @@ html[data-motion="off"] .savebar {
   animation: none !important;
 }
 
-/* ── Universal page spacing & vertical rhythm (zero manual per-element margins) ── */
-:root {
-  --rhythm-block: clamp(16px, 2.2vw, 24px);
-  --rhythm-sub: clamp(24px, 3.5vw, 38px);
-}
-main .section > .wrap {
+/* ── Universal shadow-aware spacing & vertical rhythm ──────────────── */
+main .section > .wrap,
+main .section > .wrap-wide,
+main > .wrap,
+main > .wrap-wide {
   display: flex;
   flex-direction: column;
-  gap: var(--rhythm-block);
+  gap: var(--gap-block);
 }
-main .section > .wrap > .h2 { margin: 0; }
-main .section > .wrap > .h3 { margin: calc(var(--rhythm-sub) - var(--rhythm-block)) 0 0; }
-main .section > .wrap > .h2 + .h3 { margin-top: 0; }
-main .section > .wrap > h4 { margin: 0; }
-main .section > .wrap > p { margin: 0; }
+main .section > .wrap > .h2,
+main .section > .wrap-wide > .h2 { margin: 0; }
+main .section > .wrap > .h3,
+main .section > .wrap-wide > .h3 { margin: calc(var(--rhythm-sub) - var(--gap-block)) 0 0; }
+main .section > .wrap > .h2 + .h3,
+main .section > .wrap-wide > .h2 + .h3 { margin-top: 0; }
+main .section > .wrap > h4,
+main .section > .wrap > p,
+main .section > .wrap-wide > h4,
+main .section > .wrap-wide > p { margin: 0; }
+
+/* Zero-specificity safety net: consecutive shadowed cards/boxes in ANY plain block container
+   always clear each other's offset shadow without manual per-component margins */
+:where(
+  .card, .panel, .demo, .band, .font-specimen, .token-table,
+  .shadow-grid, .radius-grid, .spacing-grid, .palette-ramp,
+  .receipt, .diff-box, .qz-box, .chk-box, .lb-box, .wn-item,
+  .dv-card, .dev-card, .m3d, .pdf-studio, .sld-deck, .mds-studio,
+  .um-media, .wb-card, .ps-grid, .ms-studio, .codeblock, .table-wrap,
+  .callout, .quote, .accordion, .tabs, .pricing, .testimonial, .feature,
+  .stk-wrap, .blt, .kb-col, .rs-pane
+) + :where(
+  .card, .panel, .demo, .band, .font-specimen, .token-table,
+  .shadow-grid, .radius-grid, .spacing-grid, .palette-ramp,
+  .receipt, .diff-box, .qz-box, .chk-box, .lb-box, .wn-item,
+  .dv-card, .dev-card, .m3d, .pdf-studio, .sld-deck, .mds-studio,
+  .um-media, .wb-card, .ps-grid, .ms-studio, .codeblock, .table-wrap,
+  .callout, .quote, .accordion, .tabs, .pricing, .testimonial, .feature,
+  .stk-wrap, .blt, .kb-col, .rs-pane
+) {
+  margin-top: var(--gap-card);
+}
+/* Containers that already lay out children with CSS gap do not double-space */
+:where(
+  .wrap, .wrap-wide, .stack, .stack-tight,
+  .grid, .grid-2, .grid-3, .grid-4,
+  .split, .sidebar-lay, .bento, .cards,
+  .kanban, .car-track, .shelf, .scroller, .group
+) > * + * {
+  margin-top: 0;
+}
+/* Consistent card padding across specimen / table surfaces */
+:where(.font-specimen) { padding: var(--pad-card); gap: var(--s3); }
+:where(.token-row) { padding: max(10px, var(--s2)) var(--s4); }
 
 /* Smooth horizontal compression for ALL pop-up panels on large displays */
 @media (min-width: 1024px) {
