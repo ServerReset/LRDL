@@ -159,7 +159,7 @@ html[data-focus="more"] :focus-visible {
   box-shadow: 0 0 0 7px var(--sun), 0 0 0 9px var(--ink) !important;
 }
 html[data-grain="on"] body::after {
-  content: ""; position: fixed; inset: 0; z-index: 150; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none;
   background: var(--grain); opacity: var(--grain-opacity, 0.045); mix-blend-mode: multiply;
 }
 html[data-grain="on"][data-theme="dark"] body::after { mix-blend-mode: screen; }

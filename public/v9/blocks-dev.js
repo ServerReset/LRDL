@@ -819,6 +819,10 @@ function wireDiagramViewers(root) {
     try { graph = JSON.parse(card.dataset.dvGraph || '{"nodes":[],"edges":[]}'); } catch { graph = { nodes: [], edges: [] }; }
 
     let dir = card.dataset.dvDir || "LR";
+    if (!card.dataset.dvExplicitDir && card.clientWidth > 0 && card.clientWidth < 540 && dir === "LR") {
+      dir = "TB";
+      card.querySelectorAll("[data-dv-setdir]").forEach((b) => b.classList.toggle("is-active", b.dataset.dvSetdir === "TB"));
+    }
     let scale = 1;
     let tx = 0;
     let ty = 0;

@@ -577,7 +577,7 @@
 
 .gm-tooltip {
   position: absolute;
-  z-index: var(--z-pop);
+  z-index: 40;
   min-width: 150px;
   max-width: 240px;
   padding: var(--s2) var(--s3);
@@ -632,7 +632,7 @@
 .fs-drop {
   position: absolute;
   inset: var(--s3);
-  z-index: var(--z-pop);
+  z-index: 40;
   display: grid;
   place-items: center;
   border: var(--line-3) dashed var(--rust);

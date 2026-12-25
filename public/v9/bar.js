@@ -311,86 +311,6 @@ class LrdlBar extends HTMLElement {
     });
 
 
-    /* contents: search + links */
-    this._search = this._panel.querySelector(".bar-search-input");
-    this._search.addEventListener("input", () => this._filter());
-    this._search.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown") { e.preventDefault(); this._visibleLinks()[0]?.focus(); }
-      else if (e.key === "Enter") { const a = this._visibleLinks()[0]; if (a) { e.preventDefault(); a.click(); } }
-      else if (e.key === "Escape" && this._search.value) { e.stopPropagation(); this._search.value = ""; this._filter(); }
-    });
-    this._panel.querySelector("[data-bar-clear]").addEventListener("click", () => { this._search.value = ""; this._filter(); this._search.focus(); });
-    this._list = this._panel.querySelector("[data-bar-outline]");
-    this._list.addEventListener("keydown", (e) => {
-      const links = this._visibleLinks();
-      const i = links.indexOf(document.activeElement);
-      if (i < 0) return;
-      if (e.key === "ArrowDown") { e.preventDefault(); links[Math.min(i + 1, links.length - 1)].focus(); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); (i === 0 ? this._search : links[i - 1]).focus(); }
-      else if (e.key === "Home") { e.preventDefault(); links[0].focus(); }
-      else if (e.key === "End") { e.preventDefault(); links[links.length - 1].focus(); }
-    });
-    this._list.addEventListener("click", (e) => {
-      if (!e.target.closest("a")) return;
-      DS.haptic?.(8);
-      if (!this._wide()) this.close(false);
-    });
-    this._panel.querySelector("[data-bar-top]").addEventListener("click", () => {
-      scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
-      if (!this._wide()) this.close(false);
-    });
-    this.querySelector(".bar-links").addEventListener("click", (e) => {
-      const a = e.target.closest(".bar-link");
-      if (a) { this._active = Number(a.dataset.i) || 0; (this._barLinks || []).forEach((x) => { if (x === a) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); this._moveIndicator(true); }
-      if (this._mode && !this._wide()) this.close(false);
-    });
-    /* Drag the bar strip to snap to top, bottom, left, or right */
-    this._strip.addEventListener("pointerdown", (e) => {
-      if (this._mode || e.button !== 0 || e.target.closest("a, button, input")) return;
-      const pid = e.pointerId;
-      const sx = e.clientX, sy = e.clientY;
-      const edge = this._bar.dataset.edge || "bottom";
-      const base = (edge === "left" || edge === "right") ? "translateY(-50%) " : "translateX(-50%) ";
-      let moved = false, dragRaf = 0, lastDx = 0, lastDy = 0;
-      const onMove = (ev) => {
-        if (ev.pointerId !== pid) return;
-        const dx = ev.clientX - sx, dy = ev.clientY - sy;
-        if (!moved && Math.hypot(dx, dy) > 10) {
-          moved = true;
-          this._bar.classList.add("is-dragging");
-          try { this._strip.setPointerCapture(pid); } catch { /* ignore */ }
-        }
-        if (!moved) return;
-        lastDx = dx; lastDy = dy;
-        if (!dragRaf) {
-          dragRaf = requestAnimationFrame(() => {
-            dragRaf = 0;
-            this._bar.style.transform = `${base}translate(${lastDx}px, ${lastDy}px)`;
-          });
-        }
-      };
-      const onUp = (ev) => {
-        if (ev.pointerId !== pid) return;
-        cancelAnimationFrame(dragRaf);
-        this._strip.removeEventListener("pointermove", onMove);
-        this._strip.removeEventListener("pointerup", onUp);
-        this._strip.removeEventListener("pointercancel", onUp);
-        try { this._strip.releasePointerCapture(pid); } catch { /* ignore */ }
-        if (!moved) return;
-        this._bar.classList.remove("is-dragging");
-        this._bar.style.transform = "";
-        const dTop = ev.clientY, dBot = innerHeight - ev.clientY;
-        const dLeft = ev.clientX, dRight = innerWidth - ev.clientX;
-        const m = Math.min(dTop, dBot, dLeft, dRight);
-        const next = m === dLeft ? "left" : m === dRight ? "right" : m === dBot ? "bottom" : "top";
-        this._place(next, true);
-        this._fit();
-      };
-      this._strip.addEventListener("pointermove", onMove);
-      this._strip.addEventListener("pointerup", onUp);
-      this._strip.addEventListener("pointercancel", onUp);
-    });
-
     this._syncSettings();
   }
 
@@ -640,8 +560,7 @@ class LrdlBar extends HTMLElement {
 
   _moveIndicator(force = false) {
     const ind = this._indicator;
-    const edge = this._bar?.dataset.edge || "bottom";
-    if (!ind || edge === "left" || edge === "right" || this._bar?.classList.contains("is-compact") || this._bar?.classList.contains("is-expanded")) {
+    if (!ind || this._bar?.classList.contains("is-compact") || this._bar?.classList.contains("is-expanded")) {
       if (ind && ind.style.opacity !== "0") ind.style.opacity = "0";
       this._lastIndKey = "";
       return;
@@ -669,7 +588,7 @@ class LrdlBar extends HTMLElement {
   }
 
   _place(edge, save) {
-    const e = (edge === "bottom" || edge === "left" || edge === "right") ? edge : "top";
+    const e = (edge === "top" || edge === "left" || edge === "right") ? edge : "bottom";
     if (this._bar) this._bar.dataset.edge = e;
     document.body.dataset.barEdge = e;
     document.body.classList.add("has-bar");
@@ -702,9 +621,11 @@ class LrdlBar extends HTMLElement {
     const nh = Math.round(stripH);
     const nw = Math.round((edge === "left" || edge === "right") ? railW : r.width);
     const totalH = Math.round(r.height);
+    const trayH = this._bar.classList.contains("has-tray") && this._tray ? Math.round(this._tray.getBoundingClientRect().height) : 0;
     if (nh !== this._lastBarH) { this._lastBarH = nh; document.documentElement.style.setProperty("--bar-h", `${nh}px`); }
     if (nw !== this._lastBarW) { this._lastBarW = nw; document.documentElement.style.setProperty("--bar-w", `${nw}px`); }
     if (totalH !== this._lastTotalH) { this._lastTotalH = totalH; document.documentElement.style.setProperty("--bar-total-h", `${totalH}px`); }
+    if (trayH !== this._lastTrayH) { this._lastTrayH = trayH; document.documentElement.style.setProperty("--bar-tray-h", `${trayH}px`); }
   }
 
   /* ── fit cascade: words+icons+subs -> icons+subs -> icons only
@@ -743,10 +664,10 @@ class LrdlBar extends HTMLElement {
     /* Compare required strip width against target available width (not stale transitioning clientWidth) */
     const fits = () => strip.scrollWidth <= max;
 
-    /* 1. Try full: words + icons + subsections */
-    if (!fits()) bar.classList.add("is-nosubs");
-    /* 2. If still tight, drop section words -> icons only */
+    /* 1. Try full: words + icons + subsections; if tight, collapse to icons first */
     if (!fits()) bar.classList.add("is-icons");
+    /* 2. If still tight, drop subheadings */
+    if (!fits()) bar.classList.add("is-nosubs");
     /* 3. Drop lowest-ranked non-active headings one by one, expanding the single Index button with +N */
     let hiddenCount = 0;
     if (!fits() && links.length > 0) {

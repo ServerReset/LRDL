@@ -22,7 +22,11 @@ const pack = {
   /* Stacked horizontal proportion bar: data="Label:30,Other:70" */
   stacked: (o) => {
     const tones = ["rust", "sun", "mint", "sky", "ink"];
-    const rows = pairs(o.data).map(([k, v]) => [k, Math.max(0, num(v, 0))]);
+    const rows = splitItems(o.data).map((raw) => {
+      const sep = raw.includes(":") ? ":" : "|";
+      const [k = "", v = "0"] = raw.split(sep);
+      return [k.trim(), Math.max(0, num(v.trim(), 0))];
+    }).filter(([k]) => k);
     const total = rows.reduce((n, [, v]) => n + v, 0) || 1;
     const segs = rows.map(([k, v], i) => {
       const w = (v / total) * 100;
@@ -39,11 +43,11 @@ const pack = {
   /* Bullet chart comparing value vs target: value=72 target=85 max=100 */
   bullet: (o) => {
     const max = Math.max(1, num(o.max, 100));
-    const v = pct(num(o.value, 0), max);
-    const t = pct(num(o.target, 0), max);
+    const v = Math.max(0, Math.min(100, (num(o.value, 0) / max) * 100));
+    const t = Math.max(0, Math.min(100, (num(o.target, 0) / max) * 100));
     return `<div class="${clsx(o, "blt")}" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${esc(o.value ?? 0)}" aria-label="${esc(o.label || "Metric")}">`
       + `<div class="blt-head"><b>${esc(o.label || "")}</b><span>${esc(o.value ?? 0)} / ${esc(o.target ?? max)}</span></div>`
-      + `<div class="blt-track"><span class="blt-fill" style="width:${v}%"></span><span class="blt-target" style="inset-inline-start:${t}%" title="Target ${esc(o.target ?? max)}"></span></div>`
+      + `<div class="blt-track"><span class="blt-fill" style="width:${v.toFixed(1)}%"></span><span class="blt-target" style="inset-inline-start:${t.toFixed(1)}%" title="Target ${esc(o.target ?? max)}"></span></div>`
       + `</div>`;
   },
 

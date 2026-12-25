@@ -8,6 +8,7 @@ import { esc, clsx, num, list, safeHref } from "./helpers.js";
 
 /* ── shared constants ──────────────────────────────────────────────── */
 const PALETTES = [
+  { id: "device",     name: "Device",     note: "OS / Android dynamic color" },
   { id: "default",    name: "Cream",      note: "Warm paperback default" },
   { id: "blueprint",  name: "Blueprint",  note: "Architectural drafting blue" },
   { id: "newsprint",  name: "Newsprint",  note: "Editorial broadsheet ink" },
@@ -997,7 +998,7 @@ function collectCommands(customItemsRaw) {
   const cmds = [];
 
   /* 1. Custom author items="Label|Action;..." */
-  list(customItemsRaw).forEach((entry, i) => {
+  String(customItemsRaw || "").split(/[;,]/).map((s) => s.trim()).filter(Boolean).forEach((entry, i) => {
     const [label, action = ""] = entry.split("|").map((s) => s.trim());
     if (!label) return;
     cmds.push({

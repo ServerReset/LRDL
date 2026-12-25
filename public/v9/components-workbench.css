@@ -909,7 +909,7 @@
   .ms-lane {
     grid-template-columns: 1fr auto;
   }
-  .ms-track-wrap {
+  .ms-lane .ms-track-wrap {
     grid-column: 1 / -1;
   }
 }

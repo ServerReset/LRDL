@@ -199,7 +199,7 @@ main .panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-s); }
 
 @media (min-width: 1400px) {
   main .section {
-    width: min(100% - 2 * var(--s6), 1320px);
+    width: var(--wrap);
     padding: clamp(40px, 4vw, 64px) 0 0;
   }
   main .bento {
@@ -220,22 +220,28 @@ html, body, main, .wrap, .wrap-wide {
 .diff-grid pre,
 .codeblock pre,
 .block-code,
+.block-terminal,
+.block-json,
+.block-diff,
 .block-log,
 .fv-code,
-.dv-json-pre,
+.dv-json-body,
+.dv-json-raw,
 .dv-hex-scroll,
-.dv-sheet-scroll,
+.dv-sheet-wrap,
 .dv-arc-tree,
-.dv-arc-preview,
-.wb-code-pre,
-.wb-tabs,
+.dv-prev-code,
+.wb-fb-pre,
+.wb-tablist,
+.cs-tabs,
 .mds-preview pre,
 .pdf-tabs {
   overflow-x: hidden !important;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-.table-wrap table { width: 100%; table-layout: fixed; }
+.rs-pane { overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; }
+.table-wrap table { width: 100%; table-layout: fixed; min-width: 0; }
 .table-wrap td, .table-wrap th { overflow-wrap: anywhere; word-break: break-word; }
 
 /* Convert horizontal carousels, shelves, kanbans, tabbars & scrollers into wrapping grids/flows */
@@ -254,9 +260,11 @@ html, body, main, .wrap, .wrap-wide {
   overflow-x: visible !important;
 }
 .tabbar,
-.wb-tabs {
+.wb-tablist,
+.cs-tabs {
   flex-wrap: wrap !important;
   overflow-x: visible !important;
+  white-space: normal;
 }
 
 /* ── Spring slider visual feedback (shared motion engine) ───────────── */
@@ -330,8 +338,12 @@ input[type="range"].is-springing::-moz-range-thumb,
 }
 html[data-motion="off"] input[type="range"]::-webkit-slider-thumb,
 html[data-motion="off"] .slider::-webkit-slider-thumb,
+html[data-motion="off"] input[type="range"]::-moz-range-thumb,
+html[data-motion="off"] .slider::-moz-range-thumb,
 html[data-motion="off"] dialog.drawer[open],
-html[data-motion="off"] dialog.modal[open] {
+html[data-motion="off"] dialog.modal[open],
+html[data-motion="off"] body:has(dialog.drawer[open]),
+html[data-motion="off"] body:has(dialog.modal[open]) {
   transition: none !important;
 }
 
@@ -434,6 +446,7 @@ main .section .section-head {
   }
   dialog.v9-dialog[open],
   dialog.modal[open],
+  dialog.lb-dialog[open],
   dialog.drawer[open],
   .drawer:popover-open,
   .cmdk-overlay:not([hidden]) .cmdk-dialog {
@@ -454,6 +467,7 @@ main .section .section-head {
   }
   dialog.v9-dialog[open]::backdrop,
   dialog.modal[open]::backdrop,
+  dialog.lb-dialog[open]::backdrop,
   dialog.drawer[open]::backdrop,
   .drawer:popover-open::backdrop {
     background: transparent;
@@ -501,12 +515,21 @@ main .section::before {
   from { opacity: 0; transform: translateX(24px); }
   to   { opacity: 1; transform: translateX(0); }
 }
+/* Transform-only keyframes for [popover] elements (never animate popover opacity from 0) */
+@keyframes popup-popover-up {
+  from { transform: translateY(18px) scale(0.985); }
+  to   { transform: translateY(0) scale(1); }
+}
+@keyframes popup-popover-side {
+  from { transform: translateX(24px); }
+  to   { transform: translateX(0); }
+}
 
 /* Drawer: header/close & search at BOTTOM, scrollable list fills above */
 .drawer:popover-open {
   display: flex !important;
   flex-direction: column-reverse;
-  animation: popup-slide-up 0.34s var(--bar-spring, var(--spring)) both;
+  animation: popup-popover-up 0.34s var(--bar-spring, var(--spring)) both;
 }
 .drawer-head {
   position: static !important;
@@ -527,22 +550,35 @@ main .section::before {
   padding: var(--s3) var(--s4);
 }
 
-/* Command palette: search row & Esc close at BOTTOM below results */
+/* Command palette: results on top, search row & footer pinned at BOTTOM */
 .cmdk-dialog {
   display: flex !important;
-  flex-direction: column-reverse !important;
+  flex-direction: column !important;
   animation: popup-slide-up 0.3s var(--bar-spring, var(--spring)) both;
 }
-.cmdk-search-row {
-  border-bottom: 0 !important;
-  border-top: 1px solid var(--hairline-strong);
-  flex: none;
-}
 .cmdk-results {
+  order: 1;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+}
+.cmdk-search-row {
+  order: 2;
+  border-bottom: 0 !important;
+  border-top: 1px solid var(--hairline-strong);
+  flex: none;
+}
+.cmdk-foot {
+  order: 3;
+  flex: none;
+  border-top: 1px solid var(--hairline);
+}
+@media (max-width: 1023px) {
+  .cmdk-overlay:not([hidden]) {
+    place-items: end center;
+    padding: var(--s4) var(--s4) calc(var(--bar-bottom, 76px) + 12px);
+  }
 }
 
 /* Modal dialog: actions pinned cleanly at BOTTOM */
@@ -559,16 +595,30 @@ dialog.v9-dialog .dialog-actions {
 
 /* Lightbox dialog: smooth entrance, controls pinned at bottom */
 dialog.lb-dialog[open] {
+  display: flex !important;
+  flex-direction: column;
   animation: popup-slide-up 0.32s var(--bar-spring, var(--spring)) both;
+}
+dialog.lb-dialog .lb-img {
+  flex: 1;
+  min-height: 0;
+  object-fit: contain;
+}
+dialog.lb-dialog .lb-bar {
+  margin-top: auto;
+  flex: none;
 }
 
 /* Desktop right-docked side panels slide in smoothly from the right */
 @media (min-width: 1024px) {
   dialog.v9-dialog[open],
   dialog.modal[open],
-  .drawer:popover-open,
+  dialog.lb-dialog[open],
   .cmdk-overlay:not([hidden]) .cmdk-dialog {
     animation: popup-slide-side 0.38s var(--bar-spring, var(--spring)) both;
+  }
+  .drawer:popover-open {
+    animation: popup-popover-side 0.38s var(--bar-spring, var(--spring)) both;
   }
 }
 

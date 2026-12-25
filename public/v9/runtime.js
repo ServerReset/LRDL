@@ -384,14 +384,18 @@ function wireDialogs(root) {
       const d = document.getElementById(b.dataset.dlgOpen);
       if (!d) return;
       const opener = b;
-      const close = () => { if (typeof d.close === "function" && d.open) d.close(); else d.removeAttribute("open"); };
-      if (d.showModal) d.showModal(); else d.setAttribute("open", "");
-      const release = trapFocus(d, close);
-      d.addEventListener("close", () => { release(); opener.focus(); }, { once: true });
+      const close = () => { if (typeof d.close === "function" && d.open) d.close(); else d.removeAttribute("open"); notifySide(); };
+      const desktopSide = innerWidth >= 1024;
+      if (desktopSide && d.show) d.show();
+      else if (d.showModal) d.showModal();
+      else d.setAttribute("open", "");
+      notifySide();
+      const release = desktopSide ? () => {} : trapFocus(d, close);
+      d.addEventListener("close", () => { release(); notifySide(); opener.focus(); }, { once: true });
       if (!d.__backdrop) {
         d.__backdrop = true;
         d.addEventListener("click", (e) => {
-          if (e.target !== d) return;
+          if (e.target !== d || innerWidth >= 1024) return;
           const r = d.getBoundingClientRect();
           if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
         });
@@ -401,17 +405,25 @@ function wireDialogs(root) {
   $$("[data-dlg-close]", root).forEach((b) => {
     if (b.__dc) return;
     b.__dc = true;
-    b.addEventListener("click", () => { const d = b.closest("dialog"); if (d) d.close ? d.close() : d.removeAttribute("open"); });
+    b.addEventListener("click", () => { const d = b.closest("dialog"); if (d) { d.close ? d.close() : d.removeAttribute("open"); notifySide(); } });
   });
   $$("[data-lb-open]", root).forEach((b) => {
     if (b.__lb) return;
     b.__lb = true;
-    b.addEventListener("click", () => { const d = document.getElementById(b.dataset.lbOpen); if (d?.showModal) d.showModal(); });
+    b.addEventListener("click", () => {
+      const d = document.getElementById(b.dataset.lbOpen);
+      if (!d) return;
+      if (innerWidth >= 1024 && d.show) d.show();
+      else if (d.showModal) d.showModal();
+      else d.setAttribute("open", "");
+      notifySide();
+      d.addEventListener("close", notifySide, { once: true });
+    });
   });
   $$("[data-lb-close]", root).forEach((b) => {
     if (b.__lc) return;
     b.__lc = true;
-    b.addEventListener("click", () => b.closest("dialog")?.close());
+    b.addEventListener("click", () => { b.closest("dialog")?.close(); notifySide(); });
   });
 }
 
@@ -884,6 +896,24 @@ function wireContextMenus(root) {
 function wireCookies(root) {
   $$("[data-cookie]", root).forEach((box) => {
     if (box.__ck) return; box.__ck = true;
+    const hostBar = document.querySelector("lrdl-bar");
+    if (hostBar && typeof hostBar.showNotice === "function" && !box.classList.contains("inline")) {
+      const title = box.querySelector(".h3")?.textContent || "Cookies";
+      const text = box.querySelector("p")?.textContent || "";
+      const accept = box.querySelector("[data-cookie-ok]")?.textContent || "Fine";
+      const reject = box.querySelector("[data-cookie-no]")?.textContent || "No thanks";
+      box.hidden = true;
+      hostBar.showNotice({
+        id: "cookie",
+        title,
+        text,
+        accept,
+        reject,
+        onAccept: () => { try { localStorage.setItem("lrdl-cookie", "ok"); } catch { /* ignore */ } toast({ text: "Cookies on.", tone: "ok" }); },
+        onReject: () => { try { localStorage.setItem("lrdl-cookie", "no"); } catch { /* ignore */ } toast({ text: "Cookies off.", tone: "info" }); },
+      });
+      return;
+    }
     $$("[data-cookie-ok],[data-cookie-no]", box).forEach((b) => b.addEventListener("click", () => {
       const ok = b.hasAttribute("data-cookie-ok");
       try { localStorage.setItem("lrdl-cookie", ok ? "ok" : "no"); } catch { /* ignore */ }
@@ -934,6 +964,7 @@ function wireSliders(root) {
     const dec = (String(step).split(".")[1] || "").length;
     let cancelSpring = null;
     let dragging = false;
+    let isSpringEvent = false;
     let lastVal = Number(inp.value);
     let lastTime = 0;
     let vel = 0;
@@ -967,7 +998,8 @@ function wireSliders(root) {
           if (String(q) !== inp.value) {
             inp.value = String(q);
             sync();
-            inp.dispatchEvent(new Event("input", { bubbles: true }));
+            isSpringEvent = true;
+            try { inp.dispatchEvent(new Event("input", { bubbles: true })); } finally { isSpringEvent = false; }
           }
         },
         onComplete: () => {
@@ -1019,7 +1051,7 @@ function wireSliders(root) {
       addEventListener("pointercancel", onCancel);
     });
     inp.addEventListener("input", () => {
-      if (dragging && !reduced()) {
+      if (dragging && !isSpringEvent && !reduced()) {
         const now = performance.now();
         const dt = Math.max(0.008, (now - lastTime) / 1000);
         const cur = Number(inp.value);
@@ -1159,6 +1191,7 @@ function wireScrollProgress(root) {
   $$("[data-scrollprogress]", root).forEach((el) => {
     if (el.__spg) return; el.__spg = true;
     const run = () => {
+      if (document.body.classList.contains("has-bar")) return;
       const h = document.documentElement.scrollHeight - innerHeight;
       const p = h > 0 ? Math.min(100, Math.max(0, (scrollY / h) * 100)) : 0;
       el.style.setProperty("--p", `${p.toFixed(1)}%`);

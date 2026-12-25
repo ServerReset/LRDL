@@ -763,6 +763,23 @@
   }
 }
 
+@media (max-width: 600px) {
+  .pdf-search-bar {
+    gap: 6px;
+    padding: var(--s2) var(--s3);
+  }
+  .pdf-search-in {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+  .pdf-search-count {
+    min-width: 0;
+  }
+  .pdf-stage {
+    padding: var(--s3);
+  }
+}
+
 @media (min-width: 1280px) {
   .pdf-workspace {
     grid-template-columns: 184px minmax(0, 1fr);

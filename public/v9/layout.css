@@ -108,8 +108,13 @@
 
 /* ultrawide: one step up, so a 4K screen is not a narrow island */
 @media (min-width: 1600px) {
-  :root { --wrap: min(1440px, 100% - 40px); }
+  :root { --wrap: min(1680px, 100% - 64px); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .masthead .dot { animation: none !important; }
+}
+html[data-motion="off"] .masthead .dot { animation: none !important; }
 
 /* ── container-aware layout: the side panel narrows the page, not the screen ── */
 .wrap, .wrap-wide { container-type: inline-size; }
