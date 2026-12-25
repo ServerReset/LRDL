@@ -1065,16 +1065,14 @@ html[data-motion="off"] body.has-bar.bar-is-dragging { transition: none !importa
   overflow-x: hidden;
   transform-origin: bottom center;
   opacity: 1;
-  transition: opacity 0.22s var(--ease), max-height 0.34s var(--bar-spring, var(--spring)),
-              padding 0.28s var(--bar-spring, var(--spring)), transform 0.32s var(--bar-spring, var(--spring));
+  transition: opacity 0.2s var(--ease), transform 0.26s var(--ease-out-expo);
 }
 .bar-tray[hidden] { display: none; }
 .bar-tray.is-entering,
 .bar-tray.is-closing {
   opacity: 0;
-  max-height: 0;
-  padding-block: 0;
-  overflow: hidden;
+  transform: translate3d(0, 6px, 0);
+  pointer-events: none;
 }
 .bar[data-edge="top"] .bar-tray {
   border-bottom: 0;
@@ -1090,19 +1088,16 @@ html[data-motion="off"] body.has-bar.bar-is-dragging { transition: none !importa
   padding: 10px 12px;
   align-self: stretch;
   align-content: end;
-  transition: opacity 0.22s var(--ease), width 0.34s var(--bar-spring, var(--spring)),
-              padding 0.28s var(--bar-spring, var(--spring)), transform 0.34s var(--bar-spring, var(--spring));
+  transition: opacity 0.2s var(--ease), transform 0.26s var(--ease-out-expo);
 }
 .bar[data-edge="left"] .bar-tray { border-inline-start: 1px solid var(--hairline); transform-origin: left bottom; }
 .bar[data-edge="right"] .bar-tray { border-inline-end: 1px solid var(--hairline); transform-origin: right bottom; }
+.bar[data-edge="top"] .bar-tray.is-entering,
+.bar[data-edge="top"] .bar-tray.is-closing { transform: translate3d(0, -6px, 0); }
 .bar[data-edge="left"] .bar-tray.is-entering,
-.bar[data-edge="left"] .bar-tray.is-closing,
+.bar[data-edge="left"] .bar-tray.is-closing { transform: translate3d(-6px, 0, 0); }
 .bar[data-edge="right"] .bar-tray.is-entering,
-.bar[data-edge="right"] .bar-tray.is-closing {
-  width: 0;
-  padding-inline: 0;
-  border-inline: 0;
-}
+.bar[data-edge="right"] .bar-tray.is-closing { transform: translate3d(6px, 0, 0); }
 .bar[data-edge="left"].has-tray,
 .bar[data-edge="right"].has-tray {
   top: auto;
