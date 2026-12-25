@@ -902,3 +902,70 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 .bar-pane[data-pane="contents"] .bar-empty { order: 2; }
 .bar-pane[data-pane="contents"] .bar-search { order: 3; margin-top: 10px; margin-bottom: 6px; }
 .bar-pane[data-pane="contents"] .bar-foot { order: 4; }
+
+/* ── Logo drag affordance (no separate handle) & morphed overlay z-index ── */
+.bar-grip { display: none !important; }
+.bar-brand { cursor: grab; touch-action: none; }
+.bar.is-dragging .bar-brand { cursor: grabbing; }
+.bar.is-expanded, .bar.has-tray { z-index: 80; }
+
+/* ── L-shaped horizontal tray morphing out of vertical left/right rails ── */
+.bar[data-edge="left"].has-tray,
+.bar[data-edge="right"].has-tray {
+  overflow: visible;
+}
+.bar[data-edge="left"] .bar-tray,
+.bar[data-edge="right"] .bar-tray {
+  position: fixed;
+  bottom: calc(12px + var(--safe-bottom));
+  top: auto;
+  width: min(420px, calc(100vw - var(--bar-w, 64px) - 36px));
+  max-height: min(42dvh, 280px);
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--glass-strong, var(--paper));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--drop-2), var(--bevel-top);
+  z-index: 81;
+}
+.bar[data-edge="left"] .bar-tray {
+  left: calc(var(--side-l, 0px) + var(--bar-w, 64px) + 12px + var(--safe-left, 0px));
+  right: auto;
+  border-radius: 0 var(--r4, 18px) var(--r4, 18px) var(--r4, 18px);
+}
+.bar[data-edge="right"] .bar-tray {
+  right: calc(var(--side-r, 0px) + var(--bar-w, 64px) + 12px + var(--safe-right, 0px));
+  left: auto;
+  border-radius: var(--r4, 18px) 0 var(--r4, 18px) var(--r4, 18px);
+}
+/* Anchor vertical rail near bottom when tray is open so rail + horizontal tray form a clean L */
+.bar[data-edge="left"].has-tray,
+.bar[data-edge="right"].has-tray {
+  top: auto;
+  bottom: calc(12px + var(--safe-bottom));
+  transform: none;
+}
+.bar[data-edge="left"].has-tray .bar-tray {
+  left: calc(var(--side-l, 0px) + 12px + var(--bar-w, 64px) - 2px + var(--safe-left, 0px));
+  border-inline-start: 0;
+  border-radius: 0 var(--r4, 18px) var(--r4, 18px) 0;
+}
+.bar[data-edge="right"].has-tray .bar-tray {
+  right: calc(var(--side-r, 0px) + 12px + var(--bar-w, 64px) - 2px + var(--safe-right, 0px));
+  border-inline-end: 0;
+  border-radius: var(--r4, 18px) 0 0 var(--r4, 18px);
+}
+
+/* Make L-shape tray join flush against the vertical rail with solid legible backing */
+.bar[data-edge="left"] .bar-tray,
+.bar[data-edge="right"] .bar-tray {
+  background: var(--paper);
+}
+.bar[data-edge="left"].has-tray .bar-tray {
+  left: calc(var(--side-l, 0px) + 12px + var(--bar-w, 54px) - 3px + var(--safe-left, 0px));
+}
+.bar[data-edge="right"].has-tray .bar-tray {
+  right: calc(var(--side-r, 0px) + 12px + var(--bar-w, 54px) - 3px + var(--safe-right, 0px));
+}
