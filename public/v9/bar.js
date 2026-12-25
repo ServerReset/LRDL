@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "v9.2026.12.25-925fe22";
+const BAR_VERSION = "v9.2026.12.25-cf43d77";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -169,7 +169,8 @@ class LrdlBar extends HTMLElement {
     document.removeEventListener("click", this._onDocClick);
     document.removeEventListener("keydown", this._onKey);
     this._obs?.disconnect();
-    document.body.classList.remove("bar-card-open", "bar-side-open", "has-bar");
+    clearTimeout(this._dragSettleTimer);
+    document.body.classList.remove("bar-card-open", "bar-side-open", "bar-is-dragging", "has-bar");
     this.__init = false;
   }
 
@@ -341,48 +342,85 @@ class LrdlBar extends HTMLElement {
       if (!onLogo && e.target.closest("a, button, input")) return;
       this._dragAnims?.forEach((a) => { try { a.cancel(); } catch {} });
       this._dragAnims = null;
+      this._snapToken = (this._snapToken || 0) + 1;
+      clearTimeout(this._dragSettleTimer);
+
       const pid = e.pointerId;
       const sx = e.clientX, sy = e.clientY;
-      const PUCK = 68, HALF = 34;
+      const PUCK = 68, HALF = PUCK / 2;
+      const startEdge = this._bar.dataset.edge || "bottom";
       let lx = sx, ly = sy, lt = performance.now(), vx = 0, vy = 0;
-      const edge = this._bar.dataset.edge || "bottom";
-      let moved = false, dragRaf = 0, targetEdge = edge;
+      let moved = false, dragRaf = 0, targetEdge = startEdge, lastPreviewEdge = "";
+
       const vvBounds = () => {
         const vv = window.visualViewport;
         return { top: vv ? vv.offsetTop : 0, h: vv ? vv.height : innerHeight };
       };
-      const clampX = (x) => Math.max(HALF, Math.min(innerWidth - HALF, x));
+      const clampX = (x) => Math.max(HALF + 4, Math.min(innerWidth - HALF - 4, x));
       const clampY = (y) => {
         const { top, h } = vvBounds();
-        return Math.max(top + HALF, Math.min(top + h - HALF, y));
+        return Math.max(top + HALF + 4, Math.min(top + h - HALF - 4, y));
       };
       const pickEdge = (x, y, fvx, fvy) => {
-        if (Math.hypot(fvx, fvy) > 0.65) {
-          return Math.abs(fvx) > Math.abs(fvy) ? (fvx < 0 ? "left" : "right") : (fvy < 0 ? "top" : "bottom");
+        if (Math.hypot(fvx, fvy) > 0.72) {
+          return Math.abs(fvx) > Math.abs(fvy)
+            ? (fvx < 0 ? "left" : "right")
+            : (fvy < 0 ? "top" : "bottom");
         }
         const { top, h } = vvBounds();
-        const dTop = y - top, dBot = (top + h) - y, dLeft = x, dRight = innerWidth - x;
+        const dTop = y - top;
+        const dBot = (top + h) - y;
+        const dLeft = x;
+        const dRight = innerWidth - x;
         const m = Math.min(dTop, dBot, dLeft, dRight);
         return m === dLeft ? "left" : m === dRight ? "right" : m === dBot ? "bottom" : "top";
       };
+
+      const previewEdge = (edge) => {
+        if (edge === lastPreviewEdge) return;
+        const firstPreview = lastPreviewEdge === "";
+        lastPreviewEdge = edge;
+        /* Live-shift page content to preview the final bar dock position */
+        document.body.dataset.barEdge = edge;
+        if (this._dropZone) {
+          this._dropZone.dataset.edge = edge;
+          this._dropZone.dataset.same = String(edge === startEdge);
+          this._dropZone.hidden = false;
+          if (!DS.reduced() && typeof this._dropZone.animate === "function") {
+            const isVert = edge === "left" || edge === "right";
+            this._dropZone.animate(
+              [
+                { opacity: firstPreview ? 0 : 0.65, transform: isVert ? "translateY(-50%) scale(0.92)" : "translateX(-50%) scale(0.92)" },
+                { opacity: 1, transform: isVert ? "translateY(-50%) scale(1)" : "translateX(-50%) scale(1)" },
+              ],
+              { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+          }
+        }
+        if (!firstPreview) DS.haptic?.("tick", this._bar);
+      };
+
       const onMove = (ev) => {
         if (ev.pointerId !== pid) return;
         const now = performance.now();
         const dt = Math.max(8, now - lt);
-        vx = vx * 0.4 + ((ev.clientX - lx) / dt) * 0.6;
-        vy = vy * 0.4 + ((ev.clientY - ly) / dt) * 0.6;
+        vx = vx * 0.38 + ((ev.clientX - lx) / dt) * 0.62;
+        vy = vy * 0.38 + ((ev.clientY - ly) / dt) * 0.62;
         lx = ev.clientX; ly = ev.clientY; lt = now;
-        const dx = ev.clientX - sx, dy = ev.clientY - sy;
-        if (!moved && Math.hypot(dx, dy) > 8) {
+
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
           moved = true;
           const from = this._bar.getBoundingClientRect();
           const cx0 = clampX(ev.clientX), cy0 = clampY(ev.clientY);
           this._bar.classList.remove("is-snapping");
           this._bar.classList.add("is-dragging");
-          /* Write initial transform synchronously to prevent 1-frame (0,0) flash */
+          document.body.classList.add("bar-is-dragging");
           this._bar.style.transform = `translate3d(${cx0 - HALF}px, ${cy0 - HALF}px, 0)`;
           try { this._strip.setPointerCapture(pid); } catch { /* ignore */ }
-          if (this._dropZone) this._dropZone.hidden = false;
+          DS.haptic?.("tap", this._bar);
+          targetEdge = pickEdge(ev.clientX, ev.clientY, 0, 0);
+          previewEdge(targetEdge);
+
           if (!DS.reduced() && typeof this._bar.animate === "function") {
             const ox = (from.left + from.width / 2) - cx0;
             const oy = (from.top + from.height / 2) - cy0;
@@ -390,29 +428,32 @@ class LrdlBar extends HTMLElement {
             this._dragAnims = [
               this._bar.animate(
                 [
-                  { transform: `translate3d(${ox}px, ${oy}px, 0) scale(1.18)`, offset: 0 },
+                  { transform: `translate3d(${ox}px, ${oy}px, 0) scale(1.22)`, offset: 0 },
+                  { transform: "translate3d(0, 0, 0) scale(1.04)", offset: 0.72 },
                   { transform: "translate3d(0, 0, 0) scale(1)", offset: 1 },
                 ],
-                { duration: 220, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)", composite: "add" }
+                { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)", composite: "add" }
               ),
               ...(mark ? [mark.animate(
-                [{ transform: "scale(0.68)" }, { transform: "scale(1)" }],
-                { duration: 220, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)" }
+                [{ transform: "scale(0.66)" }, { transform: "scale(1.08)", offset: 0.7 }, { transform: "scale(1)" }],
+                { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
               )] : []),
             ];
           }
         }
         if (!moved) return;
+
         const cx = clampX(ev.clientX), cy = clampY(ev.clientY);
         targetEdge = pickEdge(ev.clientX, ev.clientY, vx, vy);
         if (!dragRaf) {
           dragRaf = requestAnimationFrame(() => {
             dragRaf = 0;
             this._bar.style.transform = `translate3d(${cx - HALF}px, ${cy - HALF}px, 0)`;
-            if (this._dropZone) this._dropZone.dataset.edge = targetEdge;
+            previewEdge(targetEdge);
           });
         }
       };
+
       const onUp = (ev) => {
         if (ev.pointerId !== pid) return;
         cancelAnimationFrame(dragRaf);
@@ -420,71 +461,86 @@ class LrdlBar extends HTMLElement {
         this._strip.removeEventListener("pointerup", onUp);
         this._strip.removeEventListener("pointercancel", onUp);
         try { this._strip.releasePointerCapture(pid); } catch { /* ignore */ }
-        if (this._dropZone) this._dropZone.hidden = true;
         this._dragAnims?.forEach((a) => { try { a.cancel(); } catch {} });
         this._dragAnims = null;
+        if (this._dropZone) {
+          this._dropZone.hidden = true;
+          delete this._dropZone.dataset.same;
+        }
         if (!moved) return;
         if (onLogo) suppressBrandClick = true;
+
+        const cancelled = ev.type === "pointercancel";
         const cx = clampX(ev.clientX), cy = clampY(ev.clientY);
-        const next = pickEdge(ev.clientX, ev.clientY, vx, vy);
+        const next = cancelled ? startEdge : pickEdge(ev.clientX, ev.clientY, vx, vy);
         this._bar.classList.remove("is-dragging");
         this._bar.style.transform = "";
-        this._place(next, true);
+        this._place(next, !cancelled);
         this._fit();
-        if (DS.reduced() || typeof this._bar.animate !== "function") { this._measure(); return; }
+        DS.haptic?.(next !== startEdge ? "success" : "tap", this._bar);
+
+        const snapTok = (this._snapToken = (this._snapToken || 0) + 1);
+        const clearDragBody = () => {
+          if (snapTok !== this._snapToken) return;
+          document.body.classList.remove("bar-is-dragging");
+        };
+
+        if (DS.reduced() || typeof this._bar.animate !== "function") {
+          clearDragBody();
+          this._measure();
+          return;
+        }
+
         const to = this._bar.getBoundingClientRect();
+        const isVert = next === "left" || next === "right";
         const dx = cx - (to.left + to.width / 2);
         const dy = cy - (to.top + to.height / 2);
         const rEnd = Math.round(Math.min(to.width, to.height) / 2);
         const ix = Math.max(0, (to.width - PUCK) / 2);
         const iy = Math.max(0, (to.height - PUCK) / 2);
-        const sx = to.width < PUCK ? PUCK / to.width : 1;
-        const sy = to.height < PUCK ? PUCK / to.height : 1;
+        const sx0 = to.width < PUCK ? Math.min(1.5, PUCK / Math.max(1, to.width)) : 1;
+        const sy0 = to.height < PUCK ? Math.min(1.5, PUCK / Math.max(1, to.height)) : 1;
         const rStart = Math.round(Math.min(to.width, to.height, PUCK) / 2);
+
         this._bar.classList.add("is-snapping");
         const barAnim = this._bar.animate(
           [
-            {
-              transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
-              offset: 0,
-            },
-            {
-              transform: "translate3d(0, 0, 0) scale(1, 1)",
-              offset: 1,
-            },
+            { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx0.toFixed(3)}, ${sy0.toFixed(3)})`, offset: 0 },
+            { transform: isVert ? "translate3d(0, 0, 0) scale(1.015, 1.008)" : "translate3d(0, 0, 0) scale(1.008, 1.025)", offset: 0.78 },
+            { transform: "translate3d(0, 0, 0) scale(1, 1)", offset: 1 },
           ],
-          { duration: 340, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)", composite: "add" }
+          { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)", composite: "add" }
         );
         const clipAnim = this._bar.animate(
           [
-            { clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${rStart}px)` },
-            { clipPath: `inset(0px 0px 0px 0px round ${rEnd}px)` },
+            { clipPath: `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px ${iy.toFixed(1)}px ${ix.toFixed(1)}px round ${rStart}px)`, offset: 0 },
+            { clipPath: `inset(0px 0px 0px 0px round ${rEnd}px)`, offset: 1 },
           ],
-          { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
-        const kidAnims = [...this._strip.children].map((el) =>
+        const kidAnims = [...this._strip.children].map((el, i) =>
           el.animate(
             [
-              { opacity: 0, transform: "scale(0.94)", offset: 0 },
-              { opacity: 0, transform: "scale(0.94)", offset: 0.35 },
-              { opacity: 1, transform: "scale(1)", offset: 1 },
+              { opacity: 0, transform: isVert ? "translate3d(0, 6px, 0) scale(0.92)" : "translate3d(0, 4px, 0) scale(0.94)", offset: 0 },
+              { opacity: 0, transform: isVert ? "translate3d(0, 6px, 0) scale(0.92)" : "translate3d(0, 4px, 0) scale(0.94)", offset: 0.28 },
+              { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)", offset: 1 },
             ],
-            { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            { duration: 340 + i * 28, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
           )
         );
         this._dragAnims = [barAnim, clipAnim, ...kidAnims];
-        const snapTok = (this._snapToken = (this._snapToken || 0) + 1);
-        barAnim.onfinish = () => {
+        this._dragSettleTimer = setTimeout(clearDragBody, 390);
+        const doneSnap = () => {
           if (snapTok !== this._snapToken) return;
           this._bar.classList.remove("is-snapping");
           this._dragAnims = null;
+          clearDragBody();
           this._measure();
         };
-        barAnim.oncancel = () => {
-          if (snapTok !== this._snapToken) return;
-          this._bar.classList.remove("is-snapping");
-        };
+        barAnim.onfinish = doneSnap;
+        barAnim.oncancel = doneSnap;
       };
+
       this._strip.addEventListener("pointermove", onMove);
       this._strip.addEventListener("pointerup", onUp);
       this._strip.addEventListener("pointercancel", onUp);
@@ -1133,6 +1189,50 @@ class LrdlBar extends HTMLElement {
     return getComputedStyle(document.documentElement).direction === "rtl" ? "right" : "left";
   }
 
+  _sideKeyframes(first, last, edge, sideEdge) {
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const isVert = edge === "left" || edge === "right";
+    const lw = Math.max(1, last.width);
+    const lh = Math.max(1, last.height);
+
+    if (isVert) {
+      /* Vertical rail -> side window: unfold directly out of the bar along the same edge */
+      const originX = sideEdge === "right" ? "100%" : "0%";
+      const firstCY = first.top + first.height / 2;
+      const originY = `${Math.round(clamp(((firstCY - last.top) / lh) * 100, 12, 88))}%`;
+      const dx = sideEdge === "right" ? first.right - last.right : first.left - last.left;
+      const dy = firstCY - (last.top + (lh * parseFloat(originY)) / 100);
+      const sx = clamp(first.width / lw, 0.22, 0.92);
+      const sy = clamp(first.height / lh, 0.3, 0.96);
+      return {
+        origin: `${originX} ${originY}`,
+        from: { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.72, borderRadius: "28px" },
+        mid: { transform: "translate3d(0, 0, 0) scale(1.012, 1.006)", opacity: 1, borderRadius: "var(--r5, 24px)", offset: 0.76 },
+        to: { transform: "translate3d(0, 0, 0) scale(1, 1)", opacity: 1, borderRadius: "var(--r5, 24px)" },
+        closeTo: { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0, borderRadius: "28px" },
+      };
+    }
+
+    /* Horizontal bar (top/bottom) -> side window: glide from bar's edge & center into side card */
+    const fromTop = edge === "top";
+    const originX = sideEdge === "right" ? "100%" : "0%";
+    const originY = fromTop ? "0%" : "100%";
+    const barCX = first.left + first.width / 2;
+    const targetCX = last.left + lw / 2;
+    const dx = clamp(barCX - targetCX, -window.innerWidth * 0.55, window.innerWidth * 0.55);
+    const dy = fromTop ? (first.top - last.top) : (first.bottom - last.bottom);
+    const sx = clamp(first.width / lw, 0.58, 1);
+    const sy = clamp((first.height / lh) * 2.2, 0.22, 0.42);
+    const shiftX = sideEdge === "right" ? -10 : 10;
+    return {
+      origin: `${originX} ${originY}`,
+      from: { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.65, borderRadius: "999px" },
+      mid: { transform: `translate3d(${shiftX * 0.15}px, 0, 0) scale(1.01, 1.008)`, opacity: 1, borderRadius: "var(--r5, 24px)", offset: 0.78 },
+      to: { transform: "translate3d(0, 0, 0) scale(1, 1)", opacity: 1, borderRadius: "var(--r5, 24px)" },
+      closeTo: { transform: `translate3d(${(dx * 0.65).toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0, borderRadius: "999px" },
+    };
+  }
+
   _open(mode) {
     const token = ++this._token;
     const wide = this._wide();
@@ -1142,8 +1242,9 @@ class LrdlBar extends HTMLElement {
     this._setPane(mode);
 
     if (wide) {
+      const edge = this._bar?.dataset.edge || "bottom";
       const sideEdge = this._sideEdge();
-      const fromRight = sideEdge === "right";
+      const first = this._bar.getBoundingClientRect();
       this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
       this._sideAnim = null;
       this._side.dataset.side = sideEdge;
@@ -1153,33 +1254,38 @@ class LrdlBar extends HTMLElement {
       this._side.classList.add("is-flipping", "is-open");
       document.body.classList.add("bar-side-open");
       void this._side.offsetWidth;
-      if (!DS.reduced() && typeof this._side.animate === "function") {
-        const shiftX = fromRight ? 22 : -22;
+      const last = this._side.getBoundingClientRect();
+      const canAnim = !DS.reduced() && typeof this._side.animate === "function" && last.width > 0 && last.height > 0 && first.width > 0 && first.height > 0;
+      if (canAnim) {
+        const kf = this._sideKeyframes(first, last, edge, sideEdge);
+        this._side.style.transformOrigin = kf.origin;
+        const isVert = edge === "left" || edge === "right";
         const shellAnim = this._side.animate(
-          [
-            { transform: `translate3d(${shiftX}px, 8px, 0) scale(0.965)`, opacity: 0 },
-            { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
-          ],
-          { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          [kf.from, kf.mid, kf.to],
+          { duration: isVert ? 360 : 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
         const contentAnims = [...this._panel.children].map((el, i) =>
           el.animate(
             [
-              { opacity: 0, transform: "translate3d(0, 8px, 0)", offset: 0 },
-              { opacity: 0, transform: "translate3d(0, 8px, 0)", offset: 0.14 },
+              { opacity: 0, transform: isVert ? `translate3d(${sideEdge === "right" ? 10 : -10}px, 0, 0)` : `translate3d(0, ${edge === "top" ? -10 : 10}px, 0)`, offset: 0 },
+              { opacity: 0, transform: isVert ? `translate3d(${sideEdge === "right" ? 10 : -10}px, 0, 0)` : `translate3d(0, ${edge === "top" ? -10 : 10}px, 0)`, offset: 0.24 },
               { opacity: 1, transform: "translate3d(0, 0, 0)", offset: 1 },
             ],
-            { duration: 260 + i * 30, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            { duration: (isVert ? 320 : 380) + i * 32, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
           )
         );
         this._sideAnim = [shellAnim, ...contentAnims];
-        shellAnim.onfinish = () => {
+        const done = () => {
           if (token !== this._token) return;
           this._side.classList.remove("is-flipping");
+          this._side.style.transformOrigin = "";
           this._sideAnim = null;
         };
+        shellAnim.onfinish = done;
+        shellAnim.oncancel = done;
       } else {
         this._side.classList.remove("is-flipping");
+        this._side.style.transformOrigin = "";
       }
       this._fit();
       this._focusPanel();
@@ -1252,8 +1358,9 @@ class LrdlBar extends HTMLElement {
     };
 
     if (wide || !this._bar.classList.contains("is-expanded")) {
+      const edge = this._bar?.dataset.edge || "bottom";
       const sideEdge = this._side.dataset.side || this._sideEdge();
-      const toRight = sideEdge === "right";
+      const first = this._side.getBoundingClientRect();
       this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
       this._sideAnim = null;
       this._bar.classList.add("is-morphing");
@@ -1261,28 +1368,48 @@ class LrdlBar extends HTMLElement {
       delete document.body.dataset.barSide;
       this._fit();
       void this._bar.offsetWidth;
+      const targetBar = this._bar.getBoundingClientRect();
       this._bar.classList.remove("is-morphing");
       const doneWide = () => {
         if (token !== this._token) return;
         this._side.classList.remove("is-open", "is-flipping");
+        this._side.style.transformOrigin = "";
         this._side.hidden = true;
         this._hold.appendChild(this._panel);
         this._sideAnim = null;
         this._fit();
       };
-      if (!DS.reduced() && typeof this._side.animate === "function") {
+      const canAnim = !DS.reduced() && typeof this._side.animate === "function" && first.width > 0 && first.height > 0 && targetBar.width > 0 && targetBar.height > 0;
+      if (canAnim) {
+        const kf = this._sideKeyframes(targetBar, first, edge, sideEdge);
+        const isVert = edge === "left" || edge === "right";
         this._side.classList.add("is-flipping");
-        const shiftX = toRight ? 22 : -22;
+        this._side.style.transformOrigin = kf.origin;
         const anim = this._side.animate(
           [
-            { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
-            { transform: `translate3d(${shiftX}px, 8px, 0) scale(0.965)`, opacity: 0 },
+            { transform: "translate3d(0, 0, 0) scale(1, 1)", opacity: 1, borderRadius: "var(--r5, 24px)" },
+            kf.closeTo,
           ],
-          { duration: 220, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+          { duration: isVert ? 260 : 300, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
         );
-        this._sideAnim = [anim];
-        anim.onfinish = doneWide;
-        anim.oncancel = () => { if (token === this._token) this._side.classList.remove("is-flipping"); };
+        const fadeAnims = [...this._panel.children].map((el) =>
+          el.animate(
+            [{ opacity: 1 }, { opacity: 0 }],
+            { duration: 130, easing: "ease-out", fill: "forwards" }
+          )
+        );
+        this._sideAnim = [anim, ...fadeAnims];
+        anim.onfinish = () => {
+          fadeAnims.forEach((a) => { try { a.cancel(); } catch {} });
+          doneWide();
+        };
+        anim.oncancel = () => {
+          fadeAnims.forEach((a) => { try { a.cancel(); } catch {} });
+          if (token === this._token) {
+            this._side.classList.remove("is-flipping");
+            this._side.style.transformOrigin = "";
+          }
+        };
       } else {
         doneWide();
       }

@@ -942,15 +942,29 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
   z-index: 85;
   pointer-events: none;
   border-radius: var(--pill);
-  background: color-mix(in oklab, var(--rust) 22%, transparent);
+  background: color-mix(in srgb, var(--glass, var(--paper)) 78%, color-mix(in srgb, var(--rust) 16%, transparent));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 2px dashed var(--rust);
-  transition: transform 0.16s var(--ease), opacity 0.16s var(--ease);
+  box-shadow: var(--drop-2);
+  transition: transform 0.22s var(--ease-out-expo), opacity 0.2s var(--ease), width 0.22s var(--ease-out-expo), height 0.22s var(--ease-out-expo), border-radius 0.2s var(--ease);
+}
+.bar-drop-zone[data-same="true"] {
+  background: color-mix(in srgb, var(--glass, var(--paper)) 52%, transparent);
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--ink) 32%, transparent);
+  box-shadow: var(--drop-1);
 }
 .bar-drop-zone[hidden] { display: none; }
-.bar-drop-zone[data-edge="top"] { top: 10px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); height: 52px; }
-.bar-drop-zone[data-edge="bottom"] { bottom: 10px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); height: 52px; }
-.bar-drop-zone[data-edge="left"] { left: 10px; top: 50%; transform: translateY(-50%); width: 56px; height: min(420px, calc(100dvh - 40px)); }
-.bar-drop-zone[data-edge="right"] { right: 10px; top: 50%; transform: translateY(-50%); width: 56px; height: min(420px, calc(100dvh - 40px)); }
+.bar-drop-zone[data-edge="top"] { top: calc(10px + var(--safe-top, 0px)); left: 50%; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); height: 56px; }
+.bar-drop-zone[data-edge="bottom"] { bottom: calc(10px + var(--safe-bottom, 0px)); left: 50%; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); height: 56px; }
+.bar-drop-zone[data-edge="left"] { left: calc(10px + var(--safe-left, 0px)); top: 50%; transform: translateY(-50%); width: 62px; height: min(440px, calc(var(--vv-h, 100dvh) - 36px)); }
+.bar-drop-zone[data-edge="right"] { right: calc(10px + var(--safe-right, 0px)); top: 50%; transform: translateY(-50%); width: 62px; height: min(440px, calc(var(--vv-h, 100dvh) - 36px)); }
+
+/* Live animated content shift ONLY while dragging & settling so idle scrolling stays layout-free */
+body.has-bar.bar-is-dragging {
+  transition: padding-top 0.34s var(--ease-out-expo), padding-bottom 0.34s var(--ease-out-expo), padding-left 0.34s var(--ease-out-expo), padding-right 0.34s var(--ease-out-expo);
+}
 
 /* Compact desktop bar-link padding so full words + icons fit comfortably on wide screens */
 @media (min-width: 720px) {
@@ -960,8 +974,9 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
   .bar-link { padding: 8px 12px 8px 8px; font-size: 14px; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bar-grip, .bar-drop-zone { transition: none !important; }
+  .bar-grip, .bar-drop-zone, body.has-bar.bar-is-dragging { transition: none !important; }
 }
+html[data-motion="off"] body.has-bar.bar-is-dragging { transition: none !important; }
 
 /* ── Single expanding Index button (+N) & bottom-anchored panel controls ── */
 .bar-contents-btn {
@@ -1175,11 +1190,11 @@ body.has-bar .scrollprogress {
     opacity: 1;
     transition: transform 0.34s var(--ease-out-expo), opacity 0.24s var(--ease), visibility 0s;
   }
-  .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; opacity: 1 !important; will-change: transform, opacity; }
+  .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; will-change: transform, opacity, border-radius; }
   body.bar-side-open[data-bar-side="left"] { --side-l: var(--sidebar-w); --side-r: 0px; }
   body.bar-side-open[data-bar-side="right"] { --side-l: 0px; --side-r: var(--sidebar-w); }
   body.bar-side-open .bar { opacity: 0; pointer-events: none; transition: opacity 0.14s var(--ease); }
-  .bar { transition: opacity 0.18s var(--ease), transform 0.28s var(--ease-out-expo), background-color 0.22s var(--ease); }
+  .bar { transition: opacity 0.2s var(--ease) 0.06s, transform 0.28s var(--ease-out-expo), background-color 0.22s var(--ease); }
 }
 .bar.is-expanded[data-edge] {
   flex-direction: column;
