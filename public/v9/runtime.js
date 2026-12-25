@@ -1718,31 +1718,49 @@ function wireResizers(root) {
     if (box.__rs) return; box.__rs = true;
     const handle = $(".rs-handle", box);
     if (!handle) return;
-    let dragging = false;
+    let dragging = false, rect = null, raf = 0, lx = 0;
+    const applyPct = (pct) => {
+      const p = Math.max(15, Math.min(85, pct));
+      box.style.gridTemplateColumns = `${p}fr 12px ${100 - p}fr`;
+      handle.setAttribute("aria-valuenow", String(Math.round(p)));
+    };
     const set = (x) => {
-      const r = box.getBoundingClientRect();
-      const pct = Math.max(15, Math.min(85, ((x - r.left) / r.width) * 100));
-      box.style.gridTemplateColumns = `${pct}fr 12px ${100 - pct}fr`;
-      handle.setAttribute("aria-valuenow", String(Math.round(pct)));
+      const r = rect || box.getBoundingClientRect();
+      if (!r.width) return;
+      applyPct(((x - r.left) / r.width) * 100);
     };
     handle.addEventListener("pointerdown", (e) => {
       dragging = true;
+      rect = box.getBoundingClientRect();
       handle.classList.add("is-dragging");
       try { handle.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     });
-    handle.addEventListener("pointermove", (e) => { if (dragging) set(e.clientX); });
-    const stop = () => { dragging = false; handle.classList.remove("is-dragging"); };
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      lx = e.clientX;
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; set(lx); });
+    }, { passive: true });
+    const stop = () => {
+      dragging = false;
+      rect = null;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      handle.classList.remove("is-dragging");
+    };
     handle.addEventListener("pointerup", stop);
     handle.addEventListener("pointercancel", stop);
+    handle.addEventListener("dblclick", () => { applyPct(50); kit.haptic("snap", handle); });
     handle.addEventListener("keydown", (e) => {
+      if (e.key === "Home") { e.preventDefault(); applyPct(15); kit.haptic("tick", handle); return; }
+      if (e.key === "End") { e.preventDefault(); applyPct(85); kit.haptic("tick", handle); return; }
+      if (e.key === "Enter") { e.preventDefault(); applyPct(50); kit.haptic("snap", handle); return; }
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
       const cols = getComputedStyle(box).gridTemplateColumns.split(" ").map(parseFloat);
       const total = cols[0] + cols[2];
       if (!total) return;
-      const pct = Math.max(15, Math.min(85, ((cols[0] + (e.key === "ArrowRight" ? 10 : -10)) / total) * 100));
-      box.style.gridTemplateColumns = `${pct}fr 12px ${100 - pct}fr`;
-      handle.setAttribute("aria-valuenow", String(Math.round(pct)));
+      applyPct(((cols[0] + (e.key === "ArrowRight" ? 10 : -10)) / total) * 100);
+      kit.haptic("tick", handle);
     });
   });
 }
