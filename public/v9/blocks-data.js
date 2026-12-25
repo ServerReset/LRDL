@@ -5,7 +5,7 @@
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
-import { formatBytes, downloadBlob as kitDownloadBlob } from "./kit.js";
+import { formatBytes, downloadBlob as kitDownloadBlob, wireDropZone } from "./kit.js";
 
 /* ── shared utilities ──────────────────────────────────────────────── */
 
@@ -20,27 +20,8 @@ const unescapeInline = (str) => {
 };
 
 const attachDrop = (root, onFile) => {
-  let depth = 0;
-  const setOver = (on) => root.classList.toggle("is-dragover", on);
-  root.addEventListener("dragenter", (e) => {
-    e.preventDefault();
-    depth++;
-    setOver(true);
-  });
-  root.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
-  });
-  root.addEventListener("dragleave", () => {
-    depth = Math.max(0, depth - 1);
-    if (depth === 0) setOver(false);
-  });
-  root.addEventListener("drop", (e) => {
-    e.preventDefault();
-    depth = 0;
-    setOver(false);
-    const file = e.dataTransfer?.files?.[0];
-    if (file) onFile(file);
+  wireDropZone(root, {
+    onFiles: (files) => { if (files[0]) onFile(files[0]); },
   });
 };
 

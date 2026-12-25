@@ -303,7 +303,7 @@
 .habit-dot[aria-pressed="true"] {
   background: var(--mint);
 }
-.habit-dot:active { transform: scale(0.86); }
+.habit-dot:active { transform: scale(var(--press)); }
 
 /* ── 5. Ambient Soundboard ──────────────────────────────────────────── */
 .snd-list {

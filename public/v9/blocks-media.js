@@ -6,6 +6,7 @@ import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
 import { pack as pack3d } from "./blocks-3d.js";
+import { wireDropZone as kitWireDropZone } from "./kit.js";
 
 /* ── shared utilities ───────────────────────────────────────────────── */
 
@@ -71,32 +72,18 @@ const sanitizeSvg = (raw) => {
 };
 
 const wireDropzone = (el, acceptFn, onFile) => {
-  let depth = 0;
-  const setOver = (on) => el.classList.toggle("is-dragover", on);
-  el.addEventListener("dragenter", (e) => {
-    e.preventDefault();
-    depth++;
-    setOver(true);
-  });
-  el.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
-  });
-  el.addEventListener("dragleave", () => {
-    depth = Math.max(0, depth - 1);
-    if (depth === 0) setOver(false);
-  });
-  el.addEventListener("drop", (e) => {
-    e.preventDefault();
-    depth = 0;
-    setOver(false);
-    const file = e.dataTransfer?.files?.[0];
-    if (!file) return;
-    if (!acceptFn(file)) {
-      DS.toast({ text: `Unsupported file: ${file.name}`, tone: "warn" });
-      return;
-    }
-    onFile(file);
+  kitWireDropZone(el, {
+    onFiles: (files) => {
+      const file = files[0];
+      if (!file) return;
+      if (!acceptFn(file)) {
+        DS.haptic?.("warn", el);
+        DS.motion?.shake?.(el);
+        DS.toast({ text: `Unsupported file: ${file.name}`, tone: "warn" });
+        return;
+      }
+      onFile(file);
+    },
   });
 };
 

@@ -9,7 +9,7 @@
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
-import { downloadBlob } from "./kit.js";
+import { downloadBlob, wireDropZone } from "./kit.js";
 
 /* ── Lazy vendored PDF.js loader (zero CDNs) ───────────────────────── */
 let _pdfjsPromise = null;
@@ -924,23 +924,8 @@ function wirePdfViewer(el) {
 
   /* Drag and drop local .pdf files */
   if (stageEl) {
-    let dragDepth = 0;
-    stageEl.addEventListener("dragenter", (e) => {
-      e.preventDefault();
-      dragDepth += 1;
-      stageEl.classList.add("is-dragover");
-    });
-    stageEl.addEventListener("dragover", (e) => { e.preventDefault(); });
-    stageEl.addEventListener("dragleave", () => {
-      dragDepth = Math.max(0, dragDepth - 1);
-      if (dragDepth === 0) stageEl.classList.remove("is-dragover");
-    });
-    stageEl.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dragDepth = 0;
-      stageEl.classList.remove("is-dragover");
-      const file = e.dataTransfer?.files?.[0];
-      if (file) openLocalFile(file);
+    wireDropZone(stageEl, {
+      onFiles: (files) => { if (files[0]) openLocalFile(files[0]); },
     });
   }
 

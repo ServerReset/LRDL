@@ -5,7 +5,7 @@
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
-import { downloadText } from "./kit.js";
+import { downloadText, wireDropZone } from "./kit.js";
 
 /* ── Shared utilities ─────────────────────────────────────────────────── */
 
@@ -1272,16 +1272,12 @@ function wireGeoMaps(root) {
     });
 
     // Drag & drop .geojson/.json
-    stage.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      stage.classList.add("is-drop");
-    });
-    stage.addEventListener("dragleave", () => stage.classList.remove("is-drop"));
-    stage.addEventListener("drop", (e) => {
-      e.preventDefault();
-      stage.classList.remove("is-drop");
-      const file = e.dataTransfer?.files?.[0];
-      if (file) file.text().then((txt) => loadGeoText(txt, file.name));
+    wireDropZone(stage, {
+      className: "is-drop",
+      onFiles: (files) => {
+        const file = files[0];
+        if (file) file.text().then((txt) => loadGeoText(txt, file.name));
+      },
     });
 
     draw();
@@ -1431,16 +1427,9 @@ function wireFontStudios(root) {
       fileInput.value = "";
     });
 
-    stage.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      stage.classList.add("is-drop");
-    });
-    stage.addEventListener("dragleave", () => stage.classList.remove("is-drop"));
-    stage.addEventListener("drop", (e) => {
-      e.preventDefault();
-      stage.classList.remove("is-drop");
-      const file = e.dataTransfer?.files?.[0];
-      if (file) loadFontFile(file);
+    wireDropZone(stage, {
+      className: "is-drop",
+      onFiles: (files) => { if (files[0]) loadFontFile(files[0]); },
     });
   });
 }

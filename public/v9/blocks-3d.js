@@ -7,6 +7,7 @@
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, safeHref } from "./helpers.js";
+import { wireDropZone } from "./kit.js";
 
 /* ── Lazy vendored Three.js loader ─────────────────────────────────────── */
 let threePromise = null;
@@ -971,7 +972,7 @@ function mountViewer(fig) {
           const clampedR = clampRadius(rawR);
           if (rawR !== clampedR && !pinchLimitHit) {
             pinchLimitHit = true;
-            DS.haptic?.("heavy");
+            DS.haptic?.("heavy", canvas);
           } else if (rawR === clampedR) {
             pinchLimitHit = false;
           }
@@ -1021,7 +1022,7 @@ function mountViewer(fig) {
           const now = performance.now();
           if (now - lastTapTime < 280 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 28) {
             setCameraPreset("iso");
-            DS.haptic?.("snap");
+            DS.haptic?.("snap", canvas);
             lastTapTime = 0;
           } else {
             lastTapTime = now;
@@ -1044,7 +1045,7 @@ function mountViewer(fig) {
 
     canvas.addEventListener("dblclick", () => {
       setCameraPreset("iso");
-      DS.haptic?.("snap");
+      DS.haptic?.("snap", canvas);
     });
 
     /* Keyboard shortcuts when canvas focused */
@@ -1189,27 +1190,8 @@ function mountViewer(fig) {
       fileInput.value = "";
     });
 
-    let dragDepth = 0;
-    stage.addEventListener("dragenter", (e) => {
-      e.preventDefault();
-      dragDepth++;
-      stage.classList.add("is-dragover");
-    });
-    stage.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
-    });
-    stage.addEventListener("dragleave", (e) => {
-      e.preventDefault();
-      dragDepth = Math.max(0, dragDepth - 1);
-      if (dragDepth === 0) stage.classList.remove("is-dragover");
-    });
-    stage.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dragDepth = 0;
-      stage.classList.remove("is-dragover");
-      const file = e.dataTransfer?.files?.[0];
-      if (file) loadLocalFile(file);
+    wireDropZone(stage, {
+      onFiles: (files) => { if (files[0]) loadLocalFile(files[0]); },
     });
 
     /* Initial lighting, size, and model load */

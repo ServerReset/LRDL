@@ -180,6 +180,7 @@ export function wireDropZone(el, { onFiles, className = "is-dragover" } = {}) {
   });
   el.addEventListener("dragover", (e) => {
     e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
   });
   el.addEventListener("dragleave", () => {
     depth = Math.max(0, depth - 1);
@@ -191,7 +192,7 @@ export function wireDropZone(el, { onFiles, className = "is-dragover" } = {}) {
     el.classList.remove(className);
     const files = [...(e.dataTransfer?.files || [])];
     if (files.length && typeof onFiles === "function") {
-      haptic("select");
+      haptic("select", el);
       onFiles(files, e);
     }
   });

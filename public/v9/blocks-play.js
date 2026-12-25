@@ -346,7 +346,7 @@ function wirePomodoro(card) {
       }
     }, 1000);
   });
-  card.querySelector("[data-pomo-reset]").addEventListener("click", () => { stop(); rem = total; DS.motion.shake(timeEl); paint(); });
+  card.querySelector("[data-pomo-reset]").addEventListener("click", () => { stop(); rem = total; DS.motion.shake(timeEl); DS.haptic?.("close", timeEl); paint(); });
   card.querySelectorAll("[data-pomo-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.pomoMode)));
   addEventListener("pagehide", () => { if (timer) stop(); });
   paint();

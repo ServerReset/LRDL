@@ -243,16 +243,16 @@
   cursor: pointer;
   box-shadow: var(--shadow-xs);
   transition:
-    transform 0.22s var(--spring),
-    background-color 0.16s var(--ease),
-    color 0.16s var(--ease),
-    box-shadow 0.16s var(--ease);
+    transform var(--dur) var(--spring),
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 .m3d-btn:hover {
   background: var(--sun);
   color: var(--on-bright);
-  transform: translateY(-1px);
+  transform: translateY(var(--lift));
   box-shadow: var(--shadow-s);
 }
 

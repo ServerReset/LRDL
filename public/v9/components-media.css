@@ -750,7 +750,7 @@ html[data-motion="off"] .ms-svg-viewport {
   border-radius: var(--pill);
   background: var(--hairline-strong);
   cursor: pointer;
-  transition: width 0.28s var(--bar-spring, var(--spring)), background 0.18s var(--ease);
+  transition: width var(--dur) var(--bar-spring, var(--spring)), background var(--dur-fast) var(--ease);
 }
 .um-dot.is-active { width: 24px; background: var(--ink); }
 .um-count { font: 700 12px/1 var(--mono); color: var(--muted); min-width: 38px; text-align: center; }
