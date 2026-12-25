@@ -178,7 +178,7 @@
 .bar-read-row b { font: 700 19px var(--serif); color: var(--ink); }
 .bar-read-pct { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
 .bar-progress { height: 8px; margin-top: 8px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--paper); overflow: hidden; }
-.bar-progress i { display: block; height: 100%; width: 0; background: var(--rust); border-radius: inherit; transition: width 0.3s var(--ease); }
+.bar-progress i { display: block; height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: var(--rust); border-radius: inherit; }
 .bar-search {
   display: flex; align-items: center; gap: 8px; padding: 0 12px; margin: 0 2px 10px;
   border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--white); color: var(--muted);
@@ -749,8 +749,7 @@ body.side-r-open { --side-r: var(--sidebar-w); }
   box-shadow: var(--drop-1), var(--bevel-top);
   border: 1.5px solid var(--ink);
   overflow: hidden;
-  transition: left 0.42s var(--ease-out-expo), right 0.42s var(--ease-out-expo),
-              max-width 0.42s var(--ease-out-expo), background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  transition: opacity 0.18s var(--ease), transform 0.28s var(--ease-out-expo), background-color 0.22s var(--ease);
 }
 .bar-strip { touch-action: none; }
 .bar-strip:not(.is-expanded) { cursor: grab; }
@@ -970,7 +969,7 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
   align-items: center;
   justify-content: center;
   gap: 4px;
-  transition: background 0.2s var(--ease), color 0.2s var(--ease), padding 0.25s var(--bar-spring, var(--spring)), transform 0.3s var(--spring);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.28s var(--spring);
 }
 .bar-contents-btn.has-count {
   width: auto;

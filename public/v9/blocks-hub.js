@@ -86,7 +86,7 @@ const hubBlocks = {
           title: o["code-title"] || "HTML Playground",
           lang: o.lang || "html",
           run: "true",
-          code: o.code || "<style>body{font-family:system-ui;padding:24px;display:grid;place-items:center}button{padding:12px 24px;border-radius:99px;border:2px solid #111;background:#ffc83d;font-weight:800;font-size:15px;cursor:pointer}</style><button onclick=this.textContent=String.fromCharCode(67,108,105,99,107,101,100,33)>Run interactive preview</button>",
+          code: o.code || `<style>\n  body {\n    font-family: system-ui;\n    padding: 24px;\n    display: grid;\n    place-items: center;\n  }\n  button {\n    padding: 12px 24px;\n    border-radius: 99px;\n    border: 2px solid #111;\n    background: #ffc83d;\n    font-weight: 800;\n    cursor: pointer;\n  }\n</style>\n<button onclick="this.textContent='Clicked!'">\n  Run interactive preview\n</button>`,
         }),
       },
       {
