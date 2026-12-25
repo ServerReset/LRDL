@@ -51,6 +51,7 @@
   transition: transform 0.4s var(--spring);
 }
 .bar-brand:hover .bar-mark { transform: rotate(-10deg) scale(1.08); }
+.bar-brand, .bar-brand .bar-mark { transition: background-color 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease), transform 0.28s var(--spring-snappy); } /* bar-mark-state-tr */
 .bar-brand.is-home {
   background: var(--tint-strong);
   color: var(--ink);
@@ -365,6 +366,11 @@ body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r, 0px) + v
   color: var(--muted); text-decoration: none;
   transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.3s var(--spring);
 }
+.bar-subl { animation: bar-subl-in 0.24s var(--ease-out-expo) both; }
+@keyframes bar-subl-in {
+  from { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.95); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
 .bar-subl:hover { background: var(--tint); color: var(--ink); }
 .bar-subl:active { transform: scale(0.95); }
 .bar.is-nosubs .bar-subs { display: none; }
@@ -519,7 +525,8 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
 .bar[data-edge="left"] .bar-link,
 .bar[data-edge="right"] .bar-link { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; flex: none; }
 .bar[data-edge="left"] .bar-contents-btn.has-count,
-.bar[data-edge="right"] .bar-contents-btn.has-count {
+.bar[data-edge="right"] .bar-contents-btn { transition: min-width 0.24s var(--ease-out-expo), padding 0.24s var(--ease-out-expo), background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.28s var(--spring-snappy); } /* bar-count-tr */
+.bar-contents-btn.has-count {
   flex-direction: column;
   width: 38px;
   min-width: 38px;

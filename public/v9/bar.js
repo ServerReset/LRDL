@@ -89,16 +89,16 @@ class LrdlBar extends HTMLElement {
     this._build();
     this._animateBarSize(() => { this._place(this._savedEdge(), false); this._fit(); }, { duration: 340 });
     this._fit();
-    document.fonts?.ready?.then(() => { if (this.isConnected) this._fit(); });
+    document.fonts?.ready?.then(() => { if (this.isConnected) this._animateBarSize(() => this._fit(), { duration: 280 }); });
 
-    this._onSideChange = () => { if (this.isConnected) this._fit(); };
+    this._onSideChange = () => { if (this.isConnected) this._animateBarSize(() => this._fit(), { duration: 320 }); };
     document.addEventListener("lrdl:side-change", this._onSideChange);
     this._onResize = () => {
       if (this._resizeRaf) return;
       this._resizeRaf = requestAnimationFrame(() => {
         this._resizeRaf = 0;
         if (!this.isConnected) return;
-        this._fit();
+        this._animateBarSize(() => this._fit(), { duration: 240 });
         this._updateProgress();
       });
     };
@@ -118,7 +118,7 @@ class LrdlBar extends HTMLElement {
         if (top !== this._lastVvTop) { this._lastVvTop = top; root.setProperty("--vv-top", `${top}px`); }
         if (bottom !== this._lastVvBottom) { this._lastVvBottom = bottom; root.setProperty("--vv-bottom", `${bottom}px`); }
         if (h !== this._lastVvH) { this._lastVvH = h; root.setProperty("--vv-h", `${h}px`); resized = true; }
-        if (resized) this._fit();
+        if (resized) this._animateBarSize(() => this._fit(), { duration: 260 });
       });
     };
     window.visualViewport?.addEventListener("resize", this._onVV, { passive: true });
@@ -1015,9 +1015,11 @@ class LrdlBar extends HTMLElement {
     const key = picked.map((x) => x.href).join("|") + "@" + (this._active || 0);
     if (box.__key === key) return;
     box.__key = key;
-    box.hidden = !picked.length;
-    box.innerHTML = picked.map((x) => `<a class="bar-subl" href="${escBar(x.href)}" title="${escBar(x.label)}">${escBar(x.label)}</a>`).join("");
-    this._fit();
+    this._animateBarSize(() => {
+      box.hidden = !picked.length;
+      box.innerHTML = picked.map((x) => `<a class="bar-subl" href="${escBar(x.href)}" title="${escBar(x.label)}">${escBar(x.label)}</a>`).join("");
+      this._fit();
+    }, { duration: 280 });
   }
 
   /* ── unified pop-up tray: toasts, cookies & notices grow out of the bar ── */
@@ -1029,9 +1031,12 @@ class LrdlBar extends HTMLElement {
     if (has) {
       this._tray.classList.remove("is-closing");
       if (this._tray.hidden) {
-        this._tray.hidden = false;
-        this._bar.classList.add("has-tray");
-        document.body.classList.add("bar-tray-open");
+        this._animateBarSize(() => {
+          this._tray.hidden = false;
+          this._bar.classList.add("has-tray");
+          document.body.classList.add("bar-tray-open");
+          this._measure();
+        }, { duration: 280 });
         if (!reduced) {
           this._tray.classList.add("is-entering");
           requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1053,11 +1058,13 @@ class LrdlBar extends HTMLElement {
     this._tray.classList.add("is-closing");
     this._trayCloseT = setTimeout(() => {
       if (this._tray.children.length > 0) return;
-      this._tray.hidden = true;
-      this._tray.classList.remove("is-closing");
-      this._bar.classList.remove("has-tray");
-      document.body.classList.remove("bar-tray-open");
-      this._scheduleMeasure();
+      this._animateBarSize(() => {
+        this._tray.hidden = true;
+        this._tray.classList.remove("is-closing");
+        this._bar.classList.remove("has-tray");
+        document.body.classList.remove("bar-tray-open");
+        this._measure();
+      }, { duration: 260 });
     }, 260);
   }
 
