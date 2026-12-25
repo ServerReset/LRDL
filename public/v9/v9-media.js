@@ -58,9 +58,9 @@ const renderMedia = (o = {}, _body = "", kids = []) => {
   const controls = has(o, "controls");
   const slides = items.map((it, i) => `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}">${slideHtml(it.raw || renderSingleItem(it), it.alt)}</div>`).join("");
   const arrows = multi ? `<button type="button" class="um-arrow prev" data-um-prev aria-label="Previous media">‹</button><button type="button" class="um-arrow next" data-um-next aria-label="Next media">›</button>` : "";
-  const dots = multi ? `<div class="um-dots" role="tablist" aria-label="Media pages">${items.map((_, i) => `<button type="button" class="um-dot${i === 0 ? " is-active" : ""}" data-um-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="Show item ${i + 1}"></button>`).join("")}<span class="um-count" data-um-count>1 / ${items.length}</span></div>` : "";
+  const dots = multi ? `<div class="um-dots" role="tablist" aria-label="Media pages">${items.map((_, i) => `<button type="button" class="um-dot${i === 0 ? " is-active" : ""}" data-um-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="Show item ${i + 1}"></button>`).join("")}<span class="um-count" data-um-count aria-live="polite">1 / ${items.length}</span></div>` : "";
 
-  return `<figure class="um${controls ? " lrdl-box" : ""}"${controls ? ' data-box="sm" data-um-controls' : ""} data-um tabindex="0">
+  return `<figure class="um${controls ? " lrdl-box" : ""}"${controls ? ' data-box="sm" data-um-controls' : ""} data-um tabindex="0"${multi ? ' role="region" aria-roledescription="carousel" aria-label="Media gallery"' : ""}>
     <div class="um-stage" data-um-stage>${slides}${arrows}</div>
     ${dots}
   </figure>`;
@@ -85,7 +85,9 @@ DS.addWirer((root) => {
     let idx = 0;
     const go = (next, dir = 1) => {
       if (slides.length < 2) return;
-      idx = (next + slides.length) % slides.length;
+      const target = (next + slides.length) % slides.length;
+      if (target === idx) return;
+      idx = target;
       stage.style.setProperty("--um-dx", `${dir > 0 ? 22 : -22}px`);
       slides.forEach((s, i) => s.classList.toggle("is-active", i === idx));
       dots.forEach((d, i) => { d.classList.toggle("is-active", i === idx); d.setAttribute("aria-selected", String(i === idx)); });
@@ -135,6 +137,13 @@ DS.addWirer((root) => {
     cmp.__cmp = true;
     const range = cmp.querySelector(".um-cmp-range");
     if (!range) return;
-    range.addEventListener("input", () => cmp.style.setProperty("--pos", `${range.value}%`));
+    let lastDetent = 50;
+    range.addEventListener("input", () => {
+      const v = Number(range.value);
+      cmp.style.setProperty("--pos", `${v}%`);
+      const d = v === 0 || v === 50 || v === 100 ? v : -1;
+      if (d !== -1 && d !== lastDetent) { lastDetent = d; DS.haptic?.("tick", range); }
+      else if (d === -1) lastDetent = -1;
+    });
   });
 });
