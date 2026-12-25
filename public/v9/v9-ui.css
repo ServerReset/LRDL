@@ -393,6 +393,11 @@
 .v9-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--hairline); }
 .v9-table th { font: 800 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; background: var(--tint); }
 .v9-table tr:last-child td { border-bottom: 0; }
+.tool-card .table-wrap { border: 1.5px solid var(--hairline-strong); border-radius: var(--r2); box-shadow: none; }
+.tool-card .v9-table { font-size: 12px; }
+.tool-card .v9-table th,
+.tool-card .v9-table td { padding: 8px 8px; }
+.tool-card .v9-table th { font-size: 10.5px; letter-spacing: 0.04em; }
 
 .code-box {
   margin: 0;

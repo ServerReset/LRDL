@@ -131,7 +131,13 @@ DS.addWirer((root) => {
         { duration: 600, easing: ease, fill: "forwards" }
       );
     };
-    tracks.forEach((tr) => tr.addEventListener("click", () => { play(tr); DS.haptic?.("tick", tr); }));
+    tracks.forEach((tr) => {
+      const fire = () => { play(tr); DS.haptic?.("tick", tr); };
+      tr.addEventListener("click", fire);
+      tr.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); }
+      });
+    });
     host.querySelector("[data-ms-replay]")?.addEventListener("click", () => tracks.forEach(play));
   });
 
@@ -205,12 +211,24 @@ DS.addWirer((root) => {
       DS.motion?.pop?.(val);
       DS.haptic?.("tick", val);
     };
-    host.querySelector("[data-dice-roll]")?.addEventListener("click", roll);
-    host.querySelectorAll("[data-dice-btn]").forEach((b) => b.addEventListener("click", () => {
+    const stage = host.querySelector("[data-dice-roll]");
+    stage?.addEventListener("click", roll);
+    stage?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); roll(); }
+    });
+    const sideBtns = [...host.querySelectorAll("[data-dice-btn]")];
+    const syncDice = () => sideBtns.forEach((btn) => {
+      const active = num(btn.dataset.diceBtn, 6, 2, 100) === sides;
+      btn.setAttribute("aria-pressed", String(active));
+      btn.dataset.kind = active ? "" : "ghost";
+    });
+    sideBtns.forEach((b) => b.addEventListener("click", () => {
       sides = num(b.dataset.diceBtn, 6, 2, 100);
       if (lbl) lbl.textContent = `d${sides}`;
+      syncDice();
       roll();
     }));
+    syncDice();
   });
 
   /* Habit Streak */
