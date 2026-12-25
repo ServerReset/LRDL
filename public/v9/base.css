@@ -250,4 +250,5 @@ html[data-motion="off"] { scroll-behavior: auto; }
 
 /* No browser tap box on touch, no ring on mouse clicks; keyboard focus keeps its ring. */
 * { -webkit-tap-highlight-color: transparent; }
+button, a, summary, label, input, select, textarea, [role="button"], [role="tab"] { touch-action: manipulation; }
 :focus:not(:focus-visible) { outline: none; }

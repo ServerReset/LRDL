@@ -5,6 +5,7 @@
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
+import { pack as pack3d } from "./blocks-3d.js";
 
 /* ── shared utilities ───────────────────────────────────────────────── */
 
@@ -1407,6 +1408,8 @@ DS.addWirer((root) => {
 /* ── unified adaptive multi-page media component ─────────────────────── */
 function detectMediaKind(src) {
   const v = String(src || "").trim().toLowerCase();
+  if (v === "demo:3d" || v === "demo:model" || v.startsWith("demo:3d:") || v.startsWith("model:") || /\.(stl|obj|ply)(\?|$)/.test(v)) return "3d";
+  if (v === "demo:gif" || /\.gif(\?|$)/.test(v)) return "gif";
   if (v === "demo:audio" || /\.(mp3|wav|ogg|m4a|flac)(\?|$)/.test(v)) return "audio";
   if (v === "demo:video" || /\.(mp4|webm|mov)(\?|$)/.test(v)) return "video";
   if (v === "demo:svg" || /\.svg(\?|$)/.test(v)) return "svg";
@@ -1417,27 +1420,41 @@ function renderMediaBlock(o) {
   const title = o.title || "Media";
   const rawItems = o.items
     ? String(o.items).split(/[;,]/).map((entry) => {
-        const [src, caption = ""] = entry.split("|");
-        return { src: src.trim(), caption: caption.trim() };
+        const parts = entry.split("|").map((s) => s.trim());
+        const src = parts[0] || "";
+        const alt = parts.length >= 3 ? parts[1] : (parts[1] || "");
+        const caption = parts.length >= 3 ? parts[2] : (parts[1] || "");
+        return { src, alt, caption };
       }).filter((x) => x.src)
-    : [{ src: o.src || "demo:image", caption: o.caption || "" }];
-  const items = rawItems.length ? rawItems : [{ src: "demo:image", caption: "" }];
+    : [{ src: o.src || o.demo || "demo:image", alt: o.alt || o.caption || "", caption: o.caption || "" }];
+  const items = rawItems.length ? rawItems : [{ src: "demo:image", alt: "", caption: "" }];
   const multi = items.length > 1;
   const pages = items.map((it, i) => {
     const kind = detectMediaKind(it.src);
     const isDemo = it.src.startsWith("demo:");
     const src = isDemo ? "" : safeHref(it.src);
-    const inner = kind === "audio"
-      ? pack["audio-studio"]({ src, title: it.caption || title, demo: isDemo ? "ambient" : "" })
-      : kind === "video"
-        ? pack["video-studio"]({ src, title: it.caption || title })
-        : kind === "svg"
-          ? pack["svg-studio"]({ src, title: it.caption || title })
-          : pack["image-studio"]({ src, title: it.caption || title });
-    return `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}" role="tabpanel" aria-label="${esc(it.caption || `Item ${i + 1} of ${items.length}`)}"${i === 0 ? "" : " hidden"}>${inner}</div>`;
+    const label = it.caption || it.alt || title;
+    const altText = it.alt || it.caption || "";
+    const inner = kind === "3d"
+      ? pack3d.model3d({ src: isDemo ? "" : it.src, demo: isDemo ? (it.src.split(":")[2] || "torus") : "", title: label, caption: "" })
+      : kind === "gif"
+        ? `<figure class="um-plain-fig"><img src="${esc(src)}" alt="${esc(altText || label)}" loading="lazy"></figure>`
+        : kind === "audio"
+          ? pack["audio-studio"]({ src, title: label, demo: isDemo ? "ambient" : "" })
+          : kind === "video"
+            ? pack["video-studio"]({ src, title: label })
+            : kind === "svg"
+              ? pack["svg-studio"]({ src, title: label })
+              : pack["image-studio"]({ src, title: label });
+    const altOverlay = altText ? `<figcaption class="um-alt" data-um-alt aria-hidden="true">${esc(altText)}</figcaption>` : "";
+    return `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}" role="tabpanel" aria-label="${esc(altText || `Item ${i + 1} of ${items.length}`)}"${i === 0 ? "" : " hidden"}>${inner}${altOverlay}</div>`;
   }).join("");
+  const edgeArrows = multi
+    ? `<button class="um-edge-btn um-edge-prev" type="button" data-um-prev aria-label="Previous media">‹</button>`
+      + `<button class="um-edge-btn um-edge-next" type="button" data-um-next aria-label="Next media">›</button>`
+    : "";
   const dots = multi
-    ? items.map((it, i) => `<button class="um-dot${i === 0 ? " is-active" : ""}" type="button" data-um-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="${esc(it.caption || `Slide ${i + 1}`)}"></button>`).join("")
+    ? items.map((it, i) => `<button class="um-dot${i === 0 ? " is-active" : ""}" type="button" data-um-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="${esc(it.caption || it.alt || `Slide ${i + 1}`)}"></button>`).join("")
     : "";
   const controls = multi
     ? `<div class="um-nav">`
@@ -1448,7 +1465,7 @@ function renderMediaBlock(o) {
       + `</div>`
     : "";
   return `<section class="${clsx(o, "um-media")}" data-um-media data-um-total="${items.length}" aria-label="${esc(title)}" tabindex="0">`
-    + `<div class="um-stage">${pages}</div>`
+    + `<div class="um-stage">${pages}${edgeArrows}</div>`
     + controls
     + `</section>`;
 }
@@ -1457,6 +1474,14 @@ function wireUnifiedMedia(el) {
   if (el.__um) return;
   el.__um = true;
   const slides = [...el.querySelectorAll("[data-um-slide]")];
+  // Mobile tap-toggle for alt text overlay on plain image/GIF slides
+  slides.forEach((sl) => {
+    sl.addEventListener("click", (e) => {
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      if (e.target.closest("button, input, select, textarea, .m3d-stage, .ms-pan-stage, video, audio")) return;
+      if (sl.querySelector("[data-um-alt]")) sl.classList.toggle("is-alt-open");
+    });
+  });
   if (slides.length <= 1) return;
   const dots = [...el.querySelectorAll("[data-um-dot]")];
   const count = el.querySelector("[data-um-count]");
@@ -1464,12 +1489,15 @@ function wireUnifiedMedia(el) {
   const go = (next) => {
     const n = (next + slides.length) % slides.length;
     if (n === idx) return;
+    const dir = next > idx ? "next" : "prev";
     idx = n;
     slides.forEach((sl, i) => {
       if (i !== idx && !sl.hidden) {
         sl.querySelectorAll("audio, video").forEach((m) => { try { m.pause(); } catch {} });
+        sl.classList.remove("is-alt-open");
       }
       sl.hidden = i !== idx;
+      if (i === idx) sl.dataset.umDir = dir;
       sl.classList.toggle("is-active", i === idx);
     });
     dots.forEach((d, i) => {
@@ -1477,15 +1505,18 @@ function wireUnifiedMedia(el) {
       d.setAttribute("aria-selected", String(i === idx));
     });
     if (count) count.textContent = `${idx + 1} / ${slides.length}`;
+    if (slides[idx]?.querySelector("[data-model3d]")) {
+      requestAnimationFrame(() => dispatchEvent(new Event("resize")));
+    }
   };
-  el.querySelector("[data-um-prev]")?.addEventListener("click", () => go(idx - 1));
-  el.querySelector("[data-um-next]")?.addEventListener("click", () => go(idx + 1));
+  el.querySelectorAll("[data-um-prev]").forEach((b) => b.addEventListener("click", () => go(idx - 1)));
+  el.querySelectorAll("[data-um-next]").forEach((b) => b.addEventListener("click", () => go(idx + 1)));
   dots.forEach((d) => d.addEventListener("click", () => go(Number(d.dataset.umDot))));
   const stage = el.querySelector(".um-stage");
   if (stage) {
     let sx = 0, sy = 0, tracking = false;
     stage.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest(".ms-pan-stage, input, select, textarea, button, label, [contenteditable]")) return;
+      if (e.button !== 0 || e.target.closest(".ms-pan-stage, .m3d-stage, .m3d-canvas, input, select, textarea, button, label, [contenteditable]")) return;
       sx = e.clientX; sy = e.clientY; tracking = true;
     });
     stage.addEventListener("pointerup", (e) => {
@@ -1497,7 +1528,7 @@ function wireUnifiedMedia(el) {
     stage.addEventListener("pointercancel", () => { tracking = false; });
   }
   el.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (e.target.closest("input, textarea, select, [contenteditable], .m3d-canvas, [data-video-studio]")) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
   });

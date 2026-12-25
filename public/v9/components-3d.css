@@ -462,9 +462,82 @@ html[data-motion="off"] .m3d-btn:active {
 @media (max-width: 640px) {
   .m3d-stage { min-height: 260px; height: min(var(--m3d-h, 320px), 340px); }
   .m3d-hud-name { display: none !important; }
+  .m3d-quick { inset-block-start: auto; inset-block-end: var(--s2); inset-inline-end: var(--s2); }
   .m3d-bar { padding: 8px; gap: 6px; }
   .m3d-group { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
   .m3d-glabel { font-size: 10px; min-width: 38px; }
-  .m3d-btn { padding: 4px 8px !important; font-size: 11.5px !important; min-height: 28px !important; }
+  .m3d-btn { padding: 6px 10px; font-size: 12px; min-height: 36px; }
   .m3d-head { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
 }
+
+/* ── Native Platform-Exclusive 3D Viewer Features ──────────────────── */
+.m3d-btn { position: relative; overflow: hidden; }
+.m3d-sheen {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 38%), color-mix(in srgb, var(--white) 24%, transparent), transparent 62%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.25s var(--ease);
+}
+.m3d-quick {
+  position: absolute; inset-block-start: var(--s3); inset-inline-end: var(--s3);
+  z-index: 2; display: inline-flex; gap: 6px;
+}
+.m3d-qbtn {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: color-mix(in oklab, var(--paper) 84%, transparent);
+}
+.m3d-kbd-bar { display: none; }
+
+/* Desktop-exclusive: specular cursor sheen, button sheen, hover reveals & shortcut hints */
+@media (hover: hover) and (pointer: fine) {
+  .m3d-stage:hover .m3d-sheen { opacity: 1; }
+  .m3d-btn::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(90px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--white) 30%, transparent), transparent 70%);
+    transition: opacity 0.18s var(--ease);
+  }
+  .m3d-btn:hover::after { opacity: 1; }
+  .m3d-btn:hover { transform: translateY(-1.5px); box-shadow: var(--shadow-s); }
+  .m3d-quick {
+    opacity: 0; transform: translateY(-4px);
+    transition: opacity 0.22s var(--ease), transform 0.24s var(--spring);
+  }
+  .m3d-stage:hover .m3d-quick,
+  .m3d-stage:focus-within .m3d-quick { opacity: 1; transform: translateY(0); }
+  .m3d-kbd-bar {
+    display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    position: absolute; inset-block-end: var(--s2); inset-inline-end: var(--s2);
+    z-index: 2; pointer-events: none; opacity: 0.72;
+    padding: 4px 10px; border-radius: var(--pill);
+    background: color-mix(in oklab, var(--paper) 82%, transparent);
+    border: 1px solid var(--hairline-strong);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    font: 600 10.5px var(--mono); color: var(--muted);
+    transition: opacity 0.2s var(--ease);
+  }
+  .m3d-stage:hover .m3d-kbd-bar,
+  .m3d-stage:focus-within .m3d-kbd-bar { opacity: 1; color: var(--ink); }
+  .m3d-kbd-bar kbd {
+    font: 700 10px var(--mono); padding: 1px 4px;
+    border-radius: 4px; border: 1px solid var(--hairline-strong);
+    background: var(--white); color: var(--ink);
+  }
+}
+
+/* Mobile / Touch-exclusive: 44px targets, press scale feedback, zero desktop hover artifacts */
+@media (hover: none) and (pointer: coarse) {
+  .m3d-sheen, .m3d-kbd-bar, .m3d-hint { display: none !important; }
+  .m3d-btn { min-height: 44px; min-width: 44px; padding: 8px 12px; font-size: 13px; touch-action: manipulation; }
+  .m3d-btn:active { transform: scale(0.94); transition-duration: 0.08s; }
+  .m3d-quick { opacity: 0.94; }
+  .m3d-qbtn { min-height: 36px; min-width: 44px; padding: 4px 10px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3d-sheen, .m3d-quick, .m3d-kbd-bar, .m3d-btn::after { transition: none !important; transform: none !important; }
+}
+html[data-motion="off"] .m3d-sheen,
+html[data-motion="off"] .m3d-quick,
+html[data-motion="off"] .m3d-kbd-bar,
+html[data-motion="off"] .m3d-btn::after { transition: none !important; transform: none !important; }

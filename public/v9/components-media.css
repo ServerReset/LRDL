@@ -634,13 +634,62 @@ html[data-motion="off"] .ms-svg-viewport {
   min-width: 0;
 }
 .um-slide[hidden] { display: none; }
+.um-slide { position: relative; }
 .um-slide.is-active {
-  animation: um-fade 0.28s var(--ease-out-expo, var(--ease)) both;
+  animation: um-fade-next 0.34s var(--ease-out-expo, var(--ease)) both;
 }
-@keyframes um-fade {
-  from { opacity: 0; transform: translateY(8px) scale(0.99); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+.um-slide.is-active[data-um-dir="prev"] {
+  animation-name: um-fade-prev;
 }
+@keyframes um-fade-next {
+  from { opacity: 0; transform: translateX(22px) scale(0.985); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes um-fade-prev {
+  from { opacity: 0; transform: translateX(-22px) scale(0.985); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+.um-plain-fig {
+  margin: 0; border: var(--line) solid var(--ink); border-radius: var(--r4);
+  overflow: hidden; background: var(--white); box-shadow: var(--shadow-xs);
+  display: grid; place-items: center;
+}
+.um-plain-fig img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+/* Floating side paging arrows on multi-item unified media */
+.um-edge-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  z-index: 5; display: grid; place-items: center;
+  width: 38px; height: 38px; padding: 0;
+  border: 1.5px solid var(--ink); border-radius: 50%;
+  background: color-mix(in oklab, var(--paper) 88%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--ink); font: 700 22px/1 var(--sans);
+  box-shadow: var(--shadow-xs); cursor: pointer;
+  transition: transform 0.25s var(--spring), background 0.18s var(--ease), color 0.18s var(--ease), opacity 0.2s var(--ease);
+}
+.um-edge-prev { inset-inline-start: 10px; }
+.um-edge-next { inset-inline-end: 10px; }
+.um-edge-btn:active { transform: translateY(-50%) scale(0.92); }
+@media (hover: hover) and (pointer: fine) {
+  .um-edge-btn { opacity: 0.2; }
+  .um-stage:hover .um-edge-btn, .um-stage:focus-within .um-edge-btn { opacity: 1; }
+  .um-edge-btn:hover { background: var(--sun); color: var(--on-bright); transform: translateY(-50%) scale(1.08); }
+}
+/* Desktop hover alt-text overlay + mobile tap-toggle */
+.um-alt {
+  position: absolute; inset-block-start: 10px; inset-inline-start: 10px;
+  max-width: min(76%, 420px); z-index: 4;
+  padding: 5px 11px; border-radius: var(--pill);
+  background: color-mix(in oklab, var(--ink) 88%, transparent);
+  color: var(--paper); font: 600 12px/1.35 var(--sans);
+  pointer-events: none; opacity: 0; transform: translateY(-4px);
+  transition: opacity 0.2s var(--ease), transform 0.24s var(--spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .um-slide:hover .um-alt,
+  .um-slide:focus-within .um-alt { opacity: 1; transform: translateY(0); }
+}
+.um-slide.is-alt-open .um-alt { opacity: 1; transform: translateY(0); }
 .um-nav {
   display: flex;
   align-items: center;
@@ -668,7 +717,7 @@ html[data-motion="off"] .ms-svg-viewport {
 }
 .um-btn:hover { background: var(--sun); color: var(--on-bright); transform: scale(1.06); }
 .um-btn:active { transform: scale(0.92); }
-.um-btn:focus-visible, .um-dot:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+.um-btn:focus-visible, .um-edge-btn:focus-visible, .um-dot:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
 .um-dots { display: inline-flex; align-items: center; gap: 6px; }
 .um-dot {
   width: 9px;
@@ -683,10 +732,12 @@ html[data-motion="off"] .ms-svg-viewport {
 .um-dot.is-active { width: 24px; background: var(--ink); }
 .um-count { font: 700 12px/1 var(--mono); color: var(--muted); min-width: 38px; text-align: center; }
 @media (prefers-reduced-motion: reduce) {
-  .um-slide.is-active, .um-btn, .um-dot { animation: none !important; transition: none !important; }
+  .um-slide.is-active, .um-btn, .um-edge-btn, .um-alt, .um-dot { animation: none !important; transition: none !important; }
 }
 html[data-motion="off"] .um-slide.is-active,
 html[data-motion="off"] .um-btn,
+html[data-motion="off"] .um-edge-btn,
+html[data-motion="off"] .um-alt,
 html[data-motion="off"] .um-dot { animation: none !important; transition: none !important; }
 
 /* Compression, touch swipe & forced-colors polish */

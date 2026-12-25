@@ -365,7 +365,7 @@ function renderModel3D(o) {
   const initAxes = String(o.axes || "").toLowerCase() === "true" || o.axes === "1";
 
   const btn = (attrName, val, label, pressed = false, extra = "") =>
-    `<button class="m3d-btn${extra ? ` ${extra}` : ""}" type="button" data-m3d-${attrName}="${esc(val)}" aria-pressed="${pressed ? "true" : "false"}">${esc(label)}</button>`;
+    `<button class="m3d-btn${extra ? ` ${extra}` : ""}" type="button" data-haptic="off" data-m3d-${attrName}="${esc(val)}" aria-pressed="${pressed ? "true" : "false"}">${esc(label)}</button>`;
 
   return `<figure class="${clsx(o, "m3d")}" data-model3d`
     + (src ? ` data-src="${esc(src)}"` : "")
@@ -379,20 +379,26 @@ function renderModel3D(o) {
     + ` data-axes="${initAxes ? "true" : "false"}"`
     + ` style="--m3d-h:${height}px">`
     + `<div class="m3d-head">`
-    + `<div class="m3d-title-wrap"><strong class="m3d-title" data-m3d-name>${esc(title)}</strong><span class="m3d-hint">Drag to orbit · Shift/Right-drag pan · Scroll zoom · Drop .stl/.obj/.ply</span></div>`
+    + `<div class="m3d-title-wrap"><strong class="m3d-title" data-m3d-name>${esc(title)}</strong><span class="m3d-hint">Drag to orbit · Shift/Right-drag pan · Scroll zoom · Dbl-click reset</span></div>`
     + `<div class="m3d-head-acts">`
     + `<input class="m3d-file" type="file" accept=".stl,.obj,.ply" data-m3d-file aria-label="Open 3D model file">`
-    + `<button class="m3d-btn m3d-btn-accent" type="button" data-m3d-open>Open file</button>`
-    + `<button class="m3d-btn" type="button" data-m3d-shot title="Export PNG screenshot">PNG</button>`
-    + `<button class="m3d-btn" type="button" data-m3d-fs aria-pressed="false" title="Toggle fullscreen">Fullscreen</button>`
+    + `<button class="m3d-btn m3d-btn-accent" type="button" data-haptic="off" data-m3d-open>Open file</button>`
+    + `<button class="m3d-btn" type="button" data-haptic="off" data-m3d-shot title="Export PNG screenshot">PNG</button>`
+    + `<button class="m3d-btn" type="button" data-haptic="off" data-m3d-fs aria-pressed="false" title="Toggle fullscreen">Fullscreen</button>`
     + `</div></div>`
     + `<div class="m3d-stage" data-m3d-stage>`
     + `<canvas class="m3d-canvas" data-m3d-canvas tabindex="0" role="img" aria-label="${esc(title)} interactive 3D viewport"></canvas>`
+    + `<div class="m3d-sheen" aria-hidden="true"></div>`
     + `<div class="m3d-hud" data-m3d-hud aria-live="polite">`
     + `<span class="m3d-hud-name" data-m3d-hud-name>${esc(title)}</span>`
     + `<span class="m3d-hud-stat" data-m3d-hud-stats>Loading…</span>`
     + `<span class="m3d-hud-dim" data-m3d-hud-dims></span>`
     + `</div>`
+    + `<div class="m3d-quick" data-m3d-quick>`
+    + `<button class="m3d-btn m3d-qbtn" type="button" data-haptic="off" data-m3d-reset title="Reset view (R)" aria-label="Reset view">Reset</button>`
+    + `<button class="m3d-btn m3d-qbtn" type="button" data-haptic="off" data-m3d-toggle="spin" aria-pressed="${initSpin ? "true" : "false"}" title="Toggle spin (Space)">Spin</button>`
+    + `</div>`
+    + `<div class="m3d-kbd-bar" aria-hidden="true"><kbd>1–4</kbd> View · <kbd>W</kbd> Wire · <kbd>R</kbd> Reset · <kbd>Space</kbd> Spin · <kbd>F</kbd> Full</div>`
     + `<div class="m3d-status" data-m3d-status>Loading 3D engine…</div>`
     + `<div class="m3d-drop" aria-hidden="true"><span>Drop .STL, .OBJ, or .PLY file to inspect</span></div>`
     + `</div>`
@@ -887,20 +893,44 @@ function mountViewer(fig) {
     });
     const unsubPrefs = DS.prefs?.onChange ? DS.prefs.onChange(() => applyThemeColors()) : null;
 
-    /* Pointer controls: orbit, Shift/right-drag pan, pinch zoom, double-click reset */
+    /* Pointer controls: orbit, Shift/right-drag pan, pinch zoom, double-tap/dblclick reset, desktop sheen */
+    const finePtr = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (finePtr()) {
+      stage.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = stage.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        stage.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+        stage.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+      }, { passive: true });
+      fig.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const b = e.target.closest?.(".m3d-btn");
+        if (!b) return;
+        const r = b.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        b.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+        b.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+      }, { passive: true });
+    }
+
     const pointers = new Map();
     let mode = null; /* "orbit" | "pan" */
     let lastX = 0;
     let lastY = 0;
     let lastPinchDist = 0;
     let lastPinchMid = null;
+    let pinchLimitHit = false;
+    let downX = 0, downY = 0, downTime = 0, movedDuringTap = false;
+    let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 
     const panByPixels = (dx, dy) => {
+      camera.updateMatrixWorld();
       const h = stage.clientHeight || 400;
       const fovRad = (camera.fov * Math.PI) / 180;
       const worldPerPx = (2 * radius * Math.tan(fovRad / 2)) / h;
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
-      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
       tTarget.addScaledVector(right, -dx * worldPerPx);
       tTarget.addScaledVector(up, dy * worldPerPx);
     };
@@ -915,23 +945,37 @@ function mountViewer(fig) {
         mode = (e.button === 2 || e.shiftKey) ? "pan" : "orbit";
         lastX = e.clientX;
         lastY = e.clientY;
+        downX = e.clientX;
+        downY = e.clientY;
+        downTime = performance.now();
+        movedDuringTap = false;
       } else if (pointers.size === 2) {
         const pts = [...pointers.values()];
         lastPinchDist = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
         lastPinchMid = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
+        pinchLimitHit = false;
       }
     });
 
     canvas.addEventListener("pointermove", (e) => {
       if (!pointers.has(e.pointerId)) return;
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) movedDuringTap = true;
 
       if (pointers.size === 2) {
         const pts = [...pointers.values()];
         const dist = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
         const mid = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
         if (lastPinchDist > 0 && dist > 0) {
-          tRadius = clampRadius(tRadius * (lastPinchDist / dist));
+          const rawR = tRadius * (lastPinchDist / dist);
+          const clampedR = clampRadius(rawR);
+          if (rawR !== clampedR && !pinchLimitHit) {
+            pinchLimitHit = true;
+            DS.haptic?.("heavy");
+          } else if (rawR === clampedR) {
+            pinchLimitHit = false;
+          }
+          tRadius = clampedR;
         }
         if (lastPinchMid) {
           panByPixels(mid[0] - lastPinchMid[0], mid[1] - lastPinchMid[1]);
@@ -961,11 +1005,31 @@ function mountViewer(fig) {
 
     const endPointer = (e) => {
       pointers.delete(e.pointerId);
-      if (pointers.size < 2) {
+      if (pointers.size === 1) {
+        const [rem] = pointers.values();
+        lastX = rem[0];
+        lastY = rem[1];
         lastPinchDist = 0;
         lastPinchMid = null;
+        pinchLimitHit = false;
+      } else if (pointers.size === 0) {
+        lastPinchDist = 0;
+        lastPinchMid = null;
+        pinchLimitHit = false;
+        mode = null;
+        if (e.pointerType === "touch" && !movedDuringTap && performance.now() - downTime < 260) {
+          const now = performance.now();
+          if (now - lastTapTime < 280 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 28) {
+            setCameraPreset("iso");
+            DS.haptic?.("snap");
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+            lastTapX = e.clientX;
+            lastTapY = e.clientY;
+          }
+        }
       }
-      if (pointers.size === 0) mode = null;
     };
     canvas.addEventListener("pointerup", endPointer);
     canvas.addEventListener("pointercancel", endPointer);
@@ -974,11 +1038,13 @@ function mountViewer(fig) {
       e.preventDefault();
       const factor = e.deltaY > 0 ? 1.1 : 0.9;
       tRadius = clampRadius(tRadius * factor);
+      clearCamPresetHighlight();
       requestDraw();
     }, { passive: false });
 
     canvas.addEventListener("dblclick", () => {
       setCameraPreset("iso");
+      DS.haptic?.("snap");
     });
 
     /* Keyboard shortcuts when canvas focused */
@@ -988,9 +1054,14 @@ function mountViewer(fig) {
       else if (k === "ArrowRight") { e.preventDefault(); tTheta -= 0.14; clearCamPresetHighlight(); requestDraw(); }
       else if (k === "ArrowUp") { e.preventDefault(); tPhi = clampPhi(tPhi - 0.12); clearCamPresetHighlight(); requestDraw(); }
       else if (k === "ArrowDown") { e.preventDefault(); tPhi = clampPhi(tPhi + 0.12); clearCamPresetHighlight(); requestDraw(); }
-      else if (k === "+" || k === "=") { e.preventDefault(); tRadius = clampRadius(tRadius * 0.88); requestDraw(); }
-      else if (k === "-" || k === "_") { e.preventDefault(); tRadius = clampRadius(tRadius * 1.12); requestDraw(); }
+      else if (k === "+" || k === "=") { e.preventDefault(); tRadius = clampRadius(tRadius * 0.88); clearCamPresetHighlight(); requestDraw(); }
+      else if (k === "-" || k === "_") { e.preventDefault(); tRadius = clampRadius(tRadius * 1.12); clearCamPresetHighlight(); requestDraw(); }
+      else if (k === "1") { e.preventDefault(); setCameraPreset("iso"); }
+      else if (k === "2") { e.preventDefault(); setCameraPreset("front"); }
+      else if (k === "3") { e.preventDefault(); setCameraPreset("side"); }
+      else if (k === "4") { e.preventDefault(); setCameraPreset("top"); }
       else if (k === "r" || k === "R") { e.preventDefault(); setCameraPreset("iso"); }
+      else if (k === "f" || k === "F") { e.preventDefault(); fig.querySelector("[data-m3d-fs]")?.click(); }
       else if (k === "w" || k === "W") {
         e.preventDefault();
         applyShading(shadingMode === "wireframe" ? "solid" : "wireframe");
@@ -1008,25 +1079,34 @@ function mountViewer(fig) {
       }
     });
 
-    /* Toolbar button delegation */
+    /* Toolbar button delegation with exact semantic haptics */
     fig.addEventListener("click", (e) => {
+      if (e.target.closest("[data-m3d-reset]")) {
+        setCameraPreset("iso");
+        DS.haptic?.("snap");
+        return;
+      }
       const camBtn = e.target.closest("[data-m3d-cam]");
       if (camBtn) {
         setCameraPreset(camBtn.dataset.m3dCam);
+        DS.haptic?.("select");
         return;
       }
       const shadeBtn = e.target.closest("[data-m3d-shade]");
       if (shadeBtn) {
         applyShading(shadeBtn.dataset.m3dShade);
+        DS.haptic?.("select");
         return;
       }
       const lightBtn = e.target.closest("[data-m3d-light]");
       if (lightBtn) {
         applyLighting(lightBtn.dataset.m3dLight);
+        DS.haptic?.("select");
         return;
       }
       const toggleBtn = e.target.closest("[data-m3d-toggle]");
       if (toggleBtn) {
+        DS.haptic?.("toggle");
         const which = toggleBtn.dataset.m3dToggle;
         if (which === "spin") {
           autoSpin = !autoSpin;

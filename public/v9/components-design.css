@@ -444,7 +444,7 @@ main .section .section-head {
 
 /* ── Unified Desktop Right Side-Panel Squeeze (--side-r) ─────────────── */
 @media (min-width: 1024px) {
-  html:has(dialog.v9-dialog[open], dialog.modal[open], dialog.lb-dialog[open], dialog.drawer[open], .drawer:popover-open, .cmdk-overlay:not([hidden])) {
+  html:has(dialog.v9-dialog[open]:not(.is-closing), dialog.modal[open]:not(.is-closing), dialog.lb-dialog[open]:not(.is-closing), dialog.drawer[open]:not(.is-closing), .drawer:popover-open:not(.is-closing), .v9-pop:not(.menu):popover-open:not(.is-closing), .cmdk-overlay:not([hidden]):not(.is-closing)) {
     --side-r: var(--sidebar-w);
   }
   dialog.v9-dialog[open],
@@ -452,6 +452,7 @@ main .section .section-head {
   dialog.lb-dialog[open],
   dialog.drawer[open],
   .drawer:popover-open,
+  .v9-pop:not(.menu):popover-open,
   .cmdk-overlay:not([hidden]) .cmdk-dialog {
     position: fixed;
     inset-block: 0;
@@ -472,7 +473,8 @@ main .section .section-head {
   dialog.modal[open]::backdrop,
   dialog.lb-dialog[open]::backdrop,
   dialog.drawer[open]::backdrop,
-  .drawer:popover-open::backdrop {
+  .drawer:popover-open::backdrop,
+  .v9-pop:not(.menu):popover-open::backdrop {
     background: transparent;
     pointer-events: none;
   }
@@ -533,7 +535,11 @@ body.has-bar[data-bar-edge="right"] {
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes popup-slide-side {
-  from { opacity: 0; transform: translateX(24px); }
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes popup-slide-side-rtl {
+  from { opacity: 0; transform: translateX(-100%); }
   to   { opacity: 1; transform: translateX(0); }
 }
 /* Transform-only keyframes for [popover] elements (never animate popover opacity from 0) */
@@ -542,7 +548,11 @@ body.has-bar[data-bar-edge="right"] {
   to   { transform: translateY(0) scale(1); }
 }
 @keyframes popup-popover-side {
-  from { transform: translateX(24px); }
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+@keyframes popup-popover-side-rtl {
+  from { transform: translateX(-100%); }
   to   { transform: translateX(0); }
 }
 
@@ -630,16 +640,48 @@ dialog.lb-dialog .lb-bar {
   flex: none;
 }
 
-/* Desktop right-docked side panels slide in smoothly from the right */
+/* Desktop right-docked side panels slide in smoothly from off-screen right */
 @media (min-width: 1024px) {
   dialog.v9-dialog[open],
   dialog.modal[open],
   dialog.lb-dialog[open],
+  dialog.drawer[open],
   .cmdk-overlay:not([hidden]) .cmdk-dialog {
-    animation: popup-slide-side 0.38s var(--bar-spring, var(--spring)) both;
+    animation: popup-slide-side 0.42s var(--ease-out-expo) both;
   }
-  .drawer:popover-open {
-    animation: popup-popover-side 0.38s var(--bar-spring, var(--spring)) both;
+  .drawer:popover-open,
+  .v9-pop:not(.menu):popover-open {
+    animation: popup-popover-side 0.42s var(--ease-out-expo) both;
+  }
+  :dir(rtl) dialog.v9-dialog[open],
+  :dir(rtl) dialog.modal[open],
+  :dir(rtl) dialog.lb-dialog[open],
+  :dir(rtl) dialog.drawer[open],
+  :dir(rtl) .cmdk-overlay:not([hidden]) .cmdk-dialog {
+    animation-name: popup-slide-side-rtl;
+  }
+  :dir(rtl) .drawer:popover-open,
+  :dir(rtl) .v9-pop:not(.menu):popover-open {
+    animation-name: popup-popover-side-rtl;
+  }
+  /* Smooth exit slide when closing */
+  dialog.v9-dialog.is-closing,
+  dialog.modal.is-closing,
+  dialog.lb-dialog.is-closing,
+  dialog.drawer.is-closing,
+  .cmdk-overlay.is-closing .cmdk-dialog {
+    animation: none !important;
+    transform: translateX(100%) !important;
+    opacity: 0 !important;
+    transition: transform 0.34s var(--ease-out-expo), opacity 0.24s var(--ease) !important;
+    pointer-events: none;
+  }
+  .drawer.is-closing,
+  .v9-pop.is-closing {
+    animation: none !important;
+    transform: translateX(100%) !important;
+    transition: transform 0.34s var(--ease-out-expo) !important;
+    pointer-events: none;
   }
 }
 
@@ -724,11 +766,45 @@ main .section > .wrap-wide > p { margin: 0; }
   body.has-bar {
     transition: padding-inline-start 0.42s var(--ease-out-expo), padding-inline-end 0.42s var(--ease-out-expo);
   }
-  html:has(dialog.v9-dialog[open], dialog.modal[open], dialog.lb-dialog[open], dialog.drawer[open], .drawer:popover-open, .cmdk-overlay:not([hidden])) body {
+  html:has(dialog.v9-dialog[open]:not(.is-closing), dialog.modal[open]:not(.is-closing), dialog.lb-dialog[open]:not(.is-closing), dialog.drawer[open]:not(.is-closing), .drawer:popover-open:not(.is-closing), .v9-pop:not(.menu):popover-open:not(.is-closing), .cmdk-overlay:not([hidden]):not(.is-closing)) body {
     padding-inline-end: var(--sidebar-w);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  body.has-bar { transition: none !important; }
+  body.has-bar, .v9-hover-tip { transition: none !important; }
 }
-html[data-motion="off"] body.has-bar { transition: none !important; }
+html[data-motion="off"] body.has-bar,
+html[data-motion="off"] .v9-hover-tip { transition: none !important; }
+
+/* ── Desktop-only palette-matched hover caption/tooltip ─────────────── */
+.v9-hover-tip { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .v9-hover-tip {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-toast, 100);
+    max-width: min(280px, 76vw);
+    padding: 6px 11px;
+    border-radius: var(--r1);
+    border: var(--line) solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: var(--shadow-xs);
+    font: 600 12.5px/1.35 var(--sans);
+    letter-spacing: 0.01em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.96;
+    transform-origin: center;
+    transition: opacity 0.16s var(--ease), scale 0.22s var(--spring);
+    will-change: transform, opacity;
+  }
+  .v9-hover-tip.is-open {
+    opacity: 1;
+    scale: 1;
+  }
+}

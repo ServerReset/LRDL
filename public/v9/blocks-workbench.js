@@ -1232,14 +1232,30 @@ function ensureCmdkModal() {
     setActive(0);
   };
 
+  let closeTimer = 0;
+  let closeToken = 0;
   const close = () => {
-    if (overlay.hidden) return;
-    overlay.hidden = true;
-    document.body.classList.remove("cmdk-open");
-    document.dispatchEvent(new CustomEvent("lrdl:side-change"));
+    if (overlay.hidden || overlay.classList.contains("is-closing")) return;
+    const tok = ++closeToken;
     if (activeTrigger) activeTrigger.setAttribute("aria-expanded", "false");
     releaseTrap?.(true);
     releaseTrap = null;
+    if (innerWidth >= 1024 && !DS.reduced()) {
+      overlay.classList.add("is-closing");
+      document.dispatchEvent(new CustomEvent("lrdl:side-change"));
+      closeTimer = setTimeout(() => {
+        if (tok !== closeToken) return;
+        overlay.classList.remove("is-closing");
+        overlay.hidden = true;
+        document.body.classList.remove("cmdk-open");
+        document.dispatchEvent(new CustomEvent("lrdl:side-change"));
+      }, 340);
+    } else {
+      overlay.classList.remove("is-closing");
+      overlay.hidden = true;
+      document.body.classList.remove("cmdk-open");
+      document.dispatchEvent(new CustomEvent("lrdl:side-change"));
+    }
   };
 
   const runIndex = (idx) => {
@@ -1250,16 +1266,21 @@ function ensureCmdkModal() {
   };
 
   const open = ({ items = "", placeholder = "Type a command…", trigger = null } = {}) => {
+    ++closeToken;
+    clearTimeout(closeTimer);
+    overlay.classList.remove("is-closing");
     activeTrigger = trigger;
     if (activeTrigger) activeTrigger.setAttribute("aria-expanded", "true");
     allCmds = collectCommands(items);
     input.placeholder = placeholder;
     input.value = "";
     overlay.hidden = false;
+    const isDesk = innerWidth >= 1024;
+    dialog.setAttribute("aria-modal", String(!isDesk));
     document.body.classList.add("cmdk-open");
     document.dispatchEvent(new CustomEvent("lrdl:side-change"));
     renderList("");
-    releaseTrap = DS.trapFocus(dialog, close);
+    releaseTrap = isDesk ? null : DS.trapFocus(dialog, close);
     input.focus();
   };
 

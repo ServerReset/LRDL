@@ -266,6 +266,7 @@ function wire(root = document) {
     }, { passive: true });
   }
   _wirers.forEach((fn) => { try { fn(root, DS); } catch (e) { console.error(e); } });
+  wireAutoAlt(root);
 
   $$("[data-theme-set]", root).forEach((b) => {
     const box = b.closest(".themeswitch");
@@ -393,33 +394,183 @@ function wireSelects(root) {
   });
 }
 
+/* ── automatic alt text & desktop-only hover tooltips ──────────────── */
+const CAN_HOVER = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
+const cleanLabel = (s, max = 96) => {
+  const t = String(s || "").replace(/\s+/g, " ").trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+};
+const humanizeSrcName = (el) => {
+  const raw = el.getAttribute("src") || el.dataset?.src || el.querySelector?.("source[src]")?.getAttribute("src") || "";
+  if (!raw || raw.startsWith("data:") || raw.startsWith("blob:")) return "";
+  try {
+    const seg = raw.split(/[?#]/)[0].split("/").filter(Boolean).pop() || "";
+    const base = decodeURIComponent(seg).replace(/\.[a-z0-9]{1,6}$/i, "");
+    return cleanLabel(base.replace(/[-_]+/g, " "));
+  } catch { return ""; }
+};
+const nearestHeadingText = (el) => {
+  const scope = el.closest("figure, article, section, .card, .panel, .m3d, .pdf-studio, .dv-card, .dev-card, .wb-card, dialog") || el.parentElement;
+  if (!scope) return "";
+  const h = scope.querySelector("figcaption, .m3d-title, .pdf-title, .dv-title, .h3, .h2, h1, h2, h3, h4, strong, b");
+  return cleanLabel(h?.textContent);
+};
+const ALT_DEFAULTS = { IMG: "Image", SVG: "Vector graphic", CANVAS: "Interactive canvas", VIDEO: "Video player", AUDIO: "Audio player", FIGURE: "Media figure", BUTTON: "Control button" };
+const isDecorative = (el) => {
+  if (el.getAttribute("aria-hidden") === "true") return true;
+  if (el.getAttribute("role") === "presentation" || el.getAttribute("role") === "none") return true;
+  if (el.tagName?.toUpperCase() === "SVG" && el.closest('[role="img"][aria-label], button[aria-label], a[aria-label]')) return true;
+  return false;
+};
+const isIconOnlyButton = (el) => {
+  if (el.tagName?.toUpperCase() !== "BUTTON" || el.getAttribute("aria-label")?.trim()) return false;
+  const text = (el.textContent || "").replace(/[\s×✕✖‹›←→↑↓▲▼◀▶❚+−–—·•…⋯☰⚙★☆♥♡♪⏮⏭↓↗↖]/gu, "").trim();
+  return text.length === 0;
+};
+function computeAutoAlt(el) {
+  const tag = el.tagName?.toUpperCase() || "";
+  return (
+    cleanLabel(el.getAttribute("data-alt")) ||
+    cleanLabel(el.getAttribute("data-label")) ||
+    cleanLabel(el.getAttribute("data-title")) ||
+    cleanLabel(el.getAttribute("title")) ||
+    cleanLabel(el.getAttribute("alt")) ||
+    cleanLabel(el.getAttribute("aria-label")) ||
+    cleanLabel(el.closest("figure")?.querySelector("figcaption")?.textContent) ||
+    humanizeSrcName(el) ||
+    nearestHeadingText(el) ||
+    ALT_DEFAULTS[tag] ||
+    ""
+  );
+}
+function ensureHoverTipHost() {
+  if (!CAN_HOVER()) return null;
+  let tip = document.getElementById("v9-hover-tip");
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.id = "v9-hover-tip";
+    tip.className = "v9-hover-tip";
+    tip.setAttribute("role", "tooltip");
+    tip.setAttribute("aria-hidden", "true");
+    document.body.appendChild(tip);
+  }
+  return tip;
+}
+function wireHoverTipDelegation() {
+  if (document.__v9HoverTipWired || !CAN_HOVER()) return;
+  document.__v9HoverTipWired = true;
+  let active = null, timer = 0;
+  const hide = () => {
+    clearTimeout(timer); active = null;
+    const tip = document.getElementById("v9-hover-tip");
+    if (tip) { tip.classList.remove("is-open"); tip.setAttribute("aria-hidden", "true"); }
+  };
+  const show = (target) => {
+    const text = target.getAttribute("data-hover-tip");
+    if (!text) return;
+    const tip = ensureHoverTipHost();
+    if (!tip) return;
+    tip.textContent = text;
+    tip.setAttribute("aria-hidden", "false");
+    const r = target.getBoundingClientRect();
+    const tw = tip.offsetWidth || 160, th = tip.offsetHeight || 32, pad = 8;
+    const top = r.top - th - 10 > pad ? r.top - th - 10 : Math.min(innerHeight - th - pad, r.bottom + 10);
+    const left = Math.max(pad, Math.min(innerWidth - tw - pad, r.left + r.width / 2 - tw / 2));
+    tip.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+    tip.classList.add("is-open");
+  };
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse" || !CAN_HOVER()) return;
+    const target = e.target.closest?.("[data-hover-tip]");
+    if (!target || target === active || target.closest("[aria-hidden='true']")) return;
+    active = target; clearTimeout(timer);
+    timer = setTimeout(() => { if (active === target) show(target); }, reduced() ? 0 : 120);
+  }, { passive: true });
+  document.addEventListener("pointerout", (e) => {
+    if (active && (!e.relatedTarget || !active.contains(e.relatedTarget))) hide();
+  }, { passive: true });
+  document.addEventListener("scroll", hide, { passive: true, capture: true });
+  document.addEventListener("pointerdown", hide, { passive: true });
+  addEventListener("blur", hide, { passive: true });
+}
+function wireAutoAlt(root = document) {
+  $$("img, svg, canvas, video, audio, figure, button, [data-hover-tip]", root).forEach((el) => {
+    if (el.__autoAlt) return;
+    el.__autoAlt = true;
+    if (isDecorative(el)) return;
+    const tag = el.tagName.toUpperCase();
+    const isMedia = tag === "IMG" || tag === "SVG" || tag === "CANVAS" || tag === "VIDEO" || tag === "AUDIO" || tag === "FIGURE";
+    const isBtn = isIconOnlyButton(el);
+    if (!isMedia && !isBtn && !el.hasAttribute("data-hover-tip")) return;
+    const label = computeAutoAlt(el);
+    if (!label) return;
+    if (tag === "IMG") { if (!el.getAttribute("alt")?.trim()) el.setAttribute("alt", label); }
+    else if (tag === "SVG" || tag === "CANVAS") {
+      if (!el.getAttribute("role")) el.setAttribute("role", "img");
+      if (!el.getAttribute("aria-label")?.trim()) el.setAttribute("aria-label", label);
+    } else if (!el.getAttribute("aria-label")?.trim()) el.setAttribute("aria-label", label);
+    if (!el.hasAttribute("data-alt")) el.setAttribute("data-alt", label);
+    if (!el.hasAttribute("data-hover-tip") && CAN_HOVER()) el.setAttribute("data-hover-tip", label);
+  });
+  wireHoverTipDelegation();
+}
+
 const notifySide = () => document.dispatchEvent(new CustomEvent("lrdl:side-change"));
+function closeDialogSide(d) {
+  if (!d || (!d.open && !d.hasAttribute("open")) || d.classList.contains("is-closing")) return;
+  const finish = () => {
+    d.classList.remove("is-closing");
+    if (typeof d.close === "function" && d.open) d.close();
+    else d.removeAttribute("open");
+    notifySide();
+  };
+  if (innerWidth >= 1024 && !reduced()) {
+    const tok = (d.__closeTok = (d.__closeTok || 0) + 1);
+    d.classList.add("is-closing");
+    notifySide();
+    setTimeout(() => { if (d.__closeTok === tok) finish(); }, 340);
+  } else {
+    finish();
+  }
+}
 function wireDialogs(root) {
-  $$(".drawer[popover]", root).forEach((dr) => {
+  $$(".drawer[popover], .v9-pop[popover]", root).forEach((dr) => {
     if (dr.__drSide) return; dr.__drSide = true;
     dr.addEventListener("toggle", notifySide);
   });
+  if (!document.__lrdlDlgEsc) {
+    document.__lrdlDlgEsc = true;
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const open = [...document.querySelectorAll("dialog.v9-dialog[open], dialog.lb-dialog[open]")].pop();
+      if (open && !open.classList.contains("is-closing")) {
+        e.preventDefault();
+        closeDialogSide(open);
+      }
+    });
+  }
   $$("[data-dlg-open]", root).forEach((b) => {
     if (b.__dlg) return;
     b.__dlg = true;
     b.addEventListener("click", () => {
       const d = document.getElementById(b.dataset.dlgOpen);
       if (!d) return;
+      d.__closeTok = (d.__closeTok || 0) + 1;
+      d.classList.remove("is-closing");
       const opener = b;
-      const close = () => { if (typeof d.close === "function" && d.open) d.close(); else d.removeAttribute("open"); notifySide(); };
       const desktopSide = innerWidth >= 1024;
       if (desktopSide && d.show) d.show();
       else if (d.showModal) d.showModal();
       else d.setAttribute("open", "");
       notifySide();
-      const release = desktopSide ? () => {} : trapFocus(d, close);
+      const release = desktopSide ? () => {} : trapFocus(d, () => closeDialogSide(d));
       d.addEventListener("close", () => { release(); notifySide(); opener.focus(); }, { once: true });
       if (!d.__backdrop) {
         d.__backdrop = true;
         d.addEventListener("click", (e) => {
           if (e.target !== d || innerWidth >= 1024) return;
           const r = d.getBoundingClientRect();
-          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialogSide(d);
         });
       }
     });
@@ -427,7 +578,7 @@ function wireDialogs(root) {
   $$("[data-dlg-close]", root).forEach((b) => {
     if (b.__dc) return;
     b.__dc = true;
-    b.addEventListener("click", () => { const d = b.closest("dialog"); if (d) { d.close ? d.close() : d.removeAttribute("open"); notifySide(); } });
+    b.addEventListener("click", () => closeDialogSide(b.closest("dialog")));
   });
   $$("[data-lb-open]", root).forEach((b) => {
     if (b.__lb) return;
@@ -435,17 +586,20 @@ function wireDialogs(root) {
     b.addEventListener("click", () => {
       const d = document.getElementById(b.dataset.lbOpen);
       if (!d) return;
+      d.__closeTok = (d.__closeTok || 0) + 1;
+      d.classList.remove("is-closing");
+      const opener = b;
       if (innerWidth >= 1024 && d.show) d.show();
       else if (d.showModal) d.showModal();
       else d.setAttribute("open", "");
       notifySide();
-      d.addEventListener("close", notifySide, { once: true });
+      d.addEventListener("close", () => { notifySide(); opener.focus(); }, { once: true });
     });
   });
   $$("[data-lb-close]", root).forEach((b) => {
     if (b.__lc) return;
     b.__lc = true;
-    b.addEventListener("click", () => { b.closest("dialog")?.close(); notifySide(); });
+    b.addEventListener("click", () => closeDialogSide(b.closest("dialog")));
   });
 }
 
