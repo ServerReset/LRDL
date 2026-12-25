@@ -123,8 +123,10 @@ const TOOLS = {
         document.documentElement.dataset.palette = b.dataset.pal;
         try { localStorage.setItem("lrdl-palette", b.dataset.pal); } catch {}
         DS.motion?.pulse?.(b, 1.05);
+        DS.haptic?.("select", b);
         sync();
       }));
+      new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette"] });
       sync();
     },
   },
@@ -142,7 +144,7 @@ const TOOLS = {
         puck.animate([{ transform: "translate3d(0, -50%, 0)" }, { transform: `translate3d(${dist}px, -50%, 0)` }], { duration: 600, easing: ease, fill: "forwards" });
       };
       tracks.forEach((tr) => onActivate(tr, () => { play(tr); DS.haptic?.("tick", tr); }));
-      host.querySelector("[data-ms-replay]")?.addEventListener("click", () => tracks.forEach(play));
+      host.querySelector("[data-ms-replay]")?.addEventListener("click", (e) => { tracks.forEach(play); DS.haptic?.("tick", e.currentTarget); });
     },
   },
   sandbox: {
@@ -153,7 +155,11 @@ const TOOLS = {
       const inp = host.querySelector("[data-cs-in]");
       const out = host.querySelector("[data-cs-out]");
       const run = () => { if (out && inp) out.srcdoc = inp.value; };
-      host.querySelector("[data-cs-run]")?.addEventListener("click", () => { run(); DS.motion?.pulse?.(out, 1.015); });
+      const trigger = () => { run(); DS.motion?.pulse?.(out, 1.015); DS.haptic?.("select", out); };
+      host.querySelector("[data-cs-run]")?.addEventListener("click", trigger);
+      inp?.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); trigger(); }
+      });
       run();
     },
   },
