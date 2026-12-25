@@ -207,6 +207,7 @@ class LrdlBar extends HTMLElement {
     this._bar = this.querySelector(".bar");
     this._tray = this.querySelector("[data-bar-tray]");
     this._strip = this.querySelector(".bar-strip");
+    this._brand = this._strip.querySelector(".bar-brand");
     this._morph = this.querySelector(".bar-morph");
     this._side = this.querySelector(".bar-sidebar");
     this._rainbow = this.querySelector("[data-bar-rainbow]");
@@ -274,10 +275,6 @@ class LrdlBar extends HTMLElement {
     this._list.addEventListener("click", (e) => {
       if (!e.target.closest("a")) return;
       DS.haptic?.(8);
-      if (!this._wide()) this.close(false);
-    });
-    this._panel.querySelector("[data-bar-top]").addEventListener("click", () => {
-      scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
       if (!this._wide()) this.close(false);
     });
     this.querySelector(".bar-links").addEventListener("click", (e) => {
@@ -487,7 +484,7 @@ class LrdlBar extends HTMLElement {
             </div>
             <ul class="bar-list" data-bar-outline></ul>
             <p class="bar-empty" data-bar-empty hidden></p>
-            <div class="bar-foot"><span class="bar-here" data-bar-here></span><button class="bar-top" type="button" data-bar-top>${ICONS.up}<span>Top</span></button></div>
+            <div class="bar-foot"><span class="bar-here" data-bar-here></span></div>
           </div>
           <div class="bar-pane" data-pane="settings" role="tabpanel" id="${pid}-pane-settings" aria-labelledby="${pid}-tab-settings" hidden>
             <div class="bar-preview" aria-hidden="true">
@@ -669,6 +666,15 @@ class LrdlBar extends HTMLElement {
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     const raw = Math.max(0, Math.min(1, scrollY / max));
     const pct = Math.round(raw * 100);
+    if (this._brand) {
+      const atHome = scrollY < 160;
+      if (atHome !== this._atHome) {
+        this._atHome = atHome;
+        this._brand.classList.toggle("is-home", atHome);
+        if (atHome) this._brand.setAttribute("aria-current", "page");
+        else this._brand.removeAttribute("aria-current");
+      }
+    }
     if (this._rainbow) {
       const edge = this._bar?.dataset.edge || "bottom";
       const isVert = edge === "left" || edge === "right";

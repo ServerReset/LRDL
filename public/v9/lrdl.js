@@ -9,6 +9,7 @@ import "./blocks-media.js";
 import "./blocks-data.js";
 import "./blocks-dev.js";
 import "./blocks-workbench.js";
+import "./blocks-play.js";
 import "./bar.js";
 
 DS.ready(() => {

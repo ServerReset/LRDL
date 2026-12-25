@@ -602,7 +602,7 @@ function wireDynamicSpacing(root = document) {
     const isMotionOff = reduced();
     const motionPad = isMotionOff ? 0 : 6;
     const scope = root.querySelectorAll
-      ? root.querySelectorAll("main .section > .wrap, main .section > .wrap-wide, .grid, .grid-2, .grid-3, .grid-4, .stack, .split, .sidebar-lay, .bento, .cards")
+      ? root.querySelectorAll("main .section > .wrap, main .section > .wrap-wide, .grid, .grid-2, .grid-3, .grid-4, .stack, .split, .sidebar-lay, .bento, .cards, .play-grid")
       : [];
     scope.forEach((box) => {
       const cs = getComputedStyle(box);
@@ -614,7 +614,7 @@ function wireDynamicSpacing(root = document) {
         const ccs = getComputedStyle(child);
         const bleed = parseShadowBleed(ccs.boxShadow);
         if (bleed.max > maxBleed) maxBleed = bleed.max;
-        if (!isMotionOff && child.matches(".card, .pricing, .post-card, .testimonial, .feature, .vdemo")) {
+        if (!isMotionOff && child.matches(".card, .pricing, .post-card, .testimonial, .feature, .vdemo, .play-card, .wb-card, .dv-card, .m3d, .pdf-studio, .um-media")) {
           extraLift = Math.max(extraLift, 4);
         }
       }
@@ -2130,15 +2130,56 @@ function spring({ from = 0, to = 1, velocity = 0, stiffness = 280, damping = 16,
   return () => { stopped = true; cancelAnimationFrame(raf); };
 }
 
+const readToken = (name, fallback = "", el = document.documentElement) => {
+  try {
+    const v = getComputedStyle(el).getPropertyValue(name).trim();
+    return v || fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const readDur = (name, fallbackMs = 280) => {
+  const raw = readToken(name, "");
+  if (!raw) return fallbackMs;
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallbackMs;
+  return raw.endsWith("ms") ? n : n * 1000;
+};
+
 const motion = {
   spring,
+  token: readToken,
+  dur: readDur,
   ease: (el, keyframes, opts = {}) => {
     if (!el || reduced() || typeof el.animate !== "function") return null;
-    return el.animate(keyframes, { duration: 360, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both", ...opts });
+    const easing = readToken("--ease-out-expo", "cubic-bezier(0.16, 1, 0.3, 1)");
+    const duration = readDur("--dur", 280);
+    return el.animate(keyframes, { duration, easing, fill: "both", ...opts });
   },
   pulse: (el, scale = 1.08) => {
     if (!el || reduced() || typeof el.animate !== "function") return null;
-    return el.animate([{ transform: "scale(1)" }, { transform: `scale(${scale})` }, { transform: "scale(1)" }], { duration: 300, easing: "cubic-bezier(0.34, 1.72, 0.52, 1)" });
+    const easing = readToken("--spring", "cubic-bezier(0.34, 1.72, 0.52, 1)");
+    const duration = readDur("--dur", 280);
+    return el.animate([{ transform: "scale(1)" }, { transform: `scale(${scale})` }, { transform: "scale(1)" }], { duration, easing });
+  },
+  pop: (el) => {
+    if (!el || reduced() || typeof el.animate !== "function") return null;
+    const easing = readToken("--spring-snappy", "cubic-bezier(0.3, 1.52, 0.46, 1)");
+    const duration = readDur("--dur", 280);
+    return el.animate(
+      [{ transform: "scale(0.88)", opacity: 0.6 }, { transform: "scale(1.04)", opacity: 1, offset: 0.65 }, { transform: "scale(1)", opacity: 1 }],
+      { duration, easing }
+    );
+  },
+  shake: (el) => {
+    if (!el || reduced() || typeof el.animate !== "function") return null;
+    const easing = readToken("--ease", "cubic-bezier(0.2, 0.8, 0.2, 1)");
+    const duration = readDur("--dur-fast", 180) * 1.6;
+    return el.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }],
+      { duration, easing }
+    );
   },
 };
 
@@ -2194,7 +2235,7 @@ const DS = {
     if (bar && typeof bar.openCustomPanel === "function") return bar.openCustomPanel(opts);
     return false;
   },
-  wire, toast, confetti, prefs, motion, kit, haptics: kit.haptics, haptic: kit.haptic, copy: copyText, reduced, trapFocus,
+  wire, toast, confetti, prefs, motion, token: readToken, kit, haptics: kit.haptics, haptic: kit.haptic, copy: copyText, reduced, trapFocus,
   motionOff: reduced,
   announce(msg) {
     let live = $("#v9-live");
