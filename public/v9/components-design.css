@@ -464,6 +464,7 @@ main .section::before {
   background: var(--hairline-strong);
   pointer-events: none;
   z-index: 0;
+  transition: transform 0.42s var(--ease-out-expo);
 }
 /* Full-width scrolling bars (.marquee & .ticker) span edge-to-edge behind floating bar & sidebars */
 .marquee,
@@ -473,6 +474,7 @@ main .section::before {
   z-index: 0;
   left: 50%;
   transform: translateX(calc(-50% - var(--bleed-shift, 0px)));
+  transition: transform 0.42s var(--ease-out-expo);
 }
 body.has-bar {
   --bleed-shift: calc((var(--side-l, 0px) - var(--side-r, 0px)) / 2);
@@ -813,8 +815,8 @@ html[data-motion="off"] :where(button, [role="button"], [role="tab"], [role="men
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  padding-top: var(--s3);
-  border-top: 1px dashed var(--hairline-strong, var(--hairline));
+  padding-bottom: var(--s3);
+  border-bottom: 1px dashed var(--hairline-strong, var(--hairline));
 }
 .vdemo-group {
   display: inline-flex;

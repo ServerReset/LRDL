@@ -35,6 +35,43 @@ const blocks = {
   },
 };
 
+/* Consolidate sibling families into single tagged components using version= / variant= */
+const _origStat = blocks.stat;
+const _origKpi = blocks.kpi;
+const _origMetric = blocks.metric;
+const _origBignum = blocks.bignum;
+blocks.stat = (o, body, kids) => {
+  const v = String(o.version || o.variant || "stat").toLowerCase();
+  if (v === "kpi" && _origKpi) return _origKpi(o, body, kids);
+  if (v === "metric" && _origMetric) return _origMetric(o, body, kids);
+  if (v === "bignum" && _origBignum) return _origBignum(o, body, kids);
+  return _origStat ? _origStat(o, body, kids) : "";
+};
+
+const _origNotice = blocks.notice;
+const _origCallout = blocks.callout;
+blocks.notice = (o, body, kids) => {
+  const v = String(o.version || o.variant || "notice").toLowerCase();
+  if (v === "callout" && _origCallout) return _origCallout(o, body, kids);
+  if (v === "alert" && _origCallout) return _origCallout({ tone: "rust", ...o }, body, kids);
+  if (v === "info" && _origCallout) return _origCallout({ tone: "sky", ...o }, body, kids);
+  if (v === "warn" && _origCallout) return _origCallout({ tone: "sun", ...o }, body, kids);
+  if (v === "success" && _origCallout) return _origCallout({ tone: "mint", ...o }, body, kids);
+  return _origNotice ? _origNotice(o, body, kids) : "";
+};
+
+const _origBadge = blocks.badge;
+const _origTag = blocks.tag;
+const _origChip = blocks.chip;
+const _origPill = blocks.pill;
+blocks.badge = (o, body, kids) => {
+  const v = String(o.version || o.variant || "badge").toLowerCase();
+  if (v === "tag" && _origTag) return _origTag(o, body, kids);
+  if (v === "chip" && _origChip) return _origChip(o, body, kids);
+  if (v === "pill" && _origPill) return _origPill(o, body, kids);
+  return _origBadge ? _origBadge(o, body, kids) : "";
+};
+
 /* every historical name keeps working: aliases to the one real block */
 const aliases = {
   actions: "cluster", article: "prose", barrow: "meter", beforeafter: "compare",
@@ -45,10 +82,12 @@ const aliases = {
   pad: "spacer", pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
   "range-input": "range", sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
   "theme-toggle": "theme-switch", themeswitch: "theme-switch", toggle: "switch", toolsep: "sep",
-  alert: ["callout", { tone: "rust" }],
-  info: ["callout", { tone: "sky" }],
-  warn: ["callout", { tone: "sun" }],
-  success: ["callout", { tone: "mint" }],
+  alert: ["notice", { version: "alert" }],
+  info: ["notice", { version: "info" }],
+  warn: ["notice", { version: "warn" }],
+  success: ["notice", { version: "success" }],
+  "icon-btn": ["btn", { icon: "" }],
+  "cta-btn": ["btn", { kind: "primary", size: "lg" }],
 };
 for (const [from, spec] of Object.entries(aliases)) {
   if (blocks[from]) continue;
@@ -94,7 +133,7 @@ const buildDemoBar = (name, attrs, flagsRaw) => {
   const snippetAttrs = Object.entries(attrs).filter(([k]) => k !== "demo" && k !== "flags")
     .map(([k, v]) => (v === "" ? k : `${k}="${v}"`)).join(" ");
   const snippet = `${name}${snippetAttrs ? " " + snippetAttrs : ""}`;
-  return `<div class="vdemo-bar" role="group" aria-label="Live variant flags for ${esc(name)}">${controls}<button type="button" class="vdemo-copy" data-vdemo-copy aria-label="Copy LRDL snippet">Copy</button><code class="vdemo-code" data-vdemo-code>${esc(snippet)}</code></div>`;
+  return `<div class="vdemo-bar" role="group" aria-label="Choose version for ${esc(name)}">${controls}<button type="button" class="vdemo-copy" data-vdemo-copy aria-label="Copy LRDL snippet">Copy</button><code class="vdemo-code" data-vdemo-code>${esc(snippet)}</code></div>`;
 };
 
 const parseLine = (raw) => {
@@ -142,7 +181,7 @@ const render = (node) => {
   const rendered = renderDemoSpec(node.name, cleanAttrs, body, kids);
   const bar = buildDemoBar(node.name, cleanAttrs, flagsRaw);
   const cfg = JSON.stringify({ name: node.name, attrs: cleanAttrs, body });
-  return `<div class="vdemo" data-vdemo="${esc(cfg)}"><div class="vdemo-stage" data-vdemo-stage>${rendered}</div>${bar}</div>`;
+  return `<div class="vdemo" data-vdemo="${esc(cfg)}">${bar}<div class="vdemo-stage" data-vdemo-stage>${rendered}</div></div>`;
 };
 
 const wireVariantDemos = (root = document) => {
