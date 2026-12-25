@@ -276,10 +276,12 @@ class LrdlBar extends HTMLElement {
       if (!onLogo && e.target.closest("a, button, input")) return;
       const pid = e.pointerId;
       const sx = e.clientX, sy = e.clientY;
+      const PUCK = 68, HALF = 34;
       let lx = sx, ly = sy, lt = performance.now(), vx = 0, vy = 0;
       const edge = this._bar.dataset.edge || "bottom";
-      const base = (edge === "left" || edge === "right") ? "translateY(-50%) " : "translateX(-50%) ";
-      let moved = false, dragRaf = 0, lastDx = 0, lastDy = 0, targetEdge = edge;
+      let moved = false, dragRaf = 0, targetEdge = edge;
+      const clampX = (x) => Math.max(HALF, Math.min(innerWidth - HALF, x));
+      const clampY = (y) => Math.max(HALF, Math.min(innerHeight - HALF, y));
       const pickEdge = (x, y, fvx, fvy) => {
         /* Strong fling overrides proximity */
         if (Math.hypot(fvx, fvy) > 0.65) {
@@ -299,17 +301,19 @@ class LrdlBar extends HTMLElement {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (!moved && Math.hypot(dx, dy) > 8) {
           moved = true;
+          clearTimeout(this._snapTimer);
+          this._bar.classList.remove("is-snapping");
           this._bar.classList.add("is-dragging");
           try { this._strip.setPointerCapture(pid); } catch { /* ignore */ }
           if (this._dropZone) this._dropZone.hidden = false;
         }
         if (!moved) return;
-        lastDx = dx; lastDy = dy;
+        const cx = clampX(ev.clientX), cy = clampY(ev.clientY);
         targetEdge = pickEdge(ev.clientX, ev.clientY, vx, vy);
         if (!dragRaf) {
           dragRaf = requestAnimationFrame(() => {
             dragRaf = 0;
-            this._bar.style.transform = `${base}translate(${lastDx}px, ${lastDy}px)`;
+            this._bar.style.transform = `translate3d(${cx - HALF}px, ${cy - HALF}px, 0)`;
             if (this._dropZone) this._dropZone.dataset.edge = targetEdge;
           });
         }
@@ -324,11 +328,30 @@ class LrdlBar extends HTMLElement {
         if (this._dropZone) this._dropZone.hidden = true;
         if (!moved) return;
         if (onLogo) suppressBrandClick = true;
-        this._bar.classList.remove("is-dragging");
-        this._bar.style.transform = "";
+        const cx = clampX(ev.clientX), cy = clampY(ev.clientY);
+        const fromX = cx - HALF, fromY = cy - HALF;
         const next = pickEdge(ev.clientX, ev.clientY, vx, vy);
+        this._bar.classList.remove("is-dragging");
+        this._bar.style.cssText = "";
         this._place(next, true);
         this._fit();
+        if (DS.reduced()) { this._measure(); return; }
+        const to = this._bar.getBoundingClientRect();
+        const snapTok = ++this._snapToken || (this._snapToken = 1);
+        this._bar.style.cssText = `left:0;top:0;right:auto;bottom:auto;width:${PUCK}px;height:${PUCK}px;border-radius:50%;transform:translate3d(${fromX}px,${fromY}px,0);transition:none;overflow:hidden`;
+        void this._bar.offsetHeight;
+        this._bar.classList.add("is-snapping");
+        this._bar.style.width = `${to.width}px`;
+        this._bar.style.height = `${to.height}px`;
+        this._bar.style.borderRadius = "var(--pill)";
+        this._bar.style.transform = `translate3d(${to.left}px,${to.top}px,0)`;
+        clearTimeout(this._snapTimer);
+        this._snapTimer = setTimeout(() => {
+          if (snapTok !== this._snapToken) return;
+          this._bar.classList.remove("is-snapping");
+          this._bar.style.cssText = "";
+          this._measure();
+        }, 420);
       };
       this._strip.addEventListener("pointermove", onMove);
       this._strip.addEventListener("pointerup", onUp);
@@ -632,6 +655,7 @@ class LrdlBar extends HTMLElement {
 
   _measure() {
     if (!this._strip || !this._bar) return;
+    if (this._bar.classList.contains("is-dragging") || this._bar.classList.contains("is-snapping")) return;
     const r = this._bar.getBoundingClientRect();
     const edge = this._bar.dataset.edge || "bottom";
     /* Don't let the transient tray or expanded panel inflate --bar-h / _pillH */
@@ -928,23 +952,25 @@ class LrdlBar extends HTMLElement {
     if (DS.reduced()) { this._measure(); return; }
     const last = bar.getBoundingClientRect();
     const r0 = Math.round(first.height / 2);
-    bar.style.cssText = `width:${first.width}px;height:${first.height}px;border-radius:${r0}px;overflow:hidden;transition:none`;
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    bar.style.cssText = `left:${last.left}px;top:${last.top}px;right:auto;bottom:auto;width:${first.width}px;height:${first.height}px;border-radius:${r0}px;transform:translate3d(${dx}px,${dy}px,0);overflow:hidden;transition:none`;
     this._morph.style.opacity = "0";
-    this._morph.style.transform = `translateY(${bar.dataset.edge === "top" ? -6 : 6}px)`;
+    this._morph.style.transform = "none";
     void bar.offsetHeight;
-    bar.style.transition = "width .44s var(--bar-spring), height .44s var(--bar-spring), border-radius .4s var(--ease), box-shadow .3s var(--ease), background .25s var(--ease)";
+    bar.style.transition = "transform .44s var(--spring-snappy, var(--spring)), width .44s var(--spring-snappy, var(--spring)), height .44s var(--spring-snappy, var(--spring)), border-radius .38s var(--ease), box-shadow .3s var(--ease), background .25s var(--ease)";
+    bar.style.transform = "translate3d(0,0,0)";
     bar.style.width = `${last.width}px`;
     bar.style.height = `${last.height}px`;
     bar.style.borderRadius = "var(--r5)";
-    this._morph.style.transition = "opacity .24s var(--ease) .1s, transform .34s var(--ease-out-expo) .08s";
+    this._morph.style.transition = "opacity .22s var(--ease)";
     this._morph.style.opacity = "1";
-    this._morph.style.transform = "none";
     setTimeout(() => {
       if (token !== this._token) return;
       bar.style.cssText = "";
       this._morph.style.cssText = "";
       this._measure();
-    }, 480);
+    }, 460);
   }
 
   close(returnFocus = true) {
@@ -997,15 +1023,18 @@ class LrdlBar extends HTMLElement {
       const last = bar.getBoundingClientRect();
       bar.classList.add("is-expanded");
       this._morph.hidden = false;
-      bar.style.cssText = `width:${first.width}px;height:${first.height}px;border-radius:var(--r5);overflow:hidden;transition:none`;
+      const dx = last.left - first.left;
+      const dy = last.top - first.top;
+      bar.style.cssText = `left:${first.left}px;top:${first.top}px;right:auto;bottom:auto;width:${first.width}px;height:${first.height}px;border-radius:var(--r5);transform:translate3d(0,0,0);overflow:hidden;transition:none`;
       void bar.offsetHeight;
-      bar.style.transition = "width .38s var(--bar-spring), height .38s var(--bar-spring), border-radius .34s var(--ease)";
+      bar.style.transition = "transform .38s var(--spring-snappy, var(--spring)), width .38s var(--spring-snappy, var(--spring)), height .38s var(--spring-snappy, var(--spring)), border-radius .32s var(--ease)";
+      bar.style.transform = `translate3d(${dx}px,${dy}px,0)`;
       bar.style.width = `${last.width}px`;
       bar.style.height = `${last.height}px`;
       bar.style.borderRadius = `${Math.round(last.height / 2)}px`;
       this._morph.style.transition = "opacity .14s var(--ease)";
       this._morph.style.opacity = "0";
-      setTimeout(finish, 420);
+      setTimeout(finish, 400);
     }
     if (returnFocus && opener && !this._bar.classList.contains("is-expanded")) opener.focus();
     else if (returnFocus && opener && wide) opener.focus();

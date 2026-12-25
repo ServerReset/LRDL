@@ -1914,7 +1914,7 @@ addEventListener("pagehide", () => {
 });
 
 /* ── shared spring & motion engine ─────────────────────────────────── */
-function spring({ from = 0, to = 1, velocity = 0, stiffness = 240, damping = 22, mass = 1, precision = 0.002, onUpdate, onComplete } = {}) {
+function spring({ from = 0, to = 1, velocity = 0, stiffness = 280, damping = 16, mass = 1, precision = 0.002, onUpdate, onComplete } = {}) {
   if (reduced() || typeof requestAnimationFrame !== "function") {
     onUpdate?.(to);
     onComplete?.();
@@ -1953,9 +1953,9 @@ const motion = {
     if (!el || reduced() || typeof el.animate !== "function") return null;
     return el.animate(keyframes, { duration: 360, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both", ...opts });
   },
-  pulse: (el, scale = 1.06) => {
+  pulse: (el, scale = 1.08) => {
     if (!el || reduced() || typeof el.animate !== "function") return null;
-    return el.animate([{ transform: "scale(1)" }, { transform: `scale(${scale})` }, { transform: "scale(1)" }], { duration: 280, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+    return el.animate([{ transform: "scale(1)" }, { transform: `scale(${scale})` }, { transform: "scale(1)" }], { duration: 300, easing: "cubic-bezier(0.34, 1.72, 0.52, 1)" });
   },
 };
 

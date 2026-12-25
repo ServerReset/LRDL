@@ -294,61 +294,18 @@ input[type="range"].is-springing::-moz-range-thumb,
   transform: scale(1.18) translateX(calc(var(--sl-kick, var(--sl-vel, 0)) * 2px));
 }
 
-/* ── Unified side-panel popups on large screens (>=1024px) ──────────── */
-@media (min-width: 1024px) {
-  dialog.drawer[open],
-  dialog.modal[open] {
-    inset-block: 0;
-    inset-inline-start: auto;
-    inset-inline-end: 0;
-    margin: 0;
-    height: 100dvh;
-    max-height: 100dvh;
-    width: min(var(--sidebar-w, 380px), 92vw);
-    border-radius: 0;
-    border-block: 0;
-    border-inline-end: 0;
-    border-inline-start: var(--line-3, var(--line)) solid var(--ink);
-    box-shadow: var(--shadow-s);
-    transition: transform 0.38s var(--bar-spring, var(--spring));
-  }
-  dialog.drawer[open]::backdrop,
-  dialog.modal[open]::backdrop {
-    background: transparent;
-  }
-  body:has(dialog.drawer[open]),
-  body:has(dialog.modal[open]) {
-    padding-inline-end: min(var(--sidebar-w, 380px), 42vw);
-    transition: padding 0.38s var(--bar-spring, var(--spring));
-  }
-  body:has(dialog.drawer[open]) .bar[data-edge="bottom"],
-  body:has(dialog.drawer[open]) .bar[data-edge="top"],
-  body:has(dialog.modal[open]) .bar[data-edge="bottom"],
-  body:has(dialog.modal[open]) .bar[data-edge="top"] {
-    left: calc(50% - min(var(--sidebar-w, 380px), 42vw) / 2);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   input[type="range"]::-webkit-slider-thumb,
   .slider::-webkit-slider-thumb,
   input[type="range"]::-moz-range-thumb,
-  .slider::-moz-range-thumb,
-  dialog.drawer[open],
-  dialog.modal[open],
-  body:has(dialog.drawer[open]),
-  body:has(dialog.modal[open]) {
+  .slider::-moz-range-thumb {
     transition: none !important;
   }
 }
 html[data-motion="off"] input[type="range"]::-webkit-slider-thumb,
 html[data-motion="off"] .slider::-webkit-slider-thumb,
 html[data-motion="off"] input[type="range"]::-moz-range-thumb,
-html[data-motion="off"] .slider::-moz-range-thumb,
-html[data-motion="off"] dialog.drawer[open],
-html[data-motion="off"] dialog.modal[open],
-html[data-motion="off"] body:has(dialog.drawer[open]),
-html[data-motion="off"] body:has(dialog.modal[open]) {
+html[data-motion="off"] .slider::-moz-range-thumb {
   transition: none !important;
 }
 
@@ -767,9 +724,6 @@ main .section > .wrap-wide > p { margin: 0; }
   body.has-bar {
     transition: padding-inline-start 0.42s var(--ease-out-expo), padding-inline-end 0.42s var(--ease-out-expo);
   }
-  html:has(dialog.v9-dialog[open]:not(.is-closing), dialog.modal[open]:not(.is-closing), dialog.lb-dialog[open]:not(.is-closing), dialog.drawer[open]:not(.is-closing), .drawer:popover-open:not(.is-closing), .v9-pop:not(.menu):popover-open:not(.is-closing), .cmdk-overlay:not([hidden]):not(.is-closing)) body {
-    padding-inline-end: var(--sidebar-w);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   body.has-bar, .v9-hover-tip { transition: none !important; }
@@ -815,19 +769,19 @@ html[data-motion="off"] .v9-hover-tip { transition: none !important; }
    transitions to every component automatically without custom per-block CSS.
    Never animates [popover] opacity from 0. */
 :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .bar-link, .vdemo-flag) {
-  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+  transition: transform 0.24s var(--spring-snappy), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
 }
 :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .vdemo-flag):not(:disabled):not([aria-disabled="true"]):active {
-  transform: scale(0.965);
+  transform: scale(0.955);
 }
 @media (hover: hover) and (pointer: fine) {
   :where(.card, .bento-item, .stat, .tile, .feature):hover {
     transform: translateY(-2px);
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease;
+    transition: transform 0.28s var(--spring), box-shadow 0.22s ease;
   }
 }
 :where(details) > :where(*:not(summary)) {
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.26s var(--spring-soft);
 }
 @media (prefers-reduced-motion: reduce) {
   :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .bar-link, .card, .bento-item, .stat, .tile, .feature, .vdemo-flag) {

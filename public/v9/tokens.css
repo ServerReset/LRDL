@@ -77,9 +77,9 @@
   --grad-sheen: linear-gradient(120deg, transparent 30%, var(--sheen) 50%, transparent 70%);
   --pattern-dots: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.5px) 0 0 / 14px 14px;
   --pattern-stripes: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 8%, transparent) 0 2px, transparent 2px 10px);
-  --spring-snappy: cubic-bezier(0.3, 1.35, 0.5, 1);
-  --spring-bouncy: cubic-bezier(0.34, 1.8, 0.5, 1);
-  --bar-spring: cubic-bezier(0.28, 1.18, 0.36, 1);
+  --spring-snappy: cubic-bezier(0.3, 1.52, 0.46, 1);
+  --spring-bouncy: cubic-bezier(0.34, 1.92, 0.46, 1);
+  --bar-spring: cubic-bezier(0.28, 1.12, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-xs: 0.1s;
   --dur-xl: 0.6s;
@@ -98,16 +98,16 @@
   /* one interaction language */
   --lift: -2px;
   --lift-card: -4px;
-  --press: 0.97;
+  --press: 0.96;
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--rust) 45%, transparent);
 
-  /* motion - one spring for the whole system */
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --spring-soft: cubic-bezier(0.26, 1.08, 0.38, 1);
+  /* motion - bouncy spring language for the whole system */
+  --spring: cubic-bezier(0.34, 1.72, 0.52, 1);
+  --spring-soft: cubic-bezier(0.28, 1.24, 0.4, 1);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 0.14s;
-  --dur: 0.24s;
-  --dur-slow: 0.42s;
+  --dur: 0.28s;
+  --dur-slow: 0.48s;
 
   /* one spacing scale */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
