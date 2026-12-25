@@ -631,13 +631,21 @@ function wireMood(card) {
   if (card.__playWired) return;
   card.__playWired = true;
   const labelEl = card.querySelector("[data-mood-label]");
+  const key = `lrdl-mood-${card.id || "default"}`;
+  const apply = (val, animate = true) => {
+    const btn = card.querySelector(`[data-mood-val="${val}"]`);
+    if (!btn) return;
+    card.dataset.mood = btn.dataset.moodVal;
+    labelEl.textContent = btn.dataset.moodTxt;
+    card.querySelectorAll("[data-mood-val]").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
+    if (animate) { DS.motion.pop(btn); DS.haptic("select", btn); }
+  };
+  const saved = safeLoad(key, null);
+  if (saved) apply(saved, false);
   card.querySelectorAll("[data-mood-val]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      card.dataset.mood = btn.dataset.moodVal;
-      labelEl.textContent = btn.dataset.moodTxt;
-      card.querySelectorAll("[data-mood-val]").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
-      DS.motion.pop(btn);
-      DS.haptic("select", btn);
+      safeSave(key, btn.dataset.moodVal);
+      apply(btn.dataset.moodVal, true);
     });
   });
 }
@@ -657,6 +665,7 @@ function wireStopwatch(card) {
     timeEl.textContent = fmtMs(acc + (performance.now() - startAt));
     raf = requestAnimationFrame(tick);
   };
+  addEventListener("pagehide", () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } });
   const renderLaps = () => {
     countEl.textContent = `${laps.length} lap${laps.length === 1 ? "" : "s"}`;
     const min = Math.min(...laps), max = Math.max(...laps);
