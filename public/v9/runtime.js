@@ -1162,14 +1162,22 @@ function wirePlayful(root) {
   $$("[data-magnetic]", root).forEach((b) => {
     if (b.__mg) return;
     b.__mg = true;
+    let rect = null, raf = 0, lx = 0, ly = 0;
+    b.addEventListener("pointerenter", () => { rect = b.getBoundingClientRect(); }, { passive: true });
     b.addEventListener("pointermove", (e) => {
       if (reduced()) return;
-      const r = b.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) / r.width * 12;
-      const dy = (e.clientY - (r.top + r.height / 2)) / r.height * 12;
-      b.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-    });
-    b.addEventListener("pointerleave", () => { b.style.transform = ""; });
+      lx = e.clientX; ly = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = rect || b.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const dx = (lx - (r.left + r.width / 2)) / r.width * 12;
+        const dy = (ly - (r.top + r.height / 2)) / r.height * 12;
+        b.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+    }, { passive: true });
+    b.addEventListener("pointerleave", () => { rect = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } b.style.transform = ""; }, { passive: true });
   });
   $$("[data-scramble]", root).forEach((el) => {
     if (el.__sc) return;
@@ -1188,26 +1196,41 @@ function wirePlayful(root) {
   $$("[data-tilt]", root).forEach((box) => {
     if (box.__tl) return;
     box.__tl = true;
+    let rect = null, raf = 0, lx = 0, ly = 0;
+    box.addEventListener("pointerenter", () => { rect = box.getBoundingClientRect(); }, { passive: true });
     box.addEventListener("pointermove", (e) => {
       if (reduced()) return;
-      const r = box.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5;
-      const py = (e.clientY - r.top) / r.height - 0.5;
-      box.style.transform = `perspective(600px) rotateX(${(-py * 10).toFixed(2)}deg) rotateY(${(px * 10).toFixed(2)}deg)`;
-    });
-    box.addEventListener("pointerleave", () => { box.style.transform = ""; });
+      lx = e.clientX; ly = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = rect || box.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const px = (lx - r.left) / r.width - 0.5;
+        const py = (ly - r.top) / r.height - 0.5;
+        box.style.transform = `perspective(600px) rotateX(${(-py * 10).toFixed(2)}deg) rotateY(${(px * 10).toFixed(2)}deg)`;
+      });
+    }, { passive: true });
+    box.addEventListener("pointerleave", () => { rect = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } box.style.transform = ""; }, { passive: true });
   });
   $$("[data-spotlight]", root).forEach((box) => {
     if (box.__sp) return;
     box.__sp = true;
+    let rect = null, raf = 0, lx = 0, ly = 0;
+    box.addEventListener("pointerenter", () => { rect = box.getBoundingClientRect(); }, { passive: true });
     box.addEventListener("pointermove", (e) => {
       if (reduced()) return;
-      const r = box.getBoundingClientRect();
-      box.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      box.style.setProperty("--my", `${e.clientY - r.top}px`);
-      box.classList.add("is-lit");
-    });
-    box.addEventListener("pointerleave", () => box.classList.remove("is-lit"));
+      lx = e.clientX; ly = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = rect || box.getBoundingClientRect();
+        box.style.setProperty("--mx", `${lx - r.left}px`);
+        box.style.setProperty("--my", `${ly - r.top}px`);
+        box.classList.add("is-lit");
+      });
+    }, { passive: true });
+    box.addEventListener("pointerleave", () => { rect = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } box.classList.remove("is-lit"); }, { passive: true });
   });
   $$("[data-zoom]", root).forEach((st) => {
     if (st.__zm) return;
