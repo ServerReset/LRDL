@@ -67,6 +67,15 @@ main .panel.flat:hover { --box-shadow: none; --box-shadow-hover: none; --box-sha
 .ps-card, .ms-lane, .wb-stage-wrap, .mx-cell, .stk-wrap, .blt, .lb-row,
 .chk-box, .wn-item, .hc-card, .qz-box, .diff-box, .vdemo { --box-shadow: var(--shadow-xs); }
 .alert { --box-shadow: none; }
+.um-media:not([data-um-controls]) :is(.ms-card.ms-image, .ms-card.ms-svg, .ms-stage) {
+  --box-shadow: none;
+  --box-border-w: 0px;
+  border: 0;
+  box-shadow: none;
+}
+.um-media:not([data-um-controls]) .um-plain-fig {
+  --box-shadow: var(--shadow-s);
+}
 
 /* Explicit elevation & surface variants for .lrdl-box / [data-box] / box= modifier */
 [data-box="none"] {

@@ -606,11 +606,14 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
   background: transparent;
   color: var(--paper);
 }
-.bar-link[aria-current="page"] .bar-link-short {
+.bar-link[aria-current="page"] .bar-link-short,
+.bar-link[aria-current="page"] .bar-link-short svg {
   background: color-mix(in oklab, var(--paper) 18%, transparent);
   color: var(--paper);
 }
 .bar.is-icons .bar-link {
+  position: relative;
+  z-index: 2;
   width: 36px;
   min-width: 36px;
   height: 36px;
@@ -618,10 +621,12 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
   border-radius: 50%;
   background: var(--tint);
 }
-.bar.is-icons .bar-link[aria-current="page"] { background: transparent; }
+.bar.is-icons .bar-link[aria-current="page"] { background: transparent; color: var(--paper); }
+.bar.is-icons .bar-link[aria-current="page"] .bar-link-short { background: transparent; color: var(--paper); }
+.bar.is-icons .bar-link[aria-current="page"] .bar-link-short svg { background: transparent; color: var(--paper); }
 .bar.is-icons .bar-link-short { width: 36px; height: 36px; background: transparent; }
 .bar.is-icons .bar-link-short svg { width: 17px; height: 17px; }
-.bar.is-icons .bar-indicator { border-radius: 50%; }
+.bar.is-icons .bar-indicator { border-radius: 50%; z-index: 1; }
 .bar-btn { background: var(--tint); border-radius: 50%; }
 .bar-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
 
