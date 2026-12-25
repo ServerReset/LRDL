@@ -673,7 +673,9 @@ display: flex;
   background: var(--tint);
   overflow: hidden;
   cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
+.ms-track:hover { border-color: var(--rust); background: var(--paper); }
 .ms-puck {
   position: absolute;
   top: 50%;
@@ -703,7 +705,24 @@ display: flex;
   background: var(--paper);
 }
 .qt-item.is-done span { text-decoration: line-through; opacity: 0.6; }
-.qt-item button { margin-inline-start: auto; border: 0; background: transparent; cursor: pointer; font: 800 16px/1 var(--mono); color: var(--muted); }
+.qt-item input[type="checkbox"] { accent-color: var(--mint); width: 16px; height: 16px; cursor: pointer; }
+.qt-item button {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  font: 800 16px/1 var(--mono);
+  color: var(--muted);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--spring-snappy);
+}
+.qt-item button:hover { background: var(--tint-rust); color: var(--rust-ink); }
+.qt-item button:active { transform: scale(var(--press)); }
 
 /* ── Focus, Reduced Motion, Forced Colors & Print ───────────────────── */
 :is(.btn, .vdemo-flag, .vdemo-copy, .v9-tab, .um, .um-arrow, .um-dot, .habit-dot, .pal-btn, .ms-track, .dice-stage, .qt-item button, .fold summary, .code-box):focus-visible {
@@ -711,12 +730,12 @@ display: flex;
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .fold summary::after, .pal-btn, .dice-stage, .space-seg, .space-spec-row {
+  .um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .fold summary::after, .pal-btn, .dice-stage, .ms-track, .qt-item button, .space-seg, .space-spec-row {
     animation: none !important;
     transition: none !important;
   }
 }
-html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .fold summary::after, .pal-btn, .dice-stage, .space-seg, .space-spec-row) {
+html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .fold summary::after, .pal-btn, .dice-stage, .ms-track, .qt-item button, .space-seg, .space-spec-row) {
   animation: none !important;
   transition: none !important;
 }
