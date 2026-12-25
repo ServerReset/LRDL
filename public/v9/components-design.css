@@ -748,18 +748,11 @@ main .section > .wrap-wide > p { margin: 0; }
 :where(.font-specimen) { padding: var(--pad-card); gap: var(--s3); }
 :where(.token-row) { padding: max(10px, var(--s2)) var(--s4); }
 
-/* Smooth horizontal compression for ALL pop-up panels on large displays */
-@media (min-width: 720px) {
-  body.has-bar {
-    transition: padding-inline-start 0.42s var(--ease-out-expo), padding-inline-end 0.42s var(--ease-out-expo);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   :root { --motion-pad: 0px; }
-  body.has-bar, .v9-hover-tip { transition: none !important; }
+  .v9-hover-tip { transition: none !important; }
 }
 html[data-motion="off"] { --motion-pad: 0px; }
-html[data-motion="off"] body.has-bar,
 html[data-motion="off"] .v9-hover-tip { transition: none !important; }
 
 /* ── Desktop-only palette-matched hover caption/tooltip ─────────────── */
@@ -795,24 +788,22 @@ html[data-motion="off"] .v9-hover-tip { transition: none !important; }
   }
 }
 
-/* ── Universal Default Motion Layer (zero-specificity :where) ───────────
-   Applies tactile press scale, desktop hover lift, and smooth state
-   transitions to every component automatically without custom per-block CSS.
-   Never animates [popover] opacity from 0. */
+/* ── Universal Default Motion Layer (GPU-composited :where) ───────────
+   Applies tactile press scale and smooth hover lift without layout/paint
+   thrashing. Never animates [popover] opacity from 0 or box-shadow. */
 :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .bar-link, .vdemo-flag) {
-  transition: transform 0.24s var(--spring-snappy), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s var(--spring-snappy), background-color 0.16s ease, color 0.16s ease;
 }
 :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .vdemo-flag):not(:disabled):not([aria-disabled="true"]):active {
   transform: scale(0.955);
 }
 @media (hover: hover) and (pointer: fine) {
+  :where(.card, .bento-item, .stat, .tile, .feature, .play-card) {
+    transition: transform 0.24s var(--spring);
+  }
   :where(.card, .bento-item, .stat, .tile, .feature, .play-card):hover {
     transform: translateY(-2px);
-    transition: transform 0.28s var(--spring), box-shadow 0.22s ease;
   }
-}
-:where(details) > :where(*:not(summary)) {
-  transition: transform 0.26s var(--spring-soft);
 }
 @media (prefers-reduced-motion: reduce) {
   :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .bar-link, .card, .bento-item, .stat, .tile, .feature, .vdemo-flag) {

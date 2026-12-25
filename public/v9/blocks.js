@@ -8,6 +8,7 @@ import { more } from "./blocks-more.js";
 import { extra } from "./blocks-extra.js";
 import { esc, has, list, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
+import { extractModifiers, applyModifiers } from "./modifiers.js";
 
 const blocks = {
   ...core,
@@ -115,7 +116,9 @@ blocks.number = blocks.number || typed("number");
 const renderDemoSpec = (name, attrs, body, kids) => {
   const fn = Object.hasOwn(blocks, name) ? blocks[name] : null;
   if (typeof fn !== "function") return `<div class="unknown" data-block="${esc(name)}">${body}</div>`;
-  return fn(attrs, body, kids);
+  const { cleanAttrs, mods, hasMods } = extractModifiers(attrs, name);
+  const html = fn(cleanAttrs, body, kids);
+  return hasMods ? applyModifiers(html, mods, name) : html;
 };
 
 const buildDemoBar = (name, attrs, flagsRaw) => {
@@ -179,7 +182,7 @@ const render = (node) => {
   const body = kids.join("");
   if (typeof fn !== "function") return `<div class="unknown" data-block="${esc(node.name)}">${body}</div>`;
   const hasDemo = Object.hasOwn(node.attrs, "demo") && node.attrs.flags;
-  if (!hasDemo) return fn(node.attrs, body, kids);
+  if (!hasDemo) return renderDemoSpec(node.name, node.attrs, body, kids);
   const cleanAttrs = { ...node.attrs };
   const flagsRaw = cleanAttrs.flags;
   delete cleanAttrs.demo;

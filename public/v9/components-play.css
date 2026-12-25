@@ -21,7 +21,7 @@
   box-shadow: var(--shadow);
   min-width: 0;
   overflow-wrap: break-word;
-  transition: transform var(--dur) var(--spring), box-shadow var(--dur-fast) var(--ease), background-color var(--dur) var(--ease);
+  transition: transform var(--dur) var(--spring), background-color var(--dur) var(--ease);
 }
 
 .play-head {
@@ -438,7 +438,7 @@
   color: var(--on-bright);
   box-shadow: var(--shadow-s);
   font: 800 0.9rem/1 var(--mono);
-  transition: aspect-ratio var(--dur) var(--spring-soft);
+  transition: transform var(--dur-fast) var(--spring-snappy);
 }
 .ratio-inputs {
   display: grid;

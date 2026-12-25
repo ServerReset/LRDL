@@ -1,0 +1,104 @@
+/* LRDL v9 — Centralized Universal Modifier-Tag Styles (token-only, GPU-composited). */
+
+.lrdl-mod {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--r4);
+  --mod-accent: var(--rust);
+}
+
+.lrdl-mod[data-tone="ink"] { --mod-accent: var(--ink); }
+.lrdl-mod[data-tone="rust"] { --mod-accent: var(--rust); }
+.lrdl-mod[data-tone="sun"] { --mod-accent: var(--sun); }
+.lrdl-mod[data-tone="sky"] { --mod-accent: var(--sky); }
+.lrdl-mod[data-tone="mint"] { --mod-accent: var(--mint); }
+
+.lrdl-mod[data-tone] > :first-child:not(.lrdl-mod-badge):not(.lrdl-mod-actions),
+.lrdl-mod[data-tone] .play-card {
+  border-color: var(--mod-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mod-accent) 26%, transparent), var(--shadow-s);
+}
+
+.lrdl-mod[data-size="xs"] { font-size: 0.85em; }
+.lrdl-mod[data-size="sm"] { font-size: 0.92em; }
+.lrdl-mod[data-size="lg"] { font-size: 1.08em; }
+.lrdl-mod[data-size="xl"] { font-size: 1.18em; }
+
+.lrdl-mod[data-elevate="1"] { box-shadow: var(--drop-1); }
+.lrdl-mod[data-elevate="2"] { box-shadow: var(--drop-2); }
+.lrdl-mod[data-elevate="3"] { box-shadow: var(--drop-3); }
+
+.lrdl-mod[data-glass] {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1.5px solid var(--hairline-strong);
+  padding: var(--s3);
+}
+
+.lrdl-mod[data-compact] > * { --pad-card: var(--s3); gap: var(--s2); }
+
+.lrdl-mod[data-split] {
+  display: grid;
+  gap: var(--gap-card);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.lrdl-mod-badge {
+  position: absolute;
+  top: -10px;
+  inset-inline-start: 14px;
+  z-index: 4;
+  padding: 3px 10px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--pill);
+  background: var(--mod-accent);
+  color: var(--on-accent);
+  font: 800 10.5px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-xs);
+  pointer-events: none;
+}
+.lrdl-mod[data-tone="sun"] .lrdl-mod-badge,
+.lrdl-mod[data-tone="sky"] .lrdl-mod-badge,
+.lrdl-mod[data-tone="mint"] .lrdl-mod-badge {
+  color: var(--on-bright);
+}
+.lrdl-mod[data-tone="ink"] .lrdl-mod-badge {
+  color: var(--on-ink);
+}
+
+.lrdl-mod-actions {
+  position: absolute;
+  top: -10px;
+  inset-inline-end: 12px;
+  z-index: 4;
+  display: inline-flex;
+  gap: 5px;
+}
+
+.lrdl-mod-btn {
+  padding: 3px 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--ink);
+  font: 700 11px/1.2 var(--sans);
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.lrdl-mod-btn:hover { background: var(--ink); color: var(--on-ink); }
+.lrdl-mod-btn:active { transform: scale(var(--press)); }
+
+@keyframes lrdl-mod-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+html:not([data-motion="off"]) .lrdl-mod[data-lrdl-motion="float"] {
+  animation: lrdl-mod-float 3.6s var(--ease) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lrdl-mod[data-lrdl-motion="float"] { animation: none !important; }
+}

@@ -1,0 +1,184 @@
+/* LRDL v9 — Centralized Universal Modifier-Tag System.
+   Hooks into blocks.js renderDemoSpec() so EVERY one-line LRDL block
+   automatically gains universal modifier tags with zero per-component boilerplate:
+     tone=     ink | rust | sun | sky | mint | ok | warn | err
+     size=     xs | sm | md | lg | xl
+     elevate=  bare flag or 1 | 2 | 3
+     motion=   none | pop | pulse | rise | float | shake
+     badge=    corner label string
+     tooltip=  desktop hover caption (reuses global data-hover-tip)
+     copy=     bare flag (copies block text) or explicit string
+     share=    bare flag or URL (reuses global data-share)
+     compact   tighter internal padding/spacing
+     glass     frosted glass surface
+     split=    bare flag (2) or 2 | 3 | 4
+     live      aria-live region (polite | assertive)
+   Zero DOM overhead when a line uses no modifiers. */
+
+import { esc, has } from "./helpers.js";
+import { DS } from "./runtime.js";
+
+const TONE_MAP = {
+  ink: "ink",
+  rust: "rust",
+  accent: "rust",
+  sun: "sun",
+  sky: "sky",
+  info: "sky",
+  mint: "mint",
+  ok: "mint",
+  success: "mint",
+  warn: "sun",
+  warning: "sun",
+  err: "rust",
+  error: "rust",
+  danger: "rust",
+};
+const SIZES = new Set(["xs", "sm", "md", "lg", "xl"]);
+const MOTIONS = new Set(["none", "pop", "pulse", "rise", "float", "shake"]);
+
+/* Blocks that natively consume tone/size/badge attrs keep them directly */
+const OWN_ATTRS = {
+  btn: new Set(["size", "tone"]),
+  notice: new Set(["tone"]),
+  callout: new Set(["tone"]),
+  badge: new Set(["tone", "size"]),
+  tag: new Set(["tone"]),
+  chip: new Set(["tone"]),
+  pill: new Set(["tone"]),
+  alert: new Set(["tone"]),
+  info: new Set(["tone"]),
+  warn: new Set(["tone"]),
+  success: new Set(["tone"]),
+};
+
+const MOD_KEYS = [
+  "tone", "size", "elevate", "motion", "badge", "tooltip",
+  "copy", "share", "compact", "glass", "split", "live",
+];
+
+export function extractModifiers(attrs = {}, blockName = "") {
+  const cleanAttrs = { ...attrs };
+  const mods = {};
+  let hasMods = false;
+  const own = OWN_ATTRS[blockName];
+
+  for (const key of MOD_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(attrs, key)) continue;
+    if (own && own.has(key)) continue;
+    const raw = String(attrs[key] ?? "").trim();
+    if (raw.toLowerCase() === "false") {
+      delete cleanAttrs[key];
+      continue;
+    }
+
+    if (key === "tone") {
+      const t = TONE_MAP[raw.toLowerCase()];
+      if (t) { mods.tone = t; hasMods = true; delete cleanAttrs[key]; }
+    } else if (key === "size") {
+      const s = raw.toLowerCase();
+      if (SIZES.has(s)) { mods.size = s; hasMods = true; delete cleanAttrs[key]; }
+    } else if (key === "elevate") {
+      const n = raw === "" || raw === "true" ? "1" : (["0", "1", "2", "3"].includes(raw) ? raw : "1");
+      mods.elevate = n; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "motion") {
+      const m = raw.toLowerCase();
+      if (MOTIONS.has(m)) { mods.motion = m; hasMods = true; delete cleanAttrs[key]; }
+    } else if (key === "badge" && raw) {
+      mods.badge = raw; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "tooltip" && raw) {
+      mods.tooltip = raw; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "copy") {
+      mods.copy = raw && raw !== "true" ? raw : "@text";
+      hasMods = true; delete cleanAttrs[key];
+    } else if (key === "share") {
+      mods.share = raw && raw !== "true" ? raw : "@url";
+      hasMods = true; delete cleanAttrs[key];
+    } else if (key === "compact" && has(attrs, "compact")) {
+      mods.compact = true; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "glass" && has(attrs, "glass")) {
+      mods.glass = true; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "split") {
+      const n = ["2", "3", "4"].includes(raw) ? raw : "2";
+      mods.split = n; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "live" && has(attrs, "live")) {
+      mods.live = raw === "assertive" ? "assertive" : "polite";
+      hasMods = true; delete cleanAttrs[key];
+    }
+  }
+
+  return { cleanAttrs, mods, hasMods };
+}
+
+export function applyModifiers(html, mods, blockName = "") {
+  const attrParts = [`class="lrdl-mod${mods.motion === "rise" ? " rise" : ""}"`, `data-lrdl-block="${esc(blockName)}"`];
+  if (mods.tone) attrParts.push(`data-tone="${esc(mods.tone)}"`);
+  if (mods.size) attrParts.push(`data-size="${esc(mods.size)}"`);
+  if (mods.elevate) attrParts.push(`data-elevate="${esc(mods.elevate)}"`);
+  if (mods.motion) attrParts.push(`data-lrdl-motion="${esc(mods.motion)}"`);
+  if (mods.tooltip) attrParts.push(`data-hover-tip="${esc(mods.tooltip)}"`);
+  if (mods.compact) attrParts.push("data-compact");
+  if (mods.glass) attrParts.push("data-glass");
+  if (mods.split) attrParts.push(`data-split="${esc(mods.split)}"`);
+  if (mods.live) attrParts.push(`aria-live="${esc(mods.live)}"`, "data-live");
+
+  const chrome = [];
+  if (mods.badge) {
+    chrome.push(`<span class="lrdl-mod-badge">${esc(mods.badge)}</span>`);
+  }
+  if (mods.copy || mods.share) {
+    const btns = [];
+    if (mods.copy) btns.push(`<button type="button" class="lrdl-mod-btn" data-lrdl-copy="${esc(mods.copy)}" aria-label="Copy">Copy</button>`);
+    if (mods.share) btns.push(`<button type="button" class="lrdl-mod-btn" data-share${mods.share !== "@url" ? ` data-url="${esc(mods.share)}"` : ""} aria-label="Share">Share</button>`);
+    chrome.push(`<div class="lrdl-mod-actions">${btns.join("")}</div>`);
+  }
+
+  return `<div ${attrParts.join(" ")}>${chrome.join("")}${html}</div>`;
+}
+
+DS.addWirer((root) => {
+  if (!root?.querySelectorAll) return;
+
+  root.querySelectorAll("[data-lrdl-copy]").forEach((btn) => {
+    if (btn.__lrdlCopy) return;
+    btn.__lrdlCopy = true;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const spec = btn.dataset.lrdlCopy;
+      let txt = spec;
+      if (spec === "@text") {
+        const host = btn.closest(".lrdl-mod");
+        if (host) {
+          const clone = host.cloneNode(true);
+          clone.querySelectorAll(".lrdl-mod-actions, .lrdl-mod-badge").forEach((n) => n.remove());
+          txt = (clone.textContent || "").replace(/\s+/g, " ").trim();
+        } else {
+          txt = "";
+        }
+      }
+      DS.copy?.(txt);
+      DS.haptic?.("success", btn);
+      const prev = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    });
+  });
+
+  root.querySelectorAll("[data-lrdl-motion]").forEach((el) => {
+    if (el.__lrdlMot) return;
+    el.__lrdlMot = true;
+    const m = el.dataset.lrdlMotion;
+    if (m === "pop" || m === "pulse" || m === "shake") {
+      if (typeof IntersectionObserver === "function") {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            DS.motion?.[m]?.(el);
+            io.disconnect();
+          });
+        }, { threshold: 0.2 });
+        io.observe(el);
+      }
+    }
+  });
+});

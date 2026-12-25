@@ -604,6 +604,7 @@ function wireDynamicSpacing(root = document) {
     const scope = root.querySelectorAll
       ? root.querySelectorAll("main .section > .wrap, main .section > .wrap-wide, .grid, .grid-2, .grid-3, .grid-4, .stack, .split, .sidebar-lay, .bento, .cards, .play-grid")
       : [];
+    const updates = [];
     scope.forEach((box) => {
       const cs = getComputedStyle(box);
       if (cs.display !== "flex" && cs.display !== "inline-flex" && cs.display !== "grid" && cs.display !== "inline-grid") return;
@@ -620,26 +621,26 @@ function wireDynamicSpacing(root = document) {
       }
       if (maxBleed === 0 && extraLift === 0) return;
       const target = baseGap + Math.min(maxBleed, 20) + motionPad + extraLift;
-      const prev = Number(box.dataset.dynGapPx || 0);
-      if (prev !== target) {
-        box.dataset.dynGap = "";
-        box.dataset.dynGapPx = String(target);
-        box.style.setProperty("--dyn-computed-gap", `${target}px`);
-      }
+      if (Number(box.dataset.dynGapPx || 0) !== target) updates.push([box, target]);
     });
+    for (const [box, target] of updates) {
+      box.dataset.dynGap = "";
+      box.dataset.dynGapPx = String(target);
+      box.style.setProperty("--dyn-computed-gap", `${target}px`);
+    }
   };
   measure();
   if (!_dynSpaceObs && typeof document !== "undefined") {
     _dynSpaceObs = true;
-    let raf = 0;
+    let t = 0;
     const sched = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => { raf = 0; measure(); });
+      clearTimeout(t);
+      t = setTimeout(measure, 140);
     };
     addEventListener("resize", sched, { passive: true });
     new MutationObserver(sched).observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme", "data-palette", "data-motion", "data-contrast"],
+      attributeFilter: ["data-motion", "data-contrast"],
     });
   }
 }

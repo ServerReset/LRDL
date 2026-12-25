@@ -19,6 +19,8 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
+const BAR_VERSION = "v9.2026.12.25-ac53078";
+window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
@@ -112,10 +114,11 @@ class LrdlBar extends HTMLElement {
         const h = Math.round(vv.height);
         const bottom = Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height)));
         const root = document.documentElement.style;
+        let resized = false;
         if (top !== this._lastVvTop) { this._lastVvTop = top; root.setProperty("--vv-top", `${top}px`); }
         if (bottom !== this._lastVvBottom) { this._lastVvBottom = bottom; root.setProperty("--vv-bottom", `${bottom}px`); }
-        if (h !== this._lastVvH) { this._lastVvH = h; root.setProperty("--vv-h", `${h}px`); }
-        this._fit();
+        if (h !== this._lastVvH) { this._lastVvH = h; root.setProperty("--vv-h", `${h}px`); resized = true; }
+        if (resized) this._fit();
       });
     };
     window.visualViewport?.addEventListener("resize", this._onVV, { passive: true });
@@ -246,6 +249,13 @@ class LrdlBar extends HTMLElement {
     this._panel.querySelector('[data-pane="settings"]').addEventListener("click", (e) => {
       const reset = e.target.closest("[data-bar-reset]");
       if (reset) { this._resetAll(); return; }
+      const copyVer = e.target.closest("[data-bar-copy-version]");
+      if (copyVer) {
+        DS.copy?.(BAR_VERSION);
+        DS.haptic?.("success", copyVer);
+        DS.toast?.({ text: `Version ${BAR_VERSION} copied`, tone: "ok", ms: 1600 });
+        return;
+      }
       const chip = e.target.closest("[data-chip]");
       if (!chip) return;
       const set = chip.closest("[data-set]")?.dataset.set;
@@ -511,7 +521,11 @@ class LrdlBar extends HTMLElement {
               ${this._group("Haptics", "haptics", c("haptics", [["on", "On"], ["off", "Off"]]))}
               <div class="bar-set-foot">
                 <button class="bar-reset" type="button" data-bar-reset>Reset everything</button>
-                <p class="bar-note">Remembered in this browser. Under 720px this menu grows out of the bar; on a wide screen it pulls over to the left and moves the page over.</p>
+                <p class="bar-note">Remembered in this browser. Under 720px this menu grows out of the bar; on a wide screen it docks beside the page and shifts the content over.</p>
+                <div class="bar-version" data-bar-version>
+                  <span class="bar-version-label">LRDL Paperback</span>
+                  <button class="bar-version-pill" type="button" data-bar-copy-version title="Copy build version">${BAR_VERSION}</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1112,33 +1126,22 @@ class LrdlBar extends HTMLElement {
       document.body.classList.add("bar-side-open");
       void this._side.offsetWidth;
       if (!DS.reduced() && typeof this._side.animate === "function") {
-        const shiftX = fromRight ? 28 : -28;
-        const startClip = fromRight
-          ? "inset(8px 0px 8px 36% round 28px)"
-          : "inset(8px 36% 8px 0px round 28px)";
+        const shiftX = fromRight ? 22 : -22;
         const shellAnim = this._side.animate(
           [
-            {
-              transform: `translate3d(${shiftX}px, 12px, 0) scale(0.95)`,
-              clipPath: startClip,
-              opacity: 0,
-            },
-            {
-              transform: "translate3d(0, 0, 0) scale(1)",
-              clipPath: "inset(0px 0px 0px 0px round 24px)",
-              opacity: 1,
-            },
+            { transform: `translate3d(${shiftX}px, 8px, 0) scale(0.965)`, opacity: 0 },
+            { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
           ],
-          { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
         const contentAnims = [...this._panel.children].map((el, i) =>
           el.animate(
             [
-              { opacity: 0, transform: "translate3d(0, 10px, 0)", offset: 0 },
-              { opacity: 0, transform: "translate3d(0, 10px, 0)", offset: 0.16 },
+              { opacity: 0, transform: "translate3d(0, 8px, 0)", offset: 0 },
+              { opacity: 0, transform: "translate3d(0, 8px, 0)", offset: 0.14 },
               { opacity: 1, transform: "translate3d(0, 0, 0)", offset: 1 },
             ],
-            { duration: 320 + i * 40, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            { duration: 260 + i * 30, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
           )
         );
         this._sideAnim = [shellAnim, ...contentAnims];
@@ -1241,24 +1244,13 @@ class LrdlBar extends HTMLElement {
       };
       if (!DS.reduced() && typeof this._side.animate === "function") {
         this._side.classList.add("is-flipping");
-        const shiftX = toRight ? 28 : -28;
-        const endClip = toRight
-          ? "inset(8px 0px 8px 36% round 28px)"
-          : "inset(8px 36% 8px 0px round 28px)";
+        const shiftX = toRight ? 22 : -22;
         const anim = this._side.animate(
           [
-            {
-              transform: "translate3d(0, 0, 0) scale(1)",
-              clipPath: "inset(0px 0px 0px 0px round 24px)",
-              opacity: 1,
-            },
-            {
-              transform: `translate3d(${shiftX}px, 12px, 0) scale(0.95)`,
-              clipPath: endClip,
-              opacity: 0,
-            },
+            { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+            { transform: `translate3d(${shiftX}px, 8px, 0) scale(0.965)`, opacity: 0 },
           ],
-          { duration: 280, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+          { duration: 220, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
         );
         this._sideAnim = [anim];
         anim.onfinish = doneWide;
