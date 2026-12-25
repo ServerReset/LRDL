@@ -592,7 +592,11 @@ class LrdlBar extends HTMLElement {
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     const raw = Math.max(0, Math.min(1, scrollY / max));
     const pct = Math.round(raw * 100);
-    if (this._rainbow) this._rainbow.style.transform = `scaleX(${raw.toFixed(4)})`;
+    if (this._rainbow) {
+      const edge = this._bar?.dataset.edge || "bottom";
+      const isVert = edge === "left" || edge === "right";
+      this._rainbow.style.transform = isVert ? `scaleY(${raw.toFixed(4)})` : `scaleX(${raw.toFixed(4)})`;
+    }
     if (pct === this._lastPct && this._totalWords === this._lastWords) return;
     this._lastPct = pct;
     this._lastWords = this._totalWords;
@@ -671,6 +675,7 @@ class LrdlBar extends HTMLElement {
     document.body.classList.add("has-bar");
     if (save) { try { localStorage.setItem("v9-bar-edge", e); } catch { /* ignore */ } }
     this._syncSettings();
+    this._updateProgress();
     this._scheduleMeasure();
   }
 

@@ -90,11 +90,18 @@ const P = (name, ok, detail) => {
     return !!el && el.innerText.includes('Paperback Notes');
   })()`));
 
-  /* 4. Media Studios */
-  P("audio-studio mounted", await ev(`!!document.querySelector('[data-audio-studio]')`));
-  P("video-studio mounted", await ev(`!!document.querySelector('[data-video-studio]')`));
-  P("image-studio mounted", await ev(`!!document.querySelector('[data-image-studio]')`));
-  P("svg-studio mounted with SVG", await ev(`!!document.querySelector('[data-svg-studio] svg')`));
+  /* 4. Unified Media Component (Image + Video + Audio + SVG with page indicators) */
+  const um = await ev(`(() => {
+    const el = document.querySelector('[data-um-media]');
+    if (!el) return { ok: false };
+    el.querySelector('[data-um-next]')?.click();
+    return {
+      ok: el.querySelectorAll('[data-um-slide]').length === 4 && el.querySelector('[data-um-count]')?.textContent.trim() === '2 / 4',
+      slides: el.querySelectorAll('[data-um-slide]').length,
+      count: el.querySelector('[data-um-count]')?.textContent.trim()
+    };
+  })()`);
+  P("unified media component switches pages with indicators (2 / 4)", um.ok, um);
 
   /* 5. Data, JSON, Hex & Archive Viewers */
   const sheet = await ev(`(() => {

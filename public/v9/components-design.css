@@ -592,3 +592,19 @@ html[data-motion="off"] dialog.lb-dialog[open],
 html[data-motion="off"] .savebar {
   animation: none !important;
 }
+
+/* ── Universal page spacing & vertical rhythm (zero manual per-element margins) ── */
+:root {
+  --rhythm-block: clamp(16px, 2.2vw, 24px);
+  --rhythm-sub: clamp(24px, 3.5vw, 38px);
+}
+main .section > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rhythm-block);
+}
+main .section > .wrap > .h2 { margin: 0; }
+main .section > .wrap > .h3 { margin: var(--rhythm-sub) 0 0; }
+main .section > .wrap > .h2 + .h3 { margin-top: 0; }
+main .section > .wrap > h4 { margin: var(--rhythm-block) 0 0; }
+main .section > .wrap > p { margin: 0; }

@@ -35,7 +35,7 @@ section id="motion" nav="Motion" title="The bar is the menu."
 <p>Type a word and rows that do not match fall away. Headings that match keep their parent visible and the match is highlighted.</p>
 <h3 class="h3" id="c-progress">Progress</h3>
 <p>A bar and a percentage track the scroll position. The active section is marked in the list and in the strip.</p>
-<h4 id="c-deep" style="margin:16px 0 8px">Deeper levels</h4>
+<h4 id="c-deep">Deeper levels</h4>
 <p>Level four headings are indented one more step.</p>
 </div>
 </section>
@@ -88,13 +88,13 @@ stacked title="Time spent by area" data="Design:42,Motion:24,Accessibility:20,Te
 bullet label="Lighthouse score" value="94" target="95" max="100"
 leaderboard label="Top contributors" items="Paper|980|Tokens & palettes,Ink|910|Typography & grid,Motion|860|Morphing bar"
 </script>
-<h3 class="h3" id="d-interactive" style="margin-top:24px">Interactive</h3>
+<h3 class="h3" id="d-interactive">Interactive</h3>
 <script type="text/ldl">
 checklist title="Release checklist" items="Morphing bar on mobile|done,Left push sidebar on desktop|done,Icon + overflow collapse|done,Standard section shadows"
 reactions label="Rate this kit" items="👍|12,❤️|8,🔥|5"
 quiz q="Where does the bar panel live on screens 1024px and wider?" options="Floating popup,Left push sidebar,Bottom sheet" answer="1"
 </script>
-<h3 class="h3" id="d-content" style="margin-top:24px">Content &amp; UI</h3>
+<h3 class="h3" id="d-content">Content &amp; UI</h3>
 <script type="text/ldl">
 wizard-steps steps="Draft,Review,Polish,Ship" current="3"
 matrix cols="2" items="Zero CDNs|Everything is self-hosted in one folder.,Three-layer tokens|Palette, semantic and derived colours stay decoupled."
@@ -111,11 +111,11 @@ whatsnew version="v9.1" date="Dec 2026" title="Design pack & boxed sections" tex
 <script type="text/ldl">
 model3d demo="torus-knot" title="Procedural Torus Knot — drag, zoom, or drop any .stl / .obj / .ply"
 </script>
-<h3 class="h3" id="v-pdf" style="margin-top:28px">PDF Viewer (PDF.js with Thumbnails, Search &amp; Rotate)</h3>
+<h3 class="h3" id="v-pdf">PDF Viewer (PDF.js with Thumbnails, Search &amp; Rotate)</h3>
 <script type="text/ldl">
 pdf-viewer demo="spec" title="LRDL v9 Paperback Specification"
 </script>
-<h3 class="h3" id="v-docs" style="margin-top:28px">Slide Deck &amp; Markdown Studio</h3>
+<h3 class="h3" id="v-docs">Slide Deck &amp; Markdown Studio</h3>
 <script type="text/ldl">
 slide-deck title="LRDL v9 Deck" slides="One Import|Zero CDNs and self-hosted fonts.,411 Blocks|One line of markup with rich interactive backends.,Every File Format|3D meshes, PDFs, audio, CSV, JSON, ZIP, Hex and GeoJSON."
 markdown-studio title="Live Markdown Studio" text="# Paperback Notes\n\nWrite **bold**, *italic*, \`inline code\`, or drop a file into any studio.\n\n> Everything uses the 3-layer palette token contract."
@@ -125,16 +125,10 @@ markdown-studio title="Live Markdown Studio" text="# Paperback Notes\n\nWrite **
 
 <section id="media" class="section" data-nav="Media">
 <div class="wrap">
-<h2 class="h2">Audio, Video, Image &amp; SVG Studios</h2>
-<h3 class="h3" id="m-av">Audio Synth &amp; Video Studio</h3>
+<h2 class="h2">Unified Media Component</h2>
+<h3 class="h3" id="m-reel">Images, Video, Audio &amp; SVG in One Line</h3>
 <script type="text/ldl">
-audio-studio demo="ambient" title="Paperback Polyphonic Synth (Live FFT Spectrum)"
-video-studio title="Canvas Video Studio" chapters="0:Intro,10:Motion,20:Outro"
-</script>
-<h3 class="h3" id="m-visual" style="margin-top:28px">Image Loupe &amp; SVG Vector Inspector</h3>
-<script type="text/ldl">
-image-studio title="Editorial Specimen — Pan, Zoom, Filters &amp; RGB Histogram"
-svg-studio title="Vector Mark — Wireframe, Backdrop &amp; PNG Export"
+media title="Media Reel" items="demo:image|Editorial Print,demo:video|Motion Stream,demo:audio|Paperback Synth,demo:svg|Vector Mark"
 </script>
 </div>
 </section>
@@ -147,7 +141,7 @@ svg-studio title="Vector Mark — Wireframe, Backdrop &amp; PNG Export"
 spreadsheet title="Print Run Budget" csv="Item,Qty,Unit,Total\nCream Paper,120,4.5,=B1*C1\nSoy Ink,40,18,=B2*C2\nThread Binding,60,9,=B3*C3"
 json-viewer title="LRDL Manifest" data='{"name":"LRDL","version":9,"codename":"Paperback","zeroCDN":true,"palettes":10,"viewers":["model3d","pdf-viewer","audio-studio","spreadsheet","hex-viewer","archive-viewer"]}'
 </script>
-<h3 class="h3" id="dt-bin" style="margin-top:28px">Hex / Binary &amp; ZIP Archive Inspector</h3>
+<h3 class="h3" id="dt-bin">Hex / Binary &amp; ZIP Archive Inspector</h3>
 <script type="text/ldl">
 hex-viewer title="Binary Payload Inspector" text="LRDL v9 Paperback — click any byte to inspect uint8, uint16, uint32 &amp; binary!"
 archive-viewer demo="lrdl" title="LRDL v9 Release Bundle (.zip)"
@@ -163,7 +157,7 @@ archive-viewer demo="lrdl" title="LRDL v9 Release Bundle (.zip)"
 code-studio title="HTML Playground" lang="html" run="true" code="<style>body{font-family:system-ui;padding:16px}button{padding:8px 16px;border-radius:99px;border:2px solid #111;cursor:pointer}</style><button onclick='this.textContent=\"Hello from LRDL v9!\"'>Run interactive preview</button>"
 diagram-viewer title="LRDL Pipeline" edges="LDL Text->Parser,Parser->AST,AST->411 Blocks,411 Blocks->HTML,HTML->Runtime Wirers,Runtime Wirers->Floating Bar"
 </script>
-<h3 class="h3" id="dv-geo" style="margin-top:28px">GeoJSON Map &amp; Font Studio</h3>
+<h3 class="h3" id="dv-geo">GeoJSON Map &amp; Font Studio</h3>
 <script type="text/ldl">
 geojson-map title="Global Edge Nodes" points="San Francisco|37.77|-122.42,New York|40.71|-74.01,London|51.51|-0.13,Tokyo|35.68|139.65,Sydney|-33.87|151.21"
 font-studio title="Typography Playground — Drop any .woff2 / .ttf / .otf" sample="Sphinx of black quartz, judge my vow."
@@ -178,7 +172,7 @@ font-studio title="Typography Playground — Drop any .woff2 / .ttf / .otf" samp
 <script type="text/ldl">
 file-workbench title="Universal File Workbench — Drop any file or launch a sample"
 </script>
-<h3 class="h3" id="wb-labs" style="margin-top:28px">Palette Contrast, Motion Lab &amp; Command Palette</h3>
+<h3 class="h3" id="wb-labs">Palette Contrast, Motion Lab &amp; Command Palette</h3>
 <script type="text/ldl">
 palette-studio title="10-Palette Contrast Studio (Live WCAG Ratios)"
 motion-studio title="Spring &amp; Easing Lab"

@@ -619,3 +619,72 @@ html[data-motion="off"] .ms-svg-viewport {
     color: HighlightText;
   }
 }
+
+/* ── Unified adaptive multi-page media component ─────────────────────── */
+.um-media {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  width: 100%;
+  min-width: 0;
+}
+.um-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.um-slide[hidden] { display: none; }
+.um-slide.is-active {
+  animation: um-fade 0.28s var(--ease-out-expo, var(--ease)) both;
+}
+@keyframes um-fade {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.um-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 12px;
+  margin-inline: auto;
+  border-radius: var(--pill);
+  background: var(--tint);
+  width: fit-content;
+}
+.um-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  font: 700 20px/1 var(--sans);
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.25s var(--spring);
+}
+.um-btn:hover { background: var(--sun); color: var(--on-bright); transform: scale(1.06); }
+.um-btn:active { transform: scale(0.92); }
+.um-btn:focus-visible, .um-dot:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+.um-dots { display: inline-flex; align-items: center; gap: 6px; }
+.um-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--hairline-strong);
+  cursor: pointer;
+  transition: width 0.28s var(--bar-spring, var(--spring)), background 0.18s var(--ease);
+}
+.um-dot.is-active { width: 24px; background: var(--ink); }
+.um-count { font: 700 12px/1 var(--mono); color: var(--muted); min-width: 38px; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .um-slide.is-active, .um-btn, .um-dot { animation: none !important; transition: none !important; }
+}
+html[data-motion="off"] .um-slide.is-active,
+html[data-motion="off"] .um-btn,
+html[data-motion="off"] .um-dot { animation: none !important; transition: none !important; }

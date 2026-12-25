@@ -1403,4 +1403,91 @@ DS.addWirer((root) => {
   root.querySelectorAll("[data-svg-studio]").forEach(wireSvgStudio);
 });
 
+
+/* ── unified adaptive multi-page media component ─────────────────────── */
+function detectMediaKind(src) {
+  const v = String(src || "").trim().toLowerCase();
+  if (v === "demo:audio" || /\.(mp3|wav|ogg|m4a|flac)(\?|$)/.test(v)) return "audio";
+  if (v === "demo:video" || /\.(mp4|webm|mov)(\?|$)/.test(v)) return "video";
+  if (v === "demo:svg" || /\.svg(\?|$)/.test(v)) return "svg";
+  return "image";
+}
+
+function renderMediaBlock(o) {
+  const title = o.title || "Media";
+  const rawItems = o.items
+    ? String(o.items).split(/[;,]/).map((entry) => {
+        const [src, caption = ""] = entry.split("|");
+        return { src: src.trim(), caption: caption.trim() };
+      }).filter((x) => x.src)
+    : [{ src: o.src || "demo:image", caption: o.caption || "" }];
+  const items = rawItems.length ? rawItems : [{ src: "demo:image", caption: "" }];
+  const multi = items.length > 1;
+  const pages = items.map((it, i) => {
+    const kind = detectMediaKind(it.src);
+    const isDemo = it.src.startsWith("demo:");
+    const src = isDemo ? "" : safeHref(it.src);
+    const inner = kind === "audio"
+      ? pack["audio-studio"]({ src, title: it.caption || title, demo: isDemo ? "ambient" : "" })
+      : kind === "video"
+        ? pack["video-studio"]({ src, title: it.caption || title })
+        : kind === "svg"
+          ? pack["svg-studio"]({ src, title: it.caption || title })
+          : pack["image-studio"]({ src, title: it.caption || title });
+    return `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}" role="tabpanel" aria-label="${esc(it.caption || `Item ${i + 1} of ${items.length}`)}"${i === 0 ? "" : " hidden"}>${inner}</div>`;
+  }).join("");
+  const dots = multi
+    ? items.map((it, i) => `<button class="um-dot${i === 0 ? " is-active" : ""}" type="button" data-um-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="${esc(it.caption || `Slide ${i + 1}`)}"></button>`).join("")
+    : "";
+  const controls = multi
+    ? `<div class="um-nav">`
+      + `<button class="um-btn" type="button" data-um-prev aria-label="Previous media">‹</button>`
+      + `<div class="um-dots" role="tablist" aria-label="Media pages">${dots}</div>`
+      + `<span class="um-count" data-um-count aria-live="polite">1 / ${items.length}</span>`
+      + `<button class="um-btn" type="button" data-um-next aria-label="Next media">›</button>`
+      + `</div>`
+    : "";
+  return `<section class="${clsx(o, "um-media")}" data-um-media data-um-total="${items.length}" aria-label="${esc(title)}" tabindex="0">`
+    + `<div class="um-stage">${pages}</div>`
+    + controls
+    + `</section>`;
+}
+
+function wireUnifiedMedia(el) {
+  if (el.__um) return;
+  el.__um = true;
+  const slides = [...el.querySelectorAll("[data-um-slide]")];
+  if (slides.length <= 1) return;
+  const dots = [...el.querySelectorAll("[data-um-dot]")];
+  const count = el.querySelector("[data-um-count]");
+  let idx = 0;
+  const go = (next) => {
+    const n = (next + slides.length) % slides.length;
+    if (n === idx) return;
+    idx = n;
+    slides.forEach((sl, i) => {
+      sl.hidden = i !== idx;
+      sl.classList.toggle("is-active", i === idx);
+    });
+    dots.forEach((d, i) => {
+      d.classList.toggle("is-active", i === idx);
+      d.setAttribute("aria-selected", String(i === idx));
+    });
+    if (count) count.textContent = `${idx + 1} / ${slides.length}`;
+  };
+  el.querySelector("[data-um-prev]")?.addEventListener("click", () => go(idx - 1));
+  el.querySelector("[data-um-next]")?.addEventListener("click", () => go(idx + 1));
+  dots.forEach((d) => d.addEventListener("click", () => go(Number(d.dataset.umDot))));
+  el.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
+  });
+}
+
+register({ media: renderMediaBlock, "media-viewer": renderMediaBlock, "gallery-viewer": renderMediaBlock }, { override: true });
+DS.addWirer((root) => {
+  root.querySelectorAll("[data-um-media]").forEach(wireUnifiedMedia);
+});
+
 export { pack };

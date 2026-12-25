@@ -966,3 +966,49 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 .bar[data-edge="right"].has-tray .bar-tray {
   right: calc(var(--side-r, 0px) + 12px + var(--bar-w, 54px) - 3px + var(--safe-right, 0px));
 }
+
+/* ── No top page progress when bar is present; vertical progress on LEFT of vertical bar ── */
+body.has-bar .scrollprogress {
+  display: none !important;
+}
+.bar[data-edge="left"] .bar-strip,
+.bar[data-edge="right"] .bar-strip {
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(100dvh - 32px);
+  scrollbar-width: none;
+}
+.bar[data-edge="left"] .bar-strip::-webkit-scrollbar,
+.bar[data-edge="right"] .bar-strip::-webkit-scrollbar {
+  display: none;
+}
+.bar[data-edge="left"] .bar-rainbow,
+.bar[data-edge="right"] .bar-rainbow {
+  display: block !important;
+  inset-block: 22px;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  width: 3px;
+  height: auto;
+  border-radius: var(--pill);
+}
+.bar[data-edge="left"] .bar-rainbow i,
+.bar[data-edge="right"] .bar-rainbow i {
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  transform: scaleY(0);
+  background: linear-gradient(180deg, var(--rust), var(--sun), var(--mint), var(--sky), var(--rust));
+  background-size: 100% 200%;
+  animation: bar-rainbow-flow-v 8s linear infinite;
+}
+@keyframes bar-rainbow-flow-v {
+  0% { background-position: 50% 0%; }
+  100% { background-position: 50% 200%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar[data-edge="left"] .bar-rainbow i,
+  .bar[data-edge="right"] .bar-rainbow i { animation: none !important; }
+}
+html[data-motion="off"] .bar[data-edge="left"] .bar-rainbow i,
+html[data-motion="off"] .bar[data-edge="right"] .bar-rainbow i { animation: none !important; }
