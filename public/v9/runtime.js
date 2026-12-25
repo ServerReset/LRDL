@@ -863,8 +863,35 @@ function wireCarousels(root) {
       const first = track.firstElementChild;
       return first ? first.getBoundingClientRect().width + gap() : track.clientWidth * 0.9;
     };
-    if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: reduced() ? "auto" : "smooth" }));
-    if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: reduced() ? "auto" : "smooth" }));
+    let raf = 0;
+    const syncBounds = () => {
+      const max = Math.max(0, track.scrollWidth - track.clientWidth);
+      const atStart = track.scrollLeft <= 2;
+      const atEnd = track.scrollLeft >= max - 2;
+      if (prev) { prev.disabled = atStart; prev.setAttribute("aria-disabled", String(atStart)); }
+      if (next) { next.disabled = atEnd; next.setAttribute("aria-disabled", String(atEnd)); }
+    };
+    const scrollByStep = (dir, btn) => {
+      const behavior = reduced() ? "auto" : "smooth";
+      track.scrollBy({ left: dir * step(), behavior });
+      if (btn) kit.haptic("tick", btn);
+    };
+    if (prev) prev.addEventListener("click", () => scrollByStep(-1, prev));
+    if (next) next.addEventListener("click", () => scrollByStep(1, next));
+    track.addEventListener("scroll", () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; syncBounds(); });
+    }, { passive: true });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); scrollByStep(-1, prev); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); scrollByStep(1, next); }
+    });
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(syncBounds);
+      ro.observe(track);
+      addEventListener("pagehide", () => ro.disconnect(), { once: true });
+    }
+    syncBounds();
   });
 }
 
@@ -878,17 +905,42 @@ function wirePlayers(root) {
     const time = $("[data-ap-time]", box);
     if (!audio || !btn) return;
     const fmt = (t) => (isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00");
+    btn.setAttribute("aria-pressed", "false");
     btn.addEventListener("click", () => {
+      kit.haptic("tap", btn);
       if (audio.paused) audio.play?.().catch(() => {});
       else audio.pause();
     });
-    audio.addEventListener("play", () => { btn.textContent = "❚❚"; btn.setAttribute("aria-label", "Pause"); });
-    audio.addEventListener("pause", () => { btn.textContent = "▶"; btn.setAttribute("aria-label", "Play"); });
+    audio.addEventListener("play", () => {
+      btn.textContent = "❚❚";
+      btn.setAttribute("aria-label", "Pause");
+      btn.setAttribute("aria-pressed", "true");
+    });
+    audio.addEventListener("pause", () => {
+      btn.textContent = "▶";
+      btn.setAttribute("aria-label", "Play");
+      btn.setAttribute("aria-pressed", "false");
+    });
+    audio.addEventListener("ended", () => {
+      btn.textContent = "▶";
+      btn.setAttribute("aria-label", "Play");
+      btn.setAttribute("aria-pressed", "false");
+      if (seek) { seek.value = "0"; seek.setAttribute("aria-valuetext", `0:00 of ${fmt(audio.duration)}`); }
+    });
     audio.addEventListener("timeupdate", () => {
       if (time) time.textContent = fmt(audio.currentTime);
-      if (seek && audio.duration) seek.value = String((audio.currentTime / audio.duration) * 100);
+      if (seek && audio.duration) {
+        seek.value = String((audio.currentTime / audio.duration) * 100);
+        seek.setAttribute("aria-valuetext", `${fmt(audio.currentTime)} of ${fmt(audio.duration)}`);
+      }
     });
-    seek?.addEventListener("input", () => { if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration; });
+    seek?.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (seek.value / 100) * audio.duration;
+        seek.setAttribute("aria-valuetext", `${fmt(audio.currentTime)} of ${fmt(audio.duration)}`);
+      }
+    });
+    addEventListener("pagehide", () => { if (!audio.paused) audio.pause(); }, { once: true });
   });
 }
 
@@ -902,6 +954,7 @@ function wireCounters(root) {
     const dec = (String(el.dataset.count).split(".")[1] || "").length;
     const fmt = (n) => n.toFixed(dec);
     if (reduced()) { el.textContent = fmt(to); return; }
+    let raf = 0;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
@@ -909,11 +962,13 @@ function wireCounters(root) {
       const step = (t) => {
         const p = Math.min(1, (t - t0) / 900);
         el.textContent = fmt(to * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(step);
+        if (p < 1) raf = requestAnimationFrame(step);
+        else raf = 0;
       };
-      requestAnimationFrame(step);
+      raf = requestAnimationFrame(step);
     }, { threshold: 0.5 });
     io.observe(el);
+    addEventListener("pagehide", () => { io.disconnect(); if (raf) { cancelAnimationFrame(raf); raf = 0; } }, { once: true });
   });
 }
 
