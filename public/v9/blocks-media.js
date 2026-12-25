@@ -1468,12 +1468,12 @@ function renderPictureFigure(src, ext, altText, label) {
   return `<figure class="um-plain-fig" data-um-fmt="${esc(ext)}">${badge}<picture>${source}<img src="${esc(src)}" alt="${esc(altText || label)}" loading="lazy" data-um-img></picture><div class="um-fallback" data-um-fallback hidden>Browser cannot decode <b>${esc(ext.toUpperCase())}</b> natively. Try converting to WebP/AVIF or opening in a browser with ${esc(ext.toUpperCase())} support.</div></figure>`;
 }
 
-function renderMediaBlock(o) {
+function renderMediaBlock(o = {}) {
   const title = o.title || "Media";
-  const versionFlag = String(o.version || o.variant || "").toLowerCase();
+  const versionFlag = String(o.version || o.variant || o._defaultKind || "").toLowerCase();
   const solo = Object.hasOwn(o, "solo");
   let rawItems;
-  if (versionFlag === "compare" || (o.before && o.after) || o.compare) {
+  if (versionFlag === "compare" || versionFlag === "side-by-side" || (o.before && o.after) || o.compare) {
     let b = o.before || "";
     let a = o.after || "";
     if (o.compare && !b && !a) {
@@ -1637,7 +1637,7 @@ function mergeAdjacentMedia(root) {
   const singles = [...root.querySelectorAll('[data-um-media][data-um-total="1"]:not([data-um-solo]):not([data-um-merged])')];
   for (let i = 0; i < singles.length; i++) {
     const first = singles[i];
-    if (!first.isConnected || first.closest(".vdemo")) continue;
+    if (!first.parentNode || first.closest(".vdemo")) continue;
     const group = [first];
     let cur = first.nextElementSibling;
     while (cur && cur.matches('[data-um-media][data-um-total="1"]:not([data-um-solo]):not([data-um-merged])') && !cur.closest(".vdemo")) {
@@ -1675,7 +1675,31 @@ function mergeAdjacentMedia(root) {
   }
 }
 
-register({ media: renderMediaBlock, "media-viewer": renderMediaBlock, "gallery-viewer": renderMediaBlock }, { override: true });
+const withKind = (kind) => (o = {}) => renderMediaBlock({ _defaultKind: kind, ...o });
+register({
+  media: renderMediaBlock,
+  "media-viewer": renderMediaBlock,
+  "gallery-viewer": renderMediaBlock,
+  image: withKind("image"),
+  img: withKind("image"),
+  picture: withKind("image"),
+  figure: withKind("image"),
+  photo: withKind("image"),
+  "image-studio": withKind("image"),
+  gif: withKind("gif"),
+  video: withKind("video"),
+  "video-studio": withKind("video"),
+  audio: withKind("audio"),
+  player: withKind("audio"),
+  "audio-studio": withKind("audio"),
+  "svg-studio": withKind("svg"),
+  carousel: renderMediaBlock,
+  gallery: renderMediaBlock,
+  slideshow: renderMediaBlock,
+  compare: withKind("compare"),
+  beforeafter: withKind("compare"),
+  "side-by-side": withKind("compare"),
+}, { override: true });
 DS.addWirer((root) => {
   mergeAdjacentMedia(root);
   root.querySelectorAll("[data-um-media]").forEach(wireUnifiedMedia);

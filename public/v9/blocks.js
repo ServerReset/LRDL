@@ -79,7 +79,7 @@ const aliases = {
   bottombar: "brandbar", box: "panel", breadcrumb: "crumbs", button: "btn", codetabs: "code-tabs",
   commandlist: "command", contextmenu: "ctxmenu", dl: "kv", errorpage: "error",
   filter: "filterbar", flipcard: "flip", heat: "heatmap", inlineedit: "inline-edit",
-  input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner", media: "figure", modal: "dialog",
+  input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner", modal: "dialog",
   pad: "spacer", pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
   "range-input": "range", sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
   "theme-toggle": "theme-switch", themeswitch: "theme-switch", toggle: "switch", toolsep: "sep",
