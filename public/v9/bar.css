@@ -18,7 +18,7 @@
   box-shadow: var(--drop-1), var(--bevel-top);
   font-family: var(--sans);
   color: var(--ink);
-  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  transition: box-shadow 0.25s var(--ease);
 }
 .bar[data-edge="top"] { top: calc(12px + var(--safe-top)); }
 .bar[data-edge="bottom"] { bottom: calc(12px + var(--safe-bottom)); }
@@ -103,7 +103,7 @@
   max-height: min(82dvh, 680px);
   border-width: var(--line-3);
   border-radius: var(--r5);
-  background: var(--glass-strong);
+  background: var(--glass-bar);
   box-shadow: var(--drop-3), var(--bevel-top);
   display: flex; flex-direction: column;
 }
@@ -306,7 +306,7 @@ body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r, 0px) + v
     position: fixed; inset-block: 0; inset-inline-start: 0;
     width: var(--sidebar-w); z-index: 70;
     padding-inline-start: var(--safe-left);
-    background: var(--glass-strong);
+    background: var(--glass-bar);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     border-inline-end: var(--line-3) solid var(--ink);
@@ -324,7 +324,7 @@ body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r, 0px) + v
 
   /* the page moves over; the bar re-centres in what is left */
   body.has-bar { padding-inline-start: 0; }
-  .bar { transition: opacity 0.18s var(--ease), transform 0.28s var(--ease-out-expo), background 0.22s var(--ease); }
+  .bar { transition: opacity 0.18s var(--ease), transform 0.28s var(--ease-out-expo); }
 }
 
 /* the strip condenses: brand text and then links go; the contents pane carries the full list */
@@ -443,6 +443,10 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
   opacity: 1;
   overflow: hidden;
   box-shadow: var(--drop-3), var(--bevel-top);
+  background: var(--glass-bar) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  opacity: 1 !important;
   will-change: transform;
   transition: none !important;
   z-index: 90;
@@ -568,7 +572,7 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar-rainbow i, .bar-progress i { animation: none !important; transition: none !important; }
+  .bar-rainbow i, .bar-progress i, .bar-panel.is-stepping-in, .bar-strip.is-stepping-in { animation: none !important; transition: none !important; }
 }
 html[data-motion="off"] .bar-rainbow i,
 html[data-motion="off"] .bar-progress i { animation: none !important; transition: none !important; }
@@ -1218,6 +1222,9 @@ body.has-bar .scrollprogress {
     max-height: none !important;
     padding: 0 !important;
     overflow: hidden !important;
+    background: var(--glass-bar) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
     z-index: 82 !important;
     transition: none !important;
     will-change: transform, width, height, border-radius;
@@ -1231,7 +1238,7 @@ body.has-bar .scrollprogress {
     pointer-events: none;
     z-index: 3;
   }
-  .bar { transition: opacity 0.2s var(--ease) 0.06s, transform 0.28s var(--ease-out-expo), background-color 0.22s var(--ease); }
+  .bar { transition: opacity 0.2s var(--ease) 0.06s, transform 0.28s var(--ease-out-expo); }
 }
 /* Allow the floating bar strip to fade/tuck smoothly inside the same element on mobile too */
 .bar.is-expanded.is-emptying .bar-strip {
@@ -1243,7 +1250,23 @@ body.has-bar .scrollprogress {
   pointer-events: none;
   z-index: 3;
 }
+.bar.is-expanded.is-emptying .bar-strip,
+.bar.is-expanded.is-emptying .bar-panel,
+.bar.is-side-morphing .bar-strip,
+.bar.is-side-morphing .bar-panel {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
 .bar.is-expanded.is-emptying .bar-morph { will-change: transform, opacity; }
+.bar-panel.is-stepping-in,
+.bar-strip.is-stepping-in {
+  animation: bar-content-step-in 0.2s var(--ease-out-expo) both;
+}
+@keyframes bar-content-step-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 .bar.is-expanded[data-edge] {
   flex-direction: column;
   align-items: stretch;
