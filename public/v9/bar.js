@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "v9.2026.12.25-9b80046";
+const BAR_VERSION = "v9.2026.12.25-201e624";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {

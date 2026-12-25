@@ -178,6 +178,8 @@ DS.addWirer((root) => {
       t.addEventListener("keydown", (e) => {
         if (e.key === "ArrowRight") { e.preventDefault(); activate(tabs[(i + 1) % tabs.length].dataset.hubTab, true); }
         else if (e.key === "ArrowLeft") { e.preventDefault(); activate(tabs[(i - 1 + tabs.length) % tabs.length].dataset.hubTab, true); }
+        else if (e.key === "Home") { e.preventDefault(); activate(tabs[0].dataset.hubTab, true); }
+        else if (e.key === "End") { e.preventDefault(); activate(tabs[tabs.length - 1].dataset.hubTab, true); }
       });
     });
   });
@@ -190,13 +192,19 @@ DS.addWirer((root) => {
     if (!grid) return;
     const btns = [...bar.querySelectorAll("[data-pf]")];
     const countEl = bar.querySelector("[data-pf-count]");
+    if (countEl && !countEl.hasAttribute("aria-live")) countEl.setAttribute("aria-live", "polite");
     const CAT = {
       focus: new Set(["pomodoro", "habit", "soundboard", "quicktasks", "breathe"]),
       fun: new Set(["scratch", "dice", "celebrate", "mood"]),
       utils: new Set(["stopwatch", "ratio", "passgen"]),
     };
-    const apply = (cat) => {
-      btns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.pf === cat)));
+    const apply = (cat, focusBtn = false) => {
+      btns.forEach((b) => {
+        const on = b.dataset.pf === cat;
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on && focusBtn) b.focus();
+      });
       let shown = 0;
       [...grid.children].forEach((child) => {
         const card = child.matches("[data-play]") ? child : child.querySelector("[data-play]");
@@ -207,10 +215,18 @@ DS.addWirer((root) => {
       });
       if (countEl) countEl.textContent = `${shown} tool${shown === 1 ? "" : "s"}`;
     };
-    btns.forEach((b) => b.addEventListener("click", () => {
-      apply(b.dataset.pf);
-      DS.haptic?.("select", b);
-    }));
+    btns.forEach((b, i) => {
+      b.addEventListener("click", () => {
+        apply(b.dataset.pf);
+        DS.haptic?.("select", b);
+      });
+      b.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); apply(btns[(i + 1) % btns.length].dataset.pf, true); DS.haptic?.("select", btns[(i + 1) % btns.length]); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); apply(btns[(i - 1 + btns.length) % btns.length].dataset.pf, true); DS.haptic?.("select", btns[(i - 1 + btns.length) % btns.length]); }
+        else if (e.key === "Home") { e.preventDefault(); apply(btns[0].dataset.pf, true); DS.haptic?.("select", btns[0]); }
+        else if (e.key === "End") { e.preventDefault(); apply(btns[btns.length - 1].dataset.pf, true); DS.haptic?.("select", btns[btns.length - 1]); }
+      });
+    });
     apply("all");
   });
 });
