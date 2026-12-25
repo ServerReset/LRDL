@@ -341,3 +341,46 @@ main .section .section-head {
   border-top: 0;
   padding-top: 0;
 }
+
+/* ── Bottom-centric controls on studio cards (headers & toolbars below stage) ── */
+.m3d-card,
+.pdf-viewer,
+.sd-deck,
+.mds-studio,
+.ms-audio,
+.ms-video,
+.ms-image,
+.ms-svg,
+.dv-card,
+.cs-studio,
+.dg-viewer,
+.gm-map,
+.fs-studio {
+  display: flex;
+  flex-direction: column;
+}
+.m3d-head, .m3d-toolbar,
+.pdf-toolbar,
+.sd-head,
+.mds-head,
+.dv-head, .dv-toolbar,
+.cs-head,
+.dg-head,
+.gm-head,
+.fs-head {
+  order: 2;
+}
+.m3d-stage,
+.pdf-body,
+.sd-stage,
+.mds-body,
+.dv-body,
+.cs-body,
+.dg-stage,
+.gm-stage,
+.fs-body {
+  order: 1;
+}
+.m3d-foot, .pdf-foot, .sd-foot, .mds-foot, .dv-foot, .cs-foot, .dg-foot, .gm-foot, .fs-foot {
+  order: 3;
+}

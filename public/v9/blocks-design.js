@@ -172,10 +172,28 @@ DS.addWirer((root) => {
     });
   });
 
-  /* Consent banner dismiss */
+  /* Consent banner: morph out of the floating bar when present */
   root.querySelectorAll("[data-consent]").forEach((bar) => {
     if (bar.__cns) return;
     bar.__cns = true;
+    const hostBar = document.querySelector("lrdl-bar");
+    if (hostBar && typeof hostBar.showNotice === "function" && !bar.classList.contains("inline")) {
+      const title = bar.querySelector("b")?.textContent || "Cookies & storage";
+      const text = bar.querySelector("p")?.textContent || "";
+      const accept = bar.querySelector('[data-cns="accept"]')?.textContent || "Accept";
+      const reject = bar.querySelector('[data-cns="reject"]')?.textContent || "Decline";
+      bar.hidden = true;
+      hostBar.showNotice({
+        id: "consent",
+        title,
+        text,
+        accept,
+        reject,
+        onAccept: () => hostBar.showToast?.({ text: "Preferences saved", tone: "ok", ms: 2000 }),
+        onReject: () => hostBar.showToast?.({ text: "Optional storage declined", ms: 2000 }),
+      });
+      return;
+    }
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("[data-cns]");
       if (!b) return;

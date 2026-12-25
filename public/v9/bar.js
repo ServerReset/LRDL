@@ -125,7 +125,8 @@ class LrdlBar extends HTMLElement {
     this._pid = pid;
 
     this.innerHTML = `
-      <div class="bar" data-edge="top">
+      <div class="bar" data-edge="bottom">
+        <div class="bar-tray" data-bar-tray aria-live="polite" hidden></div>
         <nav class="bar-strip" aria-label="${escBar(label)}">
           <a class="bar-brand" href="${escBar(href)}">
             <span class="bar-mark" aria-hidden="true">${escBar(mark)}</span>
@@ -147,6 +148,7 @@ class LrdlBar extends HTMLElement {
       <div class="bar-hold" hidden>${this._panelHtml(pid)}</div>`;
 
     this._bar = this.querySelector(".bar");
+    this._tray = this.querySelector("[data-bar-tray]");
     this._strip = this.querySelector(".bar-strip");
     this._morph = this.querySelector(".bar-morph");
     this._side = this.querySelector(".bar-sidebar");
@@ -551,6 +553,103 @@ class LrdlBar extends HTMLElement {
     box.hidden = !subs.length;
     box.innerHTML = subs.slice(0, 5).map((x) => `<a class="bar-subl" href="${escBar(x.href)}" title="${escBar(x.label)}">${escBar(x.label)}</a>`).join("");
     this._fit();
+  }
+
+  /* ── unified pop-up tray: toasts, cookies & notices grow out of the bar ── */
+  _syncTray() {
+    if (!this._tray || !this._bar) return;
+    const has = this._tray.children.length > 0;
+    this._tray.hidden = !has;
+    this._bar.classList.toggle("has-tray", has);
+    requestAnimationFrame(() => this._measure());
+  }
+
+  showToast(input, ms = 3600) {
+    if (!this._tray) return null;
+    const o = typeof input === "string" ? { text: input } : (input || {});
+    const live = [...this._tray.querySelectorAll(".bar-toast")];
+    if (live.length >= 3) live[0].remove();
+    const el = document.createElement("div");
+    el.className = "bar-toast";
+    if (o.tone) el.dataset.tone = o.tone;
+    el.setAttribute("role", o.tone === "err" ? "alert" : "status");
+    const msg = document.createElement("span");
+    msg.className = "bar-toast-msg";
+    msg.textContent = o.text || "";
+    el.appendChild(msg);
+    const close = () => {
+      if (!el.isConnected) return;
+      el.classList.add("is-leaving");
+      setTimeout(() => { el.remove(); this._syncTray(); }, DS.reduced() ? 0 : 180);
+    };
+    if (o.action && typeof o.onAction === "function") {
+      const act = document.createElement("button");
+      act.type = "button";
+      act.className = "bar-toast-act";
+      act.textContent = o.action;
+      act.addEventListener("click", (e) => { e.stopPropagation(); o.onAction(); close(); });
+      el.appendChild(act);
+    }
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "bar-toast-x";
+    x.setAttribute("aria-label", "Dismiss");
+    x.textContent = "×";
+    x.addEventListener("click", (e) => { e.stopPropagation(); close(); });
+    el.appendChild(x);
+    this._tray.appendChild(el);
+    this._syncTray();
+    const life = o.ms ?? ms;
+    let timer = life > 0 ? setTimeout(close, life) : null;
+    el.addEventListener("pointerenter", () => { if (timer) { clearTimeout(timer); timer = null; } });
+    el.addEventListener("pointerleave", () => { if (life > 0 && !timer) timer = setTimeout(close, 1800); });
+    el.addEventListener("focusin", () => { if (timer) { clearTimeout(timer); timer = null; } });
+    el.addEventListener("focusout", () => { if (life > 0 && !timer) timer = setTimeout(close, 1800); });
+    return el;
+  }
+
+  showNotice(opts = {}) {
+    if (!this._tray) return null;
+    const id = opts.id ? String(opts.id) : "";
+    if (id) this._tray.querySelector(`[data-notice-id="${CSS.escape(id)}"]`)?.remove();
+    const el = document.createElement("div");
+    el.className = "bar-notice";
+    el.setAttribute("role", "region");
+    el.setAttribute("aria-label", opts.title || "Notice");
+    if (id) el.dataset.noticeId = id;
+    const copy = document.createElement("div");
+    copy.className = "bar-notice-copy";
+    if (opts.title) { const b = document.createElement("b"); b.textContent = opts.title; copy.appendChild(b); }
+    if (opts.text) { const p = document.createElement("p"); p.textContent = opts.text; copy.appendChild(p); }
+    el.appendChild(copy);
+    const acts = document.createElement("div");
+    acts.className = "bar-notice-acts";
+    const close = () => {
+      if (!el.isConnected) return;
+      el.classList.add("is-leaving");
+      setTimeout(() => { el.remove(); this._syncTray(); }, DS.reduced() ? 0 : 180);
+    };
+    const buttons = Array.isArray(opts.actions) && opts.actions.length
+      ? opts.actions
+      : [{ label: opts.accept || "Accept", primary: true, onClick: opts.onAccept }, { label: opts.reject || "Decline", onClick: opts.onReject }];
+    buttons.forEach((btn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `bar-notice-btn${btn.primary ? " is-primary" : ""}`;
+      b.textContent = btn.label || "OK";
+      b.addEventListener("click", () => { btn.onClick?.(); close(); });
+      acts.appendChild(b);
+    });
+    el.appendChild(acts);
+    this._tray.prepend(el);
+    this._syncTray();
+    return el;
+  }
+
+  clearTray() {
+    if (!this._tray) return;
+    this._tray.innerHTML = "";
+    this._syncTray();
   }
 
   _sideW() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sidebar-w")) || 360; }

@@ -122,6 +122,18 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
       out[p]=+((Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)).toFixed(2);el.remove();}
     return out;})()`);
   const low = Object.entries(contrast).filter(([, v]) => v < 4.5);
+  /* ── unified pop-up tray inside the floating bar ── */
+  await load(1440, 900);
+  await ev(`window.DS.toast({ text: "Saved to tray", tone: "ok", ms: 0 }); 1`);
+  await sleep(150);
+  P("toast expands inside floating bar", await ev(`!!document.querySelector('.bar.has-tray .bar-tray .bar-toast')`));
+  await ev(`window.DS.notifyBar({ id: "cookie-test", title: "Cookies", text: "Local storage only.", accept: "Accept", reject: "Decline" }); 1`);
+  await sleep(150);
+  P("cookie/consent popup expands inside floating bar", await ev(`!!document.querySelector('.bar.has-tray .bar-tray .bar-notice')`));
+  await ev(`document.querySelector('.bar-notice-btn.is-primary').click(); 1`);
+  await sleep(350);
+  P("accepting notice dismisses it from the bar", await ev(`!document.querySelector('.bar-tray .bar-notice')`));
+
   P("on-accent text passes AA on every palette", low.length === 0, low);
   P("no uncaught errors", errs.length === 0, errs);
   console.log("FAILS", fails);

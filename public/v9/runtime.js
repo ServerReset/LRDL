@@ -76,6 +76,8 @@ const toastHost = () => {
   return host;
 };
 function toast(input, ms = 3600) {
+  const bar = document.querySelector("lrdl-bar");
+  if (bar && typeof bar.showToast === "function") return bar.showToast(input, ms);
   const o = typeof input === "string" ? { text: input } : (input || {});
   const host = toastHost();
   const live = [...host.querySelectorAll(".toast")];
@@ -1624,6 +1626,11 @@ const motion = {
 const _wirers = [];
 const DS = {
   addWirer(fn) { if (typeof fn === "function") { _wirers.push(fn); } },
+  notifyBar(opts) {
+    const bar = document.querySelector("lrdl-bar");
+    if (bar && typeof bar.showNotice === "function") return bar.showNotice(opts);
+    return null;
+  },
   wire, toast, confetti, prefs, motion, copy: copyText, reduced, trapFocus,
   haptic(pattern = 8) {
     if (prefs.get("haptics") === "off") return;
