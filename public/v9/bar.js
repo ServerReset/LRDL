@@ -1372,50 +1372,102 @@ class LrdlBar extends HTMLElement {
     if (wide) {
       const edge = this._bar?.dataset.edge || "bottom";
       const sideEdge = this._sideEdge();
-      const first = this._bar.getBoundingClientRect();
+      const bar = this._bar;
+      const first = bar.getBoundingClientRect();
       this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
       this._sideAnim = null;
+      this._clearFlip();
       this._side.dataset.side = sideEdge;
       document.body.dataset.barSide = sideEdge;
       this._side.hidden = false;
-      this._side.appendChild(this._panel);
-      this._side.classList.add("is-flipping", "is-open");
+      this._side.classList.add("is-open", "is-waiting");
       document.body.classList.add("bar-side-open");
       void this._side.offsetWidth;
       const last = this._side.getBoundingClientRect();
-      const canAnim = !DS.reduced() && typeof this._side.animate === "function" && last.width > 0 && last.height > 0 && first.width > 0 && first.height > 0;
-      if (canAnim) {
-        const kf = this._sideKeyframes(first, last, edge, sideEdge);
-        this._side.style.transformOrigin = kf.origin;
-        const isVert = edge === "left" || edge === "right";
-        const shellAnim = this._side.animate(
-          [kf.from, kf.mid, kf.to],
-          { duration: isVert ? 360 : 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-        );
-        const contentAnims = [...this._panel.children].map((el, i) =>
-          el.animate(
-            [
-              { opacity: 0, transform: isVert ? `translate3d(${sideEdge === "right" ? 10 : -10}px, 0, 0)` : `translate3d(0, ${edge === "top" ? -10 : 10}px, 0)`, offset: 0 },
-              { opacity: 0, transform: isVert ? `translate3d(${sideEdge === "right" ? 10 : -10}px, 0, 0)` : `translate3d(0, ${edge === "top" ? -10 : 10}px, 0)`, offset: 0.24 },
-              { opacity: 1, transform: "translate3d(0, 0, 0)", offset: 1 },
-            ],
-            { duration: (isVert ? 320 : 380) + i * 32, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-          )
-        );
-        this._sideAnim = [shellAnim, ...contentAnims];
-        const done = () => {
-          if (token !== this._token) return;
-          this._side.classList.remove("is-flipping");
-          this._side.style.transformOrigin = "";
-          this._sideAnim = null;
-        };
-        shellAnim.onfinish = done;
-        shellAnim.oncancel = done;
-      } else {
-        this._side.classList.remove("is-flipping");
-        this._side.style.transformOrigin = "";
+      const canAnim = !DS.reduced() && typeof bar.animate === "function" && last.width > 0 && last.height > 0 && first.width > 0 && first.height > 0;
+
+      if (!canAnim) {
+        this._side.appendChild(this._panel);
+        this._side.classList.remove("is-waiting");
+        this._fit();
+        this._focusPanel();
+        return;
       }
-      this._fit();
+
+      /* Single-element morph: this._bar itself empties, reshapes into the side window, then slides page content in */
+      document.body.classList.add("bar-is-morphing-side");
+      this._morph.hidden = false;
+      this._morph.appendChild(this._panel);
+      bar.classList.add("is-expanded", "is-side-morphing", "is-emptying");
+      bar.style.left = `${last.left}px`;
+      bar.style.top = `${last.top}px`;
+      bar.style.width = `${last.width}px`;
+      bar.style.height = `${last.height}px`;
+      bar.style.borderRadius = "var(--r5, 24px)";
+      bar.style.transform = "translate3d(0, 0, 0)";
+      const r0 = Math.round(Math.min(first.width, first.height) / 2);
+      const dx = first.left - last.left;
+      const dy = first.top - last.top;
+      const isVert = edge === "left" || edge === "right";
+      const slideX = sideEdge === "right" ? 16 : -16;
+
+      const shellAnim = bar.animate(
+        [
+          {
+            transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`,
+            width: `${first.width.toFixed(1)}px`,
+            height: `${first.height.toFixed(1)}px`,
+            borderRadius: `${r0}px`,
+            offset: 0,
+          },
+          {
+            transform: "translate3d(0, 0, 0)",
+            width: `${last.width.toFixed(1)}px`,
+            height: `${last.height.toFixed(1)}px`,
+            borderRadius: "var(--r5, 24px)",
+            offset: 1,
+          },
+        ],
+        { duration: 400, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+      const stripAnim = this._strip.animate(
+        [
+          { opacity: 1, transform: "scale(1)", offset: 0 },
+          { opacity: 0, transform: "scale(0.95)", offset: 1 },
+        ],
+        { duration: 120, easing: "ease-out", fill: "forwards" }
+      );
+      const contentAnims = [...this._panel.children].map((el, i) =>
+        el.animate(
+          [
+            { opacity: 0, transform: `translate3d(${slideX}px, ${isVert ? 0 : 12}px, 0)`, offset: 0 },
+            { opacity: 0, transform: `translate3d(${slideX}px, ${isVert ? 0 : 12}px, 0)`, offset: 0.3 },
+            { opacity: 1, transform: "translate3d(0, 0, 0)", offset: 1 },
+          ],
+          { duration: 390 + i * 36, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        )
+      );
+      this._sideAnim = [shellAnim, stripAnim, ...contentAnims];
+
+      const handoff = () => {
+        if (token !== this._token) return;
+        try { stripAnim.cancel(); } catch {}
+        contentAnims.forEach((a) => { try { a.cancel(); } catch {} });
+        this._side.appendChild(this._panel);
+        this._side.classList.remove("is-waiting");
+        bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
+        bar.style.cssText = "";
+        this._morph.hidden = true;
+        document.body.classList.remove("bar-is-morphing-side");
+        this._sideAnim = null;
+        this._fit();
+      };
+      shellAnim.onfinish = handoff;
+      shellAnim.oncancel = () => {
+        try { stripAnim.cancel(); } catch {}
+        contentAnims.forEach((a) => { try { a.cancel(); } catch {} });
+        if (token === this._token) handoff();
+      };
       this._focusPanel();
       return;
     }
@@ -1486,57 +1538,96 @@ class LrdlBar extends HTMLElement {
     };
 
     if (wide || !this._bar.classList.contains("is-expanded")) {
-      const edge = this._bar?.dataset.edge || "bottom";
-      const sideEdge = this._side.dataset.side || this._sideEdge();
-      const first = this._side.getBoundingClientRect();
+      const bar = this._bar;
+      const sideOpen = !this._side.hidden && this._side.classList.contains("is-open");
+      const first = sideOpen ? this._side.getBoundingClientRect() : bar.getBoundingClientRect();
       this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
       this._sideAnim = null;
-      this._bar.classList.add("is-morphing");
+
+      /* Hide side container, expand page back, and measure resting pill/rail rect */
+      this._side.classList.remove("is-open", "is-flipping", "is-waiting");
+      this._side.style.transformOrigin = "";
+      this._side.hidden = true;
       document.body.classList.remove("bar-side-open");
       delete document.body.dataset.barSide;
+      bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
+      bar.style.cssText = "";
+      this._morph.hidden = true;
       this._fit();
-      void this._bar.offsetWidth;
-      const targetBar = this._bar.getBoundingClientRect();
-      this._bar.classList.remove("is-morphing");
+      void bar.offsetWidth;
+      const targetBar = bar.getBoundingClientRect();
+
       const doneWide = () => {
         if (token !== this._token) return;
-        this._side.classList.remove("is-open", "is-flipping");
-        this._side.style.transformOrigin = "";
-        this._side.hidden = true;
+        bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
+        bar.style.cssText = "";
+        this._morph.style.cssText = "";
+        this._morph.hidden = true;
         this._hold.appendChild(this._panel);
+        document.body.classList.remove("bar-is-morphing-side");
         this._sideAnim = null;
         this._fit();
       };
-      const canAnim = !DS.reduced() && typeof this._side.animate === "function" && first.width > 0 && first.height > 0 && targetBar.width > 0 && targetBar.height > 0;
-      if (canAnim) {
-        const kf = this._sideKeyframes(targetBar, first, edge, sideEdge);
-        const isVert = edge === "left" || edge === "right";
-        this._side.classList.add("is-flipping");
-        this._side.style.transformOrigin = kf.origin;
-        const anim = this._side.animate(
+
+      const canAnim = !DS.reduced() && typeof bar.animate === "function" && first.width > 0 && first.height > 0 && targetBar.width > 0 && targetBar.height > 0;
+      if (!canAnim) {
+        doneWide();
+      } else {
+        document.body.classList.add("bar-is-morphing-side");
+        this._morph.hidden = false;
+        this._morph.appendChild(this._panel);
+        bar.classList.add("is-expanded", "is-side-morphing", "is-emptying");
+        bar.style.left = `${targetBar.left}px`;
+        bar.style.top = `${targetBar.top}px`;
+        bar.style.width = `${targetBar.width}px`;
+        bar.style.height = `${targetBar.height}px`;
+        const rEnd = Math.round(Math.min(targetBar.width, targetBar.height) / 2);
+        const dx = first.left - targetBar.left;
+        const dy = first.top - targetBar.top;
+        bar.style.borderRadius = `${rEnd}px`;
+        bar.style.transform = "translate3d(0, 0, 0)";
+
+        const shellAnim = bar.animate(
           [
-            { transform: "translate3d(0, 0, 0) scale(1, 1)", opacity: 1, borderRadius: "var(--r5, 24px)" },
-            kf.closeTo,
+            {
+              transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`,
+              width: `${first.width.toFixed(1)}px`,
+              height: `${first.height.toFixed(1)}px`,
+              borderRadius: "var(--r5, 24px)",
+              offset: 0,
+            },
+            {
+              transform: "translate3d(0, 0, 0)",
+              width: `${targetBar.width.toFixed(1)}px`,
+              height: `${targetBar.height.toFixed(1)}px`,
+              borderRadius: `${rEnd}px`,
+              offset: 1,
+            },
           ],
-          { duration: isVert ? 260 : 300, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+          { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
-        const fadeAnims = [...this._panel.children].map((el) =>
+        const fadeOutAnims = [...this._panel.children].map((el) =>
           el.animate(
             [{ opacity: 1 }, { opacity: 0 }],
-            { duration: 130, easing: "ease-out", fill: "forwards" }
+            { duration: 110, easing: "ease-out", fill: "forwards" }
           )
         );
-        this._sideAnim = [anim, ...fadeAnims];
-        anim.onfinish = () => {
-          fadeAnims.forEach((a) => { try { a.cancel(); } catch {} });
+        const stripInAnim = this._strip.animate(
+          [
+            { opacity: 0, transform: "scale(0.95)", offset: 0 },
+            { opacity: 0, transform: "scale(0.95)", offset: 0.5 },
+            { opacity: 1, transform: "scale(1)", offset: 1 },
+          ],
+          { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+        this._sideAnim = [shellAnim, stripInAnim, ...fadeOutAnims];
+        const finishClose = () => {
+          fadeOutAnims.forEach((a) => { try { a.cancel(); } catch {} });
+          try { stripInAnim.cancel(); } catch {}
           doneWide();
         };
-        anim.oncancel = () => {
-          fadeAnims.forEach((a) => { try { a.cancel(); } catch {} });
-          doneWide();
-        };
-      } else {
-        doneWide();
+        shellAnim.onfinish = finishClose;
+        shellAnim.oncancel = finishClose;
       }
     } else if (DS.reduced()) {
       finish();
@@ -1581,15 +1672,15 @@ class LrdlBar extends HTMLElement {
     this._release?.(false);
     this._release = null;
     this._bar.classList.add("is-morphing");
-    this._bar.classList.remove("is-expanded");
+    this._bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
     this._bar.style.cssText = "";
     this._morph.style.cssText = "";
     this._morph.hidden = true;
     this._scrim.classList.remove("is-open");
-    this._side.classList.remove("is-open", "is-flipping");
+    this._side.classList.remove("is-open", "is-flipping", "is-waiting");
     this._side.style.transformOrigin = "";
     this._side.hidden = true;
-    document.body.classList.remove("bar-side-open", "bar-card-open");
+    document.body.classList.remove("bar-side-open", "bar-card-open", "bar-is-morphing-side");
     this._hold.appendChild(this._panel);
     this._mode = null;
     this._fit();

@@ -1193,9 +1193,32 @@ body.has-bar .scrollprogress {
     transition: transform 0.34s var(--ease-out-expo), opacity 0.24s var(--ease), visibility 0s;
   }
   .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; will-change: transform, opacity, border-radius; }
+  .bar-sidebar.is-waiting { transition: none !important; opacity: 0 !important; visibility: visible !important; pointer-events: none !important; transform: translate3d(0, var(--vv-top, 0px), 0) scale(1) !important; }
   body.bar-side-open[data-bar-side="left"] { --side-l: var(--sidebar-w); --side-r: 0px; }
   body.bar-side-open[data-bar-side="right"] { --side-l: 0px; --side-r: var(--sidebar-w); }
   body.bar-side-open .bar { opacity: 0; pointer-events: none; transition: opacity 0.14s var(--ease); }
+  body.bar-is-morphing-side .bar { opacity: 1 !important; pointer-events: auto !important; transition: none !important; }
+  body.bar-is-morphing-side { transition: padding-left 0.42s var(--ease-out-expo), padding-right 0.42s var(--ease-out-expo); }
+  .bar.is-side-morphing {
+    right: auto !important;
+    bottom: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    z-index: 82 !important;
+    transition: none !important;
+    will-change: transform, width, height, border-radius;
+  }
+  .bar.is-side-morphing .bar-rainbow,
+  .bar.is-side-morphing .bar-tray { opacity: 0 !important; pointer-events: none !important; }
+  .bar.is-side-morphing.is-emptying .bar-strip {
+    display: flex !important;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
   .bar { transition: opacity 0.2s var(--ease) 0.06s, transform 0.28s var(--ease-out-expo), background-color 0.22s var(--ease); }
 }
 .bar.is-expanded[data-edge] {
