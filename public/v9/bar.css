@@ -1129,7 +1129,8 @@ body.has-bar .scrollprogress {
   .bar-sidebar {
     top: calc(12px + var(--safe-top, 0px));
     bottom: auto;
-    inset-inline-start: calc(12px + var(--safe-left, 0px));
+    left: calc(12px + var(--safe-left, 0px));
+    right: auto;
     width: calc(var(--sidebar-w) - 16px);
     height: calc(var(--vv-h, 100dvh) - 24px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
     padding-inline-start: 0;
@@ -1137,13 +1138,25 @@ body.has-bar .scrollprogress {
     border-radius: var(--r5, 24px);
     box-shadow: var(--drop-3), var(--bevel-top);
     overflow: hidden;
-    transform: translate3d(calc(-100% - 24px), var(--vv-top, 0px), 0);
+    transform: translate3d(-24px, var(--vv-top, 0px), 0) scale(0.97);
+    opacity: 0;
+    transition: transform 0.34s var(--ease-out-expo), opacity 0.24s var(--ease), visibility 0s linear 0.34s;
   }
-  :dir(rtl) .bar-sidebar { transform: translate3d(calc(100% + 24px), var(--vv-top, 0px), 0); }
+  .bar-sidebar[data-side="right"] {
+    left: auto;
+    right: calc(12px + var(--safe-right, 0px));
+    transform: translate3d(24px, var(--vv-top, 0px), 0) scale(0.97);
+  }
   .bar-sidebar.is-open,
-  :dir(rtl) .bar-sidebar.is-open { transform: translate3d(0, var(--vv-top, 0px), 0); }
-  .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; will-change: transform, clip-path; }
-  body.bar-side-open .bar { opacity: 0; pointer-events: none; transition: opacity 0.12s var(--ease); }
+  .bar-sidebar[data-side="right"].is-open {
+    transform: translate3d(0, var(--vv-top, 0px), 0) scale(1);
+    opacity: 1;
+    transition: transform 0.34s var(--ease-out-expo), opacity 0.24s var(--ease), visibility 0s;
+  }
+  .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; opacity: 1 !important; will-change: transform, clip-path, opacity; }
+  body.bar-side-open[data-bar-side="left"] { --side-l: var(--sidebar-w); --side-r: 0px; }
+  body.bar-side-open[data-bar-side="right"] { --side-l: 0px; --side-r: var(--sidebar-w); }
+  body.bar-side-open .bar { opacity: 0; pointer-events: none; transition: opacity 0.14s var(--ease); }
   .bar { transition: left 0.42s var(--ease-out-expo), right 0.42s var(--ease-out-expo), max-width 0.42s var(--ease-out-expo), opacity 0.18s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
 }
 .bar.is-expanded[data-edge] {

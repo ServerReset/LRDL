@@ -300,7 +300,11 @@ class LrdlBar extends HTMLElement {
     /* Drag or fling by grabbing the logo (.bar-brand) or empty strip; no handle, no tooltip */
     let suppressBrandClick = false;
     this._strip.querySelector(".bar-brand")?.addEventListener("click", (e) => {
-      if (suppressBrandClick) { e.preventDefault(); e.stopPropagation(); suppressBrandClick = false; }
+      if (suppressBrandClick) { e.preventDefault(); e.stopPropagation(); suppressBrandClick = false; return; }
+      e.preventDefault();
+      DS.haptic?.("tap", e.currentTarget);
+      scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
+      if (this._mode) this.close(false);
     });
     this._strip.addEventListener("pointerdown", (e) => {
       if (this._mode || e.button !== 0) return;
@@ -1075,6 +1079,12 @@ class LrdlBar extends HTMLElement {
     setTimeout(done, 380);
   }
 
+  _sideEdge() {
+    const edge = this._bar?.dataset.edge || "bottom";
+    if (edge === "left" || edge === "right") return edge;
+    return getComputedStyle(document.documentElement).direction === "rtl" ? "right" : "left";
+  }
+
   _open(mode) {
     const token = ++this._token;
     const wide = this._wide();
@@ -1084,37 +1094,49 @@ class LrdlBar extends HTMLElement {
     this._setPane(mode);
 
     if (wide) {
-      const from = this._bar.getBoundingClientRect();
-      this._sideAnim?.cancel();
+      const sideEdge = this._sideEdge();
+      const fromRight = sideEdge === "right";
+      this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+      this._sideAnim = null;
+      this._side.dataset.side = sideEdge;
+      document.body.dataset.barSide = sideEdge;
       this._side.hidden = false;
       this._side.appendChild(this._panel);
       this._side.classList.add("is-flipping", "is-open");
       document.body.classList.add("bar-side-open");
       void this._side.offsetWidth;
-      const to = this._side.getBoundingClientRect();
-      if (!DS.reduced() && typeof this._side.animate === "function" && from.width > 0 && to.width > 0) {
-        const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
-        const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
-        const sx = Math.max(0.18, from.width / to.width);
-        const sy = Math.max(0.06, from.height / to.height);
-        const rStart = Math.round(Math.min(from.width, from.height) / 2);
-        const anim = this._side.animate(
+      if (!DS.reduced() && typeof this._side.animate === "function") {
+        const shiftX = fromRight ? 28 : -28;
+        const startClip = fromRight
+          ? "inset(8px 0px 8px 36% round 28px)"
+          : "inset(8px 36% 8px 0px round 28px)";
+        const shellAnim = this._side.animate(
           [
             {
-              transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
-              borderRadius: `${Math.round(rStart / Math.min(sx, sy))}px`,
-              opacity: 0.92,
+              transform: `translate3d(${shiftX}px, 12px, 0) scale(0.95)`,
+              clipPath: startClip,
+              opacity: 0,
             },
             {
-              transform: "translate3d(0, 0, 0) scale(1, 1)",
-              borderRadius: "var(--r5, 24px)",
+              transform: "translate3d(0, 0, 0) scale(1)",
+              clipPath: "inset(0px 0px 0px 0px round 24px)",
               opacity: 1,
             },
           ],
-          { duration: 420, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)" }
+          { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
-        this._sideAnim = anim;
-        anim.onfinish = () => {
+        const contentAnims = [...this._panel.children].map((el, i) =>
+          el.animate(
+            [
+              { opacity: 0, transform: "translate3d(0, 10px, 0)", offset: 0 },
+              { opacity: 0, transform: "translate3d(0, 10px, 0)", offset: 0.16 },
+              { opacity: 1, transform: "translate3d(0, 0, 0)", offset: 1 },
+            ],
+            { duration: 320 + i * 40, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          )
+        );
+        this._sideAnim = [shellAnim, ...contentAnims];
+        shellAnim.onfinish = () => {
           if (token !== this._token) return;
           this._side.classList.remove("is-flipping");
           this._sideAnim = null;
@@ -1143,21 +1165,22 @@ class LrdlBar extends HTMLElement {
     const dy = first.top - last.top;
     bar.style.cssText = `left:${last.left}px;top:${last.top}px;right:auto;bottom:auto;width:${first.width}px;height:${first.height}px;border-radius:${r0}px;transform:translate3d(${dx}px,${dy}px,0);overflow:hidden;transition:none`;
     this._morph.style.opacity = "0";
-    this._morph.style.transform = "none";
+    this._morph.style.transform = "translate3d(0, 10px, 0)";
     void bar.offsetHeight;
     bar.classList.remove("is-morphing");
-    bar.style.transition = "transform .44s var(--bar-spring, var(--spring)), width .44s var(--bar-spring, var(--spring)), height .44s var(--bar-spring, var(--spring)), border-radius .38s var(--ease), box-shadow .3s var(--ease), background .25s var(--ease)";
+    bar.style.transition = "transform .38s var(--ease-out-expo), width .38s var(--ease-out-expo), height .38s var(--ease-out-expo), border-radius .34s var(--ease), box-shadow .28s var(--ease), background .24s var(--ease)";
     bar.style.transform = "translate3d(0,0,0)";
     bar.style.width = `${last.width}px`;
     bar.style.height = `${last.height}px`;
     bar.style.borderRadius = "var(--r5)";
-    this._morph.style.transition = "opacity .22s var(--ease)";
+    this._morph.style.transition = "opacity .24s var(--ease) .06s, transform .3s var(--ease-out-expo) .06s";
     this._morph.style.opacity = "1";
+    this._morph.style.transform = "translate3d(0, 0, 0)";
     setTimeout(() => {
       if (token !== this._token) return;
       this._clearFlip();
       this._measure();
-    }, 460);
+    }, 420);
   }
 
   close(returnFocus = true) {
@@ -1192,13 +1215,15 @@ class LrdlBar extends HTMLElement {
     };
 
     if (wide || !this._bar.classList.contains("is-expanded")) {
-      const from = this._side.getBoundingClientRect();
-      this._sideAnim?.cancel();
+      const sideEdge = this._side.dataset.side || this._sideEdge();
+      const toRight = sideEdge === "right";
+      this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+      this._sideAnim = null;
       this._bar.classList.add("is-morphing");
       document.body.classList.remove("bar-side-open");
+      delete document.body.dataset.barSide;
       this._fit();
       void this._bar.offsetWidth;
-      const to = this._bar.getBoundingClientRect();
       this._bar.classList.remove("is-morphing");
       const doneWide = () => {
         if (token !== this._token) return;
@@ -1208,29 +1233,28 @@ class LrdlBar extends HTMLElement {
         this._sideAnim = null;
         this._fit();
       };
-      if (!DS.reduced() && typeof this._side.animate === "function" && from.width > 0 && to.width > 0) {
+      if (!DS.reduced() && typeof this._side.animate === "function") {
         this._side.classList.add("is-flipping");
-        const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
-        const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
-        const sx = Math.max(0.18, to.width / from.width);
-        const sy = Math.max(0.06, to.height / from.height);
-        const rEnd = Math.round(Math.min(to.width, to.height) / 2);
+        const shiftX = toRight ? 28 : -28;
+        const endClip = toRight
+          ? "inset(8px 0px 8px 36% round 28px)"
+          : "inset(8px 36% 8px 0px round 28px)";
         const anim = this._side.animate(
           [
             {
-              transform: "translate3d(0, 0, 0) scale(1, 1)",
-              borderRadius: "var(--r5, 24px)",
+              transform: "translate3d(0, 0, 0) scale(1)",
+              clipPath: "inset(0px 0px 0px 0px round 24px)",
               opacity: 1,
             },
             {
-              transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
-              borderRadius: `${Math.round(rEnd / Math.min(sx, sy))}px`,
-              opacity: 0.4,
+              transform: `translate3d(${shiftX}px, 12px, 0) scale(0.95)`,
+              clipPath: endClip,
+              opacity: 0,
             },
           ],
-          { duration: 360, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)" }
+          { duration: 280, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
         );
-        this._sideAnim = anim;
+        this._sideAnim = [anim];
         anim.onfinish = doneWide;
         anim.oncancel = () => { if (token === this._token) this._side.classList.remove("is-flipping"); };
       } else {
