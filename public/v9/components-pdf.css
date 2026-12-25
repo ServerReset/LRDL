@@ -27,6 +27,7 @@
 .sld-deck:fullscreen {
   border-radius: 0;
   border: 0;
+  box-shadow: none;
   width: 100vw;
   height: 100vh;
   background: var(--paper);
@@ -841,7 +842,8 @@ html[data-motion="off"] .sld-dot {
   .sld-dot,
   .pdf-page-box,
   .pdf-search-in {
-    border: 2px solid CanvasText;
+    border: var(--line) solid CanvasText;
+    box-shadow: none;
   }
   .pdf-btn[aria-pressed="true"],
   .pdf-thumb.is-active,
@@ -849,5 +851,16 @@ html[data-motion="off"] .sld-dot {
   .sld-dot.is-active {
     background: Highlight;
     color: HighlightText;
+  }
+}
+
+@media print {
+  .pdf-studio,
+  .sld-deck,
+  .mds-studio,
+  .pdf-canvas-frame,
+  .sld-slide {
+    box-shadow: none !important;
+    break-inside: avoid;
   }
 }
