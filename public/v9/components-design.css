@@ -151,7 +151,7 @@ main .section {
   box-shadow: none;
   padding: clamp(32px, 5vw, 56px) 0 0;
   margin: clamp(36px, 5vw, 64px) auto 0;
-  width: min(100% - 2 * var(--s4), var(--max-w, 1120px));
+  width: min(100% - 20px, 1440px);
   scroll-margin-top: calc(var(--bar-h, 64px) + var(--s5));
 }
 main .section > .wrap { padding: 0; max-width: none; }
@@ -358,7 +358,7 @@ main .section .section-head {
   display: flex;
   flex-direction: column;
 }
-.m3d-head, .m3d-toolbar,
+.m3d-toolbar,
 .pdf-toolbar,
 .sd-head,
 .mds-head,

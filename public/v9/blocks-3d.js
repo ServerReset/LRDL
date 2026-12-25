@@ -766,7 +766,7 @@ function mountViewer(fig) {
       canvas.setAttribute("aria-label", `${currentLabel}, ${triCount.toLocaleString()} triangles, interactive 3D viewport`);
 
       /* Fit camera */
-      tRadius = clampRadius(modelRadius * 2.55);
+      tRadius = clampRadius(modelRadius * 3.15);
       radius = tRadius;
       tTarget.set(0, 0, 0);
       target.set(0, 0, 0);
@@ -783,7 +783,7 @@ function mountViewer(fig) {
       const p = CAM_PRESETS[presetName] || CAM_PRESETS.iso;
       tTheta = p.theta;
       tPhi = clampPhi(p.phi);
-      tRadius = clampRadius(modelRadius * 2.55);
+      tRadius = clampRadius(modelRadius * 3.15);
       tTarget.set(0, 0, 0);
       if (instant || DS.reduced()) {
         theta = tTheta;

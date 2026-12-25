@@ -410,3 +410,56 @@ html[data-motion="off"] .m3d-btn:active {
     outline-offset: 2px;
   }
 }
+
+/* ── Polished 3D Viewer layout: header top, stage center, controls bottom, tight mobile fit ── */
+.m3d-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.m3d-head {
+  order: 0 !important;
+  border-bottom: 1px solid var(--hairline);
+  border-top: 0;
+  padding: 10px 14px;
+}
+.m3d-stage {
+  order: 1 !important;
+  min-height: clamp(280px, 48vh, 480px);
+}
+.m3d-bar {
+  order: 2 !important;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 0;
+  padding: 10px 12px;
+  gap: 8px;
+}
+/* Drop heavy outer box outlines around each control group */
+.m3d-group {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.m3d-hud {
+  border: 1px solid var(--hairline-strong) !important;
+  box-shadow: none !important;
+  background: color-mix(in oklab, var(--paper) 84%, transparent) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: 11px !important;
+  padding: 3px 9px !important;
+  border-radius: var(--pill);
+  max-width: calc(100% - 20px);
+}
+@media (max-width: 640px) {
+  .m3d-hud-name { display: none !important; }
+  .m3d-bar { padding: 8px; gap: 6px; }
+  .m3d-group { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .m3d-group-label { font-size: 10px; min-width: 38px; }
+  .m3d-btn { padding: 4px 8px !important; font-size: 11.5px !important; min-height: 28px !important; }
+  .m3d-head { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .m3d-head-meta p { display: none; }
+}
