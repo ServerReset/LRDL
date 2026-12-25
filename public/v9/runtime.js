@@ -1349,20 +1349,65 @@ function wireDraglists(root) {
     if (list.__dl) return;
     list.__dl = true;
     let from = null;
+    let live = list.parentElement?.querySelector(".dl-live");
+    const announce = (msg) => {
+      if (!live) {
+        live = document.createElement("span");
+        live.className = "dl-live sr-only";
+        live.setAttribute("aria-live", "polite");
+        list.parentElement?.appendChild(live);
+      }
+      live.textContent = msg;
+    };
+    $$(".dl-item", list).forEach((li) => {
+      if (!li.hasAttribute("tabindex")) li.tabIndex = 0;
+    });
     list.addEventListener("dragstart", (e) => {
       const li = e.target.closest(".dl-item");
       if (!li) return;
-      from = li; li.classList.add("is-dragging");
+      from = li;
+      li.classList.add("is-dragging");
+      kit.haptic("tap", li);
       e.dataTransfer?.setData("text/plain", "");
       if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
     });
-    list.addEventListener("dragend", () => { from?.classList.remove("is-dragging"); from = null; });
+    list.addEventListener("dragend", () => {
+      if (from) {
+        from.classList.remove("is-dragging");
+        motion.pulse(from, 1.03);
+        kit.haptic("tick", from);
+        const items = $$(".dl-item", list);
+        announce(`Moved to position ${items.indexOf(from) + 1} of ${items.length}`);
+      }
+      from = null;
+    });
     list.addEventListener("dragover", (e) => {
       e.preventDefault();
       const to = e.target.closest(".dl-item");
       if (!to || !from || to === from) return;
       const r = to.getBoundingClientRect();
       list.insertBefore(from, e.clientY > r.top + r.height / 2 ? to.nextSibling : to);
+    });
+    list.addEventListener("keydown", (e) => {
+      if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+      const li = e.target.closest(".dl-item");
+      if (!li) return;
+      const items = $$(".dl-item", list);
+      const idx = items.indexOf(li);
+      const nextIdx = e.key === "ArrowUp" ? idx - 1 : idx + 1;
+      if (nextIdx < 0 || nextIdx >= items.length) {
+        e.preventDefault();
+        motion.shake(li);
+        kit.haptic("warn", li);
+        return;
+      }
+      e.preventDefault();
+      const ref = e.key === "ArrowUp" ? items[nextIdx] : items[nextIdx].nextSibling;
+      list.insertBefore(li, ref);
+      li.focus();
+      motion.pulse(li, 1.03);
+      kit.haptic("tick", li);
+      announce(`Moved to position ${nextIdx + 1} of ${items.length}`);
     });
   });
 }
@@ -1375,9 +1420,18 @@ function wireContextMenus(root) {
       e.preventDefault();
       const menu = document.getElementById(zone.dataset.ctxZone);
       if (!menu) return;
+      const pad = 8;
       menu.style.left = `${e.clientX}px`;
       menu.style.top = `${e.clientY}px`;
+      kit.haptic("tap", zone);
       try { menu.showPopover(); } catch { /* ignore */ }
+      const r = menu.getBoundingClientRect();
+      if (r.width && r.height) {
+        const x = Math.max(pad, Math.min(e.clientX, window.innerWidth - r.width - pad));
+        const y = Math.max(pad, Math.min(e.clientY, window.innerHeight - r.height - pad));
+        menu.style.left = `${x}px`;
+        menu.style.top = `${y}px`;
+      }
     });
   });
 }
@@ -1420,23 +1474,33 @@ function wireTransfers(root) {
     const remBtn = $("[data-transfer-remove]", box);
     if (!left || !right) return;
     const sync = () => {
-      if (addBtn) addBtn.disabled = !left.querySelector("input:checked");
-      if (remBtn) remBtn.disabled = !right.querySelector("input:checked");
+      const noLeft = !left.querySelector("input:checked");
+      const noRight = !right.querySelector("input:checked");
+      if (addBtn) {
+        addBtn.disabled = noLeft;
+        addBtn.setAttribute("aria-disabled", String(noLeft));
+      }
+      if (remBtn) {
+        remBtn.disabled = noRight;
+        remBtn.setAttribute("aria-disabled", String(noRight));
+      }
     };
-    const move = (from, to) => {
+    const move = (from, to, triggerBtn) => {
       const moved = [...from.querySelectorAll("input:checked")].map((inp) => {
         const label = inp.closest("label");
         inp.checked = false;
         to.appendChild(label);
-        return label.querySelector("input");
-      });
+        if (label) motion.pulse(label, 1.04);
+        return label?.querySelector("input");
+      }).filter(Boolean);
       sync();
+      if (moved.length) kit.haptic("tick", triggerBtn || moved[0]);
       moved[0]?.focus();
       const status = $("[data-transfer-status]", box);
       if (status && moved.length) status.textContent = `${moved.length} item${moved.length === 1 ? "" : "s"} moved to ${to.getAttribute("aria-label")}`;
     };
-    addBtn?.addEventListener("click", () => move(left, right));
-    remBtn?.addEventListener("click", () => move(right, left));
+    addBtn?.addEventListener("click", () => move(left, right, addBtn));
+    remBtn?.addEventListener("click", () => move(right, left, remBtn));
     box.addEventListener("change", sync);
     sync();
   });
