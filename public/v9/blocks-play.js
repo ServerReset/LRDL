@@ -469,7 +469,7 @@ function wireDice(card) {
     });
   });
 
-  card.querySelector("[data-dice-roll]").addEventListener("click", () => {
+  const roll = () => {
     DS.haptic("snap", stage);
     if (options && options.length) {
       const pick = options[Math.floor(Math.random() * options.length)];
@@ -488,12 +488,15 @@ function wireDice(card) {
         to: 0,
         stiffness: 320,
         damping: 14,
-        onUpdate: (v) => { el.style.transform = `translateY(${v}px) rotate(${v * 1.1}deg)`; },
+        onUpdate: (v) => { el.style.transform = `translate3d(0, ${v}px, 0) rotate(${v * 1.1}deg)`; },
       });
     });
     if (hist.length > 6) hist.length = 6;
     histEl.innerHTML = hist.map((h) => `<span class="dice-hist-chip">${esc(h)}</span>`).join("");
-  });
+  };
+  card.querySelector("[data-dice-roll]").addEventListener("click", roll);
+  stage.style.cursor = "pointer";
+  stage.addEventListener("click", roll);
 }
 
 function wireHabit(card) {
@@ -518,14 +521,22 @@ function wireHabit(card) {
     scoreEl.textContent = `${pct}%`;
     streakEl.textContent = `${on} / ${dots.length} checked`;
     bar.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
+    bar.style.backgroundColor = pct === 100 ? "var(--mint)" : "";
+    return pct;
   };
   dots.forEach((d) => d.addEventListener("click", () => {
     const k = `${d.dataset.habR}:${d.dataset.habC}`;
     state[k] = !state[k];
     safeSave(key, state);
     DS.motion.pulse(d, 1.2);
-    DS.haptic(state[k] ? "select" : "tap", d);
-    paint();
+    const pct = paint();
+    if (state[k] && pct === 100) {
+      DS.haptic("success", card);
+      const r = card.getBoundingClientRect();
+      DS.confetti(r.left + r.width / 2, r.top + 40, 24);
+    } else {
+      DS.haptic(state[k] ? "select" : "tap", d);
+    }
   }));
   card.querySelector("[data-hab-clear]").addEventListener("click", () => {
     state = {};
