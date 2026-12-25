@@ -5,29 +5,12 @@
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
+import { formatBytes, downloadBlob as kitDownloadBlob } from "./kit.js";
 
 /* ── shared utilities ──────────────────────────────────────────────── */
 
-const formatBytes = (n) => {
-  const bytes = Math.max(0, Number(n) || 0);
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KB", "MB", "GB", "TB"];
-  let v = bytes / 1024;
-  let i = 0;
-  while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
-  return `${v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2)} ${units[i]}`;
-};
-
 const downloadBlob = (content, filename, mime) => {
-  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  kitDownloadBlob(content instanceof Blob ? content : new Blob([content], { type: mime }), filename);
 };
 
 const unescapeInline = (str) => {

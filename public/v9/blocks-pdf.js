@@ -9,6 +9,7 @@
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
+import { downloadBlob } from "./kit.js";
 
 /* ── Lazy vendored PDF.js loader (zero CDNs) ───────────────────────── */
 let _pdfjsPromise = null;
@@ -515,14 +516,7 @@ register(pack);
 
 /* ── Shared download & fullscreen helpers ──────────────────────────── */
 function triggerDownload(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  downloadBlob(blob, filename);
 }
 
 function toggleFullscreen(el, btn) {

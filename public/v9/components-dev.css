@@ -492,7 +492,7 @@
   to { stroke-dashoffset: 0; }
 }
 
-.dv-meta {
+.dev-card .dv-meta {
   font-family: var(--mono);
 }
 

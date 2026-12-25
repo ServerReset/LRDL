@@ -5,6 +5,7 @@
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
+import { downloadText } from "./kit.js";
 
 /* ── Shared utilities ─────────────────────────────────────────────────── */
 
@@ -16,15 +17,7 @@ const unescapeInline = (s) => String(s ?? "")
   .replace(/\\t/g, "  ");
 
 const triggerDownload = (filename, content, mime = "text/plain;charset=utf-8") => {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadText(content, filename, mime);
 };
 
 const copyToClipboard = (text, label = "Copied") => {
@@ -969,11 +962,30 @@ function wireDiagramViewers(root) {
 
     card.querySelectorAll("[data-dv-setdir]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        card.dataset.dvExplicitDir = "1";
         dir = btn.dataset.dvSetdir;
         card.querySelectorAll("[data-dv-setdir]").forEach((b) => b.classList.toggle("is-active", b === btn));
         draw();
       });
     });
+
+    if (typeof ResizeObserver === "function") {
+      let lastNarrow = card.clientWidth > 0 && card.clientWidth < 540;
+      const ro = new ResizeObserver(() => {
+        if (card.dataset.dvExplicitDir || !card.isConnected) return;
+        const narrow = card.clientWidth > 0 && card.clientWidth < 540;
+        if (narrow !== lastNarrow) {
+          lastNarrow = narrow;
+          const nextDir = narrow ? "TB" : (card.dataset.dvDir || "LR");
+          if (nextDir !== dir) {
+            dir = nextDir;
+            card.querySelectorAll("[data-dv-setdir]").forEach((b) => b.classList.toggle("is-active", b.dataset.dvSetdir === dir));
+            draw();
+          }
+        }
+      });
+      ro.observe(card);
+    }
 
     card.querySelectorAll("[data-dv-zoom]").forEach((btn) => {
       btn.addEventListener("click", () => {

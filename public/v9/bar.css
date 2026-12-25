@@ -449,8 +449,6 @@ body.has-bar[data-bar-edge="right"] { padding-inline-end: calc(var(--bar-w, 68px
   100% { background-position: 200% 50%; }
 }
 .bar.is-expanded .bar-rainbow { opacity: 0.45; }
-.bar[data-edge="left"] .bar-rainbow,
-.bar[data-edge="right"] .bar-rainbow { display: none; }
 
 /* Mobile morph panel: thumb-reachable tabs & close button at the BOTTOM */
 .bar-morph .bar-panel {
@@ -936,44 +934,36 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
   box-shadow: var(--drop-2), var(--bevel-top);
   z-index: 81;
 }
-.bar[data-edge="left"] .bar-tray {
-  left: calc(var(--side-l, 0px) + var(--bar-w, 64px) + 12px + var(--safe-left, 0px));
-  right: auto;
-  border-radius: 0 var(--r4, 18px) var(--r4, 18px) var(--r4, 18px);
-}
-.bar[data-edge="right"] .bar-tray {
-  right: calc(var(--side-r, 0px) + var(--bar-w, 64px) + 12px + var(--safe-right, 0px));
-  left: auto;
-  border-radius: var(--r4, 18px) 0 var(--r4, 18px) var(--r4, 18px);
-}
-/* Anchor vertical rail near bottom when tray is open so rail + horizontal tray form a clean L */
+/* Anchor vertical rail near bottom when tray is open so rail + horizontal tray form a clean flush L */
 .bar[data-edge="left"].has-tray,
 .bar[data-edge="right"].has-tray {
   top: auto;
   bottom: calc(12px + var(--safe-bottom));
   transform: none;
 }
-.bar[data-edge="left"].has-tray .bar-tray {
-  left: calc(var(--side-l, 0px) + 12px + var(--bar-w, 64px) - 2px + var(--safe-left, 0px));
-  border-inline-start: 0;
-  border-radius: 0 var(--r4, 18px) var(--r4, 18px) 0;
-}
-.bar[data-edge="right"].has-tray .bar-tray {
-  right: calc(var(--side-r, 0px) + 12px + var(--bar-w, 64px) - 2px + var(--safe-right, 0px));
-  border-inline-end: 0;
-  border-radius: var(--r4, 18px) 0 0 var(--r4, 18px);
-}
-
-/* Make L-shape tray join flush against the vertical rail with solid legible backing */
 .bar[data-edge="left"] .bar-tray,
 .bar[data-edge="right"] .bar-tray {
   background: var(--paper);
 }
+.bar[data-edge="left"] .bar-tray {
+  left: calc(var(--side-l, 0px) + var(--bar-w, 54px) + 12px + var(--safe-left, 0px));
+  right: auto;
+  border-radius: 0 var(--r4, 18px) var(--r4, 18px) var(--r4, 18px);
+}
+.bar[data-edge="right"] .bar-tray {
+  right: calc(var(--side-r, 0px) + var(--bar-w, 54px) + 12px + var(--safe-right, 0px));
+  left: auto;
+  border-radius: var(--r4, 18px) 0 var(--r4, 18px) var(--r4, 18px);
+}
 .bar[data-edge="left"].has-tray .bar-tray {
   left: calc(var(--side-l, 0px) + 12px + var(--bar-w, 54px) - 3px + var(--safe-left, 0px));
+  border-inline-start: 0;
+  border-radius: 0 var(--r4, 18px) var(--r4, 18px) 0;
 }
 .bar[data-edge="right"].has-tray .bar-tray {
   right: calc(var(--side-r, 0px) + 12px + var(--bar-w, 54px) - 3px + var(--safe-right, 0px));
+  border-inline-end: 0;
+  border-radius: var(--r4, 18px) 0 0 var(--r4, 18px);
 }
 
 /* ── No top page progress when bar is present; vertical progress on LEFT of vertical bar ── */
