@@ -719,7 +719,7 @@ main .section > .wrap-wide > p { margin: 0; }
   .dv-card, .dev-card, .m3d, .pdf-studio, .sld-deck, .mds-studio,
   .um-media, .wb-card, .ps-grid, .ms-studio, .codeblock, .table-wrap,
   .callout, .quote, .accordion, .tabs, .pricing, .testimonial, .feature,
-  .stk-wrap, .blt, .kb-col, .rs-pane
+  .stk-wrap, .blt, .kb-col, .rs-pane, .vdemo
 ) + :where(
   .card, .panel, .demo, .band, .font-specimen, .token-table,
   .shadow-grid, .radius-grid, .spacing-grid, .palette-ramp,
@@ -727,9 +727,13 @@ main .section > .wrap-wide > p { margin: 0; }
   .dv-card, .dev-card, .m3d, .pdf-studio, .sld-deck, .mds-studio,
   .um-media, .wb-card, .ps-grid, .ms-studio, .codeblock, .table-wrap,
   .callout, .quote, .accordion, .tabs, .pricing, .testimonial, .feature,
-  .stk-wrap, .blt, .kb-col, .rs-pane
+  .stk-wrap, .blt, .kb-col, .rs-pane, .vdemo
 ) {
-  margin-top: var(--gap-card);
+  margin-top: var(--dyn-el-gap, var(--gap-card));
+}
+/* Dynamically measured shadow + motion clearance applied by wireDynamicSpacing() */
+[data-dyn-gap] {
+  gap: var(--dyn-computed-gap, var(--gap-card));
 }
 /* Containers that already lay out children with CSS gap do not double-space */
 :where(
@@ -751,8 +755,10 @@ main .section > .wrap-wide > p { margin: 0; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  :root { --motion-pad: 0px; }
   body.has-bar, .v9-hover-tip { transition: none !important; }
 }
+html[data-motion="off"] { --motion-pad: 0px; }
 html[data-motion="off"] body.has-bar,
 html[data-motion="off"] .v9-hover-tip { transition: none !important; }
 

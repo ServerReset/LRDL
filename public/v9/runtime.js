@@ -330,6 +330,7 @@ function wire(root = document) {
   }
   _wirers.forEach((fn) => { try { fn(root, DS); } catch (e) { console.error(e); } });
   wireAutoAlt(root);
+  wireDynamicSpacing(root);
 
   $$("[data-theme-set]", root).forEach((b) => {
     const box = b.closest(".themeswitch");
@@ -556,6 +557,93 @@ function wireHoverTipDelegation() {
   document.addEventListener("pointerdown", hide, { passive: true });
   addEventListener("blur", hide, { passive: true });
 }
+/* ── Universal dynamic shadow + motion spacing engine ───────────────── */
+function parseShadowBleed(shadowStr) {
+  let top = 0, right = 0, bottom = 0, left = 0;
+  if (!shadowStr || shadowStr === "none") return { top, right, bottom, left, max: 0 };
+  /* Split comma-separated shadow layers outside parentheses (e.g. rgba(...)) */
+  const layers = [];
+  let depth = 0, buf = "";
+  for (const ch of shadowStr) {
+    if (ch === "(") depth++;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) { layers.push(buf); buf = ""; }
+    else buf += ch;
+  }
+  if (buf.trim()) layers.push(buf);
+  for (const layer of layers) {
+    if (/\binset\b/i.test(layer)) continue;
+    const nums = layer.replace(/rgba?\([^)]*\)|hsla?\([^)]*\)|color-mix\([^)]*\)|#[0-9a-f]+/gi, "")
+      .match(/-?\d*\.?\d+px/g);
+    if (!nums || nums.length < 2) continue;
+    const ox = parseFloat(nums[0]) || 0;
+    const oy = parseFloat(nums[1]) || 0;
+    const blur = parseFloat(nums[2]) || 0;
+    const spread = parseFloat(nums[3]) || 0;
+    const pad = blur + spread;
+    top = Math.max(top, Math.max(0, pad - oy));
+    right = Math.max(right, Math.max(0, pad + ox));
+    bottom = Math.max(bottom, Math.max(0, pad + oy));
+    left = Math.max(left, Math.max(0, pad - ox));
+  }
+  return {
+    top: Math.ceil(top),
+    right: Math.ceil(right),
+    bottom: Math.ceil(bottom),
+    left: Math.ceil(left),
+    max: Math.ceil(Math.max(top, right, bottom, left)),
+  };
+}
+
+let _dynSpaceObs = false;
+function wireDynamicSpacing(root = document) {
+  const measure = () => {
+    const baseGap = 16;
+    const isMotionOff = reduced();
+    const motionPad = isMotionOff ? 0 : 6;
+    const scope = root.querySelectorAll
+      ? root.querySelectorAll("main .section > .wrap, main .section > .wrap-wide, .grid, .grid-2, .grid-3, .grid-4, .stack, .split, .sidebar-lay, .bento, .cards")
+      : [];
+    scope.forEach((box) => {
+      const cs = getComputedStyle(box);
+      if (cs.display !== "flex" && cs.display !== "inline-flex" && cs.display !== "grid" && cs.display !== "inline-grid") return;
+      let maxBleed = 0;
+      let extraLift = 0;
+      for (const child of box.children) {
+        if (child.nodeType !== 1 || child.hidden) continue;
+        const ccs = getComputedStyle(child);
+        const bleed = parseShadowBleed(ccs.boxShadow);
+        if (bleed.max > maxBleed) maxBleed = bleed.max;
+        if (!isMotionOff && child.matches(".card, .pricing, .post-card, .testimonial, .feature, .vdemo")) {
+          extraLift = Math.max(extraLift, 4);
+        }
+      }
+      if (maxBleed === 0 && extraLift === 0) return;
+      const target = baseGap + Math.min(maxBleed, 20) + motionPad + extraLift;
+      const prev = Number(box.dataset.dynGapPx || 0);
+      if (prev !== target) {
+        box.dataset.dynGap = "";
+        box.dataset.dynGapPx = String(target);
+        box.style.setProperty("--dyn-computed-gap", `${target}px`);
+      }
+    });
+  };
+  measure();
+  if (!_dynSpaceObs && typeof document !== "undefined") {
+    _dynSpaceObs = true;
+    let raf = 0;
+    const sched = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; measure(); });
+    };
+    addEventListener("resize", sched, { passive: true });
+    new MutationObserver(sched).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "data-palette", "data-motion", "data-contrast"],
+    });
+  }
+}
+
 function wireAutoAlt(root = document) {
   $$("img, svg, canvas, video, audio, figure, button, [data-hover-tip]", root).forEach((el) => {
     if (el.__autoAlt) return;
