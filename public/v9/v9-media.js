@@ -1,11 +1,11 @@
-/* LRDL v9 (Rebuilt) — ONE Unified Media Component.
-   Handles images, GIFs, SVGs, video, audio, procedural 3D, side-by-side compare,
-   and multi-item paging with bouncing arrows, dots, swipe, hover alt text, and
-   shared kit.wireDropZone() local preview. Clean fit-to-frame by default. */
+/* LRDL v9 (Rebuilt & Consolidated) — ONE Unified Media Component.
+   Handles image, gif, svg, video, audio, side-by-side compare, and multi-item
+   paging with arrows, dots, swipe, keyboard arrows, hover alt text, and
+   kit.wireDropZone() with object URL cleanup. */
 
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
-import { esc, has, safeHref } from "./helpers.js";
+import { esc, has, pairs, safeHref } from "./helpers.js";
 import { wireDropZone } from "./kit.js";
 
 const demoSvg = (label, a = "var(--rust)", b = "var(--sun)", c = "var(--sky)") =>
@@ -17,6 +17,8 @@ const demoSvg = (label, a = "var(--rust)", b = "var(--sun)", c = "var(--sky)") =
     <text x="32" y="48" fill="var(--white)" font-family="sans-serif" font-weight="800" font-size="22">${esc(label)}</text>
   </svg>`;
 
+const slideHtml = (inner, alt = "") => `${inner}<span class="um-alt">${esc(alt)}</span>`;
+
 const renderSingleItem = (item) => {
   const { src = "", type = "", alt = "Media preview", label = "" } = item;
   const ext = String(src).split("?")[0].split(".").pop()?.toLowerCase() || "";
@@ -27,8 +29,8 @@ const renderSingleItem = (item) => {
   return `<img src="${esc(safeHref(src))}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 };
 
-const renderMedia = (o = {}, body = "", kids = []) => {
-  const version = String(o.version || o.variant || "").toLowerCase();
+const renderMedia = (o = {}, _body = "", kids = []) => {
+  const version = String(o.version || o.variant || o.type || "").toLowerCase();
   if (version === "compare") {
     const aLabel = o.before || "Before";
     const bLabel = o.after || "After";
@@ -40,35 +42,25 @@ const renderMedia = (o = {}, body = "", kids = []) => {
     </figure>`;
   }
 
-  let items = [];
-  if (o.items) {
-    items = String(o.items).split(";").map((s) => s.trim()).filter(Boolean).map((entry) => {
-      const [src, alt] = entry.split("|").map((x) => x.trim());
-      return src.includes(".") || src.startsWith("http") || src.startsWith("/") ? { src, alt: alt || src } : { type: "svg", label: src, alt: alt || src };
-    });
-  } else if (o.src) {
-    items = [{ src: o.src, type: o.type || version, alt: o.alt || o.title || "Media preview" }];
-  } else if (kids.length) {
-    items = kids.map((k, i) => ({ raw: k, alt: `Item ${i + 1}` }));
-  } else {
-    items = [
-      { type: "svg", label: "Poster — Paper & Ink", alt: "Poster illustration in rust, sun, and sky" },
-      { type: "svg", label: "Vector — Crisp Curves", alt: "Vector illustration showing geometric hills" },
-      { type: "svg", label: "Palette — Live Tokens", alt: "Token-colored illustration that reacts to theme switches" },
-    ];
-  }
+  const items = o.items
+    ? pairs(o.items).map(([src, alt]) => (src.includes(".") || src.startsWith("http") || src.startsWith("/") ? { src, alt: alt || src } : { type: "svg", label: src, alt: alt || src }))
+    : o.src
+      ? [{ src: o.src, type: o.type || version, alt: o.alt || o.title || "Media preview" }]
+      : kids.length
+        ? kids.map((k, i) => ({ raw: k, alt: `Item ${i + 1}` }))
+        : [
+            { type: "svg", label: "Poster — Paper & Ink", alt: "Poster illustration in rust, sun, and sky" },
+            { type: "svg", label: "Vector — Crisp Curves", alt: "Vector illustration showing geometric hills" },
+            { type: "svg", label: "Palette — Live Tokens", alt: "Token-colored illustration that reacts to theme switches" },
+          ];
 
   const multi = items.length > 1;
   const controls = has(o, "controls");
-  const slides = items.map((it, i) => {
-    const inner = it.raw || renderSingleItem(it);
-    return `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}">${inner}<span class="um-alt">${esc(it.alt || "")}</span></div>`;
-  }).join("");
-
+  const slides = items.map((it, i) => `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}">${slideHtml(it.raw || renderSingleItem(it), it.alt)}</div>`).join("");
   const arrows = multi ? `<button type="button" class="um-arrow prev" data-um-prev aria-label="Previous media">‹</button><button type="button" class="um-arrow next" data-um-next aria-label="Next media">›</button>` : "";
   const dots = multi ? `<div class="um-dots" role="tablist" aria-label="Media pages">${items.map((_, i) => `<button type="button" class="um-dot${i === 0 ? " is-active" : ""}" data-um-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="Show item ${i + 1}"></button>`).join("")}<span class="um-count" data-um-count>1 / ${items.length}</span></div>` : "";
 
-  return `<figure class="um${controls ? " lrdl-box" : ""}"${controls ? ' data-box="sm" data-um-controls' : ""} data-um>
+  return `<figure class="um${controls ? " lrdl-box" : ""}"${controls ? ' data-box="sm" data-um-controls' : ""} data-um tabindex="0">
     <div class="um-stage" data-um-stage>${slides}${arrows}</div>
     ${dots}
   </figure>`;
@@ -76,13 +68,9 @@ const renderMedia = (o = {}, body = "", kids = []) => {
 
 register({
   media: renderMedia,
-  image: (o, b, k) => renderMedia({ version: "image", ...o }, b, k),
-  video: (o, b, k) => renderMedia({ version: "video", ...o }, b, k),
-  audio: (o, b, k) => renderMedia({ version: "audio", ...o }, b, k),
-  gif: (o, b, k) => renderMedia({ version: "gif", ...o }, b, k),
-  compare: (o, b, k) => renderMedia({ version: "compare", ...o }, b, k),
   gallery: renderMedia,
   carousel: renderMedia,
+  ...Object.fromEntries(["image", "video", "audio", "gif", "compare"].map((v) => [v, (o, b, k) => renderMedia({ version: v, ...o }, b, k)])),
 });
 
 DS.addWirer((root) => {
@@ -104,9 +92,16 @@ DS.addWirer((root) => {
       if (count) count.textContent = `${idx + 1} / ${slides.length}`;
       DS.haptic?.("select", stage);
     };
-    host.querySelector("[data-um-prev]")?.addEventListener("click", () => go(idx - 1, -1));
-    host.querySelector("[data-um-next]")?.addEventListener("click", () => go(idx + 1, 1));
-    dots.forEach((d, i) => d.addEventListener("click", () => go(i, i > idx ? 1 : -1)));
+    host.addEventListener("click", (e) => {
+      if (e.target.closest("[data-um-prev]")) return go(idx - 1, -1);
+      if (e.target.closest("[data-um-next]")) return go(idx + 1, 1);
+      const dot = e.target.closest("[data-um-dot]");
+      if (dot) { const i = Number(dot.dataset.umDot); go(i, i > idx ? 1 : -1); }
+    });
+    host.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1, -1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1, 1); }
+    });
 
     let sx = 0, sy = 0, active = false;
     stage.addEventListener("pointerdown", (e) => {
@@ -118,22 +113,19 @@ DS.addWirer((root) => {
       active = false;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) go(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-      else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) stage.classList.toggle("show-alt");
     });
-    stage.addEventListener("pointercancel", () => { active = false; });
 
     wireDropZone(stage, {
       onFiles: (files) => {
         const f = files[0];
-        if (!f) return;
+        if (!f || !slides[idx]) return;
+        const slide = slides[idx];
+        if (slide.__url) URL.revokeObjectURL(slide.__url);
         const url = URL.createObjectURL(f);
+        slide.__url = url;
         const type = f.type.startsWith("video/") ? "video" : f.type.startsWith("audio/") ? "audio" : "image";
-        const activeSlide = slides[idx];
-        if (activeSlide) {
-          activeSlide.innerHTML = `${renderSingleItem({ src: url, type, alt: f.name })}<span class="um-alt">${esc(f.name)}</span>`;
-          DS.motion?.pop?.(activeSlide);
-          DS.toast?.({ text: `Loaded ${f.name}`, tone: "ok", ms: 1600 });
-        }
+        slide.innerHTML = slideHtml(renderSingleItem({ src: url, type, alt: f.name }), f.name);
+        DS.motion?.pop?.(slide);
       },
     });
   });
@@ -143,9 +135,6 @@ DS.addWirer((root) => {
     cmp.__cmp = true;
     const range = cmp.querySelector(".um-cmp-range");
     if (!range) return;
-    const sync = () => cmp.style.setProperty("--pos", `${range.value}%`);
-    range.addEventListener("input", sync);
-    range.addEventListener("dblclick", () => { range.value = "50"; sync(); DS.haptic?.("snap", range); });
-    sync();
+    range.addEventListener("input", () => cmp.style.setProperty("--pos", `${range.value}%`));
   });
 });

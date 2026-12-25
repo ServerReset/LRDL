@@ -87,7 +87,7 @@ class LrdlBar extends HTMLElement {
     this._token = 0;
     this._mq = matchMedia(WIDE);
     this._build();
-    this._place(this._savedEdge(), false);
+    this._animateBarSize(() => { this._place(this._savedEdge(), false); this._fit(); }, { duration: 340 });
     this._fit();
     document.fonts?.ready?.then(() => { if (this.isConnected) this._fit(); });
 
@@ -1361,6 +1361,79 @@ class LrdlBar extends HTMLElement {
     };
   }
 
+  _cancelBarSizeAnim() {
+    this._sizeTok = (this._sizeTok || 0) + 1;
+    if (this._sizeAnims) {
+      this._sizeAnims.forEach((a) => { try { a.cancel(); } catch {} });
+      this._sizeAnims = null;
+    }
+  }
+
+  _animateBarSize(fn, { duration = 300, easing = "cubic-bezier(0.22, 1, 0.36, 1)", animate = true } = {}) {
+    const bar = this._bar;
+    const can = animate && bar && this.isConnected && !DS.reduced() && typeof bar.animate === "function"
+      && !bar.matches(".is-dragging, .is-snapping, .is-morphing, .is-side-morphing")
+      && !document.body.classList.contains("bar-is-morphing-side")
+      && !(this._wide() && document.body.classList.contains("bar-side-open"));
+    if (!can) {
+      this._cancelBarSizeAnim();
+      return fn();
+    }
+    const clampR = (el, r) => Math.min(parseFloat(getComputedStyle(el).borderRadius) || 0, Math.min(r.width, r.height) / 2);
+    const first = bar.getBoundingClientRect();
+    const firstR = clampR(bar, first);
+    this._cancelBarSizeAnim();
+    const tok = this._sizeTok;
+    const res = fn();
+    if (first.width < 1 || first.height < 1) return res;
+    const last = bar.getBoundingClientRect();
+    const lastR = clampR(bar, last);
+    if (last.width < 1 || last.height < 1) return res;
+    if (
+      Math.abs(last.width - first.width) < 1 &&
+      Math.abs(last.height - first.height) < 1 &&
+      Math.abs(last.left - first.left) < 1 &&
+      Math.abs(last.top - first.top) < 1 &&
+      Math.abs(lastR - firstR) < 0.5
+    ) return res;
+
+    /* Probe CSS position at old size under new anchoring to preserve centering transforms */
+    const pw = bar.style.width, ph = bar.style.height;
+    bar.style.width = `${first.width.toFixed(1)}px`;
+    bar.style.height = `${first.height.toFixed(1)}px`;
+    const atStart = bar.getBoundingClientRect();
+    bar.style.width = pw;
+    bar.style.height = ph;
+    const dx = first.left - atStart.left;
+    const dy = first.top - atStart.top;
+
+    const anims = [
+      bar.animate(
+        [
+          { width: `${first.width.toFixed(1)}px`, height: `${first.height.toFixed(1)}px`, borderRadius: `${firstR.toFixed(1)}px` },
+          { width: `${last.width.toFixed(1)}px`, height: `${last.height.toFixed(1)}px`, borderRadius: `${lastR.toFixed(1)}px` },
+        ],
+        { duration, easing }
+      ),
+    ];
+    if (Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5) {
+      anims.push(
+        bar.animate(
+          [
+            { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)` },
+            { transform: "translate3d(0, 0, 0)" },
+          ],
+          { duration, easing, composite: "add" }
+        )
+      );
+    }
+    this._sizeAnims = anims;
+    const clear = () => { if (this._sizeTok === tok) this._sizeAnims = null; };
+    anims[0].onfinish = clear;
+    anims[0].oncancel = clear;
+    return res;
+  }
+
   _stepIn(el) {
     if (!el) return;
     el.classList.remove("is-stepping-in");
@@ -1384,6 +1457,7 @@ class LrdlBar extends HTMLElement {
       const sideEdge = this._sideEdge();
       const bar = this._bar;
       const first = bar.getBoundingClientRect();
+      this._cancelBarSizeAnim();
       this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
       this._sideAnim = null;
       this._clearFlip();
@@ -1654,6 +1728,7 @@ class LrdlBar extends HTMLElement {
     if (!this._mode) { this._fit(); return; }
     const mode = this._mode;
     this._token++;
+    this._cancelBarSizeAnim();
     this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
     this._sideAnim = null;
     this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });

@@ -1,52 +1,87 @@
-/* LRDL v9 (Rebuilt) - the one-line language.
-   A page is a list of lines; each line calls a lean unified block, and
-   indentation nests. The assembler replaces the source script with the
-   rendered blocks. */
+/* LRDL v9 (Rebuilt & Consolidated) - the one-line language.
+   13 core blocks + media + tool, all with backwards-compatible short aliases. */
 
 import { corePack } from "./v9-core.js";
-import { esc, has, list, safeHref } from "./helpers.js";
+import { esc } from "./helpers.js";
 import { DS } from "./runtime.js";
 import { extractModifiers, applyModifiers } from "./modifiers.js";
 
-const blocks = {
-  ...corePack,
+const blocks = { ...corePack };
 
-  /* escape hatch for a page's own markup */
-  raw: (o, body) => body || o.html || "",
-  span: (o, body) => `<span${o.cls ? ` class="${esc(o.cls)}"` : ""}>${body || esc(o.text || "")}</span>`,
-  inline: (o, body) => body || esc(o.text || ""),
-  sep: () => '<span class="sep" aria-hidden="true"></span>',
-  separator: () => '<span class="sep" aria-hidden="true"></span>',
-  skip: (o) => `<a class="skip" href="${esc(safeHref(o.href, "#main"))}">${esc(o.text || "Skip to content")}</a>`,
-  palette: (o, body) => `<div data-palette="${esc(o.name || "paperback")}">${body || ""}</div>`,
-  bar: (o) => `<lrdl-bar brand="${esc(o.brand || "Paperback")}"${o.mark ? ` mark="${esc(o.mark)}"` : ""}${o.items ? ` items="${esc(o.items)}"` : ""}></lrdl-bar>`,
-  dock: (o) => blocks.bar(o),
-  details: (o, body) => blocks.fold(o, body),
-  list: (o) => {
-    const tag = has(o, "ordered") ? "ol" : "ul";
-    return `<${tag}>${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
-  },
-};
-
-/* Friendly minimal aliases */
+/* Single clean alias map: short name -> [baseComponent, presetFlags] or baseComponent */
 const aliases = {
-  actions: "cluster",
-  article: "prose",
-  barrow: "meter",
+  // section
+  hero: ["section", { kind: "hero" }],
+  palette: ["section", { kind: "palette" }],
+  // layout
+  stack: ["layout", { kind: "stack" }],
+  cluster: ["layout", { kind: "cluster" }],
+  actions: ["layout", { kind: "cluster" }],
+  split: ["layout", { kind: "split" }],
+  grid: ["layout", { kind: "grid" }],
+  divider: ["layout", { kind: "divider" }],
+  sep: ["layout", { kind: "sep" }],
+  separator: ["layout", { kind: "sep" }],
+  // text
+  p: ["text", { type: "p" }],
+  h2: ["text", { type: "h2" }],
+  h3: ["text", { type: "h3" }],
+  h4: ["text", { type: "h4" }],
+  title: ["text", { type: "h2" }],
+  prose: ["text", { type: "prose" }],
+  article: ["text", { type: "prose" }],
+  span: ["text", { type: "span" }],
+  kbd: ["text", { type: "kbd" }],
+  inline: ["text", { type: "inline" }],
+  raw: ["text", { type: "raw" }],
+  // box
+  panel: ["box", { kind: "panel" }],
+  card: ["box", { kind: "card" }],
+  notice: ["box", { kind: "notice" }],
+  callout: ["box", { kind: "notice" }],
+  alert: ["box", { kind: "notice", tone: "rust" }],
+  info: ["box", { kind: "notice", tone: "sky" }],
+  warn: ["box", { kind: "notice", tone: "sun" }],
+  success: ["box", { kind: "notice", tone: "mint" }],
+  quote: ["box", { kind: "quote" }],
+  stat: ["box", { kind: "stat" }],
+  fold: ["box", { kind: "fold" }],
+  details: ["box", { kind: "fold" }],
+  // btn
   button: "btn",
-  dl: "kv",
-  input: "field",
-  keymap: "keys",
-  keyvalue: "kv",
-  title: "h2",
-  toggle: "switch",
+  skip: ["btn", { kind: "skip" }],
   "icon-btn": ["btn", { icon: "" }],
   "cta-btn": ["btn", { kind: "primary", size: "lg" }],
+  // badge
+  tag: ["badge", { version: "tag" }],
+  chip: ["badge", { version: "chip" }],
+  pill: ["badge", { version: "pill" }],
+  // meter
+  barrow: "meter",
+  // field
+  input: "field",
+  switch: ["field", { kind: "switch" }],
+  toggle: ["field", { kind: "switch" }],
+  segmented: ["field", { kind: "segmented" }],
+  slider: ["field", { kind: "slider" }],
+  stepper: ["field", { kind: "stepper" }],
+  // list
+  kv: ["list", { type: "kv" }],
+  dl: ["list", { type: "kv" }],
+  keyvalue: ["list", { type: "kv" }],
+  keys: ["list", { type: "keys" }],
+  keymap: ["list", { type: "keys" }],
+  // bar
+  dock: "bar",
+  "bar-page": ["bar", { kind: "page" }],
+  "popup-page": ["bar", { kind: "page" }],
+  // external media aliases
   picture: ["media", { version: "image" }],
   img: ["media", { version: "image" }],
   slideshow: "media",
   "side-by-side": ["media", { version: "compare" }],
 };
+
 for (const [from, spec] of Object.entries(aliases)) {
   if (blocks[from]) continue;
   if (Array.isArray(spec)) {
