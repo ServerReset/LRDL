@@ -1066,11 +1066,44 @@ class LrdlBar extends HTMLElement {
     this._setPane(mode);
 
     if (wide) {
+      const from = this._bar.getBoundingClientRect();
+      this._sideAnim?.cancel();
       this._side.hidden = false;
       this._side.appendChild(this._panel);
-      void this._side.offsetWidth;
-      this._side.classList.add("is-open");
+      this._side.classList.add("is-flipping", "is-open");
       document.body.classList.add("bar-side-open");
+      void this._side.offsetWidth;
+      const to = this._side.getBoundingClientRect();
+      if (!DS.reduced() && typeof this._side.animate === "function" && from.width > 0 && to.width > 0) {
+        const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+        const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+        const sx = Math.max(0.18, from.width / to.width);
+        const sy = Math.max(0.06, from.height / to.height);
+        const rStart = Math.round(Math.min(from.width, from.height) / 2);
+        const anim = this._side.animate(
+          [
+            {
+              transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
+              borderRadius: `${Math.round(rStart / Math.min(sx, sy))}px`,
+              opacity: 0.92,
+            },
+            {
+              transform: "translate3d(0, 0, 0) scale(1, 1)",
+              borderRadius: "var(--r5, 24px)",
+              opacity: 1,
+            },
+          ],
+          { duration: 420, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)" }
+        );
+        this._sideAnim = anim;
+        anim.onfinish = () => {
+          if (token !== this._token) return;
+          this._side.classList.remove("is-flipping");
+          this._sideAnim = null;
+        };
+      } else {
+        this._side.classList.remove("is-flipping");
+      }
       this._fit();
       this._focusPanel();
       return;
@@ -1141,15 +1174,50 @@ class LrdlBar extends HTMLElement {
     };
 
     if (wide || !this._bar.classList.contains("is-expanded")) {
+      const from = this._side.getBoundingClientRect();
+      this._sideAnim?.cancel();
+      this._bar.classList.add("is-morphing");
       document.body.classList.remove("bar-side-open");
-      this._side.classList.remove("is-open");
-      setTimeout(() => {
+      this._fit();
+      void this._bar.offsetWidth;
+      const to = this._bar.getBoundingClientRect();
+      this._bar.classList.remove("is-morphing");
+      const doneWide = () => {
         if (token !== this._token) return;
+        this._side.classList.remove("is-open", "is-flipping");
         this._side.hidden = true;
         this._hold.appendChild(this._panel);
+        this._sideAnim = null;
         this._fit();
-      }, DS.reduced() ? 0 : 440);
-      this._fit();
+      };
+      if (!DS.reduced() && typeof this._side.animate === "function" && from.width > 0 && to.width > 0) {
+        this._side.classList.add("is-flipping");
+        const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+        const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+        const sx = Math.max(0.18, to.width / from.width);
+        const sy = Math.max(0.06, to.height / from.height);
+        const rEnd = Math.round(Math.min(to.width, to.height) / 2);
+        const anim = this._side.animate(
+          [
+            {
+              transform: "translate3d(0, 0, 0) scale(1, 1)",
+              borderRadius: "var(--r5, 24px)",
+              opacity: 1,
+            },
+            {
+              transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
+              borderRadius: `${Math.round(rEnd / Math.min(sx, sy))}px`,
+              opacity: 0.4,
+            },
+          ],
+          { duration: 360, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)" }
+        );
+        this._sideAnim = anim;
+        anim.onfinish = doneWide;
+        anim.oncancel = () => { if (token === this._token) this._side.classList.remove("is-flipping"); };
+      } else {
+        doneWide();
+      }
     } else if (DS.reduced()) {
       finish();
     } else {
