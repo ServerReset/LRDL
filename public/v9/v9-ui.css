@@ -44,7 +44,10 @@
   cursor: pointer;
   transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.vdemo-flag[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.vdemo-flag:hover,
+.vdemo-copy:hover { background: var(--sun); color: var(--on-bright); }
+.vdemo-flag[aria-pressed="true"],
+.vdemo-flag[aria-pressed="true"]:hover { background: var(--ink); color: var(--paper); }
 .vdemo-flag:active,
 .vdemo-copy:active { transform: scale(var(--press)); }
 .vdemo-code {
@@ -55,6 +58,7 @@
   color: var(--code-ink);
   font: 600 11.5px/1.2 var(--mono);
   max-width: 100%;
+  white-space: nowrap;
   overflow-x: auto;
 }
 .vdemo-stage { min-width: 0; }
@@ -169,8 +173,8 @@
   box-shadow: var(--shadow-xs);
   transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
-.btn:hover { transform: translate3d(0, var(--lift), 0); box-shadow: var(--shadow-s); }
-.btn:active { transform: scale(var(--press)); box-shadow: none; }
+.btn:hover:not(:disabled) { transform: translate3d(0, var(--lift), 0); box-shadow: var(--shadow-s); }
+.btn:active:not(:disabled) { transform: scale(var(--press)); box-shadow: none; }
 .btn[data-kind="ghost"] { background: var(--box-bg); color: var(--ink); }
 .btn[data-kind="accent"] { background: var(--rust); color: var(--on-accent); }
 .btn[data-kind="sun"] { background: var(--sun); color: var(--on-bright); }
