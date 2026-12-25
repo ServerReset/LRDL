@@ -7,4 +7,10 @@
 @import url("./components.css");
 @import url("./components-extra.css");
 @import url("./components-design.css");
+@import url("./components-3d.css");
+@import url("./components-pdf.css");
+@import url("./components-media.css");
+@import url("./components-data.css");
+@import url("./components-dev.css");
+@import url("./components-workbench.css");
 @import url("./bar.css");

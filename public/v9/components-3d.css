@@ -1,0 +1,412 @@
+/* LRDL v9 - Interactive 3D Model Viewer styles
+   Strictly uses the 3-layer LRDL v9 token contract; zero raw colours. */
+
+.m3d {
+  margin: 0;
+  display: grid;
+  background: var(--white);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r4);
+  box-shadow: var(--shadow-s);
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+/* Header bar */
+.m3d-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  background: var(--paper);
+  border-bottom: var(--line) solid var(--ink);
+}
+
+.m3d-title-wrap {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.m3d-title {
+  font: 800 15px/1.25 var(--sans);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m3d-hint {
+  font: 500 12px/1.3 var(--sans);
+  color: var(--muted);
+}
+
+.m3d-head-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.m3d-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 3D Stage & Canvas */
+.m3d-stage {
+  position: relative;
+  height: var(--m3d-h, 440px);
+  min-height: 240px;
+  background:
+    radial-gradient(circle at 50% 38%, var(--white) 0%, var(--paper) 68%, var(--tint) 100%);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  transition: background 0.25s var(--ease);
+}
+
+.m3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  outline: none;
+}
+
+.m3d-canvas:active {
+  cursor: grabbing;
+}
+
+.m3d-canvas:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--rust);
+}
+
+/* Live HUD badge */
+.m3d-hud {
+  position: absolute;
+  inset-block-start: var(--s3);
+  inset-inline-start: var(--s3);
+  z-index: 2;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  max-width: calc(100% - 2 * var(--s3));
+  padding: 6px 12px;
+  background: var(--glass-strong, var(--paper));
+  backdrop-filter: var(--glass-blur, blur(12px));
+  border: var(--line) solid var(--ink);
+  border-radius: var(--pill);
+  box-shadow: var(--shadow-xs);
+  font: 600 11.5px/1.2 var(--mono);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.m3d-hud-name {
+  font-family: var(--sans);
+  font-weight: 800;
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m3d-hud-stat,
+.m3d-hud-dim {
+  color: var(--muted);
+}
+
+.m3d-hud-dim:empty {
+  display: none;
+}
+
+/* Status / Loading / Error overlay */
+.m3d-status {
+  position: absolute;
+  inset-block-end: var(--s3);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: calc(100% - 2 * var(--s4));
+  padding: 8px 14px;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--pill);
+  box-shadow: var(--shadow-xs);
+  font: 700 12.5px/1.3 var(--sans);
+  text-align: center;
+}
+
+.m3d-status[hidden] {
+  display: none;
+}
+
+.m3d-status.is-error {
+  background: var(--rust);
+  color: var(--on-accent);
+}
+
+/* Drag-and-drop highlight overlay */
+.m3d-drop {
+  position: absolute;
+  inset: var(--s3);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border: var(--line) dashed var(--rust);
+  border-radius: var(--r3);
+  background: color-mix(in srgb, var(--paper) 84%, var(--mint));
+  color: var(--ink);
+  font: 800 15px/1.3 var(--sans);
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), transform 0.24s var(--spring);
+}
+
+.m3d-drop span {
+  padding: var(--s3) var(--s4);
+  background: var(--white);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--pill);
+  box-shadow: var(--shadow-xs);
+}
+
+.m3d-stage.is-dragover .m3d-drop {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Control Toolbar */
+.m3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  padding: var(--s3) var(--s4);
+  background: var(--paper);
+  border-top: var(--line) solid var(--ink);
+}
+
+.m3d-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 3px;
+  background: var(--tint);
+  border: var(--line) solid var(--hairline-strong, var(--ink));
+  border-radius: var(--r3);
+}
+
+.m3d-glabel {
+  padding-inline: 7px 4px;
+  font: 800 10.5px/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  user-select: none;
+}
+
+.m3d-group-toggles {
+  margin-inline-start: auto;
+}
+
+/* Toolbar & Header Buttons */
+.m3d-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--ink);
+  font: 700 12.5px/1.2 var(--sans);
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform 0.22s var(--spring),
+    background-color 0.16s var(--ease),
+    color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease);
+}
+
+.m3d-btn:hover {
+  background: var(--sun);
+  color: var(--on-bright);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-s);
+}
+
+.m3d-btn:active {
+  transform: scale(0.95);
+  box-shadow: none;
+}
+
+.m3d-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring, var(--shadow-s));
+}
+
+.m3d-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.m3d-btn[aria-pressed="true"]:hover {
+  background: var(--rust);
+  color: var(--on-accent);
+}
+
+.m3d-btn-accent {
+  background: var(--rust);
+  color: var(--on-accent);
+}
+
+.m3d-btn-accent:hover {
+  background: var(--mint);
+  color: var(--on-bright);
+}
+
+/* Caption */
+.m3d-cap {
+  padding: var(--s3) var(--s4);
+  background: var(--white);
+  border-top: var(--line) solid var(--hairline, var(--ink));
+  font: 500 13.5px/1.45 var(--sans);
+  color: var(--muted);
+}
+
+/* Fullscreen layout */
+.m3d:fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.m3d:fullscreen .m3d-stage {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+/* Responsive: Mobile */
+@media (max-width: 640px) {
+  .m3d-head,
+  .m3d-bar {
+    padding: var(--s3);
+  }
+
+  .m3d-stage {
+    height: min(var(--m3d-h, 440px), 340px);
+  }
+
+  .m3d-hint {
+    display: none;
+  }
+
+  .m3d-group {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .m3d-group-toggles {
+    margin-inline-start: 0;
+  }
+
+  .m3d-btn {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .m3d-hud {
+    font-size: 10.5px;
+    padding: 5px 10px;
+  }
+}
+
+/* Responsive: Large screens */
+@media (min-width: 1200px) {
+  .m3d-stage {
+    height: max(var(--m3d-h, 440px), 480px);
+  }
+
+  .m3d-head {
+    padding: var(--s3) var(--s5);
+  }
+
+  .m3d-bar {
+    padding: var(--s3) var(--s5);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .m3d-stage,
+  .m3d-drop,
+  .m3d-btn {
+    transition: none !important;
+  }
+
+  .m3d-btn:hover,
+  .m3d-btn:active {
+    transform: none !important;
+  }
+}
+
+html[data-motion="off"] .m3d-stage,
+html[data-motion="off"] .m3d-drop,
+html[data-motion="off"] .m3d-btn {
+  transition: none !important;
+}
+
+html[data-motion="off"] .m3d-btn:hover,
+html[data-motion="off"] .m3d-btn:active {
+  transform: none !important;
+}
+
+/* High contrast / Forced colors */
+@media (forced-colors: active) {
+  .m3d,
+  .m3d-head,
+  .m3d-bar,
+  .m3d-group,
+  .m3d-hud,
+  .m3d-status,
+  .m3d-btn,
+  .m3d-drop {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .m3d-btn[aria-pressed="true"],
+  .m3d-btn-accent {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .m3d-canvas:focus-visible,
+  .m3d-btn:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

@@ -16,7 +16,7 @@ const richTitle = (text, em) => {
 const vz = (v) => (v ? esc(v) : "");
 const files = (o) => {
   const rows = pairs(o.items);
-  return `<div class="filelist">${rows.map(([n, s]) => `<div class="file-row"><span class="file-ico" aria-hidden="true">${esc((n.split(".").pop() || "?").slice(0, 3).toUpperCase())}</span><span>${esc(n)}</span><small>${esc(s || "")}</small>${o.href ? `<a class="file-open" href="${esc(o.href)}">Open</a>` : ""}</div>`).join("")}</div>`;
+  return `<div class="filelist">${rows.map(([n, s]) => `<div class="file-row"><span class="file-ico" aria-hidden="true">${esc((n.split(".").pop() || "?").slice(0, 3).toUpperCase())}</span><span>${esc(n)}</span><small>${esc(s || "")}</small>${o.href ? `<a class="file-open" href="${esc(safeHref(o.href))}">Open</a>` : ""}</div>`).join("")}</div>`;
 };
 
 /* a tiny markdown renderer: headings, lists, quotes, code, bold, italic, links */
@@ -25,7 +25,7 @@ const mdRender = (src) => {
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, l, u) => `<a href="${esc(u)}">${l}</a>`);
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, l, u) => `<a href="${safeHref(u)}">${l}</a>`);
   const out = [];
   let inList = false, inQuote = false;
   const shut = () => {
@@ -53,7 +53,7 @@ export const extra = {
   "inline-edit": (o) => `<div class="ie-edit" data-inline-edit><span class="ie-text" tabindex="0" role="textbox" aria-label="${esc(o.label || "Edit")}">${esc(o.text || "Click to edit")}</span></div>`,
 
   /* ── compare, kanban, resizer ──────────────────────────────────────── */
-  compare: (o) => `<div class="compare" data-compare style="--ar:${esc(o.ratio || "16 / 9")}"><img class="cmp-before" src="${esc(o.before || "")}" alt="${esc(o.beforeAlt || "Before")}" loading="lazy"><img class="cmp-after" src="${esc(o.after || "")}" alt="${esc(o.afterAlt || "After")}" loading="lazy"><span class="cmp-handle" aria-hidden="true"></span><input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${esc(o.label || "Compare before and after")}"></div>`,
+  compare: (o) => `<div class="compare" data-compare style="--ar:${esc(o.ratio || "16 / 9")}"><img class="cmp-before" src="${esc(safeHref(o.before, ""))}" alt="${esc(o.beforeAlt || "Before")}" loading="lazy"><img class="cmp-after" src="${esc(safeHref(o.after, ""))}" alt="${esc(o.afterAlt || "After")}" loading="lazy"><span class="cmp-handle" aria-hidden="true"></span><input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="${esc(o.label || "Compare before and after")}"></div>`,
   kanban: (o) => `<div class="kanban" tabindex="0" role="region" aria-label="${esc(o.label || "Board")}">${String(o.items || "").split(";").filter(Boolean).map((col) => {
     const bits = col.split(">").map((x) => x.trim()).filter(Boolean);
     const title = bits.shift() || "Column";
@@ -63,7 +63,7 @@ export const extra = {
   resizer: (o, body, kids = []) => `<div class="resizer" data-resizer><div class="rs-pane">${kids[0] || esc(o.a || "The left pane")}</div><div class="rs-handle" role="separator" aria-orientation="vertical" aria-label="${esc(o.label || "Resize")}" aria-valuemin="15" aria-valuemax="85" aria-valuenow="50" tabindex="0"></div><div class="rs-pane">${kids[1] || esc(o.b || "The right pane")}</div></div>`,
 
   /* ── status ────────────────────────────────────────────────────────── */
-  integration: (o) => `<div class="integration"${o.state ? ` data-state="${esc(o.state)}"` : ""}><span class="int-ico" aria-hidden="true">${esc(o.icon || "◆")}</span><span class="int-text"><b>${esc(o.name || "")}</b>${o.note ? `<small>${esc(o.note)}</small>` : ""}</span>${o.value ? `<span class="int-val">${esc(o.value)}</span>` : ""}${o.href ? `<a class="int-link" href="${esc(o.href)}">${esc(o.action || "Open")}</a>` : ""}</div>`,
+  integration: (o) => `<div class="integration"${o.state ? ` data-state="${esc(o.state)}"` : ""}><span class="int-ico" aria-hidden="true">${esc(o.icon || "◆")}</span><span class="int-text"><b>${esc(o.name || "")}</b>${o.note ? `<small>${esc(o.note)}</small>` : ""}</span>${o.value ? `<span class="int-val">${esc(o.value)}</span>` : ""}${o.href ? `<a class="int-link" href="${esc(safeHref(o.href))}">${esc(o.action || "Open")}</a>` : ""}</div>`,
   statuspage: (o) => `<div class="statuspage">${pairs(o.items).map(([n, st]) => {
     const k = String(st || "").toLowerCase();
     const state = /down|out|fail/.test(k) ? "down" : /slow|degraded|warn/.test(k) ? "slow" : "up";
@@ -82,14 +82,14 @@ export const extra = {
   readingtime: (o) => `<span class="readingtime" data-readingtime data-target="${esc(o.target || "")}" data-wpm="${num(o.wpm, 220, 80, 500)}" data-text="${esc(o.text || "")}">a minute or two</span>`,
   counter: (o) => `<div class="counter"><span data-count="${num(o.value, 0)}">${num(o.value, 0)}</span>${o.label ? `<small>${esc(o.label)}</small>` : ""}</div>`,
   like: (o) => `<button class="like" type="button" data-like aria-pressed="false"><span class="heart" aria-hidden="true">♥</span><span data-like-count aria-live="polite">${num(o.count, 0)}</span><span class="sr-only">likes</span></button>`,
-  fab: (o) => o.href ? `<a class="fab" href="${esc(o.href)}" aria-label="${esc(o.label || "New")}">${esc(o.icon || "+")}</a>` : `<button class="fab" type="button" aria-label="${esc(o.label || "New")}">${esc(o.icon || "+")}</button>`,
-  brandbar: (o) => `<div class="brandbar"><span class="bar-mark" aria-hidden="true">${esc(o.mark || (o.name || "?").slice(0, 1))}</span><b>${esc(o.name || "Site")}${o.accent ? ` <i>${esc(o.accent)}</i>` : ""}</b>${o.actions ? `<span class="brandbar-actions">${pairs(o.actions).map(([l, h]) => `<a class="btn sm ghost" href="${esc(h || "#")}">${esc(l)}</a>`).join("")}</span>` : ""}</div>`,
-  actions: (o, body) => `<div class="cluster">${body || pairs(o.items).map(([l, h], i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(h || "#")}">${esc(l)}</a>`).join("")}</div>`,
+  fab: (o) => o.href ? `<a class="fab" href="${esc(safeHref(o.href))}" aria-label="${esc(o.label || "New")}">${esc(o.icon || "+")}</a>` : `<button class="fab" type="button" aria-label="${esc(o.label || "New")}">${esc(o.icon || "+")}</button>`,
+  brandbar: (o) => `<div class="brandbar"><span class="bar-mark" aria-hidden="true">${esc(o.mark || (o.name || "?").slice(0, 1))}</span><b>${esc(o.name || "Site")}${o.accent ? ` <i>${esc(o.accent)}</i>` : ""}</b>${o.actions ? `<span class="brandbar-actions">${pairs(o.actions).map(([l, h]) => `<a class="btn sm ghost" href="${esc(safeHref(h || "#"))}">${esc(l)}</a>`).join("")}</span>` : ""}</div>`,
+  actions: (o, body) => `<div class="cluster">${body || pairs(o.items).map(([l, h], i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(safeHref(h || "#"))}">${esc(l)}</a>`).join("")}</div>`,
 
   /* ── decorative layout ───────────────────────────────────────────── */
   parallax: (o, body) => `<div class="parallax" data-parallax style="--h:${esc(o.height || "220px")}"><div class="pl-layer" data-speed="0.35" aria-hidden="true">${esc(o.back || "✦ ✦ ✦")}</div><div class="pl-layer pl-front" data-speed="-0.2">${body || esc(o.text || "Parallax")}</div></div>`,
   shelf: (o, body) => `<div class="shelf" tabindex="0" role="region" aria-label="${esc(o.label || "Shelf")}">${body || ""}</div>`,
-  mask: (o) => `<div class="mask${has(o, "circle") ? " circle" : ""}">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy">` : `<span class="image-frame" style="--ar:1 / 1" aria-hidden="true">✦</span>`}</div>`,
+  mask: (o) => `<div class="mask${has(o, "circle") ? " circle" : ""}">${o.src ? `<img src="${esc(safeHref(o.src, ""))}" alt="${esc(o.alt || "")}" loading="lazy">` : `<span class="image-frame" style="--ar:1 / 1" aria-hidden="true">✦</span>`}</div>`,
   imposter: (o, body) => `<div class="imposter" style="--min:${esc(o.min || "60vh")}">${body || ""}</div>`,
   container: (o, body) => `<div class="center" style="--max:${esc(o.width || "1120px")}">${body || ""}</div>`,
   reveal: (o, body) => `<div class="rise">${body || esc(o.text || "")}</div>`,
@@ -102,27 +102,27 @@ export const extra = {
   features: (o) => `<div class="grid">${pairs(o.items).map(([t, b]) => `<div class="feature"><span class="feature-ico" aria-hidden="true">✦</span><b>${esc(t)}</b>${b ? `<p>${esc(b)}</p>` : ""}</div>`).join("")}</div>`,
   events: (o) => `<div>${pairs(o.items).map(([d, t]) => `<div class="event"><span class="event-date"><b>${esc(String(d).split(" ")[0] || "14")}</b><small>${esc(String(d).split(" ")[1] || "DEC")}</small></span><div class="event-body"><b>${esc(t || "")}</b></div></div>`).join("")}</div>`,
   postlist: (o) => `<div class="grid">${pairs(o.items).map(([t, b, m]) => `<article class="post-card"><h3 class="h3">${esc(t)}</h3><p>${esc(b || "")}</p><small>${esc(m || "")}</small></article>`).join("")}</div>`,
-  photo: (o) => `<figure class="photo">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy" style="--ar:${/^[\d.\s/]+$/.test(o.ratio || "") ? o.ratio : "4 / 3"}">` : `<span class="image-frame" style="--ar:4 / 3" aria-hidden="true">✦</span>`}<figcaption><span>${esc(o.label || "")}</span><span>${esc(o.meta || "")}</span></figcaption></figure>`,
-  gitem: (o) => `<figure class="gitem">${o.src ? `<img src="${esc(o.src)}" alt="${esc(o.alt || "")}" loading="lazy">` : `<span class="image-frame" style="--ar:1 / 1" aria-hidden="true">✦</span>`}<figcaption>${esc(o.label || "")}</figcaption></figure>`,
-  "gallery-grid": (o) => `<div class="gallery-grid">${pairs(o.items).filter(([src]) => src).map(([src, l]) => `<figure class="gitem"><img src="${esc(src)}" alt="${esc(l || "")}" loading="lazy"><figcaption>${esc(l || "")}</figcaption></figure>`).join("")}</div>`,
+  photo: (o) => `<figure class="photo">${o.src ? `<img src="${esc(safeHref(o.src, ""))}" alt="${esc(o.alt || "")}" loading="lazy" style="--ar:${/^[\d.\s/]+$/.test(o.ratio || "") ? o.ratio : "4 / 3"}">` : `<span class="image-frame" style="--ar:4 / 3" aria-hidden="true">✦</span>`}<figcaption><span>${esc(o.label || "")}</span><span>${esc(o.meta || "")}</span></figcaption></figure>`,
+  gitem: (o) => `<figure class="gitem">${o.src ? `<img src="${esc(safeHref(o.src, ""))}" alt="${esc(o.alt || "")}" loading="lazy">` : `<span class="image-frame" style="--ar:1 / 1" aria-hidden="true">✦</span>`}<figcaption>${esc(o.label || "")}</figcaption></figure>`,
+  "gallery-grid": (o) => `<div class="gallery-grid">${pairs(o.items).filter(([src]) => src).map(([src, l]) => `<figure class="gitem"><img src="${esc(safeHref(src, ""))}" alt="${esc(l || "")}" loading="lazy"><figcaption>${esc(l || "")}</figcaption></figure>`).join("")}</div>`,
   file: (o) => files(o),
 
   /* ── media players ───────────────────────────────────────────────── */
-  player: (o) => `<div class="player" data-player><div class="player-top"><span class="player-art" aria-hidden="true">${esc(o.mark || "♪")}</span><span class="player-meta"><b>${esc(o.title || "A song")}</b><span>${esc(o.artist || "An artist")}</span></span></div><div class="progress" aria-hidden="true"><span style="--v:${num(o.progress, 30, 0, 100)}%"></span></div><div class="player-controls"><button type="button" aria-label="Previous">⏮</button><button class="is-main" type="button" data-player-main aria-label="Play">▶</button><button type="button" aria-label="Next">⏭</button></div>${o.src ? `<audio preload="metadata" src="${esc(o.src)}" data-player-audio></audio>` : ""}</div>`,
+  player: (o) => `<div class="player" data-player><div class="player-top"><span class="player-art" aria-hidden="true">${esc(o.mark || "♪")}</span><span class="player-meta"><b>${esc(o.title || "A song")}</b><span>${esc(o.artist || "An artist")}</span></span></div><div class="progress" aria-hidden="true"><span style="--v:${num(o.progress, 30, 0, 100)}%"></span></div><div class="player-controls"><button type="button" aria-label="Previous">⏮</button><button class="is-main" type="button" data-player-main aria-label="Play">▶</button><button type="button" aria-label="Next">⏭</button></div>${o.src ? `<audio preload="metadata" src="${esc(safeHref(o.src, ""))}" data-player-audio></audio>` : ""}</div>`,
 
   /* ── real engines ────────────────────────────────────────────────── */
   pdf: (o) => {
     const title = o.title || "PDF";
     const h = /^\d+(px|rem|vh)$/.test(o.height || "") ? o.height : "480px";
-    return `<figure class="pdf" data-pdf data-src="${esc(o.src || "")}" data-title="${esc(title)}" style="--h:${h}"><div class="pdf-bar"><b class="pdf-name">${esc(title)}</b><span class="pdf-count" data-pdf-count aria-live="polite">– / –</span><div class="pdf-tools"><button class="pdf-btn" type="button" data-pdf-prev aria-label="Previous page" disabled>‹</button><button class="pdf-btn" type="button" data-pdf-next aria-label="Next page" disabled>›</button><button class="pdf-btn" type="button" data-pdf-out aria-label="Zoom out" disabled>−</button><span class="pdf-scale" data-pdf-scale>100%</span><button class="pdf-btn" type="button" data-pdf-in aria-label="Zoom in" disabled>+</button>${o.src ? `<a class="pdf-btn" href="${esc(o.src)}" download aria-label="Download">↓</a>` : ""}</div></div><div class="pdf-stage" data-pdf-stage tabindex="0" role="region" aria-label="${esc(title)} pages"><canvas data-pdf-canvas role="img" aria-label="${esc(title)}"></canvas><p class="pdf-note" data-pdf-note role="status">Loading PDF…</p></div></figure>`;
+    return `<figure class="pdf" data-pdf data-src="${esc(safeHref(o.src, ""))}" data-title="${esc(title)}" style="--h:${h}"><div class="pdf-bar"><b class="pdf-name">${esc(title)}</b><span class="pdf-count" data-pdf-count aria-live="polite">– / –</span><div class="pdf-tools"><button class="pdf-btn" type="button" data-pdf-prev aria-label="Previous page" disabled>‹</button><button class="pdf-btn" type="button" data-pdf-next aria-label="Next page" disabled>›</button><button class="pdf-btn" type="button" data-pdf-out aria-label="Zoom out" disabled>−</button><span class="pdf-scale" data-pdf-scale>100%</span><button class="pdf-btn" type="button" data-pdf-in aria-label="Zoom in" disabled>+</button>${o.src ? `<a class="pdf-btn" href="${esc(safeHref(o.src))}" download aria-label="Download">↓</a>` : ""}</div></div><div class="pdf-stage" data-pdf-stage tabindex="0" role="region" aria-label="${esc(title)} pages"><canvas data-pdf-canvas role="img" aria-label="${esc(title)}"></canvas><p class="pdf-note" data-pdf-note role="status">Loading PDF…</p></div></figure>`;
   },
   model: (o) => {
     const cap = o.caption || "A 3D model";
-    return `<figure class="model" data-model data-src="${esc(o.src || "")}" data-srcs="${esc(o.src || "")}" style="--ar:${esc(o.ratio || "4 / 3")}"><div class="model-stage" data-model-stage><canvas data-model-canvas aria-label="${esc(cap)}" tabindex="0"></canvas><p class="model-note" data-model-note>Loading the model…</p></div><div class="model-tools"><button class="model-btn" type="button" data-model-spin aria-pressed="false">Spin</button><button class="model-btn" type="button" data-model-wire aria-pressed="false">Wireframe</button><button class="model-btn" type="button" data-model-reset>Reset</button>${o.download ? `<a class="model-btn" href="${esc(o.src || "")}" download>Download</a>` : ""}</div><figcaption class="model-cap">${esc(cap)}</figcaption></figure>`;
+    return `<figure class="model" data-model data-src="${esc(safeHref(o.src, ""))}" data-srcs="${esc(safeHref(o.src, ""))}" style="--ar:${esc(o.ratio || "4 / 3")}"><div class="model-stage" data-model-stage><canvas data-model-canvas aria-label="${esc(cap)}" tabindex="0"></canvas><p class="model-note" data-model-note>Loading the model…</p></div><div class="model-tools"><button class="model-btn" type="button" data-model-spin aria-pressed="false">Spin</button><button class="model-btn" type="button" data-model-wire aria-pressed="false">Wireframe</button><button class="model-btn" type="button" data-model-reset>Reset</button>${o.download ? `<a class="model-btn" href="${esc(safeHref(o.src))}" download>Download</a>` : ""}</div><figcaption class="model-cap">${esc(cap)}</figcaption></figure>`;
   },
   lottie: (o) => {
     const size = /^\d+(\.\d+)?(px|rem|em|%)$/.test(o.size || "") ? o.size : "96px";
-    return `<div class="lottie-box" data-lottie data-src="${esc(o.src || "/lrdl/lottie/pulse.json")}" style="--size:${size}" role="img" aria-label="${esc(o.label || "Animation")}" aria-busy="true"></div>`;
+    return `<div class="lottie-box" data-lottie data-src="${esc(safeHref(o.src || "/lrdl/lottie/pulse.json", "/lrdl/lottie/pulse.json"))}" style="--size:${size}" role="img" aria-label="${esc(o.label || "Animation")}" aria-busy="true"></div>`;
   },
 
   /* ── forms and pickers ───────────────────────────────────────────── */
@@ -161,7 +161,7 @@ export const extra = {
   biganswer: (o) => `<div class="biganswer"><span class="ba-word">${esc(o.word ?? "10x")}</span><p class="ba-body">${esc(o.body || "")}</p></div>`,
 
   /* ── tiny actions ───────────────────────────────────────────────── */
-  share: (o) => `<button class="btn ghost" type="button" data-share data-title="${esc(o.title || "")}" data-url="${esc(o.url || "")}">${esc(o.text || "Share")}</button>`,
+  share: (o) => `<button class="btn ghost" type="button" data-share data-title="${esc(o.title || "")}" data-url="${esc(safeHref(o.url, ""))}">${esc(o.text || "Share")}</button>`,
   print: (o) => `<button class="btn ghost" type="button" data-print>${esc(o.text || "Print")}</button>`,
   speak: (o) => `<button class="btn ghost" type="button" data-speak data-text="${esc(o.text || "")}">${esc(o.label || "Read it aloud")}</button>`,
   toastbutton: (o) => `<button class="btn" type="button" data-toast="${esc(o.text || "Saved")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${esc(o.label || o.text || "Toast")}</button>`,
@@ -171,7 +171,6 @@ export const extra = {
   note: (o, body) => `<aside class="sidenote">${body || esc(o.text || "")}</aside>`,
   notification: (o) => `<button class="bell" type="button" aria-label="${esc(o.label || "Notifications")}${o.count ? `: ${esc(o.count)} unread` : ""}"><span aria-hidden="true">🔔</span>${o.count ? `<b class="bell-count" aria-hidden="true">${esc(o.count)}</b>` : ""}</button>`,
   presence: (o) => `<div class="presence"><span class="avatar" aria-hidden="true">${esc((o.name || "?").slice(0, 1).toUpperCase())}</span><div><b>${esc(o.name || "")}</b><span class="status"${o.state ? ` data-state="${esc(o.state)}"` : ""}><i aria-hidden="true"></i>${esc(o.note || (o.state === "off" ? "Offline" : o.state === "away" ? "Away" : "Online"))}</span></div></div>`,
-  price: (o) => `<div class="price-line"><b>${esc(o.value || "")}</b><small>${esc(o.per || "")}</small>${o.note ? `<span>${esc(o.note)}</span>` : ""}</div>`,
 
   /* ── a second wave ─────────────────────────────────────────────────── */
   chart: (o) => {
@@ -222,7 +221,6 @@ export const extra = {
     return `<span class="map-pin" style="--x:${num(x, 50, 0, 100)}%;--y:${num(y, 50, 0, 100)}%"></span><span class="map-label" style="--x:${num(x, 50, 0, 100)}%;--y:${num(y, 50, 0, 100)}%">${esc(n)}</span>`;
   }).join("")}</div>${o.caption ? `<figcaption>${esc(o.caption)}</figcaption>` : ""}</figure>`,
   cookie: (o) => `<div class="cookie${has(o, "inline") ? " inline" : ""}" data-cookie role="${has(o, "inline") ? "region" : "dialog"}" aria-label="${esc(o.label || "Cookies")}"><b class="h3">${esc(o.title || "A biscuit?")}</b><p>${esc(o.text || "")}</p><div class="cookie-actions"><button class="btn sm" type="button" data-cookie-ok>${esc(o.accept || "Fine")}</button><button class="btn ghost sm" type="button" data-cookie-no>${esc(o.reject || "No thanks")}</button></div></div>`,
-  "logo-cloud": (o) => `<div class="logo-cloud" role="list" aria-label="${esc(o.label || "Trusted by")}">${list(o.items).map((x) => `<span role="listitem">${esc(x)}</span>`).join("")}</div>`,
   "hover-card": (o) => {
     const id = uid("hc");
     return `<span class="hovercard"><button class="hovercard-trigger" type="button" aria-describedby="${id}">${esc(o.text || "Hover me")}</button><span class="hovercard-body" id="${id}" role="tooltip">${o.title ? `<b>${esc(o.title)}</b><br>` : ""}${esc(o.body || "")}</span></span>`;
@@ -273,8 +271,8 @@ export const extra = {
     const icons = { star: "★", shield: "🛡", bolt: "⚡", check: "✓", heart: "♥", info: "i", dot: "•" };
     return `<ul class="iconlist">${pairs(o.items).map(([ic, t]) => `<li><span class="iconlist-ic" aria-hidden="true">${esc(icons[ic] || ic || "•")}</span><span>${esc(t || "")}</span></li>`).join("")}</ul>`;
   },
-  "logo-cloud": (o) => `<div class="logo-cloud" aria-label="${esc(o.label || "Logos")}">${list(o.items).map((n) => `<span class="logo-pill">${esc(n)}</span>`).join("")}</div>`,
-  price: (o) => `<div class="price-card"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.tag ? `<span class="tag" data-tone="sun">${esc(o.tag)}</span>` : ""}<p class="price-name">${esc(o.name || "Plan")}</p><p class="price-val"><b>${esc(o.price || "$0")}</b><span>${esc(o.per || "/mo")}</span></p><p class="meta">${esc(o.text || "")}</p>${o.href ? `<a class="btn${o.primary ? " primary" : ""}" href="${esc(o.href)}">${esc(o.label || "Choose")}</a>` : ""}</div>`,
+  "logo-cloud": (o) => `<div class="logo-cloud" role="list" aria-label="${esc(o.label || "Logos")}">${list(o.items).map((n) => `<span class="logo-pill" role="listitem">${esc(n)}</span>`).join("")}</div>`,
+  price: (o) => `<div class="price-card"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${o.tag ? `<span class="tag" data-tone="sun">${esc(o.tag)}</span>` : ""}<p class="price-name">${esc(o.name || "Plan")}</p><p class="price-val"><b>${esc(o.price || o.value || "$0")}</b><span>${esc(o.per || "/mo")}</span></p><p class="meta">${esc(o.text || o.note || "")}</p>${o.href ? `<a class="btn${has(o, "primary") ? " primary" : ""}" href="${esc(safeHref(o.href))}">${esc(o.label || "Choose")}</a>` : ""}</div>`,
   spoiler: (o) => `<details class="spoiler"${has(o, "open") ? " open" : ""}><summary class="spoiler-sum">${esc(o.label || "Reveal")}</summary><div class="spoiler-body">${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.html || ""}</div></details>`,
   sidenav: (o) => `<nav class="sidenav" aria-label="${esc(o.label || "Section")}">${o.title ? `<p class="sidenav-title">${esc(o.title)}</p>` : ""}<ul>${pairs(o.items).map(([l, h], i) => `<li><a href="${esc(safeHref(h || "#"))}"${i === 0 && has(o, "current") ? ` aria-current="page"` : ""}>${esc(l)}</a></li>`).join("")}</ul></nav>`,
   breadcrumb: (o) => {

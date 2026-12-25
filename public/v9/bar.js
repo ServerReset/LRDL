@@ -53,7 +53,7 @@ const GLYPHS = [
 const glyphFor = (label) => { for (const [re, g] of GLYPHS) if (re.test(label)) return g; return ""; };
 
 const PALETTES = [
-  ["default", "Cream"], ["blueprint", "Blueprint"], ["newsprint", "Newsprint"], ["forest", "Forest"],
+  ["device", "Device"], ["default", "Cream"], ["blueprint", "Blueprint"], ["newsprint", "Newsprint"], ["forest", "Forest"],
   ["terracotta", "Terracotta"], ["matcha", "Matcha"], ["studio", "Studio"], ["ink", "Ink"],
   ["rosepaper", "Rose"], ["midnight", "Midnight"],
 ];
@@ -82,9 +82,12 @@ class LrdlBar extends HTMLElement {
     const main = document.querySelector("main") || document.body;
     this._obs = new MutationObserver((muts) => {
       if (muts.every((m) => this.contains(m.target))) return;
-      if (this._obsQueued) return;
-      this._obsQueued = true;
-      requestAnimationFrame(() => { this._obsQueued = false; this.refresh(); });
+      const relevant = muts.some((m) => [...m.addedNodes, ...m.removedNodes].some((n) =>
+        n.nodeType === 1 && (n.matches?.("section[id], article[id], [data-nav], h2[id], h3[id], h4[id]") || n.querySelector?.("section[id], article[id], [data-nav], h2[id], h3[id], h4[id]"))
+      ));
+      if (!relevant) return;
+      clearTimeout(this._obsTimer);
+      this._obsTimer = setTimeout(() => this.refresh(), 180);
     });
     this._obs.observe(main, { childList: true, subtree: true });
     this._onDocClick = (e) => {
@@ -137,6 +140,7 @@ class LrdlBar extends HTMLElement {
           </div>
         </nav>
         <div class="bar-morph" hidden></div>
+        <div class="bar-rainbow" aria-hidden="true"><i data-bar-rainbow></i></div>
       </div>
       <div class="bar-scrim" data-bar-scrim></div>
       <aside class="bar-sidebar" aria-label="${escBar(label)} menu" hidden></aside>
@@ -210,7 +214,11 @@ class LrdlBar extends HTMLElement {
       scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
       if (!this._wide()) this.close(false);
     });
-    this.querySelector(".bar-links").addEventListener("click", () => { if (this._mode && !this._wide()) this.close(false); });
+    this.querySelector(".bar-links").addEventListener("click", (e) => {
+      const a = e.target.closest(".bar-link");
+      if (a) { this._active = Number(a.dataset.i) || 0; this.querySelectorAll(".bar-link").forEach((x) => x.toggleAttribute("aria-current", x === a)); a.setAttribute("aria-current", "page"); this._moveIndicator(); }
+      if (this._mode && !this._wide()) this.close(false);
+    });
     /* Drag the bar strip to snap to top, bottom, left, or right */
     this._strip.addEventListener("pointerdown", (e) => {
       if (this._mode || e.button !== 0 || e.target.closest("a, button, input")) return;
@@ -368,7 +376,7 @@ class LrdlBar extends HTMLElement {
   refresh() {
     if (!this._bar) return;
     const sections = [...document.querySelectorAll("main section[id], main article[id], main [data-nav]")]
-      .filter((s) => !s.closest(".bar, .bar-panel, dialog") && s.id);
+      .filter((s) => !s.closest(".bar, .bar-panel, dialog") && s.id && !s.parentElement?.closest("main section[id], main article[id]"));
     const items = this.getAttribute("items");
     const wordsIn = (el) => (el?.textContent || "").trim().split(/\s+/).filter(Boolean).length;
     let entries;
@@ -384,15 +392,18 @@ class LrdlBar extends HTMLElement {
         return { label: s.dataset.nav || own?.textContent.trim() || s.id, href: `#${s.id}`, subs, words: wordsIn(s) };
       });
     }
+    const sig = entries.map((e) => `${e.href}|${e.label}|${e.subs.map((x) => x.href + x.label).join(",")}`).join(";;");
     this._entries = entries;
     this._totalWords = entries.reduce((n, e) => n + e.words, 0) || wordsIn(document.querySelector("main"));
+    if (sig === this._sig) return;
+    this._sig = sig;
 
     const links = this.querySelector(".bar-links");
     if (links) {
-      links.innerHTML = entries.map((e, i) => {
+      links.innerHTML = `<span class="bar-indicator" aria-hidden="true"></span>` + entries.map((e, i) => {
         const label = String(e.label || "");
         const short = (label.trim().slice(0, 1) || "•").toUpperCase();
-        return `<a class="bar-link" style="--i:${i}" href="${escBar(e.href)}" data-i="${i}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${glyphFor(label) || escBar(short)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
+        return `<a class="bar-link" href="${escBar(e.href)}" data-i="${i}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${glyphFor(label) || escBar(short)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
       }).join("");
     }
     this._renderList();
@@ -451,17 +462,33 @@ class LrdlBar extends HTMLElement {
     set("[data-read-left]", (el) => { el.textContent = this._totalWords ? (pct >= 99 ? "finished" : `${left} min left`) : ""; });
     set("[data-read-pct]", (el) => { el.textContent = `${pct}%`; });
     set(".bar-progress", (el) => { el.setAttribute("aria-valuenow", String(pct)); el.firstElementChild.style.width = `${pct}%`; });
+    const rb = this.querySelector("[data-bar-rainbow]"); if (rb) rb.style.width = `${pct}%`;
     set("[data-bar-here]", (el) => { el.textContent = this._entries[active]?.label || ""; });
     const changed = this._active !== active;
     this._active = active;
+    this._moveIndicator();
     if (changed || !this._subsDone) { this._subsDone = true; this._renderSubs(); }
+  }
+
+  _moveIndicator() {
+    const links = this.querySelector(".bar-links");
+    const ind = links?.querySelector(".bar-indicator");
+    const cur = links?.querySelector(`.bar-link[data-i="${this._active || 0}"]`);
+    if (!ind || !cur || cur.hidden || this._bar?.classList.contains("is-compact")) {
+      if (ind) ind.style.opacity = "0";
+      return;
+    }
+    ind.style.opacity = "1";
+    ind.style.width = `${cur.offsetWidth}px`;
+    ind.style.height = `${cur.offsetHeight}px`;
+    ind.style.transform = `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`;
   }
 
   /* ── edge ──────────────────────────────────────────────────────────── */
   _savedEdge() {
     const saved = (() => { try { return localStorage.getItem("v9-bar-edge"); } catch { return null; } })();
     if (saved === "top" || saved === "bottom" || saved === "left" || saved === "right") return saved;
-    return innerWidth >= 1024 ? "top" : "bottom";
+    return "bottom";
   }
 
   _place(edge, save) {
@@ -492,27 +519,26 @@ class LrdlBar extends HTMLElement {
     const links = [...bar.querySelectorAll(".bar-link")];
     links.forEach((l) => { l.hidden = false; });
     const more = bar.querySelector("[data-bar-more]");
-    more.hidden = true;
+    if (more) more.hidden = true;
+    const edge = bar.dataset.edge || "bottom";
+    if (edge === "left" || edge === "right") {
+      this._measure();
+      this._moveIndicator();
+      return;
+    }
     const beside = this._wide() && !!this._mode;
     const max = innerWidth - 20 - (beside ? this._sideW() : 0);
     const fits = () => strip.scrollWidth <= strip.clientWidth + 1 && strip.scrollWidth <= max;
-    this._measure();
-    /* 1. subsections go first */
-    if (!fits()) bar.classList.add("is-nosubs");
-    /* 2. then section text becomes icons */
+    /* 1. words+icons -> icons only (keep subheadings if they fit) */
     if (!fits()) bar.classList.add("is-icons");
-    /* 3. then trailing sections fold into the overflow button */
-    let hidden = 0;
-    if (!fits()) {
-      more.hidden = false;
-      for (let i = links.length - 1; i >= 0 && !fits(); i--) { links[i].hidden = true; hidden++; }
-    }
-    /* 4. finally the brand name */
-    if (!fits()) bar.classList.add("is-mid");
-    bar.classList.toggle("is-compact", links.length > 0 && links.every((l) => l.hidden));
-    const n = more.querySelector(".bar-more-n");
-    if (n) n.textContent = hidden ? `+${hidden}` : "";
+    /* 2. drop subheadings */
+    if (!fits()) bar.classList.add("is-nosubs");
+    /* 3. drop all section headings -> clean bar with brand + contents + settings */
+    if (!fits()) bar.classList.add("is-compact");
+    /* 4. very small displays -> drop brand text, keep brand icon only */
+    if (!fits() || innerWidth <= 360) bar.classList.add("is-mid");
     this._measure();
+    this._moveIndicator();
   }
 
   _renderSubs() {
@@ -523,7 +549,7 @@ class LrdlBar extends HTMLElement {
     if (box.__key === key) return;
     box.__key = key;
     box.hidden = !subs.length;
-    box.innerHTML = subs.slice(0, 6).map((x) => `<a class="bar-subl" href="${escBar(x.href)}" title="${escBar(x.label)}">${escBar(x.label)}</a>`).join("");
+    box.innerHTML = subs.slice(0, 5).map((x) => `<a class="bar-subl" href="${escBar(x.href)}" title="${escBar(x.label)}">${escBar(x.label)}</a>`).join("");
     this._fit();
   }
 

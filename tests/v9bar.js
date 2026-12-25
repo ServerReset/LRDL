@@ -74,7 +74,8 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
 
   /* ── desktop ── */
   await load(1440, 900);
-  P("bar on top at desktop width", await ev(`document.querySelector('.bar').dataset.edge==='top'`));
+  P("bar on bottom by default at desktop width", await ev(`document.querySelector('.bar').dataset.edge==='bottom'`));
+  P("curved rainbow progress bar present", await ev(`!!document.querySelector('.bar .bar-rainbow [data-bar-rainbow]')`));
   const x0 = await ev(R(".wrap"));
   const bar0 = await ev(R(".bar"));
   await ev(`document.querySelector('[data-bar-contents]').click(); 1`);

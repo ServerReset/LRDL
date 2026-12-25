@@ -6,7 +6,7 @@
 import { core } from "./blocks-core.js";
 import { more } from "./blocks-more.js";
 import { extra } from "./blocks-extra.js";
-import { esc, has, list, num } from "./helpers.js";
+import { esc, has, list, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const blocks = {
@@ -25,7 +25,7 @@ const blocks = {
   masonry: (o, body) => `<div class="masonry"${o.cols ? ` style="--mcols:${num(o.cols, 3, 1, 6)}"` : ""}>${body || ""}</div>`,
   sidenote: (o, body) => `<aside class="sidenote">${body || esc(o.text || "")}</aside>`,
   details: (o, body) => blocks.fold(o, body),
-  skip: (o) => `<a class="skip" href="${esc(o.href || "#main")}">${esc(o.text || "Skip to content")}</a>`,
+  skip: (o) => `<a class="skip" href="${esc(safeHref(o.href, "#main"))}">${esc(o.text || "Skip to content")}</a>`,
   palette: (o, body) => `<div data-palette="${esc(o.name || "blueprint")}">${body || ""}</div>`,
   bar: (o) => `<lrdl-bar brand="${esc(o.brand || "Site")}"${o.mark ? ` mark="${esc(o.mark)}"` : ""}${o.items ? ` items="${esc(o.items)}"` : ""}></lrdl-bar>`,
   dock: (o) => blocks.bar(o),
@@ -47,7 +47,7 @@ const aliases = {
   "theme-toggle": "theme-switch", themeswitch: "theme-switch", toggle: "switch", toolsep: "sep",
 };
 for (const [from, to] of Object.entries(aliases)) {
-  if (!blocks[from]) blocks[from] = (...args) => blocks[to](...args);
+  if (!blocks[from] && typeof blocks[to] === "function") blocks[from] = (...args) => blocks[to](...args);
 }
 const typed = (type) => (o, body, kids) => blocks.field({ ...o, type }, body, kids);
 blocks.email = blocks.email || typed("email");
@@ -60,9 +60,13 @@ const parseLine = (raw) => {
   const name = (line.match(/^[a-z][a-z0-9-]*/i) || [null])[0];
   if (!name) return null;
   const attrs = {};
-  const re = /([a-z][a-z0-9-]*)=(?:"([^"]*)"|'([^']*)'|(\S+))/gi;
+  const rest = line.slice(name.length);
+  const re = /([a-z][a-z0-9-]*)=(?:"([^"]*)"|'([^']*)'|(\S+))|(?<=\s)([a-z][a-z0-9-]*)(?=\s|$)/gi;
   let m;
-  while ((m = re.exec(line))) attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
+  while ((m = re.exec(rest))) {
+    if (m[1]) attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
+    else if (m[5]) attrs[m[5].toLowerCase()] = "";
+  }
   return { name: name.toLowerCase(), attrs, children: [] };
 };
 

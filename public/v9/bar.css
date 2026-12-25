@@ -407,3 +407,131 @@ body.has-bar[data-bar-edge="left"] { padding-inline-start: calc(var(--bar-w, 68p
 body.has-bar[data-bar-edge="right"] { padding-inline-end: calc(var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); }
 body.has-bar.bar-side-open[data-bar-edge="left"] { padding-inline-start: calc(var(--sidebar-w) + var(--bar-w, 68px) + 24px); }
 body.has-bar.bar-side-open[data-bar-edge="left"] .bar[data-edge="left"] { left: calc(var(--sidebar-w) + 12px); }
+
+/* ── Bottom-centric first + curved palette-matched rainbow progress ──── */
+.bar { overflow: hidden; }
+.bar-rainbow {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 4px;
+  background: var(--hairline);
+  pointer-events: none;
+  z-index: 2;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  overflow: hidden;
+}
+.bar-rainbow i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 0 var(--pill) var(--pill) 0;
+  background: linear-gradient(90deg, var(--rust), var(--sun), var(--mint), var(--sky), var(--rust));
+  background-size: 200% 100%;
+  transition: width 0.22s var(--ease);
+  animation: bar-rainbow-flow 8s linear infinite;
+}
+.bar-progress i {
+  background: linear-gradient(90deg, var(--rust), var(--sun), var(--mint), var(--sky), var(--rust));
+  background-size: 200% 100%;
+  animation: bar-rainbow-flow 8s linear infinite;
+}
+@keyframes bar-rainbow-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.bar.is-expanded .bar-rainbow { opacity: 0.45; }
+.bar[data-edge="left"] .bar-rainbow,
+.bar[data-edge="right"] .bar-rainbow { display: none; }
+
+/* Mobile morph panel: thumb-reachable tabs & close button at the BOTTOM */
+.bar-morph .bar-panel {
+  flex-direction: column-reverse;
+}
+.bar-morph .bar-panel-head {
+  border-bottom: 0;
+  border-top: var(--line) solid var(--hairline);
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-rainbow i, .bar-progress i { animation: none !important; transition: none !important; }
+}
+html[data-motion="off"] .bar-rainbow i,
+html[data-motion="off"] .bar-progress i { animation: none !important; transition: none !important; }
+
+/* ── Stable bar, round icon holding shapes, animated sliding highlight ── */
+.bar-links { position: relative; gap: 4px; }
+.bar-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--pill);
+  background: var(--ink);
+  box-shadow: var(--shadow-xs);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 0.36s var(--bar-spring, var(--spring)), width 0.32s var(--bar-spring, var(--spring)), height 0.32s var(--bar-spring, var(--spring)), opacity 0.18s var(--ease);
+}
+.bar-link {
+  position: relative;
+  z-index: 1;
+  gap: 6px;
+  animation: none !important;
+}
+.bar-link-short {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tint);
+  flex: none;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+.bar-link-short svg { width: 14px; height: 14px; }
+.bar-link[aria-current="page"] {
+  background: transparent;
+  color: var(--paper);
+  box-shadow: none;
+}
+.bar-link[aria-current="page"]:hover {
+  background: transparent;
+  color: var(--paper);
+}
+.bar-link[aria-current="page"] .bar-link-short {
+  background: color-mix(in oklab, var(--paper) 18%, transparent);
+  color: var(--paper);
+}
+.bar.is-icons .bar-link {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--tint);
+}
+.bar.is-icons .bar-link[aria-current="page"] { background: transparent; }
+.bar.is-icons .bar-link-short { width: 36px; height: 36px; background: transparent; }
+.bar.is-icons .bar-link-short svg { width: 17px; height: 17px; }
+.bar.is-icons .bar-indicator { border-radius: 50%; }
+.bar-btn { background: var(--tint); border-radius: 50%; }
+.bar-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+
+/* Keep settings airy — not every group wrapped in a heavy bounding box */
+.bar-set-group, .bar-set-foot {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 6px 4px;
+  box-shadow: none;
+}
+.bar-set-group:hover { box-shadow: none; border-color: transparent; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-indicator { transition: none !important; }
+}
+html[data-motion="off"] .bar-indicator { transition: none !important; }

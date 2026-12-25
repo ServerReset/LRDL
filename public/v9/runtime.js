@@ -888,12 +888,83 @@ function wireTransfers(root) {
 }
 
 function wireSliders(root) {
-  $$(".slider", root).forEach((inp) => {
+  $$("input[type='range'], .slider", root).forEach((inp) => {
     if (inp.__sl) return; inp.__sl = true;
     const box = inp.closest(".slider-field");
     const out = box?.querySelector("output");
-    const sync = () => { if (out) out.textContent = inp.value; };
-    inp.addEventListener("input", sync);
+    const min = Number(inp.min || 0);
+    const max = Number(inp.max || 100);
+    const step = Number(inp.step || 1) || 1;
+    let cancelSpring = null;
+    let dragging = false;
+    let lastVal = Number(inp.value);
+    const sync = () => {
+      if (out) out.textContent = inp.value;
+      const pct = max > min ? ((Number(inp.value) - min) / (max - min)) * 100 : 0;
+      inp.style.setProperty("--sl-pct", `${pct.toFixed(2)}%`);
+    };
+    const quantize = (v) => {
+      const clamped = Math.max(min, Math.min(max, v));
+      return Math.round((clamped - min) / step) * step + min;
+    };
+    inp.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastVal = Number(inp.value);
+      if (cancelSpring) { cancelSpring(); cancelSpring = null; }
+      const rect = inp.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const target = min + ratio * (max - min);
+      const from = Number(inp.value);
+      /* On tap (far jump), spring-bounce smoothly to the target */
+      if (Math.abs(target - from) > (max - min) * 0.06 && !reduced()) {
+        e.preventDefault();
+        try { inp.focus({ preventScroll: true }); } catch { /* ignore */ }
+        cancelSpring = spring({
+          from,
+          to: target,
+          stiffness: 260,
+          damping: 18,
+          onUpdate: (v) => {
+            const q = quantize(v);
+            if (String(q) !== inp.value) {
+              inp.value = String(q);
+              sync();
+              inp.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+          },
+          onComplete: () => {
+            inp.value = String(quantize(target));
+            sync();
+            inp.dispatchEvent(new Event("change", { bubbles: true }));
+            cancelSpring = null;
+          },
+        });
+      }
+      inp.classList.add("is-springing");
+    });
+    inp.addEventListener("pointerup", () => {
+      if (!dragging) return;
+      dragging = false;
+      const cur = Number(inp.value);
+      if (!reduced() && Math.abs(cur - lastVal) > 0) {
+        inp.style.setProperty("--sl-kick", cur > lastVal ? "1" : "-1");
+        clearTimeout(inp.__slTimer);
+        inp.__slTimer = setTimeout(() => { inp.classList.remove("is-springing"); inp.style.removeProperty("--sl-kick"); }, 280);
+      } else {
+        inp.classList.remove("is-springing");
+      }
+    });
+    inp.addEventListener("pointercancel", () => { dragging = false; inp.classList.remove("is-springing"); });
+    inp.addEventListener("input", () => {
+      if (dragging && !reduced()) {
+        const cur = Number(inp.value);
+        const delta = cur - lastVal;
+        if (Math.abs(delta) > 0) inp.style.setProperty("--sl-vel", String(Math.max(-1, Math.min(1, delta / Math.max(1, (max - min) * 0.08)))));
+        lastVal = cur;
+      }
+      sync();
+    });
     sync();
   });
   $$("[data-range]", root).forEach((box) => {
@@ -1504,11 +1575,56 @@ addEventListener("pagehide", () => {
   $$("[data-model]").forEach((f) => f.__renderer?.dispose?.());
 });
 
+/* ── shared spring & motion engine ─────────────────────────────────── */
+function spring({ from = 0, to = 1, velocity = 0, stiffness = 240, damping = 22, mass = 1, precision = 0.002, onUpdate, onComplete } = {}) {
+  if (reduced() || typeof requestAnimationFrame !== "function") {
+    onUpdate?.(to);
+    onComplete?.();
+    return () => {};
+  }
+  let x = from;
+  let v = velocity;
+  let last = performance.now();
+  let raf = 0;
+  let stopped = false;
+  const tick = (now) => {
+    if (stopped) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    const force = -stiffness * (x - to);
+    const damper = -damping * v;
+    const acc = (force + damper) / mass;
+    v += acc * dt;
+    x += v * dt;
+    onUpdate?.(x);
+    if (Math.abs(x - to) <= precision && Math.abs(v) <= precision) {
+      onUpdate?.(to);
+      onComplete?.();
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => { stopped = true; cancelAnimationFrame(raf); };
+}
+
+const motion = {
+  spring,
+  ease: (el, keyframes, opts = {}) => {
+    if (!el || reduced() || typeof el.animate !== "function") return null;
+    return el.animate(keyframes, { duration: 360, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both", ...opts });
+  },
+  pulse: (el, scale = 1.06) => {
+    if (!el || reduced() || typeof el.animate !== "function") return null;
+    return el.animate([{ transform: "scale(1)" }, { transform: `scale(${scale})` }, { transform: "scale(1)" }], { duration: 280, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+  },
+};
+
 /* ── the public runtime ────────────────────────────────────────────── */
 const _wirers = [];
 const DS = {
   addWirer(fn) { if (typeof fn === "function") { _wirers.push(fn); } },
-  wire, toast, confetti, prefs, copy: copyText, reduced, trapFocus,
+  wire, toast, confetti, prefs, motion, copy: copyText, reduced, trapFocus,
   haptic(pattern = 8) {
     if (prefs.get("haptics") === "off") return;
     try { navigator.vibrate?.(pattern); } catch { /* ignore */ }
@@ -1532,4 +1648,4 @@ const DS = {
 
 prefs.apply();
 window.DS = DS;
-export { DS, wire, toast, confetti, prefs };
+export { DS, wire, toast, confetti, prefs, motion };

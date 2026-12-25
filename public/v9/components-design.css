@@ -209,3 +209,135 @@ main .panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-s); }
     gap: var(--s5);
   }
 }
+
+/* ── Global ban on horizontal scrolling (vertical scroll only) ──────── */
+html, body, main, main section, .wrap, .wrap-wide {
+  overflow-x: clip;
+  max-width: 100%;
+}
+.table-wrap,
+.block-tree,
+.diff-grid pre,
+.codeblock pre,
+.block-code,
+.block-log,
+.fv-code,
+.dv-json-pre,
+.dv-hex-scroll,
+.dv-sheet-scroll,
+.dv-arc-tree,
+.dv-arc-preview,
+.wb-code-pre,
+.wb-tabs,
+.mds-preview pre,
+.pdf-tabs {
+  overflow-x: hidden !important;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.table-wrap table { width: 100%; table-layout: fixed; }
+.table-wrap td, .table-wrap th { overflow-wrap: anywhere; word-break: break-word; }
+
+/* Convert horizontal carousels, shelves, kanbans, tabbars & scrollers into wrapping grids/flows */
+.car-track,
+.shelf,
+.scroller {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  overflow-x: visible !important;
+  scroll-snap-type: none;
+}
+.kanban {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)) !important;
+  overflow-x: visible !important;
+}
+.tabbar,
+.wb-tabs {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+}
+
+/* ── Spring slider visual feedback (shared motion engine) ───────────── */
+input[type="range"],
+.slider {
+  touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-thumb,
+.slider::-webkit-slider-thumb {
+  transition: transform 0.28s var(--bar-spring, var(--spring)), box-shadow 0.2s var(--ease);
+}
+input[type="range"].is-springing::-webkit-slider-thumb,
+.slider.is-springing::-webkit-slider-thumb {
+  transform: scale(1.18) translateX(calc(var(--sl-kick, var(--sl-vel, 0)) * 2px));
+}
+input[type="range"]::-moz-range-thumb,
+.slider::-moz-range-thumb {
+  transition: transform 0.28s var(--bar-spring, var(--spring)), box-shadow 0.2s var(--ease);
+}
+input[type="range"].is-springing::-moz-range-thumb,
+.slider.is-springing::-moz-range-thumb {
+  transform: scale(1.18) translateX(calc(var(--sl-kick, var(--sl-vel, 0)) * 2px));
+}
+
+/* ── Unified side-panel popups on large screens (>=1024px) ──────────── */
+@media (min-width: 1024px) {
+  dialog.drawer[open],
+  dialog.modal[open] {
+    inset-block: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    margin: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: min(var(--sidebar-w, 380px), 92vw);
+    border-radius: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    border-inline-start: var(--line-3, var(--line)) solid var(--ink);
+    box-shadow: var(--shadow-s);
+    transition: transform 0.38s var(--bar-spring, var(--spring));
+  }
+  dialog.drawer[open]::backdrop,
+  dialog.modal[open]::backdrop {
+    background: transparent;
+  }
+  body:has(dialog.drawer[open]),
+  body:has(dialog.modal[open]) {
+    padding-inline-end: min(var(--sidebar-w, 380px), 42vw);
+    transition: padding 0.38s var(--bar-spring, var(--spring));
+  }
+  body:has(dialog.drawer[open]) .bar[data-edge="bottom"],
+  body:has(dialog.drawer[open]) .bar[data-edge="top"],
+  body:has(dialog.modal[open]) .bar[data-edge="bottom"],
+  body:has(dialog.modal[open]) .bar[data-edge="top"] {
+    left: calc(50% - min(var(--sidebar-w, 380px), 42vw) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="range"]::-webkit-slider-thumb,
+  .slider::-webkit-slider-thumb,
+  input[type="range"]::-moz-range-thumb,
+  .slider::-moz-range-thumb,
+  dialog.drawer[open],
+  dialog.modal[open],
+  body:has(dialog.drawer[open]),
+  body:has(dialog.modal[open]) {
+    transition: none !important;
+  }
+}
+html[data-motion="off"] input[type="range"]::-webkit-slider-thumb,
+html[data-motion="off"] .slider::-webkit-slider-thumb,
+html[data-motion="off"] dialog.drawer[open],
+html[data-motion="off"] dialog.modal[open] {
+  transition: none !important;
+}
+
+/* Remove redundant top rule inside boxed section cards */
+main .section > .wrap > .section-head,
+main .section .section-head {
+  border-top: 0;
+  padding-top: 0;
+}
