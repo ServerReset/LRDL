@@ -858,3 +858,47 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 @media (prefers-reduced-motion: reduce) {
   .bar-grip, .bar-drop-zone { transition: none !important; }
 }
+
+/* ── Single expanding Index button (+N) & bottom-anchored panel controls ── */
+.bar-contents-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), padding 0.25s var(--bar-spring, var(--spring)), transform 0.3s var(--spring);
+}
+.bar-contents-btn.has-count {
+  width: auto;
+  min-width: 36px;
+  padding-inline: 11px;
+  border-radius: var(--pill);
+}
+.bar-contents-btn .bar-more-n {
+  font: 800 12px/1 var(--sans);
+  letter-spacing: -0.02em;
+}
+@media (min-width: 1440px) {
+  .bar-contents-btn.has-count { min-width: 40px; padding-inline: 12px; }
+}
+
+/* Move panel tab buttons & close button to the BOTTOM on BOTH mobile and desktop sidebar */
+.bar-panel {
+  flex-direction: column-reverse;
+}
+.bar-panel-head {
+  border-bottom: 0;
+  border-top: 1px solid var(--hairline);
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+/* Inside Contents pane: search & Top button at bottom above the tabs */
+.bar-pane[data-pane="contents"]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.bar-pane[data-pane="contents"] .bar-read { order: 1; }
+.bar-pane[data-pane="contents"] .bar-list { order: 2; flex: 1; }
+.bar-pane[data-pane="contents"] .bar-empty { order: 2; }
+.bar-pane[data-pane="contents"] .bar-search { order: 3; margin-top: 10px; margin-bottom: 6px; }
+.bar-pane[data-pane="contents"] .bar-foot { order: 4; }

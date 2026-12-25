@@ -152,8 +152,7 @@ class LrdlBar extends HTMLElement {
           <div class="bar-links"></div>
           <div class="bar-subs" role="group" aria-label="In this section" hidden></div>
           <div class="bar-tools">
-            <button class="bar-btn bar-more" type="button" data-bar-more hidden aria-expanded="false" aria-controls="${pid}" aria-label="More sections" title="More sections">${ICONS.more}<span class="bar-more-n"></span></button>
-            <button class="bar-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${pid}" aria-label="Table of contents" title="Table of contents">${ICONS.list}</button>
+            <button class="bar-btn bar-contents-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${pid}" aria-label="Table of contents" title="Table of contents">${ICONS.list}<span class="bar-more-n" data-bar-more-n></span></button>
             <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${pid}" aria-label="Settings and accessibility" title="Settings and accessibility">${ICONS.gear}</button>
           </div>
         </nav>
@@ -171,7 +170,6 @@ class LrdlBar extends HTMLElement {
     this._morph = this.querySelector(".bar-morph");
     this._side = this.querySelector(".bar-sidebar");
     this._rainbow = this.querySelector("[data-bar-rainbow]");
-    this._moreBtn = this.querySelector("[data-bar-more]");
     this._linksBox = this.querySelector(".bar-links");
     this._subsBox = this.querySelector(".bar-subs");
     this._grip = this.querySelector("[data-bar-grip]");
@@ -180,6 +178,7 @@ class LrdlBar extends HTMLElement {
     this._scrim = this.querySelector("[data-bar-scrim]");
     this._panel = this.querySelector(".bar-panel");
     this._contentsBtn = this.querySelector("[data-bar-contents]");
+    this._moreCount = this._contentsBtn?.querySelector("[data-bar-more-n]");
     this._settingsBtn = this.querySelector("[data-bar-settings]");
 
     this._contentsBtn.addEventListener("click", () => this._toggle("contents"));
@@ -235,7 +234,6 @@ class LrdlBar extends HTMLElement {
       DS.haptic?.(8);
       if (!this._wide()) this.close(false);
     });
-    this.querySelector("[data-bar-more]")?.addEventListener("click", (e) => { this._opener = e.currentTarget; this._toggle("contents"); });
     this._panel.querySelector("[data-bar-top]").addEventListener("click", () => {
       scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
       if (!this._wide()) this.close(false);
@@ -339,7 +337,6 @@ class LrdlBar extends HTMLElement {
       DS.haptic?.(8);
       if (!this._wide()) this.close(false);
     });
-    this.querySelector("[data-bar-more]")?.addEventListener("click", (e) => { this._opener = e.currentTarget; this._toggle("contents"); });
     this._panel.querySelector("[data-bar-top]").addEventListener("click", () => {
       scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
       if (!this._wide()) this.close(false);
@@ -711,18 +708,24 @@ class LrdlBar extends HTMLElement {
     const strip = this._strip;
     const edge = bar.dataset.edge || "bottom";
     const links = this._barLinks || [];
-    const more = this._moreBtn;
+    const setMore = (n) => {
+      if (this._moreCount) this._moreCount.textContent = n > 0 ? `+${n}` : "";
+      if (this._contentsBtn) {
+        this._contentsBtn.classList.toggle("has-count", n > 0);
+        this._contentsBtn.setAttribute("aria-label", n > 0 ? `Table of contents (${n} more sections)` : "Table of contents");
+      }
+    };
     if (edge === "left" || edge === "right") {
       bar.classList.remove("is-mid", "is-compact", "is-icons", "is-nosubs");
       links.forEach((l) => { l.hidden = false; });
-      if (more) more.hidden = true;
+      setMore(0);
       this._moveIndicator();
       this._measure();
       return;
     }
     bar.classList.remove("is-mid", "is-compact", "is-icons", "is-nosubs");
     links.forEach((l) => { l.hidden = false; });
-    if (more) more.hidden = true;
+    setMore(0);
 
     const rootCS = getComputedStyle(document.documentElement);
     const sideL = this._wide() ? (parseFloat(rootCS.getPropertyValue("--side-l")) || 0) : 0;
@@ -737,10 +740,9 @@ class LrdlBar extends HTMLElement {
     if (!fits()) bar.classList.add("is-nosubs");
     /* 2. If still tight, drop section words -> icons only */
     if (!fits()) bar.classList.add("is-icons");
-    /* 3. Drop lowest-ranked non-active headings one by one, showing +more */
+    /* 3. Drop lowest-ranked non-active headings one by one, expanding the single Index button with +N */
     let hiddenCount = 0;
     if (!fits() && links.length > 0) {
-      if (more) more.hidden = false;
       const byDropOrder = [...links]
         .filter((l) => Number(l.dataset.i) !== (this._active || 0))
         .sort((a, b) => (Number(a.dataset.score) - Number(b.dataset.score)) || (Number(b.dataset.i) - Number(a.dataset.i)));
@@ -748,20 +750,16 @@ class LrdlBar extends HTMLElement {
         if (fits()) break;
         l.hidden = true;
         hiddenCount++;
-      }
-      if (more) {
-        const n = more.querySelector(".bar-more-n");
-        if (n) n.textContent = hiddenCount ? `+${hiddenCount}` : "";
-        more.hidden = hiddenCount === 0;
+        setMore(hiddenCount);
       }
     }
-    /* 4. Minimal bar: brand + index + settings */
+    /* 4. Minimal bar: brand + expanded Index (+all sections) + settings */
     if (!fits()) {
       bar.classList.add("is-compact");
-      if (more) more.hidden = true;
+      setMore(links.length);
     }
     /* 5. Very small displays: drop service name, keep icon only */
-    if (!fits() || (innerWidth <= 360 && bar.classList.contains("is-compact"))) {
+    if (!fits() || innerWidth <= 360) {
       bar.classList.add("is-mid");
     }
     this._moveIndicator(true);

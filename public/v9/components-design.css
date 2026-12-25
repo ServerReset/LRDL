@@ -142,18 +142,17 @@ html[data-motion="off"] .qz-opt { transition: none !important; }
   .mx-cell, .stk-wrap, .blt, .lb-row, .chk-box, .rxn-btn, .wz-step, .wn-item, .cns-bar, .hc-card, .qz-box, .diff-box { border: 2px solid CanvasText; }
 }
 
-/* ── Standard section card with divider & shared shadow ─────────────── */
-:root { --card-shadow: var(--shadow-s, 0 8px 24px -6px rgb(from var(--shadow-color, #000) r g b / 0.18)); }
+/* ── Standard section dividers (no outer box around entire section) ─── */
 main .section {
-  background: var(--white);
-  border: var(--line) solid var(--ink);
-  border-radius: var(--r4, 18px);
-  box-shadow: var(--card-shadow);
-  padding: clamp(24px, 4vw, 44px);
-  margin: var(--s6) auto;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--hairline-strong);
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(32px, 5vw, 56px) 0 0;
+  margin: clamp(36px, 5vw, 64px) auto 0;
   width: min(100% - 2 * var(--s4), var(--max-w, 1120px));
   scroll-margin-top: calc(var(--bar-h, 64px) + var(--s5));
-  transition: box-shadow 0.25s var(--ease), transform 0.3s var(--spring);
 }
 main .section > .wrap { padding: 0; max-width: none; }
 main .section > .wrap > .h2,
@@ -162,14 +161,14 @@ main .section > .h2 {
   align-items: center;
   gap: var(--s4);
   margin: 0 0 var(--s5);
-  padding-bottom: var(--s4);
-  border-bottom: var(--line) solid var(--hairline-strong);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--hairline);
 }
 main .section > .wrap > .h2::after,
 main .section > .h2::after {
   content: "";
   flex: 1;
-  height: var(--line);
+  height: 1px;
   background: var(--hairline);
 }
 main .section h3[id], main .section h4[id] {
@@ -200,7 +199,7 @@ main .panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-s); }
 @media (min-width: 1400px) {
   main .section {
     width: min(100% - 2 * var(--s6), 1320px);
-    padding: clamp(28px, 3vw, 48px);
+    padding: clamp(40px, 4vw, 64px) 0 0;
   }
   main .bento {
     grid-template-columns: repeat(4, minmax(0, 1fr));
