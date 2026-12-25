@@ -128,6 +128,10 @@ class LrdlBar extends HTMLElement {
     addEventListener("scroll", this._onScroll, { passive: true });
     this._onMq = () => this._remount();
     this._mq.addEventListener?.("change", this._onMq);
+    if (typeof ResizeObserver === "function") {
+      this._ro = new ResizeObserver(() => this._onResize());
+      this._ro.observe(document.documentElement);
+    }
     const main = document.querySelector("main") || document.body;
     this._obs = new MutationObserver((muts) => {
       if (muts.every((m) => this.contains(m.target))) return;
@@ -155,6 +159,7 @@ class LrdlBar extends HTMLElement {
     cancelAnimationFrame(this._vvRaf);
     window.visualViewport?.removeEventListener("resize", this._onVV);
     window.visualViewport?.removeEventListener("scroll", this._onVV);
+    this._ro?.disconnect();
     removeEventListener("resize", this._onResize);
     removeEventListener("scroll", this._onScroll);
     this._mq?.removeEventListener?.("change", this._onMq);
@@ -793,7 +798,7 @@ class LrdlBar extends HTMLElement {
       const barCS = getComputedStyle(bar);
       const borderY = (parseFloat(barCS.borderTopWidth) || 0) + (parseFloat(barCS.borderBottomWidth) || 0);
       const padY = (parseFloat(barCS.paddingTop) || 0) + (parseFloat(barCS.paddingBottom) || 0);
-      const maxH = Math.max(180, innerHeight - 32 - borderY - padY);
+      const maxH = Math.max(180, (window.visualViewport?.height || innerHeight) - 32 - borderY - padY);
       const fitsV = () => strip.scrollHeight <= maxH;
       let hiddenV = 0;
       if (!fitsV() && links.length > 0) {
@@ -825,7 +830,8 @@ class LrdlBar extends HTMLElement {
     const barCS = getComputedStyle(bar);
     const borderX = (parseFloat(barCS.borderLeftWidth) || 0) + (parseFloat(barCS.borderRightWidth) || 0);
     const padX = (parseFloat(barCS.paddingLeft) || 0) + (parseFloat(barCS.paddingRight) || 0);
-    const max = Math.max(120, innerWidth - 20 - sideL - sideR - borderX - padX - 8);
+    const usableW = document.documentElement.clientWidth || innerWidth;
+    const max = Math.max(120, usableW - 20 - sideL - sideR - borderX - padX - 8);
     /* Compare required strip width against target available width (not stale transitioning clientWidth) */
     const fits = () => strip.scrollWidth <= max;
 
