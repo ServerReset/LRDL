@@ -5,8 +5,7 @@
 import { esc, pairs, list, clsx, num, pct, safeHref } from "./helpers.js";
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
-
-const splitItems = (v) => { const str = String(v ?? "").trim(); if (!str) return []; return (str.includes(";") ? str.split(";") : str.split(",")).map((x) => x.trim()).filter(Boolean); };
+import { splitItems } from "./kit.js";
 
 const pack = {
   /* 2x2 or labeled matrix grid: items="Label|Detail,..." */

@@ -5,6 +5,7 @@
 import { register, blocks } from "./blocks.js";
 import { DS } from "./runtime.js";
 import { esc, clsx, num, list, safeHref } from "./helpers.js";
+import { splitItems } from "./kit.js";
 
 /* ── shared constants ──────────────────────────────────────────────── */
 const PALETTES = [
@@ -998,7 +999,7 @@ function collectCommands(customItemsRaw) {
   const cmds = [];
 
   /* 1. Custom author items="Label|Action;..." */
-  String(customItemsRaw || "").split(/[;,]/).map((s) => s.trim()).filter(Boolean).forEach((entry, i) => {
+  splitItems(customItemsRaw).forEach((entry, i) => {
     const [label, action = ""] = entry.split("|").map((s) => s.trim());
     if (!label) return;
     cmds.push({

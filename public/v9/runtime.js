@@ -1,6 +1,8 @@
 /* LRDL v9 - runtime. One delegated wiring pass; every interactive component
    is inert markup until wire() runs, and wire() is idempotent. */
 
+import * as kit from "./kit.js";
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -242,6 +244,26 @@ function wire(root = document) {
       if (t.closest?.(".switch")) motion.pulse(t.closest(".switch").querySelector(".track") || t, 1.05);
       else if (t.closest?.(".segmented")) motion.pulse(t.closest("label")?.querySelector("span") || t, 1.04);
     });
+  }
+  if (!root.__lrdlHaptics) {
+    root.__lrdlHaptics = true;
+    root.addEventListener("click", (e) => {
+      const explicit = e.target.closest?.("[data-haptic]");
+      if (explicit) {
+        const kind = explicit.dataset.haptic;
+        if (kind !== "off") kit.haptic(kind || "tap");
+        return;
+      }
+      if (e.target.closest?.("button, [role='tab'], summary, .chip, .bar-link, [data-dlg-open], [data-lb-open]")) {
+        kit.haptic("tap");
+      }
+    }, { passive: true });
+    root.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.closest?.("[data-haptic='off']")) return;
+      if (t.matches?.("input[type='checkbox'], input[type='radio']")) kit.haptic("toggle");
+      else if (t.matches?.("select")) kit.haptic("select");
+    }, { passive: true });
   }
   _wirers.forEach((fn) => { try { fn(root, DS); } catch (e) { console.error(e); } });
 
@@ -1721,6 +1743,8 @@ const motion = {
 };
 
 /* ── the public runtime ────────────────────────────────────────────── */
+kit.setHapticsCheck(() => prefs.get("haptics") !== "off");
+
 const _wirers = [];
 const DS = {
   addWirer(fn) { if (typeof fn === "function") { _wirers.push(fn); } },
@@ -1729,11 +1753,7 @@ const DS = {
     if (bar && typeof bar.showNotice === "function") return bar.showNotice(opts);
     return null;
   },
-  wire, toast, confetti, prefs, motion, copy: copyText, reduced, trapFocus,
-  haptic(pattern = 8) {
-    if (prefs.get("haptics") === "off") return;
-    try { navigator.vibrate?.(pattern); } catch { /* ignore */ }
-  },
+  wire, toast, confetti, prefs, motion, kit, haptics: kit.haptics, haptic: kit.haptic, copy: copyText, reduced, trapFocus,
   motionOff: reduced,
   announce(msg) {
     let live = $("#v9-live");

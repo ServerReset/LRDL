@@ -51,8 +51,22 @@ const GLYPHS = [
   [/faq|help|question|support/i, svg("M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z")],
   [/contact|mail|message|news/i, svg("M3 6h18v12H3zM3 7l9 6 9-6")],
   [/data|chart|\bstat|number|metric/i, svg("M6 20v-7M12 20V5M18 20v-10M3 20h18")],
-  [/code|\bdev\b|\bapi\b|build/i, svg("m8 7-5 5 5 5M16 7l5 5-5 5")],
+  [/code|\bdev\b|\bapi\b|build|script/i, svg("m8 7-5 5 5 5M16 7l5 5-5 5")],
   [/team|people|author|\bwho\b/i, svg("M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-3A3.5 3.5 0 0 0 6 18.5V20M11 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z")],
+  [/form|input|field|button|control|select/i, svg("M4 7h16M4 12h10M4 17h6M16 15l2 2 4-4")],
+  [/card|box|surface|panel|modal|dialog|popup|overlay/i, svg("M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3 10h18")],
+  [/\bbar\b|nav|menu|\btab|dock|rail/i, svg("M3 16h18v4H3zM6 12h12M8 8h8")],
+  [/list|table|grid|feed|row|log|history/i, svg("M4 6h16M4 10h16M4 14h16M4 18h16M9 6v12")],
+  [/toast|alert|notice|warn|notif|banner|cookie/i, svg("M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6ZM10 19a2 2 0 0 0 4 0")],
+  [/feedback|review|rat(e|ing)|star|like|score/i, svg("m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z")],
+  [/calendar|event|schedule|time|date|clock|roadmap/i, svg("M4 6h16v14H4zM8 3v4M16 3v4M4 10h16")],
+  [/file|upload|download|archive|zip|export|import|save/i, svg("M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2")],
+  [/search|find|filter|explore|lookup/i, svg("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4 4")],
+  [/security|auth|login|lock|privacy|safe|trust/i, svg("M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3")],
+  [/shortcut|key|command|cmd|palette/i, svg("M5 8h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Zm2 4h.01M11 12h.01M15 12h.01M8 15h8")],
+  [/badge|chip|tag|pill|token/i, svg("M12 3H5a2 2 0 0 0-2 2v7l9 9 9-9-9-9ZM7.5 7.5h.01")],
+  [/\bicon|glyph|avatar|emoji|stamp/i, svg("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-3 7h.01M15 10h.01M8.5 14.5a4 4 0 0 0 7 0")],
+  [/hero|header|footer|top|end|sample|demo|example|showcase/i, svg("M4 5h16v5H4zM4 13h7v6H4zM13 13h7v6h-7z")],
 ];
 const FALLBACK_GLYPH = svg("M12 4l8 8-8 8-8-8Z");
 const glyphFor = (label) => { for (const [re, g] of GLYPHS) if (re.test(label)) return g; return FALLBACK_GLYPH; };
@@ -647,7 +661,28 @@ class LrdlBar extends HTMLElement {
       bar.classList.remove("is-mid", "is-compact", "is-icons", "is-nosubs");
       links.forEach((l) => { l.hidden = false; });
       setMore(0);
-      this._moveIndicator();
+      const barCS = getComputedStyle(bar);
+      const borderY = (parseFloat(barCS.borderTopWidth) || 0) + (parseFloat(barCS.borderBottomWidth) || 0);
+      const padY = (parseFloat(barCS.paddingTop) || 0) + (parseFloat(barCS.paddingBottom) || 0);
+      const maxH = Math.max(180, innerHeight - 32 - borderY - padY);
+      const fitsV = () => strip.scrollHeight <= maxH;
+      let hiddenV = 0;
+      if (!fitsV() && links.length > 0) {
+        const byDropOrder = [...links]
+          .filter((l) => Number(l.dataset.i) !== (this._active || 0))
+          .sort((a, b) => (Number(a.dataset.score) - Number(b.dataset.score)) || (Number(b.dataset.i) - Number(a.dataset.i)));
+        for (const l of byDropOrder) {
+          if (fitsV()) break;
+          l.hidden = true;
+          hiddenV++;
+          setMore(hiddenV);
+        }
+      }
+      if (!fitsV()) {
+        bar.classList.add("is-compact");
+        setMore(links.length);
+      }
+      this._moveIndicator(true);
       this._measure();
       return;
     }
@@ -660,7 +695,8 @@ class LrdlBar extends HTMLElement {
     const sideR = this._wide() ? (parseFloat(bodyCS.getPropertyValue("--side-r")) || 0) : 0;
     const barCS = getComputedStyle(bar);
     const borderX = (parseFloat(barCS.borderLeftWidth) || 0) + (parseFloat(barCS.borderRightWidth) || 0);
-    const max = Math.max(120, innerWidth - 20 - sideL - sideR - borderX);
+    const padX = (parseFloat(barCS.paddingLeft) || 0) + (parseFloat(barCS.paddingRight) || 0);
+    const max = Math.max(120, innerWidth - 20 - sideL - sideR - borderX - padX - 8);
     /* Compare required strip width against target available width (not stale transitioning clientWidth) */
     const fits = () => strip.scrollWidth <= max;
 
