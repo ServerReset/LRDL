@@ -1081,32 +1081,33 @@ function mountViewer(fig) {
 
     /* Toolbar button delegation with exact semantic haptics */
     fig.addEventListener("click", (e) => {
-      if (e.target.closest("[data-m3d-reset]")) {
+      const resetBtn = e.target.closest("[data-m3d-reset]");
+      if (resetBtn) {
         setCameraPreset("iso");
-        DS.haptic?.("snap");
+        DS.haptic?.("snap", resetBtn);
         return;
       }
       const camBtn = e.target.closest("[data-m3d-cam]");
       if (camBtn) {
         setCameraPreset(camBtn.dataset.m3dCam);
-        DS.haptic?.("select");
+        DS.haptic?.("select", camBtn);
         return;
       }
       const shadeBtn = e.target.closest("[data-m3d-shade]");
       if (shadeBtn) {
         applyShading(shadeBtn.dataset.m3dShade);
-        DS.haptic?.("select");
+        DS.haptic?.("select", shadeBtn);
         return;
       }
       const lightBtn = e.target.closest("[data-m3d-light]");
       if (lightBtn) {
         applyLighting(lightBtn.dataset.m3dLight);
-        DS.haptic?.("select");
+        DS.haptic?.("select", lightBtn);
         return;
       }
       const toggleBtn = e.target.closest("[data-m3d-toggle]");
       if (toggleBtn) {
-        DS.haptic?.("toggle");
+        DS.haptic?.("toggle", toggleBtn);
         const which = toggleBtn.dataset.m3dToggle;
         if (which === "spin") {
           autoSpin = !autoSpin;

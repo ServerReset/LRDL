@@ -309,7 +309,7 @@ function wire(root = document) {
     }, { passive: true });
 
     root.addEventListener("drop", (e) => {
-      const t = e.target?.closest?.("[data-draglist], [data-wb-drop], [data-model3d], [data-pdf-stage]");
+      const t = e.target?.closest?.("[data-draglist], [data-wb-drop], [data-model3d], [data-pdf-stage], [data-dv-sheet], [data-dv-json], [data-dv-hex], [data-dv-arc], [data-gm-stage], [data-fs-stage]");
       if (t && !isOff(t)) kit.haptic("select", t);
     }, { passive: true });
 

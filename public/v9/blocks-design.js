@@ -152,14 +152,21 @@ DS.addWirer((root) => {
     if (box.__chk) return;
     box.__chk = true;
     const meta = box.querySelector("[data-chk-meta]");
-    const sync = () => {
+    let wasComplete = false;
+    const sync = (isEvent) => {
       const inputs = [...box.querySelectorAll("input[type='checkbox']")];
       const done = inputs.filter((i) => i.checked).length;
       inputs.forEach((i) => i.closest(".chk-item")?.classList.toggle("is-done", i.checked));
       if (meta) meta.textContent = `${done}/${inputs.length} done`;
+      const complete = inputs.length > 0 && done === inputs.length;
+      if (isEvent && complete && !wasComplete) {
+        DS.motion?.pulse?.(box, 1.03);
+        DS.haptic?.("success", box);
+      }
+      wasComplete = complete;
     };
-    box.addEventListener("change", sync);
-    sync();
+    box.addEventListener("change", () => sync(true));
+    sync(false);
   });
 
   /* Reactions toggle */
@@ -174,6 +181,7 @@ DS.addWirer((root) => {
       const base = Number(btn.dataset.rxnCount || 0);
       const n = btn.querySelector(".rxn-n");
       if (n) n.textContent = String(base + (on ? 0 : 1));
+      DS.motion?.pulse?.(btn, 1.08);
     });
   });
 
@@ -202,6 +210,7 @@ DS.addWirer((root) => {
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("[data-cns]");
       if (!b) return;
+      DS.haptic?.(b.dataset.cns === "accept" ? "success" : "tap", b);
       bar.hidden = true;
     });
   });
@@ -219,9 +228,13 @@ DS.addWirer((root) => {
       box.querySelectorAll(".qz-opt").forEach((x) => x.classList.remove("is-right", "is-wrong"));
       if (pick === ans) {
         btn.classList.add("is-right");
+        DS.motion?.pulse?.(btn, 1.06);
+        DS.haptic?.("success", btn);
         if (msg) msg.textContent = "Correct!";
       } else {
         btn.classList.add("is-wrong");
+        DS.motion?.shake?.(btn);
+        DS.haptic?.("warn", btn);
         if (msg) msg.textContent = "Not quite — try again.";
       }
     });

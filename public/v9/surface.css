@@ -28,7 +28,21 @@
 }
 
 /* Universal baseline: apply standard box & shadow tokens to every core surface */
-:is(.panel, .card, .sticker, .callout, .play-card, .stat, .table-wrap, .alert, .hub, .block-code, .block-terminal, .block-json, .block-diff) {
+:is(
+  .panel, .card, .sticker, .callout, .play-card, .stat, .statband, .table-wrap,
+  .alert, .hub, .hub-bar, .block-code, .block-terminal, .block-json, .block-diff,
+  .toc, .calendar, .poll, .file-viewer, .post-card, .post, .pricing, .testimonial,
+  .newsletter, .feature, .flip-face, .tilt,
+  .codeblock, .compare, .kb-col, .kb-card, .rs-pane, .integration, .editor,
+  .signin, .photo, .gitem, .player, .map, .ticket, .invoice, .transfer-list,
+  .font-specimen, .token-table, .receipt, .motion-box, .card-link, .cta-band,
+  .price-card, .spoiler, .sidenav,
+  .ms-card, .um-plain-fig, .m3d, .pdf-studio, .sld-deck, .mds-studio,
+  .pdf-canvas-frame, .sld-slide, .dv-card, .dev-card, .gm-tooltip,
+  .wb-shell, .ps-shell, .ms-shell, .ps-card, .ms-lane, .wb-stage-wrap,
+  .mx-cell, .stk-wrap, .blt, .lb-row, .chk-box, .wn-item, .cns-bar,
+  .hc-card, .qz-box, .diff-box, .vdemo
+) {
   border-color: var(--box-border);
   box-shadow: var(--box-shadow);
 }
@@ -39,18 +53,20 @@ main .panel { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); 
 .panel.flat,
 main .panel.flat,
 main .panel.flat:hover { --box-shadow: none; --box-shadow-hover: none; --box-shadow-active: none; --box-lift: 0px; box-shadow: none; transform: none; }
-.card { --box-shadow: var(--shadow-s); --box-shadow-hover: var(--shadow); --box-shadow-active: var(--shadow-xs); --box-lift: var(--lift-card); }
+.card, .pricing, .newsletter, .signin, .callout, .cta-band, .play-card { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); }
 .sticker { --box-shadow: var(--shadow-l); --box-shadow-hover: var(--shadow-xl); --box-shadow-active: var(--shadow); }
-.callout { --box-shadow: var(--shadow); }
-.play-card { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); }
-.stat { --box-shadow: var(--shadow-s); }
-.table-wrap { --box-shadow: var(--shadow-s); }
+.stat, .statband, .table-wrap, .hub, .hub-bar, .toc, .calendar, .poll,
+.file-viewer, .post-card, .post, .testimonial, .feature, .flip-face, .tilt,
+.codeblock, .compare, .editor, .photo, .gitem, .player, .map, .ticket, .invoice,
+.price-card, .sidenav, .ms-card, .m3d, .pdf-studio, .sld-deck, .mds-studio,
+.pdf-canvas-frame, .sld-slide, .dv-card, .dev-card, .gm-tooltip,
+.wb-shell, .ps-shell, .ms-shell, .cns-bar,
+.block-code, .block-terminal, .block-json, .block-diff { --box-shadow: var(--shadow-s); }
+.kb-col, .kb-card, .rs-pane, .integration, .transfer-list, .font-specimen,
+.token-table, .receipt, .motion-box, .card-link, .spoiler, .um-plain-fig,
+.ps-card, .ms-lane, .wb-stage-wrap, .mx-cell, .stk-wrap, .blt, .lb-row,
+.chk-box, .wn-item, .hc-card, .qz-box, .diff-box, .vdemo { --box-shadow: var(--shadow-xs); }
 .alert { --box-shadow: none; }
-.hub { --box-shadow: var(--shadow-s); }
-.block-code,
-.block-terminal,
-.block-json,
-.block-diff { --box-shadow: var(--shadow-s); }
 
 /* Explicit elevation & surface variants for .lrdl-box / [data-box] / box= modifier */
 [data-box="none"] {

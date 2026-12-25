@@ -16,10 +16,10 @@
   gap: var(--s3);
   flex-wrap: wrap;
   padding: var(--s2) var(--s3);
-  border: var(--line) solid var(--ink);
-  border-radius: var(--r4);
-  background: var(--white);
-  box-shadow: var(--shadow-s);
+  border: var(--line) solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
 }
 
 .hub-tabs {
@@ -128,7 +128,6 @@
 .play-grid > .lrdl-mod > .play-card,
 .play-grid > .play-card {
   height: 100%;
-  box-shadow: var(--shadow-s);
 }
 
 .play-card[hidden],

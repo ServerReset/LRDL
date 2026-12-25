@@ -189,13 +189,7 @@ main .section h3[id], main .section h4[id] {
 html[data-motion="off"] main .section, html[data-motion="off"] .bar-link { transition: none !important; }
 
 /* ── Polished boxes, shadows & large-screen side-by-side layout ─────── */
-main .panel {
-  border: var(--line) solid var(--ink);
-  border-radius: var(--r3, 14px);
-  box-shadow: var(--shadow-xs);
-  transition: transform 0.25s var(--spring), box-shadow 0.2s var(--ease);
-}
-main .panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-s); }
+/* Panel chrome & shadow are controlled centrally by surface.css */
 
 @media (min-width: 1400px) {
   main .section {
@@ -792,7 +786,7 @@ html[data-motion="off"] .v9-hover-tip { transition: none !important; }
    Applies tactile press scale and smooth hover lift without layout/paint
    thrashing. Never animates [popover] opacity from 0 or box-shadow. */
 :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .bar-link, .vdemo-flag) {
-  transition: transform 0.2s var(--spring-snappy), background-color 0.16s ease, color 0.16s ease;
+  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 :where(button, [role="button"], [role="tab"], [role="menuitem"], .chip, .btn, summary, .vdemo-flag):not(:disabled):not([aria-disabled="true"]):active {
   transform: scale(0.955);

@@ -170,7 +170,7 @@ DS.addWirer((root) => {
       });
       panes.forEach((p) => { p.hidden = p.dataset.hubPane !== id; });
       if (countEl) countEl.textContent = `${idx + 1} / ${tabs.length}`;
-      DS.haptic?.("select", tabs[idx]);
+      if (focusTab) DS.haptic?.("select", tabs[idx]);
       requestAnimationFrame(() => dispatchEvent(new Event("resize")));
     };
     tabs.forEach((t, i) => {
@@ -198,6 +198,7 @@ DS.addWirer((root) => {
       fun: new Set(["scratch", "dice", "celebrate", "mood"]),
       utils: new Set(["stopwatch", "ratio", "passgen"]),
     };
+    let didInit = false;
     const apply = (cat, focusBtn = false) => {
       btns.forEach((b) => {
         const on = b.dataset.pf === cat;
@@ -210,16 +211,18 @@ DS.addWirer((root) => {
         const card = child.matches("[data-play]") ? child : child.querySelector("[data-play]");
         const kind = card?.dataset.play || "";
         const ok = cat === "all" || (CAT[cat]?.has(kind) ?? false);
+        const wasHidden = child.hidden;
         child.hidden = !ok;
-        if (ok) shown++;
+        if (ok) {
+          shown++;
+          if (didInit && wasHidden) DS.motion?.pop?.(child);
+        }
       });
       if (countEl) countEl.textContent = `${shown} tool${shown === 1 ? "" : "s"}`;
+      didInit = true;
     };
     btns.forEach((b, i) => {
-      b.addEventListener("click", () => {
-        apply(b.dataset.pf);
-        DS.haptic?.("select", b);
-      });
+      b.addEventListener("click", () => apply(b.dataset.pf));
       b.addEventListener("keydown", (e) => {
         if (e.key === "ArrowRight") { e.preventDefault(); apply(btns[(i + 1) % btns.length].dataset.pf, true); DS.haptic?.("select", btns[(i + 1) % btns.length]); }
         else if (e.key === "ArrowLeft") { e.preventDefault(); apply(btns[(i - 1 + btns.length) % btns.length].dataset.pf, true); DS.haptic?.("select", btns[(i - 1 + btns.length) % btns.length]); }

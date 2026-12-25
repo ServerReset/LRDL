@@ -41,14 +41,14 @@ const MOTION_CURVES = [
     id: "spring",
     label: "System Spring",
     token: "--spring",
-    bezier: [0.34, 1.56, 0.64, 1],
+    bezier: [0.34, 1.72, 0.52, 1],
     note: "Playful tactile overshoot",
   },
   {
     id: "bar-spring",
     label: "Bar Spring",
     token: "--bar-spring",
-    bezier: [0.28, 1.18, 0.36, 1],
+    bezier: [0.28, 1.12, 0.36, 1],
     note: "Floating dock settle & morph",
   },
 ];

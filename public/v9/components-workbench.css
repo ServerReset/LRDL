@@ -892,8 +892,8 @@
   background: var(--rust);
   box-shadow: var(--shadow-xs);
   transform: translate3d(0, -50%, 0);
-  transition-property: left, inset-inline-start, transform;
-  transition-duration: var(--ms-dur, 680ms);
+  transition-property: transform;
+  transition-duration: var(--ms-dur, var(--dur-xl));
   transition-timing-function: var(--ms-ease, var(--ease));
 }
 
