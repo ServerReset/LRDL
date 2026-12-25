@@ -603,15 +603,20 @@ display: flex;
 }
 .habit-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .habit-dot {
-  width: 28px;
-  height: 28px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: var(--line) solid var(--box-border);
   border-radius: 50%;
   background: var(--paper);
+  color: var(--ink);
+  font: 800 12.5px/1 var(--mono);
   cursor: pointer;
-  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease);
+  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.habit-dot[aria-pressed="true"] { background: var(--mint); }
+.habit-dot[aria-pressed="true"] { background: var(--mint); color: var(--on-bright); }
 .habit-dot:active { transform: scale(var(--press)); }
 .pal-grid { display: grid; gap: var(--dyn-computed-gap, var(--gap-tight)); grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); }
 .pal-btn {
