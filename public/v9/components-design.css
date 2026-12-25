@@ -624,25 +624,47 @@ dialog.lb-dialog .lb-bar {
   :dir(rtl) .v9-pop:not(.menu):popover-open {
     animation-name: popup-popover-side-rtl;
   }
-  /* Smooth exit slide when closing */
+  /* Smooth keyframe exit slide when closing (never snaps from animation-fill-mode: both) */
   dialog.v9-dialog.is-closing,
   dialog.modal.is-closing,
   dialog.lb-dialog.is-closing,
   dialog.drawer.is-closing,
   .cmdk-overlay.is-closing .cmdk-dialog {
-    animation: none !important;
-    transform: translateX(100%) !important;
-    opacity: 0 !important;
-    transition: transform 0.34s var(--ease-out-expo), opacity 0.24s var(--ease) !important;
+    animation: popup-slide-out-side 0.34s var(--ease-out-expo) forwards !important;
     pointer-events: none;
+  }
+  :dir(rtl) dialog.v9-dialog.is-closing,
+  :dir(rtl) dialog.modal.is-closing,
+  :dir(rtl) dialog.lb-dialog.is-closing,
+  :dir(rtl) dialog.drawer.is-closing,
+  :dir(rtl) .cmdk-overlay.is-closing .cmdk-dialog {
+    animation-name: popup-slide-out-side-rtl !important;
   }
   .drawer.is-closing,
   .v9-pop.is-closing {
-    animation: none !important;
-    transform: translateX(100%) !important;
-    transition: transform 0.34s var(--ease-out-expo) !important;
+    animation: popup-popover-out-side 0.34s var(--ease-out-expo) forwards !important;
     pointer-events: none;
   }
+  :dir(rtl) .drawer.is-closing,
+  :dir(rtl) .v9-pop.is-closing {
+    animation-name: popup-popover-out-side-rtl !important;
+  }
+}
+@keyframes popup-slide-out-side {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(100%); opacity: 0; }
+}
+@keyframes popup-slide-out-side-rtl {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(-100%); opacity: 0; }
+}
+@keyframes popup-popover-out-side {
+  from { transform: translateX(0); }
+  to   { transform: translateX(100%); }
+}
+@keyframes popup-popover-out-side-rtl {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
 }
 
 /* Savebar subtle entrance */
