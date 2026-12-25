@@ -1646,15 +1646,23 @@ function wireReadingTimes(root) {
 function wireScrollProgress(root) {
   $$("[data-scrollprogress]", root).forEach((el) => {
     if (el.__spg) return; el.__spg = true;
+    let raf = 0, lastPct = -1;
     const run = () => {
       if (document.body.classList.contains("has-bar")) return;
       const h = document.documentElement.scrollHeight - innerHeight;
       const p = h > 0 ? Math.min(100, Math.max(0, (scrollY / h) * 100)) : 0;
+      const rounded = Math.round(p);
+      if (rounded === lastPct) return;
+      lastPct = rounded;
       el.style.setProperty("--p", `${p.toFixed(1)}%`);
-      el.setAttribute("aria-valuenow", String(Math.round(p)));
+      el.setAttribute("aria-valuenow", String(rounded));
     };
-    addEventListener("scroll", run, { passive: true });
-    addEventListener("resize", run, { passive: true });
+    const sched = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; run(); });
+    };
+    addEventListener("scroll", sched, { passive: true });
+    addEventListener("resize", sched, { passive: true });
     run();
   });
 }
@@ -1688,13 +1696,19 @@ function wireParallax(root) {
   $$("[data-parallax]", root).forEach((box) => {
     if (box.__plx) return; box.__plx = true;
     const layers = $$("[data-speed]", box);
+    let raf = 0;
     const run = () => {
       if (reduced()) return;
       const r = box.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > innerHeight + 120) return;
       const off = (r.top + r.height / 2 - innerHeight / 2);
-      layers.forEach((l) => { l.style.transform = `translateY(${(off * Number(l.dataset.speed || 0.2)).toFixed(1)}px)`; });
+      layers.forEach((l) => { l.style.transform = `translate3d(0, ${(off * Number(l.dataset.speed || 0.2)).toFixed(1)}px, 0)`; });
     };
-    addEventListener("scroll", run, { passive: true });
+    const sched = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; run(); });
+    };
+    addEventListener("scroll", sched, { passive: true });
     run();
   });
 }
