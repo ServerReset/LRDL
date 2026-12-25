@@ -1770,8 +1770,19 @@ function wireCompares(root) {
     if (box.__cmp) return; box.__cmp = true;
     const input = $(".cmp-range", box);
     if (!input) return;
-    const run = () => box.style.setProperty("--cut", `${input.value}%`);
+    const run = () => {
+      const v = Math.max(0, Math.min(100, Number(input.value) || 0));
+      box.style.setProperty("--cut", `${v}%`);
+      input.setAttribute("aria-valuenow", String(Math.round(v)));
+      input.setAttribute("aria-valuetext", `${Math.round(v)}%`);
+    };
     input.addEventListener("input", run);
+    box.addEventListener("dblclick", () => { input.value = "50"; run(); kit.haptic("snap", input); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); input.value = "50"; run(); kit.haptic("snap", input); }
+      else if (e.key === "Home") { e.preventDefault(); input.value = "0"; run(); kit.haptic("tick", input); }
+      else if (e.key === "End") { e.preventDefault(); input.value = "100"; run(); kit.haptic("tick", input); }
+    });
     run();
   });
 }
@@ -1796,8 +1807,22 @@ function wireColorpicks(root) {
     const swatch = $(".cp-swatch", box);
     const text = $(".cp-text", box);
     if (!swatch || !text) return;
+    const normHex = (raw) => {
+      const v = String(raw || "").trim();
+      if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
+      if (/^#[0-9a-f]{3}$/i.test(v)) return `#${v[1]}${v[1]}${v[2]}${v[2]}${v[3]}${v[3]}`.toLowerCase();
+      return null;
+    };
     swatch.addEventListener("input", () => { text.value = swatch.value; });
-    text.addEventListener("change", () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) swatch.value = text.value; });
+    text.addEventListener("input", () => {
+      const hex = normHex(text.value);
+      if (hex) swatch.value = hex;
+    });
+    text.addEventListener("change", () => {
+      const hex = normHex(text.value);
+      if (hex) { swatch.value = hex; text.value = hex; }
+      else { motion.shake(text); kit.haptic("warn", text); }
+    });
   });
 }
 
