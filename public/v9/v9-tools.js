@@ -181,6 +181,7 @@ const TOOLS = {
             } catch {
               DS.motion?.shake?.(host);
               DS.haptic?.("error", host);
+              DS.toast?.({ text: `Could not parse ${f.name}`, tone: "bad", ms: 2000 });
             }
           });
         },
@@ -198,15 +199,17 @@ const TOOLS = {
       const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
       const stop = () => { if (timer) { clearInterval(timer); timer = null; } if (go) go.textContent = "Start"; };
       go?.addEventListener("click", () => {
-        if (timer) return stop();
+        if (timer) { stop(); DS.haptic?.("select", go); return; }
+        if (rem === 0) { rem = 25 * 60; if (disp) disp.textContent = fmt(rem); }
         go.textContent = "Pause";
+        DS.haptic?.("select", go);
         timer = setInterval(() => {
           rem = Math.max(0, rem - 1);
           if (disp) disp.textContent = fmt(rem);
           if (rem === 0) { stop(); celebrate(host); }
         }, 1000);
       });
-      host.querySelector("[data-pomo-reset]")?.addEventListener("click", () => { stop(); rem = 25 * 60; if (disp) disp.textContent = fmt(rem); DS.motion?.shake?.(disp); });
+      host.querySelector("[data-pomo-reset]")?.addEventListener("click", () => { stop(); rem = 25 * 60; if (disp) disp.textContent = fmt(rem); DS.motion?.shake?.(disp); DS.haptic?.("tick", disp); });
       addEventListener("pagehide", stop, { once: true });
     },
   },
