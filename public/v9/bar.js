@@ -1629,12 +1629,14 @@ class LrdlBar extends HTMLElement {
       this._side.hidden = true;
       document.body.classList.remove("bar-side-open");
       delete document.body.dataset.barSide;
+      bar.classList.add("is-morphing");
       bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
       bar.style.cssText = "";
       this._morph.hidden = true;
       this._fit();
       void bar.offsetWidth;
       const targetBar = bar.getBoundingClientRect();
+      bar.classList.remove("is-morphing");
 
       const doneWide = () => {
         if (token !== this._token) return;
@@ -1717,7 +1719,7 @@ class LrdlBar extends HTMLElement {
       bar.style.cssText = `left:${first.left}px;top:${first.top}px;right:auto;bottom:auto;width:${first.width}px;height:${first.height}px;border-radius:var(--r5);transform:translate3d(0,0,0);overflow:hidden;transition:none`;
       void bar.offsetHeight;
       bar.classList.remove("is-morphing");
-      bar.style.transition = "transform .38s var(--bar-spring, var(--spring)), width .38s var(--bar-spring, var(--spring)), height .38s var(--bar-spring, var(--spring)), border-radius .32s var(--ease)";
+      bar.style.transition = "transform .36s var(--ease-out-expo), width .36s var(--ease-out-expo), height .36s var(--ease-out-expo), border-radius .32s var(--ease)";
       bar.style.transform = `translate3d(${dx}px,${dy}px,0)`;
       bar.style.width = `${last.width}px`;
       bar.style.height = `${last.height}px`;

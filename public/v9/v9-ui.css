@@ -3,7 +3,7 @@
    surface.css (--box-*). Every transition uses tokens.css (--dur*, --spring*, --ease*). */
 
 /* Shadow-safe container breathing room so offset sticker shadows never clip */
-.wrap, .wrap-wide { padding-inline: 10px; box-sizing: border-box; }
+.wrap, .wrap-wide { padding-inline: max(12px, var(--shadow-pad)); box-sizing: border-box; }
 .lrdl-box { box-sizing: border-box; max-width: 100%; }
 
 /* ── Live Variant Demo Wrapper ──────────────────────────────────────── */
@@ -115,9 +115,14 @@
 }
 .lead { margin: 0 0 var(--s4); font-size: 1.05rem; color: var(--ink-soft); max-width: 58ch; }
 .section {
+  display: grid;
+  gap: var(--gap-block);
+  align-content: start;
   padding: var(--gap-section) 0;
   position: relative;
 }
+.section > :is(.h2, .h3, .h4, .lead, p) { margin: 0; }
+.section > .lead { margin-top: calc(var(--s2) * -1); }
 .section + .section::before {
   content: "";
   position: absolute;
@@ -129,7 +134,7 @@
 }
 
 /* ── Layout Primitives ──────────────────────────────────────────────── */
-.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-tight); }
 .stack { display: grid; gap: var(--gap-card); }
 .grid {
   display: grid;
@@ -140,7 +145,7 @@
 .grid-3 { --col-min: 240px; }
 .split {
   display: grid;
-  gap: var(--gap-card);
+  gap: var(--gap-block);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: start;
 }
@@ -530,7 +535,7 @@ display: flex;
   gap: var(--s3);
   padding: var(--s2) var(--s3);
 }
-.tool-card { display: grid; gap: var(--s3); align-content: start; height: 100%; }
+.tool-card { display: grid; gap: var(--s4); align-content: start; height: 100%; }
 .tool-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .tool-title { margin: 0; font-family: var(--serif); font-size: 1.15rem; font-weight: 800; }
 .tool-big {
@@ -584,7 +589,7 @@ display: flex;
 }
 .habit-dot[aria-pressed="true"] { background: var(--mint); }
 .habit-dot:active { transform: scale(var(--press)); }
-.pal-grid { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); }
+.pal-grid { display: grid; gap: var(--gap-tight); grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); }
 .pal-btn {
   display: grid;
   gap: 6px;
@@ -628,7 +633,7 @@ display: flex;
   border-radius: var(--r3);
   background: var(--white);
 }
-.qt-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.qt-list { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .qt-item {
   display: flex;
   align-items: center;
@@ -663,3 +668,7 @@ html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag,
 @media print {
   .vdemo-bar, .um-arrow, .um-dots { display: none !important; }
 }
+
+/* ── Hero standard shadow-aware rhythm ──────────────────────────────── */
+.hero { display: grid; gap: var(--s4); justify-items: start; padding-block: clamp(28px, 6vw, 60px) var(--s4); }
+.hero > * { margin: 0; }
