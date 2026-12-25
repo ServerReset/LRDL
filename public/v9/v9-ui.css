@@ -604,7 +604,9 @@ display: flex;
   border-radius: var(--r3);
   background: var(--tint);
   cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
+.dice-stage:hover { border-color: var(--ink); background: var(--paper); }
 .dice-die {
   display: grid;
   place-items: center;
@@ -656,7 +658,10 @@ display: flex;
   text-align: left;
   cursor: pointer;
   box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-fast) var(--spring-snappy), box-shadow var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
+.pal-btn:hover { transform: translate3d(0, var(--lift), 0); box-shadow: var(--shadow-s); }
+.pal-btn:active { transform: scale(var(--press)); box-shadow: none; }
 .pal-btn[aria-pressed="true"] { border-color: var(--rust); box-shadow: var(--focus-ring), var(--shadow-xs); }
 .pal-dots { display: flex; gap: 4px; }
 .pal-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); }
@@ -706,12 +711,12 @@ display: flex;
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .fold summary::after, .space-seg, .space-spec-row {
+  .um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .fold summary::after, .pal-btn, .dice-stage, .space-seg, .space-spec-row {
     animation: none !important;
     transition: none !important;
   }
 }
-html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .fold summary::after, .space-seg, .space-spec-row) {
+html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .fold summary::after, .pal-btn, .dice-stage, .space-seg, .space-spec-row) {
   animation: none !important;
   transition: none !important;
 }
