@@ -893,12 +893,15 @@ class LrdlBar extends HTMLElement {
       return;
     }
     let rect = { left: cur.offsetLeft, top: cur.offsetTop, width: cur.offsetWidth, height: cur.offsetHeight };
+    let tracking = false;
     if (!force && scrollFrac > 0.01 && !DS.reduced()) {
       const next = links.find((a) => Number(a.dataset.i) === curIdx + 1);
       if (next && !next.hidden && next.offsetWidth && next.offsetHeight) {
         rect = this._lerpRect(cur, next, scrollFrac);
+        tracking = true;
       }
     }
+    ind.classList.toggle("is-tracking", tracking);
     const key = `${rect.left.toFixed(1)}|${rect.top.toFixed(1)}|${rect.width.toFixed(1)}|${rect.height.toFixed(1)}`;
     if (!force && key === this._lastIndKey) return;
     this._lastIndKey = key;
