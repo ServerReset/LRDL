@@ -129,6 +129,12 @@
 .bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 4px 12px 14px; scrollbar-width: thin; }
 .bar-pane { animation: tab-in 0.3s var(--ease-out-expo); }
 .bar-pane[hidden] { display: none; }
+/* custom panel pane (dialogs / lightbox hosted inside lrdl-bar) */
+.bar-pane-custom { display: grid; gap: 12px; padding: 6px 4px 2px; }
+.bar-pane-custom .bar-custom-body { display: grid; gap: 12px; }
+.bar-pane-custom .dialog-actions,
+.bar-pane-custom .lb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.bar-pane-custom .lb-img { width: 100%; height: auto; max-height: 60dvh; object-fit: contain; border-radius: var(--r3, 14px); }
 
 /* contents */
 .bar-read { padding: 8px 6px 12px; }
@@ -747,8 +753,8 @@ body.side-r-open { --side-r: var(--sidebar-w); }
     max-width: calc(100vw - var(--side-l) - var(--side-r) - 20px);
   }
   #v9-toasts { left: calc(50% + (var(--side-l) - var(--side-r)) / 2) !important; }
-  body.has-bar[data-bar-edge="left"] { padding-inline-start: calc(var(--side-l) + var(--bar-w, 68px) + 24px + var(--safe-left, 0px)); }
-  body.has-bar[data-bar-edge="right"] { padding-inline-end: calc(var(--side-r) + var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); }
+  body.has-bar[data-bar-edge="left"] { padding-left: calc(var(--side-l) + var(--bar-w, 68px) + 24px + var(--safe-left, 0px)); padding-right: var(--side-r); }
+  body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r) + var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); padding-left: var(--side-l); }
   .bar[data-edge="left"] { left: calc(var(--side-l) + 12px + var(--safe-left, 0px)); right: auto; }
   .bar[data-edge="right"] { right: calc(var(--side-r) + 12px + var(--safe-right, 0px)); left: auto; }
 }
@@ -1005,7 +1011,7 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 .bar[data-edge="left"] .bar-tray,
 .bar[data-edge="right"] .bar-tray {
   border-bottom: 0;
-  width: min(360px, calc(100vw - var(--bar-w, 64px) - 36px));
+  width: min(360px, calc(100vw - var(--side-l, 0px) - var(--side-r, 0px) - var(--bar-w, 64px) - 36px));
   max-height: min(calc(var(--vv-h, 100dvh) * 0.42), 280px);
   padding: 10px 12px;
   align-self: stretch;
@@ -1110,6 +1116,13 @@ body.has-bar .scrollprogress {
   .bar-sidebar.is-open,
   :dir(rtl) .bar-sidebar.is-open { transform: translate3d(0, var(--vv-top, 0px), 0); }
 }
+.bar.is-expanded[data-edge] {
+  flex-direction: column;
+  align-items: stretch;
+  max-height: min(calc(var(--vv-h, 100dvh) - 24px - var(--safe-top) - var(--safe-bottom)), 680px);
+}
+.bar.is-morphing { transition: none !important; }
+:dir(rtl) body.bar-side-open { --side-l: 0px; --side-r: var(--sidebar-w); }
 .bar[data-edge="left"] .bar-rainbow,
 .bar[data-edge="right"] .bar-rainbow {
   display: block !important;

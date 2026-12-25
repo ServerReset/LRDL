@@ -476,14 +476,16 @@ main .section::before {
   transform: translateX(calc(-50% - var(--bleed-shift, 0px)));
   transition: transform 0.42s var(--ease-out-expo);
 }
-body.has-bar {
-  --bleed-shift: calc((var(--side-l, 0px) - var(--side-r, 0px)) / 2);
-}
-body.has-bar[data-bar-edge="left"] {
-  --bleed-shift: calc((var(--side-l, 0px) + var(--bar-w, 68px) + 24px - var(--side-r, 0px)) / 2);
-}
-body.has-bar[data-bar-edge="right"] {
-  --bleed-shift: calc((var(--side-l, 0px) - var(--side-r, 0px) - var(--bar-w, 68px) - 24px) / 2);
+@media (min-width: 720px) {
+  body.has-bar {
+    --bleed-shift: calc((var(--side-l, 0px) - var(--side-r, 0px)) / 2);
+  }
+  body.has-bar[data-bar-edge="left"] {
+    --bleed-shift: calc((var(--side-l, 0px) + var(--bar-w, 68px) + 24px - var(--side-r, 0px)) / 2);
+  }
+  body.has-bar[data-bar-edge="right"] {
+    --bleed-shift: calc((var(--side-l, 0px) - var(--side-r, 0px) - var(--bar-w, 68px) - 24px) / 2);
+  }
 }
 .bar-sidebar {
   z-index: 70;

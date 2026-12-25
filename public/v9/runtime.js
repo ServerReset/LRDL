@@ -612,12 +612,38 @@ function wireDialogs(root) {
       }
     });
   }
+  const openInBar = (b, d, id, fallbackTitle) => {
+    const bar = document.querySelector("lrdl-bar");
+    if (!bar || typeof bar.openCustomPanel !== "function") return false;
+    if (bar.isCustomOpen?.(id)) { bar.close(); return true; }
+    const title = d.getAttribute("aria-label")
+      || d.querySelector("h1,h2,h3,h4,.lb-bar span")?.textContent.trim()
+      || b.textContent.trim()
+      || fallbackTitle;
+    DS.flyToBar(b, () => {
+      if (bar.isCustomOpen?.(id)) return;
+      const wrap = document.createElement("div");
+      wrap.className = "bar-custom-body";
+      while (d.firstChild) wrap.appendChild(d.firstChild);
+      const opened = DS.openBarPanel({
+        id,
+        title,
+        content: wrap,
+        opener: b,
+        onClose: () => { while (wrap.firstChild) d.appendChild(wrap.firstChild); },
+      });
+      if (!opened) { while (wrap.firstChild) d.appendChild(wrap.firstChild); }
+    });
+    return true;
+  };
   $$("[data-dlg-open]", root).forEach((b) => {
     if (b.__dlg) return;
     b.__dlg = true;
     b.addEventListener("click", () => {
-      const d = document.getElementById(b.dataset.dlgOpen);
+      const id = b.dataset.dlgOpen;
+      const d = document.getElementById(id);
       if (!d) return;
+      if (openInBar(b, d, id, "Dialog")) return;
       d.__closeTok = (d.__closeTok || 0) + 1;
       d.classList.remove("is-closing");
       const opener = b;
@@ -641,14 +667,20 @@ function wireDialogs(root) {
   $$("[data-dlg-close]", root).forEach((b) => {
     if (b.__dc) return;
     b.__dc = true;
-    b.addEventListener("click", () => closeDialogSide(b.closest("dialog")));
+    b.addEventListener("click", () => {
+      const dlg = b.closest("dialog");
+      if (dlg) closeDialogSide(dlg);
+      else document.querySelector("lrdl-bar")?.close?.();
+    });
   });
   $$("[data-lb-open]", root).forEach((b) => {
     if (b.__lb) return;
     b.__lb = true;
     b.addEventListener("click", () => {
-      const d = document.getElementById(b.dataset.lbOpen);
+      const id = b.dataset.lbOpen;
+      const d = document.getElementById(id);
       if (!d) return;
+      if (openInBar(b, d, id, "Preview")) return;
       d.__closeTok = (d.__closeTok || 0) + 1;
       d.classList.remove("is-closing");
       const opener = b;
@@ -662,7 +694,11 @@ function wireDialogs(root) {
   $$("[data-lb-close]", root).forEach((b) => {
     if (b.__lc) return;
     b.__lc = true;
-    b.addEventListener("click", () => closeDialogSide(b.closest("dialog")));
+    b.addEventListener("click", () => {
+      const dlg = b.closest("dialog");
+      if (dlg) closeDialogSide(dlg);
+      else document.querySelector("lrdl-bar")?.close?.();
+    });
   });
 }
 
@@ -2005,6 +2041,11 @@ const DS = {
       { transform: `translate3d(${dx}px,${dy}px,0) scale(0.45)`, opacity: 0.2 },
     ], { duration: 240, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "forwards" });
     anim.finished.catch(() => {}).finally(() => { ghost.remove(); done(); });
+  },
+  openBarPanel(opts) {
+    const bar = document.querySelector("lrdl-bar");
+    if (bar && typeof bar.openCustomPanel === "function") return bar.openCustomPanel(opts);
+    return false;
   },
   wire, toast, confetti, prefs, motion, kit, haptics: kit.haptics, haptic: kit.haptic, copy: copyText, reduced, trapFocus,
   motionOff: reduced,

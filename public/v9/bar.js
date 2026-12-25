@@ -211,6 +211,7 @@ class LrdlBar extends HTMLElement {
     this._hold = this.querySelector(".bar-hold");
     this._scrim = this.querySelector("[data-bar-scrim]");
     this._panel = this.querySelector(".bar-panel");
+    this._customPane = this._panel.querySelector('[data-pane="custom"]');
     this._contentsBtn = this.querySelector("[data-bar-contents]");
     this._moreCount = this._contentsBtn?.querySelector("[data-bar-more-n]");
     this._settingsBtn = this.querySelector("[data-bar-settings]");
@@ -506,10 +507,11 @@ class LrdlBar extends HTMLElement {
               ${this._group("Haptics", "haptics", c("haptics", [["on", "On"], ["off", "Off"]]))}
               <div class="bar-set-foot">
                 <button class="bar-reset" type="button" data-bar-reset>Reset everything</button>
-                <p class="bar-note">Remembered in this browser. Under 1024px this menu grows out of the bar; on a wide screen it sits on the left and moves the page over.</p>
+                <p class="bar-note">Remembered in this browser. Under 720px this menu grows out of the bar; on a wide screen it sits on the left and moves the page over.</p>
               </div>
             </div>
           </div>
+          <div class="bar-pane bar-pane-custom" data-pane="custom" role="region" aria-label="Panel" hidden></div>
         </div>
       </div>`;
   }
@@ -1002,21 +1004,34 @@ class LrdlBar extends HTMLElement {
     this._open(mode);
   }
 
+  _clearFlip() {
+    const bar = this._bar;
+    bar.classList.add("is-morphing");
+    bar.style.cssText = "";
+    this._morph.style.cssText = "";
+    void bar.offsetWidth;
+    bar.classList.remove("is-morphing");
+  }
+
   _setPane(mode) {
     this._panel.querySelectorAll("[data-pane-tab]").forEach((t) => {
       const on = t.dataset.paneTab === mode;
       t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
+      t.tabIndex = on || (mode === "custom" && t.dataset.paneTab === "contents") ? 0 : -1;
     });
     this._panel.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== mode; });
     this._contentsBtn.setAttribute("aria-expanded", String(mode === "contents"));
     this._settingsBtn.setAttribute("aria-expanded", String(mode === "settings"));
-    this._panel.setAttribute("aria-label", mode === "contents" ? "Table of contents" : "Settings and accessibility");
+    this._panel.setAttribute(
+      "aria-label",
+      mode === "custom" ? (this._custom?.title || "Panel") : mode === "contents" ? "Table of contents" : "Settings and accessibility"
+    );
     if (mode === "contents") this._updateActive();
   }
 
   _switch(mode) {
     if (!this._mode || this._mode === mode) return;
+    if (this._mode === "custom" && mode !== "custom") this._clearCustom();
     const token = ++this._token;
     const animate = !this._wide() && !DS.reduced();
     const box = this._bar;
@@ -1054,15 +1069,16 @@ class LrdlBar extends HTMLElement {
       return;
     }
 
-    /* small screens: the bar itself becomes the panel */
+    /* small screens: the bar itself becomes the panel with zero snap/drift */
     const bar = this._bar;
     const first = bar.getBoundingClientRect();
+    this._clearFlip();
     this._morph.hidden = false;
     this._morph.appendChild(this._panel);
-    bar.classList.add("is-expanded");
+    bar.classList.add("is-morphing", "is-expanded");
     this._scrim.classList.add("is-open");
     this._release = DS.trapFocus(this._morph, () => this.close());
-    if (DS.reduced()) { this._measure(); return; }
+    if (DS.reduced()) { bar.classList.remove("is-morphing"); this._measure(); return; }
     const last = bar.getBoundingClientRect();
     const r0 = Math.round(first.height / 2);
     const dx = first.left - last.left;
@@ -1071,7 +1087,8 @@ class LrdlBar extends HTMLElement {
     this._morph.style.opacity = "0";
     this._morph.style.transform = "none";
     void bar.offsetHeight;
-    bar.style.transition = "transform .44s var(--spring-snappy, var(--spring)), width .44s var(--spring-snappy, var(--spring)), height .44s var(--spring-snappy, var(--spring)), border-radius .38s var(--ease), box-shadow .3s var(--ease), background .25s var(--ease)";
+    bar.classList.remove("is-morphing");
+    bar.style.transition = "transform .44s var(--bar-spring, var(--spring)), width .44s var(--bar-spring, var(--spring)), height .44s var(--bar-spring, var(--spring)), border-radius .38s var(--ease), box-shadow .3s var(--ease), background .25s var(--ease)";
     bar.style.transform = "translate3d(0,0,0)";
     bar.style.width = `${last.width}px`;
     bar.style.height = `${last.height}px`;
@@ -1080,14 +1097,14 @@ class LrdlBar extends HTMLElement {
     this._morph.style.opacity = "1";
     setTimeout(() => {
       if (token !== this._token) return;
-      bar.style.cssText = "";
-      this._morph.style.cssText = "";
+      this._clearFlip();
       this._measure();
     }, 460);
   }
 
   close(returnFocus = true) {
     if (!this._mode) return;
+    this._clearCustom();
     const token = ++this._token;
     const opener = this._opener || (this._mode === "contents" ? this._contentsBtn : this._settingsBtn);
     this._opener = null;
@@ -1102,11 +1119,14 @@ class LrdlBar extends HTMLElement {
 
     const finish = () => {
       if (token !== this._token) return;
+      this._bar.classList.add("is-morphing");
       this._bar.classList.remove("is-expanded");
       this._bar.style.cssText = "";
       this._morph.style.cssText = "";
       this._morph.hidden = true;
       this._hold.appendChild(this._panel);
+      void this._bar.offsetWidth;
+      this._bar.classList.remove("is-morphing");
       if (returnFocus && opener) opener.focus();
       this._strip.classList.add("is-back");
       setTimeout(() => this._strip.classList.remove("is-back"), 320);
@@ -1128,7 +1148,8 @@ class LrdlBar extends HTMLElement {
     } else {
       const bar = this._bar;
       const first = bar.getBoundingClientRect();
-      /* measure the pill without painting: collapse, read, re-expand */
+      /* measure the pill cleanly with transitions suppressed */
+      bar.classList.add("is-morphing");
       bar.classList.remove("is-expanded");
       this._morph.hidden = true;
       bar.style.cssText = "";
@@ -1140,7 +1161,8 @@ class LrdlBar extends HTMLElement {
       const dy = last.top - first.top;
       bar.style.cssText = `left:${first.left}px;top:${first.top}px;right:auto;bottom:auto;width:${first.width}px;height:${first.height}px;border-radius:var(--r5);transform:translate3d(0,0,0);overflow:hidden;transition:none`;
       void bar.offsetHeight;
-      bar.style.transition = "transform .38s var(--spring-snappy, var(--spring)), width .38s var(--spring-snappy, var(--spring)), height .38s var(--spring-snappy, var(--spring)), border-radius .32s var(--ease)";
+      bar.classList.remove("is-morphing");
+      bar.style.transition = "transform .38s var(--bar-spring, var(--spring)), width .38s var(--bar-spring, var(--spring)), height .38s var(--bar-spring, var(--spring)), border-radius .32s var(--ease)";
       bar.style.transform = `translate3d(${dx}px,${dy}px,0)`;
       bar.style.width = `${last.width}px`;
       bar.style.height = `${last.height}px`;
@@ -1150,16 +1172,16 @@ class LrdlBar extends HTMLElement {
       setTimeout(finish, 400);
     }
     if (returnFocus && opener && !this._bar.classList.contains("is-expanded")) opener.focus();
-    else if (returnFocus && opener && wide) opener.focus();
   }
 
-  /* the viewport crossed 1024px while the panel was open: rehome it */
+  /* the viewport crossed 720px while the panel was open: rehome it */
   _remount() {
     if (!this._mode) { this._fit(); return; }
     const mode = this._mode;
     this._token++;
     this._release?.(false);
     this._release = null;
+    this._bar.classList.add("is-morphing");
     this._bar.classList.remove("is-expanded");
     this._bar.style.cssText = "";
     this._morph.style.cssText = "";
@@ -1171,12 +1193,52 @@ class LrdlBar extends HTMLElement {
     this._hold.appendChild(this._panel);
     this._mode = null;
     this._fit();
+    void this._bar.offsetWidth;
+    this._bar.classList.remove("is-morphing");
     this._open(mode);
   }
 
   _focusPanel() {
     const t = this._panel.querySelector(`[data-pane-tab="${this._mode}"]`);
-    setTimeout(() => (this._mode === "contents" ? this._search : t)?.focus({ preventScroll: true }), 60);
+    const target = this._mode === "custom"
+      ? (this._customPane?.querySelector('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])') || this._panel)
+      : (this._mode === "contents" ? this._search : t);
+    setTimeout(() => target?.focus({ preventScroll: true }), 60);
+  }
+
+  _clearCustom() {
+    if (!this._custom) return;
+    const { onClose } = this._custom;
+    this._custom = null;
+    try { onClose?.(); } catch { /* ignore */ }
+    if (this._customPane) this._customPane.innerHTML = "";
+  }
+
+  isCustomOpen(id) {
+    return this._mode === "custom" && (!id || this._custom?.id === String(id));
+  }
+
+  openCustomPanel({ id, title, content, opener, onClose } = {}) {
+    if (!this._customPane) return false;
+    const cid = id ? String(id) : "custom";
+    if (this.isCustomOpen(cid)) { this.close(); return false; }
+    this._clearCustom();
+    this._custom = { id: cid, title: title || "Panel", onClose: typeof onClose === "function" ? onClose : null };
+    this._customPane.innerHTML = "";
+    this._customPane.setAttribute("aria-label", this._custom.title);
+    if (content instanceof Node) this._customPane.appendChild(content);
+    else if (content != null) this._customPane.innerHTML = String(content);
+    this._opener = opener || document.activeElement || null;
+    if (this._mode === "custom") {
+      this._setPane("custom");
+      this._focusPanel();
+    } else if (this._mode) {
+      this._switch("custom");
+      this._focusPanel();
+    } else {
+      this._open("custom");
+    }
+    return true;
   }
 
   openContents() { if (this._mode !== "contents") this._toggle("contents"); }
