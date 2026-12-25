@@ -348,6 +348,7 @@ function wirePomodoro(card) {
   });
   card.querySelector("[data-pomo-reset]").addEventListener("click", () => { stop(); rem = total; DS.motion.shake(timeEl); paint(); });
   card.querySelectorAll("[data-pomo-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.pomoMode)));
+  addEventListener("pagehide", () => { if (timer) stop(); });
   paint();
 }
 
@@ -855,8 +856,10 @@ function wireBreathe(card) {
   const names = ["Inhale", "Hold", "Exhale", "Rest"];
   let running = false, timer = 0, pIdx = 0, sec = pat[0], cycles = 0;
 
+  let stopSpring = null;
   const animateOrb = (scale) => {
-    DS.motion.spring({
+    stopSpring?.();
+    stopSpring = DS.motion.spring({
       from: parseFloat(orb.dataset.scale || "0.76"),
       to: scale,
       stiffness: 45,
@@ -869,6 +872,7 @@ function wireBreathe(card) {
     toggleBtn.textContent = "Start"; phaseEl.textContent = "Ready"; secEl.textContent = "–";
     animateOrb(0.76);
   };
+  addEventListener("pagehide", () => { clearInterval(timer); timer = 0; running = false; stopSpring?.(); });
   const stepPhase = () => {
     const lbl = pat.length === 2 ? (pIdx === 0 ? "Inhale" : "Exhale") : names[pIdx % 4];
     phaseEl.textContent = lbl;
