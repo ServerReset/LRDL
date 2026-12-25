@@ -724,6 +724,7 @@ function wireRatio(card) {
   const frame = card.querySelector("[data-rat-frame]");
   const out = card.querySelector("[data-rat-out]");
 
+  const presets = [...card.querySelectorAll("[data-rat-preset]")];
   const update = () => {
     const w = Math.max(1, num(wIn.value, 16));
     const h = Math.max(1, num(hIn.value, 9));
@@ -732,10 +733,11 @@ function wireRatio(card) {
     out.textContent = lbl;
     frame.textContent = lbl;
     frame.style.aspectRatio = `${w}/${h}`;
+    presets.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ratPreset === lbl)));
   };
   wIn.addEventListener("input", update);
   hIn.addEventListener("input", update);
-  card.querySelectorAll("[data-rat-preset]").forEach((b) => {
+  presets.forEach((b) => {
     b.addEventListener("click", () => {
       const [pw, ph] = b.dataset.ratPreset.split(":");
       wIn.value = pw; hIn.value = ph; update();
@@ -747,6 +749,7 @@ function wireRatio(card) {
     kit.copyText(`aspect-ratio: ${wIn.value} / ${hIn.value};`);
     DS.toast({ text: `Copied aspect-ratio: ${wIn.value} / ${hIn.value}`, tone: "ok" });
   });
+  update();
 }
 
 function wirePassgen(card) {
