@@ -281,12 +281,13 @@ const TOOLS = {
         ul.appendChild(li);
         inp.value = "";
         DS.motion?.pop?.(li);
+        DS.haptic?.("select", li);
         sync();
       });
       ul?.addEventListener("click", (e) => {
         const li = e.target.closest("li");
         if (!li) return;
-        if (e.target.matches("button")) { li.remove(); sync(); }
+        if (e.target.matches("button")) { li.remove(); DS.haptic?.("tick", ul); sync(); }
         else if (e.target.matches('input[type="checkbox"]')) li.classList.toggle("is-done", e.target.checked);
       });
     },
@@ -324,21 +325,32 @@ const TOOLS = {
       const orb = host.querySelector("[data-br-orb]");
       const lbl = host.querySelector("[data-br-lbl]");
       const go = host.querySelector("[data-br-go]");
-      let active = false, timer = null, phase = 0;
+      let active = false, timer = null, anim = null, phase = 0;
       const phases = [["Inhale", 1.32], ["Hold", 1.32], ["Exhale", 0.92]];
+      const resetOrb = () => {
+        try { anim?.cancel(); } catch {}
+        anim = null;
+        if (!DS.reduced() && orb) {
+          orb.animate([{ transform: "scale(1)" }], { duration: 260, easing: "ease-out", fill: "forwards" });
+        }
+      };
       const step = () => {
         if (!active) return;
         const [name, s] = phases[phase % 3];
         if (lbl) lbl.textContent = name;
-        if (!DS.reduced() && orb) orb.animate([{ transform: `scale(${s})` }], { duration: 3000, easing: "ease-in-out", fill: "forwards" });
+        if (!DS.reduced() && orb) {
+          try { anim?.cancel(); } catch {}
+          anim = orb.animate([{ transform: `scale(${s})` }], { duration: 3000, easing: "ease-in-out", fill: "forwards" });
+        }
         phase++;
         timer = setTimeout(step, 3100);
       };
       go?.addEventListener("click", () => {
         active = !active;
         go.textContent = active ? "Stop" : "Start";
-        if (active) step();
-        else { clearTimeout(timer); if (lbl) lbl.textContent = "Ready"; }
+        if (active) { phase = 0; step(); }
+        else { clearTimeout(timer); phase = 0; resetOrb(); if (lbl) lbl.textContent = "Ready"; }
+        DS.haptic?.("select", go);
       });
       addEventListener("pagehide", () => clearTimeout(timer), { once: true });
     },
