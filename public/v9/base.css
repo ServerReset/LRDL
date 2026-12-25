@@ -4,9 +4,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--bar-h) + 24px);
+  scroll-padding-top: calc(20px + var(--safe-top, 0px));
   interpolate-size: allow-keywords;
   overflow-x: clip;
+}
+html:has(body[data-bar-edge="top"]) {
+  scroll-padding-top: calc(var(--bar-h) + 24px);
 }
 body {
   margin: 0;
@@ -175,10 +178,10 @@ html[data-motion="gentle"] { --spring: var(--ease-out-expo); --spring-soft: var(
   body::after { display: none !important; }
   body { padding: 0 !important; background: #fff !important; color: #000 !important; }
   .rise { opacity: 1 !important; transform: none !important; }
-  .panel, .sticker, .card, .callout, .stat, .table-wrap, .block-code, .block-terminal, .block-json, .block-diff {
+  .panel, .sticker, .card, .callout, .stat, .table-wrap, .code-box, .block-code, .block-terminal, .block-json, .block-diff {
     box-shadow: none !important; break-inside: avoid;
   }
-  .table-wrap, .block-code, .block-terminal, .block-json, .block-diff, .scroller, .kanban, .shelf { overflow: visible !important; max-height: none !important; }
+  .table-wrap, .code-box, .block-code, .block-terminal, .block-json, .block-diff, .scroller, .kanban, .shelf { overflow: visible !important; max-height: none !important; }
   .table { min-width: 0 !important; }
   a { text-decoration: underline !important; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; font-weight: 400; }
