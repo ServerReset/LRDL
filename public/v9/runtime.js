@@ -1617,31 +1617,52 @@ function wireSliders(root) {
       sync();
     });
     sync();
+    addEventListener("pagehide", () => {
+      clearTimeout(inp.__slTimer);
+      if (cancelSpring) { cancelSpring(); cancelSpring = null; }
+    }, { once: true });
   });
   $$("[data-range]", root).forEach((box) => {
     if (box.__rg) return; box.__rg = true;
     const lo = $("[data-range-lo]", box), hi = $("[data-range-hi]", box);
     const fill = $("[data-range-fill]", box);
     const out = box.closest(".slider-field")?.querySelector("[data-range-out]");
+    if (out && !out.hasAttribute("aria-live")) out.setAttribute("aria-live", "polite");
     const min = Number(box.dataset.min), max = Number(box.dataset.max);
     if (!lo || !hi) return;
-    const sync = () => {
+    const sync = (clamped) => {
       let a = Number(lo.value), b = Number(hi.value);
-      if (a > b) { if (document.activeElement === lo) b = a; else a = b; lo.value = a; hi.value = b; }
+      let didClamp = false;
+      if (a > b) {
+        if (document.activeElement === lo) b = a; else a = b;
+        lo.value = a; hi.value = b;
+        didClamp = true;
+      }
       const p = (x) => ((x - min) / Math.max(1, max - min) * 100).toFixed(1);
       if (fill) { fill.style.marginLeft = `${p(a)}%`; fill.style.width = `${(Number(p(b)) - Number(p(a))).toFixed(1)}%`; }
       if (out) out.textContent = `${a} - ${b}`;
+      if (clamped && didClamp) kit.haptic("warn", document.activeElement || box);
     };
-    lo.addEventListener("input", sync);
-    hi.addEventListener("input", sync);
-    sync();
+    lo.addEventListener("input", () => sync(true));
+    hi.addEventListener("input", () => sync(true));
+    sync(false);
   });
 }
 
 function wireAlerts(root) {
   $$("[data-alert-x]", root).forEach((b) => {
     if (b.__ax) return; b.__ax = true;
-    b.addEventListener("click", () => b.closest(".alert")?.remove());
+    b.addEventListener("click", () => {
+      const alert = b.closest(".alert");
+      if (!alert || alert.__closing) return;
+      alert.__closing = true;
+      kit.haptic("tap", b);
+      if (reduced()) { alert.remove(); return; }
+      alert.style.transition = "opacity 160ms ease, transform 160ms ease";
+      alert.style.opacity = "0";
+      alert.style.transform = "scale(0.97) translateY(-4px)";
+      setTimeout(() => alert.remove(), 170);
+    });
   });
 }
 
@@ -1652,6 +1673,16 @@ function wireDatagrids(root) {
     if (!tbody) return;
     const buttons = $$(".dg-sort", box);
     let sort = { col: -1, dir: "asc" };
+    let live = box.querySelector(".dg-live");
+    const announce = (msg) => {
+      if (!live) {
+        live = document.createElement("span");
+        live.className = "dg-live sr-only";
+        live.setAttribute("aria-live", "polite");
+        box.appendChild(live);
+      }
+      live.textContent = msg;
+    };
     buttons.forEach((b) => b.closest("th")?.setAttribute("aria-sort", "none"));
     const numeric = (s) => /^-?[$€£]?\d[\d,.\s]*%?$/.test(s.trim());
     buttons.forEach((btn) => btn.addEventListener("click", () => {
@@ -1673,6 +1704,10 @@ function wireDatagrids(root) {
         const glyph = x.querySelector("span[aria-hidden]");
         if (glyph) glyph.textContent = x === btn ? (sort.dir === "asc" ? "↑" : "↓") : "↕";
       });
+      motion.pulse(btn, 1.06);
+      kit.haptic("tick", btn);
+      const label = btn.textContent.replace(/[↑↓↕]/g, "").trim() || `Column ${col + 1}`;
+      announce(`Sorted by ${label}, ${sort.dir === "asc" ? "ascending" : "descending"}`);
     }));
   });
 }
