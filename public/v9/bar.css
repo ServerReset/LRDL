@@ -94,7 +94,7 @@
 }
 .bar.is-expanded .bar-strip { display: none; }
 .bar.is-expanded .bar-morph { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.bar.is-expanded .bar-panel { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.bar.is-expanded .bar-panel { display: flex; flex-direction: column-reverse; min-height: 0; flex: 1; }
 
 .bar-scrim {
   position: fixed; inset: 0; z-index: 55;

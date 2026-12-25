@@ -845,8 +845,14 @@
   stroke-width: 1.2;
 }
 
-.ms-track-wrap {
+.ms-lane .ms-track-wrap {
+  display: block;
+  height: auto;
+  width: 100%;
   min-width: 0;
+}
+.ms-lane .ms-track {
+  width: 100%;
 }
 
 .ms-track {

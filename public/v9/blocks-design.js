@@ -6,11 +6,13 @@ import { esc, pairs, list, clsx, num, pct, safeHref } from "./helpers.js";
 import { register } from "./blocks.js";
 import { DS } from "./runtime.js";
 
+const splitItems = (v) => { const str = String(v ?? "").trim(); if (!str) return []; return (str.includes(";") ? str.split(";") : str.split(",")).map((x) => x.trim()).filter(Boolean); };
+
 const pack = {
   /* 2x2 or labeled matrix grid: items="Label|Detail,..." */
   matrix: (o, body) => {
     const cols = Math.max(1, Math.min(6, Math.round(num(o.cols, 2))));
-    const items = list(o.items).map((raw) => {
+    const items = splitItems(o.items).map((raw) => {
       const [label, detail = ""] = raw.split("|");
       return `<div class="mx-cell"><b>${esc(label.trim())}</b>${detail ? `<p>${esc(detail.trim())}</p>` : ""}</div>`;
     }).join("");
@@ -47,7 +49,7 @@ const pack = {
 
   /* Ranked leaderboard: items="Ada|980,Linus|940" */
   leaderboard: (o) => {
-    const rows = list(o.items).map((raw, i) => {
+    const rows = splitItems(o.items).map((raw, i) => {
       const [name, score = "", note = ""] = raw.split("|");
       return `<li class="lb-row"><span class="lb-rank">${i + 1}</span><div class="lb-main"><b>${esc(name.trim())}</b>${note ? `<small>${esc(note.trim())}</small>` : ""}</div><span class="lb-score">${esc(score.trim())}</span></li>`;
     }).join("");
@@ -56,7 +58,7 @@ const pack = {
 
   /* Interactive checklist: items="Task one,Task two|done" */
   checklist: (o) => {
-    const items = list(o.items).map((raw, i) => {
+    const items = splitItems(o.items).map((raw, i) => {
       const [text, state = ""] = raw.split("|");
       const checked = state.trim().toLowerCase() === "done";
       return `<li class="chk-item${checked ? " is-done" : ""}"><label><input type="checkbox"${checked ? " checked" : ""} data-chk-idx="${i}"><span>${esc(text.trim())}</span></label></li>`;
@@ -79,7 +81,7 @@ const pack = {
 
   /* Interactive reaction bar: items="👍|12,❤️|8,🔥|5" */
   reactions: (o) => {
-    const items = list(o.items || "👍|0,❤️|0,🔥|0").map((raw) => {
+    const items = splitItems(o.items || "👍|0,❤️|0,🔥|0").map((raw) => {
       const [emoji, count = "0"] = raw.split("|");
       return `<button class="rxn-btn" type="button" aria-pressed="false" data-rxn-count="${Math.max(0, Math.round(num(count, 0)))}"><span aria-hidden="true">${esc(emoji.trim())}</span><b class="rxn-n">${Math.max(0, Math.round(num(count, 0)))}</b></button>`;
     }).join("");
@@ -95,7 +97,7 @@ const pack = {
   /* Wizard steps indicator: steps="Account,Details,Confirm" current=2 */
   "wizard-steps": (o) => {
     const cur = Math.max(1, Math.round(num(o.current, 1)));
-    const items = list(o.steps).map((label, i) => {
+    const items = splitItems(o.steps).map((label, i) => {
       const n = i + 1;
       const state = n < cur ? "is-done" : n === cur ? "is-current" : "";
       return `<li class="wz-step ${state}"${n === cur ? ' aria-current="step"' : ""}><span class="wz-num">${n < cur ? "✓" : n}</span><span class="wz-lbl">${esc(label)}</span></li>`;
@@ -123,7 +125,7 @@ const pack = {
   /* Simple interactive quiz: q="..." options="A,B,C" answer=1 */
   quiz: (o) => {
     const ans = Math.max(0, Math.round(num(o.answer, 0)));
-    const opts = list(o.options).map((opt, i) => `<button class="qz-opt" type="button" data-qz-idx="${i}">${esc(opt)}</button>`).join("");
+    const opts = splitItems(o.options).map((opt, i) => `<button class="qz-opt" type="button" data-qz-idx="${i}">${esc(opt)}</button>`).join("");
     return `<div class="${clsx(o, "qz-box")}" data-quiz data-answer="${ans}">`
       + `<p class="qz-q">${esc(o.q || o.title || "")}</p>`
       + `<div class="qz-opts">${opts}</div>`

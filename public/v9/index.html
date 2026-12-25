@@ -54,7 +54,7 @@ section id="motion" nav="Motion" title="The bar is the menu."
 <section id="palettes" class="section" data-nav="Palettes">
 <div class="wrap">
 <h2 class="h2">Ten palettes, each with a dark pair</h2>
-<div class="grid" style="--min:200px">
+<div class="grid" style="--min:260px">
   <div class="panel" data-palette="default"><h3 class="h3">Cream</h3><p>Paper and ink with rust.</p></div>
   <div class="panel" data-palette="blueprint"><h3 class="h3">Blueprint</h3><p>Cool paper, blue accent.</p></div>
   <div class="panel" data-palette="terracotta"><h3 class="h3">Terracotta</h3><p>Clay, sand and sienna.</p></div>
@@ -117,8 +117,8 @@ pdf-viewer demo="spec" title="LRDL v9 Paperback Specification"
 </script>
 <h3 class="h3" id="v-docs">Slide Deck &amp; Markdown Studio</h3>
 <script type="text/ldl">
-slide-deck title="LRDL v9 Deck" slides="One Import|Zero CDNs and self-hosted fonts.,411 Blocks|One line of markup with rich interactive backends.,Every File Format|3D meshes, PDFs, audio, CSV, JSON, ZIP, Hex and GeoJSON."
-markdown-studio title="Live Markdown Studio" text="# Paperback Notes\n\nWrite **bold**, *italic*, \`inline code\`, or drop a file into any studio.\n\n> Everything uses the 3-layer palette token contract."
+slide-deck title="LRDL v9 Deck" slides="One Import|Zero CDNs and self-hosted fonts.;411 Blocks|One line of markup with rich interactive backends.;Every File Format|3D meshes, PDFs, audio, CSV, JSON, ZIP, Hex and GeoJSON."
+markdown-studio title="Live Markdown Studio" text="# Paperback Notes\n\nWrite **bold**, *italic*, `inline code`, or drop a file into any studio.\n\n> Everything uses the 3-layer palette token contract."
 </script>
 </div>
 </section>
@@ -143,7 +143,7 @@ json-viewer title="LRDL Manifest" data='{"name":"LRDL","version":9,"codename":"P
 </script>
 <h3 class="h3" id="dt-bin">Hex / Binary &amp; ZIP Archive Inspector</h3>
 <script type="text/ldl">
-hex-viewer title="Binary Payload Inspector" text="LRDL v9 Paperback — click any byte to inspect uint8, uint16, uint32 &amp; binary!"
+hex-viewer title="Binary Payload Inspector" text="LRDL v9 Paperback — click any byte to inspect uint8, uint16, uint32 & binary!"
 archive-viewer demo="lrdl" title="LRDL v9 Release Bundle (.zip)"
 </script>
 </div>
@@ -154,7 +154,7 @@ archive-viewer demo="lrdl" title="LRDL v9 Release Bundle (.zip)"
 <h2 class="h2">Code, Diagram, GeoJSON Map &amp; Font Studios</h2>
 <h3 class="h3" id="dv-code">Live Code Studio &amp; Flowchart</h3>
 <script type="text/ldl">
-code-studio title="HTML Playground" lang="html" run="true" code="<style>body{font-family:system-ui;padding:16px}button{padding:8px 16px;border-radius:99px;border:2px solid #111;cursor:pointer}</style><button onclick='this.textContent=\"Hello from LRDL v9!\"'>Run interactive preview</button>"
+code-studio title="HTML Playground" lang="html" run="true" code="<style>body{font-family:system-ui;padding:24px;display:grid;place-items:center}button{padding:12px 24px;border-radius:99px;border:2px solid #111;background:#ffc83d;font-weight:800;font-size:15px;cursor:pointer}</style><button onclick=this.textContent=String.fromCharCode(67,108,105,99,107,101,100,33)>Run interactive preview</button>"
 diagram-viewer title="LRDL Pipeline" edges="LDL Text->Parser,Parser->AST,AST->411 Blocks,411 Blocks->HTML,HTML->Runtime Wirers,Runtime Wirers->Floating Bar"
 </script>
 <h3 class="h3" id="dv-geo">GeoJSON Map &amp; Font Studio</h3>
@@ -175,7 +175,7 @@ file-workbench title="Universal File Workbench — Drop any file or launch a sam
 <h3 class="h3" id="wb-labs">Palette Contrast, Motion Lab &amp; Command Palette</h3>
 <script type="text/ldl">
 palette-studio title="10-Palette Contrast Studio (Live WCAG Ratios)"
-motion-studio title="Spring &amp; Easing Lab"
+motion-studio title="Spring & Easing Lab"
 command-palette shortcut="k"
 </script>
 </div>
