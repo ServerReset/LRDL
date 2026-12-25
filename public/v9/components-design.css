@@ -384,3 +384,86 @@ main .section .section-head {
 .m3d-foot, .pdf-foot, .sd-foot, .mds-foot, .dv-foot, .cs-foot, .dg-foot, .gm-foot, .fs-foot {
   order: 3;
 }
+
+/* ── Corrected Horizontal-Scroll Ban (real selectors + min-width: 0) ─── */
+.dv-json-body,
+.dv-json-raw,
+.dv-sheet-wrap,
+.dv-prev-code,
+.wb-fb-pre,
+.mds-preview .mds-pre,
+.block-terminal,
+.block-json,
+.block-diff,
+.cs-input,
+.cs-highlight,
+.pdf-stage,
+.rs-pane,
+.bar-panes {
+  overflow-x: hidden !important;
+  overflow-wrap: anywhere;
+}
+.dv-json-raw,
+.dv-prev-code,
+.wb-fb-pre,
+.mds-preview .mds-pre,
+.block-terminal,
+.block-json,
+.block-diff,
+.cs-input,
+.cs-highlight {
+  white-space: pre-wrap !important;
+}
+.block-diff i { width: 100% !important; min-width: 0 !important; overflow-wrap: anywhere; }
+.block-tree li { white-space: normal !important; overflow-wrap: anywhere; }
+.table { min-width: 0 !important; }
+.dv-hex-grid { min-width: 0 !important; width: 100% !important; }
+.dv-table { table-layout: fixed; width: 100%; }
+.dv-table thead th, .gantt th { white-space: normal !important; overflow-wrap: anywhere; }
+.cs-tabs, .wb-tablist { flex-wrap: wrap !important; overflow-x: hidden !important; }
+@media (max-width: 820px) {
+  .pdf-rail { flex-wrap: wrap !important; overflow-x: hidden !important; overflow-y: visible !important; }
+}
+.mini-heat { overflow: hidden; max-width: 100%; }
+.group-head { flex-wrap: wrap; }
+
+/* ── Unified Desktop Right Side-Panel Squeeze (--side-r) ─────────────── */
+@media (min-width: 1024px) {
+  body:has(dialog.v9-dialog[open], dialog.modal[open], dialog.drawer[open], .drawer:popover-open, .cmdk-overlay:not([hidden])) {
+    --side-r: var(--sidebar-w);
+  }
+  dialog.v9-dialog[open],
+  dialog.modal[open],
+  dialog.drawer[open],
+  .drawer:popover-open,
+  .cmdk-overlay:not([hidden]) .cmdk-dialog {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    margin: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: var(--sidebar-w);
+    max-width: var(--sidebar-w);
+    border-radius: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    border-inline-start: 1.5px solid var(--ink);
+    box-shadow: var(--drop-2);
+  }
+  dialog.v9-dialog[open]::backdrop,
+  dialog.modal[open]::backdrop,
+  dialog.drawer[open]::backdrop,
+  .drawer:popover-open::backdrop {
+    background: transparent;
+    pointer-events: none;
+  }
+  .cmdk-overlay:not([hidden]) {
+    inset-inline-start: auto;
+    width: var(--sidebar-w);
+    padding: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+}

@@ -140,7 +140,11 @@ const P = (name, ok, detail) => {
   /* 8. Curved rainbow progress updates on scroll + no horizontal overflow */
   await ev(`window.scrollTo({ top: Math.floor(document.documentElement.scrollHeight / 2), behavior: 'instant' }); window.dispatchEvent(new Event('scroll'));`);
   await sleep(300);
-  const rbW = await ev(`parseFloat(document.querySelector('[data-bar-rainbow]')?.style.width || '0')`);
+  const rbW = await ev(`(() => {
+    const el = document.querySelector('[data-bar-rainbow]');
+    const m = (el?.style.transform || '').match(/scaleX\\(([\\d.]+)\\)/);
+    return m ? parseFloat(m[1]) * 100 : parseFloat(el?.style.width || '0');
+  })()`);
   P("curved rainbow progress bar advances on scroll", rbW > 20 && rbW < 95, { rbW });
   const ovf = await ev(`document.documentElement.scrollWidth <= window.innerWidth + 1`);
   P("no horizontal overflow at 1440px", ovf);

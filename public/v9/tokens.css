@@ -371,7 +371,7 @@ html[data-contrast="more"] [data-palette], html[data-contrast="more"] [data-them
 :root[data-palette="device"],
 [data-palette="device"] {
   --pal-paper: color-mix(in oklab, AccentColor 6%, Canvas 94%);
-  --pal-white: color-mix(in oklab, AccentColor 3%, Canvas 97%);
+  --pal-paper-raised: color-mix(in oklab, AccentColor 3%, Canvas 97%);
   --pal-ink: color-mix(in oklab, AccentColor 14%, CanvasText 86%);
   --pal-accent: AccentColor;
   --pal-on-accent: AccentColorText;
@@ -383,19 +383,25 @@ html[data-contrast="more"] [data-palette], html[data-contrast="more"] [data-them
 :root[data-theme="dark"][data-palette="device"],
 [data-theme="dark"][data-palette="device"] {
   --pal-paper: color-mix(in oklab, AccentColor 10%, #111014 90%);
-  --pal-white: color-mix(in oklab, AccentColor 14%, #19181e 86%);
+  --pal-paper-raised: color-mix(in oklab, AccentColor 14%, #19181e 86%);
   --pal-ink: color-mix(in oklab, AccentColor 10%, #f5f3ef 90%);
   --pal-accent: color-mix(in oklab, AccentColor 85%, #ffffff 15%);
   --pal-on-accent: #111014;
+  --pal-sun: color-mix(in oklab, AccentColor 45%, #ffd05a 55%);
+  --pal-mint: color-mix(in oklab, AccentColor 40%, #6ee7b7 60%);
+  --pal-sky: color-mix(in oklab, AccentColor 50%, #7dd3fc 50%);
   --pal-on-bright: #111014;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"])[data-palette="device"] {
     --pal-paper: color-mix(in oklab, AccentColor 10%, #111014 90%);
-    --pal-white: color-mix(in oklab, AccentColor 14%, #19181e 86%);
+    --pal-paper-raised: color-mix(in oklab, AccentColor 14%, #19181e 86%);
     --pal-ink: color-mix(in oklab, AccentColor 10%, #f5f3ef 90%);
     --pal-accent: color-mix(in oklab, AccentColor 85%, #ffffff 15%);
     --pal-on-accent: #111014;
+    --pal-sun: color-mix(in oklab, AccentColor 45%, #ffd05a 55%);
+    --pal-mint: color-mix(in oklab, AccentColor 40%, #6ee7b7 60%);
+    --pal-sky: color-mix(in oklab, AccentColor 50%, #7dd3fc 50%);
     --pal-on-bright: #111014;
   }
 }

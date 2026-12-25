@@ -1,4 +1,4 @@
-/* LRDL v9 - <lrdl-bar>: the floating bar. Top and bottom only.
+/* LRDL v9 - <lrdl-bar>: the floating bar. Top, bottom, left or right (bottom-centric by default).
 
    One panel, two homes:
    - under 1024px the bar IS the menu. Tapping Contents or Settings grows the
@@ -32,25 +32,30 @@ const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>
 ICONS.more = svg("M5 12h.01M12 12h.01M19 12h.01");
 /* section glyphs: matched on the heading text, else the first letter */
 const GLYPHS = [
-  [/content|toc|index|outline/i, svg("M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01")],
-  [/setting|prefer|option|config/i, svg("M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4")],
-  [/filter|search|find/i, svg("M3 5h18l-7 8v6l-4-2v-4z")],
-  [/progress|status|track/i, svg("M4 12h16M4 12l4-4M4 12l4 4")],
+  [/\b3d\b|model|mesh|cube|geometry|scene|webgl/i, svg("M12 3 4 7.5v9L12 21l8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5")],
+  [/\bpdf\b|doc(ument)?|paper|spec|slide|markdown/i, svg("M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M8 13h8M8 17h5")],
+  [/media|audio|video|image|photo|sound|music|gallery|\bsvg\b/i, svg("M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6ZM10 9l5 3-5 3V9Z")],
+  [/workbench|\btool|\blab|sandbox|playground|util/i, svg("M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8ZM8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18M12 11v4")],
+  [/\bgeo\b|\bmap|location|globe/i, svg("M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 11a2 2 0 1 0 0-.01")],
+  [/content|\btoc\b|index|outline/i, svg("M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01")],
+  [/setting|prefer|option|config/i, svg("M4 6h10M18 6h2M14 4v4M4 12h2M10 12h10M8 10v4M4 18h8M16 18h4M12 16v4")],
+  [/progress|status|track/i, svg("M4 16l5-5 4 4 7-7M15 8h5v5")],
   [/layout|grid|page/i, svg("M3 4h18v16H3zM3 10h18M9 10v10")],
   [/motion|anim|move/i, svg("M3 12c3-8 6-8 9 0s6 8 9 0")],
-  [/palette|colou?r|theme|design|style/i, svg("M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11Z")],
+  [/palette|colou?r|theme|design|style/i, svg("M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11ZM7.5 10.5h.01M9.5 7h.01M13.5 6.5h.01M16.5 9.5h.01")],
   [/start|intro|hello|welcome|home|overview|about/i, svg("M3 11 12 4l9 7v9h-6v-6H9v6H3z")],
-  [/block|component|part|element|kit/i, svg("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z")],
-  [/type|font|text|read|write|prose/i, svg("M5 7V5h14v2M12 5v14M9 19h6")],
-  [/access|a11y|inclus/i, svg("M12 5a1.5 1.5 0 1 0 0 .01M5 9l7 1.5L19 9M12 10.5V16m0 0-3 5m3-5 3 5")],
-  [/price|plan|cost|buy|pay/i, svg("M12 3v18M16 7.5C15 6 13.5 5.5 12 5.5c-2 0-3.5 1-3.5 2.5s1.5 2.2 3.5 2.7 3.5 1.2 3.5 2.8-1.500 2.500-3.500 2.500c-1.600 0-3.200-.6-4-2")],
-  [/faq|help|question|support/i, svg("M9.5 9a2.5 2.5 0 1 1 3.500 2.300c-.700.400-1 1-1 1.700M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18")],
+  [/block|component|\bpart|element|\bkit\b/i, svg("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z")],
+  [/type|font|text|\bread\b|write|prose/i, svg("M5 7V5h14v2M12 5v14M9 19h6")],
+  [/access|a11y|inclus/i, svg("M12 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM5 9l7 1.5L19 9M12 10.5V16m0 0-3 5m3-5 3 5")],
+  [/price|\bplan|cost|buy|pay/i, svg("M12 3v18M16 7.5C15 6 13.5 5.5 12 5.5c-2 0-3.5 1-3.5 2.5s1.5 2.2 3.5 2.7 3.5 1.2 3.5 2.8-1.5 2.5-3.5 2.5c-1.6 0-3.2-.6-4-2")],
+  [/faq|help|question|support/i, svg("M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z")],
   [/contact|mail|message|news/i, svg("M3 6h18v12H3zM3 7l9 6 9-6")],
-  [/data|chart|stat|number|metric/i, svg("M4 20V10M10 20V4M16 20v-7M22 20H2")],
-  [/code|dev|api|build/i, svg("m8 7-5 5 5 5M16 7l5 5-5 5")],
-  [/team|people|author|who/i, svg("M16 20v-1.500a3.500 3.500 0 0 0-3.500-3.500h-3A3.500 3.500 0 0 0 6 18.500V20M11 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6")],
+  [/data|chart|\bstat|number|metric/i, svg("M6 20v-7M12 20V5M18 20v-10M3 20h18")],
+  [/code|\bdev\b|\bapi\b|build/i, svg("m8 7-5 5 5 5M16 7l5 5-5 5")],
+  [/team|people|author|\bwho\b/i, svg("M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-3A3.5 3.5 0 0 0 6 18.5V20M11 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z")],
 ];
-const glyphFor = (label) => { for (const [re, g] of GLYPHS) if (re.test(label)) return g; return ""; };
+const FALLBACK_GLYPH = svg("M12 4l8 8-8 8-8-8Z");
+const glyphFor = (label) => { for (const [re, g] of GLYPHS) if (re.test(label)) return g; return FALLBACK_GLYPH; };
 
 const PALETTES = [
   ["device", "Device"], ["default", "Cream"], ["blueprint", "Blueprint"], ["newsprint", "Newsprint"], ["forest", "Forest"],
@@ -68,9 +73,19 @@ class LrdlBar extends HTMLElement {
     this._build();
     this._place(this._savedEdge(), false);
     this._fit();
-    document.fonts?.ready?.then(() => this._fit());
+    document.fonts?.ready?.then(() => { if (this.isConnected) this._fit(); });
 
-    this._onResize = () => { this._fit(); };
+    this._onSideChange = () => { if (this.isConnected) this._fit(); };
+    document.addEventListener("lrdl:side-change", this._onSideChange);
+    this._onResize = () => {
+      if (this._resizeRaf) return;
+      this._resizeRaf = requestAnimationFrame(() => {
+        this._resizeRaf = 0;
+        if (!this.isConnected) return;
+        this._fit();
+        this._updateProgress();
+      });
+    };
     addEventListener("resize", this._onResize, { passive: true });
     this._onScroll = () => {
       if (this._raf) return;
@@ -128,14 +143,14 @@ class LrdlBar extends HTMLElement {
       <div class="bar" data-edge="bottom">
         <div class="bar-tray" data-bar-tray aria-live="polite" hidden></div>
         <nav class="bar-strip" aria-label="${escBar(label)}">
-          <a class="bar-brand" href="${escBar(href)}">
+          <a class="bar-brand" href="${escBar(href)}" aria-label="${escBar(brand)}" title="${escBar(brand)}">
             <span class="bar-mark" aria-hidden="true">${escBar(mark)}</span>
             <span class="bar-brand-text">${escBar(brand)}</span>
           </a>
           <div class="bar-links"></div>
-          <div class="bar-subs" aria-label="In this section" hidden></div>
+          <div class="bar-subs" role="group" aria-label="In this section" hidden></div>
           <div class="bar-tools">
-            <button class="bar-btn bar-more" type="button" data-bar-more hidden aria-label="More sections" title="More sections">${ICONS.more}<span class="bar-more-n"></span></button>
+            <button class="bar-btn bar-more" type="button" data-bar-more hidden aria-expanded="false" aria-controls="${pid}" aria-label="More sections" title="More sections">${ICONS.more}<span class="bar-more-n"></span></button>
             <button class="bar-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${pid}" aria-label="Table of contents" title="Table of contents">${ICONS.list}</button>
             <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${pid}" aria-label="Settings and accessibility" title="Settings and accessibility">${ICONS.gear}</button>
           </div>
@@ -152,6 +167,10 @@ class LrdlBar extends HTMLElement {
     this._strip = this.querySelector(".bar-strip");
     this._morph = this.querySelector(".bar-morph");
     this._side = this.querySelector(".bar-sidebar");
+    this._rainbow = this.querySelector("[data-bar-rainbow]");
+    this._moreBtn = this.querySelector("[data-bar-more]");
+    this._linksBox = this.querySelector(".bar-links");
+    this._subsBox = this.querySelector(".bar-subs");
     this._hold = this.querySelector(".bar-hold");
     this._scrim = this.querySelector("[data-bar-scrim]");
     this._panel = this.querySelector(".bar-panel");
@@ -211,48 +230,61 @@ class LrdlBar extends HTMLElement {
       DS.haptic?.(8);
       if (!this._wide()) this.close(false);
     });
-    this.querySelector("[data-bar-more]").addEventListener("click", () => this._toggle("contents"));
+    this.querySelector("[data-bar-more]")?.addEventListener("click", (e) => { this._opener = e.currentTarget; this._toggle("contents"); });
     this._panel.querySelector("[data-bar-top]").addEventListener("click", () => {
       scrollTo({ top: 0, behavior: DS.reduced() ? "auto" : "smooth" });
       if (!this._wide()) this.close(false);
     });
     this.querySelector(".bar-links").addEventListener("click", (e) => {
       const a = e.target.closest(".bar-link");
-      if (a) { this._active = Number(a.dataset.i) || 0; this.querySelectorAll(".bar-link").forEach((x) => x.toggleAttribute("aria-current", x === a)); a.setAttribute("aria-current", "page"); this._moveIndicator(); }
+      if (a) { this._active = Number(a.dataset.i) || 0; (this._barLinks || []).forEach((x) => { if (x === a) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); this._moveIndicator(true); }
       if (this._mode && !this._wide()) this.close(false);
     });
     /* Drag the bar strip to snap to top, bottom, left, or right */
     this._strip.addEventListener("pointerdown", (e) => {
       if (this._mode || e.button !== 0 || e.target.closest("a, button, input")) return;
+      const pid = e.pointerId;
       const sx = e.clientX, sy = e.clientY;
-      let moved = false;
+      const edge = this._bar.dataset.edge || "bottom";
+      const base = (edge === "left" || edge === "right") ? "translateY(-50%) " : "translateX(-50%) ";
+      let moved = false, dragRaf = 0, lastDx = 0, lastDy = 0;
       const onMove = (ev) => {
-        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) {
+        if (ev.pointerId !== pid) return;
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) > 10) {
           moved = true;
           this._bar.classList.add("is-dragging");
+          try { this._strip.setPointerCapture(pid); } catch { /* ignore */ }
         }
-        if (moved) {
-          const dx = ev.clientX - sx, dy = ev.clientY - sy;
-          this._bar.style.transform = `translate(${dx}px, ${dy}px)`;
+        if (!moved) return;
+        lastDx = dx; lastDy = dy;
+        if (!dragRaf) {
+          dragRaf = requestAnimationFrame(() => {
+            dragRaf = 0;
+            this._bar.style.transform = `${base}translate(${lastDx}px, ${lastDy}px)`;
+          });
         }
       };
       const onUp = (ev) => {
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
+        if (ev.pointerId !== pid) return;
+        cancelAnimationFrame(dragRaf);
+        this._strip.removeEventListener("pointermove", onMove);
+        this._strip.removeEventListener("pointerup", onUp);
+        this._strip.removeEventListener("pointercancel", onUp);
+        try { this._strip.releasePointerCapture(pid); } catch { /* ignore */ }
         if (!moved) return;
         this._bar.classList.remove("is-dragging");
         this._bar.style.transform = "";
-        const dTop = ev.clientY;
-        const dBot = innerHeight - ev.clientY;
-        const dLeft = ev.clientX;
-        const dRight = innerWidth - ev.clientX;
+        const dTop = ev.clientY, dBot = innerHeight - ev.clientY;
+        const dLeft = ev.clientX, dRight = innerWidth - ev.clientX;
         const m = Math.min(dTop, dBot, dLeft, dRight);
         const next = m === dLeft ? "left" : m === dRight ? "right" : m === dBot ? "bottom" : "top";
         this._place(next, true);
         this._fit();
       };
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
+      this._strip.addEventListener("pointermove", onMove);
+      this._strip.addEventListener("pointerup", onUp);
+      this._strip.addEventListener("pointercancel", onUp);
     });
 
     this._syncSettings();
@@ -274,8 +306,8 @@ class LrdlBar extends HTMLElement {
       <div class="bar-panel" id="${pid}" role="region" aria-label="Menu" tabindex="-1">
         <div class="bar-panel-head">
           <div class="bar-tabs" role="tablist" aria-label="Menu section">
-            <button class="bar-tab" type="button" role="tab" id="${pid}-tab-contents" data-pane-tab="contents" aria-selected="true" aria-controls="${pid}-pane-contents">${ICONS.list}<span>Contents</span></button>
-            <button class="bar-tab" type="button" role="tab" id="${pid}-tab-settings" data-pane-tab="settings" aria-selected="false" tabindex="-1" aria-controls="${pid}-pane-settings">${ICONS.gear}<span>Settings</span></button>
+            <button class="bar-tab" type="button" role="tab" id="${pid}-tab-contents" aria-label="Contents" data-pane-tab="contents" aria-selected="true" aria-controls="${pid}-pane-contents">${ICONS.list}<span>Contents</span></button>
+            <button class="bar-tab" type="button" role="tab" id="${pid}-tab-settings" aria-label="Settings" data-pane-tab="settings" aria-selected="false" tabindex="-1" aria-controls="${pid}-pane-settings">${ICONS.gear}<span>Settings</span></button>
           </div>
           <button class="bar-close" type="button" data-bar-close aria-label="Close menu">${ICONS.close}</button>
         </div>
@@ -330,7 +362,7 @@ class LrdlBar extends HTMLElement {
   /* ── settings ─────────────────────────────────────────────────────── */
   _applySetting(set, v) {
     const P = DS.prefs;
-    if (set === "edge") { this._place(v, true); return; }
+    if (set === "edge") { this._place(v, true); this._fit(); return; }
     if (set === "theme") { P.set("theme", v === "auto" ? null : v); if (v === "auto") delete document.documentElement.dataset.theme; return; }
     if (set === "palette") { P.set("palette", v === "default" ? null : v); return; }
     if (set === "motion") { P.set("motion", v === "on" ? null : v); return; }
@@ -374,42 +406,51 @@ class LrdlBar extends HTMLElement {
     }
   }
 
-  /* ── the section list ──────────────────────────────────────────────── */
+  /* ── the section list (ranked deterministically by importance) ─────── */
   refresh() {
     if (!this._bar) return;
     const sections = [...document.querySelectorAll("main section[id], main article[id], main [data-nav]")]
       .filter((s) => !s.closest(".bar, .bar-panel, dialog") && s.id && !s.parentElement?.closest("main section[id], main article[id]"));
     const items = this.getAttribute("items");
     const wordsIn = (el) => (el?.textContent || "").trim().split(/\s+/).filter(Boolean).length;
+    const LEVEL_W = { 1: 1.25, 2: 1.15, 3: 1.0, 4: 0.9 };
     let entries;
     if (items) {
       entries = items.split(";").map((r) => r.split("|").map((x) => x.trim())).filter((r) => r[0])
-        .map((e) => ({ label: e[0], href: e[1] || "#", subs: [], words: 0 }));
+        .map((e, i) => ({ i, label: e[0], href: e[1] || "#", subs: [], words: 0, level: 2, hasNav: true, score: 200 }));
     } else {
-      entries = sections.map((s) => {
-        const own = s.querySelector("h1, h2, h3");
+      entries = sections.map((s, i) => {
+        const own = s.querySelector("h1") || s.querySelector("h2") || s.querySelector("h3");
+        const level = own ? Number(own.tagName[1]) : 4;
+        const words = wordsIn(s);
+        const hasNav = s.hasAttribute("data-nav");
         const subs = [...s.querySelectorAll("h2[id], h3[id], h4[id]")]
           .filter((h) => h.id !== s.id && h !== own)
-          .map((h) => ({ label: h.textContent.trim(), href: `#${h.id}`, depth: h.tagName === "H4" ? 2 : 1 }));
-        return { label: s.dataset.nav || own?.textContent.trim() || s.id, href: `#${s.id}`, subs, words: wordsIn(s) };
+          .map((h, si) => ({ si, label: h.textContent.trim(), href: `#${h.id}`, depth: h.tagName === "H4" ? 2 : 1, level: Number(h.tagName[1]) }));
+        const score = Math.round(words * (LEVEL_W[level] ?? 1)) + (hasNav ? 200 : 0);
+        return { i, label: s.dataset.nav || own?.textContent.trim() || s.id, href: `#${s.id}`, subs, words, level, hasNav, score };
       });
     }
-    const sig = entries.map((e) => `${e.href}|${e.label}|${e.subs.map((x) => x.href + x.label).join(",")}`).join(";;");
+    const sig = entries.map((e) => `${e.href}|${e.label}|${e.score}|${e.subs.map((x) => x.href + x.label).join(",")}`).join(";;");
     this._entries = entries;
     this._totalWords = entries.reduce((n, e) => n + e.words, 0) || wordsIn(document.querySelector("main"));
+    this._targets = entries.map((e) => (e.href.startsWith("#") && e.href.length > 1 ? document.getElementById(e.href.slice(1)) : null));
     if (sig === this._sig) return;
     this._sig = sig;
+    this._active = undefined;
+    this._lastPct = -1;
+    this._lastIndKey = "";
 
-    const links = this.querySelector(".bar-links");
+    const links = this._linksBox;
     if (links) {
       links.innerHTML = `<span class="bar-indicator" aria-hidden="true"></span>` + entries.map((e, i) => {
         const label = String(e.label || "");
-        const short = (label.trim().slice(0, 1) || "•").toUpperCase();
-        return `<a class="bar-link" href="${escBar(e.href)}" data-i="${i}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${glyphFor(label) || escBar(short)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
+        return `<a class="bar-link" href="${escBar(e.href)}" data-i="${i}" data-score="${e.score}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${glyphFor(label)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
       }).join("");
+      this._indicator = links.querySelector(".bar-indicator");
+      this._barLinks = [...links.querySelectorAll(".bar-link")];
     }
     this._renderList();
-    this._updateActive();
     this._fit();
   }
 
@@ -430,6 +471,7 @@ class LrdlBar extends HTMLElement {
       return `<li style="--i:${shown}"><a href="${escBar(e.href)}" data-i="${i}"><span class="bar-n">${String(i + 1).padStart(2, "0")}</span><span class="bar-t">${hi(e.label)}</span>${mins ? `<span class="bar-m">${mins}</span>` : ""}</a>${subHtml}</li>`;
     }).join("");
     this._list.innerHTML = rows;
+    this._listLinks = [...this._list.querySelectorAll("li > a:not(.bar-sub)")];
     const empty = this._panel.querySelector("[data-bar-empty]");
     empty.hidden = shown > 0 || !want;
     if (!empty.hidden) empty.textContent = `No sections match “${q}”.`;
@@ -442,44 +484,69 @@ class LrdlBar extends HTMLElement {
   _filter() { this._renderList(this._search.value.trim()); }
   _visibleLinks() { return [...this._list.querySelectorAll("a")]; }
 
-  _updateActive() {
-    if (!this._entries?.length) return;
-    const targets = this._entries.map((e) => (e.href.startsWith("#") && e.href.length > 1 ? document.getElementById(e.href.slice(1)) : null));
-    let active = 0;
-    const line = 120;
-    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= line) active = i; });
-    this.querySelectorAll(".bar-link").forEach((a) => {
-      if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-    });
-    this._list?.querySelectorAll("li > a:not(.bar-sub)").forEach((a) => {
-      if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-    });
-    /* reading progress */
+  _updateProgress() {
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    const pct = Math.max(0, Math.min(100, Math.round((scrollY / max) * 100)));
+    const raw = Math.max(0, Math.min(1, scrollY / max));
+    const pct = Math.round(raw * 100);
+    if (this._rainbow) this._rainbow.style.transform = `scaleX(${raw.toFixed(4)})`;
+    if (pct === this._lastPct && this._totalWords === this._lastWords) return;
+    this._lastPct = pct;
+    this._lastWords = this._totalWords;
+    if (!this._panel) return;
     const total = Math.max(1, Math.round(this._totalWords / WPM));
-    const left = Math.max(0, Math.ceil(total * (1 - pct / 100)));
-    const set = (sel, fn) => { const el = this._panel?.querySelector(sel); if (el) fn(el); };
+    const left = Math.max(0, Math.ceil(total * (1 - raw)));
+    const set = (sel, fn) => { const el = this._panel.querySelector(sel); if (el) fn(el); };
     set("[data-read-total]", (el) => { el.textContent = this._totalWords ? `${total} min read` : "Contents"; });
     set("[data-read-left]", (el) => { el.textContent = this._totalWords ? (pct >= 99 ? "finished" : `${left} min left`) : ""; });
     set("[data-read-pct]", (el) => { el.textContent = `${pct}%`; });
-    set(".bar-progress", (el) => { el.setAttribute("aria-valuenow", String(pct)); el.firstElementChild.style.width = `${pct}%`; });
-    const rb = this.querySelector("[data-bar-rainbow]"); if (rb) rb.style.width = `${pct}%`;
-    set("[data-bar-here]", (el) => { el.textContent = this._entries[active]?.label || ""; });
-    const changed = this._active !== active;
-    this._active = active;
-    this._moveIndicator();
-    if (changed || !this._subsDone) { this._subsDone = true; this._renderSubs(); }
+    set(".bar-progress", (el) => {
+      el.setAttribute("aria-valuenow", String(pct));
+      if (el.firstElementChild) el.firstElementChild.style.transform = `scaleX(${raw.toFixed(4)})`;
+    });
   }
 
-  _moveIndicator() {
-    const links = this.querySelector(".bar-links");
-    const ind = links?.querySelector(".bar-indicator");
-    const cur = links?.querySelector(`.bar-link[data-i="${this._active || 0}"]`);
-    if (!ind || !cur || cur.hidden || this._bar?.classList.contains("is-compact")) {
-      if (ind) ind.style.opacity = "0";
+  _updateActive() {
+    this._updateProgress();
+    if (!this._entries?.length) return;
+    const targets = this._targets || [];
+    let active = 0;
+    const line = 120;
+    for (let i = 0; i < targets.length; i++) {
+      const t = targets[i];
+      if (t && t.getBoundingClientRect().top <= line) active = i;
+    }
+    if (active === this._active && this._subsDone) return;
+    this._active = active;
+    (this._barLinks || []).forEach((a) => {
+      if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    (this._listLinks || []).forEach((a) => {
+      if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    const here = this._panel?.querySelector("[data-bar-here]");
+    if (here) here.textContent = this._entries[active]?.label || "";
+    this._subsDone = true;
+    this._renderSubs();
+    this._moveIndicator();
+  }
+
+  _moveIndicator(force = false) {
+    const ind = this._indicator;
+    const edge = this._bar?.dataset.edge || "bottom";
+    if (!ind || edge === "left" || edge === "right" || this._bar?.classList.contains("is-compact") || this._bar?.classList.contains("is-expanded")) {
+      if (ind && ind.style.opacity !== "0") ind.style.opacity = "0";
+      this._lastIndKey = "";
       return;
     }
+    const cur = (this._barLinks || []).find((a) => Number(a.dataset.i) === (this._active || 0));
+    if (!cur || cur.hidden || !cur.offsetWidth || !cur.offsetHeight) {
+      if (ind.style.opacity !== "0") ind.style.opacity = "0";
+      this._lastIndKey = "";
+      return;
+    }
+    const key = `${cur.offsetLeft}|${cur.offsetTop}|${cur.offsetWidth}|${cur.offsetHeight}`;
+    if (!force && key === this._lastIndKey) return;
+    this._lastIndKey = key;
     ind.style.opacity = "1";
     ind.style.width = `${cur.offsetWidth}px`;
     ind.style.height = `${cur.offsetHeight}px`;
@@ -500,58 +567,106 @@ class LrdlBar extends HTMLElement {
     document.body.classList.add("has-bar");
     if (save) { try { localStorage.setItem("v9-bar-edge", e); } catch { /* ignore */ } }
     this._syncSettings();
-    requestAnimationFrame(() => this._measure());
+    this._scheduleMeasure();
+  }
+
+  _scheduleMeasure() {
+    if (this._measureRaf) return;
+    this._measureRaf = requestAnimationFrame(() => { this._measureRaf = 0; if (this.isConnected) this._measure(); });
   }
 
   _measure() {
-    if (!this._strip) return;
-    const h = this._bar.classList.contains("is-expanded") ? (this._pillH || 56) : this._bar.getBoundingClientRect().height;
-    this._pillH = h;
+    if (!this._strip || !this._bar) return;
     const r = this._bar.getBoundingClientRect();
-    document.documentElement.style.setProperty("--bar-h", `${Math.round(h)}px`);
-    document.documentElement.style.setProperty("--bar-w", `${Math.round(r.width)}px`);
+    const edge = this._bar.dataset.edge || "bottom";
+    /* Don't let the transient tray or expanded panel inflate --bar-h / _pillH */
+    const stripH = this._bar.classList.contains("is-expanded") || this._bar.classList.contains("has-tray")
+      ? (this._pillH || 56)
+      : r.height;
+    if (!this._bar.classList.contains("is-expanded") && !this._bar.classList.contains("has-tray") && edge !== "left" && edge !== "right") {
+      this._pillH = r.height;
+    }
+    const nh = Math.round(stripH);
+    const nw = Math.round(r.width);
+    if (nh !== this._lastBarH) { this._lastBarH = nh; document.documentElement.style.setProperty("--bar-h", `${nh}px`); }
+    if (nw !== this._lastBarW) { this._lastBarW = nw; document.documentElement.style.setProperty("--bar-w", `${nw}px`); }
   }
 
-  /* ── fit: labels -> icons -> fewer icons; the brand text goes last ── */
+  /* ── fit cascade: words+icons+subs -> icons+subs -> icons only
+     -> drop lowest-ranked headings (+more) -> minimal -> brand icon ── */
   _fit() {
     if (!this._bar || this._bar.classList.contains("is-expanded")) return;
     const bar = this._bar;
     const strip = this._strip;
-    bar.classList.remove("is-mid", "is-compact", "is-icons", "is-nosubs");
-    const links = [...bar.querySelectorAll(".bar-link")];
-    links.forEach((l) => { l.hidden = false; });
-    const more = bar.querySelector("[data-bar-more]");
-    if (more) more.hidden = true;
     const edge = bar.dataset.edge || "bottom";
+    const links = this._barLinks || [];
+    const more = this._moreBtn;
     if (edge === "left" || edge === "right") {
-      this._measure();
+      bar.classList.remove("is-mid", "is-compact", "is-icons", "is-nosubs");
+      links.forEach((l) => { l.hidden = false; });
+      if (more) more.hidden = true;
       this._moveIndicator();
+      this._measure();
       return;
     }
-    const beside = this._wide() && !!this._mode;
-    const max = innerWidth - 20 - (beside ? this._sideW() : 0);
-    const fits = () => strip.scrollWidth <= strip.clientWidth + 1 && strip.scrollWidth <= max;
+    bar.classList.remove("is-mid", "is-compact", "is-icons", "is-nosubs");
+    links.forEach((l) => { l.hidden = false; });
+    if (more) more.hidden = true;
+
+    const rootCS = getComputedStyle(document.documentElement);
+    const sideL = this._wide() ? (parseFloat(rootCS.getPropertyValue("--side-l")) || 0) : 0;
+    const sideR = this._wide() ? (parseFloat(rootCS.getPropertyValue("--side-r")) || 0) : 0;
+    const barCS = getComputedStyle(bar);
+    const borderX = (parseFloat(barCS.borderLeftWidth) || 0) + (parseFloat(barCS.borderRightWidth) || 0);
+    const max = Math.max(120, innerWidth - 20 - sideL - sideR - borderX);
+    const fits = () => { const sw = strip.scrollWidth; return sw <= strip.clientWidth && sw <= max; };
+
     /* 1. words+icons -> icons only (keep subheadings if they fit) */
     if (!fits()) bar.classList.add("is-icons");
     /* 2. drop subheadings */
     if (!fits()) bar.classList.add("is-nosubs");
-    /* 3. drop all section headings -> clean bar with brand + contents + settings */
-    if (!fits()) bar.classList.add("is-compact");
-    /* 4. very small displays -> drop brand text, keep brand icon only */
-    if (!fits() || innerWidth <= 360) bar.classList.add("is-mid");
+    /* 3. drop lowest-ranked non-active headings one by one, showing +more */
+    let hiddenCount = 0;
+    if (!fits() && links.length > 0) {
+      if (more) more.hidden = false;
+      const byDropOrder = [...links]
+        .filter((l) => Number(l.dataset.i) !== (this._active || 0))
+        .sort((a, b) => (Number(a.dataset.score) - Number(b.dataset.score)) || (Number(b.dataset.i) - Number(a.dataset.i)));
+      for (const l of byDropOrder) {
+        if (fits()) break;
+        l.hidden = true;
+        hiddenCount++;
+      }
+      if (more) {
+        const n = more.querySelector(".bar-more-n");
+        if (n) n.textContent = hiddenCount ? `+${hiddenCount}` : "";
+        more.hidden = hiddenCount === 0;
+      }
+    }
+    /* 4. minimal bar: brand + index + settings */
+    if (!fits()) {
+      bar.classList.add("is-compact");
+      if (more) more.hidden = true;
+    }
+    /* 5. very small displays: drop service name, keep icon only */
+    if (!fits() || (innerWidth <= 360 && bar.classList.contains("is-compact"))) {
+      bar.classList.add("is-mid");
+    }
+    this._moveIndicator(true);
     this._measure();
-    this._moveIndicator();
   }
 
   _renderSubs() {
-    const box = this.querySelector(".bar-subs");
+    const box = this._subsBox;
     if (!box) return;
-    const subs = this._entries?.[this._active || 0]?.subs || [];
-    const key = subs.map((x) => x.href).join("|") + "@" + (this._active || 0);
+    const raw = this._entries?.[this._active || 0]?.subs || [];
+    /* Keep highest-level subs first, then restore document order */
+    const picked = [...raw].sort((a, b) => (a.level - b.level) || (a.si - b.si)).slice(0, 5).sort((a, b) => a.si - b.si);
+    const key = picked.map((x) => x.href).join("|") + "@" + (this._active || 0);
     if (box.__key === key) return;
     box.__key = key;
-    box.hidden = !subs.length;
-    box.innerHTML = subs.slice(0, 5).map((x) => `<a class="bar-subl" href="${escBar(x.href)}" title="${escBar(x.label)}">${escBar(x.label)}</a>`).join("");
+    box.hidden = !picked.length;
+    box.innerHTML = picked.map((x) => `<a class="bar-subl" href="${escBar(x.href)}" title="${escBar(x.label)}">${escBar(x.label)}</a>`).join("");
     this._fit();
   }
 
@@ -559,9 +674,10 @@ class LrdlBar extends HTMLElement {
   _syncTray() {
     if (!this._tray || !this._bar) return;
     const has = this._tray.children.length > 0;
+    if (this._tray.hidden === !has && this._bar.classList.contains("has-tray") === has) return;
     this._tray.hidden = !has;
     this._bar.classList.toggle("has-tray", has);
-    requestAnimationFrame(() => this._measure());
+    this._scheduleMeasure();
   }
 
   showToast(input, ms = 3600) {
@@ -698,7 +814,7 @@ class LrdlBar extends HTMLElement {
     const token = ++this._token;
     const wide = this._wide();
     this._mode = mode;
-    this._opener = mode === "contents" ? this._contentsBtn : this._settingsBtn;
+    if (!this._opener) this._opener = mode === "contents" ? this._contentsBtn : this._settingsBtn;
     document.body.classList.add("bar-card-open");
     this._setPane(mode);
 
@@ -720,7 +836,7 @@ class LrdlBar extends HTMLElement {
     this._morph.appendChild(this._panel);
     bar.classList.add("is-expanded");
     this._scrim.classList.add("is-open");
-    this._release = DS.trapFocus(bar, () => this.close());
+    this._release = DS.trapFocus(this._morph, () => this.close());
     if (DS.reduced()) { this._measure(); return; }
     const last = bar.getBoundingClientRect();
     const r0 = Math.round(first.height / 2);

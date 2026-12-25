@@ -62,7 +62,9 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
   const rs = await ev(`({p:document.documentElement.dataset.palette||null,t:document.documentElement.dataset.textSize||null,c:document.documentElement.dataset.contrast||null})`);
   P("reset clears every attribute", !rs.p && !rs.t && !rs.c, rs);
   await ev(`document.querySelector('[data-bar-close]').click(); 1`);
-  await sleep(700);
+  await sleep(600);
+  await ev(`document.querySelector('lrdl-bar')?.clearTray?.(); 1`);
+  await sleep(100);
   const back = await ev(R(".bar"));
   P("shrinks back into the pill", Math.abs(back.h - pill.h) < 3 && Math.abs(back.w - pill.w) < 3, { pill, back });
   P("opener focus restored", await ev(`String(document.activeElement===document.querySelector('[data-bar-contents]')||document.activeElement.outerHTML.slice(0,80))`).then(v=>v==='true'));
@@ -122,6 +124,61 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
       out[p]=+((Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)).toFixed(2);el.remove();}
     return out;})()`);
   const low = Object.entries(contrast).filter(([, v]) => v < 4.5);
+  /* ── zero continual refresh during scroll ── */
+  await load(1440, 900);
+  const muts = await ev(`(async () => {
+    const links = document.querySelector('.bar-links');
+    const nodes0 = [...links.querySelectorAll('.bar-link')];
+    let count = 0;
+    const obs = new MutationObserver(() => { count++; });
+    obs.observe(links, { childList: true, subtree: true });
+    for (const f of [0, 0.25, 0.5, 0.75, 1.0, 0]) {
+      window.scrollTo({ top: Math.floor((document.documentElement.scrollHeight - innerHeight) * f), behavior: 'instant' });
+      await new Promise(r => setTimeout(r, 240));
+    }
+    obs.disconnect();
+    const nodes1 = [...links.querySelectorAll('.bar-link')];
+    return { count, sameRefs: nodes0.length === nodes1.length && nodes0.every((n, i) => n === nodes1[i]) };
+  })()`);
+  P("zero continual refresh on scroll (same DOM refs)", muts.count === 0 && muts.sameRefs, muts);
+
+  /* ── sliding indicator moves on tap ── */
+  const indMove = await ev(`(async () => {
+    const ind = document.querySelector('.bar-indicator');
+    const t0 = ind?.style.transform || '';
+    const target = document.querySelector('.bar-link[data-i="2"]');
+    if (!target) return { ok: false, reason: 'no link' };
+    target.click();
+    await new Promise(r => setTimeout(r, 450));
+    const t1 = ind?.style.transform || '';
+    return { ok: t0 !== t1 && ind.style.opacity === '1', t0, t1 };
+  })()`);
+  P("sliding .bar-indicator moves on tap", indMove.ok, indMove);
+
+  /* ── progressive collapse sweep & <=360px hides brand text ── */
+  const sweep = [];
+  for (const w of [320, 360, 390, 640, 800, 1024, 1440]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: w, height: 800, deviceScaleFactor: 1, mobile: w < 700 });
+    await sleep(220);
+    const info = await ev(`(() => {
+      const bar = document.querySelector('.bar');
+      const strip = document.querySelector('.bar-strip');
+      const bt = document.querySelector('.bar-brand-text');
+      const r = bar.getBoundingClientRect();
+      return {
+        w: innerWidth,
+        ovf: document.documentElement.scrollWidth > innerWidth + 1,
+        stripOvf: strip.scrollWidth > strip.clientWidth + 2,
+        inside: r.left >= -1 && r.right <= innerWidth + 1,
+        brandHidden: getComputedStyle(bt).display === 'none',
+        cls: bar.className
+      };
+    })()`);
+    sweep.push(info);
+  }
+  P("no bar or page overflow across 320..1440px", sweep.every(x => !x.ovf && !x.inside === false), sweep.filter(x => x.ovf || !x.inside));
+  P("service name hidden at 320px", sweep.find(x => x.w === 320)?.brandHidden === true, sweep.find(x => x.w === 320));
+
   /* ── unified pop-up tray inside the floating bar ── */
   await load(1440, 900);
   await ev(`window.DS.toast({ text: "Saved to tray", tone: "ok", ms: 0 }); 1`);

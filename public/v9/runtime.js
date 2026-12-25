@@ -214,6 +214,14 @@ function wire(root = document) {
   wireModels(root);
   wireLotties(root);
   wireActions(root);
+  if (!root.__lrdlPulse) {
+    root.__lrdlPulse = true;
+    root.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.closest?.(".switch")) motion.pulse(t.closest(".switch").querySelector(".track") || t, 1.05);
+      else if (t.closest?.(".segmented")) motion.pulse(t.closest("label")?.querySelector("span") || t, 1.04);
+    });
+  }
   _wirers.forEach((fn) => { try { fn(root, DS); } catch (e) { console.error(e); } });
 
   $$("[data-theme-set]", root).forEach((b) => {
@@ -897,9 +905,12 @@ function wireSliders(root) {
     const min = Number(inp.min || 0);
     const max = Number(inp.max || 100);
     const step = Number(inp.step || 1) || 1;
+    const dec = (String(step).split(".")[1] || "").length;
     let cancelSpring = null;
     let dragging = false;
     let lastVal = Number(inp.value);
+    let lastTime = 0;
+    let vel = 0;
     const sync = () => {
       if (out) out.textContent = inp.value;
       const pct = max > min ? ((Number(inp.value) - min) / (max - min)) * 100 : 0;
@@ -907,63 +918,90 @@ function wireSliders(root) {
     };
     const quantize = (v) => {
       const clamped = Math.max(min, Math.min(max, v));
-      return Math.round((clamped - min) / step) * step + min;
+      const q = Math.round((clamped - min) / step) * step + min;
+      return dec > 0 ? Number(q.toFixed(dec)) : Math.round(q);
+    };
+    const cleanupDrag = () => {
+      dragging = false;
+      inp.classList.remove("is-springing");
+      inp.style.removeProperty("--sl-kick");
+      inp.style.removeProperty("--sl-vel");
+    };
+    const springTo = (from, to, initVel = 0) => {
+      if (cancelSpring) cancelSpring();
+      cancelSpring = spring({
+        from,
+        to,
+        velocity: initVel,
+        stiffness: 260,
+        damping: 20,
+        precision: Math.max(0.002, step * 0.25),
+        onUpdate: (v) => {
+          const q = quantize(v);
+          if (String(q) !== inp.value) {
+            inp.value = String(q);
+            sync();
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        },
+        onComplete: () => {
+          inp.value = String(quantize(to));
+          sync();
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+          cancelSpring = null;
+        },
+      });
     };
     inp.addEventListener("pointerdown", (e) => {
       dragging = true;
+      vel = 0;
       lastVal = Number(inp.value);
+      lastTime = performance.now();
       if (cancelSpring) { cancelSpring(); cancelSpring = null; }
       const rect = inp.getBoundingClientRect();
       if (!rect.width) return;
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const target = min + ratio * (max - min);
       const from = Number(inp.value);
-      /* On tap (far jump), spring-bounce smoothly to the target */
-      if (Math.abs(target - from) > (max - min) * 0.06 && !reduced()) {
-        e.preventDefault();
-        try { inp.focus({ preventScroll: true }); } catch { /* ignore */ }
-        cancelSpring = spring({
-          from,
-          to: target,
-          stiffness: 260,
-          damping: 18,
-          onUpdate: (v) => {
-            const q = quantize(v);
-            if (String(q) !== inp.value) {
-              inp.value = String(q);
-              sync();
-              inp.dispatchEvent(new Event("input", { bubbles: true }));
-            }
-          },
-          onComplete: () => {
-            inp.value = String(quantize(target));
-            sync();
-            inp.dispatchEvent(new Event("change", { bubbles: true }));
-            cancelSpring = null;
-          },
-        });
-      }
       inp.classList.add("is-springing");
-    });
-    inp.addEventListener("pointerup", () => {
-      if (!dragging) return;
-      dragging = false;
-      const cur = Number(inp.value);
-      if (!reduced() && Math.abs(cur - lastVal) > 0) {
-        inp.style.setProperty("--sl-kick", cur > lastVal ? "1" : "-1");
-        clearTimeout(inp.__slTimer);
-        inp.__slTimer = setTimeout(() => { inp.classList.remove("is-springing"); inp.style.removeProperty("--sl-kick"); }, 280);
-      } else {
-        inp.classList.remove("is-springing");
+      if (Math.abs(target - from) > (max - min) * 0.06 && !reduced()) {
+        springTo(from, target, 0);
       }
+      const onEnd = () => {
+        removeEventListener("pointerup", onEnd);
+        removeEventListener("pointercancel", onCancel);
+        if (!dragging) return;
+        const cur = Number(inp.value);
+        if (!reduced() && Math.abs(vel) > (max - min) * 0.15) {
+          inp.style.setProperty("--sl-kick", vel > 0 ? "1" : "-1");
+          springTo(cur, quantize(cur + vel * 0.06), vel);
+          clearTimeout(inp.__slTimer);
+          inp.__slTimer = setTimeout(cleanupDrag, 280);
+        } else {
+          cleanupDrag();
+        }
+        dragging = false;
+      };
+      const onCancel = () => {
+        removeEventListener("pointerup", onEnd);
+        removeEventListener("pointercancel", onCancel);
+        if (cancelSpring) { cancelSpring(); cancelSpring = null; }
+        clearTimeout(inp.__slTimer);
+        cleanupDrag();
+      };
+      addEventListener("pointerup", onEnd);
+      addEventListener("pointercancel", onCancel);
     });
-    inp.addEventListener("pointercancel", () => { dragging = false; inp.classList.remove("is-springing"); });
     inp.addEventListener("input", () => {
       if (dragging && !reduced()) {
+        const now = performance.now();
+        const dt = Math.max(0.008, (now - lastTime) / 1000);
         const cur = Number(inp.value);
-        const delta = cur - lastVal;
-        if (Math.abs(delta) > 0) inp.style.setProperty("--sl-vel", String(Math.max(-1, Math.min(1, delta / Math.max(1, (max - min) * 0.08)))));
+        const inst = (cur - lastVal) / dt;
+        vel = vel * 0.6 + inst * 0.4;
+        inp.style.setProperty("--sl-vel", String(Math.max(-1, Math.min(1, (cur - lastVal) / Math.max(0.001, (max - min) * 0.08)))));
         lastVal = cur;
+        lastTime = now;
       }
       sync();
     });
@@ -1599,7 +1637,8 @@ function spring({ from = 0, to = 1, velocity = 0, stiffness = 240, damping = 22,
     v += acc * dt;
     x += v * dt;
     onUpdate?.(x);
-    if (Math.abs(x - to) <= precision && Math.abs(v) <= precision) {
+    const eps = Math.max(precision, Math.abs(to - from) * 0.002);
+    if (Math.abs(x - to) <= eps && Math.abs(v) <= eps) {
       onUpdate?.(to);
       onComplete?.();
       return;
