@@ -124,8 +124,8 @@ main .panel.flat:hover { --box-shadow: none; --box-shadow-hover: none; --box-sha
   transform: translate3d(0, var(--box-lift), 0);
   box-shadow: var(--box-shadow-hover);
 }
-.lrdl-box[data-box-lift]:active,
-[data-box][data-box-lift]:active {
+.lrdl-box[data-box-lift]:not(:has(button:active, a:active, input:active, textarea:active, select:active, summary:active)):active,
+[data-box][data-box-lift]:not(:has(button:active, a:active, input:active, textarea:active, select:active, summary:active)):active {
   transform: translate3d(0, 0, 0);
   box-shadow: var(--box-shadow-active);
 }
@@ -156,6 +156,8 @@ html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
 @media (forced-colors: active) {
   .lrdl-box,
   [data-box] {
+    background: Canvas;
+    color: CanvasText;
     border-color: CanvasText;
     box-shadow: none;
   }
