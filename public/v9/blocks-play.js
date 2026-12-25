@@ -447,6 +447,18 @@ function wireScratch(card) {
   new MutationObserver(() => {
     if (!revealed && pctEl.textContent === "0%") requestAnimationFrame(paintFoil);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
+  if (typeof ResizeObserver === "function") {
+    let lastW = 0, lastH = 0, rRaf = 0;
+    new ResizeObserver((entries) => {
+      const cr = entries[0]?.contentRect;
+      if (!cr || revealed || pctEl.textContent !== "0%") return;
+      const nw = Math.round(cr.width), nh = Math.round(cr.height);
+      if (Math.abs(nw - lastW) <= 2 && Math.abs(nh - lastH) <= 2) return;
+      lastW = nw; lastH = nh;
+      if (rRaf) return;
+      rRaf = requestAnimationFrame(() => { rRaf = 0; paintFoil(); });
+    }).observe(box);
+  }
 }
 
 function wireDice(card) {
