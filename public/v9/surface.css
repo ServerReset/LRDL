@@ -28,22 +28,25 @@
 }
 
 /* Universal baseline: apply standard box & shadow tokens to every core surface */
-:is(.panel, .card, .sticker, .callout, .play-card, .stat, .table-wrap, .alert, .hub-shell, .block-code, .block-terminal, .block-json, .block-diff) {
+:is(.panel, .card, .sticker, .callout, .play-card, .stat, .table-wrap, .alert, .hub, .block-code, .block-terminal, .block-json, .block-diff) {
   border-color: var(--box-border);
   box-shadow: var(--box-shadow);
 }
 
 /* Surface-specific elevation defaults via --box-* tokens (no hardcoded duplicates) */
-.panel { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); --box-shadow-active: var(--shadow-s); --box-lift: var(--lift); }
-.panel.flat { --box-shadow: none; --box-shadow-hover: none; --box-shadow-active: none; --box-lift: 0px; }
+.panel,
+main .panel { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); --box-shadow-active: var(--shadow-s); --box-lift: var(--lift); box-shadow: var(--box-shadow); }
+.panel.flat,
+main .panel.flat,
+main .panel.flat:hover { --box-shadow: none; --box-shadow-hover: none; --box-shadow-active: none; --box-lift: 0px; box-shadow: none; transform: none; }
 .card { --box-shadow: var(--shadow-s); --box-shadow-hover: var(--shadow); --box-shadow-active: var(--shadow-xs); --box-lift: var(--lift-card); }
 .sticker { --box-shadow: var(--shadow-l); --box-shadow-hover: var(--shadow-xl); --box-shadow-active: var(--shadow); }
 .callout { --box-shadow: var(--shadow); }
-.play-card { --box-shadow: var(--shadow-s); --box-shadow-hover: var(--shadow); }
+.play-card { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); }
 .stat { --box-shadow: var(--shadow-s); }
 .table-wrap { --box-shadow: var(--shadow-s); }
-.alert { --box-shadow: var(--shadow-xs); }
-.hub-shell { --box-shadow: var(--shadow-s); }
+.alert { --box-shadow: none; }
+.hub { --box-shadow: var(--shadow-s); }
 .block-code,
 .block-terminal,
 .block-json,

@@ -74,11 +74,23 @@ blocks.badge = (o, body, kids) => {
 };
 
 /* standard reusable box & shadow component */
+const BOX_MODES = new Set(["none", "flat", "xs", "sm", "md", "lg", "xl", "soft", "glass"]);
 blocks.box = (o, body, kids) => {
-  const v = has(o, "flat") ? "flat" : (has(o, "glass") ? "glass" : String(o.variant || o.shadow || o.version || "md").toLowerCase());
+  const raw = has(o, "flat") ? "flat" : (has(o, "glass") ? "glass" : String(o.variant || o.shadow || o.version || "md").toLowerCase());
+  const v = BOX_MODES.has(raw) ? raw : "md";
   const lift = has(o, "lift") ? " data-box-lift" : "";
   return `<div class="lrdl-box" data-box="${esc(v)}"${lift}>${body || ""}${kids || ""}</div>`;
 };
+
+/* declarative pop-up / side-window page registered automatically by <lrdl-bar> */
+blocks["bar-page"] = (o, body, kids) => {
+  const id = String(o.id || o.name || "page").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+  const label = o.label || o.title || id;
+  const search = has(o, "searchable") || has(o, "search") ? " data-searchable" : "";
+  const icon = o.icon ? ` data-icon="${esc(o.icon)}"` : "";
+  return `<template data-bar-page id="${esc(id)}" data-label="${esc(label)}"${search}${icon}>${body || ""}${kids || ""}</template>`;
+};
+blocks["popup-page"] = blocks["bar-page"];
 
 /* every historical name keeps working: aliases to the one real block */
 const aliases = {

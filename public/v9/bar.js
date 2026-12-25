@@ -222,9 +222,12 @@ class LrdlBar extends HTMLElement {
     this._scrim = this.querySelector("[data-bar-scrim]");
     this._panel = this.querySelector(".bar-panel");
     this._customPane = this._panel.querySelector('[data-pane="custom"]');
+    this._dock = this._panel.querySelector("[data-bar-dock]");
+    this._panesBox = this._panel.querySelector(".bar-panes");
     this._searchDock = this._panel.querySelector("[data-bar-search-dock]");
     this._tabsBox = this._panel.querySelector(".bar-tabs");
     this._actionsBox = this._panel.querySelector("[data-bar-actions]");
+    this._pages = new Map();
     this._contentsBtn = this.querySelector("[data-bar-contents]");
     this._moreCount = this._contentsBtn?.querySelector("[data-bar-more-n]");
     this._settingsBtn = this.querySelector("[data-bar-settings]");
@@ -234,17 +237,28 @@ class LrdlBar extends HTMLElement {
     this._scrim.addEventListener("click", () => this.close(false));
     this._panel.querySelector("[data-bar-close]").addEventListener("click", () => this.close());
 
-    /* the two panes share one header */
-    this._panel.querySelectorAll("[data-pane-tab]").forEach((t) => {
-      t.addEventListener("click", () => { if (this._mode) this._switch(t.dataset.paneTab); });
-      t.addEventListener("keydown", (e) => {
-        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-        e.preventDefault();
-        const next = t.dataset.paneTab === "contents" ? "settings" : "contents";
-        this._switch(next);
-        this._panel.querySelector(`[data-pane-tab="${next}"]`).focus();
-      });
+    /* all pages (built-in + declarative/registered) share one delegated tablist */
+    this._tabsBox?.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-pane-tab]");
+      if (!t || !this._mode) return;
+      this._switch(t.dataset.paneTab);
     });
+    this._tabsBox?.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
+      const tabs = [...this._tabsBox.querySelectorAll("[data-pane-tab]")];
+      const cur = e.target.closest("[data-pane-tab]");
+      const i = tabs.indexOf(cur);
+      if (i < 0 || !tabs.length) return;
+      e.preventDefault();
+      const nextIdx = e.key === "Home" ? 0
+        : e.key === "End" ? tabs.length - 1
+        : (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      const nextTab = tabs[nextIdx];
+      this._switch(nextTab.dataset.paneTab);
+      nextTab.focus();
+    });
+    this._initPageSwipe();
+    this._discoverPages();
 
     /* settings: one delegated handler */
     this._panel.querySelector('[data-pane="settings"]').addEventListener("click", (e) => {
@@ -387,8 +401,9 @@ class LrdlBar extends HTMLElement {
           this._dropZone.dataset.same = String(edge === startEdge);
           this._dropZone.hidden = false;
           if (!DS.reduced() && typeof this._dropZone.animate === "function") {
+            try { this._dropZoneAnim?.cancel(); } catch {}
             const isVert = edge === "left" || edge === "right";
-            this._dropZone.animate(
+            this._dropZoneAnim = this._dropZone.animate(
               [
                 { opacity: firstPreview ? 0 : 0.65, transform: isVert ? "translateY(-50%) scale(0.92)" : "translateX(-50%) scale(0.92)" },
                 { opacity: 1, transform: isVert ? "translateY(-50%) scale(1)" : "translateX(-50%) scale(1)" },
@@ -463,6 +478,8 @@ class LrdlBar extends HTMLElement {
         try { this._strip.releasePointerCapture(pid); } catch { /* ignore */ }
         this._dragAnims?.forEach((a) => { try { a.cancel(); } catch {} });
         this._dragAnims = null;
+        try { this._dropZoneAnim?.cancel(); } catch {}
+        this._dropZoneAnim = null;
         if (this._dropZone) {
           this._dropZone.hidden = true;
           delete this._dropZone.dataset.same;
@@ -477,11 +494,12 @@ class LrdlBar extends HTMLElement {
         this._bar.style.transform = "";
         this._place(next, !cancelled);
         this._fit();
-        DS.haptic?.(next !== startEdge ? "success" : "tap", this._bar);
+        if (!cancelled) DS.haptic?.(next !== startEdge ? "success" : "tap", this._bar);
 
         const snapTok = (this._snapToken = (this._snapToken || 0) + 1);
         const clearDragBody = () => {
           if (snapTok !== this._snapToken) return;
+          clearTimeout(this._dragSettleTimer);
           document.body.classList.remove("bar-is-dragging");
         };
 
@@ -1142,14 +1160,23 @@ class LrdlBar extends HTMLElement {
     bar.classList.remove("is-morphing");
   }
 
+  _pageIds() {
+    if (!this._tabsBox) return ["contents", "settings"];
+    return [...this._tabsBox.querySelectorAll("[data-pane-tab]")].map((t) => t.dataset.paneTab);
+  }
+
   _setPane(mode) {
+    const pageMeta = this._pages?.get(mode);
     this._panel.querySelectorAll("[data-pane-tab]").forEach((t) => {
       const on = t.dataset.paneTab === mode;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on || (mode === "custom" && t.dataset.paneTab === "contents") ? 0 : -1;
     });
     this._panel.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== mode; });
-    if (this._searchDock) this._searchDock.hidden = mode !== "contents";
+    if (this._searchDock) {
+      const showSearch = mode === "contents" || Boolean(pageMeta?.searchable);
+      this._searchDock.hidden = !showSearch;
+    }
     const hasActions = mode === "custom" && Boolean(this._actionsBox && this._actionsBox.childNodes.length);
     if (this._tabsBox) this._tabsBox.hidden = hasActions;
     if (this._actionsBox) this._actionsBox.hidden = !hasActions;
@@ -1157,20 +1184,64 @@ class LrdlBar extends HTMLElement {
     this._settingsBtn.setAttribute("aria-expanded", String(mode === "settings"));
     this._panel.setAttribute(
       "aria-label",
-      mode === "custom" ? (this._custom?.title || "Panel") : mode === "contents" ? "Table of contents" : "Settings and accessibility"
+      mode === "custom"
+        ? (this._custom?.title || "Panel")
+        : mode === "contents"
+          ? "Table of contents"
+          : mode === "settings"
+            ? "Settings and accessibility"
+            : (pageMeta?.label || mode)
     );
     if (mode === "contents") this._updateActive();
+    if (pageMeta?.onOpen) { try { pageMeta.onOpen(this); } catch { /* ignore */ } }
   }
 
-  _switch(mode) {
+  _animateDock(dockH0) {
+    if (!this._dock || DS.reduced() || typeof this._dock.animate !== "function") return;
+    const dockH1 = this._dock.getBoundingClientRect().height;
+    if (Math.abs(dockH1 - dockH0) < 2) return;
+    try { this._dockAnim?.cancel(); } catch {}
+    this._dockAnim = this._dock.animate(
+      [
+        { height: `${dockH0.toFixed(1)}px`, opacity: 0.92 },
+        { height: `${dockH1.toFixed(1)}px`, opacity: 1 },
+      ],
+      { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+    this._dockAnim.onfinish = () => { this._dockAnim = null; };
+    this._dockAnim.oncancel = () => { this._dockAnim = null; };
+  }
+
+  _switch(mode, swipeDir = 0) {
     if (!this._mode || this._mode === mode) return;
+    const ids = this._pageIds();
+    const prevIdx = ids.indexOf(this._mode);
+    const nextIdx = ids.indexOf(mode);
+    const dir = swipeDir || (prevIdx >= 0 && nextIdx >= 0 ? (nextIdx > prevIdx ? 1 : -1) : 1);
+    const prevMeta = this._pages?.get(this._mode);
+    if (prevMeta?.onClose) { try { prevMeta.onClose(this); } catch { /* ignore */ } }
     if (this._mode === "custom" && mode !== "custom") this._clearCustom();
     const token = ++this._token;
     const animate = !this._wide() && !DS.reduced();
     const box = this._bar;
     const h0 = animate ? box.getBoundingClientRect().height : 0;
+    const dockH0 = this._dock && !DS.reduced() ? this._dock.getBoundingClientRect().height : 0;
     this._mode = mode;
     this._setPane(mode);
+    this._animateDock(dockH0);
+    if (!DS.reduced()) {
+      const activePane = this._panel.querySelector(`[data-pane="${mode}"]`);
+      if (activePane && typeof activePane.animate === "function") {
+        activePane.animate(
+          [
+            { opacity: 0, transform: `translate3d(${dir * 26}px, 0, 0)` },
+            { opacity: 1, transform: "translate3d(0, 0, 0)" },
+          ],
+          { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      }
+      DS.haptic?.("tick", this._panel);
+    }
     if (!animate) return;
     const h1 = box.getBoundingClientRect().height;
     if (Math.abs(h1 - h0) < 2) return;
@@ -1181,6 +1252,64 @@ class LrdlBar extends HTMLElement {
     box.style.height = `${h1}px`;
     const done = () => { if (token !== this._token) return; box.style.height = ""; box.style.overflow = ""; box.style.transition = ""; };
     setTimeout(done, 380);
+  }
+
+  _initPageSwipe() {
+    if (!this._panesBox) return;
+    let pid = null, sx = 0, sy = 0, dx = 0, active = false, paneEl = null;
+    const reset = () => {
+      if (paneEl) {
+        paneEl.style.transform = "";
+        paneEl.style.opacity = "";
+        paneEl = null;
+      }
+      pid = null; active = false; dx = 0;
+    };
+    this._panesBox.addEventListener("pointerdown", (e) => {
+      if (!this._mode || this._mode === "custom" || e.button !== 0) return;
+      if (e.target.closest("input, textarea, select, [data-no-swipe], .bar-sw")) return;
+      const ids = this._pageIds();
+      if (ids.length < 2) return;
+      pid = e.pointerId;
+      sx = e.clientX;
+      sy = e.clientY;
+      dx = 0;
+      active = false;
+      paneEl = this._panel.querySelector(`[data-pane="${this._mode}"]`);
+    });
+    this._panesBox.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== pid || !paneEl) return;
+      const mx = e.clientX - sx;
+      const my = e.clientY - sy;
+      if (!active) {
+        if (Math.abs(mx) < 12 && Math.abs(my) < 12) return;
+        if (Math.abs(my) > Math.abs(mx) * 0.85) { reset(); return; }
+        active = true;
+      }
+      dx = mx;
+      if (!DS.reduced()) {
+        const clamped = Math.max(-72, Math.min(72, dx * 0.45));
+        paneEl.style.transform = `translate3d(${clamped.toFixed(1)}px, 0, 0)`;
+        paneEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 360));
+      }
+    });
+    const endSwipe = (e) => {
+      if (e.pointerId !== pid) return;
+      const finalDx = dx;
+      const wasActive = active;
+      const mode = this._mode;
+      reset();
+      if (!wasActive || e.type === "pointercancel" || !mode || mode === "custom") return;
+      if (Math.abs(finalDx) < 52) return;
+      const ids = this._pageIds();
+      const idx = ids.indexOf(mode);
+      if (idx < 0) return;
+      const step = finalDx < 0 ? 1 : -1;
+      const nextIdx = (idx + step + ids.length) % ids.length;
+      if (nextIdx !== idx) this._switch(ids[nextIdx], step);
+    };
+    this._panesBox.addEventListener("pointerup", endSwipe);
+    this._panesBox.addEventListener("pointercancel", endSwipe);
   }
 
   _sideEdge() {
@@ -1213,9 +1342,8 @@ class LrdlBar extends HTMLElement {
       };
     }
 
-    /* Horizontal bar (top/bottom) -> side window: glide from bar's edge & center into side card */
+    /* Horizontal bar (top/bottom) -> side window: center-aligned originX so dx is exact */
     const fromTop = edge === "top";
-    const originX = sideEdge === "right" ? "100%" : "0%";
     const originY = fromTop ? "0%" : "100%";
     const barCX = first.left + first.width / 2;
     const targetCX = last.left + lw / 2;
@@ -1225,7 +1353,7 @@ class LrdlBar extends HTMLElement {
     const sy = clamp((first.height / lh) * 2.2, 0.22, 0.42);
     const shiftX = sideEdge === "right" ? -10 : 10;
     return {
-      origin: `${originX} ${originY}`,
+      origin: `50% ${originY}`,
       from: { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.65, borderRadius: "999px" },
       mid: { transform: `translate3d(${shiftX * 0.15}px, 0, 0) scale(1.01, 1.008)`, opacity: 1, borderRadius: "var(--r5, 24px)", offset: 0.78 },
       to: { transform: "translate3d(0, 0, 0) scale(1, 1)", opacity: 1, borderRadius: "var(--r5, 24px)" },
@@ -1405,10 +1533,7 @@ class LrdlBar extends HTMLElement {
         };
         anim.oncancel = () => {
           fadeAnims.forEach((a) => { try { a.cancel(); } catch {} });
-          if (token === this._token) {
-            this._side.classList.remove("is-flipping");
-            this._side.style.transformOrigin = "";
-          }
+          doneWide();
         };
       } else {
         doneWide();
@@ -1449,6 +1574,10 @@ class LrdlBar extends HTMLElement {
     if (!this._mode) { this._fit(); return; }
     const mode = this._mode;
     this._token++;
+    this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+    this._sideAnim = null;
+    try { this._dockAnim?.cancel(); } catch {}
+    this._dockAnim = null;
     this._release?.(false);
     this._release = null;
     this._bar.classList.add("is-morphing");
@@ -1457,7 +1586,8 @@ class LrdlBar extends HTMLElement {
     this._morph.style.cssText = "";
     this._morph.hidden = true;
     this._scrim.classList.remove("is-open");
-    this._side.classList.remove("is-open");
+    this._side.classList.remove("is-open", "is-flipping");
+    this._side.style.transformOrigin = "";
     this._side.hidden = true;
     document.body.classList.remove("bar-side-open", "bar-card-open");
     this._hold.appendChild(this._panel);
@@ -1474,6 +1604,74 @@ class LrdlBar extends HTMLElement {
       ? (this._customPane?.querySelector('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])') || this._panel)
       : (this._mode === "contents" ? this._search : t);
     setTimeout(() => target?.focus({ preventScroll: true }), 60);
+  }
+
+  /* Standardized declarative pop-up / side-window pages */
+  _discoverPages() {
+    document.querySelectorAll("template[data-bar-page]").forEach((tpl) => {
+      const id = tpl.id || tpl.dataset.barPage || "";
+      if (!id || this._pages.has(id)) return;
+      this.registerPage({
+        id,
+        label: tpl.dataset.label || id,
+        icon: tpl.dataset.icon || "",
+        searchable: tpl.hasAttribute("data-searchable"),
+        content: tpl.content.cloneNode(true),
+      });
+    });
+  }
+
+  registerPage({ id, label, icon, content, searchable = false, onOpen = null, onClose = null } = {}) {
+    const pid = String(id || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    if (!pid || !this._panesBox || !this._tabsBox) return false;
+    if (this._pages.has(pid)) this.removePage(pid);
+    const pane = document.createElement("div");
+    pane.className = "bar-pane bar-pane-user";
+    pane.dataset.pane = pid;
+    pane.setAttribute("role", "tabpanel");
+    pane.id = `${this._pid}-pane-${pid}`;
+    pane.setAttribute("aria-labelledby", `${this._pid}-tab-${pid}`);
+    pane.hidden = true;
+    if (content instanceof Node) pane.appendChild(content);
+    else if (content != null) pane.innerHTML = String(content);
+    this._panesBox.appendChild(pane);
+
+    const tab = document.createElement("button");
+    tab.className = "bar-tab";
+    tab.type = "button";
+    tab.dataset.paneTab = pid;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", "false");
+    tab.setAttribute("aria-controls", pane.id);
+    tab.id = `${this._pid}-tab-${pid}`;
+    tab.tabIndex = -1;
+    tab.innerHTML = `${icon && ICONS[icon] ? ICONS[icon] : ""}<span>${escBar(label || pid)}</span>`;
+    this._tabsBox.appendChild(tab);
+
+    this._pages.set(pid, { id: pid, label: label || pid, searchable: Boolean(searchable), onOpen, onClose, pane, tab });
+    DS.wire?.(pane);
+    return true;
+  }
+
+  removePage(id) {
+    const pid = String(id || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    const meta = this._pages.get(pid);
+    if (!meta) return false;
+    if (this._mode === pid) this._switch("contents");
+    meta.pane?.remove();
+    meta.tab?.remove();
+    this._pages.delete(pid);
+    return true;
+  }
+
+  openPage(id) {
+    const pid = String(id || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    if (pid === "contents") return this.openContents();
+    if (pid === "settings") return this.openSettings();
+    if (!this._pages.has(pid)) return false;
+    if (!this._mode) this._open(pid);
+    else if (this._mode !== pid) this._switch(pid);
+    return true;
   }
 
   _clearCustom() {

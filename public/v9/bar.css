@@ -125,10 +125,12 @@
   display: flex;
   flex-direction: column;
   margin-top: -12px;
-  border-top: 1.5px solid var(--hairline-strong, var(--hairline));
+  border-top: 0;
   border-radius: 22px 22px var(--r5, 24px) var(--r5, 24px);
   background: var(--white, var(--paper));
-  box-shadow: 0 -10px 26px -18px color-mix(in srgb, var(--shadow-color) 42%, transparent);
+  box-shadow: 0 -12px 28px -18px color-mix(in srgb, var(--shadow-color) 38%, transparent);
+  overflow: hidden;
+  will-change: height;
 }
 .bar-search-dock {
   padding: 10px 10px 8px;
@@ -162,11 +164,12 @@
   transition: background 0.2s var(--ease), transform 0.35s var(--spring);
 }
 .bar-close:hover { background: var(--tint-strong); transform: rotate(90deg); }
-.bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 10px 14px 14px; scrollbar-width: thin; }
-.bar-pane { animation: tab-in 0.3s var(--ease-out-expo); }
+.bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 10px 14px 14px; scrollbar-width: thin; touch-action: pan-y; }
+.bar-pane { animation: tab-in 0.3s var(--ease-out-expo); will-change: transform, opacity; }
 .bar-pane[hidden] { display: none; }
-/* custom panel pane (dialogs / lightbox / popovers / menus hosted inside lrdl-bar) */
-.bar-pane-custom { display: grid; gap: 12px; padding: 6px 4px 2px; }
+/* custom panel pane (dialogs / lightbox / popovers / user pages hosted inside lrdl-bar) */
+.bar-pane-custom,
+.bar-pane-user { display: grid; gap: 12px; padding: 6px 4px 2px; }
 .bar-pane-custom .bar-custom-body { display: grid; gap: 12px; }
 .bar-pane-custom .dialog-actions,
 .bar-pane-custom .lb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -212,7 +215,7 @@
 .bar-list .bar-n { font: 500 11px var(--mono); opacity: 0.7; min-width: 20px; }
 .bar-list .bar-m { font: 500 11px var(--mono); opacity: 0.7; font-variant-numeric: tabular-nums; }
 .bar-list .bar-sub { padding-block: 7px; padding-inline-start: 34px; font-size: 13.5px; font-weight: 500; color: var(--ink-soft); position: relative; }
-.bar-list .bar-sub::before { content: ""; position: absolute; inset-inline-start: 21px; top: 0; bottom: 0; width: 2px; background: var(--hairline); }
+.bar-list .bar-sub::before { content: ""; position: absolute; inset-inline-start: 21px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--hairline); }
 .bar-list .bar-sub[data-depth="2"] { padding-inline-start: 52px; }
 .bar-list .bar-sub[data-depth="2"]::before { inset-inline-start: 39px; }
 .bar-list .bar-sub:hover { color: var(--on-bright); }
@@ -1019,8 +1022,7 @@ html[data-motion="off"] body.has-bar.bar-is-dragging { transition: none !importa
 .bar-pane[data-pane="contents"] .bar-read { order: 1; }
 .bar-pane[data-pane="contents"] .bar-list { order: 2; flex: 1; }
 .bar-pane[data-pane="contents"] .bar-empty { order: 2; }
-.bar-pane[data-pane="contents"] .bar-search { order: 3; margin-top: 10px; margin-bottom: 6px; }
-.bar-pane[data-pane="contents"] .bar-foot { order: 4; }
+.bar-pane[data-pane="contents"] .bar-foot { order: 4; border-top: 0; margin-top: 6px; padding-top: 4px; }
 
 /* ── Logo drag affordance (no separate handle) & morphed overlay z-index ── */
 .bar-grip { display: none !important; }
