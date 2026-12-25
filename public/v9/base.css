@@ -199,6 +199,7 @@ html[data-motion="gentle"] { --spring: var(--ease-out-expo); --spring-soft: var(
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+  .rise { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
   animation-duration: 0.001ms !important;
@@ -206,8 +207,10 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   transition-delay: 0s !important;
+  scroll-behavior: auto !important;
 }
 html[data-motion="off"] { scroll-behavior: auto; }
+html[data-motion="off"] .rise { opacity: 1 !important; transform: none !important; filter: none !important; }
 
 /* entrance: the .rise class is added by the runtime and settles to place */
 .rise { opacity: 0; transform: translateY(20px); transition: opacity 0.6s var(--ease), transform 0.8s var(--ease-out-expo); transition-delay: var(--d, 0s); }
