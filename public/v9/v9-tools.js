@@ -35,6 +35,80 @@ const celebrate = (host) => {
 };
 
 const TOOLS = {
+  spacing: {
+    title: "Universal Spacing System",
+    head: `<button type="button" class="btn" data-kind="ghost" data-size="sm" data-sp-guides aria-pressed="false">Show spacing guides</button>`,
+    body: () => `<div class="space-ref" data-sp-ref>
+      <div class="space-legend">
+        <span><i style="background:var(--sky)"></i>Base <b data-sp-base>16px</b></span>
+        <span><i style="background:var(--sun)"></i>Shadow <b data-sp-bleed>6px</b></span>
+        <span><i style="background:var(--mint)"></i>Motion <b data-sp-motion>10px</b></span>
+        <span class="space-spec-gap">= <b data-sp-total>32px</b></span>
+      </div>
+      <div class="space-ruler" role="img" aria-label="Spacing breakdown bar" data-sp-ruler>
+        <span class="space-seg is-base" data-sp-seg-base style="flex-grow:16">16</span>
+        <span class="space-seg is-bleed" data-sp-seg-bleed style="flex-grow:6">6</span>
+        <span class="space-seg is-motion" data-sp-seg-motion style="flex-grow:10">10</span>
+      </div>
+      <div class="cluster" data-sp-presets>
+        ${["flat", "xs", "sm", "md", "lg", "xl", "glass"].map((p) => `<button type="button" class="btn" data-size="sm" data-kind="${p === "md" ? "" : "ghost"}" data-sp-preset="${p}" aria-pressed="${p === "md"}">${p}</button>`).join("")}
+      </div>
+      <div class="space-spec-row" data-sp-row>
+        <div class="lrdl-box" data-box="md" data-sp-box>Card A (md)</div>
+        <div class="lrdl-box" data-box="md" data-sp-box>Card B (md)</div>
+      </div>
+    </div>`,
+    wire(host) {
+      const guidesBtn = host.querySelector("[data-sp-guides]");
+      const boxes = [...host.querySelectorAll("[data-sp-box]")];
+      const row = host.querySelector("[data-sp-row]");
+      const presetBtns = [...host.querySelectorAll("[data-sp-preset]")];
+      const syncGuides = () => {
+        const on = DS.spacing?.isGuidesOn?.() || false;
+        guidesBtn?.setAttribute("aria-pressed", String(on));
+        if (guidesBtn) guidesBtn.textContent = on ? "Hide spacing guides" : "Show spacing guides";
+      };
+      const syncReadout = () => {
+        const m = DS.spacing?.measureElement?.(boxes[0]) || { base: 16, bleed: 0, motion: 10, total: 26 };
+        const set = (sel, val) => { const el = host.querySelector(sel); if (el) el.textContent = val; };
+        set("[data-sp-base]", `${m.base}px`);
+        set("[data-sp-bleed]", `${m.bleed}px`);
+        set("[data-sp-motion]", `${m.motion}px`);
+        set("[data-sp-total]", `${m.total}px`);
+        const sb = host.querySelector("[data-sp-seg-base]");
+        const ss = host.querySelector("[data-sp-seg-bleed]");
+        const sm = host.querySelector("[data-sp-seg-motion]");
+        if (sb) { sb.style.flexGrow = String(Math.max(1, m.base)); sb.textContent = `${m.base}`; }
+        if (ss) { ss.style.flexGrow = String(Math.max(0.01, m.bleed)); ss.textContent = m.bleed > 0 ? `${m.bleed}` : ""; }
+        if (sm) { sm.style.flexGrow = String(Math.max(0.01, m.motion)); sm.textContent = m.motion > 0 ? `${m.motion}` : ""; }
+        if (row) row.style.setProperty("--dyn-computed-gap", `${m.total}px`);
+        DS.spacing?.refresh?.(document);
+      };
+      presetBtns.forEach((btn) => btn.addEventListener("click", () => {
+        const p = btn.dataset.spPreset;
+        boxes.forEach((b, i) => { b.dataset.box = p; b.textContent = `Card ${i === 0 ? "A" : "B"} (${p})`; });
+        presetBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute("aria-pressed", String(active));
+          if (active) delete b.dataset.kind;
+          else b.dataset.kind = "ghost";
+        });
+        requestAnimationFrame(syncReadout);
+        DS.haptic?.("select", btn);
+      }));
+      guidesBtn?.addEventListener("click", () => {
+        DS.spacing?.toggleGuides?.();
+        syncGuides();
+        DS.haptic?.("select", guidesBtn);
+      });
+      syncGuides();
+      requestAnimationFrame(syncReadout);
+      new MutationObserver(() => requestAnimationFrame(syncReadout)).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-motion", "data-palette"],
+      });
+    },
+  },
   palette: {
     title: "Live Palettes",
     head: `<span class="badge" data-tone="sun">10 Themes</span>`,

@@ -575,54 +575,122 @@ function parseShadowBleed(shadowStr) {
 }
 
 let _dynSpaceObs = false;
+let _dynMeasure = null;
 function wireDynamicSpacing(root = document) {
-  const measure = () => {
-    const baseGap = 16;
+  const readPx = (cs, name, fb) => {
+    const v = parseFloat(cs.getPropertyValue(name));
+    return Number.isFinite(v) ? v : fb;
+  };
+  const measure = (targetRoot = document) => {
+    const rcs = getComputedStyle(document.documentElement);
+    const baseCard = readPx(rcs, "--s4", 16);
+    const baseTight = readPx(rcs, "--s2", 8);
     const isMotionOff = reduced();
-    const motionPad = isMotionOff ? 0 : 6;
-    const scope = root.querySelectorAll
-      ? root.querySelectorAll("main .section > .wrap, main .section > .wrap-wide, .grid, .grid-2, .grid-3, .grid-4, .stack, .split, .sidebar-lay, .bento, .cards, .play-grid")
+    const baseMotion = isMotionOff ? 0 : readPx(rcs, "--motion-pad", 6);
+    const scope = targetRoot.querySelectorAll
+      ? targetRoot.querySelectorAll("main .section, .grid, .grid-2, .grid-3, .grid-4, .stack, .cluster, .split, .sidebar-lay, .bento, .hub, .pal-grid, .cards, .play-grid")
       : [];
     const updates = [];
     scope.forEach((box) => {
       const cs = getComputedStyle(box);
       if (cs.display !== "flex" && cs.display !== "inline-flex" && cs.display !== "grid" && cs.display !== "inline-grid") return;
+      const isTight = box.matches(".cluster, .pal-grid");
+      const baseGap = isTight ? baseTight : baseCard;
       let maxBleed = 0;
       let extraLift = 0;
       for (const child of box.children) {
         if (child.nodeType !== 1 || child.hidden) continue;
-        const ccs = getComputedStyle(child);
-        const bleed = parseShadowBleed(ccs.boxShadow);
+        const prevCTr = child.style.transition;
+        child.style.transition = "none";
+        const bleed = parseShadowBleed(getComputedStyle(child).boxShadow);
+        child.style.transition = prevCTr;
         if (bleed.max > maxBleed) maxBleed = bleed.max;
-        if (!isMotionOff && child.matches(".lrdl-box, [data-box], .card, .pricing, .post-card, .testimonial, .feature, .vdemo, .play-card, .wb-card, .dv-card, .m3d, .pdf-studio, .um-media")) {
-          extraLift = Math.max(extraLift, 4);
+        if (!isMotionOff && child.matches(".lrdl-box, [data-box], .card, .pricing, .post-card, .testimonial, .feature, .vdemo, .play-card, .wb-card, .dv-card, .m3d, .pdf-studio, .um-media, .pal-btn, .btn")) {
+          extraLift = Math.max(extraLift, isTight ? 2 : 4);
         }
       }
-      if (maxBleed === 0 && extraLift === 0) return;
-      const target = baseGap + Math.min(maxBleed, 20) + motionPad + extraLift;
-      if (Number(box.dataset.dynGapPx || 0) !== target) updates.push([box, target]);
+      if (maxBleed === 0 && extraLift === 0) {
+        if (box.hasAttribute("data-dyn-gap")) {
+          updates.push([box, null, 0, 0, baseGap]);
+        }
+        return;
+      }
+      const motionTotal = isMotionOff ? 0 : (isTight ? Math.round(baseMotion * 0.5) : baseMotion) + extraLift;
+      const target = Math.round(baseGap + Math.min(maxBleed, 20) + motionTotal);
+      if (
+        Number(box.dataset.dynGapPx || 0) !== target ||
+        Number(box.dataset.dynBleed || -1) !== Math.min(maxBleed, 20) ||
+        Number(box.dataset.dynMotion || -1) !== motionTotal
+      ) {
+        updates.push([box, target, Math.min(maxBleed, 20), motionTotal, Math.round(baseGap)]);
+      }
     });
-    for (const [box, target] of updates) {
+    for (const [box, target, bleed, motionTotal, baseGap] of updates) {
+      if (target === null) {
+        delete box.dataset.dynGap;
+        delete box.dataset.dynGapPx;
+        delete box.dataset.dynBleed;
+        delete box.dataset.dynMotion;
+        delete box.dataset.dynBase;
+        box.style.removeProperty("--dyn-computed-gap");
+        continue;
+      }
       box.dataset.dynGap = "";
+      box.dataset.dynBase = String(baseGap);
+      box.dataset.dynBleed = String(bleed);
+      box.dataset.dynMotion = String(motionTotal);
       box.dataset.dynGapPx = String(target);
+      box.dataset.dynLabel = `gap ${target}px (${baseGap} + ${bleed}s + ${motionTotal}m)`;
       box.style.setProperty("--dyn-computed-gap", `${target}px`);
     }
+    return updates.length;
   };
-  measure();
+  _dynMeasure = measure;
+  measure(root);
   if (!_dynSpaceObs && typeof document !== "undefined") {
     _dynSpaceObs = true;
     let t = 0;
     const sched = () => {
       clearTimeout(t);
-      t = setTimeout(measure, 140);
+      t = setTimeout(() => measure(document), 120);
     };
     addEventListener("resize", sched, { passive: true });
+    document.fonts?.ready?.then(sched);
     new MutationObserver(sched).observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-motion", "data-contrast"],
+      attributeFilter: ["data-motion", "data-contrast", "data-palette"],
     });
   }
 }
+
+const spacing = {
+  refresh: (root = document) => (_dynMeasure ? _dynMeasure(root) : wireDynamicSpacing(root)),
+  isGuidesOn: () => document.documentElement.hasAttribute("data-space-debug"),
+  toggleGuides(force) {
+    const next = typeof force === "boolean" ? force : !document.documentElement.hasAttribute("data-space-debug");
+    if (next) {
+      if (_dynMeasure) _dynMeasure(document);
+      document.documentElement.setAttribute("data-space-debug", "");
+    } else {
+      document.documentElement.removeAttribute("data-space-debug");
+    }
+    return next;
+  },
+  measureElement(el) {
+    if (!el) return { base: 16, bleed: 0, motion: 0, total: 16 };
+    const rcs = getComputedStyle(document.documentElement);
+    const base = parseFloat(rcs.getPropertyValue("--s4")) || 16;
+    const isMotionOff = reduced();
+    const motion = isMotionOff ? 0 : (parseFloat(rcs.getPropertyValue("--motion-pad")) || 6) + 4;
+    const prevTr = el.style.transition;
+    el.style.transition = "none";
+    void el.offsetWidth;
+    const rawShadow = getComputedStyle(el).boxShadow;
+    el.style.transition = prevTr;
+    const bleed = Math.min(parseShadowBleed(rawShadow).max, 20);
+    return { base: Math.round(base), bleed, motion: Math.round(motion), total: Math.round(base + bleed + motion) };
+  },
+};
 
 function wireAutoAlt(root = document) {
   $$("img, svg, canvas, video, audio, figure, button, [data-hover-tip]", root).forEach((el) => {
@@ -2540,6 +2608,7 @@ kit.setHapticsCheck(() => document.documentElement.dataset.haptics !== "off" && 
 
 const _wirers = [];
 const DS = {
+  spacing,
   addWirer(fn) { if (typeof fn === "function") { _wirers.push(fn); } },
   notifyBar(opts) {
     const bar = document.querySelector("lrdl-bar");

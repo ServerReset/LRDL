@@ -215,6 +215,7 @@ const wireVariantDemos = (root = document) => {
       const update = () => {
         stage.innerHTML = renderDemoSpec(state.name, state.attrs, state.body || "", []);
         DS.wire(stage);
+        requestAnimationFrame(() => DS.spacing?.refresh?.(document));
       };
       if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.motion !== "off") {
         document.startViewTransition(update);

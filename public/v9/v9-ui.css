@@ -117,7 +117,7 @@
 .section {
   display: grid;
   scroll-margin-top: calc(16px + var(--safe-top, 0px));
-  gap: var(--gap-block);
+  gap: var(--dyn-computed-gap, var(--gap-block));
   align-content: start;
   padding: var(--gap-section) 0;
   position: relative;
@@ -135,8 +135,8 @@
 }
 
 /* ── Layout Primitives ──────────────────────────────────────────────── */
-.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-tight); }
-.stack { display: grid; gap: var(--gap-card); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dyn-computed-gap, var(--gap-tight)); }
+.stack { display: grid; gap: var(--dyn-computed-gap, var(--gap-card)); }
 .grid {
   display: grid;
   gap: var(--dyn-computed-gap, var(--gap-card));
@@ -146,7 +146,7 @@
 .grid-3 { --col-min: 240px; }
 .split {
   display: grid;
-  gap: var(--gap-block);
+  gap: var(--dyn-computed-gap, var(--gap-block));
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: start;
 }
@@ -543,7 +543,7 @@
 /* ── Hubs, Studios & Interactive Tool Deck ──────────────────────────── */
 .hub {
   display: grid;
-  gap: var(--gap-card, var(--s4));
+  gap: var(--dyn-computed-gap, var(--gap-card, var(--s4)));
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: stretch;
   border: 0;
@@ -613,7 +613,7 @@ display: flex;
 }
 .habit-dot[aria-pressed="true"] { background: var(--mint); }
 .habit-dot:active { transform: scale(var(--press)); }
-.pal-grid { display: grid; gap: var(--gap-tight); grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); }
+.pal-grid { display: grid; gap: var(--dyn-computed-gap, var(--gap-tight)); grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); }
 .pal-btn {
   display: grid;
   gap: 6px;
@@ -696,3 +696,84 @@ html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag,
 /* ── Hero standard shadow-aware rhythm ──────────────────────────────── */
 .hero { display: grid; gap: var(--s4); justify-items: start; padding-block: clamp(28px, 6vw, 60px) var(--s4); }
 .hero > * { margin: 0; }
+
+/* ── Universal Spacing System: Live Guides & Reference Widget ───────── */
+html[data-space-debug] [data-dyn-gap] {
+  position: relative;
+  outline: 1.5px dashed color-mix(in srgb, var(--rust) 65%, transparent);
+  outline-offset: 4px;
+}
+html[data-space-debug] [data-dyn-gap]::after {
+  content: attr(data-dyn-label);
+  position: absolute;
+  top: -11px;
+  inset-inline-end: 8px;
+  z-index: 25;
+  padding: 2px 7px;
+  border-radius: var(--pill);
+  border: 1.5px solid var(--ink);
+  background: var(--sun);
+  color: var(--on-bright);
+  font: 800 10px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-xs);
+}
+.space-ref { display: grid; gap: var(--s4); }
+.space-ruler {
+  display: flex;
+  align-items: stretch;
+  height: 30px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r2);
+  overflow: hidden;
+  background: var(--tint);
+  font: 800 11px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.space-seg {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  color: var(--on-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  transition: flex-grow var(--dur) var(--ease-out-expo);
+}
+.space-seg.is-base { background: var(--sky); }
+.space-seg.is-bleed { background: var(--sun); }
+.space-seg.is-motion { background: var(--mint); }
+.space-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  font: 700 12px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.space-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1.5px solid var(--ink);
+  margin-inline-end: 5px;
+  vertical-align: -1px;
+}
+.space-spec-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--dyn-computed-gap, var(--gap-card));
+  padding: var(--s3);
+  border: 1.5px dashed var(--hairline-strong);
+  border-radius: var(--r3);
+  background: var(--tint);
+  transition: gap var(--dur) var(--ease-out-expo);
+}
+.space-spec-row > .lrdl-box { flex: 1; text-align: center; padding: var(--s3); font: 800 13px/1.2 var(--mono); }
+.space-spec-gap {
+  font: 800 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--rust-ink);
+}
