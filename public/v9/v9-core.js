@@ -117,7 +117,7 @@ export const corePack = {
     }
     if (kind === "stepper") {
       const min = num(o.min, 0), max = num(o.max, 20), val = num(o.value, 3, min, max);
-      return `<div class="stepper" data-stepper data-min="${min}" data-max="${max}"><button type="button" data-step="-1" aria-label="Decrease">−</button><output data-value aria-live="polite">${val}</output><button type="button" data-step="1" aria-label="Increase">+</button></div>`;
+      return `<div class="stepper" data-stepper data-min="${min}" data-max="${max}" role="group" aria-label="${esc(o.label || "Counter")}"><button type="button" data-step="-1" aria-label="Decrease">−</button><output data-value aria-live="polite">${val}</output><button type="button" data-step="1" aria-label="Increase">+</button></div>`;
     }
     const id = uid("fld");
     const type = o.type || "text";
@@ -129,7 +129,7 @@ export const corePack = {
   list: (o) => {
     const t = has(o, "ordered") ? "ol" : String(o.type || o.version || "ul").toLowerCase();
     if (t === "kv") {
-      return `<dl class="stack">${pairs(o.items).map(([k, v]) => `<div class="cluster"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}</dl>`;
+      return `<dl class="stack">${pairs(o.items).map(([k, v]) => `<div class="cluster"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
     }
     if (t === "keys") {
       return `<div class="stack">${pairs(o.items).map(([k, l]) => `<div class="cluster"><span>${esc(l)}</span><span class="cluster">${k.split("+").map((x) => `<kbd class="kbd">${esc(x.trim())}</kbd>`).join("")}</span></div>`).join("")}</div>`;
@@ -145,14 +145,14 @@ export const corePack = {
     const inner = kind === "diff"
       ? raw.split(/[;\n]/).filter(Boolean).map((l) => `<span class="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : ""}">${esc(l)}</span>`).join("")
       : esc(raw);
-    return `<pre class="lrdl-box code-box" data-box="sm" data-kind="${esc(kind)}" tabindex="0"><code>${inner}</code></pre>`;
+    return `<pre class="lrdl-box code-box" data-box="sm" data-kind="${esc(kind)}" tabindex="0" role="region" aria-label="${esc(o.label || (kind === "diff" ? "Diff snippet" : "Code snippet"))}"><code>${inner}</code></pre>`;
   },
 
   /* 11. table — tabular data */
   table: (o) => {
     const head = list(o.head || "Name|Role|Status");
     const rows = pairs(o.rows || "Box|Surface|Live;Motion|Springs|Live;Haptics|Feedback|Live");
-    return `<div class="lrdl-box table-wrap" data-box="sm"><table class="v9-table"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="lrdl-box table-wrap" data-box="sm"><table class="v9-table"><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   },
 
   /* 12. tabs — ARIA tablist + panels */
