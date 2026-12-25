@@ -813,6 +813,25 @@ class LrdlBar extends HTMLElement {
     });
   }
 
+  /* Shared magnetic ease: hugs each stop, glides smoothly through the middle */
+  _magnetEase(t) {
+    const x = Math.max(0, Math.min(1, t));
+    /* Steep-shoulder quintic smoothstep for tactile magnetic detent */
+    return x < 0.5
+      ? 16 * x * x * x * x * x
+      : 1 - Math.pow(-2 * x + 2, 5) / 2;
+  }
+
+  _lerpRect(a, b, t) {
+    const m = this._magnetEase(t);
+    return {
+      left: a.offsetLeft + (b.offsetLeft - a.offsetLeft) * m,
+      top: a.offsetTop + (b.offsetTop - a.offsetTop) * m,
+      width: a.offsetWidth + (b.offsetWidth - a.offsetWidth) * m,
+      height: a.offsetHeight + (b.offsetHeight - a.offsetHeight) * m,
+    };
+  }
+
   _updateActive() {
     this._updateProgress();
     if (!this._entries?.length) return;
@@ -820,18 +839,30 @@ class LrdlBar extends HTMLElement {
     this._navLock = null;
     const targets = this._targets || [];
     let active = 0;
+    let frac = 0;
     const edge = this._bar?.dataset.edge || "bottom";
     const line = edge === "top" ? Math.ceil((this._bar?.offsetHeight || 56) + 64) : 148;
     const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
     if (atBottom && targets.length) {
       active = targets.length - 1;
+      frac = 0;
     } else {
       for (let i = 0; i < targets.length; i++) {
         const t = targets[i];
         if (t && t.getBoundingClientRect().top <= line) active = i;
       }
+      if (targets[active] && targets[active + 1]) {
+        const topA = targets[active].getBoundingClientRect().top;
+        const topB = targets[active + 1].getBoundingClientRect().top;
+        const span = Math.max(1, topB - topA);
+        frac = Math.max(0, Math.min(1, (line - topA) / span));
+      }
     }
-    if (active === this._active && this._subsDone) return;
+    this._scrollFrac = frac;
+    if (active === this._active && this._subsDone) {
+      this._moveIndicator(false, frac);
+      return;
+    }
     this._active = active;
     (this._barLinks || []).forEach((a) => {
       if (Number(a.dataset.i) === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -843,29 +874,38 @@ class LrdlBar extends HTMLElement {
     if (here) here.textContent = this._entries[active]?.label || "";
     this._subsDone = true;
     this._renderSubs();
-    this._moveIndicator();
+    this._moveIndicator(false, frac);
   }
 
-  _moveIndicator(force = false) {
+  _moveIndicator(force = false, scrollFrac = 0) {
     const ind = this._indicator;
     if (!ind || this._bar?.classList.contains("is-compact") || this._bar?.classList.contains("is-expanded")) {
       if (ind && ind.style.opacity !== "0") ind.style.opacity = "0";
       this._lastIndKey = "";
       return;
     }
-    const cur = (this._barLinks || []).find((a) => Number(a.dataset.i) === (this._active || 0));
+    const links = this._barLinks || [];
+    const curIdx = this._active || 0;
+    const cur = links.find((a) => Number(a.dataset.i) === curIdx);
     if (!cur || cur.hidden || !cur.offsetWidth || !cur.offsetHeight) {
       if (ind.style.opacity !== "0") ind.style.opacity = "0";
       this._lastIndKey = "";
       return;
     }
-    const key = `${cur.offsetLeft}|${cur.offsetTop}|${cur.offsetWidth}|${cur.offsetHeight}`;
+    let rect = { left: cur.offsetLeft, top: cur.offsetTop, width: cur.offsetWidth, height: cur.offsetHeight };
+    if (!force && scrollFrac > 0.01 && !DS.reduced()) {
+      const next = links.find((a) => Number(a.dataset.i) === curIdx + 1);
+      if (next && !next.hidden && next.offsetWidth && next.offsetHeight) {
+        rect = this._lerpRect(cur, next, scrollFrac);
+      }
+    }
+    const key = `${rect.left.toFixed(1)}|${rect.top.toFixed(1)}|${rect.width.toFixed(1)}|${rect.height.toFixed(1)}`;
     if (!force && key === this._lastIndKey) return;
     this._lastIndKey = key;
     ind.style.opacity = "1";
-    ind.style.width = `${cur.offsetWidth}px`;
-    ind.style.height = `${cur.offsetHeight}px`;
-    ind.style.transform = `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`;
+    ind.style.width = `${rect.width.toFixed(1)}px`;
+    ind.style.height = `${rect.height.toFixed(1)}px`;
+    ind.style.transform = `translate3d(${rect.left.toFixed(1)}px, ${rect.top.toFixed(1)}px, 0)`;
   }
 
   /* ── edge ──────────────────────────────────────────────────────────── */
@@ -1226,7 +1266,7 @@ class LrdlBar extends HTMLElement {
     this._dockAnim.oncancel = () => { this._dockAnim = null; };
   }
 
-  _switch(mode, swipeDir = 0) {
+  _switch(mode, swipeDir = 0, { skipAnim = false } = {}) {
     if (!this._mode || this._mode === mode) return;
     const ids = this._pageIds();
     const prevIdx = ids.indexOf(this._mode);
@@ -1243,7 +1283,7 @@ class LrdlBar extends HTMLElement {
     this._mode = mode;
     this._setPane(mode);
     this._animateDock(dockH0);
-    if (!DS.reduced()) {
+    if (!DS.reduced() && !skipAnim) {
       const activePane = this._panel.querySelector(`[data-pane="${mode}"]`);
       if (activePane && typeof activePane.animate === "function") {
         activePane.animate(
@@ -1270,58 +1310,138 @@ class LrdlBar extends HTMLElement {
 
   _initPageSwipe() {
     if (!this._panesBox) return;
-    let pid = null, sx = 0, sy = 0, dx = 0, active = false, paneEl = null;
-    const reset = () => {
+    let pid = null, sx = 0, sy = 0, startT = 0, dx = 0, active = false;
+    let paneEl = null, peerEl = null, peerMode = null, peerDir = 0, width = 1;
+    let settling = false;
+
+    const cleanup = () => {
       if (paneEl) {
+        paneEl.classList.remove("is-swipe-active");
         paneEl.style.transform = "";
-        paneEl.style.opacity = "";
-        paneEl = null;
       }
-      pid = null; active = false; dx = 0;
+      if (peerEl) {
+        peerEl.classList.remove("is-swipe-peer");
+        peerEl.style.transform = "";
+        if (peerMode !== this._mode) peerEl.hidden = true;
+      }
+      this._panesBox.classList.remove("is-swiping");
+      paneEl = null; peerEl = null; peerMode = null; peerDir = 0;
+      pid = null; active = false; dx = 0; settling = false;
     };
+
     this._panesBox.addEventListener("pointerdown", (e) => {
-      if (!this._mode || this._mode === "custom" || e.button !== 0) return;
+      if (settling || !this._mode || this._mode === "custom" || e.button !== 0) return;
       if (e.target.closest("input, textarea, select, [data-no-swipe], .bar-sw")) return;
       const ids = this._pageIds();
       if (ids.length < 2) return;
       pid = e.pointerId;
       sx = e.clientX;
       sy = e.clientY;
+      startT = performance.now();
       dx = 0;
       active = false;
+      width = Math.max(200, this._panesBox.clientWidth || 320);
       paneEl = this._panel.querySelector(`[data-pane="${this._mode}"]`);
     });
+
     this._panesBox.addEventListener("pointermove", (e) => {
-      if (e.pointerId !== pid || !paneEl) return;
+      if (settling || e.pointerId !== pid || !paneEl) return;
       const mx = e.clientX - sx;
       const my = e.clientY - sy;
       if (!active) {
-        if (Math.abs(mx) < 12 && Math.abs(my) < 12) return;
-        if (Math.abs(my) > Math.abs(mx) * 0.85) { reset(); return; }
+        if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+        if (Math.abs(my) > Math.abs(mx) * 0.85) { cleanup(); return; }
         active = true;
+        this._panesBox.classList.add("is-swiping");
+        paneEl.classList.add("is-swipe-active");
       }
       dx = mx;
+      const ids = this._pageIds();
+      const idx = ids.indexOf(this._mode);
+      if (idx < 0) return;
+      const dir = dx < 0 ? 1 : -1;
+      const nextIdx = (idx + dir + ids.length) % ids.length;
+      const nextMode = ids[nextIdx];
+      if (nextMode !== peerMode) {
+        if (peerEl) {
+          peerEl.classList.remove("is-swipe-peer");
+          peerEl.style.transform = "";
+          if (peerMode !== this._mode) peerEl.hidden = true;
+        }
+        peerMode = nextMode;
+        peerDir = dir;
+        peerEl = this._panel.querySelector(`[data-pane="${peerMode}"]`);
+        if (peerEl) {
+          peerEl.hidden = false;
+          peerEl.classList.add("is-swipe-peer");
+        }
+      }
       if (!DS.reduced()) {
-        const clamped = Math.max(-72, Math.min(72, dx * 0.45));
+        const clamped = Math.max(-width, Math.min(width, dx));
         paneEl.style.transform = `translate3d(${clamped.toFixed(1)}px, 0, 0)`;
-        paneEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 360));
+        if (peerEl) {
+          const peerX = clamped + peerDir * width;
+          peerEl.style.transform = `translate3d(${peerX.toFixed(1)}px, 0, 0)`;
+        }
       }
     });
+
     const endSwipe = (e) => {
-      if (e.pointerId !== pid) return;
-      const finalDx = dx;
+      if (settling || e.pointerId !== pid) return;
       const wasActive = active;
       const mode = this._mode;
-      reset();
-      if (!wasActive || e.type === "pointercancel" || !mode || mode === "custom") return;
-      if (Math.abs(finalDx) < 52) return;
-      const ids = this._pageIds();
-      const idx = ids.indexOf(mode);
-      if (idx < 0) return;
-      const step = finalDx < 0 ? 1 : -1;
-      const nextIdx = (idx + step + ids.length) % ids.length;
-      if (nextIdx !== idx) this._switch(ids[nextIdx], step);
+      const finalDx = dx;
+      const targetMode = peerMode;
+      const targetDir = peerDir;
+      const curEl = paneEl;
+      const nextEl = peerEl;
+      const dt = Math.max(16, performance.now() - startT);
+      const velocity = finalDx / dt; /* px/ms */
+      if (!wasActive || e.type === "pointercancel" || !mode || mode === "custom" || !curEl) {
+        cleanup();
+        return;
+      }
+      const commit = Boolean(targetMode && targetMode !== mode && (
+        Math.abs(finalDx) / width >= 0.24 ||
+        (Math.abs(velocity) >= 0.42 && Math.sign(velocity) === Math.sign(finalDx))
+      ));
+      if (DS.reduced() || typeof curEl.animate !== "function") {
+        cleanup();
+        if (commit) this._switch(targetMode, targetDir, { skipAnim: true });
+        return;
+      }
+      settling = true;
+      const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+      const dur = 260;
+      const startCur = Math.max(-width, Math.min(width, finalDx));
+      const endCur = commit ? -targetDir * width : 0;
+      const anims = [
+        curEl.animate(
+          [{ transform: `translate3d(${startCur.toFixed(1)}px, 0, 0)` }, { transform: `translate3d(${endCur.toFixed(1)}px, 0, 0)` }],
+          { duration: dur, easing: ease, fill: "forwards" }
+        ),
+      ];
+      if (nextEl) {
+        const startPeer = startCur + targetDir * width;
+        const endPeer = commit ? 0 : targetDir * width;
+        anims.push(
+          nextEl.animate(
+            [{ transform: `translate3d(${startPeer.toFixed(1)}px, 0, 0)` }, { transform: `translate3d(${endPeer.toFixed(1)}px, 0, 0)` }],
+            { duration: dur, easing: ease, fill: "forwards" }
+          )
+        );
+      }
+      anims[0].onfinish = () => {
+        anims.forEach((a) => { try { a.cancel(); } catch {} });
+        cleanup();
+        if (commit) {
+          this._switch(targetMode, targetDir, { skipAnim: true });
+          DS.haptic?.("select", this._panel);
+        }
+      };
+      anims[0].oncancel = () => { cleanup(); };
     };
+
     this._panesBox.addEventListener("pointerup", endSwipe);
     this._panesBox.addEventListener("pointercancel", endSwipe);
   }

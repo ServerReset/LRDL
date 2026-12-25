@@ -138,7 +138,7 @@
 }
 .bar-search-dock {
   padding: 10px 10px 8px;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 0;
 }
 .bar-search-dock[hidden] { display: none; }
 .bar-search-dock .bar-search { margin: 0; }
@@ -573,7 +573,7 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
 }
 .bar-morph .bar-panel-head {
   border-bottom: 0;
-  border-top: var(--line) solid var(--hairline);
+  border-top: 0;
   padding-top: 10px;
   padding-bottom: 12px;
 }
@@ -597,6 +597,7 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
   z-index: 0;
   opacity: 0;
   transition: transform 0.28s var(--ease-out-expo), width 0.26s var(--ease-out-expo), height 0.26s var(--ease-out-expo), opacity 0.16s var(--ease);
+  will-change: transform, width, height;
 }
 .bar-link {
   position: relative;
@@ -1293,4 +1294,23 @@ body.has-bar .scrollprogress {
   transform-origin: top center;
   transform: scaleY(0);
   background: linear-gradient(180deg, var(--rust), var(--sun), var(--mint), var(--sky), var(--rust));
+}
+
+/* ── Interactive finger-tracking page swipe ─────────────────────────── */
+.bar-panes.is-swiping {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bar-panes.is-swiping .bar-pane.is-swipe-active,
+.bar-panes.is-swiping .bar-pane.is-swipe-peer {
+  display: block !important;
+  animation: none !important;
+  will-change: transform;
+}
+.bar-panes.is-swiping .bar-pane.is-swipe-peer {
+  position: absolute;
+  inset: 10px 14px 14px;
+  pointer-events: none;
 }
