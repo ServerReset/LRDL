@@ -1269,13 +1269,33 @@ function wireSteppers(root) {
     const out = $("[data-value]", box);
     const min = Number(box.dataset.min ?? 0);
     const max = Number(box.dataset.max ?? 99);
+    const input = $("[data-stepper-input]", box);
+    const btns = $$("[data-step]", box);
+    if (out && !out.hasAttribute("aria-live")) out.setAttribute("aria-live", "polite");
+    const syncBounds = (v) => {
+      btns.forEach((b) => {
+        const d = Number(b.dataset.step) || 0;
+        const atBound = (d < 0 && v <= min) || (d > 0 && v >= max);
+        b.disabled = atBound;
+        b.setAttribute("aria-disabled", String(atBound));
+      });
+    };
+    if (out) syncBounds(Number(out.textContent) || 0);
     box.addEventListener("click", (e) => {
       const b = e.target.closest("[data-step]");
       if (!b || !out) return;
-      const v = Math.max(min, Math.min(max, (Number(out.textContent) || 0) + Number(b.dataset.step)));
+      const cur = Number(out.textContent) || 0;
+      const v = Math.max(min, Math.min(max, cur + Number(b.dataset.step)));
+      if (v === cur) {
+        motion.shake(out);
+        kit.haptic("warn", b);
+        return;
+      }
       out.textContent = String(v);
-      const input = $("[data-stepper-input]", box);
       if (input) input.value = String(v);
+      syncBounds(v);
+      motion.pulse(out, 1.12);
+      kit.haptic("tick", b);
     });
   });
 }
@@ -1285,6 +1305,11 @@ function wireOtp(root) {
     if (box.__otp) return;
     box.__otp = true;
     const inputs = $$("input", box);
+    const checkDone = () => {
+      if (inputs.length && inputs.every((x) => x.value.length === 1)) {
+        kit.haptic("success", box);
+      }
+    };
     inputs.forEach((inp, i) => {
       inp.addEventListener("input", () => {
         const digits = inp.value.replace(/\D/g, "");
@@ -1292,13 +1317,20 @@ function wireOtp(root) {
           let j = i;
           for (const ch of digits) { if (inputs[j]) { inputs[j].value = ch; j += 1; } }
           inputs[Math.min(inputs.length - 1, j)].focus();
+          checkDone();
           return;
         }
         inp.value = digits.slice(0, 1);
-        if (inp.value && inputs[i + 1]) inputs[i + 1].focus();
+        if (inp.value) {
+          kit.haptic("tick", inp);
+          if (inputs[i + 1]) inputs[i + 1].focus();
+          checkDone();
+        }
       });
       inp.addEventListener("keydown", (e) => {
         if (e.key === "Backspace" && !inp.value && inputs[i - 1]) inputs[i - 1].focus();
+        else if (e.key === "ArrowLeft" && inputs[i - 1]) { e.preventDefault(); inputs[i - 1].focus(); }
+        else if (e.key === "ArrowRight" && inputs[i + 1]) { e.preventDefault(); inputs[i + 1].focus(); }
       });
       inp.addEventListener("paste", (e) => {
         const text = (e.clipboardData?.getData("text") || "").replace(/\D/g, "");
@@ -1306,6 +1338,7 @@ function wireOtp(root) {
         e.preventDefault();
         inputs.forEach((x, j) => { if (text[j]) x.value = text[j]; });
         inputs[Math.min(inputs.length - 1, text.length)].focus();
+        checkDone();
       });
     });
   });
