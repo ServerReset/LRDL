@@ -106,46 +106,8 @@
 .readingtime { display: inline-flex; gap: var(--s2); align-items: center; font-size: 13px; color: var(--muted); }
 .readingtime::before { content: "◷"; font-size: 15px; }
 
-/* ── fab + brand bar ────────────────────────────────────────────────── */
-.fab {
-  position: fixed;
-  inset-block-end: max(20px, env(safe-area-inset-bottom));
-  inset-inline-end: calc(var(--side-r, 0px) + 20px);
-  z-index: 40;
-  display: inline-grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: var(--line-3) solid var(--ink);
-  background: var(--rust);
-  color: var(--on-accent);
-  font-size: 24px;
-  box-shadow: var(--shadow-s);
-  cursor: pointer;
-  transition: transform var(--dur) var(--spring), box-shadow var(--dur-fast) var(--ease), inset-block-end var(--dur) var(--bar-spring, var(--spring)), inset-inline-end var(--dur) var(--bar-spring, var(--spring));
-}
-body.has-bar[data-bar-edge="bottom"] .fab {
-  inset-block-end: calc(var(--bar-h, 56px) + 28px + var(--safe-bottom, 0px));
-}
-body.has-bar[data-bar-edge="right"] .fab {
-  inset-inline-end: calc(var(--side-r, 0px) + var(--bar-w, 68px) + 28px + var(--safe-right, 0px));
-}
-body.has-bar.bar-tray-open[data-bar-edge="bottom"] .fab {
-  inset-block-end: calc(var(--bar-total-h, var(--bar-h, 56px)) + 28px + var(--safe-bottom, 0px));
-}
-body.has-bar.bar-tray-open[data-bar-edge="right"] .fab {
-  inset-block-end: calc(var(--bar-tray-h, 88px) + 28px + var(--safe-bottom, 0px));
-}
-@media (max-width: 560px) {
-  body.has-bar.bar-tray-open[data-bar-edge="left"] .fab {
-    inset-block-end: calc(var(--bar-tray-h, 88px) + 28px + var(--safe-bottom, 0px));
-  }
-}
-.fab:hover { transform: translateY(-3px) rotate(6deg); box-shadow: var(--shadow); }
-.fab:active { transform: scale(var(--press)); box-shadow: var(--shadow-xs); }
-.fab:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
-.fab.inline, .panel .fab, .card .fab, .demo .fab { position: static; }
+/* ── fab removed; brand bar stays ──────────────────────────────────── */
+.fab { display: none !important; }
 .brandbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: max-content; max-width: 100%; padding: 7px 18px 7px 7px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--drop-1); }
 .brandbar b { font-family: var(--serif); font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 .brandbar i { font-family: var(--serif); font-style: italic; color: var(--rust-ink); font-weight: 400; }

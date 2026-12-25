@@ -216,27 +216,6 @@ function wire(root = document) {
   wireModels(root);
   wireLotties(root);
   wireActions(root);
-  if (!root.__lrdlFab) {
-    root.__lrdlFab = true;
-    root.addEventListener("click", (e) => {
-      const fab = e.target.closest("button.fab");
-      if (!fab) return;
-      const bar = document.querySelector("lrdl-bar");
-      if (bar && typeof bar.showNotice === "function") {
-        bar.showNotice({
-          id: "fab-actions",
-          title: "Quick actions",
-          text: "Jump around or customize the page.",
-          actions: [
-            { label: "Top", primary: true, onClick: () => scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }) },
-            { label: "Contents", onClick: () => bar.querySelector("[data-bar-contents]")?.click() },
-            { label: "Settings", onClick: () => bar.querySelector("[data-bar-settings]")?.click() },
-            { label: "Close", onClick: () => {} },
-          ],
-        });
-      }
-    });
-  }
   if (!root.__lrdlPulse) {
     root.__lrdlPulse = true;
     root.addEventListener("change", (e) => {

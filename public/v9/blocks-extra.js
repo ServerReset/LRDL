@@ -82,7 +82,7 @@ export const extra = {
   readingtime: (o) => `<span class="readingtime" data-readingtime data-target="${esc(o.target || "")}" data-wpm="${num(o.wpm, 220, 80, 500)}" data-text="${esc(o.text || "")}">a minute or two</span>`,
   counter: (o) => `<div class="counter"><span data-count="${num(o.value, 0)}">${num(o.value, 0)}</span>${o.label ? `<small>${esc(o.label)}</small>` : ""}</div>`,
   like: (o) => `<button class="like" type="button" data-like aria-pressed="false"><span class="heart" aria-hidden="true">♥</span><span data-like-count aria-live="polite">${num(o.count, 0)}</span><span class="sr-only">likes</span></button>`,
-  fab: (o) => o.href ? `<a class="fab" href="${esc(safeHref(o.href))}" aria-label="${esc(o.label || "New")}">${esc(o.icon || "+")}</a>` : `<button class="fab" type="button" aria-label="${esc(o.label || "New")}">${esc(o.icon || "+")}</button>`,
+  fab: () => "",
   brandbar: (o) => `<div class="brandbar"><span class="bar-mark" aria-hidden="true">${esc(o.mark || (o.name || "?").slice(0, 1))}</span><b>${esc(o.name || "Site")}${o.accent ? ` <i>${esc(o.accent)}</i>` : ""}</b>${o.actions ? `<span class="brandbar-actions">${pairs(o.actions).map(([l, h]) => `<a class="btn sm ghost" href="${esc(safeHref(h || "#"))}">${esc(l)}</a>`).join("")}</span>` : ""}</div>`,
   actions: (o, body) => `<div class="cluster">${body || pairs(o.items).map(([l, h], i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(safeHref(h || "#"))}">${esc(l)}</a>`).join("")}</div>`,
 
