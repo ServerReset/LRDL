@@ -2181,8 +2181,9 @@ function wireActions(root) {
 let pdfLib = null;
 const loadPdf = () => {
   if (!pdfLib) {
-    pdfLib = import("/lrdl/vendor/pdfjs/pdf.min.js").then((lib) => {
-      lib.GlobalWorkerOptions.workerSrc = "/lrdl/vendor/pdfjs/pdf.worker.min.js";
+    const pdfBase = new URL("../vendor/pdfjs/", import.meta.url).href;
+    pdfLib = import(`${pdfBase}pdf.min.js`).then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = `${pdfBase}pdf.worker.min.js`;
       return lib;
     });
   }
@@ -2262,7 +2263,7 @@ function wirePdf(root) {
 }
 
 let threeLib = null;
-const loadThree = () => (threeLib = threeLib || import("/lrdl/vendor/three/three.module.js"));
+const loadThree = () => (threeLib = threeLib || import(new URL("../vendor/three/three.module.js", import.meta.url).href));
 
 function parseSTL(buf) {
   if (!buf || buf.byteLength < 84) return new Float32Array([]);
@@ -2423,7 +2424,7 @@ const loadLottie = () => {
     lottieLib = new Promise((resolve, reject) => {
       if (window.lottie) { resolve(window.lottie); return; }
       const s = document.createElement("script");
-      s.src = "/lrdl/vendor/lottie/lottie_light.min.js";
+      s.src = new URL("../vendor/lottie/lottie_light.min.js", import.meta.url).href;
       s.onload = () => (window.lottie ? resolve(window.lottie) : reject(new Error("lottie missing")));
       s.onerror = () => { s.remove(); reject(new Error("lottie failed")); };
       document.head.appendChild(s);

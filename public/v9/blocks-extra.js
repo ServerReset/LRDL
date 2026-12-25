@@ -122,7 +122,8 @@ export const extra = {
   },
   lottie: (o) => {
     const size = /^\d+(\.\d+)?(px|rem|em|%)$/.test(o.size || "") ? o.size : "96px";
-    return `<div class="lottie-box" data-lottie data-src="${esc(safeHref(o.src || "/lrdl/lottie/pulse.json", "/lrdl/lottie/pulse.json"))}" style="--size:${size}" role="img" aria-label="${esc(o.label || "Animation")}" aria-busy="true"></div>`;
+    const defaultLottie = new URL("../lottie/pulse.json", import.meta.url).href;
+    return `<div class="lottie-box" data-lottie data-src="${esc(safeHref(o.src || defaultLottie, defaultLottie))}" style="--size:${size}" role="img" aria-label="${esc(o.label || "Animation")}" aria-busy="true"></div>`;
   },
 
   /* ── forms and pickers ───────────────────────────────────────────── */
