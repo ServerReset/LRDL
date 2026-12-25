@@ -930,6 +930,12 @@ html[data-motion="off"] body.has-bar,
 html[data-motion="off"] .bar,
 html[data-motion="off"] .bar-link,
 html[data-motion="off"] .bar-btn,
+html[data-motion="off"] .bar-brand,
+html[data-motion="off"] .bar-contents-btn,
+html[data-motion="off"] .bar-panel.is-stepping-in,
+html[data-motion="off"] .bar-strip.is-stepping-in,
+html[data-motion="off"] .bar-toast,
+html[data-motion="off"] .bar-notice,
 html[data-motion="off"] .bar-mark,
 html[data-motion="off"] .bar-btn:hover svg,
 html[data-motion="off"] .bar-sidebar,
@@ -939,7 +945,7 @@ html[data-motion="off"] .bar-indicator,
 html[data-motion="off"] .bar-rainbow i,
 html[data-motion="off"] .bar-progress i { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .bar-mark, .bar-btn:hover svg, .bar-brand, .bar-rainbow i, .bar-progress i { animation: none !important; transition: none !important; }
+  .bar-mark, .bar-btn:hover svg, .bar-brand, .bar-contents-btn, .bar-subl, .bar-toast, .bar-notice, .bar-panel.is-stepping-in, .bar-strip.is-stepping-in, .bar-rainbow i, .bar-progress i { animation: none !important; transition: none !important; }
 }
 
 /* ── Visible grab handle & live snap drop-zone preview ───────────────── */
