@@ -308,6 +308,7 @@
 }
 .switch input:checked + .track { background: var(--mint); }
 .switch input:checked + .track::after { transform: translate3d(20px, 0, 0); background: var(--ink); }
+.switch input:focus-visible + .track { outline: var(--line-3) solid var(--rust); outline-offset: 2px; }
 
 .segmented {
   display: inline-flex;
@@ -328,6 +329,7 @@
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .segmented input:checked + span { background: var(--ink); color: var(--paper); }
+.segmented input:focus-visible + span { outline: var(--line-3) solid var(--rust); outline-offset: 2px; }
 
 .stepper {
   display: inline-flex;
@@ -340,6 +342,9 @@
 }
 .stepper output { min-width: 34px; text-align: center; font: 800 15px/1 var(--mono); font-variant-numeric: tabular-nums; }
 .stepper button {
+  display: grid;
+  place-items: center;
+  padding: 0;
   width: 32px;
   height: 32px;
   border: var(--line) solid var(--box-border);
@@ -348,7 +353,11 @@
   color: var(--ink);
   font: 800 16px/1 var(--sans);
   cursor: pointer;
+  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease);
 }
+.stepper button:hover:not(:disabled) { background: var(--sun); color: var(--on-bright); }
+.stepper button:active:not(:disabled) { transform: scale(var(--press)); }
+.stepper button:focus-visible { outline: var(--line-3) solid var(--rust); outline-offset: 2px; }
 .stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .slider-field { display: grid; gap: 6px; }
@@ -691,12 +700,12 @@ display: flex;
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .space-seg, .space-spec-row {
+  .um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .space-seg, .space-spec-row {
     animation: none !important;
     transition: none !important;
   }
 }
-html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .space-seg, .space-spec-row) {
+html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag, .v9-tab, .um-arrow, .um-dot, .switch .track, .switch .track::after, .stepper button, .space-seg, .space-spec-row) {
   animation: none !important;
   transition: none !important;
 }
