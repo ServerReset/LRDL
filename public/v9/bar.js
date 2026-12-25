@@ -769,7 +769,14 @@ class LrdlBar extends HTMLElement {
     this._updateActive();
   }
 
-  _filter() { this._renderList(this._search.value.trim()); }
+  _filter() {
+    const q = this._search.value.trim();
+    if (!this._wide() && this._mode === "contents") {
+      this._animateBarSize(() => this._renderList(q), { duration: 240 });
+    } else {
+      this._renderList(q);
+    }
+  }
   _visibleLinks() { return [...this._list.querySelectorAll("a")]; }
 
   _updateProgress() {
@@ -1864,7 +1871,12 @@ class LrdlBar extends HTMLElement {
     }
     this._opener = opener || document.activeElement || null;
     if (this._mode === "custom") {
-      this._setPane("custom");
+      if (!this._wide()) {
+        this._animateBarSize(() => this._setPane("custom"), { duration: 280 });
+      } else {
+        this._setPane("custom");
+      }
+      this._stepIn(this._customPane);
       this._focusPanel();
     } else if (this._mode) {
       this._switch("custom");
