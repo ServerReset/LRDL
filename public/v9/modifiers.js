@@ -116,7 +116,15 @@ export function extractModifiers(attrs = {}, blockName = "") {
 }
 
 export function applyModifiers(html, mods, blockName = "") {
-  const cls = `lrdl-mod${mods.motion === "rise" ? " rise" : ""}${mods.box ? " lrdl-box" : ""}`;
+  const hasRootBox = /^\s*<[a-z0-9-]+[^>]*class="[^"]*\blrdl-box\b/i.test(html);
+  const onlyBox = mods.box && !mods.tone && !mods.size && !mods.elevate && !mods.motion && !mods.tooltip && !mods.compact && !mods.glass && !mods.split && !mods.live && !mods.badge && !mods.copy && !mods.share;
+  if (hasRootBox && onlyBox) {
+    if (/^\s*<[a-z0-9-]+[^>]*\bdata-box="[^"]*"/i.test(html)) {
+      return html.replace(/(\bdata-box=")[^"]*(")/i, `$1${esc(mods.box)}$2`);
+    }
+    return html.replace(/^(\s*<[a-z0-9-]+)/i, `$1 data-box="${esc(mods.box)}"`);
+  }
+  const cls = `lrdl-mod${mods.motion === "rise" ? " rise" : ""}${mods.box && !hasRootBox ? " lrdl-box" : ""}`;
   const attrParts = [`class="${cls}"`, `data-lrdl-block="${esc(blockName)}"`];
   if (mods.tone) attrParts.push(`data-tone="${esc(mods.tone)}"`);
   if (mods.size) attrParts.push(`data-size="${esc(mods.size)}"`);

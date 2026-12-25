@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LRDL v9 Paperback - the showcase</title>
-<meta name="description" content="The LRDL v9 showcase: a morphing bar, a left push sidebar, ten palettes and the block library.">
+<title>LRDL v9 Paperback — Rebuilt</title>
+<meta name="description" content="A lean, rebuilt LRDL v9 showcase: one standard box & shadow system, one motion & haptic engine, one unified media frame, and interactive tools.">
 <link rel="stylesheet" href="./lrdl.css">
 <script type="module" src="./lrdl.js"></script>
 </head>
@@ -14,195 +14,86 @@
 <main id="main">
 <div class="wrap">
 <script type="text/ldl">
-hero kicker="LRDL v9" title="Paper, ink, one bar." em="one bar." lead="Tap the menu on a phone and the bar itself becomes it. Open it on a desktop and it slides in from the left and moves the page."
+hero kicker="LRDL v9 · Rebuilt" title="Less code, better feel." em="better feel." lead="400+ bloated legacy blocks replaced with one clean box & shadow system, one motion & haptic engine, one unified media frame, and a focused deck of interactive tools."
   cluster
-    btn text="Why it moves" href="#motion"
-    btn text="Ten palettes" href="#palettes" kind="ghost"
+    btn text="Explore Boxes" href="#boxes" kind="primary" size="lg"
+    btn text="Media Frame" href="#media" kind="ghost" size="lg"
+    btn text="Live Tools" href="#tools" kind="ghost" size="lg"
 
-section id="motion" nav="Motion" title="The bar is the menu."
-  grid
-    panel title="Small screens" text="The pill grows into the panel: width, height and radius animate from one rect to the next, then shrink back."
-    panel title="Large screens" text="A full-height sidebar on the left. The page, the bar and the toasts all slide over to make room."
-    panel title="One panel" text="Contents and Settings share one header. Switching keeps the surface and only resizes it."
-</script>
-</div>
+section id="boxes" nav="Boxes" title="One box & shadow system" lead="Every surface shares .lrdl-box and surface.css tokens. Switch shadow presets live and copy the one-line snippet."
+  box demo flags="shadow=none,flat,xs,sm,md,lg,xl,soft,glass" title="Standard Box Surface" text="Token-driven border, elevation, radius, and optional press lift — zero per-component CSS duplication."
+  grid cols="3"
+    card title="Flat / Hairline" box="flat" text="Crisp ink rule with zero offset shadow."
+    card title="Elevated Paper" box="md" text="Balanced offset shadow for cards and tools."
+    card title="Frosted Glass" box="glass" text="Translucent backdrop blur that adapts to every palette."
 
-<section id="contents" class="section" data-nav="Contents">
-<div class="wrap prose">
-<h2 class="h2">A real table of contents</h2>
-<p>The contents pane filters as you type, shows how long the page takes to read and how much is left, and lists nested headings under their section. A read time sits beside each section.</p>
-<h3 class="h3" id="c-filter">Filtering</h3>
-<p>Type a word and rows that do not match fall away. Headings that match keep their parent visible and the match is highlighted.</p>
-<h3 class="h3" id="c-progress">Progress</h3>
-<p>A bar and a percentage track the scroll position. The active section is marked in the list and in the strip.</p>
-<h4 id="c-deep">Deeper levels</h4>
-<p>Level four headings are indented one more step.</p>
-</div>
-</section>
+section id="ui" nav="Core UI" title="Actions, feedback & metrics" lead="Buttons, badges, notices, stats, and meters — each wired to DS.motion and DS.haptic by default."
+  cluster
+    btn text="Primary Action" kind="primary"
+    btn text="Secondary" kind="ghost"
+    btn text="Accent" kind="accent"
+    btn text="Small" size="sm"
+    btn text="Large" size="lg"
+  cluster
+    badge text="Default"
+    badge text="Tag" version="tag" tone="sun"
+    badge text="Chip" version="chip" tone="sky"
+    badge text="Pill" version="pill" tone="mint"
+    badge text="Alert" version="pill" tone="rust"
+  grid cols="3"
+    stat label="Legacy Files" value="23 → 4" delta="Rebuilt" note="One clean system" tone="mint"
+    stat label="Shadow Engine" value="1" delta="surface.css" note="Shared everywhere" tone="sky"
+    stat label="Bar Version" value="v9" delta="Morphing" note="No home/fab clutter" tone="sun"
+  grid cols="2"
+    notice title="Clean Foundation" tone="sky" text="Zero hardcoded palette colors or spring curves in v9-ui.css."
+    notice title="Accessible by Default" tone="mint" text="Honors prefers-reduced-motion, forced-colors, and print stylesheets."
+  stack
+    meter label="Core CSS Compression" value="92" max="100" tone="mint" text="92% leaner"
+    meter label="Shared Token Coverage" value="100" max="100" tone="sky" text="100%"
 
-<section id="settings" class="section" data-nav="Settings">
-<div class="wrap prose">
-<h2 class="h2">Settings and accessibility, merged</h2>
-<p>Theme, ten palettes, paper grain, bar position, text size, line spacing, line length, typeface, contrast, invert, link underlines, a strong focus ring, three motion levels and haptics. A live sample sits at the top of the pane.</p>
-<h3 class="h3" id="s-reading">Reading</h3>
-<p>Change the text size and this paragraph follows it. The measure of this column follows the line length setting.</p>
-<h3 class="h3" id="s-motion">Motion</h3>
-<p>Full keeps the springs, Gentle keeps the movement and drops the overshoot, Off stops it all.</p>
-</div>
-</section>
+section id="controls" nav="Controls" title="Forms, tabs & structure" lead="Native-feeling controls, keyboard-accessible tabs, folds, tables, and code blocks."
+  grid cols="2"
+    panel title="Inputs & Toggles"
+      stack
+        field label="Page title" placeholder="Type something…"
+        switch label="Enable tactile haptics" checked
+        segmented label="Motion level" items="Full|Gentle|Off"
+        slider label="Spring tension" min="1" max="100" value="65"
+        stepper min="0" max="12" value="4"
+    panel title="Structured Content"
+      stack
+        tabs items="Overview|One lean set of primitives built on surface.css and tokens.css.;Motion|GPU-composited springs with reduced-motion and off switches.;Haptics|Single tactile engine shared across buttons, tabs, sliders, and swipe."
+        fold title="Why remove 400+ legacy blocks?" text="Maintaining 23 overlapping files caused CSS collisions, duplicate dropzones, and inconsistent shadows. Rebuilding on shared primitives fixed every class of drift at once."
+        keys items="⌘+K|Open quick jump;← / →|Switch media or bar pages"
+  grid cols="2"
+    table head="Module|Purpose|Status" rows="v9-core.js|Layout, forms, feedback & structure|Live;v9-media.js|Unified frame, paging & compare slider|Live;v9-tools.js|Palettes, studios & interactive toys|Live;bar.js|Single-element morphing nav bar|Live"
+    code version="diff" text="- 23 legacy block & component CSS files (~19,400 lines);+ 4 clean rebuilt modules (~1,200 lines);+ 100% shared surface.css, DS.motion, DS.haptic"
+  h3 id="c-motion" text="Motion & haptics"
+  p text="Shared springs and tactile feedback across every rebuilt block."
+  h3 id="c-filtering" text="Filtering"
+  p text="Type a word in the contents bar to narrow headings and highlight matches live."
+  h4 id="c-nested" text="Deeper levels"
+  p text="Level four headings stay indented cleanly under their parent section."
 
-<section id="palettes" class="section" data-nav="Palettes">
-<div class="wrap">
-<h2 class="h2">Ten palettes, each with a dark pair</h2>
-<div class="grid" style="--min:260px">
-  <div class="panel" data-palette="default"><h3 class="h3">Cream</h3><p>Paper and ink with rust.</p></div>
-  <div class="panel" data-palette="blueprint"><h3 class="h3">Blueprint</h3><p>Cool paper, blue accent.</p></div>
-  <div class="panel" data-palette="terracotta"><h3 class="h3">Terracotta</h3><p>Clay, sand and sienna.</p></div>
-  <div class="panel" data-palette="matcha"><h3 class="h3">Matcha</h3><p>Oat paper, deep moss.</p></div>
-  <div class="panel" data-palette="studio"><h3 class="h3">Studio</h3><p>Alabaster and cobalt.</p></div>
-  <div class="panel" data-palette="ink"><h3 class="h3">Ink</h3><p>Editorial ivory, vermilion.</p></div>
-  <div class="panel" data-palette="rosepaper"><h3 class="h3">Rose</h3><p>Blush vellum, rosewood.</p></div>
-  <div class="panel" data-palette="midnight"><h3 class="h3">Midnight</h3><p>Dark native, amber coral.</p></div>
-</div>
-</div>
-</section>
+section id="media" nav="Media" title="One unified media frame" lead="Clean fit-to-frame media with multi-item paging, bouncing arrows, swipe navigation, hover alt text, and side-by-side compare — zero extra chrome unless requested."
+  grid cols="2"
+    media items="Poster — Paper & Ink|Vector poster styled with live theme tokens;Vector — Crisp Curves|Smooth hills colored with sun and mint tokens;Palette — Live Tokens|Switch palettes below and watch the frame update"
+    media version="compare" before="Before — Dusk" after="After — Daylight"
 
-<section id="layout" class="section" data-nav="Layout">
-<div class="wrap">
-<h2 class="h2">New layout pieces</h2>
-<div class="bento">
-  <div class="panel bento-hero"><h3 class="h3">Bento</h3><p>Dense, spanning tiles that reflow with the container, so the sidebar never crushes them.</p></div>
-  <div class="panel"><h3 class="h3">Golden split</h3><p>1.618 to 1.</p></div>
-  <div class="panel"><h3 class="h3">Magazine</h3><p>Lead, rail and folio.</p></div>
-  <div class="panel span-2"><h3 class="h3">Showcase</h3><p>A sticky stage beside scrolling steps.</p></div>
-</div>
-</div>
-</section>
-
-<section id="components" class="section" data-nav="Components">
-<div class="wrap">
-<h2 class="h2">New design components</h2>
-<h3 class="h3" id="d-data">Data &amp; progress</h3>
-<script type="text/ldl">
-stacked title="Time spent by area" data="Design:42,Motion:24,Accessibility:20,Tests:14"
-bullet label="Lighthouse score" value="94" target="95" max="100"
-leaderboard label="Top contributors" items="Paper|980|Tokens & palettes,Ink|910|Typography & grid,Motion|860|Morphing bar"
-</script>
-<h3 class="h3" id="d-interactive">Interactive</h3>
-<script type="text/ldl">
-checklist title="Release checklist" items="Morphing bar on mobile|done,Left push sidebar on desktop|done,Icon + overflow collapse|done,Standard section shadows"
-reactions label="Rate this kit" items="👍|12,❤️|8,🔥|5"
-quiz q="Where does the bar panel live on screens 720px and wider?" options="Floating popup,Left push sidebar,Bottom sheet" answer="1"
-</script>
-<h3 class="h3" id="d-content">Content &amp; UI</h3>
-<script type="text/ldl">
-wizard-steps steps="Draft,Review,Polish,Ship" current="3"
-matrix cols="2" items="Zero CDNs|Everything is self-hosted in one folder.,Three-layer tokens|Palette, semantic and derived colours stay decoupled."
-diff-view title="Sandbox hardening" removed="allow-scripts allow-same-origin allow-popups" added="allow-scripts allow-popups"
-whatsnew version="v9.1" date="Dec 2026" title="Design pack & boxed sections" text="Added 15 new blocks, consistent section shadows with header dividers, and animated bar transitions."
-</script>
-<h3 class="h3" id="d-variants">Live variant flags</h3>
-<script type="text/ldl">
-notice demo flags="version=callout,notice,alert,info,warn,success;tone=mint,sky,sun,rust" version="callout" title="One component, tagged versions" text="Choose the version above to preview it live and copy the one-line LRDL snippet."
-stat demo flags="version=stat,kpi,metric,bignum;tone=mint,sky,sun,rust" version="stat" value="94%" label="Lighthouse score" delta="+4%" note="All checks green"
-badge demo flags="version=badge,tag,chip,pill;tone=neutral,ok,info,warn,bad;dot" version="badge" text="Status badge" tone="ok" dot
-btn demo flags="kind=primary,ghost,danger;size=sm,md,lg" text="Interactive button" kind="primary"
-media demo flags="version=compare,image,svg,audio,video,3d" version="compare" title="Unified media" before-label="Before" after-label="After"
+section id="tools" nav="Tools" title="Interactive studios & toys" lead="A focused deck of useful, reactive tools built on the exact same .lrdl-box, DS.motion, and DS.haptic primitives."
+  hub
+    palette-studio
+    motion-studio
+    code-sandbox
+    data-studio
+    focus-timer
+    dice-roller
+    habit-tracker
+    quick-tasks
+    pass-gen
+    breathe
 </script>
 </div>
-</section>
-
-<section id="viewers" class="section" data-nav="3D &amp; PDF">
-<div class="wrap">
-<h2 class="h2">3D &amp; Document Studios</h2>
-<h3 class="h3" id="v-3d">Real-time 3D Viewer (STL, OBJ, PLY &amp; Procedural)</h3>
-<script type="text/ldl">
-model3d demo="torus-knot" title="Procedural Torus Knot — drag, zoom, or drop any .stl / .obj / .ply"
-</script>
-<h3 class="h3" id="v-pdf">PDF Viewer (PDF.js with Thumbnails, Search &amp; Rotate)</h3>
-<script type="text/ldl">
-pdf-viewer demo="spec" title="LRDL v9 Paperback Specification"
-</script>
-<h3 class="h3" id="v-docs">Slide Deck &amp; Markdown Studio</h3>
-<script type="text/ldl">
-slide-deck title="LRDL v9 Deck" slides="One Import|Zero CDNs and self-hosted fonts.;411 Blocks|One line of markup with rich interactive backends.;Every File Format|3D meshes, PDFs, audio, CSV, JSON, ZIP, Hex and GeoJSON."
-markdown-studio title="Live Markdown Studio" text="# Paperback Notes\n\nWrite **bold**, *italic*, `inline code`, or drop a file into any studio.\n\n> Everything uses the 3-layer palette token contract."
-</script>
-</div>
-</section>
-
-<section id="media" class="section" data-nav="Media">
-<div class="wrap">
-<h2 class="h2">Unified Media Component</h2>
-<h3 class="h3" id="m-reel">Images, Video, Audio &amp; SVG in One Line</h3>
-<script type="text/ldl">
-media title="Media Reel" items="demo:image|Editorial Print,demo:video|Motion Stream,demo:audio|Paperback Synth,demo:svg|Vector Mark"
-</script>
-</div>
-</section>
-
-<section id="data" class="section" data-nav="Data">
-<div class="wrap">
-<h2 class="h2">Data &amp; Files</h2>
-<p class="lead">Spreadsheet, JSON explorer, hex/binary inspector, and ZIP archive viewer — unified in one line.</p>
-<script type="text/ldl">
-data-viewer title="Data & Files" version="sheet"
-</script>
-</div>
-</section>
-
-<section id="dev" class="section" data-nav="Studios">
-<div class="wrap">
-<h2 class="h2">Code &amp; Design Studios</h2>
-<p class="lead">Live HTML playground, pipeline diagram, GeoJSON map, and typography studio — one tabbed surface.</p>
-<script type="text/ldl">
-dev-studio title="Code & Design Studios" version="code"
-</script>
-</div>
-</section>
-
-<section id="workbench" class="section" data-nav="Labs">
-<div class="wrap">
-<h2 class="h2">Workbench &amp; Labs</h2>
-<p class="lead">Drop any file, inspect live WCAG contrast across all 10 palettes, tune springs, or press Ctrl+K.</p>
-<script type="text/ldl">
-design-lab title="Workbench & Labs" version="workbench"
-</script>
-</div>
-</section>
-
-<section id="playground" class="section" data-nav="Play">
-<div class="wrap">
-<h2 class="h2">Interactive Tools</h2>
-<p class="lead">Twelve one-line components built on the shared haptics, spring motion, dynamic spacing, and modifier engines.</p>
-<div class="hub-bar play-filter-bar" data-play-filter>
-  <div class="hub-tabs" role="tablist" aria-label="Filter tools">
-    <button type="button" class="hub-tab" role="tab" data-pf="all" aria-selected="true">All</button>
-    <button type="button" class="hub-tab" role="tab" data-pf="focus" aria-selected="false">Focus</button>
-    <button type="button" class="hub-tab" role="tab" data-pf="fun" aria-selected="false">Fun</button>
-    <button type="button" class="hub-tab" role="tab" data-pf="utils" aria-selected="false">Utils</button>
-  </div>
-  <span class="hub-kicker" data-pf-count>13 tools</span>
-</div>
-<div class="play-grid">
-<script type="text/ldl">
-pomodoro label="Focus Timer" work="25" break="5" badge="Focus" tone="rust" tooltip="Start a sprint with haptic completion"
-scratchcard title="Scratch Card" reveal="PAPERBACK-V9" hint="Scratch the foil to reveal" badge="Fun" tone="sun"
-dice label="Dice Roller" sides="6" count="2" copy share tooltip="Roll multi-sided dice with spring tumble"
-dice label="Lunch Picker" options="Ramen,Tacos,Pizza,Sushi,Poke" badge="Pick" tone="mint"
-habit title="Daily Polish" items="Design,Code,Test,Ship" tone="sky"
-soundboard label="Ambient Mixer"
-celebrate label="Ship It" count="42" emoji="✨" motion="pop"
-mood label="Energy Check-in"
-stopwatch label="Benchmark Timer" copy
-ratio label="Aspect Ratio" w="16" h="9"
-passgen label="Token Generator" length="16"
-quicktasks label="Quick Tasks" items="Polish bar,Test mobile,Push main"
-breathe label="Box Breathing" pattern="4-4-4-4" tone="mint" badge="Calm"
-</script>
-</div>
-</div>
-</section>
 </main>
 </body>
 </html>

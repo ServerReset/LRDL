@@ -1,117 +1,49 @@
-/* LRDL v9 - the one-line language.
-   A page is a list of lines; each line calls a pre-written block, and
+/* LRDL v9 (Rebuilt) - the one-line language.
+   A page is a list of lines; each line calls a lean unified block, and
    indentation nests. The assembler replaces the source script with the
    rendered blocks. */
 
-import { core } from "./blocks-core.js";
-import { more } from "./blocks-more.js";
-import { extra } from "./blocks-extra.js";
-import { esc, has, list, num, safeHref } from "./helpers.js";
+import { corePack } from "./v9-core.js";
+import { esc, has, list, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 import { extractModifiers, applyModifiers } from "./modifiers.js";
 
 const blocks = {
-  ...core,
-  ...more,
-  ...extra,
+  ...corePack,
 
-  /* an escape hatch for a page's own markup; the owner writes these pages */
+  /* escape hatch for a page's own markup */
   raw: (o, body) => body || o.html || "",
-  /* tiny inline pieces so a line can carry its own odds and ends */
   span: (o, body) => `<span${o.cls ? ` class="${esc(o.cls)}"` : ""}>${body || esc(o.text || "")}</span>`,
   inline: (o, body) => body || esc(o.text || ""),
   sep: () => '<span class="sep" aria-hidden="true"></span>',
   separator: () => '<span class="sep" aria-hidden="true"></span>',
-  end: () => '<span class="end"></span>',
-  masonry: (o, body) => `<div class="masonry"${o.cols ? ` style="--mcols:${num(o.cols, 3, 1, 6)}"` : ""}>${body || ""}</div>`,
-  sidenote: (o, body) => `<aside class="sidenote">${body || esc(o.text || "")}</aside>`,
-  details: (o, body) => blocks.fold(o, body),
   skip: (o) => `<a class="skip" href="${esc(safeHref(o.href, "#main"))}">${esc(o.text || "Skip to content")}</a>`,
-  palette: (o, body) => `<div data-palette="${esc(o.name || "blueprint")}">${body || ""}</div>`,
-  bar: (o) => `<lrdl-bar brand="${esc(o.brand || "Site")}"${o.mark ? ` mark="${esc(o.mark)}"` : ""}${o.items ? ` items="${esc(o.items)}"` : ""}></lrdl-bar>`,
+  palette: (o, body) => `<div data-palette="${esc(o.name || "paperback")}">${body || ""}</div>`,
+  bar: (o) => `<lrdl-bar brand="${esc(o.brand || "Paperback")}"${o.mark ? ` mark="${esc(o.mark)}"` : ""}${o.items ? ` items="${esc(o.items)}"` : ""}></lrdl-bar>`,
   dock: (o) => blocks.bar(o),
+  details: (o, body) => blocks.fold(o, body),
   list: (o) => {
     const tag = has(o, "ordered") ? "ol" : "ul";
     return `<${tag}>${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
   },
 };
 
-/* Consolidate sibling families into single tagged components using version= / variant= */
-const _origStat = blocks.stat;
-const _origKpi = blocks.kpi;
-const _origMetric = blocks.metric;
-const _origBignum = blocks.bignum;
-blocks.stat = (o, body, kids) => {
-  const v = String(o.version || o.variant || "stat").toLowerCase();
-  if (v === "kpi" && _origKpi) return _origKpi(o, body, kids);
-  if (v === "metric" && _origMetric) return _origMetric(o, body, kids);
-  if (v === "bignum" && _origBignum) return _origBignum(o, body, kids);
-  return _origStat ? _origStat(o, body, kids) : "";
-};
-
-const _origNotice = blocks.notice;
-const _origCallout = blocks.callout;
-blocks.notice = (o, body, kids) => {
-  const v = String(o.version || o.variant || "notice").toLowerCase();
-  if (v === "callout" && _origCallout) return _origCallout(o, body, kids);
-  if (v === "alert" && _origCallout) return _origCallout({ tone: "rust", ...o }, body, kids);
-  if (v === "info" && _origCallout) return _origCallout({ tone: "sky", ...o }, body, kids);
-  if (v === "warn" && _origCallout) return _origCallout({ tone: "sun", ...o }, body, kids);
-  if (v === "success" && _origCallout) return _origCallout({ tone: "mint", ...o }, body, kids);
-  return _origNotice ? _origNotice(o, body, kids) : "";
-};
-
-const _origBadge = blocks.badge;
-const _origTag = blocks.tag;
-const _origChip = blocks.chip;
-const _origPill = blocks.pill;
-blocks.badge = (o, body, kids) => {
-  const v = String(o.version || o.variant || "badge").toLowerCase();
-  if (v === "tag" && _origTag) return _origTag(o, body, kids);
-  if (v === "chip" && _origChip) return _origChip(o, body, kids);
-  if (v === "pill" && _origPill) return _origPill(o, body, kids);
-  return _origBadge ? _origBadge(o, body, kids) : "";
-};
-
-/* standard reusable box & shadow component */
-const BOX_MODES = new Set(["none", "flat", "xs", "sm", "md", "lg", "xl", "soft", "glass"]);
-blocks.box = (o, body, kids) => {
-  const raw = has(o, "flat") ? "flat" : (has(o, "glass") ? "glass" : String(o.variant || o.shadow || o.version || "md").toLowerCase());
-  const v = BOX_MODES.has(raw) ? raw : "md";
-  const lift = has(o, "lift") ? " data-box-lift" : "";
-  return `<div class="lrdl-box" data-box="${esc(v)}"${lift}>${body || ""}${kids || ""}</div>`;
-};
-
-/* declarative pop-up / side-window page registered automatically by <lrdl-bar> */
-blocks["bar-page"] = (o, body, kids) => {
-  const id = String(o.id || o.name || "page").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
-  const label = o.label || o.title || id;
-  const search = has(o, "searchable") || has(o, "search") ? " data-searchable" : "";
-  const icon = o.icon ? ` data-icon="${esc(o.icon)}"` : "";
-  return `<template data-bar-page id="${esc(id)}" data-label="${esc(label)}"${search}${icon}>${body || ""}${kids || ""}</template>`;
-};
-blocks["popup-page"] = blocks["bar-page"];
-
-/* every historical name keeps working: aliases to the one real block */
+/* Friendly minimal aliases */
 const aliases = {
-  actions: "cluster", article: "prose", barrow: "meter", beforeafter: "compare",
-  bottombar: "brandbar", breadcrumb: "crumbs", button: "btn", codetabs: "code-tabs",
-  commandlist: "command", contextmenu: "ctxmenu", dl: "kv", errorpage: "error",
-  filter: "filterbar", flipcard: "flip", heat: "heatmap", inlineedit: "inline-edit",
-  input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner", modal: "dialog",
-  pad: "spacer", pagehead: "page-head", paletteswitch: "palette-switch", radiogroup: "radio",
-  "range-input": "range", sectionhead: "section-head", splitbutton: "splitbtn", title: "h2",
-  "theme-toggle": "theme-switch", themeswitch: "theme-switch", toggle: "switch", toolsep: "sep",
-  alert: ["notice", { version: "alert" }],
-  info: ["notice", { version: "info" }],
-  warn: ["notice", { version: "warn" }],
-  success: ["notice", { version: "success" }],
+  actions: "cluster",
+  article: "prose",
+  barrow: "meter",
+  button: "btn",
+  dl: "kv",
+  input: "field",
+  keymap: "keys",
+  keyvalue: "kv",
+  title: "h2",
+  toggle: "switch",
   "icon-btn": ["btn", { icon: "" }],
   "cta-btn": ["btn", { kind: "primary", size: "lg" }],
   picture: ["media", { version: "image" }],
   img: ["media", { version: "image" }],
-  gif: ["media", { version: "gif" }],
-  gallery: "media",
   slideshow: "media",
   "side-by-side": ["media", { version: "compare" }],
 };
@@ -119,17 +51,17 @@ for (const [from, spec] of Object.entries(aliases)) {
   if (blocks[from]) continue;
   if (Array.isArray(spec)) {
     const [to, preset] = spec;
-    if (typeof blocks[to] === "function") {
-      blocks[from] = (o, body, kids) => blocks[to]({ ...preset, ...o }, body, kids);
-    }
-  } else if (typeof blocks[spec] === "function") {
-    blocks[from] = (...args) => blocks[spec](...args);
+    blocks[from] = (o, body, kids) => {
+      const fn = blocks[to];
+      return typeof fn === "function" ? fn({ ...preset, ...o }, body, kids) : "";
+    };
+  } else {
+    blocks[from] = (...args) => {
+      const fn = blocks[spec];
+      return typeof fn === "function" ? fn(...args) : "";
+    };
   }
 }
-const typed = (type) => (o, body, kids) => blocks.field({ ...o, type }, body, kids);
-blocks.email = blocks.email || typed("email");
-blocks.password = blocks.password || typed("password");
-blocks.number = blocks.number || typed("number");
 
 /* Render a single block line cleanly for live variant-flag demos */
 const renderDemoSpec = (name, attrs, body, kids) => {
