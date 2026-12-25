@@ -1239,16 +1239,26 @@ function wirePlayful(root) {
     const lens = $(".zoom-lens", st);
     if (!img || !lens) return;
     lens.style.backgroundImage = `url("${st.dataset.src || img.src}")`;
+    let rect = null, lw = 130, lh = 130, raf = 0, lx = 0, ly = 0;
+    st.addEventListener("pointerenter", () => {
+      rect = st.getBoundingClientRect();
+      lw = lens.offsetWidth || 130;
+      lh = lens.offsetHeight || 130;
+      lens.style.backgroundSize = `${rect.width * 2}px ${rect.height * 2}px`;
+    }, { passive: true });
     st.addEventListener("pointermove", (e) => {
-      const r = st.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      const lw = lens.offsetWidth || 130, lh = lens.offsetHeight || 130;
-      lens.style.left = `${x}px`; lens.style.top = `${y}px`;
-      lens.style.backgroundSize = `${r.width * 2}px ${r.height * 2}px`;
-      lens.style.backgroundPosition = `${lw / 2 - x * 2}px ${lh / 2 - y * 2}px`;
-      lens.style.opacity = "1";
-    });
-    st.addEventListener("pointerleave", () => { lens.style.opacity = "0"; });
+      lx = e.clientX; ly = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = rect || st.getBoundingClientRect();
+        const x = lx - r.left, y = ly - r.top;
+        lens.style.left = `${x}px`; lens.style.top = `${y}px`;
+        lens.style.backgroundPosition = `${lw / 2 - x * 2}px ${lh / 2 - y * 2}px`;
+        lens.style.opacity = "1";
+      });
+    }, { passive: true });
+    st.addEventListener("pointerleave", () => { rect = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } lens.style.opacity = "0"; }, { passive: true });
   });
 }
 
@@ -1653,15 +1663,23 @@ function wireSpies(root) {
   $$("[data-spy]", root).forEach((nav) => {
     if (nav.__spy) return; nav.__spy = true;
     const links = $$("[data-spy-target]", nav);
+    let raf = 0;
     const run = () => {
       let active = null;
       links.forEach((a) => {
         const t = document.getElementById(a.dataset.spyTarget);
         if (t && t.getBoundingClientRect().top <= 140) active = a;
       });
-      links.forEach((a) => a.setAttribute("aria-current", String(a === active)));
+      links.forEach((a) => {
+        const val = String(a === active);
+        if (a.getAttribute("aria-current") !== val) a.setAttribute("aria-current", val);
+      });
     };
-    addEventListener("scroll", run, { passive: true });
+    const sched = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; run(); });
+    };
+    addEventListener("scroll", sched, { passive: true });
     run();
   });
 }
