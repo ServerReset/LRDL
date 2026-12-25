@@ -592,15 +592,22 @@ function wireSoundboard(card) {
 
   toggleBtn.addEventListener("click", () => {
     initAudio();
-    actx?.resume?.();
     playing = !playing;
+    if (playing) actx?.resume?.();
     toggleBtn.setAttribute("aria-pressed", String(playing));
     toggleBtn.textContent = playing ? "Stop" : "Play";
     DS.motion.pulse(toggleBtn, 1.08);
     DS.haptic("toggle", toggleBtn);
     sync();
+    if (!playing && actx) setTimeout(() => { if (!playing) actx?.suspend?.().catch?.(() => {}); }, 260);
   });
   card.querySelectorAll("[data-snd-ch]").forEach((inp) => inp.addEventListener("input", sync));
+  addEventListener("pagehide", () => {
+    playing = false;
+    toggleBtn.setAttribute("aria-pressed", "false");
+    toggleBtn.textContent = "Play";
+    actx?.suspend?.().catch?.(() => {});
+  });
 }
 
 function wireCelebrate(card) {
