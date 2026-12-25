@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "v9.2026.12.25-1e4a171";
+const BAR_VERSION = "v9.2026.12.25-7d29a31";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -546,7 +546,7 @@ class LrdlBar extends HTMLElement {
                 <p class="bar-note">Remembered in this browser. Under 720px this menu grows out of the bar; on a wide screen it docks beside the page and shifts the content over.</p>
                 <div class="bar-version" data-bar-version>
                   <span class="bar-version-label">LRDL Paperback</span>
-                  <button class="bar-version-pill" type="button" data-bar-copy-version title="Copy build version">${BAR_VERSION}</button>
+                  <button class="bar-version-pill" type="button" data-bar-copy-version aria-label="Copy build version ${BAR_VERSION}" title="Copy build version">${BAR_VERSION}</button>
                 </div>
               </div>
             </div>
