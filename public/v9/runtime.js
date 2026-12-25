@@ -924,33 +924,59 @@ function wireTimers(root) {
     const disp = $(".timer-display", box);
     const laps = $(".timer-laps", box);
     const go = $("[data-timer-go]", box);
+    if (go && !go.hasAttribute("aria-pressed")) go.setAttribute("aria-pressed", "false");
     let t = 0, started = 0, tick = null;
     const fmt = (ms) => `${String(Math.floor(ms / 60000)).padStart(2, "0")}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}.${Math.floor((ms % 1000) / 100)}`;
+    const stop = () => { if (tick) { clearInterval(tick); tick = null; } };
     box.addEventListener("click", (e) => {
-      if (e.target.closest("[data-timer-go]")) {
-        if (tick) { clearInterval(tick); tick = null; t = Date.now() - started; if (go) go.textContent = "Start"; }
-        else { started = Date.now() - t; tick = setInterval(() => { t = Date.now() - started; if (disp) disp.textContent = fmt(t); }, 100); if (go) go.textContent = "Pause"; }
+      const goBtn = e.target.closest("[data-timer-go]");
+      if (goBtn) {
+        if (tick) {
+          stop();
+          t = Date.now() - started;
+          if (go) { go.textContent = "Start"; go.setAttribute("aria-pressed", "false"); }
+          kit.haptic("tap", goBtn);
+        } else {
+          started = Date.now() - t;
+          tick = setInterval(() => { t = Date.now() - started; if (disp) disp.textContent = fmt(t); }, 100);
+          if (go) { go.textContent = "Pause"; go.setAttribute("aria-pressed", "true"); }
+          kit.haptic("tick", goBtn);
+        }
       }
-      if (e.target.closest("[data-timer-lap]") && laps && disp) {
+      const lapBtn = e.target.closest("[data-timer-lap]");
+      if (lapBtn && laps && disp) {
         const li = document.createElement("li"); li.textContent = disp.textContent; laps.prepend(li);
+        motion.pulse(li, 1.04);
+        kit.haptic("tick", lapBtn);
       }
-      if (e.target.closest("[data-timer-reset]")) {
-        clearInterval(tick); tick = null; t = 0;
-        if (disp) disp.textContent = fmt(0); if (laps) laps.innerHTML = ""; if (go) go.textContent = "Start";
+      const resetBtn = e.target.closest("[data-timer-reset]");
+      if (resetBtn) {
+        stop(); t = 0;
+        if (disp) disp.textContent = fmt(0);
+        if (laps) laps.innerHTML = "";
+        if (go) { go.textContent = "Start"; go.setAttribute("aria-pressed", "false"); }
+        kit.haptic("tap", resetBtn);
       }
     });
+    addEventListener("pagehide", stop, { once: true });
   });
   $$("[data-countdown]", root).forEach((el) => {
     if (el.__cd) return;
     el.__cd = true;
     const parsed = new Date(el.dataset.to || Date.now() + 3600e3).getTime();
     const to = Number.isFinite(parsed) ? parsed : Date.now() + 3600e3;
+    let cdTimer = null;
     const draw = () => {
       const d = Math.max(0, to - Date.now());
       const h = Math.floor(d / 3600e3), m = Math.floor((d % 3600e3) / 60e3), s = Math.floor((d % 60e3) / 1000);
       el.textContent = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      if (d <= 0 && cdTimer) { clearInterval(cdTimer); cdTimer = null; }
     };
-    draw(); setInterval(draw, 1000);
+    draw();
+    if (to > Date.now()) {
+      cdTimer = setInterval(draw, 1000);
+      addEventListener("pagehide", () => { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } }, { once: true });
+    }
   });
 }
 
@@ -960,9 +986,18 @@ function wirePolls(root) {
     box.__poll = true;
     const btn = $("[data-poll-vote]", box);
     btn?.addEventListener("click", () => {
-      if (!box.querySelector("input:checked")) { toast({ text: "Pick an option first.", tone: "warn" }); return; }
+      if (!box.querySelector("input:checked")) {
+        motion.shake(box);
+        kit.haptic("warn", btn);
+        toast({ text: "Pick an option first.", tone: "warn" });
+        return;
+      }
       btn.textContent = "Counted";
       btn.disabled = true;
+      btn.setAttribute("aria-disabled", "true");
+      $$("input", box).forEach((inp) => { inp.disabled = true; });
+      motion.pulse(btn, 1.06);
+      kit.haptic("success", btn);
       toast({ text: "Vote counted.", tone: "ok" });
     });
   });
@@ -972,9 +1007,11 @@ function wireToggles(root) {
   $$("[data-flip]", root).forEach((b) => {
     if (b.__fl) return;
     b.__fl = true;
+    b.setAttribute("aria-pressed", String(b.classList.contains("is-flipped")));
     b.addEventListener("click", () => {
       b.classList.toggle("is-flipped");
       b.setAttribute("aria-pressed", String(b.classList.contains("is-flipped")));
+      kit.haptic("tick", b);
     });
   });
   $$("[data-sig-clear]", root).forEach((b) => {
@@ -983,7 +1020,10 @@ function wireToggles(root) {
     b.addEventListener("click", () => {
       const cv = b.closest(".sig")?.querySelector(".sig-canvas");
       const ctx = cv?.getContext("2d");
-      if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+      if (cv && ctx) {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        kit.haptic("tap", b);
+      }
     });
   });
 }
@@ -996,9 +1036,12 @@ function wireCopy(root) {
       copyText(b.dataset.copy || "");
       if (b.__cpOld === undefined) b.__cpOld = b.textContent;
       b.textContent = "Copied";
+      motion.pulse(b, 1.06);
+      kit.haptic("tick", b);
       clearTimeout(b.__cpTimer);
       b.__cpTimer = setTimeout(() => { b.textContent = b.__cpOld; b.__cpOld = undefined; }, 1400);
     });
+    addEventListener("pagehide", () => clearTimeout(b.__cpTimer), { once: true });
   });
 }
 
