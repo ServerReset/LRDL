@@ -246,7 +246,7 @@ const TOOLS = {
   habit: {
     title: "Habit Streak",
     head: `<span class="badge" data-tone="mint" data-hab-n>0 / 5</span>`,
-    body: () => `<div class="habit-row">${["M", "T", "W", "T", "F"].map((d) => `<button type="button" class="habit-dot" aria-pressed="false" aria-label="${d}"></button>`).join("")}</div><div class="meter" data-tone="mint"><div class="meter-track"><i class="meter-fill" data-hab-bar style="--p:0"></i></div></div>`,
+    body: () => `<div class="habit-row">${[["M","Monday"],["T","Tuesday"],["W","Wednesday"],["T","Thursday"],["F","Friday"]].map(([s,l]) => `<button type="button" class="habit-dot" aria-pressed="false" aria-label="${l}" title="${l}">${s}</button>`).join("")}</div><div class="meter" data-tone="mint"><div class="meter-track"><i class="meter-fill" data-hab-bar style="--p:0"></i></div></div>`,
     wire(host) {
       const dots = [...host.querySelectorAll(".habit-dot")];
       const bar = host.querySelector("[data-hab-bar]");
@@ -260,6 +260,7 @@ const TOOLS = {
       dots.forEach((d) => d.addEventListener("click", () => {
         d.setAttribute("aria-pressed", String(d.getAttribute("aria-pressed") !== "true"));
         DS.motion?.pulse?.(d, 1.18);
+        DS.haptic?.("select", d);
         sync();
       }));
     },
@@ -298,19 +299,21 @@ const TOOLS = {
   token: {
     title: "Token Generator",
     head: `<button type="button" class="btn" data-kind="ghost" data-size="sm" data-pg-copy>Copy</button>`,
-    body: () => `<div class="tool-big" data-pg-out style="font-size:1.1rem;word-break:break-all">—</div><div class="cluster"><input type="range" min="8" max="32" value="16" data-pg-len aria-label="Length" style="flex:1"><button type="button" class="btn" data-size="sm" data-pg-go>New</button></div>`,
+    body: () => `<div class="tool-big" data-pg-out style="font-size:1.1rem;word-break:break-all">—</div><div class="cluster"><input type="range" min="8" max="32" value="16" data-pg-len aria-label="Length" style="flex:1"><output class="badge" data-pg-len-out style="font-variant-numeric:tabular-nums">16</output><button type="button" class="btn" data-size="sm" data-pg-go>New</button></div>`,
     wire(host) {
       const out = host.querySelector("[data-pg-out]");
       const len = host.querySelector("[data-pg-len]");
+      const lenOut = host.querySelector("[data-pg-len-out]");
       const alpha = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_";
       const gen = () => {
         const n = num(len?.value, 16, 8, 32);
+        if (lenOut) lenOut.textContent = String(n);
         const arr = new Uint8Array(n);
         crypto.getRandomValues(arr);
         if (out) out.textContent = [...arr].map((v) => alpha[v % alpha.length]).join("");
         DS.motion?.pop?.(out);
       };
-      host.querySelector("[data-pg-go]")?.addEventListener("click", gen);
+      host.querySelector("[data-pg-go]")?.addEventListener("click", () => { gen(); DS.haptic?.("tick", out); });
       host.querySelector("[data-pg-copy]")?.addEventListener("click", () => {
         copyText(out?.textContent || "");
         DS.toast?.({ text: "Token copied", tone: "ok", ms: 1400 });
