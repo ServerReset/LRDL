@@ -1,0 +1,141 @@
+/* LRDL v9 — Standard Box & Shadow Component (single source of truth).
+   Every surface, card, panel, callout, stat, studio shell, and [data-box]
+   reads from these --box-* tokens so border, radius, padding, sticker shadow,
+   hover lift, forced-colors, and print behavior stay uniform across the app. */
+
+:root {
+  --box-bg: var(--white);
+  --box-border-w: var(--line-3);
+  --box-border: var(--ink);
+  --box-radius: var(--r4);
+  --box-pad: var(--pad-card);
+  --box-shadow: var(--shadow-s);
+  --box-shadow-hover: var(--shadow);
+  --box-shadow-active: var(--shadow-xs);
+  --box-lift: var(--lift-card);
+}
+
+/* Standard reusable box component */
+.lrdl-box,
+[data-box] {
+  background: var(--box-bg);
+  border: var(--box-border-w) solid var(--box-border);
+  border-radius: var(--box-radius);
+  padding: var(--box-pad);
+  box-shadow: var(--box-shadow);
+  min-width: 0;
+  transition: transform var(--dur) var(--spring-soft), box-shadow var(--dur) var(--ease);
+}
+
+/* Universal baseline: apply standard box & shadow tokens to every core surface */
+:is(.panel, .card, .sticker, .callout, .play-card, .stat, .table-wrap, .alert, .hub-shell, .block-code, .block-terminal, .block-json, .block-diff) {
+  border-color: var(--box-border);
+  box-shadow: var(--box-shadow);
+}
+
+/* Surface-specific elevation defaults via --box-* tokens (no hardcoded duplicates) */
+.panel { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); --box-shadow-active: var(--shadow-s); --box-lift: var(--lift); }
+.panel.flat { --box-shadow: none; --box-shadow-hover: none; --box-shadow-active: none; --box-lift: 0px; }
+.card { --box-shadow: var(--shadow-s); --box-shadow-hover: var(--shadow); --box-shadow-active: var(--shadow-xs); --box-lift: var(--lift-card); }
+.sticker { --box-shadow: var(--shadow-l); --box-shadow-hover: var(--shadow-xl); --box-shadow-active: var(--shadow); }
+.callout { --box-shadow: var(--shadow); }
+.play-card { --box-shadow: var(--shadow-s); --box-shadow-hover: var(--shadow); }
+.stat { --box-shadow: var(--shadow-s); }
+.table-wrap { --box-shadow: var(--shadow-s); }
+.alert { --box-shadow: var(--shadow-xs); }
+.hub-shell { --box-shadow: var(--shadow-s); }
+.block-code,
+.block-terminal,
+.block-json,
+.block-diff { --box-shadow: var(--shadow-s); }
+
+/* Explicit elevation & surface variants for .lrdl-box / [data-box] / box= modifier */
+[data-box="none"] {
+  --box-bg: transparent;
+  --box-border-w: 0px;
+  --box-pad: 0px;
+  --box-shadow: none;
+  --box-shadow-hover: none;
+  --box-shadow-active: none;
+  --box-lift: 0px;
+}
+[data-box="flat"] {
+  --box-shadow: none;
+  --box-shadow-hover: none;
+  --box-shadow-active: none;
+  --box-lift: 0px;
+  --box-border-w: var(--line);
+}
+[data-box="xs"] { --box-shadow: var(--shadow-xs); --box-shadow-hover: var(--shadow-s); --box-shadow-active: none; }
+[data-box="sm"] { --box-shadow: var(--shadow-s); --box-shadow-hover: var(--shadow); --box-shadow-active: var(--shadow-xs); }
+[data-box="md"],
+[data-box=""] { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); --box-shadow-active: var(--shadow-s); }
+[data-box="lg"] { --box-shadow: var(--shadow-l); --box-shadow-hover: var(--shadow-xl); --box-shadow-active: var(--shadow); }
+[data-box="xl"] { --box-shadow: var(--shadow-xl); --box-shadow-hover: var(--shadow-xl); --box-shadow-active: var(--shadow-l); }
+[data-box="soft"] {
+  --box-border-w: 1.5px;
+  --box-border: var(--hairline-strong);
+  --box-shadow: var(--drop-1);
+  --box-shadow-hover: var(--drop-2);
+  --box-shadow-active: var(--drop-1);
+}
+[data-box="glass"] {
+  --box-bg: var(--glass);
+  --box-border-w: 1.5px;
+  --box-border: var(--hairline-strong);
+  --box-shadow: var(--drop-2);
+  --box-shadow-hover: var(--drop-3);
+  --box-shadow-active: var(--drop-1);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Interactive lift when a box is opt-in interactive or has data-box-lift */
+.lrdl-box[data-box-lift]:hover,
+[data-box][data-box-lift]:hover {
+  transform: translate3d(0, var(--box-lift), 0);
+  box-shadow: var(--box-shadow-hover);
+}
+.lrdl-box[data-box-lift]:active,
+[data-box][data-box-lift]:active {
+  transform: translate3d(0, 0, 0);
+  box-shadow: var(--box-shadow-active);
+}
+
+/* Reduced motion & user motion=off guard */
+@media (prefers-reduced-motion: reduce) {
+  .lrdl-box,
+  [data-box],
+  .panel,
+  .card,
+  .sticker,
+  .play-card {
+    transition: none !important;
+  }
+  .lrdl-box[data-box-lift]:hover,
+  [data-box][data-box-lift]:hover {
+    transform: none !important;
+  }
+}
+html[data-motion="off"] :is(.lrdl-box, [data-box], .panel, .card, .sticker, .play-card) {
+  transition: none !important;
+}
+html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
+  transform: none !important;
+}
+
+/* High-contrast / forced colors & print parity */
+@media (forced-colors: active) {
+  .lrdl-box,
+  [data-box] {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}
+@media print {
+  .lrdl-box,
+  [data-box] {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

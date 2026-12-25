@@ -73,10 +73,17 @@ blocks.badge = (o, body, kids) => {
   return _origBadge ? _origBadge(o, body, kids) : "";
 };
 
+/* standard reusable box & shadow component */
+blocks.box = (o, body, kids) => {
+  const v = has(o, "flat") ? "flat" : (has(o, "glass") ? "glass" : String(o.variant || o.shadow || o.version || "md").toLowerCase());
+  const lift = has(o, "lift") ? " data-box-lift" : "";
+  return `<div class="lrdl-box" data-box="${esc(v)}"${lift}>${body || ""}${kids || ""}</div>`;
+};
+
 /* every historical name keeps working: aliases to the one real block */
 const aliases = {
   actions: "cluster", article: "prose", barrow: "meter", beforeafter: "compare",
-  bottombar: "brandbar", box: "panel", breadcrumb: "crumbs", button: "btn", codetabs: "code-tabs",
+  bottombar: "brandbar", breadcrumb: "crumbs", button: "btn", codetabs: "code-tabs",
   commandlist: "command", contextmenu: "ctxmenu", dl: "kv", errorpage: "error",
   filter: "filterbar", flipcard: "flip", heat: "heatmap", inlineedit: "inline-edit",
   input: "field", keymap: "keys", keyvalue: "kv", loader: "spinner", modal: "dialog",

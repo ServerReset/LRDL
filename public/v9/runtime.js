@@ -615,7 +615,7 @@ function wireDynamicSpacing(root = document) {
         const ccs = getComputedStyle(child);
         const bleed = parseShadowBleed(ccs.boxShadow);
         if (bleed.max > maxBleed) maxBleed = bleed.max;
-        if (!isMotionOff && child.matches(".card, .pricing, .post-card, .testimonial, .feature, .vdemo, .play-card, .wb-card, .dv-card, .m3d, .pdf-studio, .um-media")) {
+        if (!isMotionOff && child.matches(".lrdl-box, [data-box], .card, .pricing, .post-card, .testimonial, .feature, .vdemo, .play-card, .wb-card, .dv-card, .m3d, .pdf-studio, .um-media")) {
           extraLift = Math.max(extraLift, 4);
         }
       }

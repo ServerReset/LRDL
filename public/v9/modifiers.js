@@ -54,8 +54,9 @@ const OWN_ATTRS = {
 
 const MOD_KEYS = [
   "tone", "size", "elevate", "motion", "badge", "tooltip",
-  "copy", "share", "compact", "glass", "split", "live",
+  "copy", "share", "compact", "glass", "split", "live", "box",
 ];
+const BOX_MODES = new Set(["none", "flat", "xs", "sm", "md", "lg", "xl", "soft", "glass"]);
 
 export function extractModifiers(attrs = {}, blockName = "") {
   const cleanAttrs = { ...attrs };
@@ -104,6 +105,10 @@ export function extractModifiers(attrs = {}, blockName = "") {
     } else if (key === "live" && has(attrs, "live")) {
       mods.live = raw === "assertive" ? "assertive" : "polite";
       hasMods = true; delete cleanAttrs[key];
+    } else if (key === "box") {
+      const b = raw.toLowerCase();
+      mods.box = b === "" || b === "true" ? "md" : (BOX_MODES.has(b) ? b : "md");
+      hasMods = true; delete cleanAttrs[key];
     }
   }
 
@@ -111,10 +116,12 @@ export function extractModifiers(attrs = {}, blockName = "") {
 }
 
 export function applyModifiers(html, mods, blockName = "") {
-  const attrParts = [`class="lrdl-mod${mods.motion === "rise" ? " rise" : ""}"`, `data-lrdl-block="${esc(blockName)}"`];
+  const cls = `lrdl-mod${mods.motion === "rise" ? " rise" : ""}${mods.box ? " lrdl-box" : ""}`;
+  const attrParts = [`class="${cls}"`, `data-lrdl-block="${esc(blockName)}"`];
   if (mods.tone) attrParts.push(`data-tone="${esc(mods.tone)}"`);
   if (mods.size) attrParts.push(`data-size="${esc(mods.size)}"`);
   if (mods.elevate) attrParts.push(`data-elevate="${esc(mods.elevate)}"`);
+  if (mods.box) attrParts.push(`data-box="${esc(mods.box)}"`);
   if (mods.motion) attrParts.push(`data-lrdl-motion="${esc(mods.motion)}"`);
   if (mods.tooltip) attrParts.push(`data-hover-tip="${esc(mods.tooltip)}"`);
   if (mods.compact) attrParts.push("data-compact");
