@@ -85,7 +85,7 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
   const side = await ev(R(".bar-sidebar"));
   const x1 = await ev(R(".wrap"));
   const bar1 = await ev(R(".bar"));
-  P("sidebar is on the left, full height", side.l === 0 && side.t === 0 && Math.abs(side.h - 900) < 2 && side.w > 300, side);
+  P("sidebar is on the left, floating full height", side.l <= 16 && side.t <= 16 && side.h >= 860 && side.w > 300, side);
   P("page content shoved right", x1.l - x0.l > 100, { x0, x1 });
   P("content does not sit under the sidebar", x1.l >= side.r - 1, { x1, side });
   P("bar re-centred in the remaining space", Math.abs((bar1.l + bar1.w / 2) - (side.r + (1440 - side.r) / 2)) < 12, { bar1, side });

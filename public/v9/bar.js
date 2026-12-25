@@ -405,14 +405,21 @@ class LrdlBar extends HTMLElement {
           [
             {
               transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
-              clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${rStart}px)`,
+              offset: 0,
             },
             {
               transform: "translate3d(0, 0, 0) scale(1, 1)",
-              clipPath: `inset(0px 0px 0px 0px round ${rEnd}px)`,
+              offset: 1,
             },
           ],
-          { duration: 360, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)" }
+          { duration: 340, easing: "cubic-bezier(0.28, 1.12, 0.36, 1)", composite: "add" }
+        );
+        const clipAnim = this._bar.animate(
+          [
+            { clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${rStart}px)` },
+            { clipPath: `inset(0px 0px 0px 0px round ${rEnd}px)` },
+          ],
+          { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
         const kidAnims = [...this._strip.children].map((el) =>
           el.animate(
@@ -424,7 +431,7 @@ class LrdlBar extends HTMLElement {
             { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
           )
         );
-        this._dragAnims = [barAnim, ...kidAnims];
+        this._dragAnims = [barAnim, clipAnim, ...kidAnims];
         const snapTok = (this._snapToken = (this._snapToken || 0) + 1);
         barAnim.onfinish = () => {
           if (snapTok !== this._snapToken) return;

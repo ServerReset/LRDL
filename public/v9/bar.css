@@ -1107,12 +1107,19 @@ body.has-bar .scrollprogress {
 }
 @media (min-width: 720px) {
   .bar-sidebar {
-    top: 0;
+    top: calc(12px + var(--safe-top, 0px));
     bottom: auto;
-    height: var(--vv-h, 100dvh);
-    transform: translate3d(-100%, var(--vv-top, 0px), 0);
+    inset-inline-start: calc(12px + var(--safe-left, 0px));
+    width: calc(var(--sidebar-w) - 16px);
+    height: calc(var(--vv-h, 100dvh) - 24px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
+    padding-inline-start: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r5, 24px);
+    box-shadow: var(--drop-3), var(--bevel-top);
+    overflow: hidden;
+    transform: translate3d(calc(-100% - 24px), var(--vv-top, 0px), 0);
   }
-  :dir(rtl) .bar-sidebar { transform: translate3d(100%, var(--vv-top, 0px), 0); }
+  :dir(rtl) .bar-sidebar { transform: translate3d(calc(100% + 24px), var(--vv-top, 0px), 0); }
   .bar-sidebar.is-open,
   :dir(rtl) .bar-sidebar.is-open { transform: translate3d(0, var(--vv-top, 0px), 0); }
 }

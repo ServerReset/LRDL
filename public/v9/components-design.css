@@ -413,19 +413,18 @@ main .section .section-head {
   .v9-pop:not(.menu):popover-open,
   .cmdk-overlay:not([hidden]) .cmdk-dialog {
     position: fixed;
-    inset-block: 0;
+    inset-block: calc(12px + var(--safe-top, 0px)) calc(12px + var(--safe-bottom, 0px));
     inset-inline-start: auto;
-    inset-inline-end: 0;
+    inset-inline-end: calc(12px + var(--safe-right, 0px));
     margin: 0;
-    height: 100dvh;
-    max-height: 100dvh;
-    width: var(--sidebar-w);
-    max-width: var(--sidebar-w);
-    border-radius: 0;
-    border-block: 0;
-    border-inline-end: 0;
-    border-inline-start: 1.5px solid var(--ink);
-    box-shadow: var(--drop-2);
+    height: auto;
+    max-height: calc(var(--vv-h, 100dvh) - 24px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
+    width: calc(var(--sidebar-w) - 16px);
+    max-width: calc(var(--sidebar-w) - 16px);
+    border-radius: var(--r5, 24px);
+    border: 1.5px solid var(--ink);
+    box-shadow: var(--drop-3), var(--bevel-top);
+    overflow: hidden;
   }
   dialog.v9-dialog[open]::backdrop,
   dialog.modal[open]::backdrop,
