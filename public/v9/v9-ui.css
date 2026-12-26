@@ -267,6 +267,7 @@
 .meter[data-tone="mint"] .meter-fill { background: var(--mint); }
 .meter[data-tone="sky"] .meter-fill { background: var(--sky); }
 .meter[data-tone="sun"] .meter-fill { background: var(--sun); }
+[dir="rtl"] .meter-fill { transform-origin: right center; }
 
 /* ── Forms & Inputs ─────────────────────────────────────────────────── */
 .field { display: grid; gap: 6px; }
@@ -284,6 +285,7 @@
   font: 500 15px/1.4 var(--sans);
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
+.textarea { resize: vertical; }
 .input:focus-visible,
 .textarea:focus-visible,
 .select:focus-visible { outline: none; border-color: var(--rust); box-shadow: var(--focus-ring); }
@@ -755,6 +757,7 @@ html[data-motion="off"] :is(.um-slide.is-active, .meter-fill, .btn, .vdemo-flag,
 @media (forced-colors: active) {
   .btn, .badge, .vdemo-flag, .tool-big, .pal-btn, .dice-die, .breathe-orb, .um-arrow, .um-cmp-line::after, .space-ruler { border: var(--line) solid CanvasText; }
   .v9-tab[aria-selected="true"], .vdemo-flag[aria-pressed="true"], .btn { background: Highlight; color: HighlightText; }
+  .meter-fill { background: Highlight !important; forced-color-adjust: none; }
 }
 @media print {
   .vdemo-bar, .um-arrow, .um-dots, [data-sp-guides], html[data-space-debug] [data-dyn-gap]::after { display: none !important; }
