@@ -14,8 +14,8 @@ The Pi keeps a local checkout at **`/share/projects/LRDL`**. nginx serves it at
 **`https://lordreset.duckdns.org/lrdl/*`**. Every site just links it:
 
 ```html
-<link rel="stylesheet" href="/lrdl/v5/lrdl.css">
-<script type="module" src="/lrdl/v5/lrdl.js"></script>
+<link rel="stylesheet" href="/lrdl/v9/lrdl.css">
+<script type="module" src="/lrdl/v9/lrdl.js"></script>
 ```
 
 ### v9 - Paperback (the current clean break)
