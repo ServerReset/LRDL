@@ -6,6 +6,9 @@ import "./engine.js";
 import "./backend.js";
 import "./scaffold.js";
 import "./components.js";
+import "./components-nav.js";
+import "./components-forms.js";
+import "./components-data.js";
 import "./bar.js";
 
 DS.ready(() => {

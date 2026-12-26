@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LRDL v9 Paperback — Thin Wrappers, Deep Backend</title>
-<meta name="description" content="LRDL v9: thin declarative component wrappers powered by shared resize, text animation, FX, state, control, guard, and theme backend engines.">
+<title>LRDL v9 Paperback — Complete Standard Components</title>
+<meta name="description" content="Complete LRDL v9 design language: thin declarative wrappers backed by shared resize, text animation, FX, state, control, guard, schema, bus, scheduler, and form engines.">
 <link rel="stylesheet" href="./lrdl.css">
 <script type="module" src="./lrdl.js"></script>
 </head>
@@ -14,37 +14,117 @@
 <main id="main">
   <div class="wrap">
     <script type="text/ldl">
-hero kicker="LRDL v9 · Thin Wrappers" title="Thin wrappers. Deep backend." em="Deep backend." lead="Every component is a few lines of declarative markup delegating resize FLIP, text animation, FX, haptics, math, ARIA, and edge cases to engine.js and backend.js."
+hero kicker="LRDL v9 · Design Language" title="Every standard component. Thin wrappers." em="Thin wrappers." lead="A complete, cohesive design system built as thin declarative wrappers over engine.js, backend.js, and scaffold.js — zero horizontal scroll, bold palette fills, animated controls, and full accessibility."
   cluster
-    btn text="Explore Boxes" href="#boxes" kind="primary" size="lg"
-    btn text="Animated Sliders" href="#sliders" kind="chunky" tone="sun" size="lg"
-    btn text="Pop Confetti!" kind="confetti" size="lg"
-  typewriter items="One backend engine powers everything.|Resize transitions & text morphs built in.|Zero horizontal scroll on any wrapper.|Switch palettes in Settings to recolor live." tone="sun"
+    btn text="Boxes & Colors" href="#boxes" kind="primary" size="lg"
+    btn text="Forms & Input" href="#forms" kind="chunky" tone="sun" size="lg"
+    btn text="Nav & Overlays" href="#nav" kind="ghost" size="lg"
+    confetti text="Celebrate!" size="lg"
+  typewriter items="50+ thin declarative component wrappers.|Shared resize FLIP, text morphs & haptics.|Escape stack, focus restore & error boundaries.|Zero horizontal scroll across 320px–1440px." tone="sun"
 
-section id="boxes" nav="Boxes" title="Color-filled boxes & surfaces" lead="Every surface reads from .lrdl-box and live palette tokens — tinted, solid, duotone, and striped."
+section id="boxes" nav="Boxes" title="Color-filled boxes & surfaces" lead="Every surface shares .lrdl-box and live palette tokens — tinted washes, bold solid fills, duotone gradients, and stripes."
   grid cols="3"
-    card title="Flat / Hairline" box="flat" text="Crisp ink border, zero offset shadow."
-    card title="Sun Wash" box="sm" tone="sun" text="Tinted warm surface."
-    card title="Mint Solid" box="md" tone="mint" fill="solid" text="Saturated palette fill."
+    card title="Flat / Hairline" box="flat" text="Crisp ink rule, zero offset shadow."
+    card title="Sun Wash" box="sm" tone="sun" text="Warm tinted surface."
+    card title="Mint Solid" box="md" tone="mint" fill="solid" text="Saturated mint fill."
     card title="Rust Solid" box="md" tone="rust" fill="solid" text="High-contrast accent fill."
-    card title="Duotone Sunset" box="md" tone="rust" fill="duotone" text="Diagonal two-tone wash."
+    card title="Duotone Sunset" box="md" tone="rust" fill="duotone" text="Diagonal palette gradient."
     card title="Striped Mint" box="md" tone="mint" fill="striped" text="Token-driven stripe pattern."
 
-section id="sliders" nav="Sliders" title="All sliders, powered by DS.control" lead="Native 1:1 dragging with smooth --sl-vis spring fill, velocity tilt, and throttled milestone haptics."
+section id="sliders" nav="Sliders" title="Animated sliders" lead="1:1 dragging backed by DS.control.slider — liquid --sl-vis fill, velocity tilt, and milestone haptics."
   grid cols="2"
     panel title="Core & Elastic"
       stack
-        slider label="Standard slider" min="0" max="100" value="62"
-        slider label="Mint slider" min="0" max="100" value="44" tone="mint"
-        elastic-slider label="Floating bubble" min="0" max="100" value="74" tone="sky"
+        slider label="Standard slider" min="0" max="100" value="64"
+        slider label="Mint slider" min="0" max="100" value="42" tone="mint"
+        elastic-slider label="Elastic bubble" min="0" max="100" value="75" tone="sky"
     panel title="Playful Derivatives"
       stack
-        wiggly-slider label="Wiggly sine wave" min="0" max="100" value="66"
+        wiggly-slider label="Wiggly wave" min="0" max="100" value="68"
         emoji-slider label="Mood check" min="0" max="100" value="78"
         color-slider label="Hue spectrum" min="0" max="360" value="24"
         stepped-slider label="Detent notches" min="0" max="10" step="1" value="6"
 
-section id="fun" nav="Fun Lab" title="Expressive type & playful wrappers" lead="Poster text, marquee, wobbly waves, 3D flips, checklists, reactions, and triggers — all tiny wrappers over DS.fx, DS.text, and DS.interact."
+section id="forms" nav="Forms" title="Complete form & selection controls" lead="Native accessibility, keyboard support, drag-and-drop uploads, OTP auto-advance, tag chips, and DS.form validation."
+  grid cols="2"
+    panel title="Inputs & Choices"
+      stack
+        search label="Search" placeholder="Search components…"
+        select label="Palette family" items="Cream|Blueprint|Matcha|Terracotta|Midnight"
+        field label="Notes" type="textarea" rows="2" placeholder="Write something…"
+        checkbox label="Remember preferences" checked
+        radio-group label="Density" items="Compact|Comfortable|Spacious"
+        switch label="Enable tactile haptics" checked
+        segmented label="Motion" items="Full|Gentle|Off"
+        stepper label="Quantity" min="0" max="12" value="4"
+    stack
+      panel title="Rich Controls"
+        stack
+          otp label="Verification code" length="4"
+          tag-input label="Tags" items="Paper|Ink|Motion|A11y"
+          color-pick label="Accent swatch"
+          file-drop title="Drop files here" text="or click to select"
+      form-demo title="Live Validated Form (DS.form)"
+
+section id="nav" nav="Nav & Overlays" title="Navigation, overlays & feedback" lead="Breadcrumbs, pagination, workflow steps, menus, modals, drawers, popovers, tooltips, dismissible banners, skeletons, and spinners."
+  breadcrumb items="Home|#;Design System|#boxes;Components|#nav"
+  grid cols="2"
+    panel title="Navigation"
+      stack
+        steps items="Draft|Review|Polish|Ship" current="2" interactive
+        pagination total="5" current="2"
+    panel title="Overlays & Triggers"
+      cluster
+        menu label="Actions" items="Duplicate|copy;Rename|edit;Archive|archive;Delete|danger"
+        modal trigger="Open Modal" title="Accessible Dialog" text="Press Escape or click Confirm to close and restore focus to the trigger button."
+        drawer trigger="Open Drawer" title="Slide-Over Sheet" side="right" text="A clean right-hand drawer backed by DS.guard.escape and DS.trapFocus."
+        popover label="Popover" title="Quick Context" text="Click outside or press Escape to dismiss."
+        tooltip label="Hover tooltip" text="Associated via aria-describedby"
+        toast-btn label="Fire Toast" text="Saved cleanly via DS.toast!" tone="mint"
+  grid cols="2"
+    stack
+      alert title="Dismissible Banner" tone="sky" dismissible text="Click × to smoothly collapse this banner via DS.resize.expand."
+      alert title="Action Needed" tone="sun" dismissible text="Consistent token-driven feedback states."
+      cluster
+        spinner label="Syncing…"
+        spinner tone="mint" label="Ready"
+    grid cols="2"
+      skeleton kind="card"
+      stack
+        skeleton kind="avatar"
+        skeleton kind="text"
+
+section id="data" nav="Data & Media" title="Data display, media & editorial" lead="Avatars, unified media carousel & compare slider, pricing, testimonials, features, stacked charts, calendar, kanban, copy field, and accordions."
+  grid cols="2"
+    panel title="Identity & Sharing"
+      stack
+        cluster
+          avatar name="Ada Lovelace" size="lg" status="online" tone="sun"
+          avatar name="Grace Hopper" size="md" status="away" tone="mint"
+          avatar name="Alan Turing" size="sm" status="busy" tone="sky"
+          avatar-group items="Ada Lovelace|Grace Hopper|Alan Turing|Margaret Hamilton|Linus Torvalds" max="4"
+        copy-field label="Live URL" value="https://serverreset.github.io/LRDL/v9/"
+        tags items="Tokens|sun;Motion|mint;A11y|sky;Zero Scroll|rust"
+        links items="GitHub|https://github.com/ServerReset;Boxes|#boxes;Forms|#forms"
+    progress-group title="Build Breakdown" items="Design:40|sun;Engine:28|mint;A11y:20|sky;Tests:12|rust"
+  grid cols="2"
+    media items="Paper & Ink|Vector poster styled with live tokens;Crisp Curves|Balanced geometric hills;Token Reactive|Recolors live with every palette"
+    media version="compare" before="Before — Dusk" after="After — Daylight"
+  grid cols="3"
+    feature icon="⚡" title="Pooled Observers" text="Shared ResizeObserver and IntersectionObserver across every block."
+    feature icon="🎨" title="10 Live Palettes" text="Switch light, dark, and palette presets from the floating bar."
+    feature icon="♿" title="Accessible First" text="Keyboard nav, ARIA, RTL, forced-colors, and reduced motion."
+  grid cols="3"
+    pricing plan="Starter" price="$0" text="Core foundation and thin wrappers." features="All standard components|Shared backend engine|Zero horizontal scroll"
+    pricing plan="Studio" price="$19" popular text="Full interactive suite for teams." features="Everything in Starter|10 curated palettes|Priority support"
+    empty-state icon="◎" title="No drafts left" text="Create a new page to start building." action="New Page"
+  grid cols="2"
+    testimonial name="Maya Chen" role="Design Engineer" stars="5" text="Putting resize, text morphs, validation, and focus guards in the backend keeps every component tiny and rock-solid."
+    calendar
+  kanban
+  accordion exclusive items="How do components stay so small?|All state, math, animation, resizing, ARIA, and cleanup live in engine.js, backend.js, and scaffold.js.;Does every block adapt to dark mode?|Yes — zero hardcoded palette colors anywhere in the CSS.;Is there horizontal scrolling?|No — grids, tables, code blocks, and kanban boards wrap cleanly down to 320px."
+
+section id="fun" nav="Fun Lab" title="Expressive type & playful wrappers" lead="Bold layered-shadow poster text, marquee tickers, wobbly letters, 3D flips, checklists, reactions, and triggers."
   poster text="SO COLORFUL!" style="stack"
   marquee items="Thin Wrappers|DS.resize|DS.text|DS.control|DS.store|DS.guard|Zero Scroll" tone="sun"
   grid cols="2"
@@ -62,30 +142,24 @@ section id="fun" nav="Fun Lab" title="Expressive type & playful wrappers" lead="
     ticket title="Paperback Pass" tone="mint" stub="LRDL-10" sub="VIP" text="Dashed perforation stub."
     flip-card title="3D Flip Card" tone="sky" front="Click to flip in 3D." back-title="Flipped!" back="Powered by DS.interact.press."
   grid cols="2"
-    checklist title="Check all for confetti" items="Engine & backend wired|done;Thin wrappers rebuilt|done;Click me to celebrate!"
+    checklist title="Check all for confetti" items="Engine & backend wired|done;Standard wrappers complete|done;Click me to celebrate!"
     stack
       reactions title="Tap to react" items="🔥|14;🎉|10;💖|8;⚡|5"
       rating label="Rate the stack" max="5" value="4"
       cluster
-        stamp text="THIN!" tone="mint"
-        stamp text="SOLID" tone="sky"
+        stamp text="COMPLETE!" tone="mint"
+        stamp text="ZERO SCROLL" tone="sky"
 
-section id="controls" nav="Controls" title="Forms, tabs, tables & code" lead="Powered by DS.control.group, DS.control.stepper, DS.resize.smoothDetails, and responsive wrapping."
+section id="controls" nav="Structured" title="Tabs, folds, tables & code" lead="Powered by DS.control.group, DS.resize.smoothDetails, and responsive wrapping."
   grid cols="2"
-    panel title="Inputs & Toggles"
+    panel title="Tabs & Disclosures"
       stack
-        field label="Page title" placeholder="Type something…"
-        switch label="Enable tactile haptics" checked
-        segmented label="Motion" items="Full|Gentle|Off"
-        stepper label="Count" min="0" max="12" value="4"
-    panel title="Structured"
-      stack
-        tabs items="Overview|Tiny declarative wrappers.;Backend|State, FLIP, haptics & ARIA in engine.js + backend.js."
-        fold title="Why thin wrappers?" text="Every edge case — float safety, RTL, focus restore, reduced motion, auto-GC, and smooth resizing — lives in one place."
+        tabs items="Overview|Tiny declarative wrappers.;Backend|State, FLIP, haptics & ARIA in shared layers.;Scaffolding|Schema, bus, scheduler, errors, a11y & form."
+        fold title="Why thin wrappers?" text="Every edge case lives once in the backend so adding a new component takes minutes."
         keys items="⌘+K|Quick jump;← / →|Move focus"
-  grid cols="2"
-    table head="Layer|Role|Status" rows="engine.js|Resize, text anim, FX, interact|Live;backend.js|Store, control, guard, theme|Live;components.js|Thin declarative wrappers|Live"
-    terminal label="Sync" text="git pull --rebase origin main;node tests/v9bar.js;# 38/38 PASS"
+    stack
+      table head="Layer|Role|Status" rows="engine.js|Resize, text, FX, interact|Live;backend.js|Store, control, guard, theme|Live;scaffold.js|Schema, bus, scheduler, errors|Live;components*.js|Thin declarative wrappers|Live"
+      terminal label="Verify" text="node tests/v9bar.js;# 38/38 PASS · zero uncaught errors"
   h3 id="c-motion" text="Motion & haptics"
   p text="One engine drives every component."
   h3 id="c-filtering" text="Filtering"
@@ -93,8 +167,10 @@ section id="controls" nav="Controls" title="Forms, tabs, tables & code" lead="Po
   h4 id="c-nested" text="Deeper levels"
   p text="Level four headings stay indented cleanly under their parent section."
 
-section id="architecture" nav="Architecture" title="Three-layer stack" lead="One backend for state, motion, resizing, and edge cases; thin declarative wrappers on top."
-  timeline items="engine.js|DS.resize, DS.text, DS.fx, DS.interact & auto-GC;backend.js|DS.store, DS.control, DS.guard, DS.theme & mount;components.js|Tiny declarative wrappers (318 lines total)"
+section id="architecture" nav="Architecture" title="Layered architecture" lead="Shared backend engines below, thin declarative wrappers above."
+  timeline items="engine.js|DS.resize, DS.text, DS.fx, DS.interact & auto-GC;backend.js|DS.store, DS.control, DS.guard, DS.theme & mount;scaffold.js|DS.schema, DS.bus, DS.scheduler, DS.errors, DS.a11y & DS.form;components*.js|50+ thin declarative component wrappers"
+
+footer brand="LRDL v9 Paperback" note="Complete standard design language — thin wrappers over shared backend engines." links="Boxes|#boxes;Forms|#forms;Nav|#nav;Data|#data;Fun Lab|#fun"
     </script>
   </div>
 </main>

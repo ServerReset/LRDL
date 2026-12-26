@@ -712,7 +712,7 @@ class LrdlBar extends HTMLElement {
         const words = wordsIn(s);
         const hasNav = s.hasAttribute("data-nav");
         const subs = [...s.querySelectorAll("h2[id], h3[id], h4[id]")]
-          .filter((h) => h.id !== s.id && h !== own)
+          .filter((h) => h.id !== s.id && h !== own && !h.closest("[hidden], dialog, .lrdl-modal-backdrop, .lrdl-drawer-backdrop"))
           .map((h, si) => ({ si, label: h.textContent.trim(), href: `#${h.id}`, depth: h.tagName === "H4" ? 2 : 1, level: Number(h.tagName[1]) }));
         const score = Math.round(words * (LEVEL_W[level] ?? 1)) + (hasNav ? 200 : 0);
         return { i, label: s.dataset.nav || own?.textContent.trim() || s.id, href: `#${s.id}`, subs, words, level, hasNav, score };
