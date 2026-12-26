@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LRDL v9 Paperback — Rebuilt</title>
-<meta name="description" content="The complete LRDL v9 showcase: one standard box & shadow system, morphing floating bar & left push sidebar, ten palettes, editorial layouts, unified media frame, and interactive tools.">
+<title>LRDL v9 Paperback — Rebuilt Component Showcase</title>
+<meta name="description" content="The complete LRDL v9 showcase: bold palette-driven derivative components, animated sliders, playful typography & confetti, morphing floating bar, unified media, and interactive tools.">
 <link rel="stylesheet" href="./lrdl.css">
 <script type="module" src="./lrdl.js"></script>
 </head>
@@ -14,81 +14,146 @@
 <main id="main">
 <div class="wrap">
 <script type="text/ldl">
-hero kicker="LRDL v9 · Paperback" title="Paper, ink, one bar." em="one bar." lead="Tap the menu on a phone and the bar itself becomes it. Open it on a desktop and it docks on the left and shifts the page. Every component shares one box & shadow system, one motion & haptic engine, and live tokens."
+hero kicker="LRDL v9 · Paperback" title="Paper, ink, bold color." em="bold color." lead="Every component is a derivative of one clean foundation — sharing .lrdl-box surfaces, palette tokens, GPU springs, tactile haptics, animated sliders, and zero horizontal scroll."
   cluster
-    btn text="Why it moves" href="#motion" kind="primary" size="lg"
-    btn text="Box System" href="#boxes" kind="ghost" size="lg"
-    btn text="Ten palettes" href="#palettes" kind="ghost" size="lg"
+    btn text="Explore Boxes" href="#boxes" kind="primary" size="lg" arrow
+    btn text="Animated Sliders" href="#sliders" kind="chunky" tone="sun" size="lg"
+    btn text="Fun Lab" href="#fun" kind="confetti" size="lg"
     btn text="Live Tools" href="#tools" kind="ghost" size="lg"
+  typewriter items="One box engine, infinite bold derivatives.|Every slider animates smoothly & ticks haptics.|Zero horizontal scroll on any component.|Switch any palette in Settings to recolor everything." tone="sun"
 
-section id="motion" nav="Motion" title="The bar is the menu." lead="One component lives at the bottom on small screens and morphs into the floating panel or left push sidebar."
+section id="motion" nav="Motion" title="The bar is the menu." lead="One component lives at the bottom on small screens and morphs into the floating panel or side sheet."
   grid cols="3"
-    panel title="Small screens" text="The pill grows into the panel: width, height and radius animate from one rect to the next, then shrink back cleanly."
-    panel title="Large screens" text="A full-height floating sidebar on the left. The page, the bar and the toasts all slide over to make room."
-    panel title="One panel" text="Contents and Settings share one shell and one attached dock. Switching expands or collapses the dock and steps each component in."
+    panel title="Small screens" tone="sun" text="The pill grows into the panel: width, height and radius animate from one rect to the next, then shrink back cleanly."
+    panel title="Large screens" tone="sky" text="A full-height floating panel that docks cleanly while keeping content centered and readable."
+    panel title="One panel" tone="mint" text="Contents and Settings share one shell and one attached dock with per-component step-in motion."
 
-section id="boxes" nav="Boxes" title="One box & shadow system" lead="Every surface shares .lrdl-box and surface.css tokens. Switch shadow presets live and copy the one-line snippet."
-  box demo flags="shadow=none,flat,xs,sm,md,lg,xl,soft,glass" title="Standard Box Surface" text="Token-driven border, elevation, radius, and optional press lift — zero per-component CSS duplication."
+section id="boxes" nav="Boxes" title="Color-filled boxes & surface presets" lead="Every card derives from .lrdl-box and pulls directly from the live color palette — switch shadow presets, tinted washes, bold solid fills, duotone gradients, and striped patterns."
+  box demo flags="shadow=none,flat,xs,sm,md,lg,xl,soft,glass;tone=paper,sun,mint,sky,rust,plum,ink;fill=tint,solid,duotone,striped" title="Standard Box Surface" text="Try any combination of shadow, tone, and fill above — then copy the one-line LRDL snippet."
   grid cols="3"
     card title="Flat / Hairline" box="flat" text="Crisp ink rule with zero offset shadow."
     card title="Elevated Paper" box="md" text="Balanced offset shadow for cards and tools."
     card title="Frosted Glass" box="glass" text="Translucent backdrop blur that adapts to every palette."
-  grid cols="3"
     card title="Sun Wash" box="sm" tone="sun" text="Warm tinted .lrdl-box derived from --tint-sun."
     card title="Mint Wash" box="sm" tone="mint" text="Fresh tinted .lrdl-box derived from --tint-mint."
     card title="Sky Wash" box="sm" tone="sky" text="Cool tinted .lrdl-box derived from --tint-sky."
-    card title="Solid Sun" box="md" tone="sun" fill="solid" text="Full saturated color-fill surface variant."
-    card title="Solid Mint" box="md" tone="mint" fill="solid" text="Crisp ink rule over bold mint fill."
+    card title="Solid Sun" box="md" tone="sun" fill="solid" text="Full saturated sun fill with crisp ink contrast."
+    card title="Solid Mint" box="md" tone="mint" fill="solid" text="Bold solid mint surface with standard lift."
     card title="Solid Rust" box="md" tone="rust" fill="solid" text="High-contrast accent fill using --on-accent."
-    card title="Solid Sky" box="md" tone="sky" fill="solid" text="Vivid sky fill with standard sticker shadow."
-    card title="Solid Plum" box="md" tone="plum" fill="solid" text="Deep editorial plum with light text."
+    card title="Solid Sky" box="md" tone="sky" fill="solid" text="Vivid sky fill with sticker shadow."
+    card title="Duotone Sunset" box="md" tone="rust" fill="duotone" text="Diagonal two-tone palette gradient wash."
+    card title="Striped Mint" box="md" tone="mint" fill="striped" text="Playful diagonal stripe fill from tokens."
+    card title="Solid Plum" box="md" tone="plum" fill="solid" text="Deep editorial plum with bright text."
     card title="Solid Ink" box="md" tone="ink" fill="solid" text="Inverted high-contrast ink surface."
+    card title="Duotone Plum" box="md" tone="plum" fill="duotone" text="Rich plum-to-rust editorial gradient."
   tool type="spacing"
 
-section id="ui" nav="Core UI" title="Actions, feedback & metrics" lead="Buttons, badges, notices, stats, and meters — each wired to DS.motion and DS.haptic by default."
+section id="sliders" nav="Sliders" title="Every slider, smoothly animated" lead="Native 1:1 dragging that never fights your finger, paired with a liquid visual spring fill, thumb velocity tilt & settle bounce, milestone haptics, and six playful derivatives."
+  grid cols="2"
+    panel title="Core & Elastic Sliders"
+      stack
+        slider label="Standard animated slider" min="0" max="100" value="64"
+        slider label="Mint accent slider" min="0" max="100" value="42" tone="mint"
+        elastic-slider label="Floating elastic bubble" min="0" max="100" value="75" tone="sky"
+    panel title="Playful & Tactile Sliders"
+      stack
+        wiggly-slider label="Wiggly SVG sine wave" min="0" max="100" value="68"
+        emoji-slider label="Live mood slider" min="0" max="100" value="76"
+        color-slider label="Full hue spectrum" min="0" max="360" value="28"
+        stepped-slider label="Notched detents (0–10)" min="0" max="10" step="1" value="6"
+
+section id="ui" nav="Core UI" title="Buttons, badges, gauges & feedback" lead="Bold palette derivatives wired to DS.motion and DS.haptic — click any trigger to feel the bounce, sparkle, jello, or confetti burst."
   cluster
-    btn text="Primary Action" kind="primary"
-    btn text="Secondary" kind="ghost"
+    btn text="Primary" kind="primary" arrow
     btn text="Accent" kind="accent"
-    btn text="Small" size="sm"
-    btn text="Large" size="lg"
+    btn text="Ghost" kind="ghost"
+    btn text="Pill Glow" kind="pill-glow"
+    btn text="Chunky Sun" kind="chunky"
+    btn text="Chunky Mint" kind="chunky" tone="mint"
+    btn text="Chunky Sky" kind="chunky" tone="sky"
+    btn text="Chunky Rust" kind="chunky" tone="rust"
+    confetti text="Confetti Cannon!"
+    sparkle text="Sparkle Burst"
+    jello text="Jello Squish"
+    magnetic text="Magnetic Pull"
   cluster
     badge text="Default"
     badge text="Tag" version="tag" tone="sun"
     badge text="Chip" version="chip" tone="sky"
     badge text="Pill" version="pill" tone="mint"
-    badge text="Alert" version="pill" tone="rust"
+    badge text="Solid Rust" version="pill" tone="rust" fill="solid"
+    badge text="Solid Sun" version="pill" tone="sun" fill="solid"
+    badge text="Outline" version="outline"
     badge text="Live" version="dot" tone="mint"
-    badge text="New" version="sparkle" tone="sun"
+    badge text="Sparkle" version="sparkle" tone="sun"
     badge text="Verified" version="stamp" tone="rust"
-  grid cols="3"
-    stat label="Legacy Files" value="23 → 4" delta="Rebuilt" note="One clean system" tone="mint"
-    stat label="Shadow Engine" value="1" delta="surface.css" note="Shared everywhere" tone="sky"
-    stat label="Bar Version" value="10.7" delta="Morphing" note="No home/fab clutter" tone="sun"
+  grid cols="4"
+    stat label="Color Fill Modes" value="4" delta="Tint · Solid" note="Duotone & Striped" tone="sun"
+    stat label="Animated Sliders" value="6" delta="60fps" note="Zero drag lag" tone="mint"
+    stat label="Horizontal Scroll" value="0px" delta="Verified" note="Every block wraps" tone="sky"
+    stat label="Bar Version" value="10.7" delta="Morphing" note="Solid palette UI" tone="rust" fill="solid"
   grid cols="2"
-    notice title="Clean Foundation" tone="sky" text="Zero hardcoded palette colors or spring curves in v9-ui.css."
-    notice title="Accessible by Default" tone="mint" text="Honors prefers-reduced-motion, forced-colors, and print stylesheets."
+    notice title="Palette-Driven Foundation" tone="sky" text="Zero hardcoded palette colors — every fill, stripe, and shadow adapts across all 10 palettes and dark mode."
+    notice title="Accessible by Default" tone="mint" text="Honors prefers-reduced-motion, html[data-motion=off], forced-colors, keyboard focus, and print."
+  grid cols="3"
+    radial label="Motion" value="96" max="100" tone="rust"
+    radial label="Tokens" value="100" max="100" tone="mint"
+    radial label="A11y" value="98" max="100" tone="sky"
   stack
-    meter label="Core CSS Compression" value="92" max="100" tone="mint" text="92% leaner"
-    meter label="Shared Token Coverage" value="100" max="100" tone="sky" text="100%"
+    meter label="Striped barber-pole" value="78" max="100" version="striped" text="78%"
+    meter label="Segmented blocks" value="66" max="100" version="segmented" text="66%"
+    meter label="Rainbow flow" value="92" max="100" version="rainbow" text="92%"
+    meter label="Glow capsule" value="84" max="100" version="glow" text="84%"
 
-section id="controls" nav="Controls" title="Forms, tabs & structure" lead="Native-feeling controls, keyboard-accessible tabs, folds, tables, and code blocks."
+section id="fun" nav="Fun Lab" title="Expressive type & playful derivatives" lead="Giant layered-shadow poster text, wobbly letters, infinite tickers, 3D flip cards, stickers, tickets, polaroids, interactive checklists (try checking all 4 for confetti!), reactions, and star ratings."
+  poster text="SO COLORFUL!" style="stack"
+  grid cols="2"
+    poster text="RETRO POP" style="retro"
+    poster text="BIG INK" style="pop"
+  marquee items="Wiggly Sliders|Layered Poster Text|Confetti Cannon|3D Flip Cards|Stickers|Tickets|Polaroids|Zero Horizontal Scroll" tone="sun"
+  marquee items="Palette Tokens|Spring Physics|Tactile Haptics|Radial Gauges|Star Ratings|Interactive Checklists" tone="mint"
+  grid cols="2"
+    wobbly text="Tap or hover to bounce!"
+    gradient text="Animated multi-token gradient headline."
+  grid cols="3"
+    sticker badge="NEW" title="Tilted Sticker" tone="sun" fill="solid" tilt="-2.5deg" text="Hovers straight with spring lift and tactile tap."
+    ticket kicker="ADMIT ONE" title="Paperback Show" tone="mint" stub="LRDL-10" sub="VIP" text="Box derivative with dashed perforation stub."
+    flip-card title="Interactive 3D Flip" tone="sky" front="Click or press Enter to flip this card over in 3D space." back-title="Surprise!" back="Derived straight from .lrdl-box with solid ink back face and haptic."
+    ribbon label="Featured" title="Ribbon Banner" tone="paper" text="Pinned top ribbon tag riding cleanly on .lrdl-box."
+    polaroid title="Paper & Ink, 2026" tone="rust" art="🎨"
+    callout title="Editorial Callout" tone="sun" text="Thick accent rail with circular token icon badge."
+  grid cols="2"
+    checklist title="Check all 4 for confetti!" items="Bold palette fills|done;Animated sliders|done;Zero horizontal scroll|done;Click me to celebrate!"
+    stack
+      reactions title="Tap to react (with sparkles)" items="🔥|14;🎉|11;💖|9;⚡|6;🚀|5"
+      rating label="Rate the new feel (5★ sparkles!)" max="5" value="4"
+      cluster
+        stamp text="PLAYFUL!" tone="mint"
+        stamp text="ZERO SCROLL" tone="sky"
+        stamp text="LRDL V9" tone="rust"
+  grid cols="2"
+    quote text="Great interfaces feel like printed paper that happens to know physics." by="LRDL Paperback Design System" tone="sun"
+    timeline title="System Evolution" items="Core|Unified .lrdl-box & surface.css;Motion|GPU springs + tactile haptics;Derivatives|Bold color fills, 6 sliders & playful widgets"
+
+section id="controls" nav="Controls" title="Forms, tabs, tables & zero-scroll code" lead="Every structured component wraps cleanly on narrow screens — zero horizontal scrollbars anywhere."
   grid cols="2"
     panel title="Inputs & Toggles"
       stack
         field label="Page title" placeholder="Type something…"
         switch label="Enable tactile haptics" checked
+        switch label="Sun accent toggle" tone="sun" checked
         segmented label="Motion level" items="Full|Gentle|Off"
-        slider label="Spring tension" min="1" max="100" value="65"
-        stepper min="0" max="12" value="4"
+        stepper label="Spring count" min="0" max="12" value="4"
     panel title="Structured Content"
       stack
         tabs items="Overview|One lean set of primitives built on surface.css and tokens.css.;Motion|GPU-composited springs with reduced-motion and off switches.;Haptics|Single tactile engine shared across buttons, tabs, sliders, and swipe."
-        fold title="Why remove 400+ legacy blocks?" text="Maintaining 23 overlapping files caused CSS collisions, duplicate dropzones, and inconsistent shadows. Rebuilding on shared primitives fixed every class of drift at once."
+        fold title="Why build derivatives from one core?" text="Sharing one box, spacing, motion, and haptic engine lets us ship 40+ expressive components without CSS collisions or drift."
         keys items="⌘+K|Open quick jump;← / →|Switch media or bar pages"
   grid cols="2"
-    table head="Module|Purpose|Status" rows="v9-core.js|Layout, forms, feedback & structure|Live;v9-media.js|Unified frame, paging & compare slider|Live;v9-tools.js|Palettes, studios & interactive toys|Live;bar.js|Single-element morphing nav bar|Live"
-    code version="diff" text="- 23 legacy block & component CSS files (~19,400 lines);+ 4 clean rebuilt modules (~1,200 lines);+ 100% shared surface.css, DS.motion, DS.haptic"
+    table head="Module|Purpose|Status" rows="v9-core.js|Bold derivative UI, sliders & playful pieces|Live;v9-media.js|Unified frame, paging & compare slider|Live;v9-tools.js|Palettes, studios & interactive toys|Live;bar.js|Single-element morphing nav bar|Live" tone="sky"
+    stack
+      terminal label="Quick Sync" text="git pull --rebase origin main;node tests/v9bar.js;# 38/38 PASS · zero horizontal scroll"
+      diff label="Architecture" text="- Horizontal scrollbars on cards, tables & code;+ Responsive wrapping + 6 animated sliders;+ Bold color-filled derivatives & confetti"
   h3 id="c-motion" text="Motion & haptics"
   p text="Shared springs and tactile feedback across every rebuilt block."
   h3 id="c-filtering" text="Filtering"
@@ -114,7 +179,7 @@ section id="controls" nav="Controls" title="Forms, tabs & structure" lead="Nativ
 <section id="settings" class="section" data-nav="Settings">
   <div class="wrap prose">
     <h2 class="h2">Settings and accessibility, merged</h2>
-    <p>Theme, palettes, paper grain, bar position, text size, line spacing, line length, typeface, contrast, invert, link underlines, a strong focus ring, three motion levels and haptics. A live sample sits at the top of the pane.</p>
+    <p>Theme, palettes, paper grain, text size, line spacing, line length, typeface, contrast, invert, link underlines, a strong focus ring, three motion levels and haptics. A live sample sits at the top of the pane.</p>
     <h3 class="h3" id="s-reading">Reading</h3>
     <p>Change the text size and this paragraph follows it. The measure of this column follows the line length setting.</p>
     <h3 class="h3" id="s-motion">Motion</h3>
@@ -142,48 +207,19 @@ section id="controls" nav="Controls" title="Forms, tabs & structure" lead="Nativ
 <section id="layout" class="section" data-nav="Layout">
   <div class="wrap">
     <h2 class="h2">Editorial layout pieces</h2>
-    <p class="lead">Container-aware grids and magazine rails that adapt cleanly when the left sidebar opens or on narrow phones.</p>
+    <p class="lead">Container-aware grids and magazine rails that adapt cleanly across desktop and narrow phones without horizontal scroll.</p>
     <div class="bento">
-      <div class="lrdl-box bento-hero" data-box="md" data-box-lift><h3 class="h3">Bento</h3><p>Dense, spanning tiles that reflow with the container, so the sidebar never crushes them.</p></div>
-      <div class="lrdl-box" data-box="sm" data-box-lift><h3 class="h3">Golden split</h3><p>1.618 to 1 balanced proportion.</p></div>
-      <div class="lrdl-box" data-box="sm" data-box-lift><h3 class="h3">Magazine</h3><p>Lead story, vertical rail and folio rule.</p></div>
-      <div class="lrdl-box span-2" data-box="sm" data-box-lift><h3 class="h3">Showcase</h3><p>A sticky stage beside scrolling narrative steps.</p></div>
+      <div class="lrdl-box bento-hero" data-box="md" data-box-lift data-tone="sun"><h3 class="h3">Bento</h3><p>Dense, spanning tiles that reflow with the container, so the sidebar never crushes them.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-tone="mint"><h3 class="h3">Golden split</h3><p>1.618 to 1 balanced proportion.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-tone="sky"><h3 class="h3">Magazine</h3><p>Lead story, vertical rail and folio rule.</p></div>
+      <div class="lrdl-box span-2" data-box="sm" data-box-lift data-tone="rust" data-fill="duotone"><h3 class="h3">Showcase</h3><p>A sticky stage beside scrolling narrative steps.</p></div>
     </div>
   </div>
 </section>
 
 <div class="wrap">
 <script type="text/ldl">
-section id="fun" nav="Fun Lab" title="Color-filled derivatives & playful pieces" lead="Every fun widget here is a pure derivative of text, box, field, btn, badge, or meter — sharing tokens, surface.css, DS.motion, and DS.haptic."
-  poster text="SO COLORFUL!"
-  marquee items="Wiggly Slider|Poster Text|Confetti Button|Stickers|Tickets|Polaroids|Rainbow Meters|Zero Bloat" tone="sun"
-  grid cols="2"
-    wobbly text="Hover to make me bounce!"
-    gradient text="Multi-token gradient headline."
-  grid cols="3"
-    wiggly-slider label="Wiggly wave slider" min="0" max="100" value="62"
-    emoji-slider label="Mood check" min="0" max="100" value="72"
-    color-slider label="Hue spectrum" min="0" max="360" value="18"
-  cluster
-    confetti text="Pop confetti!"
-    btn text="Chunky Sun" kind="chunky"
-    btn text="Chunky Mint" kind="chunky" tone="mint"
-    btn text="Chunky Sky" kind="chunky" tone="sky"
-    btn text="Chunky Rust" kind="chunky" tone="rust"
-  grid cols="3"
-    sticker title="Tilted Sticker" tone="sun" fill="solid" tilt="-2.5deg" text="Hovers straight with spring lift."
-    ticket title="Admit One" tone="mint" stub="LRDL-09" text="Box derivative with dashed stub."
-    callout title="Accent Callout" tone="sky" text="Thick inline-start bar for tips and notes."
-    ribbon label="Featured" title="Ribbon Box" tone="paper" text="Top pinned tag riding on .lrdl-box."
-    polaroid title="Paper & Ink, 2026" tone="rust" art="🎨"
-    box kind="none"
-      stamp text="PLAYFUL!" tone="mint"
-  stack
-    meter label="Striped barber-pole" value="78" max="100" version="striped" text="78%"
-    meter label="Segmented blocks" value="64" max="100" version="segmented" text="64%"
-    meter label="Rainbow spectrum" value="90" max="100" version="rainbow" text="90%"
-
-section id="media" nav="Media" title="One unified media frame" lead="Clean fit-to-frame media with multi-item paging, bouncing arrows, swipe navigation, hover alt text, and side-by-side compare — zero extra chrome unless requested."
+section id="media" nav="Media" title="One unified media frame" lead="Clean fit-to-frame media with multi-item paging, bouncing arrows, swipe navigation, hover alt text, and side-by-side compare."
   grid cols="2"
     media items="Poster — Paper & Ink|Vector poster styled with live theme tokens;Vector — Crisp Curves|Smooth hills colored with sun and mint tokens;Palette — Live Tokens|Switch palettes below and watch the frame update"
     media version="compare" before="Before — Dusk" after="After — Daylight"

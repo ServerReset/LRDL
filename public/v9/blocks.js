@@ -19,10 +19,13 @@ const aliases = {
   actions: ["layout", { kind: "cluster" }],
   split: ["layout", { kind: "split" }],
   grid: ["layout", { kind: "grid" }],
+  bento: ["layout", { kind: "bento" }],
+  sidebar: ["layout", { kind: "sidebar" }],
+  center: ["layout", { kind: "center" }],
   divider: ["layout", { kind: "divider" }],
   sep: ["layout", { kind: "sep" }],
   separator: ["layout", { kind: "sep" }],
-  // text
+  // text & expressive display
   p: ["text", { type: "p" }],
   h2: ["text", { type: "h2" }],
   h3: ["text", { type: "h3" }],
@@ -34,11 +37,18 @@ const aliases = {
   kbd: ["text", { type: "kbd" }],
   inline: ["text", { type: "inline" }],
   raw: ["text", { type: "raw" }],
-  // box
+  poster: ["text", { type: "poster" }],
+  display: ["text", { type: "poster" }],
+  gradient: ["text", { type: "gradient" }],
+  highlight: ["text", { type: "highlight" }],
+  wobbly: ["text", { type: "wobbly" }],
+  marquee: ["text", { type: "marquee" }],
+  typewriter: ["text", { type: "typewriter" }],
+  // box & playful surfaces
   panel: ["box", { kind: "panel" }],
   card: ["box", { kind: "card" }],
   notice: ["box", { kind: "notice" }],
-  callout: ["box", { kind: "notice" }],
+  callout: ["box", { kind: "callout" }],
   alert: ["box", { kind: "notice", tone: "rust" }],
   info: ["box", { kind: "notice", tone: "sky" }],
   warn: ["box", { kind: "notice", tone: "sun" }],
@@ -47,30 +57,53 @@ const aliases = {
   stat: ["box", { kind: "stat" }],
   fold: ["box", { kind: "fold" }],
   details: ["box", { kind: "fold" }],
-  // btn
+  sticker: ["box", { kind: "sticker" }],
+  ticket: ["box", { kind: "ticket" }],
+  ribbon: ["box", { kind: "ribbon" }],
+  polaroid: ["box", { kind: "polaroid" }],
+  stamp: ["box", { kind: "stamp" }],
+  "flip-card": ["box", { kind: "flip-card" }],
+  checklist: ["box", { kind: "checklist" }],
+  reactions: ["box", { kind: "reactions" }],
+  timeline: ["box", { kind: "timeline" }],
+  // btn & triggers
   button: "btn",
   skip: ["btn", { kind: "skip" }],
   "icon-btn": ["btn", { icon: "" }],
   "cta-btn": ["btn", { kind: "primary", size: "lg" }],
-  // badge
+  chunky: ["btn", { kind: "chunky" }],
+  confetti: ["btn", { kind: "confetti" }],
+  sparkle: ["btn", { kind: "sparkle" }],
+  jello: ["btn", { kind: "jello" }],
+  magnetic: ["btn", { kind: "magnetic" }],
+  // badge & pills
   tag: ["badge", { version: "tag" }],
   chip: ["badge", { version: "chip" }],
   pill: ["badge", { version: "pill" }],
-  // meter
+  // meter & gauges
   barrow: "meter",
-  // field
+  radial: ["meter", { version: "radial" }],
+  // field & animated sliders
   input: "field",
   switch: ["field", { kind: "switch" }],
   toggle: ["field", { kind: "switch" }],
   segmented: ["field", { kind: "segmented" }],
-  slider: ["field", { kind: "slider" }],
   stepper: ["field", { kind: "stepper" }],
-  // list
+  rating: ["field", { kind: "rating" }],
+  slider: ["field", { kind: "slider" }],
+  "wiggly-slider": ["field", { kind: "wiggly-slider" }],
+  "emoji-slider": ["field", { kind: "emoji-slider" }],
+  "color-slider": ["field", { kind: "color-slider" }],
+  "elastic-slider": ["field", { kind: "elastic-slider" }],
+  "stepped-slider": ["field", { kind: "stepped-slider" }],
+  // list & code
   kv: ["list", { type: "kv" }],
   dl: ["list", { type: "kv" }],
   keyvalue: ["list", { type: "kv" }],
   keys: ["list", { type: "keys" }],
   keymap: ["list", { type: "keys" }],
+  terminal: ["code", { version: "terminal" }],
+  diff: ["code", { version: "diff" }],
   // bar
   dock: "bar",
   "bar-page": ["bar", { kind: "page" }],
@@ -80,24 +113,6 @@ const aliases = {
   img: ["media", { version: "image" }],
   slideshow: "media",
   "side-by-side": ["media", { version: "compare" }],
-  // playful & derivative text
-  poster: ["text", { type: "poster" }],
-  gradient: ["text", { type: "gradient" }],
-  highlight: ["text", { type: "highlight" }],
-  wobbly: ["text", { type: "wobbly" }],
-  marquee: ["text", { type: "marquee" }],
-  // derivative boxes
-  sticker: ["box", { kind: "sticker" }],
-  ticket: ["box", { kind: "ticket" }],
-  callout: ["box", { kind: "callout" }],
-  ribbon: ["box", { kind: "ribbon" }],
-  polaroid: ["box", { kind: "polaroid" }],
-  stamp: ["box", { kind: "stamp" }],
-  // playful sliders & buttons
-  "wiggly-slider": ["field", { kind: "wiggly-slider" }],
-  "emoji-slider": ["field", { kind: "emoji-slider" }],
-  "color-slider": ["field", { kind: "color-slider" }],
-  confetti: ["btn", { kind: "confetti" }],
 };
 
 for (const [from, spec] of Object.entries(aliases)) {

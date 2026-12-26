@@ -86,8 +86,8 @@ main .wrap-wide { width: min(1360px, 100%); }
 .toolbar .sep { width: 2px; height: 22px; background: var(--hairline); margin: 0 var(--s1); }
 .toolbar .end { margin-inline-start: auto; }
 
-.scroller { display: flex; gap: var(--dyn-computed-gap, var(--gap-card)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--s3); scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 32%, transparent) transparent; }
-.scroller > * { scroll-snap-align: start; flex: 0 0 auto; }
+.scroller { display: grid; gap: var(--dyn-computed-gap, var(--gap-card)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.scroller > * { min-width: 0; }
 
 .masthead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-variation-settings: "wdth" 120; font-size: 13.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .masthead .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rust); animation: blink 2.8s ease-in-out infinite; }

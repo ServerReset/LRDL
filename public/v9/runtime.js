@@ -1690,20 +1690,111 @@ function wireSliders(root) {
   $$("input[type='range'], .slider", root).forEach((inp) => {
     if (inp.__sl) return; inp.__sl = true;
     const box = inp.closest(".slider-field");
-    const out = box?.querySelector("output");
+    const out = box && !box.matches("[data-emoji-slider],[data-color-slider]") ? box.querySelector("output") : null;
     const min = Number(inp.min || 0);
     const max = Number(inp.max || 100);
-    const sync = () => {
-      if (out) out.textContent = inp.value;
-      const pct = max > min ? ((Number(inp.value) - min) / (max - min)) * 100 : 0;
-      inp.style.setProperty("--sl-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+    const span = Math.max(0.0001, max - min);
+    const pctOf = (v) => Math.max(0, Math.min(100, ((v - min) / span) * 100));
+
+    let targetPct = pctOf(Number(inp.value));
+    let visPct = targetPct;
+    let vel = 0;
+    let raf = 0;
+    let lastTick = Math.round(targetPct / 25);
+    let lastVal = Number(inp.value);
+    let dragging = false;
+
+    const applyVis = (p) => {
+      const clamped = Math.max(0, Math.min(100, p));
+      inp.__visPct = clamped;
+      inp.style.setProperty("--sl-vis", `${clamped.toFixed(2)}%`);
+      if (box) box.style.setProperty("--sl-vis", `${clamped.toFixed(2)}%`);
+      inp.dispatchEvent(new CustomEvent("lrdl:slvis", { detail: clamped }));
     };
-    const onInput = () => {
-      sync();
+
+    const stepAnim = () => {
+      if (reduced()) {
+        visPct = targetPct;
+        vel = 0;
+        raf = 0;
+        applyVis(visPct);
+        return;
+      }
+      const force = (targetPct - visPct) * 0.34;
+      vel = (vel + force) * 0.62;
+      visPct += vel;
+      if (Math.abs(targetPct - visPct) < 0.08 && Math.abs(vel) < 0.08) {
+        visPct = targetPct;
+        vel = 0;
+        raf = 0;
+        applyVis(visPct);
+        return;
+      }
+      applyVis(visPct);
+      raf = requestAnimationFrame(stepAnim);
     };
-    inp.addEventListener("input", onInput);
-    inp.addEventListener("change", onInput);
-    sync();
+
+    const sync = (fromUser = false) => {
+      const v = Number(inp.value);
+      targetPct = pctOf(v);
+      inp.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
+      if (box) box.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
+      if (out) {
+        out.textContent = inp.value;
+        if (fromUser && !reduced()) {
+          out.classList.remove("is-pop");
+          void out.offsetWidth;
+          out.classList.add("is-pop");
+        }
+      }
+      if (fromUser) {
+        const dv = v - lastVal;
+        const tilt = Math.max(-14, Math.min(14, (dv / span) * 180));
+        const stretch = 1 + Math.min(0.18, Math.abs(dv / span) * 2.2);
+        inp.style.setProperty("--sl-tilt", `${tilt.toFixed(1)}deg`);
+        inp.style.setProperty("--sl-stretch", stretch.toFixed(3));
+        const bucket = span <= 12 ? Math.round(v) : Math.round(targetPct / 25);
+        if (bucket !== lastTick) {
+          lastTick = bucket;
+          kit.haptic("tick", inp);
+        }
+        lastVal = v;
+      }
+      if (reduced()) {
+        visPct = targetPct;
+        applyVis(visPct);
+      } else if (!raf) {
+        raf = requestAnimationFrame(stepAnim);
+      }
+    };
+
+    inp.addEventListener("pointerdown", () => {
+      dragging = true;
+      inp.classList.add("is-dragging");
+      inp.classList.remove("is-settled");
+      if (box) box.classList.add("is-dragging");
+      kit.haptic("tap", inp);
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      inp.classList.remove("is-dragging");
+      if (box) box.classList.remove("is-dragging");
+      inp.style.setProperty("--sl-tilt", "0deg");
+      inp.style.setProperty("--sl-stretch", "1");
+      if (!reduced()) {
+        inp.classList.add("is-settled");
+        clearTimeout(inp.__slSettle);
+        inp.__slSettle = setTimeout(() => inp.classList.remove("is-settled"), 260);
+      }
+    };
+    inp.addEventListener("pointerup", endDrag);
+    inp.addEventListener("pointercancel", endDrag);
+    inp.addEventListener("blur", endDrag);
+    inp.addEventListener("input", () => sync(true));
+    inp.addEventListener("change", () => sync(false));
+    sync(false);
+    applyVis(targetPct);
   });
   $$("[data-range]", root).forEach((box) => {
     if (box.__rg) return; box.__rg = true;
