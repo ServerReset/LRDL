@@ -70,7 +70,7 @@
 .hl-text[data-tone="sky"] { background: var(--tint-sky); }
 .hl-text[data-tone="rust"] { background: var(--tint-rust); }
 .wobbly-text { margin: 0; font: 900 clamp(1.7rem, 4vw, 2.8rem)/1.12 var(--serif); cursor: pointer; }
-.marquee { overflow: hidden; border: var(--line-3) solid var(--ink); border-radius: var(--pill); background: var(--sun); color: var(--on-bright); padding: 10px 0; box-shadow: var(--shadow-s); }
+.marquee { --bleed-w: calc(100vw - var(--side-l, 0px) - var(--side-r, 0px)); width: var(--bleed-w); margin-inline: calc(50% - var(--bleed-w) / 2); overflow: hidden; border-block: var(--line-3) solid var(--ink); border-inline: 0; border-radius: 0; background: var(--sun); color: var(--on-bright); padding: 12px 0; box-shadow: 0 var(--sh-y-s, 4px) 0 0 var(--ink); }
 .marquee[data-tone="mint"] { background: var(--mint); }
 .marquee[data-tone="sky"] { background: var(--sky); }
 .marquee[data-tone="rust"] { background: var(--rust); color: var(--on-accent); }
