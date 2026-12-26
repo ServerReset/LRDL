@@ -108,7 +108,7 @@
 
 /* ultrawide: one step up, so a 4K screen is not a narrow island */
 @media (min-width: 1600px) {
-  :root { --wrap: min(1240px, calc(100% - 96px)); }
+  :root { --wrap: min(1240px, calc(100% - clamp(56px, 8vw, 120px))); }
 }
 
 @media (prefers-reduced-motion: reduce) {
