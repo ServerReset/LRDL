@@ -178,6 +178,22 @@ section id="extra" nav="Extra Kit" title="Charts, media, timers, heroes & tools"
     shortcuts variant="list"
     cookie-card variant="card"
 
+section id="patterns" nav="Patterns" title="Real-world app & site patterns" lead="Drop-in sections for SaaS sign-in, stores, dashboards, blogs, communities, and settings — each built from the same backend with shadow-aware spacing."
+  stat-grid variant="cards"
+  grid cols="2"
+    auth-card variant="login"
+    stack
+      product-card title="Paperback Hoodie" price="$68" compare="$84" badge="Sale" tone="rust"
+      cart-summary
+  grid cols="2"
+    article-card tag="Design" tone="sky" read="5 min read" title="Shadow-aware spacing at scale"
+    article-card variant="list" tag="Motion" tone="mint" read="3 min read" title="One animation engine for every UI" bg="var(--mint)"
+  grid cols="3"
+    activity-log variant="timeline"
+    settings-group
+    leaderboard
+  cta-band variant="bleed" tone="sun" title="Subscribe for component drops" text="One CSS import, one JS module, zero build tooling."
+
 section id="fun" nav="Fun Lab" title="Expressive type & playful wrappers" lead="Bold layered-shadow poster text, marquee tickers, wobbly letters, 3D flips, checklists, reactions, and triggers."
   poster text="SO COLORFUL!" style="stack"
   marquee items="Thin Wrappers|DS.resize|DS.text|DS.control|DS.store|DS.guard|Zero Scroll" tone="sun" variant="bleed"

@@ -295,5 +295,5 @@ html[data-motion="off"] :is(.lrdl-skel, .lrdl-spinner, .lrdl-spin-dots i, .lrdl-
 .lrdl-copyfield[data-variant="pill"] .input, .lrdl-copyfield[data-variant="pill"] .btn { border-radius: var(--pill); }
 .lrdl-copyfield[data-variant="inline"] .input { border: 0; border-bottom: var(--line) solid var(--ink); border-radius: 0; background: transparent; box-shadow: none; }
 .lrdl-footer[data-variant="stacked"] .footer-card { flex-direction: column; align-items: flex-start; gap: 14px; }
-.lrdl-footer[data-variant="bleed"] { --bleed-w: calc(100vw - var(--side-l, 0px) - var(--side-r, 0px)); width: var(--bleed-w); margin-inline: calc(50% - var(--bleed-w) / 2); }
+.lrdl-footer[data-variant="bleed"] { --bleed-w: calc(100vw - var(--side-l, 0px) - var(--side-r, 0px)); width: var(--bleed-w); max-width: none !important; margin-inline: calc(50% - var(--bleed-w) / 2); }
 .lrdl-footer[data-variant="bleed"] .footer-card { border-radius: 0; border-inline: 0; border-bottom: 0; box-shadow: none; padding-inline: max(clamp(20px, 4.5vw, 60px), var(--safe-left, 0px)); }
