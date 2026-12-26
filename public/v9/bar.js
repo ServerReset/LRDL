@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.0.3";
+const BAR_VERSION = "10.1.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1634,7 +1634,7 @@ class LrdlBar extends HTMLElement {
 
   _open(mode) {
     const token = ++this._token;
-    const wide = this._wide();
+    const wide = false; // always expand from the bar (no side popover)
     this._mode = mode;
     if (!this._opener) this._opener = mode === "contents" ? this._contentsBtn : this._settingsBtn;
     document.body.classList.add("bar-card-open");
@@ -1771,7 +1771,7 @@ class LrdlBar extends HTMLElement {
     const token = ++this._token;
     const opener = this._opener || (this._mode === "contents" ? this._contentsBtn : this._settingsBtn);
     this._opener = null;
-    const wide = this._wide();
+    const wide = false; // always collapse back into the bar
     this._mode = null;
     this._contentsBtn.setAttribute("aria-expanded", "false");
     this._settingsBtn.setAttribute("aria-expanded", "false");
