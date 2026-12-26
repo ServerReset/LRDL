@@ -648,7 +648,7 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 .bar.is-icons .bar-link-short { width: 36px; height: 36px; background: transparent; }
 .bar.is-icons .bar-link-short svg { width: 17px; height: 17px; }
 .bar.is-icons .bar-indicator { border-radius: 50%; z-index: 1; }
-.bar-btn { background: var(--tint); border-radius: 50%; }
+.bar-btn { background: transparent; border: 0; border-radius: 50%; box-shadow: none; }
 .bar-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
 
 /* Keep settings airy — not every group wrapped in a heavy bounding box */
