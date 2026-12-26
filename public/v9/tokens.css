@@ -170,29 +170,33 @@
 
 :root {
   /* 1. palette - the only colours you edit */
-  --pal-paper: #fbf6ec;
-  --pal-paper-raised: #fffdf8;
-  --pal-ink: #15130f;
-  --pal-ink-soft: #3d3a33;
-  --pal-accent: #e2552b;
-  --pal-accent-deep: #b23a14;
-  --pal-sun: #ffc83d;
-  --pal-sky: #6fc3ff;
-  --pal-mint: #8fe3b1;
+  --pal-paper: #fbf5e8;
+  --pal-paper-raised: #fffaf0;
+  --pal-ink: #18140f;
+  --pal-ink-soft: #4a443a;
+  --pal-accent: #ea5a2f;
+  --pal-accent-deep: #c24318;
+  --pal-sun: #ffd04a;
+  --pal-sky: #7bcbff;
+  --pal-mint: #8ee8b6;
   --pal-plum: #3b1f4a;
   --pal-code: #17130d;
   --pal-code-ink: #f7f1e4;
-  --pal-on-bright: #15130f;
-  --pal-on-accent: #15130f;
+  --pal-on-bright: #18140f;
+  --pal-on-accent: #18140f;
 }
 
 /* dark: remap the palette only; every derived token follows */
 [data-theme="dark"] {
-  --pal-paper: #14110d;
-  --pal-paper-raised: #1d1913;
-  --pal-ink: #fbf6ec;
-  --pal-ink-soft: #d8d0bf;
+  --pal-paper: #14120f;
+  --pal-paper-raised: #1e1a14;
+  --pal-ink: #fbf5e8;
+  --pal-ink-soft: #ddd4c2;
+  --pal-accent: #ff6a45;
   --pal-accent-deep: #ff9a78;
+  --pal-sun: #ffd35c;
+  --pal-sky: #86d0ff;
+  --pal-mint: #98edbf;
   --pal-plum: #2a1638;
   --pal-code: #0e0b07;
   --tint-base: #241f18;
