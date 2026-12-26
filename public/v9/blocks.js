@@ -1,118 +1,26 @@
-/* LRDL v9 (Rebuilt & Consolidated) - the one-line language.
-   13 core blocks + media + tool, all with backwards-compatible short aliases. */
+/* LRDL v9 — Scaffolding Block Parser & Registry (blank slate).
+   Keeps the one-line LDL parser, live variant-demo harness, modifier hook,
+   and register() API ready for fresh components. Only the floating bar
+   bridge (`bar` / `bar-page`) is registered by default. */
 
-import { corePack } from "./v9-core.js";
-import { esc } from "./helpers.js";
+import { esc, has } from "./helpers.js";
 import { DS } from "./runtime.js";
 import { extractModifiers, applyModifiers } from "./modifiers.js";
 
-const blocks = { ...corePack };
+const blocks = {
+  bar: (o, body) => {
+    if (String(o.kind || "").toLowerCase() === "page") {
+      const id = String(o.id || o.name || "page").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+      return `<template data-bar-page id="${esc(id)}" data-label="${esc(o.label || o.title || id)}"${has(o, "searchable") ? " data-searchable" : ""}>${body || esc(o.text || "")}</template>`;
+    }
+    return `<lrdl-bar brand="${esc(o.brand || "Paperback")}"${o.mark ? ` mark="${esc(o.mark)}"` : ""}${o.items ? ` items="${esc(o.items)}"` : ""}></lrdl-bar>`;
+  },
+};
 
-/* Single clean alias map: short name -> [baseComponent, presetFlags] or baseComponent */
 const aliases = {
-  // section
-  hero: ["section", { kind: "hero" }],
-  palette: ["section", { kind: "palette" }],
-  // layout
-  stack: ["layout", { kind: "stack" }],
-  cluster: ["layout", { kind: "cluster" }],
-  actions: ["layout", { kind: "cluster" }],
-  split: ["layout", { kind: "split" }],
-  grid: ["layout", { kind: "grid" }],
-  bento: ["layout", { kind: "bento" }],
-  sidebar: ["layout", { kind: "sidebar" }],
-  center: ["layout", { kind: "center" }],
-  divider: ["layout", { kind: "divider" }],
-  sep: ["layout", { kind: "sep" }],
-  separator: ["layout", { kind: "sep" }],
-  // text & expressive display
-  p: ["text", { type: "p" }],
-  h2: ["text", { type: "h2" }],
-  h3: ["text", { type: "h3" }],
-  h4: ["text", { type: "h4" }],
-  title: ["text", { type: "h2" }],
-  prose: ["text", { type: "prose" }],
-  article: ["text", { type: "prose" }],
-  span: ["text", { type: "span" }],
-  kbd: ["text", { type: "kbd" }],
-  inline: ["text", { type: "inline" }],
-  raw: ["text", { type: "raw" }],
-  poster: ["text", { type: "poster" }],
-  display: ["text", { type: "poster" }],
-  gradient: ["text", { type: "gradient" }],
-  highlight: ["text", { type: "highlight" }],
-  wobbly: ["text", { type: "wobbly" }],
-  marquee: ["text", { type: "marquee" }],
-  typewriter: ["text", { type: "typewriter" }],
-  // box & playful surfaces
-  panel: ["box", { kind: "panel" }],
-  card: ["box", { kind: "card" }],
-  notice: ["box", { kind: "notice" }],
-  callout: ["box", { kind: "callout" }],
-  alert: ["box", { kind: "notice", tone: "rust" }],
-  info: ["box", { kind: "notice", tone: "sky" }],
-  warn: ["box", { kind: "notice", tone: "sun" }],
-  success: ["box", { kind: "notice", tone: "mint" }],
-  quote: ["box", { kind: "quote" }],
-  stat: ["box", { kind: "stat" }],
-  fold: ["box", { kind: "fold" }],
-  details: ["box", { kind: "fold" }],
-  sticker: ["box", { kind: "sticker" }],
-  ticket: ["box", { kind: "ticket" }],
-  ribbon: ["box", { kind: "ribbon" }],
-  polaroid: ["box", { kind: "polaroid" }],
-  stamp: ["box", { kind: "stamp" }],
-  "flip-card": ["box", { kind: "flip-card" }],
-  checklist: ["box", { kind: "checklist" }],
-  reactions: ["box", { kind: "reactions" }],
-  timeline: ["box", { kind: "timeline" }],
-  // btn & triggers
-  button: "btn",
-  skip: ["btn", { kind: "skip" }],
-  "icon-btn": ["btn", { icon: "" }],
-  "cta-btn": ["btn", { kind: "primary", size: "lg" }],
-  chunky: ["btn", { kind: "chunky" }],
-  confetti: ["btn", { kind: "confetti" }],
-  sparkle: ["btn", { kind: "sparkle" }],
-  jello: ["btn", { kind: "jello" }],
-  magnetic: ["btn", { kind: "magnetic" }],
-  // badge & pills
-  tag: ["badge", { version: "tag" }],
-  chip: ["badge", { version: "chip" }],
-  pill: ["badge", { version: "pill" }],
-  // meter & gauges
-  barrow: "meter",
-  radial: ["meter", { version: "radial" }],
-  // field & animated sliders
-  input: "field",
-  switch: ["field", { kind: "switch" }],
-  toggle: ["field", { kind: "switch" }],
-  segmented: ["field", { kind: "segmented" }],
-  stepper: ["field", { kind: "stepper" }],
-  rating: ["field", { kind: "rating" }],
-  slider: ["field", { kind: "slider" }],
-  "wiggly-slider": ["field", { kind: "wiggly-slider" }],
-  "emoji-slider": ["field", { kind: "emoji-slider" }],
-  "color-slider": ["field", { kind: "color-slider" }],
-  "elastic-slider": ["field", { kind: "elastic-slider" }],
-  "stepped-slider": ["field", { kind: "stepped-slider" }],
-  // list & code
-  kv: ["list", { type: "kv" }],
-  dl: ["list", { type: "kv" }],
-  keyvalue: ["list", { type: "kv" }],
-  keys: ["list", { type: "keys" }],
-  keymap: ["list", { type: "keys" }],
-  terminal: ["code", { version: "terminal" }],
-  diff: ["code", { version: "diff" }],
-  // bar
   dock: "bar",
   "bar-page": ["bar", { kind: "page" }],
   "popup-page": ["bar", { kind: "page" }],
-  // external media aliases
-  picture: ["media", { version: "image" }],
-  img: ["media", { version: "image" }],
-  slideshow: "media",
-  "side-by-side": ["media", { version: "compare" }],
 };
 
 for (const [from, spec] of Object.entries(aliases)) {
@@ -131,7 +39,6 @@ for (const [from, spec] of Object.entries(aliases)) {
   }
 }
 
-/* Render a single block line cleanly for live variant-flag demos */
 const renderDemoSpec = (name, attrs, body, kids) => {
   const fn = Object.hasOwn(blocks, name) ? blocks[name] : null;
   if (typeof fn !== "function") return `<div class="unknown" data-block="${esc(name)}">${body}</div>`;
@@ -279,15 +186,12 @@ function register(pack, { override = false } = {}) {
   let added = 0;
   for (const [k, fn] of Object.entries(pack)) {
     if (typeof fn !== "function") continue;
-    if (override || !Object.prototype.hasOwnProperty.call(blocks, k)) {
-      blocks[k] = fn;
-      added++;
-    }
+    const name = k.toLowerCase();
+    if (!override && Object.hasOwn(blocks, name)) continue;
+    blocks[name] = fn;
+    added++;
   }
   return added;
 }
 
-const LRDL9 = { blocks, parse, render, assemble, aliases, register };
-window.LRDL9 = LRDL9;
-
-export { blocks, parse, render, assemble, register, LRDL9 };
+export { assemble, parse, render, blocks, register };

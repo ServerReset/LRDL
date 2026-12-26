@@ -1,14 +1,12 @@
-/* LRDL v9 "Paperback" - one script import.
+/* LRDL v9 "Paperback" - one script import (scaffolding + floating bar).
    <script type="module" src="/lrdl/v9/lrdl.js"></script> */
 import { DS } from "./runtime.js";
 import { assemble } from "./blocks.js";
-import "./v9-media.js";
-import "./v9-tools.js";
 import "./bar.js";
 
 DS.ready(() => {
   assemble(document);
   DS.wire(document);
-  /* the bar reads the page, so it refreshes after the blocks exist */
+  /* the bar reads the page, so it refreshes after assembly */
   document.querySelectorAll("lrdl-bar").forEach((bar) => bar.refresh?.());
 });
