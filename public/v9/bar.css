@@ -1351,3 +1351,13 @@ body.has-bar .scrollprogress {
     width: min(520px, calc(100vw - 24px));
   }
 }
+
+/* one-shape panel: content rises behind the bottom bar */
+.bar.is-expanded {
+  border-radius: 28px;
+  overflow: hidden;
+  transition: width .34s var(--ease-out-expo), height .34s var(--ease-out-expo), border-radius .28s var(--ease), box-shadow .28s var(--ease), transform .34s var(--ease-out-expo), left .34s var(--ease-out-expo), right .34s var(--ease-out-expo);
+}
+.bar.is-expanded .bar-morph,
+.bar.is-expanded .bar-panel { background: transparent; }
+.bar-panes { background: transparent; }
