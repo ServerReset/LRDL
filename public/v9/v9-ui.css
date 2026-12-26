@@ -3,7 +3,8 @@
    surface.css (--box-*). Every transition uses tokens.css (--dur*, --spring*, --ease*). */
 
 /* Shadow-safe container breathing room so offset sticker shadows never clip */
-.wrap, .wrap-wide { padding-inline: clamp(14px, 2.2vw, 24px); box-sizing: border-box; }
+.wrap, .wrap-wide { box-sizing: border-box; }
+.wrap:not(main .wrap), .wrap-wide:not(main .wrap-wide) { padding-inline: clamp(14px, 2.2vw, 24px); }
 .lrdl-box { box-sizing: border-box; max-width: 100%; }
 
 /* ── Live Variant Demo Wrapper ──────────────────────────────────────── */

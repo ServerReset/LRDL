@@ -1,7 +1,14 @@
 /* LRDL v9 - layout: the few structural pieces every page needs. */
 
+main {
+  padding-inline-start: max(clamp(20px, 4.5vw, 60px), var(--safe-left, 0px));
+  padding-inline-end: max(clamp(20px, 4.5vw, 60px), var(--safe-right, 0px));
+  box-sizing: border-box;
+}
 .wrap { width: var(--wrap); margin-inline: auto; position: relative; }
 .wrap-wide { width: var(--wrap-wide); margin-inline: auto; position: relative; }
+main .wrap { width: min(1180px, 100%); }
+main .wrap-wide { width: min(1360px, 100%); }
 
 .section { padding: clamp(48px, 7vw, 96px) 0 0; }
 .section:last-child { padding-bottom: clamp(48px, 7vw, 96px); }
