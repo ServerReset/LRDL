@@ -168,7 +168,7 @@
   transition: background 0.2s var(--ease), transform 0.35s var(--spring);
 }
 .bar-close:hover { background: var(--tint-strong); transform: rotate(90deg); }
-.bar-panes { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 10px 14px 26px; scrollbar-width: thin; touch-action: pan-y; }
+.bar-panes { position: relative; min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 10px 14px 26px; scrollbar-width: thin; touch-action: pan-y; }
 .bar-pane { animation: tab-in 0.28s var(--ease-out-expo); will-change: transform, opacity; }
 .bar-pane[hidden] { display: none; }
 /* Prevent re-parenting handoff from double-firing the tab-in keyframe */
