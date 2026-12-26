@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.4.0";
+const BAR_VERSION = "10.5.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -600,7 +600,6 @@ class LrdlBar extends HTMLElement {
               <div class="bar-set-sec">Appearance</div>
               ${this._group("Theme", "theme", c("theme", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]))}
               ${this._group("Palette", "palette", swatches, "is-swatches")}
-              ${this._group("Bar position", "edge", c("edge", [["top", "Top"], ["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]))}
               ${this._group("Paper grain", "grain", c("grain", [["off", "Off"], ["on", "On"]]))}
               <div class="bar-set-sec">Reading</div>
               ${this._group("Text size", "textSize", c("textSize", [["sm", "A−"], ["md", "A"], ["lg", "A+"], ["xl", "A++"]]))}
@@ -913,17 +912,15 @@ class LrdlBar extends HTMLElement {
 
   /* ── edge ──────────────────────────────────────────────────────────── */
   _savedEdge() {
-    const saved = (() => { try { return localStorage.getItem("v9-bar-edge"); } catch { return null; } })();
-    if (saved === "top" || saved === "bottom" || saved === "left" || saved === "right") return saved;
     return "bottom";
   }
 
   _place(edge, save) {
-    const e = (edge === "top" || edge === "left" || edge === "right") ? edge : "bottom";
+    const e = "bottom";
     if (this._bar) this._bar.dataset.edge = e;
     document.body.dataset.barEdge = e;
     document.body.classList.add("has-bar");
-    if (save) { try { localStorage.setItem("v9-bar-edge", e); } catch { /* ignore */ } }
+    try { localStorage.removeItem("v9-bar-edge"); } catch { /* ignore */ }
     this._syncSettings();
     this._updateProgress();
     this._scheduleMeasure();

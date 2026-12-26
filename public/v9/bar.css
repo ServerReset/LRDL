@@ -1341,3 +1341,13 @@ body.has-bar .scrollprogress {
   .bar-tab:hover svg, .bar-tab[aria-selected="true"], .bar-link:hover .bar-link-short { animation: none !important; }
   .bar-btn:hover, .bar-btn:active, .bar-close:hover, .bar-panel .lrdl-box:hover { transform: none !important; }
 }
+
+/* bottom bar grows into a larger panel; on wide screens anchor to the right */
+@media (min-width: 900px) {
+  .bar.is-expanded {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    transform: none;
+    width: min(520px, calc(100vw - 24px));
+  }
+}
