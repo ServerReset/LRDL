@@ -124,6 +124,35 @@ section id="data" nav="Data & Media" title="Data display, media & editorial" lea
   kanban
   accordion exclusive items="How do components stay so small?|All state, math, animation, resizing, ARIA, and cleanup live in engine.js, backend.js, and scaffold.js.;Does every block adapt to dark mode?|Yes — zero hardcoded palette colors anywhere in the CSS.;Is there horizontal scrolling?|No — grids, tables, code blocks, and kanban boards wrap cleanly down to 320px."
 
+section id="app" nav="App Kit" title="Profiles, people, icons & app UI" lead="Offline illustrated portraits, crisp inline icons, comment threads, notifications, chat, reviews, sparkline KPIs, command palette, and image galleries."
+  grid cols="2"
+    profile name="Maya Chen" handle="@mayachen" status="online" verified variant="banner" tone="mint" stats="Posts:128|Followers:2.4k|Following:312" bio="Design engineer building bold, tactile web systems."
+    profile name="Leo Park" handle="@leopark" status="away" variant="card" seed="2" stats="Projects:24|Stars:4.8k" bio="Motion designer obsessed with springs and haptics."
+  h3 text="Multiple people (same component, variant flag)"
+  people variant="cards"
+  cluster
+    people variant="stack" max="4"
+    people variant="row" max="4"
+  h3 text="Built-in SVG icon set"
+  icon-set variant="badge"
+  grid cols="2"
+    comment name="Grace Hopper" time="2m ago" likes="24" text="Shared variants make every page cohesive with zero duplicated CSS."
+    stack
+      notification unread icon="bell" tone="sun" title="New follower: Ada Lovelace" text="Just now — click to mark read"
+      notification icon="mail" tone="sky" title="Build deployed cleanly" text="12m ago"
+  grid cols="2"
+    rating-summary score="4.9" total="1840"
+    chat
+  grid cols="3"
+    metric-row label="Active Users" value="14.2k" delta="+18.4% this week" tone="sun"
+    metric-row label="Conversion" value="4.8%" delta="+0.9% MoM" tone="mint" points="18|26|34|32|49|64|72|85"
+    metric-row label="Latency" value="28ms" delta="-14% p95" tone="sky" points="82|70|64|58|48|42|36|28"
+  grid cols="2"
+    key-value variant="card"
+    stack
+      cmdk label="Quick jump to any section…"
+      image-grid
+
 section id="fun" nav="Fun Lab" title="Expressive type & playful wrappers" lead="Bold layered-shadow poster text, marquee tickers, wobbly letters, 3D flips, checklists, reactions, and triggers."
   poster text="SO COLORFUL!" style="stack"
   marquee items="Thin Wrappers|DS.resize|DS.text|DS.control|DS.store|DS.guard|Zero Scroll" tone="sun" variant="bleed"

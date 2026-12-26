@@ -9,6 +9,7 @@ import "./components.js";
 import "./components-nav.js";
 import "./components-forms.js";
 import "./components-data.js";
+import "./components-app.js";
 import "./bar.js";
 
 DS.ready(() => {
