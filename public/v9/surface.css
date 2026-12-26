@@ -181,3 +181,11 @@ html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
 .rule-num { display:grid; place-items:center; width:30px; height:30px; border:var(--line) solid var(--ink); border-radius:50%; background:var(--sun); color:#15130f; font-family:var(--serif); font-weight:800; font-size:15px; flex:none; }
 .rule .row-label { font-size:15.5px; }
 .rule .row-sub { font-size:14px; line-height:1.5; color:var(--ink-soft); margin-top:2px; }
+
+/* shelf / tags / links */
+.shelf-track { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(260px, 1fr); gap:var(--gap-card, 16px); overflow-x:auto; padding-bottom:8px; scroll-snap-type:x proximity; }
+.shelf-track > .lrdl-box { scroll-snap-align:start; min-height:100%; }
+.tag[data-tone="sun"] { background: var(--tint-sun); }
+.tag[data-tone="mint"] { background: var(--tint-mint); }
+.tag[data-tone="sky"] { background: var(--tint-sky); }
+.tag[data-tone="rust"] { background: var(--tint-rust); }

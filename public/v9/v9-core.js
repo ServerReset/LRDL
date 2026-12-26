@@ -139,6 +139,33 @@ export const corePack = {
     return `<${tag}>${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
   },
 
+  /* 9a. links / tags / shelf / accordion / footer */
+  links: (o) => {
+    const items = list(o.items).map(x=>{const [t,href]=x.split("|"); return `<a class="pill" href="${esc(safeHref((href||"").trim()))}">${esc((t||"").trim())}</a>`;}).join("");
+    return `<div class="cluster">${items}</div>`;
+  },
+  tags: (o) => {
+    const items = list(o.items).map(x=>{const [t,tone]=x.split("|"); return `<span class="tag"${tone?` data-tone="${esc(tone.trim())}"`:''}>${esc((t||"").trim())}</span>`;}).join("");
+    return `<div class="cluster">${items}</div>`;
+  },
+  shelf: (o, body) => {
+    return `<div class="shelf">${o.label?`<p class="kicker">${esc(o.label)}</p>`:""}<div class="shelf-track">${body||""}</div></div>`;
+  },
+  card: (o, body) => {
+    const defBox = "sm";
+    const lift = " data-box-lift";
+    const toneAttr = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
+    return `<div class="lrdl-box shelf-card" data-box="${boxMode(o, defBox)}"${lift}${toneAttr}>${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
+  },
+  accordion: (o) => {
+    const items = list(o.items).map(x=>{const i=x.indexOf("|"); const q=i>=0?x.slice(0,i):x; const a=i>=0?x.slice(i+1):""; return `<details class="lrdl-box fold" data-box="xs"><summary>${esc(q.trim())}</summary><div class="fold-body">${esc(a.trim())}</div></details>`;}).join("");
+    return `<div class="stack">${items}</div>`;
+  },
+  footer: (o) => {
+    const links = list(o.links).map(x=>{const [t,href]=x.split("|"); return `<a class="pill" href="${esc(safeHref((href||"").trim()))}">${esc((t||"").trim())}</a>`;}).join("");
+    return `<footer class="section" style="padding-top:0"><div class="wrap"><div class="lrdl-box" data-box="md"><div class="cluster" style="justify-content:space-between;align-items:flex-start"><div><p class="kicker">${esc(o.brand||"")}</p><p>${esc(o.note||"")}</p></div><div class="cluster">${links}</div></div></div></div></footer>`;
+  },
+
   /* 9b. rule — numbered rule row (games/services) */
   rule: (o, body) => {
     const n = esc(o.n || o.num || o.number || "");
