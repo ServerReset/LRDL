@@ -259,3 +259,33 @@ html[data-motion="off"] .rise { opacity: 1 !important; transform: none !importan
 * { -webkit-tap-highlight-color: transparent; }
 button, a, summary, label, input, select, textarea, [role="button"], [role="tab"] { touch-action: manipulation; }
 :focus:not(:focus-visible) { outline: none; }
+
+/* size-change animation (v9) */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+}
+:where(.lrdl-box, .panel, .card, .fold, .fold-body, .stack, .grid, .cluster, .wrap, .section, section, details, summary, .svc-card, .svc-group, .svc-body, .auto-grid) {
+  transition:
+    height .24s ease,
+    max-height .24s ease,
+    min-height .24s ease,
+    width .24s ease,
+    max-width .24s ease,
+    flex-basis .24s ease,
+    padding .2s ease,
+    margin .2s ease,
+    gap .2s ease;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height .24s ease, content-visibility .24s allow-discrete;
+}
+details[open]::details-content { height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  :where(.lrdl-box, .panel, .card, .fold, .fold-body, .stack, .grid, .cluster, .wrap, .section, section, details, summary, .svc-card, .svc-group, .svc-body, .auto-grid),
+  details::details-content {
+    transition: none !important;
+    animation: none !important;
+  }
+}
