@@ -101,12 +101,17 @@ DS.addWirer((root) => {
       if (dot) { const i = Number(dot.dataset.umDot); go(i, i > idx ? 1 : -1); }
     });
     host.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, textarea, select")) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1, -1); }
-      if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1, 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1, 1); }
+      else if (e.key === "Home") { e.preventDefault(); go(0, -1); }
+      else if (e.key === "End") { e.preventDefault(); go(slides.length - 1, 1); }
     });
 
     let sx = 0, sy = 0, active = false;
+    const cancelSwipe = () => { active = false; };
     stage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       if (e.target.closest("button, video, audio")) return;
       sx = e.clientX; sy = e.clientY; active = true;
     });
@@ -116,6 +121,8 @@ DS.addWirer((root) => {
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) go(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     });
+    stage.addEventListener("pointercancel", cancelSwipe);
+    stage.addEventListener("pointerleave", cancelSwipe);
 
     wireDropZone(stage, {
       onFiles: (files) => {
