@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.2.1";
+const BAR_VERSION = "10.3.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1229,7 +1229,12 @@ class LrdlBar extends HTMLElement {
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on || (mode === "custom" && t.dataset.paneTab === "contents") ? 0 : -1;
     });
-    this._panel.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== mode; });
+    this._panel.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = false; p.setAttribute('aria-hidden', String(p.dataset.pane !== mode)); });
+    const activePane = this._panel.querySelector(`[data-pane="${mode}"]`);
+    if (activePane && this._panesBox) {
+      const left = activePane.offsetLeft - this._panesBox.offsetLeft;
+      this._panesBox.scrollTo({ left, behavior: (DS.reduced() ? 'auto' : 'smooth') });
+    }
     if (this._searchDock) {
       const showSearch = mode === "contents" || Boolean(pageMeta?.searchable);
       this._searchDock.hidden = !showSearch;
@@ -1273,93 +1278,12 @@ class LrdlBar extends HTMLElement {
     if (!this._mode || this._mode === mode) return;
     const ids = this._pageIds();
     const prevMode = this._mode;
-    const prevIdx = ids.indexOf(prevMode);
-    const nextIdx = ids.indexOf(mode);
-    const dir = swipeDir || (prevIdx >= 0 && nextIdx >= 0 ? (nextIdx > prevIdx ? 1 : -1) : 1);
     const prevMeta = this._pages?.get(prevMode);
     if (prevMeta?.onClose) { try { prevMeta.onClose(this); } catch { /* ignore */ } }
     if (prevMode === "custom" && mode !== "custom") this._clearCustom();
-    const token = ++this._token;
-    const animate = !this._wide() && !DS.reduced();
-    const box = this._bar;
-    const h0 = animate ? box.getBoundingClientRect().height : 0;
-    const dockH0 = this._dock && !DS.reduced() ? this._dock.getBoundingClientRect().height : 0;
-    const prevPane = this._panel.querySelector(`[data-pane="${prevMode}"]`);
     this._mode = mode;
     this._setPane(mode);
-    const nextPane = this._panel.querySelector(`[data-pane="${mode}"]`);
-    if (this._panesBox) this._panesBox.style.position = "relative";
-    // Keep both panes in flow during transition so shared layout stays stable.
-    if (prevPane && nextPane && prevPane !== nextPane && !DS.reduced() && !skipAnim) {
-      prevPane.hidden = false;
-      prevPane.style.position = "absolute";
-      prevPane.style.inset = "0";
-      prevPane.style.width = "100%";
-      prevPane.style.pointerEvents = "none";
-      nextPane.style.position = "relative";
-    }
-    this._animateDock(dockH0);
-    if (!DS.reduced() && !skipAnim && nextPane && typeof nextPane.animate === "function") {
-      const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
-      const dur = 260;
-      try { this._paneAnims?.forEach((a) => a.cancel()); } catch {}
-      const anims = [];
-      if (prevPane && prevPane !== nextPane) {
-        anims.push(prevPane.animate(
-          [
-            { opacity: 1, transform: "translate3d(0, 0, 0)" },
-            { opacity: 0, transform: `translate3d(${dir * -26}px, 0, 0)` },
-          ],
-          { duration: dur, easing: ease, fill: "forwards" }
-        ));
-      }
-      anims.push(nextPane.animate(
-        [
-          { opacity: 0, transform: `translate3d(${dir * 26}px, 0, 0)` },
-          { opacity: 1, transform: "translate3d(0, 0, 0)" },
-        ],
-        { duration: dur, easing: ease, fill: "forwards" }
-      ));
-      this._paneAnims = anims;
-      const finish = () => {
-        if (token !== this._token) return;
-        anims.forEach((a) => { try { a.cancel(); } catch {} });
-        if (prevPane && prevPane !== nextPane) {
-          prevPane.hidden = true;
-          prevPane.style.position = "";
-          prevPane.style.inset = "";
-          prevPane.style.width = "";
-          prevPane.style.pointerEvents = "";
-          prevPane.style.transform = "";
-          prevPane.style.opacity = "";
-        }
-        nextPane.style.position = "";
-        nextPane.style.transform = "";
-        nextPane.style.opacity = "";
-        this._paneAnims = null;
-      };
-      anims[anims.length - 1].onfinish = finish;
-      anims[anims.length - 1].oncancel = finish;
-      DS.haptic?.("tick", this._panel);
-    } else {
-      if (prevPane && prevPane !== nextPane) {
-        prevPane.hidden = true;
-        prevPane.style.position = "";
-        prevPane.style.inset = "";
-        prevPane.style.width = "";
-        prevPane.style.pointerEvents = "";
-      }
-    }
-    if (!animate) return;
-    const h1 = box.getBoundingClientRect().height;
-    if (Math.abs(h1 - h0) < 2) return;
-    box.style.height = `${h0}px`;
-    box.style.overflow = "hidden";
-    void box.offsetHeight;
-    box.style.transition = "height 0.34s var(--bar-spring, var(--ease))";
-    box.style.height = `${h1}px`;
-    const done = () => { if (token !== this._token) return; box.style.height = ""; box.style.overflow = ""; box.style.transition = ""; };
-    setTimeout(done, 380);
+    if (!DS.reduced()) DS.haptic?.("tick", this._panel);
   }
 
   _initPageSwipe() {
