@@ -3,6 +3,7 @@
 import { DS } from "./runtime.js";
 import { assemble } from "./blocks.js";
 import "./engine.js";
+import "./anim.js";
 import "./backend.js";
 import "./scaffold.js";
 import "./components.js";
@@ -10,6 +11,7 @@ import "./components-nav.js";
 import "./components-forms.js";
 import "./components-data.js";
 import "./components-app.js";
+import "./components-extra.js";
 import "./bar.js";
 
 DS.ready(() => {
