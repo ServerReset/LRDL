@@ -1,6 +1,6 @@
 /* LRDL v9 "Paperback" - tokens.
    The Bloo look from serverreset.github.io/Bloo: cream paper, ink borders,
-   sticker shadows, Fraunces display + Roboto Flex UI, rust/sun/sky/mint.
+   sticker shadows, Fraunces display + Atkinson Hyperlegible/system UI, rust/sun/sky/mint.
 
    Three layers, same contract as every revision:
      1. PALETTE   --pal-*   the only colours a site edits
@@ -92,7 +92,7 @@
 
   /* type */
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --sans: "Roboto Flex", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* one interaction language */
