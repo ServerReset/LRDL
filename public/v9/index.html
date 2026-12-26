@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LRDL v9 Paperback — Rebuilt</title>
-<meta name="description" content="A lean, rebuilt LRDL v9 showcase: one standard box & shadow system, one motion & haptic engine, one unified media frame, and interactive tools.">
+<meta name="description" content="The complete LRDL v9 showcase: one standard box & shadow system, morphing floating bar & left push sidebar, ten palettes, editorial layouts, unified media frame, and interactive tools.">
 <link rel="stylesheet" href="./lrdl.css">
 <script type="module" src="./lrdl.js"></script>
 </head>
@@ -14,11 +14,18 @@
 <main id="main">
 <div class="wrap">
 <script type="text/ldl">
-hero kicker="LRDL v9 · Rebuilt" title="Less code, better feel." em="better feel." lead="400+ bloated legacy blocks replaced with one clean box & shadow system, one motion & haptic engine, one unified media frame, and a focused deck of interactive tools."
+hero kicker="LRDL v9 · Paperback" title="Paper, ink, one bar." em="one bar." lead="Tap the menu on a phone and the bar itself becomes it. Open it on a desktop and it docks on the left and shifts the page. Every component shares one box & shadow system, one motion & haptic engine, and live tokens."
   cluster
-    btn text="Explore Boxes" href="#boxes" kind="primary" size="lg"
-    btn text="Media Frame" href="#media" kind="ghost" size="lg"
+    btn text="Why it moves" href="#motion" kind="primary" size="lg"
+    btn text="Box System" href="#boxes" kind="ghost" size="lg"
+    btn text="Ten palettes" href="#palettes" kind="ghost" size="lg"
     btn text="Live Tools" href="#tools" kind="ghost" size="lg"
+
+section id="motion" nav="Motion" title="The bar is the menu." lead="One component lives at the bottom on small screens and morphs into the floating panel or left push sidebar."
+  grid cols="3"
+    panel title="Small screens" text="The pill grows into the panel: width, height and radius animate from one rect to the next, then shrink back cleanly."
+    panel title="Large screens" text="A full-height floating sidebar on the left. The page, the bar and the toasts all slide over to make room."
+    panel title="One panel" text="Contents and Settings share one shell and one attached dock. Switching expands or collapses the dock and steps each component in."
 
 section id="boxes" nav="Boxes" title="One box & shadow system" lead="Every surface shares .lrdl-box and surface.css tokens. Switch shadow presets live and copy the one-line snippet."
   box demo flags="shadow=none,flat,xs,sm,md,lg,xl,soft,glass" title="Standard Box Surface" text="Token-driven border, elevation, radius, and optional press lift — zero per-component CSS duplication."
@@ -44,7 +51,7 @@ section id="ui" nav="Core UI" title="Actions, feedback & metrics" lead="Buttons,
   grid cols="3"
     stat label="Legacy Files" value="23 → 4" delta="Rebuilt" note="One clean system" tone="mint"
     stat label="Shadow Engine" value="1" delta="surface.css" note="Shared everywhere" tone="sky"
-    stat label="Bar Version" value="v9" delta="Morphing" note="No home/fab clutter" tone="sun"
+    stat label="Bar Version" value="10.0" delta="Morphing" note="No home/fab clutter" tone="sun"
   grid cols="2"
     notice title="Clean Foundation" tone="sky" text="Zero hardcoded palette colors or spring curves in v9-ui.css."
     notice title="Accessible by Default" tone="mint" text="Honors prefers-reduced-motion, forced-colors, and print stylesheets."
@@ -75,7 +82,65 @@ section id="controls" nav="Controls" title="Forms, tabs & structure" lead="Nativ
   p text="Type a word in the contents bar to narrow headings and highlight matches live."
   h4 id="c-nested" text="Deeper levels"
   p text="Level four headings stay indented cleanly under their parent section."
+</script>
+</div>
 
+<section id="contents" class="section" data-nav="Contents">
+  <div class="wrap prose">
+    <h2 class="h2">A real table of contents</h2>
+    <p>The contents pane filters as you type, shows how long the page takes to read and how much is left, and lists nested headings under their section. A read time sits beside each section.</p>
+    <h3 class="h3" id="c-filter">Filtering</h3>
+    <p>Type a word and rows that do not match fall away. Headings that match keep their parent visible and the match is highlighted.</p>
+    <h3 class="h3" id="c-progress">Progress</h3>
+    <p>A bar and a percentage track the scroll position. The active section is marked in the list and in the strip.</p>
+    <h4 id="c-deep">Deeper levels</h4>
+    <p>Level four headings are indented one more step.</p>
+  </div>
+</section>
+
+<section id="settings" class="section" data-nav="Settings">
+  <div class="wrap prose">
+    <h2 class="h2">Settings and accessibility, merged</h2>
+    <p>Theme, palettes, paper grain, bar position, text size, line spacing, line length, typeface, contrast, invert, link underlines, a strong focus ring, three motion levels and haptics. A live sample sits at the top of the pane.</p>
+    <h3 class="h3" id="s-reading">Reading</h3>
+    <p>Change the text size and this paragraph follows it. The measure of this column follows the line length setting.</p>
+    <h3 class="h3" id="s-motion">Motion</h3>
+    <p>Full keeps the springs, Gentle keeps the movement and drops the overshoot, Off stops it all.</p>
+  </div>
+</section>
+
+<section id="palettes" class="section" data-nav="Palettes">
+  <div class="wrap">
+    <h2 class="h2">Ten palettes, each with a dark pair</h2>
+    <p class="lead">Every swatch is rendered live inside its own scoped <code>data-palette</code> token context using the standard <code>.lrdl-box</code> surface.</p>
+    <div class="grid" style="--min:240px">
+      <div class="lrdl-box" data-box="sm" data-box-lift data-palette="default"><h3 class="h3">Cream</h3><p>Paper and ink with rust.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-palette="blueprint"><h3 class="h3">Blueprint</h3><p>Cool paper, blue accent.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-palette="terracotta"><h3 class="h3">Terracotta</h3><p>Clay, sand and sienna.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-palette="matcha"><h3 class="h3">Matcha</h3><p>Oat paper, deep moss.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-palette="studio"><h3 class="h3">Studio</h3><p>Alabaster and cobalt.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-palette="ink"><h3 class="h3">Ink</h3><p>Editorial ivory, vermilion.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-palette="rosepaper"><h3 class="h3">Rose</h3><p>Blush vellum, rosewood.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift data-palette="midnight"><h3 class="h3">Midnight</h3><p>Dark native, amber coral.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="layout" class="section" data-nav="Layout">
+  <div class="wrap">
+    <h2 class="h2">Editorial layout pieces</h2>
+    <p class="lead">Container-aware grids and magazine rails that adapt cleanly when the left sidebar opens or on narrow phones.</p>
+    <div class="bento">
+      <div class="lrdl-box bento-hero" data-box="md" data-box-lift><h3 class="h3">Bento</h3><p>Dense, spanning tiles that reflow with the container, so the sidebar never crushes them.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift><h3 class="h3">Golden split</h3><p>1.618 to 1 balanced proportion.</p></div>
+      <div class="lrdl-box" data-box="sm" data-box-lift><h3 class="h3">Magazine</h3><p>Lead story, vertical rail and folio rule.</p></div>
+      <div class="lrdl-box span-2" data-box="sm" data-box-lift><h3 class="h3">Showcase</h3><p>A sticky stage beside scrolling narrative steps.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+<script type="text/ldl">
 section id="media" nav="Media" title="One unified media frame" lead="Clean fit-to-frame media with multi-item paging, bouncing arrows, swipe navigation, hover alt text, and side-by-side compare — zero extra chrome unless requested."
   grid cols="2"
     media items="Poster — Paper & Ink|Vector poster styled with live theme tokens;Vector — Crisp Curves|Smooth hills colored with sun and mint tokens;Palette — Live Tokens|Switch palettes below and watch the frame update"

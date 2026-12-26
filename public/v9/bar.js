@@ -1258,29 +1258,106 @@ class LrdlBar extends HTMLElement {
   _animateDock(dockH0) {
     if (!this._dock || DS.reduced() || typeof this._dock.animate !== "function") return;
     const dockH1 = this._dock.getBoundingClientRect().height;
-    if (Math.abs(dockH1 - dockH0) < 2) return;
+    if (Math.abs(dockH1 - dockH0) < 1.5) return;
     try { this._dockAnim?.cancel(); } catch {}
     this._dockAnim = this._dock.animate(
       [
-        { height: `${dockH0.toFixed(1)}px`, opacity: 0.92 },
-        { height: `${dockH1.toFixed(1)}px`, opacity: 1 },
+        { height: `${dockH0.toFixed(1)}px` },
+        { height: `${dockH1.toFixed(1)}px` },
       ],
-      { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
     );
     this._dockAnim.onfinish = () => { this._dockAnim = null; };
     this._dockAnim.oncancel = () => { this._dockAnim = null; };
+  }
+
+  _stepInPaneItems(pane, dir = 1) {
+    if (!pane || DS.reduced()) return;
+    const list = pane.querySelector(".bar-list");
+    const set = pane.querySelector(".bar-set");
+    const items = [];
+    if (list) {
+      const read = pane.querySelector(".bar-read");
+      if (read) items.push(read);
+      items.push(...[...list.children].slice(0, 8));
+      const foot = pane.querySelector(".bar-foot");
+      if (foot) items.push(foot);
+    } else if (set) {
+      const preview = pane.querySelector(".bar-preview");
+      if (preview) items.push(preview);
+      items.push(...[...set.children].slice(0, 8));
+    } else {
+      items.push(...[...pane.children].filter((el) => !el.hidden).slice(0, 8));
+    }
+    const dx = dir * 10;
+    items.forEach((el, i) => {
+      if (typeof el.animate !== "function") return;
+      try { el.__stepAnim?.cancel(); } catch {}
+      el.__stepAnim = el.animate(
+        [
+          { opacity: 0, transform: `translate3d(${dx}px, 6px, 0)` },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" },
+        ],
+        {
+          duration: 240,
+          delay: Math.min(i * 22, 140),
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "backwards",
+        }
+      );
+      el.__stepAnim.onfinish = () => { el.__stepAnim = null; };
+      el.__stepAnim.oncancel = () => { el.__stepAnim = null; };
+    });
+  }
+
+  _stepInDockEl(el) {
+    if (!el || el.hidden || DS.reduced()) return;
+    el.classList.remove("bar-dock-step-in");
+    void el.offsetWidth;
+    el.classList.add("bar-dock-step-in");
+    clearTimeout(el.__dockStepT);
+    el.__dockStepT = setTimeout(() => el.classList.remove("bar-dock-step-in"), 260);
   }
 
   _switch(mode, swipeDir = 0, { skipAnim = false } = {}) {
     if (!this._mode || this._mode === mode) return;
     const ids = this._pageIds();
     const prevMode = this._mode;
+    const prevIdx = ids.indexOf(prevMode);
+    const nextIdx = ids.indexOf(mode);
+    const dir = swipeDir || (prevIdx >= 0 && nextIdx >= 0 ? (nextIdx > prevIdx ? 1 : -1) : 1);
     const prevMeta = this._pages?.get(prevMode);
     if (prevMeta?.onClose) { try { prevMeta.onClose(this); } catch { /* ignore */ } }
     if (prevMode === "custom" && mode !== "custom") this._clearCustom();
+    const token = ++this._token;
+    const animate = !this._wide() && !DS.reduced();
+    const box = this._bar;
+    const h0 = animate ? box.getBoundingClientRect().height : 0;
+    const dockH0 = this._dock && !DS.reduced() ? this._dock.getBoundingClientRect().height : 0;
+    const searchWasHidden = this._searchDock ? this._searchDock.hidden : true;
+    const tabsWasHidden = this._tabsBox ? this._tabsBox.hidden : true;
+    const actsWasHidden = this._actionsBox ? this._actionsBox.hidden : true;
     this._mode = mode;
     this._setPane(mode);
-    if (!DS.reduced()) DS.haptic?.("tick", this._panel);
+    this._animateDock(dockH0);
+    if (!DS.reduced() && !skipAnim) {
+      if (this._searchDock && searchWasHidden && !this._searchDock.hidden) this._stepInDockEl(this._searchDock);
+      if (this._tabsBox && tabsWasHidden && !this._tabsBox.hidden) this._stepInDockEl(this._tabsBox);
+      if (this._actionsBox && actsWasHidden && !this._actionsBox.hidden) this._stepInDockEl(this._actionsBox);
+      const activePane = this._panel.querySelector(`[data-pane="${mode}"]`);
+      this._stepInPaneItems(activePane, dir);
+      DS.haptic?.("tick", this._panel);
+    }
+    if (!animate) return;
+    const h1 = box.getBoundingClientRect().height;
+    if (Math.abs(h1 - h0) < 2) return;
+    box.style.height = `${h0}px`;
+    box.style.overflow = "hidden";
+    void box.offsetHeight;
+    box.style.transition = "height 0.32s var(--bar-spring, var(--ease))";
+    box.style.height = `${h1}px`;
+    const done = () => { if (token !== this._token) return; box.style.height = ""; box.style.overflow = ""; box.style.transition = ""; };
+    setTimeout(done, 360);
   }
 
   _initPageSwipe() {

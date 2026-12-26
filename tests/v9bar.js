@@ -53,7 +53,7 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
   await ev(`const i=document.querySelector('.bar-search-input'); i.value=''; i.dispatchEvent(new Event('input')); 1`);
   await ev(`document.querySelector('[data-pane-tab="settings"]').click(); 1`);
   await sleep(500);
-  P("settings pane shown, same surface", await ev(`!document.querySelector('[data-pane="settings"]').hidden && document.querySelector('[data-pane="contents"]').hidden && document.querySelector('.bar').classList.contains('is-expanded')`));
+  P("settings pane shown, same surface", await ev(`document.querySelector('[data-pane="settings"]').getAttribute('aria-hidden')==='false' && document.querySelector('[data-pane="contents"]').getAttribute('aria-hidden')==='true' && document.querySelector('.bar').classList.contains('is-expanded')`));
   P("accessibility merged into settings", await ev(`['textSize','leading','measure','contrast','invert','links','focus','motion','palette','grain'].every(s=>document.querySelector('[data-set="'+s+'"]'))`));
   await ev(`document.querySelector('[data-set="palette"] [data-chip="terracotta"]').click(); document.querySelector('[data-set="textSize"] [data-chip="lg"]').click(); document.querySelector('[data-set="contrast"] [data-chip="more"]').click(); 1`);
   const st = await ev(`({p:document.documentElement.dataset.palette,t:document.documentElement.dataset.textSize,c:document.documentElement.dataset.contrast,fs:getComputedStyle(document.body).fontSize})`);

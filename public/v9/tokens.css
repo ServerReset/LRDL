@@ -67,6 +67,7 @@
   --elev-2: 0 2px 4px color-mix(in srgb, var(--shadow-color) 12%, transparent), 0 12px 28px -12px color-mix(in srgb, var(--shadow-color) 34%, transparent);
   --shadow-inset: inset 0 2px 0 color-mix(in srgb, var(--shadow-color) 10%, transparent);
   --bevel-top: inset 0 1px 0 var(--sheen);
+  --dock-edge: color-mix(in srgb, #fff 84%, transparent);
   --sun-0: color-mix(in srgb, var(--sun) 16%, var(--paper));
   --accent-0: color-mix(in srgb, var(--rust) 12%, var(--paper));
   --mint-0: color-mix(in srgb, var(--mint) 18%, var(--paper));
@@ -279,12 +280,14 @@ html[data-contrast="more"] {
   --shadow-color: color-mix(in srgb, var(--ink) 30%, #000);
   --scrim: color-mix(in srgb, #050403 70%, transparent);
   --sheen: color-mix(in srgb, #fff 10%, transparent);
+  --dock-edge: color-mix(in srgb, #fff 26%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --shadow-color: color-mix(in srgb, var(--ink) 30%, #000);
     --scrim: color-mix(in srgb, #050403 70%, transparent);
     --sheen: color-mix(in srgb, #fff 10%, transparent);
+    --dock-edge: color-mix(in srgb, #fff 26%, transparent);
   }
 }
 /* a light scope nested in dark stays readable */
@@ -354,6 +357,7 @@ html[data-contrast="more"] {
   --shadow-color: color-mix(in srgb, var(--ink) 30%, #000);
   --scrim: color-mix(in srgb, #02040a 72%, transparent);
   --sheen: color-mix(in srgb, #fff 10%, transparent);
+  --dock-edge: color-mix(in srgb, #fff 26%, transparent);
   color-scheme: dark;
 }
 
