@@ -45,7 +45,7 @@ const GLYPHS = [
   [/layout|grid|page/i, svg("M3 4h18v16H3zM3 10h18M9 10v10")],
   [/motion|anim|move/i, svg("M3 12c3-8 6-8 9 0s6 8 9 0")],
   [/palette|colou?r|theme|design|style/i, svg("M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11ZM7.5 10.5h.01M9.5 7h.01M13.5 6.5h.01M16.5 9.5h.01")],
-  [/start|intro|hello|welcome|home|overview|about/i, svg("M3 11 12 4l9 7v9h-6v-6H9v6H3z")],
+  [/start|intro|hello|welcome|overview|about/i, svg("M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z")],
   [/block|component|\bpart|element|\bkit\b/i, svg("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z")],
   [/type|font|text|\bread\b|write|prose/i, svg("M5 7V5h14v2M12 5v14M9 19h6")],
   [/access|a11y|inclus/i, svg("M12 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM5 9l7 1.5L19 9M12 10.5V16m0 0-3 5m3-5 3 5")],
@@ -728,9 +728,11 @@ class LrdlBar extends HTMLElement {
     this._lastPct = -1;
     this._lastIndKey = "";
 
+    const navEntries = entries.filter((e) => !/^home$/i.test(String(e.label || "").trim()));
     const links = this._linksBox;
     if (links) {
-      links.innerHTML = `<span class="bar-indicator" aria-hidden="true"></span>` + entries.map((e, i) => {
+      links.innerHTML = `<span class="bar-indicator" aria-hidden="true"></span>` + navEntries.map((e) => {
+        const i = entries.indexOf(e);
         const label = String(e.label || "");
         return `<a class="bar-link" href="${escBar(e.href)}" data-i="${i}" data-score="${e.score}" aria-label="${escBar(label)}" title="${escBar(label)}"><span class="bar-link-short" aria-hidden="true">${glyphFor(label)}</span><span class="bar-link-label">${escBar(label)}</span></a>`;
       }).join("");
@@ -891,16 +893,8 @@ class LrdlBar extends HTMLElement {
       this._lastIndKey = "";
       return;
     }
-    let rect = { left: cur.offsetLeft, top: cur.offsetTop, width: cur.offsetWidth, height: cur.offsetHeight };
-    let tracking = false;
-    if (!force && scrollFrac > 0.01 && !DS.reduced()) {
-      const next = links.find((a) => Number(a.dataset.i) === curIdx + 1);
-      if (next && !next.hidden && next.offsetWidth && next.offsetHeight) {
-        rect = this._lerpRect(cur, next, scrollFrac);
-        tracking = true;
-      }
-    }
-    ind.classList.toggle("is-tracking", tracking);
+    const rect = { left: cur.offsetLeft, top: cur.offsetTop, width: cur.offsetWidth, height: cur.offsetHeight };
+    ind.classList.remove("is-tracking");
     const key = `${rect.left.toFixed(1)}|${rect.top.toFixed(1)}|${rect.width.toFixed(1)}|${rect.height.toFixed(1)}`;
     if (!force && key === this._lastIndKey) return;
     this._lastIndKey = key;
