@@ -1,0 +1,110 @@
+/* LRDL v9 — Shared Backend Engine Styles (Resize, Text Splitting, FX & Ripples).
+   Zero component-specific UI controls — purely foundational primitives used by engine.js. */
+
+/* Natural resizing helper states */
+.is-resizing {
+  box-sizing: border-box;
+  contain: layout style;
+}
+
+/* Accessible word-safe text splitting (never breaks a word mid-letter) */
+.lrdl-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.lrdl-ch,
+.lrdl-tok {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Pointer-origin press ripple */
+.lrdl-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+.lrdl-fx-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  animation: lrdl-ripple-out 0.5s var(--ease-out-expo) forwards;
+}
+@keyframes lrdl-ripple-out {
+  from { opacity: 0.7; transform: translate(-50%, -50%) scale(0); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Elastic jello squish micro-animation */
+.lrdl-is-jello {
+  animation: lrdl-jello 0.62s var(--ease) both;
+}
+@keyframes lrdl-jello {
+  0% { transform: scale3d(1, 1, 1); }
+  25% { transform: scale3d(1.14, 0.86, 1); }
+  45% { transform: scale3d(0.9, 1.1, 1); }
+  65% { transform: scale3d(1.05, 0.95, 1); }
+  82% { transform: scale3d(0.98, 1.02, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+/* Smooth pointer transitions for magnetic & 3D tilt elements */
+[data-magnetic] {
+  transition: transform 0.18s var(--ease-out-expo);
+}
+[data-tilt-3d] {
+  transition: transform 0.22s var(--ease-out-expo);
+  transform-style: preserve-3d;
+}
+
+/* Palette-token confetti & sparkle particles */
+.lrdl-fx-confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1.5px solid var(--ink);
+  pointer-events: none;
+  z-index: 9999;
+  animation: lrdl-fx-confetti-pop 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.lrdl-fx-confetti.is-round { border-radius: 50%; }
+.lrdl-fx-confetti.is-strip { width: 13px; height: 6px; }
+@keyframes lrdl-fx-confetti-pop {
+  from { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 42px)) rotate(var(--rot)) scale(0.45); }
+}
+
+.lrdl-fx-sparkle {
+  position: fixed;
+  font: 900 18px/1 var(--sans);
+  pointer-events: none;
+  z-index: 9999;
+  text-shadow: 1px 1px 0 var(--ink);
+  animation: lrdl-fx-sparkle-pop 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes lrdl-fx-sparkle-pop {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+  55% { opacity: 1; }
+  to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot)); }
+}
+
+/* Reduced motion, data-motion="off", forced-colors & print parity */
+@media (prefers-reduced-motion: reduce) {
+  .lrdl-fx-ripple, .lrdl-is-jello, .lrdl-fx-confetti, .lrdl-fx-sparkle,
+  [data-magnetic], [data-tilt-3d] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html[data-motion="off"] :is(.lrdl-fx-ripple, .lrdl-is-jello, .lrdl-fx-confetti, .lrdl-fx-sparkle, [data-magnetic], [data-tilt-3d]) {
+  animation: none !important;
+  transition: none !important;
+}
+@media (forced-colors: active) {
+  .lrdl-fx-confetti, .lrdl-fx-sparkle, .lrdl-fx-ripple { display: none !important; }
+}
+@media print {
+  .lrdl-fx-confetti, .lrdl-fx-sparkle, .lrdl-fx-ripple { display: none !important; }
+}

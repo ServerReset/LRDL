@@ -100,10 +100,20 @@ const OWN_ATTRS = {
   "tags": new Set(["tone"]),
 };
 
+export function registerOwnAttrs(blockName, keys = []) {
+  const name = String(blockName || "").toLowerCase();
+  if (!name) return;
+  if (!OWN_ATTRS[name]) OWN_ATTRS[name] = new Set();
+  keys.forEach((k) => OWN_ATTRS[name].add(String(k).toLowerCase()));
+}
+
 const MOD_KEYS = [
   "tone", "size", "elevate", "motion", "badge", "tooltip",
   "copy", "share", "compact", "glass", "split", "live", "box",
+  "resize", "fx", "text-anim", "magnetic", "tilt-3d", "ripple",
 ];
+const TEXT_ANIMS = new Set(["rise", "wave", "pop", "blur", "type", "scramble"]);
+const FX_MODES = new Set(["confetti", "sparkle", "jello"]);
 const BOX_MODES = new Set(["none", "flat", "xs", "sm", "md", "lg", "xl", "soft", "glass"]);
 
 export function extractModifiers(attrs = {}, blockName = "") {
@@ -157,6 +167,22 @@ export function extractModifiers(attrs = {}, blockName = "") {
       const b = raw.toLowerCase();
       mods.box = b === "" || b === "true" ? "md" : (BOX_MODES.has(b) ? b : "md");
       hasMods = true; delete cleanAttrs[key];
+    } else if (key === "resize") {
+      const ax = raw.toLowerCase();
+      mods.resize = ["height", "width", "both"].includes(ax) ? ax : "both";
+      hasMods = true; delete cleanAttrs[key];
+    } else if (key === "fx") {
+      const f = raw.toLowerCase();
+      if (FX_MODES.has(f)) { mods.fx = f; hasMods = true; delete cleanAttrs[key]; }
+    } else if (key === "text-anim") {
+      const ta = raw.toLowerCase();
+      if (TEXT_ANIMS.has(ta)) { mods.textAnim = ta; hasMods = true; delete cleanAttrs[key]; }
+    } else if (key === "magnetic" && has(attrs, "magnetic")) {
+      mods.magnetic = true; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "tilt-3d" && has(attrs, "tilt-3d")) {
+      mods.tilt3d = true; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "ripple" && has(attrs, "ripple")) {
+      mods.ripple = true; hasMods = true; delete cleanAttrs[key];
     }
   }
 
@@ -165,7 +191,7 @@ export function extractModifiers(attrs = {}, blockName = "") {
 
 export function applyModifiers(html, mods, blockName = "") {
   const hasRootBox = /^\s*<[a-z0-9-]+[^>]*class="[^"]*\blrdl-box\b/i.test(html);
-  const onlyBox = mods.box && !mods.tone && !mods.size && !mods.elevate && !mods.motion && !mods.tooltip && !mods.compact && !mods.glass && !mods.split && !mods.live && !mods.badge && !mods.copy && !mods.share;
+  const onlyBox = mods.box && !mods.tone && !mods.size && !mods.elevate && !mods.motion && !mods.tooltip && !mods.compact && !mods.glass && !mods.split && !mods.live && !mods.badge && !mods.copy && !mods.share && !mods.resize && !mods.fx && !mods.textAnim && !mods.magnetic && !mods.tilt3d && !mods.ripple;
   if (hasRootBox && onlyBox) {
     if (/^\s*<[a-z0-9-]+[^>]*\bdata-box="[^"]*"/i.test(html)) {
       return html.replace(/(\bdata-box=")[^"]*(")/i, `$1${esc(mods.box)}$2`);
@@ -184,6 +210,12 @@ export function applyModifiers(html, mods, blockName = "") {
   if (mods.glass) attrParts.push("data-glass");
   if (mods.split) attrParts.push(`data-split="${esc(mods.split)}"`);
   if (mods.live) attrParts.push(`aria-live="${esc(mods.live)}"`, "data-live");
+  if (mods.resize) attrParts.push(`data-auto-resize="${esc(mods.resize)}"`);
+  if (mods.fx) attrParts.push(`data-fx="${esc(mods.fx)}"`);
+  if (mods.textAnim) attrParts.push(`data-text-anim="${esc(mods.textAnim)}"`);
+  if (mods.magnetic) attrParts.push("data-magnetic");
+  if (mods.tilt3d) attrParts.push("data-tilt-3d");
+  if (mods.ripple) attrParts.push("data-ripple");
 
   const chrome = [];
   if (mods.badge) {
