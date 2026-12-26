@@ -374,8 +374,126 @@
 .stepper button:focus-visible { outline: var(--line-3) solid var(--rust); outline-offset: 2px; }
 .stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.slider-field { display: grid; gap: 6px; }
-.slider-field input[type="range"] { width: 100%; accent-color: var(--rust); touch-action: pan-y; }
+.slider-field { display: grid; gap: 8px; }
+.slider-field output { font-variant-numeric: tabular-nums; font-weight: 700; }
+.slider-field input[type="range"],
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.slider-field input[type="range"]:focus-visible,
+input[type="range"].slider:focus-visible {
+  outline: var(--line-3) solid var(--rust);
+  outline-offset: 3px;
+  border-radius: var(--pill);
+}
+.slider-field input[type="range"]::-webkit-slider-runnable-track,
+input[type="range"].slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--pill);
+  border: var(--line) solid var(--ink);
+  background: linear-gradient(
+    to right,
+    var(--rust) 0%,
+    var(--rust) var(--sl-pct, 50%),
+    var(--tint) var(--sl-pct, 50%),
+    var(--tint) 100%
+  );
+}
+[dir="rtl"] .slider-field input[type="range"]::-webkit-slider-runnable-track,
+[dir="rtl"] input[type="range"].slider::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to left,
+    var(--rust) 0%,
+    var(--rust) var(--sl-pct, 50%),
+    var(--tint) var(--sl-pct, 50%),
+    var(--tint) 100%
+  );
+}
+.slider-field input[type="range"]::-webkit-slider-thumb,
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: var(--line-2, 2px) solid var(--ink);
+  background: var(--white);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease);
+}
+.slider-field input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"].slider:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+  background: var(--sun);
+}
+.slider-field input[type="range"]:active::-webkit-slider-thumb,
+input[type="range"].slider:active::-webkit-slider-thumb {
+  transform: scale(0.95);
+  background: var(--sun);
+}
+.slider-field input[type="range"]::-moz-range-track,
+input[type="range"].slider::-moz-range-track {
+  height: 8px;
+  border-radius: var(--pill);
+  border: var(--line) solid var(--ink);
+  background: var(--tint);
+}
+.slider-field input[type="range"]::-moz-range-progress,
+input[type="range"].slider::-moz-range-progress {
+  height: 8px;
+  border-radius: var(--pill);
+  background: var(--rust);
+}
+.slider-field input[type="range"]::-moz-range-thumb,
+input[type="range"].slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: var(--line-2, 2px) solid var(--ink);
+  background: var(--white);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease);
+}
+.slider-field input[type="range"]:hover::-moz-range-thumb,
+input[type="range"].slider:hover::-moz-range-thumb {
+  transform: scale(1.1);
+  background: var(--sun);
+}
+.slider-field input[type="range"]:active::-moz-range-thumb,
+input[type="range"].slider:active::-moz-range-thumb {
+  transform: scale(0.95);
+  background: var(--sun);
+}
+@media (prefers-reduced-motion: reduce) {
+  .slider-field input[type="range"]::-webkit-slider-thumb,
+  .slider-field input[type="range"]::-moz-range-thumb,
+  input[type="range"].slider::-webkit-slider-thumb,
+  input[type="range"].slider::-moz-range-thumb { transition: none !important; }
+}
+html[data-motion="off"] .slider-field input[type="range"]::-webkit-slider-thumb,
+html[data-motion="off"] .slider-field input[type="range"]::-moz-range-thumb,
+html[data-motion="off"] input[type="range"].slider::-webkit-slider-thumb,
+html[data-motion="off"] input[type="range"].slider::-moz-range-thumb { transition: none !important; }
+@media (forced-colors: active) {
+  .slider-field input[type="range"]::-webkit-slider-runnable-track,
+  input[type="range"].slider::-webkit-slider-runnable-track {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .slider-field input[type="range"]::-webkit-slider-thumb,
+  input[type="range"].slider::-webkit-slider-thumb {
+    background: Highlight;
+    border-color: CanvasText;
+  }
+}
 
 /* ── Tabs / Accordion / Table / Code ────────────────────────────────── */
 .v9-tabs-bar {

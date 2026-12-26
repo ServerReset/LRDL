@@ -1693,114 +1693,17 @@ function wireSliders(root) {
     const out = box?.querySelector("output");
     const min = Number(inp.min || 0);
     const max = Number(inp.max || 100);
-    const step = Number(inp.step || 1) || 1;
-    const dec = (String(step).split(".")[1] || "").length;
-    let cancelSpring = null;
-    let dragging = false;
-    let isSpringEvent = false;
-    let lastVal = Number(inp.value);
-    let lastTime = 0;
-    let vel = 0;
     const sync = () => {
       if (out) out.textContent = inp.value;
       const pct = max > min ? ((Number(inp.value) - min) / (max - min)) * 100 : 0;
-      inp.style.setProperty("--sl-pct", `${pct.toFixed(2)}%`);
+      inp.style.setProperty("--sl-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
     };
-    const quantize = (v) => {
-      const clamped = Math.max(min, Math.min(max, v));
-      const q = Math.round((clamped - min) / step) * step + min;
-      return dec > 0 ? Number(q.toFixed(dec)) : Math.round(q);
-    };
-    const cleanupDrag = () => {
-      dragging = false;
-      inp.classList.remove("is-springing");
-      inp.style.removeProperty("--sl-kick");
-      inp.style.removeProperty("--sl-vel");
-    };
-    const springTo = (from, to, initVel = 0) => {
-      if (cancelSpring) cancelSpring();
-      cancelSpring = spring({
-        from,
-        to,
-        velocity: initVel,
-        stiffness: 260,
-        damping: 20,
-        precision: Math.max(0.002, step * 0.25),
-        onUpdate: (v) => {
-          const q = quantize(v);
-          if (String(q) !== inp.value) {
-            inp.value = String(q);
-            sync();
-            isSpringEvent = true;
-            try { inp.dispatchEvent(new Event("input", { bubbles: true })); } finally { isSpringEvent = false; }
-          }
-        },
-        onComplete: () => {
-          inp.value = String(quantize(to));
-          sync();
-          inp.dispatchEvent(new Event("change", { bubbles: true }));
-          cancelSpring = null;
-        },
-      });
-    };
-    inp.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      vel = 0;
-      lastVal = Number(inp.value);
-      lastTime = performance.now();
-      if (cancelSpring) { cancelSpring(); cancelSpring = null; }
-      const rect = inp.getBoundingClientRect();
-      if (!rect.width) return;
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const target = min + ratio * (max - min);
-      const from = Number(inp.value);
-      inp.classList.add("is-springing");
-      if (Math.abs(target - from) > (max - min) * 0.06 && !reduced()) {
-        springTo(from, target, 0);
-      }
-      const onEnd = () => {
-        removeEventListener("pointerup", onEnd);
-        removeEventListener("pointercancel", onCancel);
-        if (!dragging) return;
-        const cur = Number(inp.value);
-        if (!reduced() && Math.abs(vel) > (max - min) * 0.15) {
-          inp.style.setProperty("--sl-kick", vel > 0 ? "1" : "-1");
-          springTo(cur, quantize(cur + vel * 0.06), vel);
-          clearTimeout(inp.__slTimer);
-          inp.__slTimer = setTimeout(cleanupDrag, 280);
-        } else {
-          cleanupDrag();
-        }
-        dragging = false;
-      };
-      const onCancel = () => {
-        removeEventListener("pointerup", onEnd);
-        removeEventListener("pointercancel", onCancel);
-        if (cancelSpring) { cancelSpring(); cancelSpring = null; }
-        clearTimeout(inp.__slTimer);
-        cleanupDrag();
-      };
-      addEventListener("pointerup", onEnd);
-      addEventListener("pointercancel", onCancel);
-    });
-    inp.addEventListener("input", () => {
-      if (dragging && !isSpringEvent && !reduced()) {
-        const now = performance.now();
-        const dt = Math.max(0.008, (now - lastTime) / 1000);
-        const cur = Number(inp.value);
-        const inst = (cur - lastVal) / dt;
-        vel = vel * 0.6 + inst * 0.4;
-        inp.style.setProperty("--sl-vel", String(Math.max(-1, Math.min(1, (cur - lastVal) / Math.max(0.001, (max - min) * 0.08)))));
-        lastVal = cur;
-        lastTime = now;
-      }
+    const onInput = () => {
       sync();
-    });
+    };
+    inp.addEventListener("input", onInput);
+    inp.addEventListener("change", onInput);
     sync();
-    addEventListener("pagehide", () => {
-      clearTimeout(inp.__slTimer);
-      if (cancelSpring) { cancelSpring(); cancelSpring = null; }
-    }, { once: true });
   });
   $$("[data-range]", root).forEach((box) => {
     if (box.__rg) return; box.__rg = true;
