@@ -436,6 +436,10 @@
 .code-box[data-kind="diff"] .add { color: var(--mint); display: block; }
 .code-box[data-kind="diff"] .del { color: var(--rust); display: block; }
 
+dl { margin: 0; }
+dt { font-weight: 800; color: var(--ink); }
+dd { margin: 0; color: var(--ink-soft); }
+
 /* ── Unified Media Component ────────────────────────────────────────── */
 .um { display: grid; gap: var(--gap-tight); min-width: 0; }
 .um-stage {
