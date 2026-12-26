@@ -53,6 +53,8 @@
 .vdemo-flag:active,
 .vdemo-copy:active { transform: scale(var(--press)); }
 .vdemo-code {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--code-ink) 35%, transparent) transparent;
   margin-inline-start: auto;
   padding: 4px 10px;
   border-radius: var(--r1);
@@ -413,7 +415,7 @@
 .fold[open] summary::after { transform: rotate(45deg); }
 .fold-body { padding: 0 var(--s4) var(--s4); color: var(--ink-soft); }
 
-.table-wrap { width: 100%; overflow-x: auto; padding: 0; }
+.table-wrap { width: 100%; overflow-x: auto; padding: 0; scrollbar-width: thin; scrollbar-color: var(--hairline-strong) transparent; }
 .v9-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .v9-table th,
 .v9-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--hairline); }
@@ -426,6 +428,8 @@
 .tool-card .v9-table th { font-size: 10.5px; letter-spacing: 0.04em; }
 
 .code-box {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--code-ink) 35%, transparent) transparent;
   margin: 0;
   padding: var(--s4);
   background: var(--code-bg);
