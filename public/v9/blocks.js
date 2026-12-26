@@ -80,6 +80,24 @@ const aliases = {
   img: ["media", { version: "image" }],
   slideshow: "media",
   "side-by-side": ["media", { version: "compare" }],
+  // playful & derivative text
+  poster: ["text", { type: "poster" }],
+  gradient: ["text", { type: "gradient" }],
+  highlight: ["text", { type: "highlight" }],
+  wobbly: ["text", { type: "wobbly" }],
+  marquee: ["text", { type: "marquee" }],
+  // derivative boxes
+  sticker: ["box", { kind: "sticker" }],
+  ticket: ["box", { kind: "ticket" }],
+  callout: ["box", { kind: "callout" }],
+  ribbon: ["box", { kind: "ribbon" }],
+  polaroid: ["box", { kind: "polaroid" }],
+  stamp: ["box", { kind: "stamp" }],
+  // playful sliders & buttons
+  "wiggly-slider": ["field", { kind: "wiggly-slider" }],
+  "emoji-slider": ["field", { kind: "emoji-slider" }],
+  "color-slider": ["field", { kind: "color-slider" }],
+  confetti: ["btn", { kind: "confetti" }],
 };
 
 for (const [from, spec] of Object.entries(aliases)) {

@@ -52,6 +52,29 @@ export const corePack = {
     if (t === "span") return `<span${o.cls ? ` class="${esc(o.cls)}"` : ""}${idAttr}>${content}</span>`;
     if (t === "kbd") return `<kbd class="kbd">${content}</kbd>`;
     if (t === "h2" || t === "h3" || t === "h4") return `<${t} class="${t}"${idAttr}>${content}</${t}>`;
+    if (t === "poster") {
+      const text = esc(o.text || body || "WOW!");
+      const tone = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
+      return `<div class="poster-text"${idAttr}${tone} role="presentation" aria-label="${text}"><span>${text}</span></div>`;
+    }
+    if (t === "gradient") {
+      return `<p class="grad-text"${idAttr}>${content}</p>`;
+    }
+    if (t === "highlight") {
+      const tone = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
+      return `<mark class="hl-text"${idAttr}${tone}>${content}</mark>`;
+    }
+    if (t === "wobbly") {
+      const raw = String(o.text || body || "Boing!");
+      let ci = 0; const letters = raw.split(" ").map((w) => `<span class="wobble-word" style="display:inline-block;white-space:nowrap">${[...w].map((ch) => `<span style="--i:${ci++}">${esc(ch)}</span>`).join("")}</span>`).join(" ");
+      return `<p class="wobbly-text"${idAttr} aria-label="${esc(raw)}">${letters}</p>`;
+    }
+    if (t === "marquee") {
+      const items = list(o.items || o.text || "Paper|Ink|Springs|Haptics|Tokens|Shadows|Glass|Color");
+      const row = items.map((it) => `<span>${esc(it)}</span><i aria-hidden="true">✦</i>`).join("");
+      const tone = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
+      return `<div class="marquee"${idAttr}${tone} role="region" aria-label="Ticker"><div class="marquee-track">${row}${row}</div></div>`;
+    }
     if (t === "prose") return `<div class="prose"${idAttr}>${content}</div>`;
     return `<p${idAttr}>${content}</p>`;
   },
@@ -60,6 +83,26 @@ export const corePack = {
   box: (o, body) => {
     const kind = String(o.kind || "box").toLowerCase();
     const toneAttr = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
+    const fillAttr = o.fill ? ` data-fill="${esc(o.fill)}"` : "";
+    if (kind === "sticker") {
+      const tilt = esc(o.tilt || "-2deg");
+      return `<div class="lrdl-box box-sticker" data-box="${boxMode(o, "lg")}" data-box-lift${toneAttr}${fillAttr} style="--tilt:${tilt}">${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
+    }
+    if (kind === "ticket") {
+      return `<div class="lrdl-box box-ticket" data-box="${boxMode(o, "sm")}" data-box-lift${toneAttr}${fillAttr}><div class="ticket-main">${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div><div class="ticket-stub"><b>${esc(o.stub || o.code || "NO.09")}</b></div></div>`;
+    }
+    if (kind === "callout") {
+      return `<div class="lrdl-box box-callout" data-box="${boxMode(o, "xs")}"${toneAttr}${fillAttr}>${o.title ? `<b>${esc(o.title)}</b>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
+    }
+    if (kind === "ribbon") {
+      return `<div class="lrdl-box box-ribbon" data-box="${boxMode(o, "md")}" data-box-lift${toneAttr}${fillAttr}>${o.label ? `<span class="ribbon-tag">${esc(o.label)}</span>` : ""}${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
+    }
+    if (kind === "polaroid") {
+      return `<figure class="lrdl-box box-polaroid" data-box="${boxMode(o, "md")}" data-box-lift${toneAttr}${fillAttr}><div class="polaroid-art">${body || `<span>${esc(o.art || "✦")}</span>`}</div><figcaption>${esc(o.title || o.text || "Snapshot")}</figcaption></figure>`;
+    }
+    if (kind === "stamp") {
+      return `<div class="lrdl-box box-stamp" data-box="flat"${toneAttr}${fillAttr}><span>${esc(o.text || o.title || "APPROVED")}</span></div>`;
+    }
     if (kind === "notice") {
       return `<div class="lrdl-box notice" data-box="${boxMode(o, "xs")}"${toneAttr} role="${o.tone === "rust" ? "alert" : "note"}">${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${body || esc(o.text || "")}</p></div>`;
     }
@@ -74,7 +117,7 @@ export const corePack = {
     }
     const defBox = kind === "card" ? "sm" : "md";
     const lift = has(o, "lift") || kind === "panel" || kind === "card" ? " data-box-lift" : "";
-    return `<div class="lrdl-box" data-box="${boxMode(o, defBox)}"${lift}${toneAttr}>${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
+    return `<div class="lrdl-box" data-box="${boxMode(o, defBox)}"${lift}${toneAttr}${fillAttr}>${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
   },
 
   /* 5. btn — interactive actions & skip link (kind=default|primary|ghost|accent|skip) */
@@ -83,7 +126,8 @@ export const corePack = {
     if (String(o.kind || "").toLowerCase() === "skip") {
       return `<a class="skip" href="${esc(safeHref(o.href, "#main"))}">${body || esc(o.text || "Skip to content")}</a>`;
     }
-    const attrs = `class="btn"${o.kind ? ` data-kind="${esc(o.kind)}"` : ""}${o.size ? ` data-size="${esc(o.size)}"` : ""}`;
+    const isConfetti = has(o, "confetti") || String(o.kind || "").toLowerCase() === "confetti";
+    const attrs = `class="btn"${o.kind ? ` data-kind="${esc(o.kind)}"` : ""}${o.size ? ` data-size="${esc(o.size)}"` : ""}${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${isConfetti ? " data-confetti" : ""}`;
     if (o.href) return `<a ${attrs} href="${esc(safeHref(o.href))}">${label}</a>`;
     return `<button type="button" ${attrs}>${label}</button>`;
   },
@@ -96,7 +140,9 @@ export const corePack = {
     const max = num(o.max, 100, 1);
     const val = num(o.value, 0, 0, max);
     const p = (val / max).toFixed(3);
-    return `<div class="meter"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div class="meter-head"><span>${esc(o.label || "Progress")}</span><span>${esc(o.text || `${Math.round((val / max) * 100)}%`)}</span></div><div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${val}"><i class="meter-fill" style="--p:${p}"></i></div></div>`;
+    const ver = String(o.version || o.variant || "").toLowerCase();
+    const verAttr = ver ? ` data-version="${esc(ver)}"` : "";
+    return `<div class="meter"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${verAttr}><div class="meter-head"><span>${esc(o.label || "Progress")}</span><span>${esc(o.text || `${Math.round((val / max) * 100)}%`)}</span></div><div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${val}"><i class="meter-fill" style="--p:${p}"></i></div></div>`;
   },
 
   /* 8. field — all form & value controls (kind=input|switch|segmented|slider|stepper) */
@@ -110,10 +156,20 @@ export const corePack = {
       const items = list(o.items || "One|Two|Three");
       return `<div class="segmented" role="radiogroup" aria-label="${esc(o.label || "Options")}">${items.map((it, i) => `<label><input type="radio" name="${name}" value="${esc(it)}"${i === 0 ? " checked" : ""}><span>${esc(it)}</span></label>`).join("")}</div>`;
     }
-    if (kind === "slider") {
+    if (kind === "slider" || kind === "wiggly-slider" || kind === "emoji-slider" || kind === "color-slider") {
       const id = uid("sl");
       const min = num(o.min, 0), max = num(o.max, 100), val = num(o.value, 50, min, max);
-      return `<div class="slider-field"><div class="meter-head"><label for="${id}">${esc(o.label || "Value")}</label><output>${val}</output></div><input id="${id}" class="slider" type="range" min="${min}" max="${max}" step="${num(o.step, 1, 0.01)}" value="${val}"></div>`;
+      const step = num(o.step, 1, 0.01);
+      if (kind === "wiggly-slider") {
+        return `<div class="slider-field slider-wiggly" data-wiggly-slider><div class="meter-head"><label for="${id}">${esc(o.label || "Wiggle factor")}</label><output>${val}</output></div><div class="wiggly-wrap"><svg class="wiggly-svg" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true"><path class="wiggly-bg" d=""/><path class="wiggly-fg" d=""/></svg><input id="${id}" class="slider wiggly-input" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div></div>`;
+      }
+      if (kind === "emoji-slider") {
+        return `<div class="slider-field slider-emoji" data-emoji-slider><div class="meter-head"><label for="${id}">${esc(o.label || "Vibe check")}</label><output class="emoji-out">😄 ${val}</output></div><input id="${id}" class="slider" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+      }
+      if (kind === "color-slider") {
+        return `<div class="slider-field slider-color" data-color-slider><div class="meter-head"><label for="${id}">${esc(o.label || "Hue shift")}</label><output class="color-out"><i class="hue-dot" aria-hidden="true"></i><span>${val}°</span></output></div><input id="${id}" class="slider" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+      }
+      return `<div class="slider-field"><div class="meter-head"><label for="${id}">${esc(o.label || "Value")}</label><output>${val}</output></div><input id="${id}" class="slider" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
     }
     if (kind === "stepper") {
       const min = num(o.min, 0), max = num(o.max, 20), val = num(o.value, 3, min, max);
@@ -154,7 +210,8 @@ export const corePack = {
     const defBox = "sm";
     const lift = " data-box-lift";
     const toneAttr = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
-    return `<div class="lrdl-box shelf-card" data-box="${boxMode(o, defBox)}"${lift}${toneAttr}>${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
+    const fillAttr = o.fill ? ` data-fill="${esc(o.fill)}"` : "";
+    return `<div class="lrdl-box shelf-card" data-box="${boxMode(o, defBox)}"${lift}${toneAttr}${fillAttr}>${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
   },
   accordion: (o) => {
     const items = list(o.items).map(x=>{const i=x.indexOf("|"); const q=i>=0?x.slice(0,i):x; const a=i>=0?x.slice(i+1):""; return `<details class="lrdl-box fold" data-box="xs"><summary>${esc(q.trim())}</summary><div class="fold-body">${esc(a.trim())}</div></details>`;}).join("");
@@ -206,6 +263,113 @@ export const corePack = {
 };
 
 DS.addWirer((root) => {
+  // Wiggly SVG wave slider
+  root.querySelectorAll("[data-wiggly-slider]").forEach((wrap) => {
+    if (wrap.__ws) return; wrap.__ws = true;
+    const inp = wrap.querySelector("input[type=range]");
+    const out = wrap.querySelector("output");
+    const bg = wrap.querySelector(".wiggly-bg");
+    const fg = wrap.querySelector(".wiggly-fg");
+    if (!inp || !bg || !fg) return;
+    let phase = 0, raf = 0, active = false;
+    const min = Number(inp.min || 0), max = Number(inp.max || 100);
+    const draw = () => {
+      const val = Number(inp.value);
+      const t = max > min ? (val - min) / (max - min) : 0;
+      const amp = 2 + t * 9.5;
+      const freq = 0.045 + t * 0.065;
+      const splitX = t * 320;
+      const build = (xMax) => {
+        let d = "";
+        const n = Math.max(2, Math.round(xMax / 4));
+        for (let i = 0; i <= n; i++) {
+          const x = (i / n) * xMax;
+          const y = 16 + Math.sin(x * freq + phase) * amp;
+          d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+        }
+        return d;
+      };
+      bg.setAttribute("d", build(320));
+      fg.setAttribute("d", splitX > 2 ? build(splitX) : "M0,16L0,16");
+      if (out) out.textContent = String(val);
+      if (active && !DS.reduced()) { phase += 0.18 + t * 0.18; raf = requestAnimationFrame(draw); }
+      else { raf = 0; }
+    };
+    const start = () => { active = true; if (!raf) draw(); };
+    const stop = () => { active = false; };
+    inp.addEventListener("pointerdown", start);
+    inp.addEventListener("pointerup", stop);
+    inp.addEventListener("pointercancel", stop);
+    inp.addEventListener("blur", stop);
+    inp.addEventListener("input", () => { draw(); if (Number(inp.value) % 25 === 0) DS.haptic?.("tick", inp); });
+    draw();
+  });
+
+  // Emoji mood slider
+  const MOODS = ["😴", "🥱", "🙂", "😄", "🤩", "🔥", "🚀"];
+  root.querySelectorAll("[data-emoji-slider]").forEach((wrap) => {
+    if (wrap.__es) return; wrap.__es = true;
+    const inp = wrap.querySelector("input[type=range]");
+    const out = wrap.querySelector(".emoji-out");
+    if (!inp || !out) return;
+    const min = Number(inp.min || 0), max = Number(inp.max || 100);
+    let last = -1;
+    const sync = () => {
+      const v = Number(inp.value);
+      const t = max > min ? (v - min) / (max - min) : 0;
+      const idx = Math.min(MOODS.length - 1, Math.floor(t * MOODS.length));
+      out.textContent = MOODS[idx] + " " + v;
+      if (last !== -1 && idx !== last) DS.haptic?.("tick", inp);
+      last = idx;
+    };
+    inp.addEventListener("input", sync);
+    sync();
+  });
+
+  // Color spectrum slider
+  root.querySelectorAll("[data-color-slider]").forEach((wrap) => {
+    if (wrap.__cs) return; wrap.__cs = true;
+    const inp = wrap.querySelector("input[type=range]");
+    const dot = wrap.querySelector(".hue-dot");
+    const txt = wrap.querySelector(".color-out span");
+    if (!inp) return;
+    const sync = () => {
+      const h = Number(inp.value);
+      const col = `hsl(${h} 82% 56%)`;
+      wrap.style.setProperty("--hue-col", col);
+      if (dot) dot.style.background = col;
+      if (txt) txt.textContent = h + "°";
+    };
+    inp.addEventListener("input", sync);
+    sync();
+  });
+
+  // Confetti burst button
+  root.querySelectorAll("[data-confetti]").forEach((btn) => {
+    if (btn.__cf) return; btn.__cf = true;
+    btn.addEventListener("click", () => {
+      DS.haptic?.("success", btn);
+      if (DS.reduced()) return;
+      const r = btn.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const colors = ["var(--rust)", "var(--sun)", "var(--sky)", "var(--mint)", "var(--ink)"];
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement("span");
+        dot.className = "v9-confetti";
+        const ang = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
+        const dist = 48 + Math.random() * 68;
+        dot.style.left = cx + "px";
+        dot.style.top = cy + "px";
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+        dot.style.setProperty("--dy", (Math.sin(ang) * dist - 28).toFixed(1) + "px");
+        dot.style.setProperty("--rot", (Math.random() * 540 - 270).toFixed(0) + "deg");
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 760);
+      }
+    });
+  });
+
   root.querySelectorAll("[data-v9-tabs]").forEach((el) => {
     wireTabs(el, {
       onChange: (_, tab, panel) => {
