@@ -147,8 +147,8 @@
   --row-font: 14.5px;
 
   /* page */
-  --wrap: min(1440px, 100% - 48px);
-  --wrap-wide: min(1600px, 100% - 56px);
+  --wrap: min(1180px, calc(100% - 72px));
+  --wrap-wide: min(1360px, calc(100% - 88px));
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
