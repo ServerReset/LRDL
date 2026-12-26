@@ -169,3 +169,10 @@ html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
     break-inside: avoid;
   }
 }
+
+/* tone colors for boxes */
+.lrdl-box[data-tone="sun"] { background: var(--tint-sun); }
+.lrdl-box[data-tone="mint"] { background: var(--tint-mint); }
+.lrdl-box[data-tone="sky"] { background: var(--tint-sky); }
+.lrdl-box[data-tone="rust"] { background: var(--tint-rust); }
+.lrdl-box[data-tone="paper"] { background: var(--paper); }

@@ -74,7 +74,8 @@ export const corePack = {
     }
     const defBox = kind === "card" ? "sm" : "md";
     const lift = has(o, "lift") || kind === "panel" || kind === "card" ? " data-box-lift" : "";
-    return `<div class="lrdl-box" data-box="${boxMode(o, defBox)}"${lift}>${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
+    const toneAttr = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
+    return `<div class="lrdl-box" data-box="${boxMode(o, defBox)}"${lift}${toneAttr}>${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}</div>`;
   },
 
   /* 5. btn — interactive actions & skip link (kind=default|primary|ghost|accent|skip) */
