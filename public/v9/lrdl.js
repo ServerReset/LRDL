@@ -1,9 +1,10 @@
-/* LRDL v9 "Paperback" - one script import (scaffolding + backend engines + floating bar).
+/* LRDL v9 "Paperback" - one script import (scaffolding + backend engines + thin wrappers + floating bar).
    <script type="module" src="/lrdl/v9/lrdl.js"></script> */
 import { DS } from "./runtime.js";
 import { assemble } from "./blocks.js";
 import "./engine.js";
 import "./backend.js";
+import "./components.js";
 import "./bar.js";
 
 DS.ready(() => {

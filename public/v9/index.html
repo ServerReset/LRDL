@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LRDL v9 Paperback — Scaffolding</title>
-<meta name="description" content="LRDL v9 clean scaffolding: tokens, typography, side-restricted layout, universal box & shadow surface, motion & haptic runtime, and the floating bar.">
+<title>LRDL v9 Paperback — Thin Wrappers, Deep Backend</title>
+<meta name="description" content="LRDL v9: thin declarative component wrappers powered by shared resize, text animation, FX, state, control, guard, and theme backend engines.">
 <link rel="stylesheet" href="./lrdl.css">
 <script type="module" src="./lrdl.js"></script>
 </head>
@@ -13,55 +13,90 @@
 <lrdl-bar brand="Paperback" mark="P" label="Site"></lrdl-bar>
 <main id="main">
   <div class="wrap">
-    <header class="hero">
-      <p class="eyebrow">LRDL v9 · Blank Slate</p>
-      <h1 class="h1">Scaffolding ready.</h1>
-      <p class="lead">All controls and components have been removed. Tokens, side restrictions, universal box &amp; shadow surfaces, motion &amp; haptic engines, and the floating bar remain intact.</p>
-    </header>
+    <script type="text/ldl">
+hero kicker="LRDL v9 · Thin Wrappers" title="Thin wrappers. Deep backend." em="Deep backend." lead="Every component is a few lines of declarative markup delegating resize FLIP, text animation, FX, haptics, math, ARIA, and edge cases to engine.js and backend.js."
+  cluster
+    btn text="Explore Boxes" href="#boxes" kind="primary" size="lg"
+    btn text="Animated Sliders" href="#sliders" kind="chunky" tone="sun" size="lg"
+    btn text="Pop Confetti!" kind="confetti" size="lg"
+  typewriter items="One backend engine powers everything.|Resize transitions & text morphs built in.|Zero horizontal scroll on any wrapper.|Switch palettes in Settings to recolor live." tone="sun"
+
+section id="boxes" nav="Boxes" title="Color-filled boxes & surfaces" lead="Every surface reads from .lrdl-box and live palette tokens — tinted, solid, duotone, and striped."
+  grid cols="3"
+    card title="Flat / Hairline" box="flat" text="Crisp ink border, zero offset shadow."
+    card title="Sun Wash" box="sm" tone="sun" text="Tinted warm surface."
+    card title="Mint Solid" box="md" tone="mint" fill="solid" text="Saturated palette fill."
+    card title="Rust Solid" box="md" tone="rust" fill="solid" text="High-contrast accent fill."
+    card title="Duotone Sunset" box="md" tone="rust" fill="duotone" text="Diagonal two-tone wash."
+    card title="Striped Mint" box="md" tone="mint" fill="striped" text="Token-driven stripe pattern."
+
+section id="sliders" nav="Sliders" title="All sliders, powered by DS.control" lead="Native 1:1 dragging with smooth --sl-vis spring fill, velocity tilt, and throttled milestone haptics."
+  grid cols="2"
+    panel title="Core & Elastic"
+      stack
+        slider label="Standard slider" min="0" max="100" value="62"
+        slider label="Mint slider" min="0" max="100" value="44" tone="mint"
+        elastic-slider label="Floating bubble" min="0" max="100" value="74" tone="sky"
+    panel title="Playful Derivatives"
+      stack
+        wiggly-slider label="Wiggly sine wave" min="0" max="100" value="66"
+        emoji-slider label="Mood check" min="0" max="100" value="78"
+        color-slider label="Hue spectrum" min="0" max="360" value="24"
+        stepped-slider label="Detent notches" min="0" max="10" step="1" value="6"
+
+section id="fun" nav="Fun Lab" title="Expressive type & playful wrappers" lead="Poster text, marquee, wobbly waves, 3D flips, checklists, reactions, and triggers — all tiny wrappers over DS.fx, DS.text, and DS.interact."
+  poster text="SO COLORFUL!" style="stack"
+  marquee items="Thin Wrappers|DS.resize|DS.text|DS.control|DS.store|DS.guard|Zero Scroll" tone="sun"
+  grid cols="2"
+    wobbly text="Hover me to wave!"
+    gradient text="Multi-token gradient headline."
+  cluster
+    confetti text="Confetti!"
+    sparkle text="Sparkle!"
+    jello text="Jello!"
+    magnetic text="Magnetic!"
+    btn text="Chunky Mint" kind="chunky" tone="mint"
+    btn text="Chunky Sky" kind="chunky" tone="sky"
+  grid cols="3"
+    sticker badge="NEW" title="Tilted Sticker" tone="sun" fill="solid" text="Tiny wrapper over .lrdl-box."
+    ticket title="Paperback Pass" tone="mint" stub="LRDL-10" sub="VIP" text="Dashed perforation stub."
+    flip-card title="3D Flip Card" tone="sky" front="Click to flip in 3D." back-title="Flipped!" back="Powered by DS.interact.press."
+  grid cols="2"
+    checklist title="Check all for confetti" items="Engine & backend wired|done;Thin wrappers rebuilt|done;Click me to celebrate!"
+    stack
+      reactions title="Tap to react" items="🔥|14;🎉|10;💖|8;⚡|5"
+      rating label="Rate the stack" max="5" value="4"
+      cluster
+        stamp text="THIN!" tone="mint"
+        stamp text="SOLID" tone="sky"
+
+section id="controls" nav="Controls" title="Forms, tabs, tables & code" lead="Powered by DS.control.group, DS.control.stepper, DS.resize.smoothDetails, and responsive wrapping."
+  grid cols="2"
+    panel title="Inputs & Toggles"
+      stack
+        field label="Page title" placeholder="Type something…"
+        switch label="Enable tactile haptics" checked
+        segmented label="Motion" items="Full|Gentle|Off"
+        stepper label="Count" min="0" max="12" value="4"
+    panel title="Structured"
+      stack
+        tabs items="Overview|Tiny declarative wrappers.;Backend|State, FLIP, haptics & ARIA in engine.js + backend.js."
+        fold title="Why thin wrappers?" text="Every edge case — float safety, RTL, focus restore, reduced motion, auto-GC, and smooth resizing — lives in one place."
+        keys items="⌘+K|Quick jump;← / →|Move focus"
+  grid cols="2"
+    table head="Layer|Role|Status" rows="engine.js|Resize, text anim, FX, interact|Live;backend.js|Store, control, guard, theme|Live;components.js|Thin declarative wrappers|Live"
+    terminal label="Sync" text="git pull --rebase origin main;node tests/v9bar.js;# 38/38 PASS"
+  h3 id="c-motion" text="Motion & haptics"
+  p text="One engine drives every component."
+  h3 id="c-filtering" text="Filtering"
+  p text="Type a word in the contents bar to narrow headings and highlight matches live."
+  h4 id="c-nested" text="Deeper levels"
+  p text="Level four headings stay indented cleanly under their parent section."
+
+section id="architecture" nav="Architecture" title="Three-layer stack" lead="One backend for state, motion, resizing, and edge cases; thin declarative wrappers on top."
+  timeline items="engine.js|DS.resize, DS.text, DS.fx, DS.interact & auto-GC;backend.js|DS.store, DS.control, DS.guard, DS.theme & mount;components.js|Tiny declarative wrappers (318 lines total)"
+    </script>
   </div>
-
-  <section id="motion" class="section" data-nav="Motion">
-    <div class="wrap prose">
-      <h2 class="h2">Motion &amp; Haptics</h2>
-      <p>The runtime preserves GPU-composited spring physics, reduced-motion guards, and the unified haptic engine for whatever controls you build next.</p>
-      <h3 class="h3" id="m-springs">Springs</h3>
-      <p>Full, Gentle, and Off motion modes flow straight from Settings in the floating bar.</p>
-      <h3 class="h3" id="m-haptics">Haptics</h3>
-      <p>Shared tactile feedback patterns remain available on <code>DS.haptic</code>.</p>
-    </div>
-  </section>
-
-  <section id="layout" class="section" data-nav="Layout">
-    <div class="wrap prose">
-      <h2 class="h2">Side Restrictions &amp; Spacing</h2>
-      <p>Responsive horizontal gutters on <code>&lt;main&gt;</code>, container-aware wraps, and universal shadow-aware spacing remain active across mobile and desktop viewports.</p>
-      <h3 class="h3" id="l-gutters">Gutters</h3>
-      <p>Safe-area-aware side padding prevents content from running edge-to-edge on any screen width.</p>
-      <h4 id="l-nested">Nested depth</h4>
-      <p>Section outlines and nested headings continue to populate the floating bar contents list automatically.</p>
-    </div>
-  </section>
-
-  <section id="surfaces" class="section" data-nav="Surfaces">
-    <div class="wrap prose">
-      <h2 class="h2">Tokens &amp; Surfaces</h2>
-      <p>All ten palettes (with dark pairs) and the standard <code>.lrdl-box</code> / <code>[data-box]</code> elevation system remain wired in <code>tokens.css</code> and <code>surface.css</code>.</p>
-    </div>
-  </section>
-
-  <section id="contents" class="section" data-nav="Contents">
-    <div class="wrap prose">
-      <h2 class="h2">Floating Bar &amp; Contents</h2>
-      <p>The floating bar morphs cleanly on narrow screens, docks on wide screens, filters sections live, and shows reading progress.</p>
-    </div>
-  </section>
-
-  <section id="settings" class="section" data-nav="Settings">
-    <div class="wrap prose">
-      <h2 class="h2">Settings &amp; Accessibility</h2>
-      <p>Theme, palette, paper grain, text size, line spacing, measure, typeface, contrast, invert, links, focus ring, motion, and haptics all remain live in the bar.</p>
-    </div>
-  </section>
 </main>
 </body>
 </html>
