@@ -130,6 +130,22 @@
   overflow-wrap: break-word;
 }
 
+
+/* Graceful per-component error boundary fallback */
+.lrdl-error-boundary {
+  display: grid;
+  gap: 4px;
+  border-style: dashed;
+  border-color: var(--rust);
+  background: var(--tint-rust);
+  color: var(--rust-ink);
+  font: 700 13px/1.4 var(--mono);
+}
+[aria-invalid="true"] {
+  border-color: var(--rust) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rust) 25%, transparent);
+}
+
 /* Reduced motion, data-motion="off", forced-colors & print parity */
 @media (prefers-reduced-motion: reduce) {
   .lrdl-fx-ripple, .lrdl-is-jello, .lrdl-fx-confetti, .lrdl-fx-sparkle,

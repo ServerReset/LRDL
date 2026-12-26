@@ -43,8 +43,11 @@ const renderDemoSpec = (name, attrs, body, kids) => {
   const fn = Object.hasOwn(blocks, name) ? blocks[name] : null;
   if (typeof fn !== "function") return `<div class="unknown" data-block="${esc(name)}">${body}</div>`;
   const { cleanAttrs, mods, hasMods } = extractModifiers(attrs, name);
-  const html = fn(cleanAttrs, body, kids);
-  return hasMods ? applyModifiers(html, mods, name) : html;
+  const run = () => {
+    const html = fn(cleanAttrs, body, kids);
+    return hasMods ? applyModifiers(html, mods, name) : html;
+  };
+  return DS.errors?.boundary ? DS.errors.boundary(`block:${name}`, run) : run();
 };
 
 const buildDemoBar = (name, attrs, flagsRaw) => {
