@@ -19,6 +19,11 @@ const isReduced = () => Boolean(DS.reduced?.());
 const isTouch = () => {
   try { return matchMedia("(pointer: coarse)").matches; } catch { return false; }
 };
+const isRTL = (el) => {
+  try { return getComputedStyle(el || document.documentElement).direction === "rtl"; } catch { return false; }
+};
+const MAX_PARTICLES = 64;
+let _activeParticles = 0;
 
 /* ── Cleanup registry ───────────────────────────────────────────────── */
 const _cleanups = new WeakMap();
@@ -719,6 +724,7 @@ const textEngine = {
     };
     const unsub = resizeEngine.observe(el.parentElement || el, recalc);
     recalc();
+    document.fonts?.ready?.then(() => { if (el.isConnected) recalc(); }).catch(() => {});
     return unsub;
   },
 };
@@ -733,9 +739,12 @@ const fxEngine = {
     const r = originEl.getBoundingClientRect();
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
-    const count = opts.count ?? 24;
+    const budget = Math.max(0, MAX_PARTICLES - _activeParticles);
+    const count = Math.min(opts.count ?? 24, budget);
+    if (!count) return;
     const colors = opts.colors || ["var(--rust)", "var(--sun)", "var(--sky)", "var(--mint)", "var(--ink)"];
     for (let i = 0; i < count; i++) {
+      _activeParticles++;
       const p = document.createElement("span");
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
       const dist = (opts.minDist ?? 54) + Math.random() * (opts.spread ?? 84);
@@ -748,7 +757,7 @@ const fxEngine = {
       p.style.setProperty("--dy", `${(Math.sin(ang) * dist - 38).toFixed(1)}px`);
       p.style.setProperty("--rot", `${(Math.random() * 640 - 320).toFixed(0)}deg`);
       document.body.appendChild(p);
-      setTimeout(() => p.remove(), 820);
+      setTimeout(() => { p.remove(); _activeParticles = Math.max(0, _activeParticles - 1); }, 820);
     }
   },
 
@@ -758,9 +767,12 @@ const fxEngine = {
     const r = originEl.getBoundingClientRect();
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
-    const count = opts.count ?? 12;
+    const budget = Math.max(0, MAX_PARTICLES - _activeParticles);
+    const count = Math.min(opts.count ?? 12, budget);
+    if (!count) return;
     const colors = opts.colors || ["var(--rust)", "var(--sun)", "var(--sky)", "var(--mint)"];
     for (let i = 0; i < count; i++) {
+      _activeParticles++;
       const p = document.createElement("span");
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
       const dist = 34 + Math.random() * 44;
@@ -773,7 +785,7 @@ const fxEngine = {
       p.style.setProperty("--dy", `${(Math.sin(ang) * dist - 10).toFixed(1)}px`);
       p.style.setProperty("--rot", `${(Math.random() * 360 - 180).toFixed(0)}deg`);
       document.body.appendChild(p);
-      setTimeout(() => p.remove(), 740);
+      setTimeout(() => { p.remove(); _activeParticles = Math.max(0, _activeParticles - 1); }, 740);
     }
   },
 
@@ -994,9 +1006,10 @@ const interactEngine = {
     if (!container || container.__lrdlRoving) return () => {};
     container.__lrdlRoving = true;
     const { orientation = "horizontal", loop = true, onFocus } = opts;
-    const prevKey = orientation === "vertical" ? "ArrowUp" : "ArrowLeft";
-    const nextKey = orientation === "vertical" ? "ArrowDown" : "ArrowRight";
     const onKey = (e) => {
+      const rtl = orientation === "horizontal" && isRTL(container);
+      const prevKey = orientation === "vertical" ? "ArrowUp" : (rtl ? "ArrowRight" : "ArrowLeft");
+      const nextKey = orientation === "vertical" ? "ArrowDown" : (rtl ? "ArrowLeft" : "ArrowRight");
       if (![prevKey, nextKey, "Home", "End"].includes(e.key)) return;
       const items = [...container.querySelectorAll(itemSel)].filter((n) => !n.disabled && !n.hidden);
       const cur = e.target.closest(itemSel);
@@ -1202,5 +1215,26 @@ Object.assign(DS, {
   interact: interactEngine,
   component: componentEngine,
 });
+
+/* Automatic DOM-removal garbage collection for component cleanups */
+if (typeof MutationObserver === "function" && typeof document !== "undefined") {
+  const _gcNodes = (node) => {
+    if (!node || node.nodeType !== 1) return;
+    if (_cleanups.has(node)) disposeElement(node);
+    if (node.children?.length) {
+      for (const ch of node.children) _gcNodes(ch);
+    }
+  };
+  const _gcObserver = new MutationObserver((records) => {
+    for (const r of records) {
+      for (const n of r.removedNodes) {
+        if (n.nodeType === 1 && !n.isConnected) _gcNodes(n);
+      }
+    }
+  });
+  DS.ready(() => {
+    if (document.body) _gcObserver.observe(document.body, { childList: true, subtree: true });
+  });
+}
 
 export { resizeEngine as resize, textEngine as text, fxEngine as fx, interactEngine as interact, componentEngine as component };

@@ -90,15 +90,55 @@
   to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot)); }
 }
 
+
+/* Universal sliding active indicator (shared by tabs, segmented controls, strips) */
+.lrdl-indicator-host {
+  position: relative;
+}
+.lrdl-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--pill);
+  background: var(--ink);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 0.28s var(--ease-out-expo), width 0.26s var(--ease-out-expo), height 0.26s var(--ease-out-expo), opacity 0.16s var(--ease);
+}
+
+/* Graceful token-styled broken-media fallback */
+.lrdl-media-fallback {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 120px;
+  padding: var(--s4);
+  border: var(--line) dashed var(--hairline-strong);
+  border-radius: var(--r3);
+  background: var(--tint);
+  color: var(--muted);
+  font: 700 13px/1.3 var(--sans);
+  text-align: center;
+}
+
+/* Zero horizontal scroll guard */
+[data-no-hscroll] {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+
 /* Reduced motion, data-motion="off", forced-colors & print parity */
 @media (prefers-reduced-motion: reduce) {
   .lrdl-fx-ripple, .lrdl-is-jello, .lrdl-fx-confetti, .lrdl-fx-sparkle,
-  [data-magnetic], [data-tilt-3d] {
+  [data-magnetic], [data-tilt-3d], .lrdl-indicator {
     animation: none !important;
     transition: none !important;
   }
 }
-html[data-motion="off"] :is(.lrdl-fx-ripple, .lrdl-is-jello, .lrdl-fx-confetti, .lrdl-fx-sparkle, [data-magnetic], [data-tilt-3d]) {
+html[data-motion="off"] :is(.lrdl-fx-ripple, .lrdl-is-jello, .lrdl-fx-confetti, .lrdl-fx-sparkle, [data-magnetic], [data-tilt-3d], .lrdl-indicator) {
   animation: none !important;
   transition: none !important;
 }
