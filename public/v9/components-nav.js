@@ -8,30 +8,35 @@ import { DS } from "./runtime.js";
 const { define, surfaceAttrs } = DS.component;
 const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${surfaceAttrs(o, def)}`;
 
-/* 1. breadcrumb */
+/* 1. breadcrumb (sep: slash | chevron | dot) */
 define("breadcrumb", {
   render: (o) => {
+    const sep = ["slash", "chevron", "dot"].includes(o.sep) ? o.sep : "slash";
     const items = pairs(o.items || "Home|#;Docs|#;Components|#");
     const last = items.length - 1;
     const html = items.map(([label, href], i) => {
       if (i === last) return `<li><span aria-current="page">${esc(label)}</span></li>`;
       return `<li><a href="${esc(safeHref(href))}">${esc(label)}</a></li>`;
     }).join("");
-    return `<nav class="lrdl-bc" aria-label="${esc(o.label || "Breadcrumb")}"><ol>${html}</ol></nav>`;
+    return `<nav class="lrdl-bc" data-sep="${sep}" aria-label="${esc(o.label || "Breadcrumb")}"><ol>${html}</ol></nav>`;
   },
 });
 
-/* 2. pagination */
+/* 2. pagination (variant: boxed | pills | compact) */
 define("pagination", {
   ownAttrs: ["tone"],
   render: (o) => {
+    const v = ["boxed", "pills", "compact"].includes(o.variant) ? o.variant : "boxed";
     const total = num(o.total, 5, 1, 50);
     const cur = num(o.current, 1, 1, total);
     const pages = Array.from({ length: total }, (_, i) => {
       const n = i + 1;
       return `<button type="button" class="pg-btn" data-pg="${n}" aria-current="${n === cur ? "page" : "false"}" aria-label="Page ${n}">${n}</button>`;
     }).join("");
-    return `<nav class="lrdl-pagination" data-pagination data-total="${total}" data-current="${cur}" aria-label="${esc(o.label || "Pagination")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><button type="button" class="pg-btn" data-pg-prev aria-label="Previous page"${cur <= 1 ? " disabled" : ""}>‹</button><div class="pg-pages">${pages}</div><button type="button" class="pg-btn" data-pg-next aria-label="Next page"${cur >= total ? " disabled" : ""}>›</button></nav>`;
+    const mid = v === "compact"
+      ? `<span class="pg-compact" data-pg-compact aria-live="polite">${cur} / ${total}</span>`
+      : `<div class="pg-pages">${pages}</div>`;
+    return `<nav class="lrdl-pagination" data-pagination data-variant="${v}" data-total="${total}" data-current="${cur}" aria-label="${esc(o.label || "Pagination")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><button type="button" class="pg-btn" data-pg-prev aria-label="Previous page"${cur <= 1 ? " disabled" : ""}>‹</button>${mid}<button type="button" class="pg-btn" data-pg-next aria-label="Next page"${cur >= total ? " disabled" : ""}>›</button></nav>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-pagination]").forEach((nav) => {
@@ -39,10 +44,12 @@ define("pagination", {
       const total = Number(nav.dataset.total || 1);
       const prev = nav.querySelector("[data-pg-prev]");
       const next = nav.querySelector("[data-pg-next]");
+      const compact = nav.querySelector("[data-pg-compact]");
       const btns = [...nav.querySelectorAll("[data-pg]")];
       const setPage = (p) => {
         const cur = DS.control.quantize(p, { min: 1, max: total, step: 1 });
         nav.dataset.current = String(cur);
+        if (compact) compact.textContent = `${cur} / ${total}`;
         btns.forEach((b) => {
           const on = Number(b.dataset.pg) === cur;
           b.setAttribute("aria-current", on ? "page" : "false");
@@ -63,10 +70,11 @@ define("pagination", {
   },
 });
 
-/* 3. steps (workflow progress stepper) */
+/* 3. steps (workflow progress stepper; variant: line | pills | minimal) */
 define("steps", {
   ownAttrs: ["tone"],
   render: (o) => {
+    const v = ["line", "pills", "minimal"].includes(o.variant) ? o.variant : "line";
     const items = list(o.items || "Draft|Review|Polish|Ship");
     const cur = num(o.current, 2, 1, items.length);
     const interactive = has(o, "interactive");
@@ -76,7 +84,7 @@ define("steps", {
       const content = `<span class="step-dot" aria-hidden="true">${state === "done" ? "✓" : n}</span><span class="step-label">${esc(label)}</span>`;
       return `<li class="step-item is-${state}" data-step-i="${n}">${interactive ? `<button type="button" class="step-btn" data-step-go="${n}" aria-current="${state === "active" ? "step" : "false"}">${content}</button>` : content}</li>`;
     }).join("");
-    return `<ol class="lrdl-steps${has(o, "vertical") ? " is-vertical" : ""}" data-steps data-current="${cur}" aria-label="${esc(o.label || "Progress steps")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${lis}</ol>`;
+    return `<ol class="lrdl-steps${has(o, "vertical") ? " is-vertical" : ""}" data-steps data-variant="${v}" data-current="${cur}" aria-label="${esc(o.label || "Progress steps")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${lis}</ol>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-steps]").forEach((ol) => {
@@ -274,13 +282,14 @@ define("tooltip", {
   },
 });
 
-/* 9. alert / banner (dismissible with smooth DS.resize.expand collapse) */
+/* 9. alert / banner (variant: card | bleed | inline; dismissible with smooth DS.resize.expand collapse) */
 define("alert", {
   ownAttrs: ["tone"],
   render: (o) => {
+    const v = has(o, "bleed") ? "bleed" : (["card", "bleed", "inline"].includes(o.variant) ? o.variant : "card");
     const dismissible = has(o, "dismissible") || has(o, "closable");
     const ico = o.tone === "rust" ? "!" : o.tone === "mint" ? "✓" : o.tone === "sun" ? "★" : "i";
-    return `<div ${box(o, { box: "sm", cls: "lrdl-alert" })} role="${o.tone === "rust" ? "alert" : "status"}" data-alert><span class="box-ico" aria-hidden="true">${ico}</span><div class="alert-copy">${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${esc(o.text || "Heads up — important update.")}</p></div>${dismissible ? `<button type="button" class="alert-x" data-alert-x aria-label="Dismiss alert">×</button>` : ""}</div>`;
+    return `<div ${box(o, { box: v === "inline" ? "flat" : "sm", cls: "lrdl-alert" })} data-variant="${v}" role="${o.tone === "rust" ? "alert" : "status"}" data-alert><span class="box-ico" aria-hidden="true">${ico}</span><div class="alert-copy">${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${esc(o.text || "Heads up — important update.")}</p></div>${dismissible ? `<button type="button" class="alert-x" data-alert-x aria-label="Dismiss alert">×</button>` : ""}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-alert-x]").forEach((btn) => {
@@ -293,7 +302,7 @@ define("alert", {
       });
     });
   },
-  aliases: { banner: {} },
+  aliases: { banner: { variant: "bleed" } },
 });
 
 /* 10. toast-trigger */
@@ -311,18 +320,28 @@ define("toast-btn", {
   },
 });
 
-/* 11. skeleton */
+/* 11. skeleton (kind: card | text | avatar; variant: shimmer | pulse | static) */
 define("skeleton", {
   render: (o) => {
     const kind = String(o.kind || "card").toLowerCase();
-    if (kind === "text") return `<div class="lrdl-skel-group" aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-line"></span><span class="lrdl-skel is-line is-short"></span><span class="lrdl-skel is-line is-med"></span></div>`;
-    if (kind === "avatar") return `<div class="lrdl-skel-row" aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-circle"></span><div class="lrdl-skel-group"><span class="lrdl-skel is-line is-med"></span><span class="lrdl-skel is-line is-short"></span></div></div>`;
-    return `<div ${box(o, { box: "sm", cls: "lrdl-skel-card" })} aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-block"></span><span class="lrdl-skel is-line is-med"></span><span class="lrdl-skel is-line is-short"></span></div>`;
+    const v = ["shimmer", "pulse", "static"].includes(o.variant) ? o.variant : "shimmer";
+    if (kind === "text") return `<div class="lrdl-skel-group" data-variant="${v}" aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-line"></span><span class="lrdl-skel is-line is-short"></span><span class="lrdl-skel is-line is-med"></span></div>`;
+    if (kind === "avatar") return `<div class="lrdl-skel-row" data-variant="${v}" aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-circle"></span><div class="lrdl-skel-group"><span class="lrdl-skel is-line is-med"></span><span class="lrdl-skel is-line is-short"></span></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-skel-card" })} data-variant="${v}" aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-block"></span><span class="lrdl-skel is-line is-med"></span><span class="lrdl-skel is-line is-short"></span></div>`;
   },
 });
 
-/* 12. spinner */
+/* 12. spinner (variant: ring | dots | bars; size: sm | md | lg) */
 define("spinner", {
   ownAttrs: ["tone"],
-  render: (o) => `<span class="lrdl-spinner-wrap" role="status" aria-live="polite"><span class="lrdl-spinner"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true"></span>${o.label ? `<span>${esc(o.label)}</span>` : `<span class="sr-only">Loading…</span>`}</span>`,
+  render: (o) => {
+    const v = ["ring", "dots", "bars"].includes(o.variant) ? o.variant : "ring";
+    const size = ["sm", "md", "lg"].includes(o.size) ? o.size : "md";
+    const glyph = v === "dots"
+      ? `<span class="lrdl-spin-dots" data-size="${size}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true"><i></i><i></i><i></i></span>`
+      : v === "bars"
+        ? `<span class="lrdl-spin-bars" data-size="${size}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true"><i></i><i></i><i></i><i></i></span>`
+        : `<span class="lrdl-spinner" data-size="${size}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true"></span>`;
+    return `<span class="lrdl-spinner-wrap" role="status" aria-live="polite">${glyph}${o.label ? `<span>${esc(o.label)}</span>` : `<span class="sr-only">Loading…</span>`}</span>`;
+  },
 });

@@ -11,16 +11,17 @@ const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${
 const demoSvg = (label, a = "var(--rust)", b = "var(--sun)", c = "var(--sky)") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="${esc(label)}"><rect width="640" height="360" fill="${a}"/><circle cx="470" cy="112" r="54" fill="${b}" stroke="var(--ink)" stroke-width="4"/><path d="M36 320 C130 140 280 140 360 320 Z" fill="${c}" stroke="var(--ink)" stroke-width="4"/><path d="M250 320 C330 190 500 190 595 320 Z" fill="var(--mint)" stroke="var(--ink)" stroke-width="4"/><text x="30" y="48" fill="var(--white)" font-family="sans-serif" font-weight="800" font-size="24">${esc(label)}</text></svg>`;
 
-/* 1. avatar & avatar-group */
+/* 1. avatar & avatar-group (variant: circle | rounded | square) */
 define("avatar", {
   ownAttrs: ["tone"],
   render: (o) => {
+    const v = ["circle", "rounded", "square"].includes(o.variant) ? o.variant : "circle";
     const name = o.name || o.label || "LR";
     const initials = name.split(/\s+/).map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
     const size = ["xs", "sm", "md", "lg", "xl"].includes(o.size) ? o.size : "md";
     const status = ["online", "away", "busy"].includes(o.status) ? `<i class="av-status is-${o.status}" aria-label="${o.status}"></i>` : "";
     const inner = o.src ? `<img src="${esc(safeHref(o.src))}" alt="${esc(name)}" data-guard-media>` : `<span>${esc(initials)}</span>`;
-    return `<span class="lrdl-avatar is-${size}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} title="${esc(name)}">${inner}${status}</span>`;
+    return `<span class="lrdl-avatar is-${size}" data-variant="${v}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} title="${esc(name)}">${inner}${status}</span>`;
   },
 });
 
@@ -130,37 +131,45 @@ define("accordion", {
   },
 });
 
-/* 4. empty-state */
+/* 4. empty-state (variant: card | dashed | plain) */
 define("empty-state", {
   ownAttrs: ["tone"],
-  render: (o) => `<div ${box(o, { box: "flat", cls: "lrdl-empty" })}><span class="empty-ico" aria-hidden="true">${esc(o.icon || "◎")}</span><h3 class="h3">${esc(o.title || "Nothing here yet")}</h3><p>${esc(o.text || "Add your first item to get started.")}</p>${o.action ? `<button type="button" class="btn" data-kind="primary" data-size="sm">${esc(o.action)}</button>` : ""}</div>`,
+  render: (o) => {
+    const v = ["card", "dashed", "plain"].includes(o.variant) ? o.variant : "dashed";
+    return `<div ${box(o, { box: v === "card" ? "sm" : "flat", cls: "lrdl-empty" })} data-variant="${v}"><span class="empty-ico" aria-hidden="true">${esc(o.icon || "◎")}</span><h3 class="h3">${esc(o.title || "Nothing here yet")}</h3><p>${esc(o.text || "Add your first item to get started.")}</p>${o.action ? `<button type="button" class="btn" data-kind="primary" data-size="sm">${esc(o.action)}</button>` : ""}</div>`;
+  },
 });
 
-/* 5. pricing */
+/* 5. pricing (variant: standard | featured | minimal) */
 define("pricing", {
   ownAttrs: ["tone", "fill"],
   render: (o) => {
     const feats = list(o.features || "All thin wrappers|Shared backend engine|Dark & 10 palettes|Zero horizontal scroll");
-    const popular = has(o, "popular");
-    return `<div ${box(o, { box: popular ? "lg" : "sm", lift: true, cls: `lrdl-pricing${popular ? " is-popular" : ""}` })}>${popular ? `<span class="badge pr-badge" data-version="pill" data-tone="rust" data-fill="solid">Popular</span>` : ""}<span class="stat-l">${esc(o.plan || "Standard")}</span><div class="pr-price"><b>${esc(o.price || "$0")}</b><span>${esc(o.period || "/mo")}</span></div><p class="pr-desc">${esc(o.text || "Everything needed to ship cleanly.")}</p><ul class="pr-list">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul><button type="button" class="btn" data-kind="${popular ? "primary" : "default"}">${esc(o.cta || "Get started")}</button></div>`;
+    const popular = has(o, "popular") || o.variant === "featured";
+    const v = ["standard", "featured", "minimal"].includes(o.variant) ? o.variant : (popular ? "featured" : "standard");
+    return `<div ${box(o, { box: v === "featured" ? "lg" : v === "minimal" ? "flat" : "sm", lift: v !== "minimal", cls: `lrdl-pricing${popular ? " is-popular" : ""}` })} data-variant="${v}">${popular ? `<span class="badge pr-badge" data-version="pill" data-tone="rust" data-fill="solid">Popular</span>` : ""}<span class="stat-l">${esc(o.plan || "Standard")}</span><div class="pr-price"><b>${esc(o.price || "$0")}</b><span>${esc(o.period || "/mo")}</span></div><p class="pr-desc">${esc(o.text || "Everything needed to ship cleanly.")}</p><ul class="pr-list">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul><button type="button" class="btn" data-kind="${popular ? "primary" : "default"}">${esc(o.cta || "Get started")}</button></div>`;
   },
 });
 
-/* 6. testimonial */
+/* 6. testimonial (variant: card | quote | compact) */
 define("testimonial", {
   ownAttrs: ["tone"],
   render: (o) => {
+    const v = ["card", "quote", "compact"].includes(o.variant) ? o.variant : "card";
     const name = o.name || "Maya Chen";
     const ini = name.split(/\s+/).map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
     const stars = "★".repeat(num(o.stars, 5, 1, 5));
-    return `<figure ${box(o, { box: "sm", lift: true, cls: "lrdl-testimonial" })}><span class="tm-stars" aria-label="${num(o.stars, 5, 1, 5)} out of 5 stars">${stars}</span><blockquote>“${esc(o.text || "Moving every edge case into the backend made every new component take five minutes.")}”</blockquote><figcaption><span class="lrdl-avatar is-sm" data-tone="mint"><span>${esc(ini)}</span></span><div><b>${esc(name)}</b><small>${esc(o.role || "Design Engineer")}</small></div></figcaption></figure>`;
+    return `<figure ${box(o, { box: v === "card" ? "sm" : "flat", lift: v === "card", cls: "lrdl-testimonial" })} data-variant="${v}"><span class="tm-stars" aria-label="${num(o.stars, 5, 1, 5)} out of 5 stars">${stars}</span><blockquote>“${esc(o.text || "Moving every edge case into the backend made every new component take five minutes.")}”</blockquote><figcaption><span class="lrdl-avatar is-sm" data-tone="mint"><span>${esc(ini)}</span></span><div><b>${esc(name)}</b><small>${esc(o.role || "Design Engineer")}</small></div></figcaption></figure>`;
   },
 });
 
-/* 7. feature */
+/* 7. feature (variant: card | horizontal | minimal) */
 define("feature", {
   ownAttrs: ["tone"],
-  render: (o) => `<div ${box(o, { box: "sm", lift: true, cls: "lrdl-feature" })}><span class="feat-ico" aria-hidden="true">${esc(o.icon || "✦")}</span><h3 class="h3">${esc(o.title || "Feature")}</h3><p>${esc(o.text || "Reusable token-driven capability.")}</p></div>`,
+  render: (o) => {
+    const v = ["card", "horizontal", "minimal"].includes(o.variant) ? o.variant : "card";
+    return `<div ${box(o, { box: v === "minimal" ? "flat" : "sm", lift: v !== "minimal", cls: "lrdl-feature" })} data-variant="${v}"><span class="feat-ico" aria-hidden="true">${esc(o.icon || "✦")}</span><div class="feat-copy"><h3 class="h3">${esc(o.title || "Feature")}</h3><p>${esc(o.text || "Reusable token-driven capability.")}</p></div></div>`;
+  },
 });
 
 /* 8. progress-group (stacked bar chart + legend) */
@@ -240,11 +249,12 @@ define("kanban", {
   },
 });
 
-/* 11. copy-field */
+/* 11. copy-field (variant: box | pill | inline) */
 define("copy-field", {
   render: (o) => {
+    const v = ["box", "pill", "inline"].includes(o.variant) ? o.variant : "box";
     const val = o.value || "https://serverreset.github.io/LRDL/v9/";
-    return `<div class="lrdl-copyfield"><input class="input" type="text" readonly value="${esc(val)}" aria-label="${esc(o.label || "Copyable value")}"><button type="button" class="btn" data-kind="primary" data-copy-val="${esc(val)}">Copy</button></div>`;
+    return `<div class="lrdl-copyfield" data-variant="${v}"><input class="input" type="text" readonly value="${esc(val)}" aria-label="${esc(o.label || "Copyable value")}"><button type="button" class="btn" data-kind="primary" data-copy-val="${esc(val)}">Copy</button></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-copy-val]").forEach((btn) => {
@@ -258,7 +268,7 @@ define("copy-field", {
   },
 });
 
-/* 12. links / tags / footer */
+/* 12. links / tags / footer (footer variant: bar | stacked | bleed) */
 define("links", {
   render: (o) => `<div class="cluster">${pairs(o.items || "GitHub|https://github.com/ServerReset;Docs|#").map(([t, h]) => `<a class="badge badge-link" data-version="pill" href="${esc(safeHref(h))}">${esc(t)}</a>`).join("")}</div>`,
 });
@@ -268,5 +278,8 @@ define("tags", {
 });
 
 define("footer", {
-  render: (o) => `<footer class="lrdl-footer"><div ${box(o, { box: "md", cls: "footer-card" })}><div class="footer-brand"><span class="hero-kicker">${esc(o.brand || "LRDL v9")}</span><p>${esc(o.note || "Zero bloat. Shared backend engines. Thin declarative wrappers.")}</p></div><div class="cluster">${pairs(o.links || "Boxes|#boxes;Forms|#forms;Nav|#nav;Data|#data").map(([t, h]) => `<a class="badge badge-link" data-version="pill" href="${esc(safeHref(h))}">${esc(t)}</a>`).join("")}</div></div></footer>`,
+  render: (o) => {
+    const v = has(o, "bleed") ? "bleed" : (["bar", "stacked", "bleed"].includes(o.variant) ? o.variant : "bar");
+    return `<footer class="lrdl-footer" data-variant="${v}"><div ${box(o, { box: v === "bleed" ? "flat" : "md", cls: "footer-card" })}><div class="footer-brand"><span class="hero-kicker">${esc(o.brand || "LRDL v9")}</span><p>${esc(o.note || "Zero bloat. Shared backend engines. Thin declarative wrappers.")}</p></div><div class="cluster">${pairs(o.links || "Boxes|#boxes;Forms|#forms;Nav|#nav;Data|#data").map(([t, h]) => `<a class="badge badge-link" data-version="pill" href="${esc(safeHref(h))}">${esc(t)}</a>`).join("")}</div></div></footer>`;
+  },
 });

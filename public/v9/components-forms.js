@@ -17,30 +17,33 @@ define("select", {
   },
 });
 
-/* 2. checkbox */
+/* 2. checkbox (variant: box | switch | card) */
 define("checkbox", {
   ownAttrs: ["tone"],
   render: (o) => {
     const id = uid("cb");
-    return `<label class="lrdl-cb" for="${id}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><input id="${id}" name="${esc(o.name || id)}" type="checkbox"${has(o, "checked") ? " checked" : ""}><span class="cb-box" aria-hidden="true">✓</span><span>${esc(o.label || "Accept terms")}</span></label>`;
+    const v = ["box", "switch", "card"].includes(o.variant) ? o.variant : "box";
+    return `<label class="lrdl-cb" data-variant="${v}" for="${id}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><input id="${id}" name="${esc(o.name || id)}" type="checkbox"${has(o, "checked") ? " checked" : ""}><span class="cb-box" aria-hidden="true">${v === "switch" ? "" : "✓"}</span><span>${esc(o.label || "Accept terms")}</span></label>`;
   },
 });
 
-/* 3. radio-group */
+/* 3. radio-group (variant: stack | row | cards | segmented) */
 define("radio-group", {
   ownAttrs: ["tone"],
   render: (o) => {
     const name = uid("rg");
+    const v = ["stack", "row", "cards", "segmented"].includes(o.variant) ? o.variant : "stack";
     const opts = list(o.items || "Small|Medium|Large");
-    return `<fieldset class="lrdl-rg"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><legend>${esc(o.label || "Select one")}</legend><div class="rg-items">${opts.map((x, i) => `<label class="lrdl-radio"><input type="radio" name="${name}" value="${esc(x)}"${i === 0 ? " checked" : ""}><span class="rd-dot" aria-hidden="true"></span><span>${esc(x)}</span></label>`).join("")}</div></fieldset>`;
+    return `<fieldset class="lrdl-rg" data-variant="${v}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><legend>${esc(o.label || "Select one")}</legend><div class="rg-items">${opts.map((x, i) => `<label class="lrdl-radio"><input type="radio" name="${name}" value="${esc(x)}"${i === 0 ? " checked" : ""}><span class="rd-dot" aria-hidden="true"></span><span>${esc(x)}</span></label>`).join("")}</div></fieldset>`;
   },
 });
 
-/* 4. search (with clear button & Escape clear) */
+/* 4. search (with clear button & Escape clear; variant: pill | box | minimal) */
 define("search", {
   render: (o) => {
     const id = uid("srch");
-    return `<div class="lrdl-search" data-search-field><span class="srch-ico" aria-hidden="true">⌕</span><label class="sr-only" for="${id}">${esc(o.label || "Search")}</label><input id="${id}" class="srch-input" type="search" placeholder="${esc(o.placeholder || "Search components…")}" autocomplete="off"><button type="button" class="srch-clear" data-srch-clear aria-label="Clear search" hidden>×</button></div>`;
+    const v = ["pill", "box", "minimal"].includes(o.variant) ? o.variant : "pill";
+    return `<div class="lrdl-search" data-variant="${v}" data-search-field><span class="srch-ico" aria-hidden="true">⌕</span><label class="sr-only" for="${id}">${esc(o.label || "Search")}</label><input id="${id}" class="srch-input" type="search" placeholder="${esc(o.placeholder || "Search components…")}" autocomplete="off"><button type="button" class="srch-clear" data-srch-clear aria-label="Clear search" hidden>×</button></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-search-field]").forEach((host) => {
@@ -56,12 +59,13 @@ define("search", {
   },
 });
 
-/* 5. otp (one-time passcode with auto-advance, backspace & paste) */
+/* 5. otp (one-time passcode; variant: box | underline | pill) */
 define("otp", {
   render: (o) => {
+    const v = ["box", "underline", "pill"].includes(o.variant) ? o.variant : "box";
     const len = DS.control.quantize(o.length ?? 4, { min: 4, max: 8, step: 1 });
     const boxes = Array.from({ length: len }, (_, i) => `<input class="otp-cell" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit ${i + 1} of ${len}" data-otp-i="${i}">`).join("");
-    return `<div class="field" data-otp-field data-len="${len}"><span class="otp-label">${esc(o.label || "Verification code")}</span><div class="otp-row" role="group" aria-label="${esc(o.label || "One-time passcode")}">${boxes}</div></div>`;
+    return `<div class="field" data-otp-field data-variant="${v}" data-len="${len}"><span class="otp-label">${esc(o.label || "Verification code")}</span><div class="otp-row" role="group" aria-label="${esc(o.label || "One-time passcode")}">${boxes}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-otp-field]").forEach((host) => {
@@ -100,12 +104,13 @@ define("otp", {
   },
 });
 
-/* 6. tag-input (add/remove chips with duplicate guard & resize) */
+/* 6. tag-input (add/remove chips; variant: box | pill) */
 define("tag-input", {
   render: (o) => {
+    const v = ["box", "pill"].includes(o.variant) ? o.variant : "box";
     const initial = list(o.items || "Paper|Ink|Motion");
     const chips = initial.map((t) => `<span class="ti-chip" data-ti-val="${esc(t)}">${esc(t)}<button type="button" data-ti-rm aria-label="Remove ${esc(t)}">×</button></span>`).join("");
-    return `<div class="field" data-tag-input><span class="otp-label">${esc(o.label || "Tags")}</span><div class="lrdl-box ti-box" data-box="flat" data-auto-resize="height"><div class="ti-chips">${chips}</div><input class="ti-inp" type="text" placeholder="${esc(o.placeholder || "Type & press Enter…")}" aria-label="Add tag"></div></div>`;
+    return `<div class="field" data-tag-input data-variant="${v}"><span class="otp-label">${esc(o.label || "Tags")}</span><div class="lrdl-box ti-box" data-box="flat" data-auto-resize="height"><div class="ti-chips">${chips}</div><input class="ti-inp" type="text" placeholder="${esc(o.placeholder || "Type & press Enter…")}" aria-label="Add tag"></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-tag-input]").forEach((host) => {
@@ -139,13 +144,14 @@ define("tag-input", {
   },
 });
 
-/* 7. color-pick (swatches + native picker synced to hex output) */
+/* 7. color-pick (swatches + native picker; variant: dots | squares | pills) */
 define("color-pick", {
   render: (o) => {
-    const swatches = list(o.swatches || "#c84b31|#f4b942|#5ea8dc|#52b788|#3b2f4a|#181410");
+    const v = ["dots", "squares", "pills"].includes(o.variant) ? o.variant : "dots";
+    const swatches = list(o.swatches || "#ff5526|#ffda1f|#38beff|#45e898|#4d1970|#18140f");
     const init = o.value || swatches[0];
     const id = uid("cp");
-    return `<div ${box(o, { box: "sm", cls: "lrdl-colorpick" })} data-color-pick><div class="meter-head"><label for="${id}">${esc(o.label || "Accent color")}</label><output data-cp-out>${esc(init)}</output></div><div class="cp-row"><input id="${id}" type="color" class="cp-native" value="${esc(init)}"><div class="cp-swatches">${swatches.map((hex) => `<button type="button" class="cp-sw" data-cp-sw="${esc(hex)}" style="background:${esc(hex)}" aria-label="Pick ${esc(hex)}"></button>`).join("")}</div></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-colorpick" })} data-color-pick data-variant="${v}"><div class="meter-head"><label for="${id}">${esc(o.label || "Accent color")}</label><output data-cp-out>${esc(init)}</output></div><div class="cp-row"><input id="${id}" type="color" class="cp-native" value="${esc(init)}"><div class="cp-swatches">${swatches.map((hex) => `<button type="button" class="cp-sw" data-cp-sw="${esc(hex)}" style="background:${esc(hex)}" aria-label="Pick ${esc(hex)}"></button>`).join("")}</div></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-color-pick]").forEach((host) => {

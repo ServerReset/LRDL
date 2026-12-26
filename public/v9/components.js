@@ -51,8 +51,11 @@ define("text", {
     if (t === "poster") return `<div class="poster-text"${id}${tone} data-poster="${esc(o.style || "stack")}" data-fx="sparkle" data-text-fit="28,116,0.11" tabindex="0" role="button" aria-label="${txt}"><span>${txt}</span></div>`;
     if (t === "wobbly") return `<p class="wobbly-text"${id} data-text-anim="wave" data-text-trigger="hover" tabindex="0">${txt}</p>`;
     if (t === "marquee") {
+      const v = has(o, "pill") ? "pill" : has(o, "bleed") || has(o, "edge") ? "bleed" : (["pill", "bleed"].includes(o.variant) ? o.variant : "bleed");
+      const rev = has(o, "reverse") ? ' data-reverse="true"' : "";
+      const spd = ["fast", "slow"].includes(o.speed) ? ` data-speed="${o.speed}"` : "";
       const row = list(o.items || o.text || "Paper|Ink|Springs|Haptics|Tokens|Color").map((it) => `<span>${esc(it)}</span><i aria-hidden="true">✦</i>`).join("");
-      return `<div class="marquee"${id}${tone} role="region" aria-label="Ticker"><div class="marquee-track">${row}${row}</div></div>`;
+      return `<div class="marquee"${id}${tone} data-variant="${v}"${rev}${spd} role="region" aria-label="Ticker"><div class="marquee-track">${row}${row}</div></div>`;
     }
     if (t === "typewriter") {
       const phrases = list(o.items || o.text || "Thin wrappers, deep backend.|Animated with DS.resize & DS.text.");
