@@ -139,6 +139,12 @@ export const corePack = {
     return `<${tag}>${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
   },
 
+  /* 9b. rule — numbered rule row (games/services) */
+  rule: (o, body) => {
+    const n = esc(o.n || o.num || o.number || "");
+    return `<div class="row rule"><span class="rule-num">${n}</span><div class="rule-copy">${o.title ? `<div class="row-label">${esc(o.title)}</div>` : ""}${o.text ? `<div class="row-sub">${esc(o.text)}</div>` : ""}${body || ""}</div></div>`;
+  },
+
   /* 10. code — preformatted code & diff blocks (version=code|diff) */
   code: (o, body) => {
     const kind = String(o.version || o.kind || "code").toLowerCase();
