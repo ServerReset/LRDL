@@ -34,6 +34,13 @@ const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>
 ICONS.more = svg("M5 12h.01M12 12h.01M19 12h.01");
 /* section glyphs: matched on the heading text, else the first letter */
 const GLYPHS = [
+  [/flair|spark|shine|star|energy|bold/i, svg("M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z")],
+  [/slider|range|dial|knob|tune|adjust/i, svg("M4 7h10m4 0h2M16 5v4M4 17h4m4 0h8M10 15v4M4 12h16")],
+  [/workflow|flow|pipe|ops|branch|step/i, svg("M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6 9v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M12 14v1")],
+  [/fun\s*lab|\blab\b|play|exper|toy|game|confetti/i, svg("M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M8.5 15h7")],
+  [/extra\s*kit|bonus|addon|plus/i, svg("M12 5v14M5 12h14")],
+  [/struct|layer|arch|system|stack|schema/i, svg("M12 3l9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5")],
+  [/pattern|template|recipe|blueprint/i, svg("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6m-3-3v6")],
   [/\b3d\b|model|mesh|cube|geometry|scene|webgl/i, svg("M12 3 4 7.5v9L12 21l8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5")],
   [/\bpdf\b|doc(ument)?|paper|spec|slide|markdown/i, svg("M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M8 13h8M8 17h5")],
   [/media|audio|video|image|photo|sound|music|gallery|\bsvg\b/i, svg("M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6ZM10 9l5 3-5 3V9Z")],
@@ -70,7 +77,7 @@ const GLYPHS = [
   [/\bicon|glyph|avatar|emoji|stamp/i, svg("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-3 7h.01M15 10h.01M8.5 14.5a4 4 0 0 0 7 0")],
   [/hero|header|footer|top|end|sample|demo|example|showcase/i, svg("M4 5h16v5H4zM4 13h7v6H4zM13 13h7v6h-7z")],
 ];
-const FALLBACK_GLYPH = svg("M12 4l8 8-8 8-8-8Z");
+const FALLBACK_GLYPH = svg("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z");
 const glyphFor = (label) => { for (const [re, g] of GLYPHS) if (re.test(label)) return g; return FALLBACK_GLYPH; };
 
 const PALETTES = [
