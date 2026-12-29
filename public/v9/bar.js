@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.10.2";
+const BAR_VERSION = "10.10.3";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -298,6 +298,8 @@ class LrdlBar extends HTMLElement {
       }
       const chip = e.target.closest("[data-chip]");
       if (!chip) return;
+      const pane = this._panel.querySelector('[data-pane="settings"]');
+      if (pane && pane.dataset.revealed !== "true") pane.dataset.revealed = "true";
       const set = chip.closest("[data-set]")?.dataset.set;
       this._applySetting(set, chip.dataset.chip);
       this._syncSettings();

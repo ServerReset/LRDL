@@ -915,6 +915,8 @@ body.side-r-open { --side-r: var(--sidebar-w); }
 .bar-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
 .bar-sw { border: 1px solid var(--hairline-strong); }
 .bar-sw[aria-pressed="true"][data-palette] { box-shadow: 0 0 0 2px var(--rust); }
+[data-pane="settings"]:not([data-revealed="true"]) .bar-chip[aria-pressed="true"] { background: var(--tint); color: var(--ink); box-shadow: none; }
+[data-pane="settings"]:not([data-revealed="true"]) .bar-sw[aria-pressed="true"][data-palette] { background: var(--paper); color: var(--ink); box-shadow: none; }
 .bar-sw-dots i { border: 1px solid var(--paper); }
 .bar-set-sec::after { height: 1px; }
 .bar-foot { border-top: 1px solid var(--hairline); }
