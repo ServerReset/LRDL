@@ -185,27 +185,44 @@ define("calendar", {
       let y = now.getFullYear(), m = now.getMonth(), selected = now.getDate();
       const title = host.querySelector("[data-cal-title]");
       const grid = host.querySelector("[data-cal-grid]");
-      const draw = () => {
-        title.textContent = `${MONTHS[m]} ${y}`;
-        const first = new Date(y, m, 1).getDay();
-        const days = new Date(y, m + 1, 0).getDate();
-        let html = Array.from({ length: first }, () => `<span class="cal-pad"></span>`).join("");
-        for (let d = 1; d <= days; d++) {
-          const isToday = y === now.getFullYear() && m === now.getMonth() && d === now.getDate();
-          const isSel = d === selected;
-          html += `<button type="button" class="cal-day${isToday ? " is-today" : ""}${isSel ? " is-sel" : ""}" data-cal-day="${d}" aria-pressed="${isSel}">${d}</button>`;
+      const draw = (dir = 0) => {
+        const update = () => {
+          const nextTitle = `${MONTHS[m]} ${y}`;
+          if (dir && DS.anim?.reel) DS.anim.reel(title, nextTitle, { dir: dir > 0 ? 1 : -1, duration: 240 });
+          else title.textContent = nextTitle;
+          const first = new Date(y, m, 1).getDay();
+          const days = new Date(y, m + 1, 0).getDate();
+          let html = Array.from({ length: first }, () => `<span class="cal-pad"></span>`).join("");
+          for (let d = 1; d <= days; d++) {
+            const isToday = y === now.getFullYear() && m === now.getMonth() && d === now.getDate();
+            const isSel = d === selected;
+            html += `<button type="button" class="cal-day${isToday ? " is-today" : ""}${isSel ? " is-sel" : ""}" data-cal-day="${d}" aria-pressed="${isSel}">${d}</button>`;
+          }
+          grid.innerHTML = html;
+        };
+        if (dir && DS.anim?.morphHeight) DS.anim.morphHeight(host, update, { duration: 260 });
+        else update();
+        if (dir && !document.documentElement.matches("[data-motion='off']")) {
+          grid.classList.remove("cal-turn-next", "cal-turn-prev");
+          void grid.offsetWidth;
+          grid.classList.add(dir > 0 ? "cal-turn-next" : "cal-turn-prev");
         }
-        grid.innerHTML = html;
       };
       host.addEventListener("click", (e) => {
-        if (e.target.closest("[data-cal-prev]")) { m--; if (m < 0) { m = 11; y--; } draw(); DS.haptic?.("tick", host); }
-        else if (e.target.closest("[data-cal-next]")) { m++; if (m > 11) { m = 0; y++; } draw(); DS.haptic?.("tick", host); }
+        if (e.target.closest("[data-cal-prev]")) { m--; if (m < 0) { m = 11; y--; } draw(-1); DS.haptic?.("tick", host); }
+        else if (e.target.closest("[data-cal-next]")) { m++; if (m > 11) { m = 0; y++; } draw(1); DS.haptic?.("tick", host); }
         else {
           const day = e.target.closest("[data-cal-day]");
-          if (day) { selected = Number(day.dataset.calDay); draw(); DS.haptic?.("select", host); }
+          if (day) {
+            selected = Number(day.dataset.calDay);
+            draw(0);
+            const active = grid.querySelector(`[data-cal-day="${selected}"]`);
+            active?.animate?.([{ transform: "scale(0.86)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 220, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+            DS.haptic?.("select", host);
+          }
         }
       });
-      draw();
+      draw(0);
     });
   },
 });

@@ -351,10 +351,14 @@ define("tabs", {
     return `<div class="v9-tabs" data-wrap-tabs${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div class="v9-tabs-bar lrdl-indicator-host" role="tablist"><span class="lrdl-indicator" aria-hidden="true"></span>${rows.map(([l], i) => `<button type="button" role="tab" class="v9-tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(l)}</button>`).join("")}</div><div class="v9-tabpanels" data-auto-resize="height">${rows.map(([, c], i) => `<div ${box(o, { box: "sm", cls: "v9-tabpanel" })} role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><p>${esc(c)}</p></div>`).join("")}</div></div>`;
   },
   wire: (root) => root.querySelectorAll("[data-wrap-tabs]").forEach((host) => {
-    const bar = host.querySelector("[role=tablist]"), panels = [...host.querySelectorAll("[role=tabpanel]")];
+    const bar = host.querySelector("[role=tablist]"), panelWrap = host.querySelector(".v9-tabpanels"), panels = [...host.querySelectorAll("[role=tabpanel]")];
     DS.control.group(bar, {
       itemSel: "[role=tab]", ariaAttr: "aria-selected",
-      onChange: (_v, tab) => panels.forEach((p) => { p.hidden = p.id !== tab.getAttribute("aria-controls"); if (!p.hidden) DS.motion?.pop?.(p); }),
+      onChange: (_v, tab) => {
+        const swap = () => panels.forEach((p) => { p.hidden = p.id !== tab.getAttribute("aria-controls"); if (!p.hidden) DS.motion?.pop?.(p); });
+        if (DS.anim?.morphHeight && panelWrap) DS.anim.morphHeight(panelWrap, swap);
+        else swap();
+      },
     });
   }),
 });

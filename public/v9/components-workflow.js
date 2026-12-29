@@ -31,15 +31,23 @@ define("data-table", {
         const rows = [...tbody.querySelectorAll("[data-dt-row]")];
         const vis = rows.filter((r) => !r.hidden).length;
         const sel = rows.filter((r) => r.querySelector("[data-dt-chk]")?.checked).length;
-        if (countEl) countEl.textContent = sel ? `${sel} selected · ${vis} shown` : `${vis} rows`;
+        const txt = sel ? `${sel} selected · ${vis} shown` : `${vis} rows`;
+        if (countEl && countEl.textContent !== txt) {
+          if (DS.anim?.reel) DS.anim.reel(countEl, txt, { duration: 200 });
+          else countEl.textContent = txt;
+        }
         if (emptyEl) emptyEl.hidden = vis > 0;
       };
       search?.addEventListener("input", () => {
         const q = search.value.trim().toLowerCase();
-        tbody.querySelectorAll("[data-dt-row]").forEach((tr) => {
-          tr.hidden = Boolean(q && !tr.textContent.toLowerCase().includes(q));
-        });
-        updateCount();
+        const apply = () => {
+          tbody.querySelectorAll("[data-dt-row]").forEach((tr) => {
+            tr.hidden = Boolean(q && !tr.textContent.toLowerCase().includes(q));
+          });
+          updateCount();
+        };
+        if (DS.anim?.morphHeight) DS.anim.morphHeight(host, apply, { duration: 220 });
+        else apply();
       });
       allChk?.addEventListener("change", () => {
         tbody.querySelectorAll("[data-dt-row]").forEach((tr) => {

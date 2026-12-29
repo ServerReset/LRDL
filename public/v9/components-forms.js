@@ -7,7 +7,7 @@ import { DS } from "./runtime.js";
 
 const { define } = DS.component;
 const { box, closeBtn, checkbox, radioGroup } = DS.ui;
-const { OTP_WORDS } = DS.res;
+const { OTP_WORDS, OTP_BAD_WORDS } = DS.res;
 
 /* 1. select (custom fluid listbox — zero native OS popup) */
 define("select", {
@@ -110,26 +110,35 @@ define("otp", {
     const v = ["box", "underline", "pill"].includes(o.variant) ? o.variant : "box";
     const len = DS.control.quantize(o.length ?? 4, { min: 3, max: 8, step: 1 });
     const boxes = Array.from({ length: len }, (_, i) => `<input class="otp-cell" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit ${i + 1} of ${len}" data-otp-i="${i}">`).join("");
-    return `<div class="field" data-otp-field data-variant="${v}" data-len="${len}"><span class="otp-label">${esc(o.label || "Verification code")}</span><div class="otp-wrap"><div class="otp-row" role="group" aria-label="${esc(o.label || "One-time passcode")}">${boxes}</div>${DS.ui.btn("Enter", { kind: "primary", size: "sm", extra: "data-otp-enter" })}</div></div>`;
+    const codeAttr = o.code ? ` data-otp-code="${esc(String(o.code))}"` : "";
+    return `<div class="field" data-otp-field data-variant="${v}" data-len="${len}"${codeAttr}><span class="otp-label">${esc(o.label || "Verification code")}</span><div class="otp-wrap"><div class="otp-row" role="group" aria-label="${esc(o.label || "One-time passcode")}">${boxes}</div>${DS.ui.btn("Enter", { kind: "primary", size: "sm", extra: "data-otp-enter" })}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-otp-field]").forEach((host) => {
       if (host.__otp) return; host.__otp = true;
+      const row = host.querySelector(".otp-row");
       const cells = [...host.querySelectorAll(".otp-cell")];
       const enterBtn = host.querySelector("[data-otp-enter]");
       const len = cells.length;
+      const expected = host.dataset.otpCode || "";
       const word = OTP_WORDS[len] || "GOOD";
-      let spinning = false, won = false;
+      const badWord = OTP_BAD_WORDS?.[len] || "WRONG";
+      let spinning = false, settled = false;
 
-      const clearWon = () => {
-        if (!won) return;
-        won = false;
-        cells.forEach((c) => { c.value = ""; c.classList.remove("is-won", "is-spin"); });
+      const clearState = () => {
+        if (!settled) return;
+        settled = false;
+        row?.classList.remove("is-shake");
+        cells.forEach((c) => {
+          c.value = "";
+          c.removeAttribute("aria-invalid");
+          c.classList.remove("is-won", "is-bad", "is-spin");
+        });
       };
 
       const emit = () => {
         const val = cells.map((c) => c.value).join("");
-        if (val.length === len && !won) {
+        if (val.length === len && !settled) {
           DS.haptic?.("select", host);
           DS.bus?.emit("otp:complete", { code: val, el: host });
           DS.component.dispatch(host, "complete", { code: val });
@@ -138,20 +147,39 @@ define("otp", {
 
       const runSlot = async () => {
         if (spinning) return;
+        const val = cells.map((c) => c.value).join("");
+        const isIncomplete = val.length < len;
+        const isWrong = !isIncomplete && expected && val !== expected;
+        const isBad = isIncomplete || isWrong;
         spinning = true;
-        won = false;
-        cells.forEach((c) => c.classList.remove("is-won"));
-        await DS.anim?.spinRoll?.(cells, word, {
+        settled = false;
+        row?.classList.remove("is-shake");
+        cells.forEach((c) => {
+          c.removeAttribute("aria-invalid");
+          c.classList.remove("is-won", "is-bad");
+        });
+        const targetWord = isBad ? badWord : word;
+        await DS.anim?.spinRoll?.(cells, targetWord, {
           onLock: (cell) => {
-            cell.classList.add("is-won");
+            cell.classList.add(isBad ? "is-bad" : "is-won");
+            if (isBad) cell.setAttribute("aria-invalid", "true");
             DS.haptic?.("tick", cell);
           },
           onDone: () => {
             spinning = false;
-            won = true;
-            DS.haptic?.("success", host);
-            DS.fx?.confetti?.(host);
-            DS.bus?.emit("otp:verified", { word, length: len, el: host });
+            settled = true;
+            if (isBad) {
+              row?.classList.remove("is-shake");
+              void row?.offsetWidth;
+              row?.classList.add("is-shake");
+              DS.haptic?.("error", host);
+              DS.bus?.emit("otp:error", { reason: isIncomplete ? "incomplete" : "wrong", word: targetWord, length: len, el: host });
+              DS.component.dispatch(host, "error", { reason: isIncomplete ? "incomplete" : "wrong", word: targetWord });
+            } else {
+              DS.haptic?.("success", host);
+              DS.fx?.confetti?.(host);
+              DS.bus?.emit("otp:verified", { word: targetWord, length: len, el: host });
+            }
           },
         });
       };
@@ -159,10 +187,10 @@ define("otp", {
       enterBtn?.addEventListener("click", runSlot);
 
       cells.forEach((cell, i) => {
-        cell.addEventListener("focus", () => { if (won && !spinning) clearWon(); });
+        cell.addEventListener("focus", () => { if (settled && !spinning) clearState(); });
         cell.addEventListener("input", () => {
           if (spinning) return;
-          if (won) clearWon();
+          if (settled) clearState();
           cell.value = cell.value.replace(/\D/g, "").slice(0, 1);
           if (cell.value && cells[i + 1]) cells[i + 1].focus();
           DS.haptic?.("tick", cell);
@@ -178,7 +206,7 @@ define("otp", {
           const digits = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, cells.length);
           if (!digits) return;
           e.preventDefault();
-          clearWon();
+          clearState();
           digits.split("").forEach((d, idx) => { if (cells[idx]) cells[idx].value = d; });
           cells[Math.min(digits.length, cells.length - 1)]?.focus();
           emit();
@@ -199,29 +227,38 @@ define("tag-input", {
   wire: (root) => {
     root.querySelectorAll("[data-tag-input]").forEach((host) => {
       if (host.__ti) return; host.__ti = true;
+      const tiBox = host.querySelector(".ti-box");
       const boxEl = host.querySelector(".ti-chips");
       const inp = host.querySelector(".ti-inp");
+      const morph = (fn) => (DS.anim?.morphHeight && tiBox ? DS.anim.morphHeight(tiBox, fn, { duration: 220 }) : fn());
       const addTag = (raw) => {
         const val = String(raw || "").trim();
         if (!val) return;
         const exists = [...boxEl.querySelectorAll(".ti-chip")].some((c) => c.dataset.tiVal.toLowerCase() === val.toLowerCase());
         if (exists) { DS.haptic?.("warn", inp); DS.motion?.shake?.(inp); return; }
-        const chip = document.createElement("span");
-        chip.className = "ti-chip";
-        chip.dataset.tiVal = val;
-        chip.innerHTML = `${esc(val)}<button type="button" data-ti-rm aria-label="Remove ${esc(val)}">×</button>`;
-        boxEl.appendChild(chip);
+        let chip;
+        morph(() => {
+          chip = document.createElement("span");
+          chip.className = "ti-chip";
+          chip.dataset.tiVal = val;
+          chip.innerHTML = `${esc(val)}<button type="button" data-ti-rm aria-label="Remove ${esc(val)}">×</button>`;
+          boxEl.appendChild(chip);
+        });
         DS.motion?.pop?.(chip);
         DS.haptic?.("select", chip);
       };
       inp.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTag(inp.value); inp.value = ""; }
-        else if (e.key === "Backspace" && !inp.value) { const last = boxEl.lastElementChild; if (last) { last.remove(); DS.haptic?.("tap", boxEl); } }
+        else if (e.key === "Backspace" && !inp.value) {
+          const last = boxEl.lastElementChild;
+          if (last) { morph(() => last.remove()); DS.haptic?.("tap", boxEl); }
+        }
       });
       boxEl.addEventListener("click", (e) => {
         const rm = e.target.closest("[data-ti-rm]");
         if (!rm) return;
-        rm.closest(".ti-chip")?.remove();
+        const chip = rm.closest(".ti-chip");
+        if (chip) morph(() => chip.remove());
         DS.haptic?.("tap", boxEl);
       });
     });
@@ -262,8 +299,12 @@ define("file-drop", {
       const ul = host.querySelector("[data-fd-list]");
       const show = (files) => {
         if (!files.length) return;
-        ul.hidden = false;
-        ul.innerHTML = files.map((f) => `<li><span>${esc(f.name)}</span><small>${esc(DS.kit?.formatBytes?.(f.size) || `${f.size} B`)}</small></li>`).join("");
+        const apply = () => {
+          ul.hidden = false;
+          ul.innerHTML = files.map((f) => `<li><span>${esc(f.name)}</span><small>${esc(DS.kit?.formatBytes?.(f.size) || `${f.size} B`)}</small></li>`).join("");
+        };
+        if (DS.anim?.morphHeight) DS.anim.morphHeight(host, apply);
+        else apply();
         DS.haptic?.("success", host);
       };
       DS.kit?.wireDropZone?.(host, { onFiles: show });
@@ -281,21 +322,29 @@ define("form-demo", {
       const status = form.querySelector("[data-form-status]");
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const res = DS.form.validate(form, {
-          name: { required: true, minLength: 2, message: "Enter at least 2 characters" },
-          email: { required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Enter a valid email address" },
-        });
-        if (res.valid) {
-          status.hidden = false;
-          status.textContent = `Valid! Submitted for ${res.values.name} (${res.values.email}).`;
-          DS.fx.confetti(form.querySelector("[type=submit]") || form, { count: 14 });
-        } else {
-          status.hidden = true;
-        }
+        const update = () => {
+          const res = DS.form.validate(form, {
+            name: { required: true, minLength: 2, message: "Enter at least 2 characters" },
+            email: { required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Enter a valid email address" },
+          });
+          if (res.valid) {
+            status.hidden = false;
+            status.textContent = `Valid! Submitted for ${res.values.name} (${res.values.email}).`;
+            DS.fx.confetti(form.querySelector("[type=submit]") || form, { count: 14 });
+          } else {
+            status.hidden = true;
+          }
+        };
+        if (DS.anim?.morphHeight) DS.anim.morphHeight(form, update);
+        else update();
       });
       form.addEventListener("reset", () => {
-        DS.form.reset(form);
-        status.hidden = true;
+        const doReset = () => {
+          DS.form.reset(form);
+          status.hidden = true;
+        };
+        if (DS.anim?.morphHeight) DS.anim.morphHeight(form, doReset);
+        else doReset();
       });
     });
   },

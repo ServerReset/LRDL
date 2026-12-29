@@ -41,6 +41,14 @@ const OTP_WORDS = {
   7: "AWESOME",
   8: "SPLENDID",
 };
+const OTP_BAD_WORDS = {
+  3: "BAD",
+  4: "NOPE",
+  5: "WRONG",
+  6: "DENIED",
+  7: "INVALID",
+  8: "MISMATCH",
+};
 
 const toneVar = (name, fallback = "var(--c1)") => TONE_VAR[String(name || "").toLowerCase()] || fallback;
 const toneOf = (i, pool = LEGACY_TONES) => pool[Math.abs(Number(i) || 0) % pool.length];
@@ -885,6 +893,7 @@ DS.res = {
   TONE_VAR,
   PALETTES,
   OTP_WORDS,
+  OTP_BAD_WORDS,
   ICONS,
   PERSON_PRESETS,
   toneVar,

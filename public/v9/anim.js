@@ -353,12 +353,38 @@ const reel = (el, nextRaw, opts = {}) => {
   _reelTimers.set(el, tid);
 };
 
+/* Shared smooth height morph for any expanding/collapsing container */
+const morphHeight = (el, mutateFn, opts = {}) => {
+  if (!el) return typeof mutateFn === "function" ? mutateFn() : undefined;
+  const reduced = isReduced() || !el.animate;
+  const prevH = reduced ? 0 : el.getBoundingClientRect().height;
+  const out = typeof mutateFn === "function" ? mutateFn() : undefined;
+  if (reduced || prevH <= 0) return out;
+  const nextH = el.getBoundingClientRect().height;
+  if (Math.abs(nextH - prevH) < 1.5) return out;
+  const prevOv = el.style.overflow;
+  el.style.overflow = "hidden";
+  try {
+    const anim = el.animate(
+      [{ height: `${prevH.toFixed(1)}px` }, { height: `${nextH.toFixed(1)}px` }],
+      { duration: opts.duration ?? 260, easing: opts.easing || EASE_EXPO }
+    );
+    const done = () => { el.style.overflow = prevOv; };
+    anim.onfinish = done;
+    anim.oncancel = done;
+  } catch {
+    el.style.overflow = prevOv;
+  }
+  return out;
+};
+
 const animEngine = {
   presets: PRESETS,
   play,
   cancel,
   choreograph,
   morph,
+  morphHeight,
   spring,
   scrollParallax,
   sequence,
