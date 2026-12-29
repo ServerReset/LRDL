@@ -25,6 +25,33 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Stamp cache-busting version on v9 assets
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "public/v9";
+            const bar = fs.readFileSync(path.join(dir, "bar.js"), "utf8");
+            const ver = (bar.match(/BAR_VERSION\s*=\s*"([^"]+)"/) || [])[1] || "0";
+            const sha = (process.env.GITHUB_SHA || "").slice(0, 7);
+            const stamp = sha ? `${ver}-${sha}` : ver;
+            console.log(`Stamping v9 assets with ?v=${stamp}`);
+            for (const name of fs.readdirSync(dir)) {
+              const fp = path.join(dir, name);
+              if (!fs.statSync(fp).isFile()) continue;
+              let src = fs.readFileSync(fp, "utf8");
+              if (name.endsWith(".js")) {
+                src = src.replace(/(\b(?:from|import)\s+["'\''])(\.\/[^"'\''?]+\.js)(["'\''])/g, `$1$2?v=${stamp}$3`);
+              } else if (name === "lrdl.css") {
+                src = src.replace(/(@import\s+url\(["'\''])(\.\/[^"'\''?]+\.css)(["'\'']\))/g, `$1$2?v=${stamp}$3`);
+              } else if (name === "index.html") {
+                src = src.replace(/((?:href|src)=["'\''])(\.\/lrdl\.(?:css|js))(["'\''])/g, `$1$2?v=${stamp}$3`);
+              } else {
+                continue;
+              }
+              fs.writeFileSync(fp, src);
+            }
+          '
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
