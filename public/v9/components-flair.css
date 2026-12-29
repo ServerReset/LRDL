@@ -132,12 +132,12 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
   text-align: center;
   position: relative;
   overflow: visible !important;
-  min-height: 380px;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
+  min-height: 360px;
+  display: grid !important;
+  grid-template-rows: 1fr 1fr !important;
   align-items: center !important;
-  gap: 32px;
+  justify-items: center !important;
+  gap: 76px !important;
 }
 .lrdl-pin-stage .h3,
 .lrdl-pin-stage h3 {
