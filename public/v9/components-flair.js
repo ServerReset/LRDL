@@ -7,10 +7,9 @@
 import { esc, has, list, pairs, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
-const { define, surfaceAttrs } = DS.component;
-const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${surfaceAttrs(o, def)}`;
-
-const TONES = ["sun", "mint", "sky", "rust", "plum"];
+const { define } = DS.component;
+const { box } = DS.ui;
+const { LEGACY_TONES: TONES } = DS.res;
 
 /* ---- 1. kinetic-hero (variant: tilt | stamp | stacked | neon) ---- */
 define("kinetic-hero", {
@@ -238,13 +237,7 @@ define("changelog-card", {
 /* ---- 13. palette-bar (live 5-palette + dark/light switcher over tokens.css) ---- */
 define("palette-bar", {
   render: () => {
-    const pals = [
-      ["default", "Cream Pop", "var(--c2)"],
-      ["arcade", "Arcade", "var(--c1)"],
-      ["citrus", "Citrus", "var(--warn)"],
-      ["reef", "Reef", "var(--c5)"],
-      ["candy", "Candy", "var(--c4)"],
-    ];
+    const pals = DS.res.PALETTES;
     return `<div ${box({}, { box: "sm", cls: "lrdl-palbar" })} data-palbar role="group" aria-label="Live palette switcher"><span class="stat-l">Live Palette</span><div class="pb-list">${pals.map(([id, label, sw]) => `<button type="button" class="pb-pill" data-pal-pick="${id}" aria-pressed="${id === "default" ? "true" : "false"}"><i style="background:${sw}" aria-hidden="true"></i><span>${esc(label)}</span></button>`).join("")}</div><button type="button" class="btn pb-theme" data-kind="ghost" data-size="sm" data-pal-theme aria-label="Toggle dark or light mode">Dark / Light</button></div>`;
   },
   wire: (root) => {

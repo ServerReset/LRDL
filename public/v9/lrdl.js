@@ -4,6 +4,7 @@ import { DS } from "./runtime.js";
 import { assemble } from "./blocks.js";
 import "./engine.js";
 import "./anim.js";
+import "./resources.js";
 import "./backend.js";
 import "./scaffold.js";
 import "./components.js";

@@ -5,8 +5,8 @@
 import { esc, has, list, pairs, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
-const { define, surfaceAttrs } = DS.component;
-const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${surfaceAttrs(o, def)}`;
+const { define } = DS.component;
+const { box } = DS.ui;
 
 /* ---- 1. data-table (variant: card | striped | compact) — live filter + sort + row select ---- */
 define("data-table", {

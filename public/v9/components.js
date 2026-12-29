@@ -5,8 +5,8 @@
 import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
-const { define, surfaceAttrs } = DS.component;
-const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${surfaceAttrs(o, def)}`;
+const { define } = DS.component;
+const { box } = DS.ui;
 
 /* 1. section (hero | palette | section) */
 define("section", {

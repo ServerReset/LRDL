@@ -5,11 +5,10 @@
 import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
-const { define, surfaceAttrs } = DS.component;
-const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${surfaceAttrs(o, def)}`;
-
+const { define } = DS.component;
+const { box } = DS.ui;
 const demoSvg = (label, a = "var(--rust)", b = "var(--sun)", c = "var(--sky)") =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="${esc(label)}"><rect width="640" height="360" fill="${a}"/><circle cx="470" cy="112" r="54" fill="${b}" stroke="var(--ink)" stroke-width="4"/><path d="M36 320 C130 140 280 140 360 320 Z" fill="${c}" stroke="var(--ink)" stroke-width="4"/><path d="M250 320 C330 190 500 190 595 320 Z" fill="var(--mint)" stroke="var(--ink)" stroke-width="4"/><text x="30" y="48" fill="var(--white)" font-family="sans-serif" font-weight="800" font-size="24">${esc(label)}</text></svg>`;
+  DS.res.art(label, { variant: "wide", a, b, c });
 
 /* 1. avatar & avatar-group (variant: circle | rounded | square) */
 define("avatar", {

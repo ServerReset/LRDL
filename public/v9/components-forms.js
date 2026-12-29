@@ -5,8 +5,9 @@
 import { esc, has, list, uid } from "./helpers.js";
 import { DS } from "./runtime.js";
 
-const { define, surfaceAttrs } = DS.component;
-const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${surfaceAttrs(o, def)}`;
+const { define } = DS.component;
+const { box } = DS.ui;
+const { OTP_WORDS } = DS.res;
 
 /* 1. select */
 define("select", {
@@ -60,8 +61,6 @@ define("search", {
 });
 
 /* 5. otp (one-time passcode; length 3-8; variant: box | underline | pill) */
-const OTP_WORDS = { 3: "YAY", 4: "GOOD", 5: "GREAT", 6: "SUPERB", 7: "AWESOME", 8: "SPLENDID" };
-
 define("otp", {
   render: (o) => {
     const v = ["box", "underline", "pill"].includes(o.variant) ? o.variant : "box";

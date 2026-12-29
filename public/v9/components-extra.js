@@ -8,11 +8,9 @@
 import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
-const { define, surfaceAttrs } = DS.component;
-const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${surfaceAttrs(o, def)}`;
-
-const TONES = ["sun", "mint", "sky", "rust", "plum"];
-const TONE_VAR = { sun: "var(--sun)", mint: "var(--mint)", sky: "var(--sky)", rust: "var(--rust)", plum: "var(--plum)" };
+const { define } = DS.component;
+const { box } = DS.ui;
+const { LEGACY_TONES: TONES, TONE_VAR } = DS.res;
 
 /* ---- 1. chart (variant: bar | line | area | donut) ---- */
 define("chart", {
