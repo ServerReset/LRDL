@@ -235,3 +235,15 @@
   .lrdl-reel-old { display: none; }
 }
 html[data-motion="off"] .lrdl-reel-old { display: none; }
+
+/* Automatic runtime legibility guard (set by DS.contrast in contrast.js) */
+[data-lrdl-ink="dark"] {
+  color: var(--pal-on-bright, #141210) !important;
+  --ink-soft: color-mix(in srgb, var(--pal-on-bright, #141210) 84%, transparent);
+  --muted: color-mix(in srgb, var(--pal-on-bright, #141210) 78%, transparent);
+}
+[data-lrdl-ink="light"] {
+  color: #fbf9f4 !important;
+  --ink-soft: rgba(251, 249, 244, 0.86);
+  --muted: rgba(251, 249, 244, 0.8);
+}

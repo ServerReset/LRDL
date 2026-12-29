@@ -207,7 +207,7 @@
 :root, [data-palette="default"] {
   --pal-paper: #fbf6ec; --pal-paper-raised: #fffdf8; --pal-ink: #1d1a16; --pal-ink-soft: #4a453c;
   --pal-c1: #3da5f5; --pal-c2: #f47a3e; --pal-c3: #8d7ced; --pal-c4: #ec5f9e; --pal-c5: #29b8b8;
-  --pal-accent: var(--pal-c2); --pal-accent-deep: #c9521a;
+  --pal-accent: var(--pal-c2); --pal-accent-deep: #a93d0f;
   --pal-code: #181612; --pal-code-ink: #f7f2e8;
   --pal-on-bright: #1d1a16; --pal-on-accent: #1d1a16;
 }
@@ -216,25 +216,25 @@
 [data-palette="arcade"] {
   --pal-paper: #f4f7ff; --pal-paper-raised: #ffffff; --pal-ink: #14192d; --pal-ink-soft: #3c4666;
   --pal-c1: #4c87f8; --pal-c2: #ff6b8b; --pal-c3: #22b8cf; --pal-c4: #9a78f8; --pal-c5: #ff9a3c;
-  --pal-accent: var(--pal-c1); --pal-accent-deep: #1e56cc;
+  --pal-accent: var(--pal-c1); --pal-accent-deep: #1747ab;
   --pal-on-bright: #14192d; --pal-on-accent: #14192d;
 }
 [data-palette="citrus"] {
   --pal-paper: #fcfaf0; --pal-paper-raised: #ffffff; --pal-ink: #1e1c14; --pal-ink-soft: #4c4839;
-  --pal-c1: #ff8c38; --pal-c2: #24b0a8; --pal-c3: #4f86f7; --pal-c4: #e8638c; --pal-c5: #8273e6;
-  --pal-accent: var(--pal-c1); --pal-accent-deep: #cc6210;
+  --pal-c1: #ff8c38; --pal-c2: #24b0a8; --pal-c3: #4f86f7; --pal-c4: #e8638c; --pal-c5: #9182f0;
+  --pal-accent: var(--pal-c1); --pal-accent-deep: #a14600;
   --pal-on-bright: #1e1c14; --pal-on-accent: #1e1c14;
 }
 [data-palette="reef"] {
   --pal-paper: #effaf9; --pal-paper-raised: #ffffff; --pal-ink: #102426; --pal-ink-soft: #355457;
-  --pal-c1: #20a6d8; --pal-c2: #f27457; --pal-c3: #6e7df0; --pal-c4: #e86ea5; --pal-c5: #1fb89e;
-  --pal-accent: var(--pal-c1); --pal-accent-deep: #0f7aa3;
+  --pal-c1: #20a6d8; --pal-c2: #f27457; --pal-c3: #808cf5; --pal-c4: #e86ea5; --pal-c5: #1fb89e;
+  --pal-accent: var(--pal-c1); --pal-accent-deep: #096182;
   --pal-on-bright: #102426; --pal-on-accent: #102426;
 }
 [data-palette="candy"] {
   --pal-paper: #fff5f8; --pal-paper-raised: #ffffff; --pal-ink: #261620; --pal-ink-soft: #573d4c;
   --pal-c1: #e85d99; --pal-c2: #3da5f5; --pal-c3: #9a75ec; --pal-c4: #ff9248; --pal-c5: #26b5b5;
-  --pal-accent: var(--pal-c1); --pal-accent-deep: #bd316f;
+  --pal-accent: var(--pal-c1); --pal-accent-deep: #a4245c;
   --pal-on-bright: #261620; --pal-on-accent: #261620;
 }
 

@@ -16,6 +16,7 @@ import "./components-extra.js";
 import "./components-patterns.js";
 import "./components-workflow.js";
 import "./components-flair.js";
+import "./contrast.js";
 import "./bar.js";
 
 DS.ready(() => {

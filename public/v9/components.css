@@ -28,7 +28,7 @@
 .btn[data-kind="chunky"] { background: var(--sun); color: var(--on-bright); }
 .btn[data-kind="chunky"]:active:not(:disabled) { transform: translateY(3px); }
 .btn[data-kind="confetti"] { background: linear-gradient(115deg, var(--rust), var(--sun)); color: var(--on-bright); }
-.btn[data-kind="sparkle"] { background: var(--plum); color: var(--white); }
+.btn[data-kind="sparkle"] { background: var(--plum); color: var(--on-plum); }
 .btn[data-kind="jello"] { background: var(--sky); color: var(--on-bright); }
 .btn[data-kind="magnetic"] { background: var(--mint); color: var(--on-bright); }
 .btn[data-tone="sun"] { background: var(--sun); color: var(--on-bright); }
@@ -50,10 +50,10 @@
 .badge[data-version="stamp"] { border-style: dashed; border-width: 2px; transform: rotate(-3deg); text-transform: uppercase; letter-spacing: 0.1em; }
 .badge[data-version="sparkle"]::before { content: "✦"; color: var(--rust); }
 .badge[data-version="dot"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.badge[data-tone="sun"] { background: var(--tint-sun); }
-.badge[data-tone="mint"] { background: var(--tint-mint); }
-.badge[data-tone="sky"] { background: var(--tint-sky); }
-.badge[data-tone="rust"] { background: var(--tint-rust); color: var(--rust-ink); }
+.badge[data-tone="sun"] { background: var(--tint-sun); color: var(--on-bright); }
+.badge[data-tone="mint"] { background: var(--tint-mint); color: var(--on-bright); }
+.badge[data-tone="sky"] { background: var(--tint-sky); color: var(--on-bright); }
+.badge[data-tone="rust"] { background: var(--tint-rust); color: var(--on-bright); }
 .badge[data-fill="solid"][data-tone="sun"] { background: var(--sun); color: var(--on-bright); }
 .badge[data-fill="solid"][data-tone="mint"] { background: var(--mint); color: var(--on-bright); }
 .badge[data-fill="solid"][data-tone="sky"] { background: var(--sky); color: var(--on-bright); }
@@ -186,7 +186,7 @@
 .stepper button:hover:not(:disabled) { background: var(--sun); color: var(--on-bright); }
 .rating-field { display: grid; gap: 8px; }
 .star-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.star-btn { width: 38px; height: 38px; border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--paper); color: var(--hairline-strong); font-size: 19px; cursor: pointer; }
+.star-btn { width: 38px; height: 38px; border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--paper); color: var(--muted); font-size: 19px; cursor: pointer; }
 .star-btn.is-on { background: var(--sun); color: var(--on-bright); }
 /* LRDL Sliders System (driven by DS.control) */
 .slider-field {

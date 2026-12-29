@@ -173,16 +173,43 @@ html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
   }
 }
 
-/* tone colors for boxes */
-.lrdl-box[data-tone="sun"] { background: var(--tint-sun); color: var(--on-bright); }
-.lrdl-box[data-tone="mint"] { background: var(--tint-mint); color: var(--on-bright); }
-.lrdl-box[data-tone="sky"] { background: var(--tint-sky); color: var(--on-bright); }
-.lrdl-box[data-tone="rust"] { background: var(--tint-rust); color: var(--on-accent); }
+/* tone colors for boxes — scope readable foreground tokens to all descendants */
+.lrdl-box[data-tone="sun"],
+.lrdl-box[data-tone="mint"],
+.lrdl-box[data-tone="sky"],
+.lrdl-box[data-tone="rust"],
+.lrdl-box[data-tone="plum"] {
+  --ink-soft: color-mix(in srgb, var(--on-bright) 90%, transparent);
+  --muted: color-mix(in srgb, var(--on-bright) 86%, transparent);
+  --rust-ink: var(--on-bright);
+  color: var(--on-bright);
+}
+.lrdl-box[data-tone="sun"] { background: var(--tint-sun); }
+.lrdl-box[data-tone="mint"] { background: var(--tint-mint); }
+.lrdl-box[data-tone="sky"] { background: var(--tint-sky); }
+.lrdl-box[data-tone="rust"] { background: var(--tint-rust); color: var(--on-accent); --ink-soft: color-mix(in srgb, var(--on-accent) 90%, transparent); --muted: color-mix(in srgb, var(--on-accent) 86%, transparent); --rust-ink: var(--on-accent); }
 .lrdl-box[data-tone="paper"] { background: var(--paper); color: var(--ink); }
-.lrdl-box[data-tone="plum"] { background: var(--plum); color: var(--on-bright); }
-.lrdl-box[data-tone="ink"] { background: var(--ink); color: var(--paper); }
+.lrdl-box[data-tone="plum"] { background: var(--plum); }
+.lrdl-box[data-tone="ink"] {
+  background: var(--ink);
+  color: var(--paper);
+  --ink-soft: color-mix(in srgb, var(--paper) 84%, transparent);
+  --muted: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.lrdl-box[data-tone]:not([data-tone="paper"]):not([data-tone="ink"]) :is(h1, h2, h3, h4, p, li, b, small, .stat-l, .stat-v, .stat-d, .alert-x, .pf-handle, .pf-bio, .nt-copy small, .mt-copy small) {
+  color: inherit;
+}
+.lrdl-box[data-tone]:not([data-tone="paper"]):not([data-tone="ink"]) .badge:not([data-tone]):not([data-fill]):not([data-version="chip"]):not([data-version="solid"]) {
+  color: inherit;
+  border-color: currentColor;
+}
 .lrdl-box[data-tone] .lrdl-box:not([data-tone]):not([data-fill]),
-.lrdl-box[data-tone] .badge:not([data-tone]):not([data-fill]) { color: var(--ink); }
+.lrdl-box[data-tone] .badge[data-version="chip"] {
+  --ink-soft: var(--pal-ink-soft);
+  --muted: color-mix(in srgb, var(--pal-ink) 64%, transparent);
+  --rust-ink: var(--pal-accent-deep);
+  color: var(--ink);
+}
 .lrdl-box[data-fill="solid"][data-tone="sun"] { background: var(--sun); color: var(--on-bright); }
 .lrdl-box[data-fill="solid"][data-tone="mint"] { background: var(--mint); color: var(--on-bright); }
 .lrdl-box[data-fill="solid"][data-tone="sky"] { background: var(--sky); color: var(--on-bright); }
