@@ -1435,41 +1435,17 @@ class LrdlBar extends HTMLElement {
 
   _stepInPaneItems(pane, dir = 1) {
     if (!pane || DS.reduced()) return;
-    const list = pane.querySelector(".bar-list");
-    const set = pane.querySelector(".bar-set");
-    const items = [];
-    if (list) {
-      const read = pane.querySelector(".bar-read");
-      if (read) items.push(read);
-      items.push(...[...list.children].slice(0, 8));
-      const foot = pane.querySelector(".bar-foot");
-      if (foot) items.push(foot);
-    } else if (set) {
-      const preview = pane.querySelector(".bar-preview");
-      if (preview) items.push(preview);
-      items.push(...[...set.children].slice(0, 8));
-    } else {
-      items.push(...[...pane.children].filter((el) => !el.hidden).slice(0, 8));
-    }
-    const dx = dir * 10;
-    items.forEach((el, i) => {
-      if (typeof el.animate !== "function") return;
-      try { el.__stepAnim?.cancel(); } catch {}
-      el.__stepAnim = el.animate(
-        [
-          { opacity: 0, transform: `translate3d(${dx}px, 6px, 0)` },
-          { opacity: 1, transform: "translate3d(0, 0, 0)" },
-        ],
-        {
-          duration: 240,
-          delay: Math.min(i * 22, 140),
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "backwards",
-        }
-      );
-      el.__stepAnim.onfinish = () => { el.__stepAnim = null; };
-      el.__stepAnim.oncancel = () => { el.__stepAnim = null; };
-    });
+    if (typeof pane.animate !== "function") return;
+    try { pane.__stepAnim?.cancel(); } catch {}
+    pane.__stepAnim = pane.animate(
+      [
+        { opacity: 0, transform: `translate3d(${dir * 6}px, 0, 0)` },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" },
+      ],
+      { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
+    );
+    pane.__stepAnim.onfinish = () => { pane.__stepAnim = null; };
+    pane.__stepAnim.oncancel = () => { pane.__stepAnim = null; };
   }
 
   _stepInDockEl(el) {
