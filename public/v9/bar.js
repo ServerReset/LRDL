@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.13.0";
+const BAR_VERSION = "10.14.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1214,52 +1214,89 @@ class LrdlBar extends HTMLElement {
     flight.oncancel = impact;
   }
 
-  /* ── unified pop-up tray: in-bar on top/bottom, detached bottom-center on side rails ── */
+  /* ── unified pop-up tray: expands the box behind the static .bar-strip ── */
   _syncTray() {
     if (!this._tray || !this._bar) return;
     this._homeTray();
-    const detached = this._tray.classList.contains("is-detached");
-    const has = this._tray.children.length > 0;
+    const tray = this._tray;
+    const detached = tray.classList.contains("is-detached");
+    const has = tray.children.length > 0;
     const reduced = DS.reduced();
-    clearTimeout(this._trayCloseT);
+
+    const cancelTrayAnim = () => {
+      try { this._trayAnim?.cancel(); } catch {}
+      this._trayAnim = null;
+      tray.style.height = "";
+      tray.style.opacity = "";
+      tray.style.overflow = "";
+    };
+
     if (has) {
-      this._tray.classList.remove("is-closing");
-      if (this._tray.hidden) {
-        const show = () => {
-          this._tray.hidden = false;
-          if (!detached) this._bar.classList.add("has-tray");
-          document.body.classList.add("bar-tray-open");
+      const wasHidden = tray.hidden;
+      const startH = wasHidden ? 0 : tray.getBoundingClientRect().height;
+      cancelTrayAnim();
+      tray.hidden = false;
+      if (!detached) this._bar.classList.add("has-tray");
+      document.body.classList.add("bar-tray-open");
+      this._measure();
+      const targetH = tray.scrollHeight;
+      if (!reduced && typeof tray.animate === "function" && Math.abs(targetH - startH) > 1) {
+        tray.style.overflow = "hidden";
+        const anim = tray.animate(
+          [
+            { height: `${startH.toFixed(1)}px`, opacity: wasHidden ? 0 : 1 },
+            { height: `${targetH.toFixed(1)}px`, opacity: 1 },
+          ],
+          { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+        this._trayAnim = anim;
+        const done = () => {
+          if (this._trayAnim !== anim) return;
+          this._trayAnim = null;
+          tray.style.overflow = "";
           this._measure();
         };
-        if (detached) show();
-        else this._animateBarSize(show, { duration: 280 });
-      } else if (!detached) {
-        this._animateBarSize(() => this._measure(), { duration: 220 });
+        anim.onfinish = done;
+        anim.oncancel = done;
       }
       this._scheduleMeasure();
       return;
     }
-    if (this._tray.hidden) return;
-    if (reduced) {
-      this._tray.hidden = true;
+
+    if (tray.hidden) return;
+    if (reduced || typeof tray.animate !== "function") {
+      cancelTrayAnim();
+      tray.hidden = true;
       this._bar.classList.remove("has-tray");
       document.body.classList.remove("bar-tray-open");
       this._scheduleMeasure();
       return;
     }
-    this._tray.classList.add("is-closing");
-    this._trayCloseT = setTimeout(() => {
-      if (this._tray.children.length > 0) return;
-      const hide = () => {
-        this._tray.hidden = true;
-        this._tray.classList.remove("is-closing");
+
+    const startH = tray.getBoundingClientRect().height;
+    cancelTrayAnim();
+    tray.style.overflow = "hidden";
+    const anim = tray.animate(
+      [
+        { height: `${startH.toFixed(1)}px`, opacity: 1 },
+        { height: "0px", opacity: 0 },
+      ],
+      { duration: 190, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
+    );
+    this._trayAnim = anim;
+    const done = () => {
+      if (this._trayAnim !== anim) return;
+      this._trayAnim = null;
+      tray.style.overflow = "";
+      if (tray.children.length === 0) {
+        tray.hidden = true;
         this._bar.classList.remove("has-tray");
         document.body.classList.remove("bar-tray-open");
         this._measure();
-      };
-      if (detached) hide();
-      else this._animateBarSize(hide, { duration: 240 });
-    }, 140);
+      }
+    };
+    anim.onfinish = done;
+    anim.oncancel = done;
   }
 
   showToast(input, ms = 3600) {
@@ -1276,94 +1313,82 @@ class LrdlBar extends HTMLElement {
       if (life > 0) el.__lrdlCloseT = setTimeout(() => el.__lrdlClose?.(), life);
     };
 
-    const mountOrUpdate = () => {
-      /* Reuse an active non-action toast instead of stacking ghosted duplicates */
-      const existing = !hasAction
-        ? [...this._tray.querySelectorAll(".bar-toast")].find((t) => !t.dataset.hasAction && !t.classList.contains("is-leaving"))
-        : null;
-      if (existing) {
-        existing.dataset.tone = tone;
-        existing.setAttribute("role", tone === "err" ? "alert" : "status");
-        const msg = existing.querySelector(".bar-toast-msg");
-        if (msg) {
-          const prev = msg.textContent || "";
-          if (prev !== text) {
-            if (DS.anim?.reel) DS.anim.reel(msg, text, { prev, duration: 260 });
-            else msg.textContent = text;
-          } else {
-            DS.anim?.play?.(existing, "pop", { duration: 200 });
-          }
+    /* Reuse active non-action toast so consecutive toasts smoothly roll in place */
+    const existing = !hasAction
+      ? [...this._tray.querySelectorAll(".bar-toast")].find((t) => !t.dataset.hasAction && !t.classList.contains("is-leaving"))
+      : null;
+    if (existing) {
+      existing.dataset.tone = tone;
+      existing.setAttribute("role", tone === "err" ? "alert" : "status");
+      const msg = existing.querySelector(".bar-toast-msg");
+      if (msg) {
+        const prev = msg.textContent || "";
+        if (prev !== text) {
+          if (DS.anim?.reel) DS.anim.reel(msg, text, { prev, duration: 240 });
+          else msg.textContent = text;
         }
-        this._syncTray();
-        scheduleAutoClose(existing);
-        return existing;
       }
-
-      /* Cap live toasts cleanly at 2 so the bar never balloons */
-      const live = [...this._tray.querySelectorAll(".bar-toast")];
-      while (live.length >= 2) {
-        const old = live.shift();
-        clearTimeout(old.__lrdlCloseT);
-        old.remove();
-      }
-
-      const el = document.createElement("div");
-      el.className = "bar-toast";
-      if (tone) el.dataset.tone = tone;
-      if (hasAction) el.dataset.hasAction = "1";
-      el.setAttribute("role", tone === "err" ? "alert" : "status");
-
-      const msg = document.createElement("span");
-      msg.className = "bar-toast-msg";
-      msg.textContent = text;
-      el.appendChild(msg);
-
-      const close = () => {
-        if (!el.isConnected || el.classList.contains("is-leaving")) return;
-        clearTimeout(el.__lrdlCloseT);
-        el.classList.add("is-leaving");
-        setTimeout(() => {
-          el.remove();
-          this._syncTray();
-        }, DS.reduced() ? 0 : 160);
-      };
-      el.__lrdlClose = close;
-
-      if (hasAction) {
-        const act = document.createElement("button");
-        act.type = "button";
-        act.className = "bar-toast-act";
-        act.textContent = o.action;
-        act.addEventListener("click", (e) => { e.stopPropagation(); o.onAction(); close(); });
-        el.appendChild(act);
-      }
-
-      const x = document.createElement("button");
-      x.type = "button";
-      x.className = "bar-toast-x";
-      x.setAttribute("aria-label", "Dismiss");
-      x.textContent = "×";
-      x.addEventListener("click", (e) => { e.stopPropagation(); close(); });
-      el.appendChild(x);
-
-      el.addEventListener("pointerenter", () => { clearTimeout(el.__lrdlCloseT); el.__lrdlCloseT = null; });
-      el.addEventListener("pointerleave", () => { if (life > 0 && !el.__lrdlCloseT) el.__lrdlCloseT = setTimeout(close, 1600); });
-      el.addEventListener("focusin", () => { clearTimeout(el.__lrdlCloseT); el.__lrdlCloseT = null; });
-      el.addEventListener("focusout", () => { if (life > 0 && !el.__lrdlCloseT) el.__lrdlCloseT = setTimeout(close, 1600); });
-
-      this._tray.appendChild(el);
       this._syncTray();
-      scheduleAutoClose(el);
-      return el;
-    };
-
-    const origin = this._recentTrigger(o.origin);
-    if (origin && !DS.reduced()) {
-      this._lastTrigger = null;
-      this.slamFrom(origin, mountOrUpdate);
-      return null;
+      scheduleAutoClose(existing);
+      return existing;
     }
-    return mountOrUpdate();
+
+    /* Cap live toasts cleanly at 2 */
+    const live = [...this._tray.querySelectorAll(".bar-toast")];
+    while (live.length >= 2) {
+      const old = live.shift();
+      clearTimeout(old.__lrdlCloseT);
+      old.remove();
+    }
+
+    const el = document.createElement("div");
+    el.className = "bar-toast";
+    el.dataset.tone = tone;
+    if (hasAction) el.dataset.hasAction = "1";
+    el.setAttribute("role", tone === "err" ? "alert" : "status");
+
+    const msg = document.createElement("span");
+    msg.className = "bar-toast-msg";
+    msg.textContent = text;
+    el.appendChild(msg);
+
+    const close = () => {
+      if (!el.isConnected || el.classList.contains("is-leaving")) return;
+      clearTimeout(el.__lrdlCloseT);
+      el.classList.add("is-leaving");
+      setTimeout(() => {
+        el.remove();
+        this._syncTray();
+      }, DS.reduced() ? 0 : 120);
+    };
+    el.__lrdlClose = close;
+
+    if (hasAction) {
+      const act = document.createElement("button");
+      act.type = "button";
+      act.className = "bar-toast-act";
+      act.textContent = o.action;
+      act.addEventListener("click", (e) => { e.stopPropagation(); o.onAction(); close(); });
+      el.appendChild(act);
+    }
+
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "bar-toast-x";
+    x.setAttribute("aria-label", "Dismiss");
+    x.textContent = "×";
+    x.addEventListener("click", (e) => { e.stopPropagation(); close(); });
+    el.appendChild(x);
+
+    el.addEventListener("pointerenter", () => { clearTimeout(el.__lrdlCloseT); el.__lrdlCloseT = null; });
+    el.addEventListener("pointerleave", () => { if (life > 0 && !el.__lrdlCloseT) el.__lrdlCloseT = setTimeout(close, 1600); });
+    el.addEventListener("focusin", () => { clearTimeout(el.__lrdlCloseT); el.__lrdlCloseT = null; });
+    el.addEventListener("focusout", () => { if (life > 0 && !el.__lrdlCloseT) el.__lrdlCloseT = setTimeout(close, 1600); });
+
+    this._tray.appendChild(el);
+    this._syncTray();
+    scheduleAutoClose(el);
+    return el;
   }
 
   showNotice(opts = {}) {

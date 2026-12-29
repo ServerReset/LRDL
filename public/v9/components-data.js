@@ -221,16 +221,41 @@ define("kanban", {
     root.querySelectorAll("[data-kanban]").forEach((board) => {
       if (board.__kb) return; board.__kb = true;
       const cols = [...board.querySelectorAll("[data-kb-col]")];
-      const syncCounts = () => cols.forEach((c) => { const n = c.querySelectorAll(".kb-card").length; const b = c.querySelector("[data-kb-count]"); if (b) b.textContent = String(n); });
+      const syncCounts = () => cols.forEach((c) => {
+        const n = String(c.querySelectorAll(".kb-card").length);
+        const b = c.querySelector("[data-kb-count]");
+        if (!b || b.textContent === n) return;
+        if (DS.anim?.reel) DS.anim.reel(b, n, { duration: 220 });
+        else b.textContent = n;
+      });
       board.addEventListener("click", (e) => {
         const card = e.target.closest("[data-kb-move]");
         if (!card) return;
         const curCol = card.closest("[data-kb-col]");
         const nextCol = cols[(cols.indexOf(curCol) + 1) % cols.length];
+        const colHeights = cols.map((c) => c.getBoundingClientRect().height);
         DS.resize.flipGroup(board, () => {
           nextCol.querySelector(".kb-items").appendChild(card);
           syncCounts();
         }, { selector: ".kb-card", duration: 280 });
+        if (!DS.reduced?.() && !DS.anim?.isReduced?.()) {
+          cols.forEach((c, i) => {
+            const h0 = colHeights[i];
+            const h1 = c.getBoundingClientRect().height;
+            if (Math.abs(h1 - h0) < 1 || typeof c.animate !== "function") return;
+            try { c.__kbHAnim?.cancel(); } catch {}
+            const prevOv = c.style.overflow;
+            c.style.overflow = "hidden";
+            const anim = c.animate(
+              [{ height: `${h0.toFixed(1)}px` }, { height: `${h1.toFixed(1)}px` }],
+              { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+            c.__kbHAnim = anim;
+            const done = () => { if (c.__kbHAnim === anim) { c.__kbHAnim = null; c.style.overflow = prevOv; } };
+            anim.onfinish = done;
+            anim.oncancel = done;
+          });
+        }
         DS.haptic?.("snap", card);
       });
     });
