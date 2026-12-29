@@ -271,17 +271,10 @@ define("drawer", {
         const bar = document.querySelector("lrdl-bar");
         if (bar && typeof bar.openCustomPanel === "function") {
           const clone = bodyEl ? bodyEl.cloneNode(true) : document.createElement("div");
-          const acts = document.createElement("div");
-          acts.className = "modal-foot";
-          const done = document.createElement("button");
-          done.type = "button"; done.className = "btn"; done.dataset.kind = "primary"; done.textContent = "Close";
-          done.addEventListener("click", () => bar.close());
-          acts.append(done);
           bar.openCustomPanel({
             id: target.id,
             title: titleEl ? titleEl.textContent : "Details",
             content: clone,
-            actions: acts,
             opener: btn,
           });
           return;
