@@ -230,7 +230,7 @@ define("changelog-card", {
         const [kind, text, tone] = s.split("|");
         return { kind, text, tone: tone || "sun" };
       });
-    return `<div ${box(o, { box: "sm", cls: "lrdl-changelog" })} data-variant="${v}"><div class="cl-head"><span class="stat-l">Release ${esc(o.version || "v9.8")}</span><small>${esc(o.date || "Dec 2026")}</small></div><ul class="cl-list">${items.map((it) => `<li><span class="badge" data-version="pill" data-tone="${esc(it.tone)}" data-fill="solid">${esc(it.kind)}</span><span>${esc(it.text)}</span></li>`).join("")}</ul></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-changelog" })} data-variant="${v}"><div class="cl-head"><span class="stat-l">Release ${esc(o.version || "v9.8")}</span><small>${esc(o.date || "Dec 2026")}</small></div><ul class="cl-list">${items.map((it) => `<li>${DS.ui.badge(it.kind, { version: "pill", tone: it.tone, fill: "solid" })}<span>${esc(it.text)}</span></li>`).join("")}</ul></div>`;
   },
 });
 

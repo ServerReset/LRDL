@@ -109,7 +109,7 @@ define("timer", {
     const v = ["countdown", "stopwatch"].includes(o.variant) ? o.variant : "countdown";
     const startSec = v === "countdown" ? num(o.seconds, 25, 1, 3600) : 0;
     const fmt = `${String(Math.floor(startSec / 60)).padStart(2, "0")}:${String(startSec % 60).padStart(2, "0")}`;
-    return `<div ${box(o, { box: "sm", cls: "lrdl-timer" })} data-timer data-variant="${v}" data-start="${startSec}"><span class="stat-l">${esc(o.label || (v === "countdown" ? "Focus Timer" : "Stopwatch"))}</span><b class="tm-readout" data-tm-out>${fmt}</b><div class="cluster"><button type="button" class="btn" data-kind="primary" data-size="sm" data-tm-go>Start</button><button type="button" class="btn" data-kind="ghost" data-size="sm" data-tm-rst>Reset</button></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-timer" })} data-timer data-variant="${v}" data-start="${startSec}"><span class="stat-l">${esc(o.label || (v === "countdown" ? "Focus Timer" : "Stopwatch"))}</span><b class="tm-readout" data-tm-out>${fmt}</b><div class="cluster">${DS.ui.btn("Start", { kind: "primary", size: "sm", extra: "data-tm-go" })}${DS.ui.btn("Reset", { kind: "ghost", size: "sm", extra: "data-tm-rst" })}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-timer]").forEach((host) => {
@@ -163,7 +163,7 @@ define("spotlight", {
   ownAttrs: ["tone"],
   render: (o) => {
     const v = ["split", "center", "bold"].includes(o.variant) ? o.variant : "split";
-    const kicker = o.kicker ? `<span class="badge" data-version="pill" data-tone="${esc(o.tone || "sun")}" data-fill="solid">${esc(o.kicker)}</span>` : "";
+    const kicker = o.kicker ? DS.ui.badge(o.kicker, { version: "pill", tone: o.tone || "sun", fill: "solid" }) : "";
     const actions = `<div class="cluster"><a class="btn" data-kind="primary" href="${esc(safeHref(o.href, "#app"))}">${esc(o.cta || "Explore Kit")}</a>${o.secondary ? `<a class="btn" data-kind="ghost" href="${esc(safeHref(o.href2, "#"))}">${esc(o.secondary)}</a>` : ""}</div>`;
     const art = v === "split" ? `<div class="hr-art" aria-hidden="true" data-parallax="-18"><div class="hr-orb is-a"></div><div class="hr-orb is-b"></div><div class="hr-orb is-c"></div></div>` : "";
     return `<header ${box(o, { box: "lg", cls: "lrdl-hero" })} data-variant="${v}"><div class="hr-copy">${kicker}<h2 class="hr-title">${esc(o.title || "Build faster with bold defaults.")}</h2><p class="hr-lead">${esc(o.text || "Shared animation engine, token-driven surfaces, and single-component flags.")}</p>${actions}</div>${art}</header>`;
@@ -175,7 +175,7 @@ define("nav-bar", {
   render: (o) => {
     const v = ["classic", "center", "minimal"].includes(o.variant) ? o.variant : "classic";
     const links = pairs(o.links || "Home|#;Features|#app;Pricing|#data;Docs|#arch").map(([t, h]) => `<a href="${esc(safeHref(h))}">${esc(t)}</a>`).join("");
-    return `<nav ${box(o, { box: v === "minimal" ? "flat" : "sm", cls: "lrdl-navbar" })} data-variant="${v}" aria-label="${esc(o.brand || "Site navigation")}"><a class="nb-brand" href="#top">${esc(o.brand || "Paperback")}</a><div class="nb-links">${links}</div><button type="button" class="btn" data-kind="primary" data-size="sm">${esc(o.cta || "Get Started")}</button></nav>`;
+    return `<nav ${box(o, { box: v === "minimal" ? "flat" : "sm", cls: "lrdl-navbar" })} data-variant="${v}" aria-label="${esc(o.brand || "Site navigation")}"><a class="nb-brand" href="#top">${esc(o.brand || "Paperback")}</a><div class="nb-links">${links}</div>${DS.ui.btn(o.cta || "Get Started", { kind: "primary", size: "sm" })}</nav>`;
   },
 });
 
@@ -183,7 +183,7 @@ define("nav-bar", {
 define("cookie-card", {
   render: (o) => {
     const v = ["bar", "card", "minimal"].includes(o.variant) ? o.variant : "card";
-    return `<div ${box(o, { box: v === "minimal" ? "flat" : "sm", cls: "lrdl-cookie" })} data-variant="${v}" data-cookie-card><div class="ck-copy"><b>${esc(o.title || "Privacy preferences")}</b><p>${esc(o.text || "Only essential local storage is used to save your theme and motion preferences.")}</p></div><div class="cluster"><button type="button" class="btn" data-kind="ghost" data-size="sm" data-ck-act>Decline</button><button type="button" class="btn" data-kind="primary" data-size="sm" data-ck-act>Accept</button></div></div>`;
+    return `<div ${box(o, { box: v === "minimal" ? "flat" : "sm", cls: "lrdl-cookie" })} data-variant="${v}" data-cookie-card><div class="ck-copy"><b>${esc(o.title || "Privacy preferences")}</b><p>${esc(o.text || "Only essential local storage is used to save your theme and motion preferences.")}</p></div><div class="cluster">${DS.ui.btn("Decline", { kind: "ghost", size: "sm", extra: "data-ck-act" })}${DS.ui.btn("Accept", { kind: "primary", size: "sm", extra: "data-ck-act" })}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-cookie-card]").forEach((card) => {
@@ -213,7 +213,7 @@ define("map-card", {
     const v = ["card", "compact"].includes(o.variant) ? o.variant : "card";
     const addr = o.address || "742 Evergreen Terrace, San Francisco, CA";
     const mapSvg = `<svg viewBox="0 0 320 140" class="mc-svg" role="img" aria-label="Map preview"><rect width="320" height="140" fill="var(--tint-mint)"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--white)" stroke-width="10"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--ink)" stroke-width="1" opacity="0.2"/><circle cx="160" cy="70" r="20" fill="var(--rust)" opacity="0.28" class="mc-pulse"/><circle cx="160" cy="70" r="9" fill="var(--rust)" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
-    return `<div ${box(o, { box: "sm", cls: "lrdl-map" })} data-variant="${v}">${mapSvg}<div class="mc-foot"><div><b>${esc(o.title || "Studio HQ")}</b><small>${esc(addr)}</small></div><button type="button" class="btn" data-kind="ghost" data-size="sm" data-copy-addr="${esc(addr)}">Copy</button></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-map" })} data-variant="${v}">${mapSvg}<div class="mc-foot"><div><b>${esc(o.title || "Studio HQ")}</b><small>${esc(addr)}</small></div>${DS.ui.btn("Copy", { kind: "ghost", size: "sm", extra: `data-copy-addr="${esc(addr)}"` })}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-copy-addr]").forEach((btn) => {

@@ -26,7 +26,12 @@ define("select", {
       const menu = host.querySelector(".sel-list");
       const opts = [...host.querySelectorAll("[data-sel-opt]")];
       if (!btn || !menu || !opts.length) return;
-      let offEsc = null, offOut = null, idx = 0, closing = false;
+      let idx = 0;
+      const surf = DS.ui.bindSurface(btn, menu, {
+        host,
+        onOpen: () => opts[idx]?.focus(),
+      });
+      if (!surf) return;
       const pick = (i, focusBtn = true) => {
         idx = Math.max(0, Math.min(opts.length - 1, i));
         const val = opts[idx].dataset.selOpt;
@@ -41,45 +46,12 @@ define("select", {
         }
         inp?.dispatchEvent(new Event("change", { bubbles: true }));
         DS.haptic?.("tap", btn);
-        close(focusBtn);
+        surf.close(focusBtn);
       };
-      const close = (focusBtn = false) => {
-        if (menu.hidden || closing) return;
-        offEsc?.(); offEsc = null; offOut?.(); offOut = null;
-        btn.setAttribute("aria-expanded", "false");
-        host.classList.remove("is-open");
-        const finish = () => { menu.hidden = true; closing = false; if (focusBtn) btn.focus(); };
-        if (typeof menu.animate === "function" && !DS.anim?.reduced?.()) {
-          closing = true;
-          const a = menu.animate(
-            [{ opacity: 1, transform: "translateY(0) scale(1)" }, { opacity: 0, transform: "translateY(-6px) scale(.97)" }],
-            { duration: 140, easing: "cubic-bezier(.4,0,1,1)" }
-          );
-          a.onfinish = finish; a.oncancel = finish;
-        } else finish();
-      };
-      const open = () => {
-        if (!menu.hidden && !closing) { close(false); return; }
-        closing = false;
-        menu.hidden = false;
-        btn.setAttribute("aria-expanded", "true");
-        host.classList.add("is-open");
-        if (typeof menu.animate === "function" && !DS.anim?.reduced?.()) {
-          menu.animate(
-            [{ opacity: 0, transform: "translateY(-8px) scale(.96)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
-            { duration: 220, easing: "cubic-bezier(.22,1.28,.36,1)" }
-          );
-        }
-        DS.haptic?.("open", btn);
-        offEsc = DS.guard?.escape?.(() => { close(true); return true; }) || null;
-        offOut = DS.guard?.outsideClick?.(menu, () => close(false), { ignore: btn }) || null;
-        opts[idx]?.focus();
-      };
-      btn.addEventListener("click", open);
       btn.addEventListener("keydown", (e) => {
         if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          open();
+          surf.open();
         }
       });
       menu.addEventListener("click", (e) => {

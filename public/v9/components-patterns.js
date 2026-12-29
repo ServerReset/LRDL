@@ -60,8 +60,8 @@ define("product-card", {
     const name = o.title || "Paperback Hoodie";
     const price = o.price || "$68";
     const old = o.compare || "";
-    const badge = o.badge ? `<span class="badge pc-badge" data-version="pill" data-tone="${esc(o.tone || "rust")}" data-fill="solid">${esc(o.badge)}</span>` : "";
-    return `<article ${box(o, { box: "sm", lift: true, cls: "lrdl-product" })} data-variant="${v}" data-product><div class="pc-media">${badge}${artSvg(name, o.bg || "var(--tint-sun)", "var(--mint)")}</div><div class="pc-body"><div class="pc-head"><b>${esc(name)}</b><span class="pc-price">${old ? `<s>${esc(old)}</s>` : ""}<strong>${esc(price)}</strong></span></div><p>${esc(o.text || "Heavyweight cotton fleece with bold embroidered ink crest.")}</p><div class="pc-foot"><span class="tm-stars" aria-label="5 stars">★★★★★</span><button type="button" class="btn" data-kind="primary" data-size="sm" data-pc-add data-qty="0">Add to cart</button></div></div></article>`;
+    const badge = o.badge ? DS.ui.badge(o.badge, { version: "pill", tone: o.tone || "rust", fill: "solid", cls: "pc-badge" }) : "";
+    return `<article ${box(o, { box: "sm", lift: true, cls: "lrdl-product" })} data-variant="${v}" data-product><div class="pc-media">${badge}${artSvg(name, o.bg || "var(--tint-sun)", "var(--mint)")}</div><div class="pc-body"><div class="pc-head"><b>${esc(name)}</b><span class="pc-price">${old ? `<s>${esc(old)}</s>` : ""}<strong>${esc(price)}</strong></span></div><p>${esc(o.text || "Heavyweight cotton fleece with bold embroidered ink crest.")}</p><div class="pc-foot"><span class="tm-stars" aria-label="5 stars">★★★★★</span>${DS.ui.btn("Add to cart", { kind: "primary", size: "sm", extra: 'data-pc-add data-qty="0"' })}</div></div></article>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-pc-add]").forEach((btn) => {
@@ -69,7 +69,7 @@ define("product-card", {
       btn.addEventListener("click", () => {
         const q = Number(btn.dataset.qty || 0) + 1;
         btn.dataset.qty = String(q);
-        btn.textContent = `In cart (${q})`;
+        DS.text?.swap ? DS.text.swap(btn, `In cart (${q})`, { effect: "reel", resize: false }) : (btn.textContent = `In cart (${q})`);
         DS.anim?.play(btn, "pop");
         DS.haptic?.("success", btn);
       });
@@ -82,7 +82,7 @@ define("cart-summary", {
   render: (o) => {
     const rows = pairs(o.items || "Paperback Hoodie|$68;Sticker Pack|$14;Design Guide|$24");
     const subtotal = rows.reduce((s, [, p]) => s + (parseFloat(String(p).replace(/[^0-9.]/g, "")) || 0), 0);
-    return `<div ${box(o, { box: "sm", cls: "lrdl-cart" })} data-cart data-sub="${subtotal}"><span class="stat-l">Order Summary</span><div class="cart-items">${rows.map(([n, p]) => `<div class="cart-row"><span>${esc(n)}</span><b>${esc(p)}</b></div>`).join("")}</div><div class="cart-promo"><input class="input" type="text" placeholder="Code: SAVE10" aria-label="Promo code"><button type="button" class="btn" data-kind="ghost" data-size="sm" data-cart-apply>Apply</button></div><div class="cart-total"><span>Total</span><b data-cart-total>$${subtotal.toFixed(2)}</b></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-cart" })} data-cart data-sub="${subtotal}"><span class="stat-l">Order Summary</span><div class="cart-items">${rows.map(([n, p]) => `<div class="cart-row"><span>${esc(n)}</span><b>${esc(p)}</b></div>`).join("")}</div><div class="cart-promo"><input class="input" type="text" placeholder="Code: SAVE10" aria-label="Promo code">${DS.ui.btn("Apply", { kind: "ghost", size: "sm", extra: "data-cart-apply" })}</div><div class="cart-total"><span>Total</span><b data-cart-total>$${subtotal.toFixed(2)}</b></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-cart]").forEach((card) => {
@@ -110,7 +110,7 @@ define("stat-grid", {
         const [label, val, delta] = s.split(":");
         return { label, val, delta: delta || "" };
       });
-    return `<div class="lrdl-statgrid${v === "strip" ? " lrdl-box" : ""}"${v === "strip" ? ' data-box="sm"' : ""} data-variant="${v}">${items.map((it, i) => `<div class="${v === "cards" ? "lrdl-box sg-item" : "sg-item"}"${v === "cards" ? ` data-box="sm" data-lift data-tone="${["sun", "mint", "sky", "paper"][i % 4]}"` : ""}><span class="stat-l">${esc(it.label)}</span><b>${esc(it.val)}</b>${it.delta ? `<span class="badge" data-version="pill" data-tone="${it.delta.startsWith("-") ? "rust" : "mint"}" data-fill="solid">${esc(it.delta)}</span>` : ""}</div>`).join("")}</div>`;
+    return `<div class="lrdl-statgrid${v === "strip" ? " lrdl-box" : ""}"${v === "strip" ? ' data-box="sm"' : ""} data-variant="${v}">${items.map((it, i) => `<div class="${v === "cards" ? "lrdl-box sg-item" : "sg-item"}"${v === "cards" ? ` data-box="sm" data-lift data-tone="${["sun", "mint", "sky", "paper"][i % 4]}"` : ""}><span class="stat-l">${esc(it.label)}</span><b>${esc(it.val)}</b>${it.delta ? DS.ui.badge(it.delta, { version: "pill", tone: it.delta.startsWith("-") ? "rust" : "mint", fill: "solid" }) : ""}</div>`).join("")}</div>`;
   },
 });
 
@@ -132,7 +132,7 @@ define("cta-band", {
   ownAttrs: ["tone"],
   render: (o) => {
     const v = has(o, "bleed") ? "bleed" : (["bold", "split", "bleed"].includes(o.variant) ? o.variant : "bold");
-    return `<section ${box(o, { box: v === "bleed" ? "flat" : "lg", tone: o.tone || "sun", fill: o.fill || "solid", cls: "lrdl-cta" })} data-variant="${v}"><div class="cta-copy"><h3 class="h3">${esc(o.title || "Ready to ship something bold?")}</h3><p>${esc(o.text || "Drop in one CSS link and one script tag — zero build step required.")}</p></div><form class="cta-form" data-cta-form><input class="input" type="email" placeholder="you@domain.com" aria-label="Email address" required><button type="submit" class="btn" data-kind="primary">${esc(o.cta || "Subscribe")}</button></form></section>`;
+    return `<section ${box(o, { box: v === "bleed" ? "flat" : "lg", tone: o.tone || "sun", fill: o.fill || "solid", cls: "lrdl-cta" })} data-variant="${v}"><div class="cta-copy"><h3 class="h3">${esc(o.title || "Ready to ship something bold?")}</h3><p>${esc(o.text || "Drop in one CSS link and one script tag — zero build step required.")}</p></div><form class="cta-form" data-cta-form><input class="input" type="email" placeholder="you@domain.com" aria-label="Email address" required>${DS.ui.btn(o.cta || "Subscribe", { kind: "primary", type: "submit" })}</form></section>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-cta-form]").forEach((f) => {
@@ -153,7 +153,7 @@ define("article-card", {
   ownAttrs: ["tone"],
   render: (o) => {
     const v = ["card", "featured", "list"].includes(o.variant) ? o.variant : "card";
-    return `<article ${box(o, { box: "sm", lift: true, cls: "lrdl-article" })} data-variant="${v}"><div class="art-thumb">${artSvg(o.tag || "Guide", o.bg || "var(--sky)", "var(--sun)")}</div><div class="art-copy"><div class="art-meta"><span class="badge" data-version="tag" data-tone="${esc(o.tone || "sun")}">${esc(o.tag || "Guide")}</span><small>${esc(o.read || "4 min read")}</small></div><h3 class="h3">${esc(o.title || "Designing with shadow-aware spacing")}</h3><p>${esc(o.text || "Why hard sticker shadows need explicit motion and gap budgets across every viewport.")}</p></div></article>`;
+    return `<article ${box(o, { box: "sm", lift: true, cls: "lrdl-article" })} data-variant="${v}"><div class="art-thumb">${artSvg(o.tag || "Guide", o.bg || "var(--sky)", "var(--sun)")}</div><div class="art-copy"><div class="art-meta">${DS.ui.badge(o.tag || "Guide", { version: "tag", tone: o.tone || "sun" })}<small>${esc(o.read || "4 min read")}</small></div><h3 class="h3">${esc(o.title || "Designing with shadow-aware spacing")}</h3><p>${esc(o.text || "Why hard sticker shadows need explicit motion and gap budgets across every viewport.")}</p></div></article>`;
   },
 });
 

@@ -135,7 +135,7 @@ define("empty-state", {
   ownAttrs: ["tone"],
   render: (o) => {
     const v = ["card", "dashed", "plain"].includes(o.variant) ? o.variant : "dashed";
-    return `<div ${box(o, { box: v === "card" ? "sm" : "flat", cls: "lrdl-empty" })} data-variant="${v}"><span class="empty-ico" aria-hidden="true">${esc(o.icon || "◎")}</span><h3 class="h3">${esc(o.title || "Nothing here yet")}</h3><p>${esc(o.text || "Add your first item to get started.")}</p>${o.action ? `<button type="button" class="btn" data-kind="primary" data-size="sm">${esc(o.action)}</button>` : ""}</div>`;
+    return `<div ${box(o, { box: v === "card" ? "sm" : "flat", cls: "lrdl-empty" })} data-variant="${v}"><span class="empty-ico" aria-hidden="true">${esc(o.icon || "◎")}</span><h3 class="h3">${esc(o.title || "Nothing here yet")}</h3><p>${esc(o.text || "Add your first item to get started.")}</p>${o.action ? DS.ui.btn(o.action, { kind: "primary", size: "sm" }) : ""}</div>`;
   },
 });
 
@@ -146,7 +146,7 @@ define("pricing", {
     const feats = list(o.features || "All thin wrappers|Shared backend engine|Dark & 10 palettes|Zero horizontal scroll");
     const popular = has(o, "popular") || o.variant === "featured";
     const v = ["standard", "featured", "minimal"].includes(o.variant) ? o.variant : (popular ? "featured" : "standard");
-    return `<div ${box(o, { box: v === "featured" ? "lg" : v === "minimal" ? "flat" : "sm", lift: v !== "minimal", cls: `lrdl-pricing${popular ? " is-popular" : ""}` })} data-variant="${v}">${popular ? `<span class="badge pr-badge" data-version="pill" data-tone="rust" data-fill="solid">Popular</span>` : ""}<span class="stat-l">${esc(o.plan || "Standard")}</span><div class="pr-price"><b>${esc(o.price || "$0")}</b><span>${esc(o.period || "/mo")}</span></div><p class="pr-desc">${esc(o.text || "Everything needed to ship cleanly.")}</p><ul class="pr-list">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul><button type="button" class="btn" data-kind="${popular ? "primary" : "default"}">${esc(o.cta || "Get started")}</button></div>`;
+    return `<div ${box(o, { box: v === "featured" ? "lg" : v === "minimal" ? "flat" : "sm", lift: v !== "minimal", cls: `lrdl-pricing${popular ? " is-popular" : ""}` })} data-variant="${v}">${popular ? DS.ui.badge("Popular", { version: "pill", tone: "rust", fill: "solid", cls: "pr-badge" }) : ""}<span class="stat-l">${esc(o.plan || "Standard")}</span><div class="pr-price"><b>${esc(o.price || "$0")}</b><span>${esc(o.period || "/mo")}</span></div><p class="pr-desc">${esc(o.text || "Everything needed to ship cleanly.")}</p><ul class="pr-list">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>${DS.ui.btn(o.cta || "Get started", { kind: popular ? "primary" : "default" })}</div>`;
   },
 });
 
@@ -253,7 +253,7 @@ define("copy-field", {
   render: (o) => {
     const v = ["box", "pill", "inline"].includes(o.variant) ? o.variant : "box";
     const val = o.value || "https://serverreset.github.io/LRDL/v9/";
-    return `<div class="lrdl-copyfield" data-variant="${v}"><input class="input" type="text" readonly value="${esc(val)}" aria-label="${esc(o.label || "Copyable value")}"><button type="button" class="btn" data-kind="primary" data-copy-val="${esc(val)}">Copy</button></div>`;
+    return `<div class="lrdl-copyfield" data-variant="${v}"><input class="input" type="text" readonly value="${esc(val)}" aria-label="${esc(o.label || "Copyable value")}">${DS.ui.btn("Copy", { kind: "primary", extra: `data-copy-val="${esc(val)}"` })}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-copy-val]").forEach((btn) => {
@@ -273,7 +273,7 @@ define("links", {
 });
 
 define("tags", {
-  render: (o) => `<div class="cluster">${pairs(o.items || "Design|sun;Motion|mint;A11y|sky").map(([t, tone]) => `<span class="badge" data-version="tag" data-tone="${esc(tone || "sun")}">${esc(t)}</span>`).join("")}</div>`,
+  render: (o) => `<div class="cluster">${pairs(o.items || "Design|sun;Motion|mint;A11y|sky").map(([t, tone]) => DS.ui.badge(t, { version: "tag", tone: tone || "sun" })).join("")}</div>`,
 });
 
 define("footer", {

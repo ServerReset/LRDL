@@ -52,19 +52,12 @@ define("profile", {
         }).join("")
       : "";
     const verified = has(o, "verified") ? `<span class="pf-verified" title="Verified" aria-label="Verified">${iconSvg("verified", 16)}</span>` : "";
-    const cta = o.cta !== "none" ? `<button type="button" class="btn" data-kind="${has(o, "following") ? "default" : "primary"}" data-size="sm" data-pf-follow aria-pressed="${has(o, "following")}">${has(o, "following") ? "Following" : esc(o.cta || "Follow")}</button>` : "";
+    const cta = o.cta !== "none" ? DS.ui.btn(has(o, "following") ? "Following" : (o.cta || "Follow"), { kind: has(o, "following") ? "default" : "primary", size: "sm", extra: `data-pf-follow aria-pressed="${has(o, "following")}"` }) : "";
     return `<article ${box(o, { box: v === "mini" ? "flat" : "md", lift: v === "card", cls: "lrdl-profile" })} data-variant="${v}">${v === "banner" ? `<div class="pf-cover"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}></div>` : ""}<div class="pf-top"><div class="pf-photo">${photo}${status}</div><div class="pf-id"><div class="pf-name"><b>${esc(name)}</b>${verified}</div><span class="pf-handle">${esc(handle)}</span></div>${cta}</div>${v !== "mini" && v !== "inline" ? `<p class="pf-bio">${esc(bio)}</p>` : ""}${stats && v !== "mini" ? `<div class="pf-stats">${stats}</div>` : ""}</article>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-pf-follow]").forEach((btn) => {
-      if (btn.__pf) return; btn.__pf = true;
-      btn.addEventListener("click", () => {
-        const on = btn.getAttribute("aria-pressed") !== "true";
-        btn.setAttribute("aria-pressed", String(on));
-        btn.dataset.kind = on ? "default" : "primary";
-        DS.text.swap(btn, on ? "Following" : "Follow", { effect: "fade", resize: false });
-        DS.haptic?.(on ? "success" : "tap", btn);
-      });
+      DS.ui.bindToggle(btn, { onKind: "default", offKind: "primary", onLabel: "Following", offLabel: "Follow", effect: "reel" });
     });
   },
 });

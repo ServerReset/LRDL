@@ -224,6 +224,63 @@ const bindCopy = (el, getText, opts = {}) => {
   });
 };
 
+/* Shared open/close controller for inline floating surfaces (select, popover, menu) */
+const bindSurface = (trigger, panel, opts = {}) => {
+  if (!trigger || !panel || trigger.__lrdlSurf) return null;
+  trigger.__lrdlSurf = true;
+  let offEsc = null, offOut = null, closing = false;
+  const host = opts.host || trigger.closest?.("[data-lrdl-sel], [data-popover]");
+  const close = (restoreFocus = false) => {
+    if (panel.hidden || closing) return;
+    offEsc?.(); offEsc = null; offOut?.(); offOut = null;
+    trigger.setAttribute("aria-expanded", "false");
+    host?.classList.remove("is-open");
+    closing = true;
+    DS.anim?.surface?.(panel, false, () => {
+      closing = false;
+      opts.onClose?.();
+      if (restoreFocus) trigger.focus();
+    }, opts);
+  };
+  const open = () => {
+    if (!panel.hidden && !closing) { close(false); return; }
+    closing = false;
+    trigger.setAttribute("aria-expanded", "true");
+    host?.classList.add("is-open");
+    DS.anim?.surface?.(panel, true, null, opts);
+    DS.haptic?.("open", trigger);
+    offEsc = DS.guard?.escape?.(() => { close(true); return true; }) || null;
+    offOut = DS.guard?.outsideClick?.(panel, () => close(false), { ignore: trigger }) || null;
+    opts.onOpen?.();
+  };
+  trigger.addEventListener("click", open);
+  return { open, close, isOpen: () => !panel.hidden && !closing };
+};
+
+/* Shared aria-pressed toggle behavior with label reel swap + haptic + optional toast */
+const bindToggle = (el, opts = {}) => {
+  if (!el || el.__lrdlTog) return;
+  el.__lrdlTog = true;
+  el.addEventListener("click", () => {
+    const on = el.getAttribute("aria-pressed") !== "true";
+    el.setAttribute("aria-pressed", String(on));
+    if (opts.onKind !== undefined || opts.offKind !== undefined) {
+      el.dataset.kind = on ? (opts.onKind || "default") : (opts.offKind || "primary");
+    }
+    if (opts.onLabel && opts.offLabel) {
+      const next = on ? opts.onLabel : opts.offLabel;
+      if (DS.text?.swap) DS.text.swap(el, next, { effect: opts.effect || "reel", resize: false });
+      else el.textContent = next;
+    }
+    DS.haptic?.(on ? "success" : "tap", el);
+    opts.onChange?.(on, el);
+  });
+};
+
+/* Shared form field wrapper */
+const field = (label, forId, controlHtml, opts = {}) =>
+  `<div class="field${opts.cls ? " " + opts.cls : ""}">${label ? `<label${forId ? ` for="${esc(forId)}"` : ""}>${esc(label)}</label>` : ""}${controlHtml}</div>`;
+
 DS.res = {
   STOPLIGHT,
   TONES,
@@ -248,7 +305,10 @@ DS.ui = {
   chip,
   avatar,
   stat,
+  field,
   bindCopy,
+  bindSurface,
+  bindToggle,
 };
 
 export { DS };

@@ -503,8 +503,42 @@ const watchSize = (el, opts = {}) => {
   return () => { ro.disconnect(); _sizeMap.delete(el); };
 };
 
+/* Universal spring open/close transition for floating & inline surfaces (select, popover, menu, cards) */
+const surface = (el, open, onDone, opts = {}) => {
+  if (!el) { onDone?.(); return; }
+  const dy = Number(opts.dy ?? 8);
+  const scale = Number(opts.scale ?? 0.96);
+  if (open) {
+    el.hidden = false;
+    if (isReduced() || typeof el.animate !== "function") { onDone?.(); return; }
+    try {
+      const a = el.animate(
+        [
+          { opacity: 0, transform: `translateY(-${dy}px) scale(${scale})` },
+          { opacity: 1, transform: "translateY(0) scale(1)" },
+        ],
+        { duration: Number(opts.openMs ?? 220), easing: "cubic-bezier(.22,1.28,.36,1)" }
+      );
+      if (onDone) { a.onfinish = onDone; a.oncancel = onDone; }
+    } catch { onDone?.(); }
+  } else {
+    const finish = () => { el.hidden = true; onDone?.(); };
+    if (isReduced() || typeof el.animate !== "function") { finish(); return; }
+    try {
+      const a = el.animate(
+        [
+          { opacity: 1, transform: "translateY(0) scale(1)" },
+          { opacity: 0, transform: `translateY(-${Math.max(4, dy - 2)}px) scale(${Math.min(0.98, scale + 0.01)})` },
+        ],
+        { duration: Number(opts.closeMs ?? 140), easing: "cubic-bezier(.4,0,1,1)" }
+      );
+      a.onfinish = finish; a.oncancel = finish;
+    } catch { finish(); }
+  }
+};
+
 /* Expose comprehensive universal API on DS.anim */
-Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize });
+Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize, surface });
 
 /* Declarative auto-wiring on DS.wire */
 DS.wirer?.((root) => {
@@ -573,7 +607,7 @@ DS.wirer?.((root) => {
 /* Universal delegated interactions: buttons, checkboxes, switches, flips, boxes, tabs */
 if (typeof document !== "undefined" && !window.__lrdlUnivTap) {
   window.__lrdlUnivTap = true;
-  const BTN_SEL = ".btn, .fb-chip, .rx-btn, .sw-tile, .st-pill, .cm-act, .pg-btn, .star-btn, .icon-tile, .ig-tile, .lrdl-notif, .lrdl-cb, .lrdl-radio, .segmented button, .stepper button";
+  const BTN_SEL = ".btn, .sel-trigger, .sel-opt, .lrdl-cmdk-btn, .fb-chip, .rx-btn, .sw-tile, .st-pill, .cm-act, .pg-btn, .star-btn, .icon-tile, .ig-tile, .lrdl-notif, .lrdl-cb, .lrdl-radio, .segmented button, .stepper button";
 
   /* 1. Button press squash & spring release */
   let activePressEl = null;
