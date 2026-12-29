@@ -932,6 +932,7 @@ class LrdlBar extends HTMLElement {
     if (save) {
       try { localStorage.setItem("v9-bar-edge", e); } catch { /* ignore */ }
     }
+    this._homeTray();
     this._syncSettings();
     this._updateProgress();
     this._scheduleMeasure();
@@ -1082,6 +1083,25 @@ class LrdlBar extends HTMLElement {
     return null;
   }
 
+  _isSideEdge() {
+    const edge = this._bar?.dataset?.edge || this._edge;
+    return edge === "left" || edge === "right";
+  }
+
+  _homeTray() {
+    if (!this._tray || !this._bar) return;
+    if (this._isSideEdge()) {
+      if (this._tray.parentElement !== document.body) document.body.appendChild(this._tray);
+      this._tray.classList.add("is-detached");
+      this._bar.classList.remove("has-tray");
+    } else {
+      if (this._tray.parentElement !== this._bar) {
+        this._bar.insertBefore(this._tray, this._strip || this._bar.firstChild);
+      }
+      this._tray.classList.remove("is-detached");
+    }
+  }
+
   slamFrom(originEl, onImpact) {
     const run = () => { try { onImpact?.(); } catch { /* ignore */ } };
     if (!originEl || !this._bar || DS.reduced() || typeof originEl.animate !== "function") {
@@ -1089,7 +1109,10 @@ class LrdlBar extends HTMLElement {
       return;
     }
     const src = originEl.getBoundingClientRect();
-    const dst = this._bar.getBoundingClientRect();
+    const isSide = this._isSideEdge();
+    const dst = isSide
+      ? { left: window.innerWidth / 2 - 80, top: window.innerHeight - 64, width: 160, height: 48 }
+      : this._bar.getBoundingClientRect();
     if (!src.width || !src.height || !dst.width || !dst.height) { run(); return; }
 
     const cs = getComputedStyle(originEl);
@@ -1135,39 +1158,45 @@ class LrdlBar extends HTMLElement {
 
     const impact = () => {
       ghost.remove();
-      try {
-        this._bar.animate(
-          [
-            { transform: "translate3d(0,0,0) scale(1,1)" },
-            { transform: "translate3d(0,4px,0) scale(1.05,0.86)", offset: 0.28 },
-            { transform: "translate3d(0,-3px,0) scale(0.98,1.04)", offset: 0.66 },
-            { transform: "translate3d(0,0,0) scale(1,1)" },
-          ],
-          { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-        );
-      } catch { /* ignore */ }
-      DS.haptic?.("impact", this._bar);
+      if (!isSide) {
+        try {
+          this._bar.animate(
+            [
+              { transform: "translate3d(0,0,0) scale(1,1)" },
+              { transform: "translate3d(0,4px,0) scale(1.04,0.9)", offset: 0.28 },
+              { transform: "translate3d(0,-2px,0) scale(0.99,1.03)", offset: 0.66 },
+              { transform: "translate3d(0,0,0) scale(1,1)" },
+            ],
+            { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)", composite: "add" }
+          );
+        } catch { /* ignore */ }
+      }
+      DS.haptic?.("impact", isSide ? this._tray : this._bar);
       run();
     };
     flight.onfinish = impact;
     flight.oncancel = impact;
   }
 
-  /* ── unified pop-up tray: toasts, cookies & notices grow out of the bar ── */
+  /* ── unified pop-up tray: in-bar on top/bottom, detached bottom-center on side rails ── */
   _syncTray() {
     if (!this._tray || !this._bar) return;
+    this._homeTray();
+    const detached = this._tray.classList.contains("is-detached");
     const has = this._tray.children.length > 0;
     const reduced = DS.reduced();
     clearTimeout(this._trayCloseT);
     if (has) {
       this._tray.classList.remove("is-closing");
       if (this._tray.hidden) {
-        this._animateBarSize(() => {
+        const show = () => {
           this._tray.hidden = false;
-          this._bar.classList.add("has-tray");
+          if (!detached) this._bar.classList.add("has-tray");
           document.body.classList.add("bar-tray-open");
           this._measure();
-        }, { duration: 280 });
+        };
+        if (detached) show();
+        else this._animateBarSize(show, { duration: 280 });
         if (!reduced) {
           this._tray.classList.add("is-entering");
           requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1189,14 +1218,16 @@ class LrdlBar extends HTMLElement {
     this._tray.classList.add("is-closing");
     this._trayCloseT = setTimeout(() => {
       if (this._tray.children.length > 0) return;
-      this._animateBarSize(() => {
+      const hide = () => {
         this._tray.hidden = true;
         this._tray.classList.remove("is-closing");
         this._bar.classList.remove("has-tray");
         document.body.classList.remove("bar-tray-open");
         this._measure();
-      }, { duration: 260 });
-    }, 260);
+      };
+      if (detached) hide();
+      else this._animateBarSize(hide, { duration: 260 });
+    }, 240);
   }
 
   showToast(input, ms = 3600) {

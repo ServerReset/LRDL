@@ -1134,48 +1134,35 @@ html[data-motion="off"] body.has-bar.bar-is-dragging { transition: none !importa
   padding: 6px 10px 10px;
   transform-origin: top center;
 }
-.bar[data-edge="left"] .bar-tray,
-.bar[data-edge="right"] .bar-tray {
-  position: absolute;
-  bottom: 0;
-  width: min(296px, calc(100vw - var(--side-l, 0px) - var(--side-r, 0px) - var(--bar-rail-w, 62px) - 36px));
-  max-height: min(calc(var(--vv-h, 100dvh) * 0.46), 320px);
-  padding: 10px;
+/* Detached bottom-center floating toast/notice dock when bar is on left/right sidebar */
+.bar-tray.is-detached {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: calc(18px + var(--safe-bottom) + var(--vv-bottom, 0px));
+  transform: translate3d(-50%, 0, 0);
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(calc(var(--vv-h, 100dvh) * 0.44), 320px);
+  padding: 10px 12px;
   border: 1.5px solid var(--ink);
   border-radius: var(--r4, 20px);
-  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--drop-2), var(--bevel-top);
-  align-content: start;
-  z-index: 82;
-  transition: opacity 0.2s var(--ease), transform 0.26s var(--ease-out-expo);
+  z-index: 110;
+  transform-origin: bottom center;
+  transition: opacity 0.22s var(--ease), transform 0.28s var(--ease-out-expo);
 }
-.bar[data-edge="left"] .bar-tray {
-  left: calc(100% + 12px);
-  right: auto;
-  transform-origin: left bottom;
-}
-.bar[data-edge="right"] .bar-tray {
-  right: calc(100% + 12px);
-  left: auto;
-  transform-origin: right bottom;
+.bar-tray.is-detached.is-entering,
+.bar-tray.is-detached.is-closing {
+  opacity: 0;
+  transform: translate3d(-50%, 14px, 0) scale(0.95);
+  pointer-events: none;
 }
 .bar[data-edge="top"] .bar-tray.is-entering,
 .bar[data-edge="top"] .bar-tray.is-closing { transform: translate3d(0, -6px, 0); }
-.bar[data-edge="left"] .bar-tray.is-entering,
-.bar[data-edge="left"] .bar-tray.is-closing { transform: translate3d(-10px, 0, 0) scale(0.96); }
-.bar[data-edge="right"] .bar-tray.is-entering,
-.bar[data-edge="right"] .bar-tray.is-closing { transform: translate3d(10px, 0, 0) scale(0.96); }
-.bar[data-edge="left"].has-tray,
-.bar[data-edge="right"].has-tray {
-  border-radius: var(--pill);
-  overflow: visible !important;
-}
-.bar[data-edge="right"].has-tray .bar-rainbow {
-  inset-inline-start: 0;
-  inset-inline-end: auto;
-}
 
 @keyframes bar-item-in-bottom { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
 @keyframes bar-item-in-top    { from { opacity: 0; transform: translateY(-10px) scale(0.96); } }
