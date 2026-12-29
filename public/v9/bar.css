@@ -218,8 +218,10 @@
 .bar-close:hover { background: var(--tint-strong); transform: rotate(90deg); }
 .bar-panes { position: relative; min-height: 0; flex: 1; display: flex; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0; scrollbar-width: none; touch-action: pan-y; }
 .bar-panes::-webkit-scrollbar { display: none; }
-.bar-pane { flex: 0 0 100%; min-width: 100%; overflow-y: auto; padding: 14px 24px 86px; overscroll-behavior: contain; }
-.bar-panel:has(.bar-search-dock.is-open) .bar-pane { padding-bottom: 136px; }
+.bar-pane { flex: 0 0 100%; min-width: 100%; overflow-y: auto; padding: 14px 24px 86px; overscroll-behavior: contain; touch-action: pan-y; }
+.bar-panel:has(.bar-search-dock.is-open) .bar-pane,
+.bar-panel:has(.bar-search-dock.is-open) .bar-pane-custom,
+.bar-panel:has(.bar-search-dock.is-open) .bar-pane-user { padding-bottom: 136px; }
 .bar-pane[hidden] { display: none !important; }
 /* Prevent re-parenting handoff from double-firing any tab, dock, or pane animation */
 .bar-panel.is-handoff,
@@ -229,7 +231,7 @@
 /* custom panel pane (dialogs / lightbox / popovers / user pages hosted inside lrdl-bar) */
 .bar-pane-custom { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px; padding: 18px 20px 86px; }
 .bar-pane-custom .bar-custom-title { margin: 0; font: 800 22px/1.15 var(--serif); color: var(--ink); }
-.bar-pane-user { display: grid; align-content: start; gap: 12px; padding: 12px 14px; }
+.bar-pane-user { display: grid; align-content: start; gap: 12px; padding: 14px 16px 86px; }
 .bar-pane-custom .bar-custom-body { display: grid; gap: 12px; color: var(--ink-soft); line-height: 1.55; }
 .bar-pane-custom .dialog-actions,
 .bar-pane-custom .lb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.16.1";
+const BAR_VERSION = "10.17.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1740,6 +1740,26 @@ class LrdlBar extends HTMLElement {
 
     this._panesBox.addEventListener("pointerup", endSwipe);
     this._panesBox.addEventListener("pointercancel", endSwipe);
+
+    let wheelCool = 0;
+    this._panesBox.addEventListener("wheel", (e) => {
+      if (settling || !this._mode || this._mode === "custom") return;
+      if (e.target.closest("input, textarea, select, [data-no-swipe]")) return;
+      if (Math.abs(e.deltaX) < 28 || Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.4) return;
+      const now = performance.now();
+      if (now < wheelCool) return;
+      const ids = this._pageIds();
+      if (ids.length < 2) return;
+      const idx = ids.indexOf(this._mode);
+      if (idx < 0) return;
+      const dir = e.deltaX > 0 ? 1 : -1;
+      const nextMode = ids[(idx + dir + ids.length) % ids.length];
+      if (!nextMode || nextMode === this._mode) return;
+      e.preventDefault();
+      wheelCool = now + 420;
+      this._switch(nextMode, dir);
+      DS.haptic?.("select", this._panel);
+    }, { passive: false });
   }
 
   _sideEdge() {
