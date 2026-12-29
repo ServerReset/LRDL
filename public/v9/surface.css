@@ -214,7 +214,7 @@ html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
 }
 
 /* game/service helpers */
-.rule-num { display:grid; place-items:center; width:30px; height:30px; border:var(--line) solid var(--ink); border-radius:50%; background:var(--sun); color:#15130f; font-family:var(--serif); font-weight:800; font-size:15px; flex:none; }
+.rule-num { display:grid; place-items:center; width:30px; height:30px; border:var(--line) solid var(--ink); border-radius:50%; background:var(--sun); color:var(--on-bright); font-family:var(--serif); font-weight:800; font-size:15px; flex:none; }
 .rule .row-label { font-size:15.5px; }
 .rule .row-sub { font-size:14px; line-height:1.5; color:var(--ink-soft); margin-top:2px; }
 

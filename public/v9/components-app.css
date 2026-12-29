@@ -111,8 +111,8 @@
 .mt-copy b { font: 900 1.9rem/1 var(--serif); }
 .mt-copy small { font: 700 12px/1.2 var(--mono); color: var(--ink-soft); }
 .mt-spark { width: 112px; height: 42px; color: var(--rust); flex: none; }
-.lrdl-metric[data-tone="mint"] .mt-spark { color: #1a8c55; }
-.lrdl-metric[data-tone="sky"] .mt-spark { color: #0f7ab8; }
+.lrdl-metric[data-tone="mint"] .mt-spark { color: color-mix(in srgb, var(--good) 76%, var(--ink)); }
+.lrdl-metric[data-tone="sky"] .mt-spark { color: color-mix(in srgb, var(--c1) 76%, var(--ink)); }
 
 /* Command Palette */
 .lrdl-cmdk-btn { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--white); color: var(--ink); font: 700 13.5px/1 var(--sans); cursor: pointer; max-width: 100%; }
