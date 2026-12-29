@@ -105,7 +105,7 @@ main .wrap-wide { width: min(1360px, 100%); }
 .hero { padding: clamp(24px, 5vw, 64px) 0 var(--s6); }
 .hero-foot { display: grid; gap: var(--s5); align-items: end; margin-top: var(--s6); }
 @media (min-width: 900px) { .hero-foot { grid-template-columns: 1.1fr 0.9fr; } }
-.hero-title span { display: block; }
+.hero-title :is(.wide, .mid) { display: block; }
 .hero-title .wide { font-family: var(--sans); font-variation-settings: "wdth" 151, "wght" 900; font-size: clamp(26px, 8vw, 116px); letter-spacing: -0.03em; line-height: 0.98; text-transform: uppercase; }
 .hero-title .mid { font-family: var(--serif); font-weight: 400; font-style: italic; font-size: clamp(28px, 5vw, 64px); }
 

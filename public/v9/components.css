@@ -11,7 +11,7 @@
 .hero > * { margin: 0; }
 .hero-kicker { display: inline-flex; align-items: center; gap: 8px; font: 800 11.5px/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rust-ink); }
 .hero-kicker::before { content: ""; width: 22px; height: 3px; border-radius: var(--pill); background: var(--rust); }
-.hero-title { font-family: var(--serif); font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 900; line-height: 1; letter-spacing: -0.03em; max-width: 16ch; }
+.hero-title { font-family: var(--serif); font-size: clamp(2.85rem, 7.2vw, 5.2rem); font-weight: 900; line-height: 0.98; letter-spacing: -0.03em; max-width: 18ch; text-wrap: balance; }
 .hero-title em { font-style: italic; color: var(--rust); }
 .hero-lead { font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.62; color: var(--ink-soft); max-width: 60ch; }
 .section { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--dyn-computed-gap, var(--gap-block, var(--s5))); padding-block: clamp(28px, 5vw, 56px); }
