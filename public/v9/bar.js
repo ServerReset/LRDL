@@ -313,7 +313,7 @@ class LrdlBar extends HTMLElement {
     });
     this._panel.querySelector("[data-bar-clear]").addEventListener("click", () => { this._search.value = ""; this._filter(); this._search.focus(); });
     this._list = this._panel.querySelector("[data-bar-outline]");
-    this._list.addEventListener("keydown", (e) => {
+    this._list?.addEventListener("keydown", (e) => {
       const links = this._visibleLinks();
       const i = links.indexOf(document.activeElement);
       if (i < 0) return;
@@ -346,7 +346,7 @@ class LrdlBar extends HTMLElement {
       scrollTo({ top: y, behavior: DS.reduced() ? "auto" : "smooth" });
       if (href !== location.hash) history.replaceState?.(null, "", href);
     };
-    this._list.addEventListener("click", (e) => {
+    this._list?.addEventListener("click", (e) => {
       const a = e.target.closest("a");
       if (!a) return;
       e.preventDefault();
@@ -802,7 +802,7 @@ class LrdlBar extends HTMLElement {
       this._renderList(q);
     }
   }
-  _visibleLinks() { return [...this._list.querySelectorAll("a")]; }
+  _visibleLinks() { return this._list ? [...this._list.querySelectorAll("a")] : []; }
 
   _updateProgress() {
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -1360,14 +1360,14 @@ class LrdlBar extends HTMLElement {
   }
 
   _pageIds() {
-    if (!this._tabsBox) return ["contents", "settings"];
+    if (!this._tabsBox) return this._noIndex ? ["settings"] : ["contents", "settings"];
     return [...this._tabsBox.querySelectorAll("[data-pane-tab]")].map((t) => t.dataset.paneTab);
   }
 
-  _syncTabs() {
+  _syncTabs(forceHide = false) {
     if (!this._tabsBox) return;
-    const tabs = [...this._tabsBox.querySelectorAll("[data-pane-tab]")];
-    this._tabsBox.hidden = tabs.length <= 1;
+    const tabs = this._tabsBox.querySelectorAll("[data-pane-tab]");
+    this._tabsBox.hidden = Boolean(forceHide) || tabs.length <= 1;
   }
 
   _scrollToPane(mode, instant = true) {
@@ -1399,7 +1399,7 @@ class LrdlBar extends HTMLElement {
       this._searchDock.hidden = !showSearch;
     }
     const hasActions = mode === "custom" && Boolean(this._actionsBox && this._actionsBox.childNodes.length);
-    if (this._tabsBox) this._tabsBox.hidden = hasActions;
+    this._syncTabs(hasActions);
     if (this._actionsBox) this._actionsBox.hidden = !hasActions;
     if (this._contentsBtn) this._contentsBtn.setAttribute("aria-expanded", String(mode === "contents"));
     if (this._settingsBtn) this._settingsBtn.setAttribute("aria-expanded", String(mode === "settings"));

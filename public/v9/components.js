@@ -313,33 +313,32 @@ define("code", {
     const k = String(o.version || o.kind || "code").toLowerCase();
     const from = o.from || o.source || "";
     const raw = String(body || o.text || "").replace(/\r\n/g, "\n").replace(/\n$/, "");
-    const lines = raw.split("\n");
+    const lines = raw ? raw.split("\n") : [];
     const plain = raw;
-    const inner = k === "diff" ? lines.map((l) => `<span class="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : ""}">${esc(l)}</span>`).join("\n")
+    const inner = !raw ? "" : k === "diff" ? lines.map((l) => `<span class="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : ""}">${esc(l)}</span>`).join("\n")
       : k === "terminal" ? lines.map((l) => `<span class="term-line"><i>$</i> ${esc(l.replace(/^\$\s*/, ""))}</span>`).join("\n") : esc(plain);
     const label = o.label || (k === "text" ? "Text" : k);
     const srcAttr = from ? ` data-copy-from="${esc(from)}"` : ` data-copy-snippet="${esc(plain)}"`;
-    return `<div ${box(o, { box: "sm", cls: "code-shell" })} data-kind="${esc(k)}"><div class="code-head"><span>${esc(label)}</span><button type="button" class="code-copy"${srcAttr}>Copy</button></div><pre class="code-box"><code>${inner || (from ? "" : "")}</code></pre></div>`;
+    return `<div ${box(o, { box: "sm", cls: "code-shell" })} data-kind="${esc(k)}"><div class="code-head"><span>${esc(label)}</span><button type="button" class="code-copy"${srcAttr}>Copy</button></div><pre class="code-box"><code>${inner}</code></pre></div>`;
   },
   wire: (root) => root.querySelectorAll("[data-copy-snippet], [data-copy-from]").forEach((b) => {
     if (b.__lrdlCopy) return;
     const from = b.dataset.copyFrom;
     if (from) {
       const resolve = () => {
-        const el = document.querySelector(from);
+        let el = null;
+        try { el = document.querySelector(from); } catch { return ""; }
         if (!el) return "";
         return (el.tagName === "TEMPLATE" ? (el.content?.textContent || "") : (el.value ?? el.textContent ?? "")).replace(/\r\n/g, "\n");
       };
-      // fill display if empty
-      const shell = b.closest(".code-shell");
-      const code = shell?.querySelector(".code-box code");
+      const code = b.closest(".code-shell")?.querySelector(".code-box code");
       if (code && !code.textContent.trim()) {
         const txt = resolve();
         if (txt) code.textContent = txt.replace(/\n$/, "");
       }
-      bindCopy(b, () => resolve(), { toastText: "Copied", doneLabel: "Copied!", ms: 1200 });
+      bindCopy(b, resolve);
     } else {
-      bindCopy(b, () => b.dataset.copySnippet || "", { toastText: "Copied", doneLabel: "Copied!", ms: 1200 });
+      bindCopy(b, () => b.dataset.copySnippet || "");
     }
   }),
   aliases: { diff: { version: "diff" }, terminal: { version: "terminal" }, text: { kind: "text" } },

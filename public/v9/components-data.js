@@ -242,7 +242,7 @@ define("copy-field", {
   },
   wire: (root) => {
     root.querySelectorAll("[data-copy-val]").forEach((btn) => {
-      DS.ui.bindCopy(btn, () => btn.dataset.copyVal, { toastText: "Copied", doneLabel: "Copied!" });
+      DS.ui.bindCopy(btn, () => btn.dataset.copyVal);
     });
   },
 });

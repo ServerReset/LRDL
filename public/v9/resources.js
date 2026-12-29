@@ -941,9 +941,9 @@ const isRectColliding = (r1, r2, pad = 10) => {
   );
 };
 
-const clampPinToViewport = (el, margin = 8) => {
+const clampPinToViewport = (el, margin = 8, vwOverride = 0) => {
   if (!el || typeof window === "undefined") return;
-  const vw = document.documentElement.clientWidth || window.innerWidth;
+  const vw = vwOverride || document.documentElement.clientWidth || window.innerWidth;
   if (!vw) return;
   const prevTrans = el.style.transition;
   el.style.transition = "none";
@@ -962,7 +962,7 @@ const clampPinToViewport = (el, margin = 8) => {
   } else {
     delete el.dataset.clamped;
   }
-  void el.offsetWidth;
+  if (nx !== 0) void el.offsetWidth;
   el.style.transition = prevTrans;
 };
 
@@ -1050,7 +1050,8 @@ const resolvePinCollisions = (root = document) => {
   }
 
   /* Shove any sticker that bleeds past the left or right viewport edges back on-screen */
-  pinned.forEach((el) => clampPinToViewport(el, 8));
+  const vw = typeof window !== "undefined" ? (document.documentElement.clientWidth || window.innerWidth) : 0;
+  if (vw) pinned.forEach((el) => clampPinToViewport(el, 8, vw));
 };
 
 DS.pin = {
