@@ -159,15 +159,33 @@ const controlEngine = {
       opts.onVisual?.(clamped, Number(inp.value));
     };
 
-    const stopTapAnim = () => {
-      if (tapRaf) { cancelAnimationFrame(tapRaf); tapRaf = 0; }
+    const rawStep = inp.getAttribute("step");
+    let animStepUnlocked = false;
+    const lockStep = () => {
+      if (!animStepUnlocked) return;
+      animStepUnlocked = false;
+      if (rawStep === null) inp.removeAttribute("step");
+      else inp.setAttribute("step", rawStep);
+    };
+    const unlockStep = () => {
+      if (animStepUnlocked) return;
+      animStepUnlocked = true;
+      inp.setAttribute("step", "any");
     };
 
-    /* Smooth zero-overshoot tap animation that moves the actual nub (inp.value) AND track fill */
-    const animateTo = (goalVal, duration = 220) => {
+    const stopTapAnim = () => {
+      if (tapRaf) { cancelAnimationFrame(tapRaf); tapRaf = 0; }
+      lockStep();
+      inp.style.setProperty("--sl-tilt", "0deg");
+      inp.style.setProperty("--sl-stretch", "1");
+    };
+
+    /* Smooth tap animation that glides the actual thumb (inp.value) AND track fill at sub-pixel 60fps */
+    const animateTo = (goalVal, baseDuration) => {
       stopTapAnim();
       const startVal = Number(inp.value);
       const goalQ = controlEngine.quantize(goalVal, { min, max, step });
+      const distPct = Math.abs(pctOf(goalQ) - pctOf(startVal));
       if (isReduced() || Math.abs(goalQ - startVal) < 0.001) {
         inp.value = String(goalQ);
         visPct = targetPct = pctOf(goalQ);
@@ -177,27 +195,40 @@ const controlEngine = {
         sync(true);
         return;
       }
+      const duration = baseDuration ?? Math.max(200, Math.min(380, 180 + distPct * 2.2));
+      const moveDir = goalQ >= startVal ? 1 : -1;
+      unlockStep();
+      let lastDisp = null;
       const t0 = performance.now();
       const stepFrame = (now) => {
         const u = Math.min(1, (now - t0) / duration);
-        // easeOutCubic — monotonically approaches target with ZERO overshoot/overstretch
-        const eased = 1 - Math.pow(1 - u, 3);
+        // Smooth easeOutQuart glide with subtle velocity stretch along travel
+        const eased = 1 - Math.pow(1 - u, 3.2);
         const curVal = startVal + (goalQ - startVal) * eased;
         const curPct = pctOf(curVal);
+        const vel = Math.sin(Math.min(1, u) * Math.PI);
         inp.value = String(curVal);
         inp.style.setProperty("--sl-pct", `${curPct.toFixed(2)}%`);
         host?.style.setProperty("--sl-pct", `${curPct.toFixed(2)}%`);
+        inp.style.setProperty("--sl-stretch", `${(1 + vel * Math.min(0.14, distPct * 0.002)).toFixed(3)}`);
+        inp.style.setProperty("--sl-tilt", `${(moveDir * vel * Math.min(8, distPct * 0.1)).toFixed(1)}deg`);
         visPct = curPct;
         applyVis(curPct);
         if (out && !opts.customOutput) {
           const disp = controlEngine.quantize(curVal, { min, max, step });
-          out.textContent = opts.format ? opts.format(disp) : String(disp);
+          if (disp !== lastDisp) {
+            lastDisp = disp;
+            out.textContent = opts.format ? opts.format(disp) : String(disp);
+          }
         }
         if (u < 1) {
           tapRaf = requestAnimationFrame(stepFrame);
         } else {
           tapRaf = 0;
+          lockStep();
           inp.value = String(goalQ);
+          inp.style.setProperty("--sl-tilt", "0deg");
+          inp.style.setProperty("--sl-stretch", "1");
           sync(true);
         }
       };
@@ -271,7 +302,7 @@ const controlEngine = {
         inp.classList.add("is-dragging");
         host?.classList.add("is-dragging");
         DS.haptic?.("tap", inp);
-        animateTo(valFromEvent(e), 220);
+        animateTo(valFromEvent(e));
         try { inp.setPointerCapture?.(e.pointerId); } catch { /* noop */ }
       }
     };

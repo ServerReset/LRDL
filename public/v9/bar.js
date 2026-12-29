@@ -1350,7 +1350,15 @@ class LrdlBar extends HTMLElement {
     return [...this._tabsBox.querySelectorAll("[data-pane-tab]")].map((t) => t.dataset.paneTab);
   }
 
-  _setPane(mode) {
+  _scrollToPane(mode, instant = false) {
+    if (!this._panesBox || !this._panel) return;
+    const activePane = this._panel.querySelector(`[data-pane="${mode}"]`);
+    if (!activePane || this._panesBox.offsetWidth <= 0) return;
+    const left = mode === "custom" ? 0 : (activePane.offsetLeft - this._panesBox.offsetLeft);
+    this._panesBox.scrollTo({ left, behavior: (instant || DS.reduced() ? "auto" : "smooth") });
+  }
+
+  _setPane(mode, { instant = false } = {}) {
     const pageMeta = this._pages?.get(mode);
     this._panel.querySelectorAll("[data-pane-tab]").forEach((t) => {
       const on = t.dataset.paneTab === mode;
@@ -1363,15 +1371,7 @@ class LrdlBar extends HTMLElement {
       p.hidden = isCustom ? !on : (p.dataset.pane === "custom");
       p.setAttribute("aria-hidden", String(!on));
     });
-    const activePane = this._panel.querySelector(`[data-pane="${mode}"]`);
-    if (activePane && this._panesBox) {
-      if (isCustom) {
-        this._panesBox.scrollTo({ left: 0, behavior: "auto" });
-      } else {
-        const left = activePane.offsetLeft - this._panesBox.offsetLeft;
-        this._panesBox.scrollTo({ left, behavior: (DS.reduced() ? "auto" : "smooth") });
-      }
-    }
+    this._scrollToPane(mode, instant);
     if (this._searchDock) {
       const showSearch = mode === "contents" || Boolean(pageMeta?.searchable);
       this._searchDock.hidden = !showSearch;
@@ -1947,7 +1947,7 @@ class LrdlBar extends HTMLElement {
       ));
     }
 
-    const activePane = [...panel.querySelectorAll(".bar-pane")].find((p) => !p.hidden);
+    const activePane = panel.querySelector(`[data-pane="${this._mode || "contents"}"]`);
     if (activePane) {
       const items = [
         ...activePane.querySelectorAll(":scope .bar-list > li, :scope .bar-set > *, :scope .bar-custom-body > *")
@@ -2035,6 +2035,7 @@ class LrdlBar extends HTMLElement {
         this._side.appendChild(this._panel);
         this._side.classList.remove("is-waiting");
         this._fit();
+        this._scrollToPane(mode, true);
         this._focusPanel();
         return;
       }
@@ -2066,6 +2067,7 @@ class LrdlBar extends HTMLElement {
         document.body.classList.remove("bar-is-morphing-side");
         this._sideAnim = null;
         this._fit();
+        this._scrollToPane(mode, true);
         this._panel.classList.remove("is-handoff");
         /* Subtle follow-through elastic settle on the docked side box */
         this._side.animate(
@@ -2101,6 +2103,7 @@ class LrdlBar extends HTMLElement {
       bar.classList.remove("is-morphing", "is-emptying");
       this._panel.classList.remove("is-handoff");
       this._measure();
+      this._scrollToPane(mode, true);
       return;
     }
     void bar.offsetHeight;
@@ -2139,6 +2142,7 @@ class LrdlBar extends HTMLElement {
       bar.style.cssText = "";
       this._clearFlip();
       this._measure();
+      this._scrollToPane(mode, true);
       this._stepIn(this._panel);
       requestAnimationFrame(() => {
         if (token === this._token) this._panel.classList.remove("is-handoff");
