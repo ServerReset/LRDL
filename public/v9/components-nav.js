@@ -191,8 +191,10 @@ define("modal", {
       const target = document.getElementById(btn.dataset.modalOpen);
       if (!target) return;
       const card = target.querySelector(".lrdl-modal-card");
+      const titleEl = target.querySelector(".h3");
+      const bodyEl = target.querySelector(".modal-body");
       let offEsc = null, restore = null, releaseTrap = null;
-      const close = () => {
+      const closeStandalone = () => {
         if (target.hidden) return;
         target.hidden = true;
         offEsc?.(); offEsc = null;
@@ -201,17 +203,38 @@ define("modal", {
         DS.haptic?.("close", btn);
       };
       const open = () => {
+        const bar = document.querySelector("lrdl-bar");
+        if (bar && typeof bar.openCustomPanel === "function") {
+          const clone = bodyEl ? bodyEl.cloneNode(true) : document.createElement("div");
+          const acts = document.createElement("div");
+          acts.className = "modal-foot";
+          const cancel = document.createElement("button");
+          cancel.type = "button"; cancel.className = "btn"; cancel.dataset.kind = "ghost"; cancel.textContent = "Cancel";
+          const ok = document.createElement("button");
+          ok.type = "button"; ok.className = "btn"; ok.dataset.kind = "primary"; ok.textContent = "Confirm";
+          cancel.addEventListener("click", () => bar.close());
+          ok.addEventListener("click", () => { bar.close(); DS.toast?.({ text: "Confirmed", tone: "ok", ms: 1600, origin: ok }); });
+          acts.append(cancel, ok);
+          bar.openCustomPanel({
+            id: target.id,
+            title: titleEl ? titleEl.textContent : "Dialog",
+            content: clone,
+            actions: acts,
+            opener: btn,
+          });
+          return;
+        }
         restore = DS.guard.focusRestore(btn);
         target.hidden = false;
         DS.motion?.pop?.(card);
         DS.haptic?.("open", card);
         releaseTrap = DS.trapFocus?.(card);
-        offEsc = DS.guard.escape(() => { close(); return true; });
+        offEsc = DS.guard.escape(() => { closeStandalone(); return true; });
         target.querySelector("[data-modal-close]")?.focus();
       };
       btn.addEventListener("click", open);
       target.addEventListener("click", (e) => {
-        if (e.target === target || e.target.closest("[data-modal-close]")) close();
+        if (e.target === target || e.target.closest("[data-modal-close]")) closeStandalone();
       });
     });
   },
@@ -233,8 +256,10 @@ define("drawer", {
       const target = document.getElementById(btn.dataset.drawerOpen);
       if (!target) return;
       const panel = target.querySelector(".lrdl-drawer-panel");
+      const titleEl = target.querySelector(".h3");
+      const bodyEl = target.querySelector(".modal-body");
       let offEsc = null, restore = null, releaseTrap = null;
-      const close = () => {
+      const closeStandalone = () => {
         if (target.hidden) return;
         target.hidden = true;
         offEsc?.(); offEsc = null;
@@ -243,16 +268,34 @@ define("drawer", {
         DS.haptic?.("close", btn);
       };
       const open = () => {
+        const bar = document.querySelector("lrdl-bar");
+        if (bar && typeof bar.openCustomPanel === "function") {
+          const clone = bodyEl ? bodyEl.cloneNode(true) : document.createElement("div");
+          const acts = document.createElement("div");
+          acts.className = "modal-foot";
+          const done = document.createElement("button");
+          done.type = "button"; done.className = "btn"; done.dataset.kind = "primary"; done.textContent = "Close";
+          done.addEventListener("click", () => bar.close());
+          acts.append(done);
+          bar.openCustomPanel({
+            id: target.id,
+            title: titleEl ? titleEl.textContent : "Details",
+            content: clone,
+            actions: acts,
+            opener: btn,
+          });
+          return;
+        }
         restore = DS.guard.focusRestore(btn);
         target.hidden = false;
         DS.haptic?.("open", panel);
         releaseTrap = DS.trapFocus?.(panel);
-        offEsc = DS.guard.escape(() => { close(); return true; });
+        offEsc = DS.guard.escape(() => { closeStandalone(); return true; });
         target.querySelector("[data-drawer-close]")?.focus();
       };
       btn.addEventListener("click", open);
       target.addEventListener("click", (e) => {
-        if (e.target === target || e.target.closest("[data-drawer-close]")) close();
+        if (e.target === target || e.target.closest("[data-drawer-close]")) closeStandalone();
       });
     });
   },
@@ -331,7 +374,7 @@ define("toast-btn", {
       if (btn.__tb) return; btn.__tb = true;
       btn.addEventListener("click", () => {
         DS.haptic?.("tap", btn);
-        DS.toast?.({ text: btn.dataset.toastMsg, tone: btn.dataset.toastTone || "ok", ms: 2000 });
+        DS.toast?.({ text: btn.dataset.toastMsg, tone: btn.dataset.toastTone || "ok", ms: 2000, origin: btn });
       });
     });
   },

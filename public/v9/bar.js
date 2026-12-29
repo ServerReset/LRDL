@@ -156,6 +156,11 @@ class LrdlBar extends HTMLElement {
     this._onKey = (e) => {
       if (e.key === "Escape" && this._mode) { e.preventDefault(); this.close(); }
     };
+    this._onTrackTrigger = (e) => {
+      const t = e.target?.closest?.("button, [role='button'], a.btn, [data-modal-open], [data-drawer-open], [data-toast-msg]");
+      if (t && !this.contains(t)) this._lastTrigger = { el: t, ts: performance.now() };
+    };
+    document.addEventListener("click", this._onTrackTrigger, true);
     document.addEventListener("click", this._onDocClick);
     document.addEventListener("keydown", this._onKey);
     this.refresh();
@@ -169,6 +174,7 @@ class LrdlBar extends HTMLElement {
     removeEventListener("resize", this._onResize);
     removeEventListener("scroll", this._onScroll);
     this._mq?.removeEventListener?.("change", this._onMq);
+    document.removeEventListener("click", this._onTrackTrigger, true);
     document.removeEventListener("click", this._onDocClick);
     document.removeEventListener("keydown", this._onKey);
     this._obs?.disconnect();
@@ -1059,6 +1065,87 @@ class LrdlBar extends HTMLElement {
     }, { duration: 280 });
   }
 
+  /* ── slam-into-bar pop-up launch ────────────────────────────────────── */
+  _recentTrigger(explicit) {
+    if (explicit instanceof Element && !this.contains(explicit)) return explicit;
+    const t = this._lastTrigger;
+    if (t && t.el?.isConnected && !this.contains(t.el) && performance.now() - t.ts < 350) {
+      return t.el;
+    }
+    return null;
+  }
+
+  slamFrom(originEl, onImpact) {
+    const run = () => { try { onImpact?.(); } catch { /* ignore */ } };
+    if (!originEl || !this._bar || DS.reduced() || typeof originEl.animate !== "function") {
+      run();
+      return;
+    }
+    const src = originEl.getBoundingClientRect();
+    const dst = this._bar.getBoundingClientRect();
+    if (!src.width || !src.height || !dst.width || !dst.height) { run(); return; }
+
+    const cs = getComputedStyle(originEl);
+    const ghost = document.createElement("div");
+    ghost.className = "bar-slam-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.textContent = (originEl.textContent || "").trim().slice(0, 28);
+    ghost.style.cssText = [
+      "position:fixed",
+      "z-index:130",
+      "pointer-events:none",
+      "display:grid",
+      "place-items:center",
+      "overflow:hidden",
+      "white-space:nowrap",
+      `left:${src.left}px`,
+      `top:${src.top}px`,
+      `width:${src.width}px`,
+      `height:${src.height}px`,
+      `border-radius:${cs.borderRadius || "999px"}`,
+      `background:${cs.backgroundColor || "var(--ink)"}`,
+      `color:${cs.color || "var(--paper)"}`,
+      `border:${cs.borderWidth || "2px"} solid ${cs.borderColor || "var(--ink)"}`,
+      `font:${cs.fontWeight || "800"} ${cs.fontSize || "13px"}/1 ${cs.fontFamily || "var(--sans)"}`,
+      "box-shadow:0 6px 18px rgba(0,0,0,0.28)",
+      "transform-origin:center center",
+      "will-change:transform,opacity",
+    ].join(";");
+    document.body.appendChild(ghost);
+
+    const dx = (dst.left + dst.width / 2) - (src.left + src.width / 2);
+    const dy = (dst.top + dst.height / 2) - (src.top + src.height / 2);
+    const tilt = Math.max(-14, Math.min(14, dx * 0.025));
+
+    const flight = ghost.animate(
+      [
+        { transform: "translate3d(0,0,0) scale(1) rotate(0deg)", opacity: 1 },
+        { transform: `translate3d(${(dx * 0.65).toFixed(1)}px, ${(dy * 0.65 - 18).toFixed(1)}px, 0) scale(0.78) rotate(${tilt.toFixed(1)}deg)`, opacity: 0.96, offset: 0.58 },
+        { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.32) rotate(${(tilt * -0.4).toFixed(1)}deg)`, opacity: 0.15 },
+      ],
+      { duration: 210, easing: "cubic-bezier(0.55, 0.06, 0.9, 0.25)", fill: "forwards" }
+    );
+
+    const impact = () => {
+      ghost.remove();
+      try {
+        this._bar.animate(
+          [
+            { transform: "translate3d(0,0,0) scale(1,1)" },
+            { transform: "translate3d(0,4px,0) scale(1.05,0.86)", offset: 0.28 },
+            { transform: "translate3d(0,-3px,0) scale(0.98,1.04)", offset: 0.66 },
+            { transform: "translate3d(0,0,0) scale(1,1)" },
+          ],
+          { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      } catch { /* ignore */ }
+      DS.haptic?.("impact", this._bar);
+      run();
+    };
+    flight.onfinish = impact;
+    flight.oncancel = impact;
+  }
+
   /* ── unified pop-up tray: toasts, cookies & notices grow out of the bar ── */
   _syncTray() {
     if (!this._tray || !this._bar) return;
@@ -1138,14 +1225,23 @@ class LrdlBar extends HTMLElement {
     x.textContent = "×";
     x.addEventListener("click", (e) => { e.stopPropagation(); close(); });
     el.appendChild(x);
-    this._tray.appendChild(el);
-    this._syncTray();
-    const life = o.ms ?? ms;
-    let timer = life > 0 ? setTimeout(close, life) : null;
-    el.addEventListener("pointerenter", () => { if (timer) { clearTimeout(timer); timer = null; } });
-    el.addEventListener("pointerleave", () => { if (life > 0 && !timer) timer = setTimeout(close, 1800); });
-    el.addEventListener("focusin", () => { if (timer) { clearTimeout(timer); timer = null; } });
-    el.addEventListener("focusout", () => { if (life > 0 && !timer) timer = setTimeout(close, 1800); });
+    const mount = () => {
+      this._tray.appendChild(el);
+      this._syncTray();
+      const life = o.ms ?? ms;
+      let timer = life > 0 ? setTimeout(close, life) : null;
+      el.addEventListener("pointerenter", () => { if (timer) { clearTimeout(timer); timer = null; } });
+      el.addEventListener("pointerleave", () => { if (life > 0 && !timer) timer = setTimeout(close, 1800); });
+      el.addEventListener("focusin", () => { if (timer) { clearTimeout(timer); timer = null; } });
+      el.addEventListener("focusout", () => { if (life > 0 && !timer) timer = setTimeout(close, 1800); });
+    };
+    const origin = this._recentTrigger(o.origin);
+    if (origin) {
+      this._lastTrigger = null;
+      this.slamFrom(origin, mount);
+    } else {
+      mount();
+    }
     return el;
   }
 
@@ -2074,19 +2170,28 @@ class LrdlBar extends HTMLElement {
       else if (actions != null) this._actionsBox.innerHTML = String(actions);
     }
     this._opener = opener || document.activeElement || null;
-    if (this._mode === "custom") {
-      if (!this._wide()) {
-        this._animateBarSize(() => this._setPane("custom"), { duration: 280 });
+    const reveal = () => {
+      if (this._mode === "custom") {
+        if (!this._wide()) {
+          this._animateBarSize(() => this._setPane("custom"), { duration: 280 });
+        } else {
+          this._setPane("custom");
+        }
+        this._stepIn(this._customPane);
+        this._focusPanel();
+      } else if (this._mode) {
+        this._switch("custom");
+        this._focusPanel();
       } else {
-        this._setPane("custom");
+        this._open("custom");
       }
-      this._stepIn(this._customPane);
-      this._focusPanel();
-    } else if (this._mode) {
-      this._switch("custom");
-      this._focusPanel();
+    };
+    const origin = this._recentTrigger(opener);
+    if (origin && !this._mode) {
+      this._lastTrigger = null;
+      this.slamFrom(origin, reveal);
     } else {
-      this._open("custom");
+      reveal();
     }
     return true;
   }

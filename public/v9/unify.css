@@ -78,6 +78,28 @@
   box-shadow: var(--shadow-uniform);
 }
 
+/* Crisp universal button outline so white/light buttons never merge into their shadow */
+.btn {
+  border: 2.5px solid var(--ink);
+  box-shadow: var(--shadow-uniform);
+}
+[data-theme="dark"] .btn[data-kind="primary"] {
+  border-color: #141311;
+  box-shadow: 0 0 0 1.5px rgba(245, 242, 234, 0.72), var(--shadow-uniform);
+}
+[data-theme="dark"] .btn:not([data-kind="primary"]):not([data-kind="ghost"]) {
+  border-color: rgba(245, 242, 234, 0.82);
+}
+.btn[data-kind="ghost"] {
+  border-color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn[data-kind="primary"] {
+    border-color: #141311;
+    box-shadow: 0 0 0 1.5px rgba(245, 242, 234, 0.72), var(--shadow-uniform);
+  }
+}
+
 /* Exempt borderless / flat-inline / bleed-edge variants from conflicting shadows */
 :is(
   .lrdl-box[data-variant="inline"],
