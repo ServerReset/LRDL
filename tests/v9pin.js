@@ -201,14 +201,99 @@ const chrome = spawn("google-chrome", [
       const cards = [...document.querySelectorAll('#flair .grid-3 > .lrdl-box')];
       return cards.map(c => ({
         title: c.querySelector('h3')?.innerText.trim(),
-        pins: [...c.querySelectorAll('[data-pin]')].map(p => p.getAttribute('data-pin'))
+        pins: [...c.querySelectorAll('[data-pin]')].map(p => ({
+          current: p.getAttribute('data-pin'),
+          orig: p.dataset.origPin,
+          dodged: p.dataset.dodged === 'true'
+        }))
       }));
     })()`);
 
     P("3 real-world cards present in flair grid", realCards.length === 3, realCards);
-    P("Pro Pass card has top-center badge & top-right starburst", realCards[0]?.pins.includes("top-center") && realCards[0]?.pins.includes("top-right"));
-    P("Fluid Motion card has top-left badge & bottom-right starburst", realCards[1]?.pins.includes("top-left") && realCards[1]?.pins.includes("bottom-right"));
-    P("Live Velocity card has top-right badge & bottom-left badge", realCards[2]?.pins.includes("top-right") && realCards[2]?.pins.includes("bottom-left"));
+    
+    const card1Pins = realCards[0]?.pins || [];
+    const card2Pins = realCards[1]?.pins || [];
+    const card3Pins = realCards[2]?.pins || [];
+
+    P("Pro Pass card has top-center badge & top-right starburst intact",
+      card1Pins.some(p => p.current === "top-center") && card1Pins.some(p => p.current === "top-right"),
+      card1Pins
+    );
+
+    P("Fluid Motion card automatically dodged top-left sticker to avoid colliding with Pro Pass top-right",
+      card2Pins.some(p => p.orig === "top-left" && p.dodged && p.current !== "top-left") &&
+      card2Pins.some(p => p.current === "bottom-right"),
+      card2Pins
+    );
+
+    P("Live Velocity card automatically dodged bottom-left sticker to avoid colliding with Fluid Motion bottom-right",
+      card3Pins.some(p => p.orig === "bottom-left" && p.dodged && p.current !== "bottom-left") &&
+      card3Pins.some(p => p.current === "top-right"),
+      card3Pins
+    );
+
+    console.log("\n--- Section 5b: Zero Collisions & Center Clearance Invariant ---");
+    const collisionAudit = await ev(`(() => {
+      try {
+        const isRectColliding = (r1, r2, pad = 4) => {
+          return !(
+            r1.right + pad < r2.left ||
+            r1.left - pad > r2.right ||
+            r1.bottom + pad < r2.top ||
+            r1.top - pad > r2.bottom
+          );
+        };
+
+        const gridStickers = [...document.querySelectorAll('#flair .grid-3 [data-pin]')];
+        let gridCollisions = 0;
+        for (let i = 0; i < gridStickers.length; i++) {
+          const rA = gridStickers[i].getBoundingClientRect();
+          for (let j = i + 1; j < gridStickers.length; j++) {
+            const rB = gridStickers[j].getBoundingClientRect();
+            if (isRectColliding(rA, rB, 4)) gridCollisions++;
+          }
+        }
+
+        // Check center sticker vs stage title and paragraph
+        const stage = document.querySelector('.lrdl-pin-stage');
+        const h3 = stage?.querySelector('.h3, h3');
+        const p = stage?.querySelector('p');
+        const centerSticker = stage?.querySelector('[data-pin="center"]');
+
+        let centerClear = false;
+        let titleOverlap = true;
+        let textOverlap = true;
+        let rH3 = null, rP = null, rCenter = null;
+
+        if (stage && h3 && p && centerSticker) {
+          rH3 = h3.getBoundingClientRect();
+          rP = p.getBoundingClientRect();
+          rCenter = centerSticker.getBoundingClientRect();
+
+          titleOverlap = isRectColliding(rH3, rCenter, 0);
+          textOverlap = isRectColliding(rP, rCenter, 0);
+          centerClear = !titleOverlap && !textOverlap;
+        }
+
+        const toObj = (r) => r ? ({ left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }) : null;
+
+        return {
+          gridCollisions,
+          centerClear,
+          titleOverlap,
+          textOverlap,
+          rH3: toObj(rH3),
+          rP: toObj(rP),
+          rCenter: toObj(rCenter),
+          stageHeight: stage?.offsetHeight
+        };
+      } catch (err) {
+        return { error: err.message, stack: err.stack };
+      }
+    })()`);
+
+    P("zero collisions between any stickers in the 3-card grid", collisionAudit?.gridCollisions === 0, collisionAudit);
+    P("center sticker has dedicated clearance with zero overlap on stage title or paragraph", collisionAudit?.centerClear === true, collisionAudit);
 
     console.log("\n--- Section 6: Host Component Overflow Invariant ---");
     const hostOverflowCheck = await ev(`(() => {

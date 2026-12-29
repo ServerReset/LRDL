@@ -578,6 +578,22 @@ const bindModal = (trigger, target, opts = {}) => {
   return { open, close };
 };
 
+const normalizePin = (raw = "") => {
+  const k = String(raw || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+  const map = {
+    tl: "top-left", "left-top": "top-left", "top-left": "top-left",
+    tc: "top-center", tm: "top-center", top: "top-center", "top-middle": "top-center", "top-center": "top-center",
+    tr: "top-right", "right-top": "top-right", "top-right": "top-right",
+    lc: "left-center", lm: "left-center", left: "left-center", "left-middle": "left-center", "middle-left": "left-center", "left-center": "left-center",
+    rc: "right-center", rm: "right-center", right: "right-center", "right-middle": "right-center", "middle-right": "right-center", "right-center": "right-center",
+    bl: "bottom-left", "left-bottom": "bottom-left", "bottom-left": "bottom-left",
+    bc: "bottom-center", bm: "bottom-center", bottom: "bottom-center", "bottom-middle": "bottom-center", "bottom-center": "bottom-center",
+    br: "bottom-right", "right-bottom": "bottom-right", "bottom-right": "bottom-right",
+    c: "center", mid: "center", middle: "center", center: "center",
+  };
+  return map[k] || "top-right";
+};
+
 DS.res = {
   STOPLIGHT,
   TONES,
@@ -606,22 +622,141 @@ DS.res = {
   splitTime,
   statusTone,
   uptimeStrip,
-  normalizePin: (raw = "") => {
-    const k = String(raw || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
-    const map = {
-      tl: "top-left", "left-top": "top-left", "top-left": "top-left",
-      tc: "top-center", tm: "top-center", top: "top-center", "top-middle": "top-center", "top-center": "top-center",
-      tr: "top-right", "right-top": "top-right", "top-right": "top-right",
-      lc: "left-center", lm: "left-center", left: "left-center", "left-middle": "left-center", "middle-left": "left-center", "left-center": "left-center",
-      rc: "right-center", rm: "right-center", right: "right-center", "right-middle": "right-center", "middle-right": "right-center", "right-center": "right-center",
-      bl: "bottom-left", "left-bottom": "bottom-left", "bottom-left": "bottom-left",
-      bc: "bottom-center", bm: "bottom-center", bottom: "bottom-center", "bottom-middle": "bottom-center", "bottom-center": "bottom-center",
-      br: "bottom-right", "right-bottom": "bottom-right", "bottom-right": "bottom-right",
-      c: "center", mid: "center", middle: "center", center: "center",
-    };
-    return map[k] || "top-right";
-  },
+  normalizePin,
 };
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DS.pin — Universal 8-Point Pinning & Automatic Collision Avoidance Engine
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const PIN_SLOTS = [
+  "top-left", "top-center", "top-right",
+  "left-center", "center", "right-center",
+  "bottom-left", "bottom-center", "bottom-right"
+];
+
+const PIN_DODGE_PREFS = {
+  "top-left": ["bottom-left", "top-center", "left-center", "bottom-center", "bottom-right", "top-right"],
+  "top-center": ["bottom-center", "top-left", "top-right", "bottom-left", "bottom-right"],
+  "top-right": ["bottom-right", "top-center", "right-center", "bottom-center", "bottom-left", "top-left"],
+  "left-center": ["bottom-left", "top-left", "bottom-center", "top-center"],
+  "right-center": ["bottom-right", "top-right", "bottom-center", "top-center"],
+  "bottom-left": ["top-left", "bottom-center", "left-center", "top-center", "bottom-right"],
+  "bottom-center": ["top-center", "bottom-left", "bottom-right", "top-left", "top-right"],
+  "bottom-right": ["top-right", "bottom-center", "right-center", "top-center", "bottom-left"],
+  "center": ["top-center", "bottom-center", "top-left", "top-right", "bottom-left", "bottom-right"]
+};
+
+const isRectColliding = (r1, r2, pad = 10) => {
+  if (!r1 || !r2) return false;
+  return !(
+    r1.right + pad < r2.left ||
+    r1.left - pad > r2.right ||
+    r1.bottom + pad < r2.top ||
+    r1.top - pad > r2.bottom
+  );
+};
+
+const resolvePinCollisions = (root = document) => {
+  if (!root?.querySelectorAll) return;
+  const pinned = [...root.querySelectorAll("[data-pin]")].filter((el) => {
+    return el.offsetParent !== null && !el.closest("[hidden]");
+  });
+  if (pinned.length < 2) return;
+
+  pinned.forEach((el) => {
+    if (!el.dataset.origPin) {
+      el.dataset.origPin = el.getAttribute("data-pin") || "";
+    }
+  });
+
+  const hostOf = (el) => {
+    return el.closest(".lrdl-pin-stage, .lrdl-box, [data-box], .panel, .card, article") || el.parentElement;
+  };
+
+  const placed = [];
+
+  for (let i = 0; i < pinned.length; i++) {
+    const el = pinned[i];
+    const host = hostOf(el);
+    const origPin = el.dataset.origPin || el.getAttribute("data-pin") || "top-right";
+    let curPin = el.getAttribute("data-pin") || origPin;
+
+    let rCur = el.getBoundingClientRect();
+    let collisionWith = placed.find((p) => isRectColliding(rCur, p.rect, 8));
+
+    if (collisionWith) {
+      const occupiedOnHost = new Set(
+        placed.filter((p) => p.host === host).map((p) => p.pin)
+      );
+
+      const prefs = PIN_DODGE_PREFS[origPin] || PIN_SLOTS;
+      let resolvedSlot = null;
+
+      for (const candidate of prefs) {
+        if (candidate === curPin || occupiedOnHost.has(candidate)) continue;
+
+        el.setAttribute("data-pin", candidate);
+        const rTest = el.getBoundingClientRect();
+
+        const hits = placed.some((p) => isRectColliding(rTest, p.rect, 8));
+        if (!hits) {
+          resolvedSlot = candidate;
+          rCur = rTest;
+          break;
+        }
+      }
+
+      if (resolvedSlot) {
+        curPin = resolvedSlot;
+        el.setAttribute("data-pin", resolvedSlot);
+        el.dataset.dodged = "true";
+        el.dataset.dodgedFrom = origPin;
+        el.classList.add("is-dodged");
+      } else {
+        el.setAttribute("data-pin", curPin);
+      }
+    } else {
+      if (el.dataset.dodged === "true" && curPin !== origPin) {
+        el.setAttribute("data-pin", origPin);
+        const rOrig = el.getBoundingClientRect();
+        const hits = placed.some((p) => isRectColliding(rOrig, p.rect, 8));
+        if (!hits) {
+          curPin = origPin;
+          rCur = rOrig;
+          delete el.dataset.dodged;
+          delete el.dataset.dodgedFrom;
+          el.classList.remove("is-dodged");
+        } else {
+          el.setAttribute("data-pin", curPin);
+        }
+      }
+    }
+
+    placed.push({ el, host, pin: curPin, rect: rCur });
+  }
+};
+
+DS.pin = {
+  normalize: normalizePin,
+  normalizePin,
+  resolveCollisions: resolvePinCollisions,
+  isColliding: isRectColliding,
+  SLOTS: PIN_SLOTS,
+  PREFS: PIN_DODGE_PREFS,
+};
+
+DS.addWirer((root) => {
+  resolvePinCollisions(root);
+});
+
+if (typeof window !== "undefined") {
+  let _pinResizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(_pinResizeTimer);
+    _pinResizeTimer = setTimeout(() => resolvePinCollisions(document), 60);
+  });
+}
 
 DS.ui = {
   box,
