@@ -51,7 +51,7 @@
 
 /* CTA Band */
 .lrdl-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
-.lrdl-cta[data-variant="bleed"] { --bleed-w: calc(100vw - var(--side-l, 0px) - var(--side-r, 0px)); width: var(--bleed-w); max-width: none !important; margin-inline: calc(50% - var(--bleed-w) / 2); border-radius: 0; border-inline: 0; border-block: var(--line-3) solid var(--ink); padding: 24px max(clamp(20px, 4.5vw, 60px), var(--safe-left, 0px)); }
+.lrdl-cta[data-variant="bleed"] { width: 100%; max-width: 100%; margin-inline: 0; border-radius: var(--r4); border: var(--line-3) solid var(--ink); padding: clamp(18px, 3vw, 28px); }
 .cta-copy { flex: 1 1 260px; display: grid; gap: 6px; }
 .cta-copy p { margin: 0; font-size: 14.5px; opacity: 0.88; }
 .cta-form { display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 260px; max-width: 420px; }

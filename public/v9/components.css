@@ -123,7 +123,7 @@
 .ribbon-tag { position: absolute; top: 0; inset-inline-start: 16px; padding: 4px 12px; border: var(--line) solid var(--ink); border-top: 0; border-radius: 0 0 10px 10px; background: var(--rust); color: var(--on-accent); font: 900 10.5px/1 var(--sans); text-transform: uppercase; }
 .box-polaroid { margin: 0; padding: 12px 12px 24px; text-align: center; cursor: pointer; }
 .polaroid-art { aspect-ratio: 4/3; display: grid; place-items: center; border: var(--line) solid var(--ink); border-radius: var(--r2); background: linear-gradient(135deg, var(--tint-sun), var(--tint-sky)); font-size: clamp(2.4rem, 6vw, 4rem); margin-bottom: 10px; }
-.box-stamp { display: inline-grid; place-items: center; padding: 10px 20px; border: 3px dashed var(--rust); border-radius: var(--pill); color: var(--rust); font: 900 13.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(-5deg); cursor: pointer; }
+.box-stamp { display: inline-grid; place-items: center; padding: 10px 20px; border: 3px dashed currentColor; border-radius: var(--pill); color: var(--rust); font: 900 13.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(-5deg); cursor: pointer; }
 .flip-card { display: block; width: 100%; height: 100%; min-height: 180px; padding: 0; border: 0; background: transparent; perspective: 1000px; cursor: pointer; text-align: left; color: inherit; font: inherit; }
 .flip-inner { position: relative; display: grid; width: 100%; height: 100%; min-height: 180px; transform-style: preserve-3d; transition: transform 0.54s var(--spring-soft); }
 .flip-card.is-flipped .flip-inner { transform: rotateY(180deg); }
@@ -465,8 +465,9 @@
 }
 
 /* Structured: Tabs, Table, Code, List */
-.v9-tabs-bar { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: var(--line) solid var(--box-border); border-radius: var(--pill); background: var(--tint); margin-bottom: var(--s3); }
-.v9-tab { position: relative; z-index: 1; padding: 7px 14px; border: 0; border-radius: var(--pill); background: transparent; color: var(--ink); font: 800 13px/1 var(--sans); cursor: pointer; }
+.v9-tabs-bar { display: inline-flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 4px; padding: 4px; border: var(--line) solid var(--box-border); border-radius: var(--pill); background: var(--tint); margin-bottom: var(--s3); }
+.v9-tabs-bar::-webkit-scrollbar { display: none; }
+.v9-tab { position: relative; z-index: 1; flex: none; white-space: nowrap; padding: 7px 14px; border: 0; border-radius: var(--pill); background: transparent; color: var(--ink); font: 800 13px/1 var(--sans); cursor: pointer; }
 .v9-tab[aria-selected="true"] { color: var(--paper); }
 .v9-tabpanel[hidden] { display: none; }
 .table-wrap { width: 100%; padding: 0; overflow: hidden; }

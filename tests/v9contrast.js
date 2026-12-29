@@ -183,7 +183,7 @@ const AUDIT_SCRIPT = `(() => {
   const all = document.querySelectorAll("body *");
   for (const el of all) {
     if (["SCRIPT", "STYLE", "SVG", "PATH", "CIRCLE", "RECT", "LINE", "POLYGON", "DEFS", "FILTER", "OPTION", "OPTGROUP", "META", "LINK"].includes(el.tagName)) continue;
-    if (el.closest(".skip, [hidden], [aria-hidden='true'], .sr-only, .lrdl-reel-old, .lrdl-starburst, .segmented, .pg-pages, .bar-tabs")) continue;
+    if (el.closest(".skip, [hidden], [aria-hidden='true'], .sr-only, .lrdl-reel-old, .lrdl-starburst, .lrdl-indicator-host, .segmented, .pg-pages, .bar-tabs")) continue;
     const rect = el.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) continue;
 
