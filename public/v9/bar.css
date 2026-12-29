@@ -1286,44 +1286,62 @@ body.has-bar .scrollprogress {
     transition: none !important;
     will-change: transform, width, height, border-radius, box-shadow;
   }
-  .bar.is-side-morphing .bar-rainbow,
-  .bar.is-side-morphing .bar-tray { opacity: 0 !important; pointer-events: none !important; }
-  .bar.is-side-morphing.is-emptying .bar-strip,
-  .bar.is-expanded.is-emptying .bar-strip {
-    display: flex !important;
-    position: absolute;
-    inset: 0;
-    align-items: center;
-    justify-content: inherit;
-    pointer-events: none;
-    z-index: 3;
-    will-change: transform, opacity;
-  }
-  .bar.is-side-morphing .bar-morph,
-  .bar.is-expanded.is-emptying .bar-morph {
-    display: flex !important;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 2;
-    overflow: hidden;
-    flex-direction: column;
-    will-change: transform, opacity;
-  }
-  .bar.is-side-morphing .bar-panel,
-  .bar.is-expanded.is-emptying .bar-panel {
-    width: 100%;
-    height: 100%;
-    will-change: transform, opacity;
-  }
   .bar { transition: opacity 0.2s var(--ease) 0.06s; }
+}
+/* Shared mobile + desktop morph overlay layout (prevents display:none snap on <720px) */
+.bar.is-side-morphing.is-emptying,
+.bar.is-expanded.is-emptying {
+  border-width: 1.5px;
+}
+.bar.is-side-morphing .bar-rainbow,
+.bar.is-side-morphing .bar-tray,
+.bar.is-expanded.is-emptying .bar-rainbow,
+.bar.is-expanded.is-emptying .bar-tray { opacity: 0 !important; pointer-events: none !important; }
+.bar.is-side-morphing.is-emptying .bar-strip,
+.bar.is-expanded.is-emptying .bar-strip {
+  display: flex !important;
+  position: absolute;
+  inset: auto 0 0 0;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform, opacity;
+}
+.bar[data-edge="top"].is-side-morphing.is-emptying .bar-strip,
+.bar[data-edge="top"].is-expanded.is-emptying .bar-strip {
+  inset: 0 0 auto 0;
+}
+.bar[data-edge="left"].is-side-morphing.is-emptying .bar-strip,
+.bar[data-edge="right"].is-side-morphing.is-emptying .bar-strip,
+.bar[data-edge="left"].is-expanded.is-emptying .bar-strip,
+.bar[data-edge="right"].is-expanded.is-emptying .bar-strip {
+  inset: 0;
+}
+.bar.is-side-morphing .bar-morph,
+.bar.is-expanded.is-emptying .bar-morph {
+  display: flex !important;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+  flex-direction: column;
+  will-change: transform, opacity;
+}
+.bar.is-side-morphing .bar-panel,
+.bar.is-expanded.is-emptying .bar-panel {
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
 }
 .bar.is-expanded[data-edge] {
   flex-direction: column;
   align-items: stretch;
   max-height: min(calc(var(--vv-h, 100dvh) - 24px - var(--safe-top) - var(--safe-bottom)), 680px);
 }
-.bar.is-morphing { transition: none !important; }
+.bar.is-morphing,
+.bar.is-morphing * { transition: none !important; }
 :dir(rtl) body.bar-side-open { --side-l: 0px; --side-r: var(--sidebar-w); }
 .bar[data-edge="left"] .bar-rainbow,
 .bar[data-edge="right"] .bar-rainbow {
