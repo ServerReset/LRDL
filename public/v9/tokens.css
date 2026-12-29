@@ -207,57 +207,60 @@
   --pal-on-accent: #1d1a16;
 }
 
-/* dark: remap the palette only; every derived token follows */
+/* dark: remap paper/ink/tints cleanly — zero muddy olive, crisp dark shadows */
 [data-theme="dark"] {
-  --pal-paper: #12100d;
-  --pal-paper-raised: #1e1913;
-  --pal-ink: #fffaf0;
-  --pal-ink-soft: #e2d8c5;
-  --pal-accent: #ff5e33;
-  --pal-accent-deep: #ff8f6b;
-  --pal-sun: #ffdf29;
-  --pal-sky: #4dc6ff;
-  --pal-mint: #52f0a2;
-  --pal-plum: #2a241d;
-  --pal-code: #0e0b07;
-  --tint-base: #241f18;
-  --tint-mint: #1d5e3d;
-  --tint-sun: #66510a;
-  --tint-sky: #134a6b;
-  --tint-rust: #6b2410;
+  --pal-paper: #141311;
+  --pal-paper-raised: #201f1b;
+  --pal-ink: #f5f2ea;
+  --pal-ink-soft: #d1ccc0;
+  --pal-accent: #f47a3e;
+  --pal-accent-deep: #ff9c6e;
+  --pal-sun: var(--warn);
+  --pal-sky: var(--pal-c1);
+  --pal-mint: var(--good);
+  --pal-plum: var(--pal-c3);
+  --pal-code: #0e0d0b;
+  --shadow-color: rgba(0, 0, 0, 0.58);
+  --tint-base: #2a2822;
+  --tint-mint: color-mix(in srgb, var(--good) 24%, #201f1b);
+  --tint-sun: color-mix(in srgb, var(--warn) 22%, #201f1b);
+  --tint-sky: color-mix(in srgb, var(--c1) 24%, #201f1b);
+  --tint-rust: color-mix(in srgb, var(--c2) 24%, #201f1b);
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --pal-paper: #fbf5e8;
+  --pal-paper: #fbf6ec;
   --pal-paper-raised: #fffdf8;
-  --pal-ink: #15130f;
-  --pal-ink-soft: #3d3a33;
-  --pal-accent: #ff5526;
-  --pal-accent-deep: #cc2f05;
-  --pal-sun: #ffda1f;
-  --pal-sky: #38beff;
-  --pal-mint: #45e898;
-  --pal-plum: #18140f;
+  --pal-ink: #1d1a16;
+  --pal-ink-soft: #4a453c;
+  --pal-accent: #f47a3e;
+  --pal-accent-deep: #c9521a;
+  --pal-sun: var(--warn);
+  --pal-sky: var(--pal-c1);
+  --pal-mint: var(--good);
+  --pal-plum: var(--pal-c3);
+  --shadow-color: var(--ink);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --pal-paper: #12100d;
-    --pal-paper-raised: #1e1913;
-    --pal-ink: #fffaf0;
-    --pal-ink-soft: #e2d8c5;
-    --pal-accent: #ff5e33;
-    --pal-accent-deep: #ff8f6b;
-    --pal-sun: #ffdf29;
-    --pal-sky: #4dc6ff;
-    --pal-mint: #52f0a2;
-    --pal-plum: #2a241d;
-    --pal-code: #0e0b07;
-    --tint-base: #241f18;
-    --tint-mint: #1d5e3d;
-    --tint-sun: #66510a;
-    --tint-sky: #134a6b;
-    --tint-rust: #6b2410;
+    --pal-paper: #141311;
+    --pal-paper-raised: #201f1b;
+    --pal-ink: #f5f2ea;
+    --pal-ink-soft: #d1ccc0;
+    --pal-accent: #f47a3e;
+    --pal-accent-deep: #ff9c6e;
+    --pal-sun: var(--warn);
+    --pal-sky: var(--pal-c1);
+    --pal-mint: var(--good);
+    --pal-plum: var(--pal-c3);
+    --pal-code: #0e0d0b;
+    --shadow-color: rgba(0, 0, 0, 0.58);
+    --tint-base: #2a2822;
+    --tint-mint: color-mix(in srgb, var(--good) 24%, #201f1b);
+    --tint-sun: color-mix(in srgb, var(--warn) 22%, #201f1b);
+    --tint-sky: color-mix(in srgb, var(--c1) 24%, #201f1b);
+    --tint-rust: color-mix(in srgb, var(--c2) 24%, #201f1b);
     color-scheme: dark;
   }
 }

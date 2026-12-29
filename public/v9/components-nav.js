@@ -35,7 +35,7 @@ define("pagination", {
     }).join("");
     const mid = v === "compact"
       ? `<span class="pg-compact" data-pg-compact aria-live="polite">${cur} / ${total}</span>`
-      : `<div class="pg-pages">${pages}</div>`;
+      : `<div class="pg-pages" data-pg-pages><i class="pg-ind" data-pg-ind aria-hidden="true"></i>${pages}</div>`;
     return `<nav class="lrdl-pagination" data-pagination data-variant="${v}" data-total="${total}" data-current="${cur}" aria-label="${esc(o.label || "Pagination")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><button type="button" class="pg-btn" data-pg-prev aria-label="Previous page"${cur <= 1 ? " disabled" : ""}>‹</button>${mid}<button type="button" class="pg-btn" data-pg-next aria-label="Next page"${cur >= total ? " disabled" : ""}>›</button></nav>`;
   },
   wire: (root) => {
@@ -45,21 +45,38 @@ define("pagination", {
       const prev = nav.querySelector("[data-pg-prev]");
       const next = nav.querySelector("[data-pg-next]");
       const compact = nav.querySelector("[data-pg-compact]");
+      const ind = nav.querySelector("[data-pg-ind]");
+      const pagesWrap = nav.querySelector("[data-pg-pages]");
       const btns = [...nav.querySelectorAll("[data-pg]")];
+      const placeInd = (instant = false) => {
+        if (!ind || !pagesWrap) return;
+        const active = btns.find((b) => b.getAttribute("aria-current") === "page");
+        if (!active) return;
+        if (instant) ind.style.transition = "none";
+        ind.style.width = `${active.offsetWidth}px`;
+        ind.style.height = `${active.offsetHeight}px`;
+        ind.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+        if (instant) { void ind.offsetWidth; ind.style.transition = ""; }
+      };
       const setPage = (p) => {
         const cur = DS.control.quantize(p, { min: 1, max: total, step: 1 });
         nav.dataset.current = String(cur);
-        if (compact) compact.textContent = `${cur} / ${total}`;
+        if (compact) {
+          DS.text?.swap?.(compact, `${cur} / ${total}`, { effect: "slide", resize: false });
+        }
         btns.forEach((b) => {
           const on = Number(b.dataset.pg) === cur;
           b.setAttribute("aria-current", on ? "page" : "false");
+          if (on) DS.anim?.play(b, "pop", { duration: 220 });
         });
+        placeInd(false);
         if (prev) prev.disabled = cur <= 1;
         if (next) next.disabled = cur >= total;
         DS.haptic?.("select", nav);
         DS.bus?.emit("pagination:change", { page: cur, total, el: nav });
         DS.component.dispatch(nav, "page", { page: cur, total });
       };
+      requestAnimationFrame(() => placeInd(true));
       nav.addEventListener("click", (e) => {
         const b = e.target.closest("[data-pg]");
         if (b) { setPage(Number(b.dataset.pg)); return; }

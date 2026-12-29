@@ -1723,7 +1723,7 @@ class LrdlBar extends HTMLElement {
       return;
     }
 
-    /* small screens: the bar itself becomes the panel with zero snap/drift */
+    /* small screens: unified single-element WAAPI morph (pill -> panel -> content step-in) */
     const bar = this._bar;
     const first = bar.getBoundingClientRect();
     this._clearFlip();
@@ -1735,29 +1735,55 @@ class LrdlBar extends HTMLElement {
     bar.classList.add("is-morphing", "is-expanded", "is-emptying");
     this._scrim.classList.add("is-open");
     this._release = DS.trapFocus(this._morph, () => this.close());
-    if (DS.reduced()) { bar.classList.remove("is-morphing", "is-emptying"); this._panel.classList.remove("is-handoff"); this._measure(); return; }
+    if (DS.reduced() || typeof bar.animate !== "function") {
+      bar.classList.remove("is-morphing", "is-emptying");
+      this._panel.classList.remove("is-handoff");
+      this._measure();
+      return;
+    }
+    void bar.offsetHeight;
     const last = bar.getBoundingClientRect();
-    const r0 = Math.round(first.height / 2);
+    const r0 = Math.round(Math.min(first.width, first.height) / 2);
     const dx = first.left - last.left;
     const dy = first.top - last.top;
-    bar.style.cssText = `left:${last.left}px;top:${last.top}px;right:auto;bottom:auto;width:${first.width}px;height:${first.height}px;border-radius:${r0}px;transform:translate3d(${dx}px,${dy}px,0);overflow:hidden;transition:none`;
-    void bar.offsetHeight;
+    bar.style.cssText = `left:${last.left}px;top:${last.top}px;right:auto;bottom:auto;width:${last.width}px;height:${last.height}px;border-radius:var(--r5);transform:translate3d(0,0,0);overflow:hidden;`;
     bar.classList.remove("is-morphing");
-    bar.style.transition = "transform .38s var(--ease-out-expo), width .38s var(--ease-out-expo), height .38s var(--ease-out-expo), border-radius .34s var(--ease), box-shadow .28s var(--ease), background .24s var(--ease)";
-    bar.style.transform = "translate3d(0,0,0)";
-    bar.style.width = `${last.width}px`;
-    bar.style.height = `${last.height}px`;
-    bar.style.borderRadius = "var(--r5)";
-    setTimeout(() => {
+
+    const openAnim = bar.animate(
+      [
+        {
+          transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`,
+          width: `${first.width.toFixed(1)}px`,
+          height: `${first.height.toFixed(1)}px`,
+          borderRadius: `${r0}px`,
+          offset: 0,
+        },
+        {
+          transform: "translate3d(0, 0, 0)",
+          width: `${last.width.toFixed(1)}px`,
+          height: `${last.height.toFixed(1)}px`,
+          borderRadius: "var(--r5)",
+          offset: 1,
+        },
+      ],
+      { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+    this._mobAnim = [openAnim];
+
+    const doneOpen = () => {
       if (token !== this._token) return;
+      this._mobAnim = null;
       bar.classList.remove("is-emptying");
+      bar.style.cssText = "";
       this._clearFlip();
       this._measure();
       this._stepIn(this._panel);
       requestAnimationFrame(() => {
         if (token === this._token) this._panel.classList.remove("is-handoff");
       });
-    }, 400);
+    };
+    openAnim.onfinish = doneOpen;
+    openAnim.oncancel = () => { if (token === this._token) doneOpen(); };
   }
 
   close(returnFocus = true) {
