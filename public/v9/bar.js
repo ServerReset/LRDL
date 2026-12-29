@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.12.0";
+const BAR_VERSION = "10.12.1";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1906,6 +1906,31 @@ class LrdlBar extends HTMLElement {
     );
   }
 
+  _dockSlide(up = true) {
+    if (!this._dock || DS.reduced() || typeof this._dock.animate !== "function") return null;
+    try { this._dockSlideAnim?.cancel(); } catch {}
+    const frames = up
+      ? [
+          { translate: "0 120%", scale: "0.96", opacity: 0 },
+          { translate: "0 0", scale: "1", opacity: 1 },
+        ]
+      : [
+          { translate: "0 0", scale: "1", opacity: 1 },
+          { translate: "0 120%", scale: "0.96", opacity: 0 },
+        ];
+    const anim = this._dock.animate(
+      frames,
+      up
+        ? { duration: 340, delay: 45, easing: "cubic-bezier(0.22, 1.12, 0.36, 1)", fill: "backwards" }
+        : { duration: 150, easing: "ease-in", fill: "forwards" }
+    );
+    this._dockSlideAnim = anim;
+    const clear = () => { if (this._dockSlideAnim === anim) this._dockSlideAnim = null; };
+    anim.onfinish = clear;
+    anim.oncancel = clear;
+    return anim;
+  }
+
   _open(mode) {
     const token = ++this._token;
     const wide = this._wide();
@@ -1960,6 +1985,7 @@ class LrdlBar extends HTMLElement {
         ],
         { duration: 320, easing: "cubic-bezier(0.2, 1, 0.3, 1)", fill: "both" }
       );
+      this._dockSlide(true);
       this._sideAnim = [shellAnim, panelAnim];
 
       const doneOpenSide = () => {
@@ -2025,6 +2051,7 @@ class LrdlBar extends HTMLElement {
       ],
       { duration: 340, easing: "cubic-bezier(0.2, 1, 0.3, 1)", fill: "both" }
     );
+    this._dockSlide(true);
     this._mobAnim = [openAnim, stripAnim, panelAnim];
 
     const doneOpen = () => {
@@ -2149,8 +2176,9 @@ class LrdlBar extends HTMLElement {
           ],
           { duration: 85, easing: "ease-out", fill: "both" }
         );
+        const dockClose = this._dockSlide(false);
         this._stepInStripItems(28);
-        this._sideAnim = [shellAnim, sideFade, panelClose];
+        this._sideAnim = [shellAnim, sideFade, panelClose, dockClose].filter(Boolean);
         shellAnim.onfinish = doneWide;
         shellAnim.oncancel = doneWide;
       }
