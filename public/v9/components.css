@@ -388,44 +388,6 @@
   border-top: 4px solid var(--ink);
 }
 
-/* Wiggly Wave Slider */
-.sl-wiggly-slider .wiggly-svg {
-  position: absolute;
-  top: 50%;
-  left: 12px;
-  width: calc(100% - 24px);
-  height: 36px;
-  transform: translateY(-50%);
-  pointer-events: none;
-  overflow: visible;
-  z-index: 1;
-}
-.sl-wiggly-slider input[type="range"]::-webkit-slider-runnable-track {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-  border: 2px solid var(--ink);
-  box-shadow: none;
-}
-.sl-wiggly-slider input[type="range"]::-moz-range-track {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-  border: 2px solid var(--ink);
-  box-shadow: none;
-}
-.sl-wiggly-slider input[type="range"]::-moz-range-progress {
-  background: transparent;
-}
-.wiggly-bg, .wiggly-fg {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 4.5;
-}
-.wiggly-bg {
-  stroke: color-mix(in srgb, var(--ink) 24%, transparent);
-}
-.wiggly-fg {
-  stroke: var(--sl-accent, var(--sky));
-}
-
 /* Hue Spectrum Color Slider */
 .sl-color-slider input[type="range"]::-webkit-slider-runnable-track {
   height: 12px;
