@@ -234,3 +234,83 @@ define("changelog-card", {
     return `<div ${box(o, { box: "sm", cls: "lrdl-changelog" })} data-variant="${v}"><div class="cl-head"><span class="stat-l">Release ${esc(o.version || "v9.8")}</span><small>${esc(o.date || "Dec 2026")}</small></div><ul class="cl-list">${items.map((it) => `<li><span class="badge" data-version="pill" data-tone="${esc(it.tone)}" data-fill="solid">${esc(it.kind)}</span><span>${esc(it.text)}</span></li>`).join("")}</ul></div>`;
   },
 });
+
+/* ---- 13. palette-bar (live 5-palette + dark/light switcher over tokens.css) ---- */
+define("palette-bar", {
+  render: () => {
+    const pals = [
+      ["default", "Cream Pop", "var(--c2)"],
+      ["arcade", "Arcade", "var(--c1)"],
+      ["citrus", "Citrus", "var(--warn)"],
+      ["reef", "Reef", "var(--c5)"],
+      ["candy", "Candy", "var(--c4)"],
+    ];
+    return `<div ${box({}, { box: "sm", cls: "lrdl-palbar" })} data-palbar role="group" aria-label="Live palette switcher"><span class="stat-l">Live Palette</span><div class="pb-list">${pals.map(([id, label, sw]) => `<button type="button" class="pb-pill" data-pal-pick="${id}" aria-pressed="${id === "default" ? "true" : "false"}"><i style="background:${sw}" aria-hidden="true"></i><span>${esc(label)}</span></button>`).join("")}</div><button type="button" class="btn pb-theme" data-kind="ghost" data-size="sm" data-pal-theme aria-label="Toggle dark or light mode">Dark / Light</button></div>`;
+  },
+  wire: (root) => {
+    root.querySelectorAll("[data-palbar]").forEach((bar) => {
+      if (bar.__pb) return; bar.__pb = true;
+      const html = document.documentElement;
+      const sync = () => {
+        const cur = html.dataset.palette || "default";
+        bar.querySelectorAll("[data-pal-pick]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.palPick === cur));
+        });
+      };
+      bar.addEventListener("click", (e) => {
+        const pick = e.target.closest("[data-pal-pick]");
+        if (pick) {
+          const p = pick.dataset.palPick;
+          html.dataset.palette = p;
+          try { localStorage.setItem("v9-palette", p); } catch {}
+          sync();
+          DS.anim?.play(pick, "rubber", { duration: 400 });
+          DS.fx?.sparkle?.(pick);
+          DS.haptic?.("select", pick);
+          DS.toast?.({ text: `Palette: ${pick.textContent.trim()}`, tone: "ok", ms: 1600, origin: pick });
+          return;
+        }
+        const th = e.target.closest("[data-pal-theme]");
+        if (th) {
+          const next = html.dataset.theme === "dark" ? "light" : "dark";
+          html.dataset.theme = next;
+          try { localStorage.setItem("v9-theme", next); } catch {}
+          DS.anim?.play(th, "pop", { duration: 280 });
+          DS.haptic?.("tap", th);
+          DS.toast?.({ text: `Theme: ${next}`, tone: "ok", ms: 1400, origin: th });
+        }
+      });
+      sync();
+    });
+  },
+});
+
+/* ---- 14. pulse-deck (interactive 5-color cards with slot-machine counters & confetti) ---- */
+define("pulse-deck", {
+  render: (o) => {
+    const items = [
+      ["SPARK", "c1", 12],
+      ["BOOM", "c2", 24],
+      ["ZING", "c3", 18],
+      ["POP", "c4", 31],
+      ["GLOW", "c5", 45],
+    ];
+    return `<div class="lrdl-pulsedeck" data-pulsedeck data-choreograph="cascade">${items.map(([label, tone, start]) => `<button type="button" class="lrdl-box pd-card" data-pd-card data-tone="${tone}" data-fill="solid" data-pd-val="${start}" aria-label="${label} counter"><span class="pd-label">${label}</span><b class="pd-num" data-reel>${start}</b><small>Tap to roll +1</small></button>`).join("")}</div>`;
+  },
+  wire: (root) => {
+    root.querySelectorAll("[data-pulsedeck]").forEach((deck) => {
+      if (deck.__pd) return; deck.__pd = true;
+      deck.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-pd-card]");
+        if (!card) return;
+        const next = Number(card.dataset.pdVal || 0) + 1;
+        card.dataset.pdVal = String(next);
+        const num = card.querySelector(".pd-num");
+        if (num) DS.anim?.reel?.(num, String(next));
+        DS.anim?.play(card, "rubber", { duration: 420 });
+        DS.fx?.confetti?.(card, 14);
+        DS.haptic?.("pop", card);
+      });
+    });
+  },
+});

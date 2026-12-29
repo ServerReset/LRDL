@@ -197,3 +197,17 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
 
 @media (prefers-reduced-motion: reduce) { .lrdl-starburst svg, .tape-track { animation: none !important; } }
 html[data-motion="off"] :is(.lrdl-starburst svg, .tape-track) { animation: none !important; }
+
+/* Live Palette Bar */
+.lrdl-palbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.pb-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pb-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: var(--line) solid var(--ink); border-radius: var(--pill); background: var(--white); color: var(--ink); font: 800 12.5px/1 var(--sans); cursor: pointer; }
+.pb-pill i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
+.pb-pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* Pulse Deck (5 playful colors + live slot-machine counters) */
+.lrdl-pulsedeck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: var(--u-gap, 20px); }
+.pd-card { display: grid; gap: 6px; justify-items: start; text-align: left; cursor: pointer; border: var(--line) solid var(--ink); color: var(--on-bright); }
+.pd-label { font: 900 11.5px/1 var(--mono); letter-spacing: 0.1em; opacity: 0.85; }
+.pd-num { font: 900 clamp(2rem, 4vw, 2.6rem)/1 var(--serif); }
+.pd-card small { font: 700 11.5px/1 var(--mono); opacity: 0.78; }
