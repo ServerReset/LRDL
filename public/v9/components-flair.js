@@ -42,7 +42,7 @@ define("kinetic-hero", {
 define("starburst", {
   ownAttrs: ["tone", "size", "pin", "tilt", "overlap"],
   render: (o) => {
-    return DS.res.starburst(o.text || "POW!", { ...o, tone, sub: o.sub, overlap: has(o, "overlap") });
+    return DS.res.starburst(o.text || "POW!", { ...o, tone: o.tone, sub: o.sub, overlap: has(o, "overlap") });
   },
   wire: (root) => {
     root.querySelectorAll("[data-sb]").forEach((btn) => {
@@ -150,11 +150,9 @@ define("sticker-pack", {
     return `<div class="lrdl-stickers" data-stickers>${items.map(([label, tone], i) => `<button type="button" class="st-pill" data-st-btn data-tone="${esc(tone || TONES[i % TONES.length])}" style="--st-tilt:${[-5, 4, -3, 5, -4, 3][i % 6]}deg">${esc(label)}</button>`).join("")}</div>`;
   },
   wire: (root) => {
-    root.querySelectorAll("[data-stickers]").forEach((pack) => {
-      if (pack.__stp) return; pack.__stp = true;
-      pack.addEventListener("click", (e) => {
-        const b = e.target.closest("[data-st-btn]");
-        if (!b) return;
+    root.querySelectorAll("[data-st-btn]").forEach((b) => {
+      if (b.__st) return; b.__st = true;
+      b.addEventListener("click", () => {
         DS.anim?.celebrate?.(b, { anim: "rubber", fx: "confetti", haptic: "snap", duration: 460 });
       });
     });
