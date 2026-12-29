@@ -1350,28 +1350,30 @@ class LrdlBar extends HTMLElement {
     return [...this._tabsBox.querySelectorAll("[data-pane-tab]")].map((t) => t.dataset.paneTab);
   }
 
-  _scrollToPane(mode, instant = false) {
+  _scrollToPane(mode, instant = true) {
     if (!this._panesBox || !this._panel) return;
     const activePane = this._panel.querySelector(`[data-pane="${mode}"]`);
     if (!activePane || this._panesBox.offsetWidth <= 0) return;
-    const left = mode === "custom" ? 0 : (activePane.offsetLeft - this._panesBox.offsetLeft);
-    this._panesBox.scrollTo({ left, behavior: (instant || DS.reduced() ? "auto" : "smooth") });
+    const left = mode === "custom" ? 0 : Math.max(0, activePane.offsetLeft - this._panesBox.offsetLeft);
+    this._panesBox.scrollTo({ left, behavior: "auto" });
   }
 
-  _setPane(mode, { instant = false } = {}) {
+  _setPane(mode, { instant = true } = {}) {
     const pageMeta = this._pages?.get(mode);
     this._panel.querySelectorAll("[data-pane-tab]").forEach((t) => {
       const on = t.dataset.paneTab === mode;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on || (mode === "custom" && t.dataset.paneTab === "contents") ? 0 : -1;
     });
-    const isCustom = mode === "custom";
     this._panel.querySelectorAll("[data-pane]").forEach((p) => {
       const on = p.dataset.pane === mode;
-      p.hidden = isCustom ? !on : (p.dataset.pane === "custom");
+      p.hidden = !on;
       p.setAttribute("aria-hidden", String(!on));
     });
-    this._scrollToPane(mode, instant);
+    if (this._panesBox) {
+      this._panesBox.scrollLeft = 0;
+    }
+    this._scrollToPane(mode, true);
     if (this._searchDock) {
       const showSearch = mode === "contents" || Boolean(pageMeta?.searchable);
       this._searchDock.hidden = !showSearch;
@@ -1889,12 +1891,12 @@ class LrdlBar extends HTMLElement {
         this._fit();
         this._scrollToPane(mode, true);
         this._panel.classList.remove("is-handoff");
+        this._focusPanel();
       };
       shellAnim.onfinish = handoff;
       shellAnim.oncancel = () => {
         if (token === this._token) handoff();
       };
-      this._focusPanel();
       return;
     }
 
@@ -1915,6 +1917,7 @@ class LrdlBar extends HTMLElement {
       this._panel.classList.remove("is-handoff");
       this._measure();
       this._scrollToPane(mode, true);
+      this._focusPanel();
       return;
     }
     void bar.offsetHeight;
@@ -1951,6 +1954,7 @@ class LrdlBar extends HTMLElement {
       this._measure();
       this._scrollToPane(mode, true);
       this._panel.classList.remove("is-handoff");
+      this._focusPanel();
     };
     openAnim.onfinish = doneOpen;
     openAnim.oncancel = () => { if (token === this._token) doneOpen(); };
@@ -1958,6 +1962,9 @@ class LrdlBar extends HTMLElement {
 
   close(returnFocus = true) {
     if (!this._mode) return;
+    if (this._search && document.activeElement === this._search) {
+      try { this._search.blur(); } catch {}
+    }
     this._clearCustom();
     const token = ++this._token;
     const opener = this._opener || (this._mode === "contents" ? this._contentsBtn : this._settingsBtn);
@@ -2145,8 +2152,8 @@ class LrdlBar extends HTMLElement {
     const t = this._panel.querySelector(`[data-pane-tab="${this._mode}"]`);
     const target = this._mode === "custom"
       ? (this._customPane?.querySelector('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])') || this._panel)
-      : (this._mode === "contents" ? this._search : t);
-    setTimeout(() => target?.focus({ preventScroll: true }), 60);
+      : (t || this._panel);
+    setTimeout(() => target?.focus({ preventScroll: true }), 40);
   }
 
   /* Standardized declarative pop-up / side-window pages */

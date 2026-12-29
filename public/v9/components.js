@@ -199,7 +199,7 @@ define("meter", {
   aliases: { radial: { version: "radial" } },
 });
 
-/* 8. field (input | textarea | switch | segmented | stepper | rating | slider | wiggly-slider | emoji-slider | color-slider | elastic-slider | stepped-slider) */
+/* 8. field (input | textarea | switch | segmented | stepper | rating | slider | emoji-slider | color-slider | elastic-slider | stepped-slider) */
 define("field", {
   ownAttrs: ["tone"],
   render: (o) => {
@@ -229,8 +229,7 @@ define("field", {
         : k === "color-slider" ? `${Math.round(val)}°`
         : String(Math.round(val));
 
-      const extra = k === "wiggly-slider" ? `<svg class="wiggly-svg" viewBox="0 0 320 36" preserveAspectRatio="none" aria-hidden="true"><path class="wiggly-bg"/><path class="wiggly-fg"/></svg>`
-        : k === "elastic-slider" ? `<span class="elastic-bubble" aria-hidden="true" style="left:calc(12px + (100% - 24px) * ${pos})">${Math.round(val)}</span>`
+      const extra = k === "elastic-slider" ? `<span class="elastic-bubble" aria-hidden="true" style="left:calc(12px + (100% - 24px) * ${pos})">${Math.round(val)}</span>`
         : k === "stepped-slider" ? `<div class="stepped-dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i <= Math.round((pct / 100) * (n - 1)) ? "is-lit" : ""}" style="--np:${((i / (n - 1)) * 100).toFixed(1)}%"></i>`).join("")}</div>` : "";
 
       const hueStyle = k === "color-slider" ? `--hue-col:hsl(${Math.round(val)} 84% 56%);` : "";
@@ -259,7 +258,7 @@ define("field", {
       const inp = host.querySelector("input[type=range]"); if (!inp || inp.__ws) return; inp.__ws = true;
       inp.__sl = true; // Mark handled so runtime wireSliders does not conflict and inject raw unrounded floats
       const kind = host.dataset.wrapSlider, out = host.querySelector("output");
-      const bubble = host.querySelector(".elastic-bubble"), bg = host.querySelector(".wiggly-bg"), fg = host.querySelector(".wiggly-fg");
+      const bubble = host.querySelector(".elastic-bubble");
       const dots = [...host.querySelectorAll(".stepped-dots i")];
       const min = Number(inp.min || 0);
       const max = Number(inp.max || (kind === "color-slider" ? 360 : 100));
@@ -290,29 +289,6 @@ define("field", {
         }
       };
 
-      let phase = 0, raf = 0, active = false;
-      const drawWave = (p) => {
-        if (!bg || !fg) return;
-        const t = Math.max(0, Math.min(100, p)) / 100;
-        const amp = 4.8;
-        const freq = 0.055;
-        const w = inp.offsetWidth || 320;
-        const xEnd = Math.max(0, Math.min(320, ((12 + t * (w - 24)) / w) * 320));
-        const mk = (xStart, xMax) => {
-          if (xMax <= xStart + 0.1) return "M0,18L0,18";
-          const segs = Math.max(2, Math.round((xMax - xStart) / 4));
-          const pts = [];
-          for (let i = 0; i <= segs; i++) {
-            const x = xStart + (i / segs) * (xMax - xStart);
-            const y = 18 + Math.sin(x * freq + phase) * amp;
-            pts.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
-          }
-          return pts.join("");
-        };
-        bg.setAttribute("d", mk(0, 320));
-        fg.setAttribute("d", xEnd > 0.5 ? mk(0, xEnd) : "M0,18L0,18");
-      };
-
       const syncVisuals = (p, v) => {
         const pos = (p / 100).toFixed(4);
         host.style.setProperty("--sl-pos", pos);
@@ -325,9 +301,6 @@ define("field", {
 
         if (bubble) {
           bubble.style.left = `calc(12px + (100% - 24px) * ${pos})`;
-        }
-        if (kind === "wiggly-slider") {
-          drawWave(p);
         }
         if (kind === "color-slider") {
           const hue = Math.round(q) % 360;
@@ -362,25 +335,13 @@ define("field", {
         syncVisuals(p, q);
       });
 
-      if (kind === "wiggly-slider") {
-        const loop = () => {
-          if (!active || DS.reduced()) { raf = 0; return; }
-          phase += 0.22;
-          drawWave(inp.__visPct ?? ((Number(inp.value) - min) / span) * 100);
-          raf = requestAnimationFrame(loop);
-        };
-        inp.addEventListener("pointerdown", () => { active = true; if (!raf) loop(); });
-        ["pointerup", "pointercancel", "blur"].forEach((ev) => inp.addEventListener(ev, () => { active = false; }));
-        drawWave(inp.__visPct ?? ((Number(inp.value) - min) / span) * 100);
-      }
-
       // Initial visual synchronization
       const initQ = getQuantized(inp.value);
       const initP = Math.max(0, Math.min(100, ((initQ - min) / span) * 100));
       syncVisuals(initP, initQ);
     });
   },
-  aliases: Object.fromEntries(["input", "switch", "segmented", "stepper", "rating", "slider", "wiggly-slider", "emoji-slider", "color-slider", "elastic-slider", "stepped-slider"].map((k) => [k, { kind: k }])),
+  aliases: Object.fromEntries(["input", "switch", "segmented", "stepper", "rating", "slider", "emoji-slider", "color-slider", "elastic-slider", "stepped-slider"].map((k) => [k, { kind: k }])),
 });
 
 /* 9. list / table / code / tabs (thin semantic wrappers) */

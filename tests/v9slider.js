@@ -1,10 +1,10 @@
 /* LRDL v9 Slider Quality Auditor CDP Test Suite.
    Rigorously tests and verifies the slider architecture on /v9/index.html:
-   - Tests all 7 slider variants: Standard slider, Mint slider, Elastic bubble,
-     Wiggly wave, Mood check, Hue spectrum, Detent notches.
+   - Tests all 6 slider variants: Standard slider, Mint slider, Elastic bubble,
+     Mood check, Hue spectrum, Detent notches.
    - Test 1: Zero Separation Invariant (thumb center & fill edge <= 2px across programmatic drag)
    - Test 2: Tap Overrun and Pullback Physics (overshoot at 180-220ms, exact settle at 450-500ms)
-   - Test 3: Value Rounding Invariant (badges never match /\\.\\d{3,}/, detent 0..10, wiggly 0..100, hue 0..360)
+   - Test 3: Value Rounding Invariant (badges never match /\\.\\d{3,}/, detent 0..10, hue 0..360)
    - Test 4: Keyboard Accessibility (ArrowRight / ArrowLeft step update + thumb & fill sync)
    Run: node tests/v9slider.js */
 
@@ -132,12 +132,11 @@ let serverInstance = null;
   await send("Page.navigate", { url: URL_ });
   await sleep(2000);
 
-  // Discovery: Find all 7 slider variants on /v9/index.html
+  // Discovery: Find all 6 slider variants on /v9/index.html
   const REQUIRED_SLIDERS = [
     "Standard slider",
     "Mint slider",
     "Elastic bubble",
-    "Wiggly wave",
     "Mood check",
     "Hue spectrum",
     "Detent notches"
@@ -161,13 +160,13 @@ let serverInstance = null;
     return items;
   })()`);
 
-  P("all 7 slider variants discovered in #sliders",
+  P("all 6 slider variants discovered in #sliders",
     REQUIRED_SLIDERS.every((name) => foundSliders.some((s) => s.label === name)),
     { expected: REQUIRED_SLIDERS, found: foundSliders.map((s) => s.label) }
   );
 
   P("all sliders backed by DS.control.slider",
-    foundSliders.length === 7 && foundSliders.every((s) => s.hasCtrl),
+    foundSliders.length === 6 && foundSliders.every((s) => s.hasCtrl),
     foundSliders
   );
 
@@ -188,14 +187,7 @@ let serverInstance = null;
       // Measure fill position based on variant representation
       let fillX;
       const kind = f.dataset.wrapSlider;
-      if (kind === "wiggly-slider") {
-        const fg = f.querySelector(".wiggly-fg");
-        const d = fg?.getAttribute("d") || "";
-        const m = d.match(/L([0-9.]+),/g);
-        let xEnd = 0;
-        if (m && m.length) xEnd = parseFloat(m[m.length - 1].slice(1));
-        fillX = r.left + (xEnd / 320) * r.width;
-      } else if (kind === "elastic-slider" && f.querySelector(".elastic-bubble")) {
+      if (kind === "elastic-slider" && f.querySelector(".elastic-bubble")) {
         const b = f.querySelector(".elastic-bubble").getBoundingClientRect();
         fillX = b.left + b.width / 2;
       } else {
@@ -368,12 +360,6 @@ let serverInstance = null;
           const n = Number(b.text);
           if (!Number.isInteger(n) || n < 0 || n > 10) {
             violations.push({ stage, badge: b, reason: "detent not integer in 0..10" });
-          }
-        }
-        if (b.label === "Wiggly wave" || b.kind === "wiggly-slider") {
-          const n = Number(b.text);
-          if (!Number.isInteger(n) || n < 0 || n > 100) {
-            violations.push({ stage, badge: b, reason: "wiggly not integer in 0..100" });
           }
         }
         if (b.label === "Hue spectrum" || b.kind === "color-slider") {

@@ -79,7 +79,6 @@ const OWN_ATTRS = {
   "barrow": new Set(["tone"]),
   "field": new Set(["tone"]),
   "slider": new Set(["tone"]),
-  "wiggly-slider": new Set(["tone"]),
   "emoji-slider": new Set(["tone"]),
   "color-slider": new Set(["tone"]),
   "elastic-slider": new Set(["tone"]),
