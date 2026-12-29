@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.10.3";
+const BAR_VERSION = "10.11.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -653,7 +653,7 @@ class LrdlBar extends HTMLElement {
           <div class="bar-pane bar-pane-custom" data-pane="custom" role="region" aria-label="Panel" hidden></div>
         </div>
         <div class="bar-panel-dock" data-bar-dock>
-          <div class="bar-search-dock" data-bar-search-dock${showIndex ? "" : " hidden"}>
+          <div class="bar-search-dock${showIndex ? " is-open" : ""}" data-bar-search-dock${showIndex ? "" : ' inert aria-hidden="true"'}>
             <label class="bar-search">${ICONS.search}<span class="sr-only">Filter sections</span>
               <input class="bar-search-input" type="search" placeholder="Filter sections" autocomplete="off" enterkeyhint="go">
               <span class="bar-count" data-bar-count aria-live="polite"></span>
@@ -1445,7 +1445,10 @@ class LrdlBar extends HTMLElement {
     this._scrollToPane(mode, true);
     if (this._searchDock) {
       const showSearch = mode === "contents" || Boolean(pageMeta?.searchable);
-      this._searchDock.hidden = !showSearch;
+      this._searchDock.hidden = false;
+      this._searchDock.classList.toggle("is-open", showSearch);
+      this._searchDock.toggleAttribute("inert", !showSearch);
+      this._searchDock.setAttribute("aria-hidden", String(!showSearch));
     }
     const hasActions = mode === "custom" && Boolean(this._actionsBox && this._actionsBox.childNodes.length);
     this._syncTabs(hasActions);
