@@ -1786,6 +1786,43 @@ class LrdlBar extends HTMLElement {
     this._panel?.classList.remove("is-side-choreo");
   }
 
+  _clearStripStep() {
+    if (this._stripStepAnims) {
+      this._stripStepAnims.forEach((a) => { try { a.cancel(); } catch {} });
+      this._stripStepAnims = null;
+    }
+  }
+
+  _stepInStripItems(baseDelay = 30) {
+    this._clearStripStep();
+    if (!this._strip || DS.reduced()) return [];
+    const items = [...this._strip.querySelectorAll(".bar-brand, .bar-link, .bar-subl, .bar-tools .bar-btn")]
+      .filter((el) => !el.hidden && el.offsetParent !== null && typeof el.animate === "function");
+    const anims = items.map((el, i) => {
+      const anim = el.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 7px, 0) scale(0.92)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+        ],
+        {
+          duration: 185,
+          delay: baseDelay + Math.min(i * 18, 96),
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "backwards",
+        }
+      );
+      anim.onfinish = () => {
+        if (this._stripStepAnims) {
+          this._stripStepAnims = this._stripStepAnims.filter((x) => x !== anim);
+          if (!this._stripStepAnims.length) this._stripStepAnims = null;
+        }
+      };
+      return anim;
+    });
+    this._stripStepAnims = anims.length ? anims : null;
+    return anims;
+  }
+
   _shellMorph(bar, first, last, r0, r1, duration = 340) {
     const dx = first.left - last.left;
     const dy = first.top - last.top;
@@ -1813,6 +1850,7 @@ class LrdlBar extends HTMLElement {
   _open(mode) {
     const token = ++this._token;
     const wide = this._wide();
+    this._clearStripStep();
     this._mode = mode;
     if (!this._opener) this._opener = mode === "contents" ? this._contentsBtn : this._settingsBtn;
     document.body.classList.add("bar-card-open");
@@ -1881,13 +1919,14 @@ class LrdlBar extends HTMLElement {
 
       const handoff = () => {
         if (token !== this._token) return;
+        this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+        this._sideAnim = null;
         this._side.appendChild(this._panel);
         this._side.classList.remove("is-waiting");
         bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
         bar.style.cssText = "";
         this._morph.hidden = true;
         document.body.classList.remove("bar-is-morphing-side");
-        this._sideAnim = null;
         this._fit();
         this._scrollToPane(mode, true);
         this._panel.classList.remove("is-handoff");
@@ -1909,11 +1948,11 @@ class LrdlBar extends HTMLElement {
     this._panel.classList.add("is-handoff");
     this._morph.hidden = false;
     this._morph.appendChild(this._panel);
-    bar.classList.add("is-morphing", "is-expanded", "is-emptying");
+    bar.classList.add("is-morphing", "is-expanded");
     this._scrim.classList.add("is-open");
     this._release = DS.trapFocus(this._morph, () => this.close());
     if (DS.reduced() || typeof bar.animate !== "function") {
-      bar.classList.remove("is-morphing", "is-emptying");
+      bar.classList.remove("is-morphing");
       this._panel.classList.remove("is-handoff");
       this._measure();
       this._scrollToPane(mode, true);
@@ -1924,6 +1963,7 @@ class LrdlBar extends HTMLElement {
     const last = bar.getBoundingClientRect();
     const r0 = Math.round(Math.min(first.width, first.height) / 2);
     bar.style.cssText = `left:${last.left}px;top:${last.top}px;right:auto;bottom:auto;width:${last.width}px;height:${last.height}px;border-radius:var(--r5);transform:translate3d(0,0,0);overflow:hidden;`;
+    bar.classList.add("is-emptying");
     bar.classList.remove("is-morphing");
 
     const openAnim = this._shellMorph(bar, first, last, r0, "var(--r5)", 340);
@@ -1947,6 +1987,7 @@ class LrdlBar extends HTMLElement {
 
     const doneOpen = () => {
       if (token !== this._token) return;
+      this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
       this._mobAnim = null;
       bar.classList.remove("is-emptying");
       bar.style.cssText = "";
@@ -2000,6 +2041,11 @@ class LrdlBar extends HTMLElement {
       const sideOpen = !this._side.hidden && this._side.classList.contains("is-open");
       const first = sideOpen ? this._side.getBoundingClientRect() : bar.getBoundingClientRect();
       this._cancelSideAnim();
+      this._cancelBarSizeAnim();
+      this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+      this._mobAnim = null;
+      this._clearStripStep();
+      this._strip.style.cssText = "";
 
       /* Hide side container, expand page back, and measure resting pill/rail rect */
       this._side.classList.remove("is-open", "is-flipping", "is-waiting");
@@ -2018,6 +2064,8 @@ class LrdlBar extends HTMLElement {
 
       const doneWide = () => {
         if (token !== this._token) return;
+        this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+        this._sideAnim = null;
         bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
         bar.style.cssText = "";
         this._morph.style.cssText = "";
@@ -2025,7 +2073,6 @@ class LrdlBar extends HTMLElement {
         this._hold.appendChild(this._panel);
         this._panel.classList.remove("is-handoff", "is-side-choreo");
         document.body.classList.remove("bar-is-morphing-side");
-        this._sideAnim = null;
         this._fit();
       };
 
@@ -2033,7 +2080,6 @@ class LrdlBar extends HTMLElement {
       if (!canAnim) {
         doneWide();
       } else {
-        const edge = this._bar?.dataset.edge || "bottom";
         const sideEdge = this._side.dataset.side || this._sideEdge();
         document.body.classList.add("bar-is-morphing-side");
         this._panel.classList.add("is-handoff");
@@ -2049,24 +2095,16 @@ class LrdlBar extends HTMLElement {
         bar.style.transform = "translate3d(0, 0, 0)";
         bar.style.transformOrigin = sideEdge === "right" ? "right center" : "left center";
 
-        const shellAnim = this._shellMorph(bar, first, targetBar, 24, rEnd, 300);
+        const shellAnim = this._shellMorph(bar, first, targetBar, 24, rEnd, 260);
         const panelClose = this._panel.animate(
           [
             { opacity: 1, transform: "scale(1)" },
             { opacity: 0, transform: "scale(0.96)" },
           ],
-          { duration: 110, easing: "ease-out", fill: "both" }
+          { duration: 85, easing: "ease-out", fill: "both" }
         );
-        const stripClose = this._strip.animate(
-          [
-            { opacity: 0, transform: "scale(0.92)", offset: 0 },
-            { opacity: 0.3, transform: "scale(0.96)", offset: 0.3 },
-            { opacity: 1, transform: "scale(1)", offset: 0.75 },
-            { opacity: 1, transform: "scale(1)", offset: 1 },
-          ],
-          { duration: 300, easing: "cubic-bezier(0.2, 1, 0.3, 1)", fill: "both" }
-        );
-        this._sideAnim = [shellAnim, panelClose, stripClose];
+        this._stepInStripItems(28);
+        this._sideAnim = [shellAnim, panelClose];
         shellAnim.onfinish = doneWide;
         shellAnim.oncancel = doneWide;
       }
@@ -2075,14 +2113,20 @@ class LrdlBar extends HTMLElement {
     } else {
       const bar = this._bar;
       const first = bar.getBoundingClientRect();
+      /* Cancel prior morph animations BEFORE measuring so strip scale(0.92) never pollutes target width */
+      this._cancelBarSizeAnim();
+      this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+      this._mobAnim = null;
+      this._clearStripStep();
+      this._strip.style.cssText = "";
       /* measure the pill cleanly with transitions suppressed */
       bar.classList.add("is-morphing");
-      bar.classList.remove("is-expanded");
+      bar.classList.remove("is-expanded", "is-emptying");
       this._morph.hidden = true;
       bar.style.cssText = "";
       this._fit();
+      void bar.offsetWidth;
       const last = bar.getBoundingClientRect();
-      this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
       this._panel.classList.add("is-handoff");
       bar.classList.add("is-expanded", "is-emptying");
       this._morph.hidden = false;
@@ -2091,24 +2135,16 @@ class LrdlBar extends HTMLElement {
       void bar.offsetHeight;
       bar.classList.remove("is-morphing");
 
-      const closeAnim = this._shellMorph(bar, first, last, 24, rPill, 300);
+      const closeAnim = this._shellMorph(bar, first, last, 24, rPill, 260);
       const panelClose = this._panel.animate(
         [
           { opacity: 1, transform: "scale(1)" },
           { opacity: 0, transform: "scale(0.96)" },
         ],
-        { duration: 110, easing: "ease-out", fill: "both" }
+        { duration: 85, easing: "ease-out", fill: "both" }
       );
-      const stripClose = this._strip.animate(
-        [
-          { opacity: 0, transform: "scale(0.92)", offset: 0 },
-          { opacity: 0.3, transform: "scale(0.96)", offset: 0.3 },
-          { opacity: 1, transform: "scale(1)", offset: 0.75 },
-          { opacity: 1, transform: "scale(1)", offset: 1 },
-        ],
-        { duration: 300, easing: "cubic-bezier(0.2, 1, 0.3, 1)", fill: "both" }
-      );
-      this._mobAnim = [closeAnim, panelClose, stripClose];
+      this._stepInStripItems(28);
+      this._mobAnim = [closeAnim, panelClose];
       closeAnim.onfinish = finish;
       closeAnim.oncancel = finish;
     }
@@ -2121,6 +2157,7 @@ class LrdlBar extends HTMLElement {
     const mode = this._mode;
     this._token++;
     this._cancelBarSizeAnim();
+    this._clearStripStep();
     this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
     this._sideAnim = null;
     this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
