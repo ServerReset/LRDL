@@ -15,12 +15,12 @@ const isReduced = () =>
 const _active = new WeakMap();
 
 const PRESETS = {
-  pop: { frames: [{ transform: "scale(0.86)", opacity: 0.4 }, { transform: "scale(1.05)", opacity: 1 }, { transform: "scale(1)", opacity: 1 }], dur: 280, easing: EASE_SPRING },
+  pop: { frames: [{ scale: "0.86", opacity: 0.4 }, { scale: "1.05", opacity: 1 }, { scale: "1", opacity: 1 }], dur: 280, easing: EASE_SPRING },
   bounce: { frames: [{ transform: "translateY(0)" }, { transform: "translateY(-12px)" }, { transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], dur: 460, easing: EASE_EXPO },
   shake: { frames: [{ transform: "translateX(0)" }, { transform: "translateX(-7px)" }, { transform: "translateX(7px)" }, { transform: "translateX(-5px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], dur: 340, easing: "ease-in-out" },
-  pulse: { frames: [{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], dur: 360, easing: EASE_SPRING },
+  pulse: { frames: [{ scale: "1" }, { scale: "1.08" }, { scale: "1" }], dur: 360, easing: EASE_SPRING },
   wiggle: { frames: [{ transform: "rotate(0deg)" }, { transform: "rotate(-5deg)" }, { transform: "rotate(5deg)" }, { transform: "rotate(-3deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(0deg)" }], dur: 420, easing: "ease-in-out" },
-  rubber: { frames: [{ transform: "scale(1, 1)" }, { transform: "scale(1.16, 0.84)" }, { transform: "scale(0.92, 1.1)" }, { transform: "scale(1.04, 0.96)" }, { transform: "scale(1, 1)" }], dur: 460, easing: "ease-out" },
+  rubber: { frames: [{ scale: "1 1" }, { scale: "1.16 0.84" }, { scale: "0.92 1.1" }, { scale: "1.04 0.96" }, { scale: "1 1" }], dur: 460, easing: "ease-out" },
   swing: { frames: [{ transform: "rotate(0deg)" }, { transform: "rotate(9deg)" }, { transform: "rotate(-7deg)" }, { transform: "rotate(4deg)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(0deg)" }], dur: 540, easing: "ease-in-out" },
   flip: { frames: [{ transform: "perspective(600px) rotateY(90deg)", opacity: 0.4 }, { transform: "perspective(600px) rotateY(-12deg)", opacity: 1 }, { transform: "perspective(600px) rotateY(0deg)", opacity: 1 }], dur: 460, easing: EASE_EXPO },
   "slide-up": { frames: [{ transform: "translateY(18px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], dur: 340, easing: EASE_EXPO },
