@@ -21,6 +21,14 @@ import "./bar.js";
 DS.ready(() => {
   assemble(document);
   DS.wire(document);
+  /* importing lrdl gives every page a minimal settings/accessibility floating bar out of the box */
+  if (!document.querySelector("lrdl-bar") && document.body && !document.body.hasAttribute("data-no-bar")) {
+    const bar = document.createElement("lrdl-bar");
+    bar.setAttribute("no-brand", "");
+    bar.setAttribute("no-sections", "");
+    bar.setAttribute("no-index", "");
+    document.body.appendChild(bar);
+  }
   /* the bar reads the page, so it refreshes after assembly */
   document.querySelectorAll("lrdl-bar").forEach((bar) => bar.refresh?.());
 });
