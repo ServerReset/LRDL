@@ -311,10 +311,11 @@ define("table", {
 define("code", {
   render: (o, body) => {
     const k = String(o.version || o.kind || "code").toLowerCase();
-    const lines = (body || String(o.text || "")).split(/[;\n]/).filter(Boolean);
-    const plain = lines.join("\n");
-    const inner = k === "diff" ? lines.map((l) => `<span class="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : ""}">${esc(l)}</span>`).join("")
-      : k === "terminal" ? lines.map((l) => `<span class="term-line"><i>$</i> ${esc(l.replace(/^\$\s*/, ""))}</span>`).join("") : esc(plain);
+    const raw = String(body || o.text || "").replace(/\r\n/g, "\n").replace(/\n$/, "");
+    const lines = raw.split("\n");
+    const plain = raw;
+    const inner = k === "diff" ? lines.map((l) => `<span class="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : ""}">${esc(l)}</span>`).join("\n")
+      : k === "terminal" ? lines.map((l) => `<span class="term-line"><i>$</i> ${esc(l.replace(/^\$\s*/, ""))}</span>`).join("\n") : esc(plain);
     return `<div ${box(o, { box: "sm", cls: "code-shell" })} data-kind="${esc(k)}"><div class="code-head"><span>${esc(o.label || k)}</span><button type="button" class="code-copy" data-copy-snippet="${esc(plain)}">Copy</button></div><pre class="code-box"><code>${inner}</code></pre></div>`;
   },
   wire: (root) => root.querySelectorAll("[data-copy-snippet]").forEach((b) => {
