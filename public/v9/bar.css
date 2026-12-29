@@ -1266,13 +1266,12 @@ body.has-bar .scrollprogress {
     opacity: 1;
     transition: visibility 0s, box-shadow 0.3s var(--ease);
   }
-  .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; will-change: transform, opacity, border-radius; }
+  .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; opacity: 1 !important; z-index: 82 !important; will-change: transform, width, height, opacity, border-radius; }
   .bar-sidebar.is-waiting { transition: none !important; opacity: 0 !important; visibility: visible !important; pointer-events: none !important; transform: translate3d(0, var(--vv-top, 0px), 0) scale(1) !important; }
   body.bar-side-open[data-bar-side="left"] { --side-l: var(--sidebar-w); --side-r: 0px; }
   body.bar-side-open[data-bar-side="right"] { --side-l: 0px; --side-r: var(--sidebar-w); }
   body.bar-side-open .bar { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: none !important; }
-  body.bar-is-morphing-side .bar { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transition: none !important; }
-  body.bar-is-morphing-side { transition: padding-left 0.48s cubic-bezier(0.32, 1.18, 0.64, 1), padding-right 0.48s cubic-bezier(0.32, 1.18, 0.64, 1); }
+  body.bar-is-morphing-side { transition: padding-left 0.42s cubic-bezier(0.22, 1, 0.36, 1), padding-right 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
   .bar.is-side-morphing {
     right: auto !important;
     bottom: auto !important;
