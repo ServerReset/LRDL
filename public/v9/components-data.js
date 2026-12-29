@@ -111,7 +111,11 @@ define("accordion", {
       acc.addEventListener("toggle", (e) => {
         const det = e.target;
         if (det.tagName !== "DETAILS" || !det.open) return;
-        acc.querySelectorAll("details[open]").forEach((other) => { if (other !== det) other.open = false; });
+        acc.querySelectorAll("details[open]").forEach((other) => {
+          if (other === det || other.classList.contains("is-closing")) return;
+          if (DS.resize?.setDetailsOpen) DS.resize.setDetailsOpen(other, false);
+          else other.open = false;
+        });
       }, true);
     });
   },

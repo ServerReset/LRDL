@@ -174,13 +174,15 @@ html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
 }
 
 /* tone colors for boxes */
-.lrdl-box[data-tone="sun"] { background: var(--tint-sun); }
-.lrdl-box[data-tone="mint"] { background: var(--tint-mint); }
-.lrdl-box[data-tone="sky"] { background: var(--tint-sky); }
-.lrdl-box[data-tone="rust"] { background: var(--tint-rust); }
-.lrdl-box[data-tone="paper"] { background: var(--paper); }
+.lrdl-box[data-tone="sun"] { background: var(--tint-sun); color: var(--on-bright); }
+.lrdl-box[data-tone="mint"] { background: var(--tint-mint); color: var(--on-bright); }
+.lrdl-box[data-tone="sky"] { background: var(--tint-sky); color: var(--on-bright); }
+.lrdl-box[data-tone="rust"] { background: var(--tint-rust); color: var(--on-accent); }
+.lrdl-box[data-tone="paper"] { background: var(--paper); color: var(--ink); }
 .lrdl-box[data-tone="plum"] { background: var(--plum); color: var(--on-bright); }
 .lrdl-box[data-tone="ink"] { background: var(--ink); color: var(--paper); }
+.lrdl-box[data-tone] .lrdl-box:not([data-tone]):not([data-fill]),
+.lrdl-box[data-tone] .badge:not([data-tone]):not([data-fill]) { color: var(--ink); }
 .lrdl-box[data-fill="solid"][data-tone="sun"] { background: var(--sun); color: var(--on-bright); }
 .lrdl-box[data-fill="solid"][data-tone="mint"] { background: var(--mint); color: var(--on-bright); }
 .lrdl-box[data-fill="solid"][data-tone="sky"] { background: var(--sky); color: var(--on-bright); }
@@ -221,7 +223,7 @@ html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
 /* shelf / tags / links */
 .shelf-track { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:var(--dyn-computed-gap, var(--gap-card, 16px)); }
 .shelf-track > .lrdl-box { min-height:100%; }
-.tag[data-tone="sun"] { background: var(--tint-sun); }
-.tag[data-tone="mint"] { background: var(--tint-mint); }
-.tag[data-tone="sky"] { background: var(--tint-sky); }
-.tag[data-tone="rust"] { background: var(--tint-rust); }
+.tag[data-tone="sun"] { background: var(--tint-sun); color: var(--on-bright); }
+.tag[data-tone="mint"] { background: var(--tint-mint); color: var(--on-bright); }
+.tag[data-tone="sky"] { background: var(--tint-sky); color: var(--on-bright); }
+.tag[data-tone="rust"] { background: var(--tint-rust); color: var(--on-accent); }

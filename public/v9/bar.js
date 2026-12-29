@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.9.0";
+const BAR_VERSION = "10.10.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1210,12 +1210,8 @@ class LrdlBar extends HTMLElement {
         };
         if (detached) show();
         else this._animateBarSize(show, { duration: 280 });
-        if (!reduced) {
-          this._tray.classList.add("is-entering");
-          requestAnimationFrame(() => requestAnimationFrame(() => {
-            this._tray?.classList.remove("is-entering");
-          }));
-        }
+      } else if (!detached) {
+        this._animateBarSize(() => this._measure(), { duration: 220 });
       }
       this._scheduleMeasure();
       return;
@@ -1239,61 +1235,112 @@ class LrdlBar extends HTMLElement {
         this._measure();
       };
       if (detached) hide();
-      else this._animateBarSize(hide, { duration: 260 });
-    }, 240);
+      else this._animateBarSize(hide, { duration: 240 });
+    }, 140);
   }
 
   showToast(input, ms = 3600) {
     if (!this._tray) return null;
     const o = typeof input === "string" ? { text: input } : (input || {});
-    const live = [...this._tray.querySelectorAll(".bar-toast")];
-    if (live.length >= 3) live[0].remove();
-    const el = document.createElement("div");
-    el.className = "bar-toast";
-    if (o.tone) el.dataset.tone = o.tone;
-    el.setAttribute("role", o.tone === "err" ? "alert" : "status");
-    const msg = document.createElement("span");
-    msg.className = "bar-toast-msg";
-    msg.textContent = o.text || "";
-    el.appendChild(msg);
-    const close = () => {
-      if (!el.isConnected) return;
-      el.classList.add("is-leaving");
-      setTimeout(() => { el.remove(); this._syncTray(); }, DS.reduced() ? 0 : 180);
+    const life = o.ms ?? ms;
+    const tone = o.tone || "ok";
+    const text = String(o.text || "");
+    const hasAction = Boolean(o.action && typeof o.onAction === "function");
+
+    const scheduleAutoClose = (el) => {
+      clearTimeout(el.__lrdlCloseT);
+      el.__lrdlCloseT = null;
+      if (life > 0) el.__lrdlCloseT = setTimeout(() => el.__lrdlClose?.(), life);
     };
-    if (o.action && typeof o.onAction === "function") {
-      const act = document.createElement("button");
-      act.type = "button";
-      act.className = "bar-toast-act";
-      act.textContent = o.action;
-      act.addEventListener("click", (e) => { e.stopPropagation(); o.onAction(); close(); });
-      el.appendChild(act);
-    }
-    const x = document.createElement("button");
-    x.type = "button";
-    x.className = "bar-toast-x";
-    x.setAttribute("aria-label", "Dismiss");
-    x.textContent = "×";
-    x.addEventListener("click", (e) => { e.stopPropagation(); close(); });
-    el.appendChild(x);
-    const mount = () => {
+
+    const mountOrUpdate = () => {
+      /* Reuse an active non-action toast instead of stacking ghosted duplicates */
+      const existing = !hasAction
+        ? [...this._tray.querySelectorAll(".bar-toast")].find((t) => !t.dataset.hasAction && !t.classList.contains("is-leaving"))
+        : null;
+      if (existing) {
+        existing.dataset.tone = tone;
+        existing.setAttribute("role", tone === "err" ? "alert" : "status");
+        const msg = existing.querySelector(".bar-toast-msg");
+        if (msg) {
+          const prev = msg.textContent || "";
+          if (prev !== text) {
+            if (DS.anim?.reel) DS.anim.reel(msg, text, { prev, duration: 260 });
+            else msg.textContent = text;
+          } else {
+            DS.anim?.play?.(existing, "pop", { duration: 200 });
+          }
+        }
+        this._syncTray();
+        scheduleAutoClose(existing);
+        return existing;
+      }
+
+      /* Cap live toasts cleanly at 2 so the bar never balloons */
+      const live = [...this._tray.querySelectorAll(".bar-toast")];
+      while (live.length >= 2) {
+        const old = live.shift();
+        clearTimeout(old.__lrdlCloseT);
+        old.remove();
+      }
+
+      const el = document.createElement("div");
+      el.className = "bar-toast";
+      if (tone) el.dataset.tone = tone;
+      if (hasAction) el.dataset.hasAction = "1";
+      el.setAttribute("role", tone === "err" ? "alert" : "status");
+
+      const msg = document.createElement("span");
+      msg.className = "bar-toast-msg";
+      msg.textContent = text;
+      el.appendChild(msg);
+
+      const close = () => {
+        if (!el.isConnected || el.classList.contains("is-leaving")) return;
+        clearTimeout(el.__lrdlCloseT);
+        el.classList.add("is-leaving");
+        setTimeout(() => {
+          el.remove();
+          this._syncTray();
+        }, DS.reduced() ? 0 : 160);
+      };
+      el.__lrdlClose = close;
+
+      if (hasAction) {
+        const act = document.createElement("button");
+        act.type = "button";
+        act.className = "bar-toast-act";
+        act.textContent = o.action;
+        act.addEventListener("click", (e) => { e.stopPropagation(); o.onAction(); close(); });
+        el.appendChild(act);
+      }
+
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "bar-toast-x";
+      x.setAttribute("aria-label", "Dismiss");
+      x.textContent = "×";
+      x.addEventListener("click", (e) => { e.stopPropagation(); close(); });
+      el.appendChild(x);
+
+      el.addEventListener("pointerenter", () => { clearTimeout(el.__lrdlCloseT); el.__lrdlCloseT = null; });
+      el.addEventListener("pointerleave", () => { if (life > 0 && !el.__lrdlCloseT) el.__lrdlCloseT = setTimeout(close, 1600); });
+      el.addEventListener("focusin", () => { clearTimeout(el.__lrdlCloseT); el.__lrdlCloseT = null; });
+      el.addEventListener("focusout", () => { if (life > 0 && !el.__lrdlCloseT) el.__lrdlCloseT = setTimeout(close, 1600); });
+
       this._tray.appendChild(el);
       this._syncTray();
-      const life = o.ms ?? ms;
-      let timer = life > 0 ? setTimeout(close, life) : null;
-      el.addEventListener("pointerenter", () => { if (timer) { clearTimeout(timer); timer = null; } });
-      el.addEventListener("pointerleave", () => { if (life > 0 && !timer) timer = setTimeout(close, 1800); });
-      el.addEventListener("focusin", () => { if (timer) { clearTimeout(timer); timer = null; } });
-      el.addEventListener("focusout", () => { if (life > 0 && !timer) timer = setTimeout(close, 1800); });
+      scheduleAutoClose(el);
+      return el;
     };
+
     const origin = this._recentTrigger(o.origin);
-    if (origin) {
+    if (origin && !DS.reduced()) {
       this._lastTrigger = null;
-      this.slamFrom(origin, mount);
-    } else {
-      mount();
+      this.slamFrom(origin, mountOrUpdate);
+      return null;
     }
-    return el;
+    return mountOrUpdate();
   }
 
   showNotice(opts = {}) {

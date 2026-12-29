@@ -429,6 +429,85 @@ const resizeEngine = {
     }
   },
 
+  setDetailsOpen(detailsEl, wantOpen) {
+    if (!detailsEl) return;
+    const summary = detailsEl.querySelector(":scope > summary");
+    const body = detailsEl.querySelector(":scope > .fold-body") || detailsEl.querySelector(":scope > *:not(summary)");
+    if (!summary) { detailsEl.open = Boolean(wantOpen); return; }
+    const targetOpen = Boolean(wantOpen);
+    if (isReduced() || typeof detailsEl.animate !== "function") {
+      detailsEl.classList.remove("is-closing");
+      detailsEl.open = targetOpen;
+      return;
+    }
+    const startH = detailsEl.getBoundingClientRect().height;
+    cancelResizeAnim(detailsEl);
+    try { detailsEl.__lrdlBodyAnim?.cancel(); } catch { /* ignore */ }
+    detailsEl.__lrdlBodyAnim = null;
+    const cs = getComputedStyle(detailsEl);
+    const closedH = summary.getBoundingClientRect().height +
+      parseFloat(cs.paddingTop || 0) +
+      parseFloat(cs.paddingBottom || 0) +
+      parseFloat(cs.borderTopWidth || 0) +
+      parseFloat(cs.borderBottomWidth || 0);
+    const prevOv = detailsEl.style.overflow;
+    detailsEl.style.overflow = "hidden";
+    const restore = () => {
+      detailsEl.style.overflow = prevOv;
+      detailsEl.classList.remove("is-closing");
+    };
+    if (targetOpen) {
+      detailsEl.classList.remove("is-closing");
+      detailsEl.open = true;
+      const endH = detailsEl.getBoundingClientRect().height;
+      const anim = detailsEl.animate(
+        [{ height: `${startH.toFixed(1)}px` }, { height: `${endH.toFixed(1)}px` }],
+        { duration: 280, easing: EASE_EXPO }
+      );
+      if (body && typeof body.animate === "function") {
+        detailsEl.__lrdlBodyAnim = body.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, -6px, 0)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0)" },
+          ],
+          { duration: 240, easing: EASE_EXPO }
+        );
+      }
+      _resizeState.set(detailsEl, { anim, restore });
+      const done = () => { if (_resizeState.get(detailsEl)?.anim === anim) { restore(); _resizeState.delete(detailsEl); } };
+      anim.onfinish = done;
+      anim.oncancel = done;
+    } else {
+      detailsEl.classList.add("is-closing");
+      const anim = detailsEl.animate(
+        [{ height: `${startH.toFixed(1)}px` }, { height: `${closedH.toFixed(1)}px` }],
+        { duration: 220, easing: EASE_EXPO }
+      );
+      if (body && typeof body.animate === "function") {
+        detailsEl.__lrdlBodyAnim = body.animate(
+          [
+            { opacity: 1, transform: "translate3d(0, 0, 0)" },
+            { opacity: 0, transform: "translate3d(0, -4px, 0)" },
+          ],
+          { duration: 160, easing: "ease-out" }
+        );
+      }
+      _resizeState.set(detailsEl, { anim, restore });
+      anim.onfinish = () => {
+        if (_resizeState.get(detailsEl)?.anim === anim) {
+          detailsEl.open = false;
+          restore();
+          _resizeState.delete(detailsEl);
+        }
+      };
+      anim.oncancel = () => {
+        if (_resizeState.get(detailsEl)?.anim === anim) {
+          restore();
+          _resizeState.delete(detailsEl);
+        }
+      };
+    }
+  },
   smoothDetails(detailsEl) {
     if (!detailsEl || detailsEl.__lrdlSmoothDet) return;
     detailsEl.__lrdlSmoothDet = true;
@@ -438,39 +517,9 @@ const resizeEngine = {
       if (isReduced() || typeof detailsEl.animate !== "function") return;
       e.preventDefault();
       DS.haptic?.("tick", summary);
-      const isOpen = detailsEl.open;
-      const startH = detailsEl.getBoundingClientRect().height;
-      cancelResizeAnim(detailsEl);
-      if (!isOpen) {
-        detailsEl.open = true;
-        const endH = detailsEl.getBoundingClientRect().height;
-        const prevOv = detailsEl.style.overflow;
-        detailsEl.style.overflow = "hidden";
-        const restore = () => { detailsEl.style.overflow = prevOv; };
-        const anim = detailsEl.animate([{ height: `${startH}px` }, { height: `${endH}px` }], { duration: 280, easing: EASE_SPRING });
-        _resizeState.set(detailsEl, { anim, restore });
-        anim.onfinish = () => { if (_resizeState.get(detailsEl)?.anim === anim) { restore(); _resizeState.delete(detailsEl); } };
-        anim.oncancel = () => { if (_resizeState.get(detailsEl)?.anim === anim) { restore(); _resizeState.delete(detailsEl); } };
-      } else {
-        const endH = summary.getBoundingClientRect().height +
-          parseFloat(getComputedStyle(detailsEl).paddingTop || 0) +
-          parseFloat(getComputedStyle(detailsEl).paddingBottom || 0) +
-          parseFloat(getComputedStyle(detailsEl).borderTopWidth || 0) +
-          parseFloat(getComputedStyle(detailsEl).borderBottomWidth || 0);
-        const prevOv = detailsEl.style.overflow;
-        detailsEl.style.overflow = "hidden";
-        const restore = () => { detailsEl.style.overflow = prevOv; };
-        const anim = detailsEl.animate([{ height: `${startH}px` }, { height: `${endH}px` }], { duration: 240, easing: EASE_EXPO });
-        _resizeState.set(detailsEl, { anim, restore });
-        anim.onfinish = () => {
-          if (_resizeState.get(detailsEl)?.anim === anim) {
-            detailsEl.open = false;
-            restore();
-            _resizeState.delete(detailsEl);
-          }
-        };
-        anim.oncancel = () => { if (_resizeState.get(detailsEl)?.anim === anim) { restore(); _resizeState.delete(detailsEl); } };
-      }
+      const isClosing = detailsEl.classList.contains("is-closing");
+      const wantOpen = isClosing ? true : !detailsEl.open;
+      resizeEngine.setDetailsOpen(detailsEl, wantOpen);
     });
   },
 };

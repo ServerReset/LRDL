@@ -315,12 +315,24 @@ const reel = (el, nextRaw, opts = {}) => {
     );
   });
 
+  const prevW = (el.tagName === "BUTTON" || el.classList?.contains?.("badge") || opts.morphWidth) ? el.getBoundingClientRect().width : 0;
   el.setAttribute("aria-label", next);
   el.dataset.reelActive = "1";
   _reelLock.add(el);
   el.textContent = "";
   el.appendChild(wrap);
   _reelLock.delete(el);
+  if (prevW > 0) {
+    const nextW = el.getBoundingClientRect().width;
+    if (Math.abs(nextW - prevW) > 1.5) {
+      try {
+        el.animate(
+          [{ width: `${prevW.toFixed(1)}px` }, { width: `${nextW.toFixed(1)}px` }],
+          { duration: Math.max(220, dur), easing: EASE_EXPO }
+        );
+      } catch { /* noop */ }
+    }
+  }
 
   const settleMs = dur + Math.min(140, delayIdx * 28) + 40;
   const tid = setTimeout(() => {
@@ -351,7 +363,7 @@ const animEngine = {
 
 DS.anim = animEngine;
 
-/* Upgrade DS.text.swap to route through the universal vertical slot-machine reel */
+/* Upgrade DS.text.swap to route through the universal vertical slot-machine reel + size morph */
 const _patchTextSwap = () => {
   if (!DS.text || typeof DS.text.swap !== "function" || DS.text.__reelPatched) return;
   const origSwap = DS.text.swap.bind(DS.text);
@@ -359,9 +371,8 @@ const _patchTextSwap = () => {
   DS.text.swap = (el, next, opts = {}) => {
     if (!el) return origSwap(el, next, opts);
     if (opts.effect === "none" || isReduced()) return origSwap(el, next, opts);
-    if (opts.effect && opts.effect !== "reel") return origSwap(el, next, opts);
     const str = String(next ?? "");
-    if (str.length > 36 || (str.includes(" ") && str.length > 20)) return origSwap(el, next, opts);
+    if (str.length > 48) return origSwap(el, next, opts);
     reel(el, next, opts);
     return el;
   };
@@ -522,6 +533,9 @@ const surface = (el, open, onDone, opts = {}) => {
         ],
         { duration: Number(opts.openMs ?? 220), easing: "cubic-bezier(.22,1.28,.36,1)" }
       );
+      if (opts.stagger !== false && el.children.length > 1) {
+        choreograph(el, ":scope > *", { preset: "slide-up", step: 28, duration: 240 });
+      }
       if (onDone) { a.onfinish = onDone; a.oncancel = onDone; }
     } catch { onDone?.(); }
   } else {
