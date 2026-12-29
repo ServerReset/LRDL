@@ -122,51 +122,103 @@ const controlEngine = {
   quantize(val, { min = 0, max = 100, step = 1 } = {}) {
     const lo = Number.isFinite(Number(min)) ? Number(min) : 0;
     const hi = Number.isFinite(Number(max)) ? Number(max) : 100;
-    const st = Number(step) > 0 ? Number(step) : 1;
+    const minVal = Math.min(lo, hi);
+    const maxVal = Math.max(lo, hi);
+    const st = Number.isFinite(Number(step)) && Number(step) > 0 ? Number(step) : 1;
     const n = Number(val);
-    const safe = Number.isFinite(n) ? n : lo;
-    const clamped = Math.max(lo, Math.min(hi, safe));
-    const snapped = Math.round((clamped - lo) / st) * st + lo;
-    const bounded = Math.max(lo, Math.min(hi, snapped));
-    const dec = (String(st).split(".")[1] || "").length;
+    const safe = Number.isFinite(n) ? n : minVal;
+    const clamped = Math.max(minVal, Math.min(maxVal, safe));
+    const snapped = Math.round((clamped - minVal) / st) * st + minVal;
+    const bounded = Math.max(minVal, Math.min(maxVal, snapped));
+    const precision = (num) => {
+      const s = String(num);
+      if (s.includes("e-")) {
+        const parts = s.split("e-");
+        return (parts[0].split(".")[1] || "").length + Number(parts[1]);
+      }
+      return (s.split(".")[1] || "").length;
+    };
+    const dec = Math.max(precision(st), precision(minVal));
     return dec > 0 ? Number(bounded.toFixed(dec)) : Math.round(bounded);
   },
 
   slider(inp, opts = {}) {
     if (!inp || inp.__lrdlCtrlSlider) return () => {};
     inp.__lrdlCtrlSlider = true;
-    const min = Number(opts.min ?? inp.min ?? 0);
-    const max = Number(opts.max ?? inp.max ?? 100);
-    const step = Number(opts.step ?? inp.step ?? 1) || 1;
-    const span = Math.max(0.0001, max - min);
+    const min = Number.isFinite(Number(opts.min ?? inp.min)) ? Number(opts.min ?? inp.min) : 0;
+    const max = Number.isFinite(Number(opts.max ?? inp.max)) ? Number(opts.max ?? inp.max) : 100;
+    const minVal = Math.min(min, max);
+    const maxVal = Math.max(min, max);
+    const rawStep = inp.getAttribute("step");
+    const step = Number.isFinite(Number(opts.step ?? inp.step)) && Number(opts.step ?? inp.step) > 0
+      ? Number(opts.step ?? inp.step)
+      : 1;
+    const span = Math.max(0.0001, maxVal - minVal);
     const host = opts.host || inp.closest(".slider-field") || inp.parentElement;
     const out = opts.output || host?.querySelector("output");
     const milestones = opts.milestones ?? (span <= 12 ? span : 4);
-    const pctOf = (v) => Math.max(0, Math.min(100, ((v - min) / span) * 100));
 
-    let targetPct = pctOf(Number(inp.value));
-    let visPct = targetPct;
-    let raf = 0, tapRaf = 0, dragging = false, downX = 0, moved = false;
-    let lastVal = Number(inp.value);
-    let lastBucket = Math.round((targetPct / 100) * milestones);
+    const precision = (num) => {
+      const s = String(num);
+      if (s.includes("e-")) {
+        const parts = s.split("e-");
+        return (parts[0].split(".")[1] || "").length + Number(parts[1]);
+      }
+      return (s.split(".")[1] || "").length;
+    };
+    const stepDecimals = Math.max(precision(step), precision(minVal));
+
+    const pctOf = (v) => Math.max(0, Math.min(100, ((v - minVal) / span) * 100));
+    const posOf = (v) => Math.max(0, Math.min(1, (v - minVal) / span));
+
+    let tapRaf = 0;
+    let dragging = false;
+    let moved = false;
+    let downX = 0;
+    let downY = 0;
+    let activePointerId = null;
+    let lastMoveX = 0;
+    let lastVal = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+    let lastBucket = Math.round(posOf(lastVal) * milestones);
     let lastHapticAt = 0;
+    let animStepUnlocked = false;
 
-    const applyVis = (p) => {
-      const clamped = Math.max(0, Math.min(100, p));
-      inp.__visPct = clamped;
-      inp.style.setProperty("--sl-vis", `${clamped.toFixed(2)}%`);
-      host?.style.setProperty("--sl-vis", `${clamped.toFixed(2)}%`);
-      opts.onVisual?.(clamped, Number(inp.value));
+    // Zero Separation: Fill right edge aligns exactly with thumb center across all widths
+    const applyVisuals = (val, dispVal) => {
+      const pos = posOf(val);
+      const pct = pos * 100;
+      const posStr = String(Number(pos.toFixed(5)));
+      const pctStr = `${pct.toFixed(2)}%`;
+      const fillCalc = `calc(var(--sl-thumb-size, 24px) / 2 + (100% - var(--sl-thumb-size, 24px)) * ${posStr})`;
+
+      inp.__visPct = Number(pct.toFixed(2));
+      inp.__slPos = pos;
+
+      inp.style.setProperty("--sl-pos", posStr);
+      inp.style.setProperty("--sl-pct", pctStr);
+      inp.style.setProperty("--sl-thumb-x", fillCalc);
+      inp.style.setProperty("--sl-fill-w", fillCalc);
+      inp.style.setProperty("--sl-vis", fillCalc);
+
+      if (host && host !== inp) {
+        host.style.setProperty("--sl-pos", posStr);
+        host.style.setProperty("--sl-pct", pctStr);
+        host.style.setProperty("--sl-thumb-x", fillCalc);
+        host.style.setProperty("--sl-fill-w", fillCalc);
+        host.style.setProperty("--sl-vis", fillCalc);
+      }
+
+      const q = dispVal !== undefined ? dispVal : controlEngine.quantize(val, { min: minVal, max: maxVal, step });
+      opts.onVisual?.(Number(pct.toFixed(2)), q);
     };
 
-    const rawStep = inp.getAttribute("step");
-    let animStepUnlocked = false;
     const lockStep = () => {
       if (!animStepUnlocked) return;
       animStepUnlocked = false;
       if (rawStep === null) inp.removeAttribute("step");
       else inp.setAttribute("step", rawStep);
     };
+
     const unlockStep = () => {
       if (animStepUnlocked) return;
       animStepUnlocked = true;
@@ -174,65 +226,97 @@ const controlEngine = {
     };
 
     const stopTapAnim = () => {
-      if (tapRaf) { cancelAnimationFrame(tapRaf); tapRaf = 0; }
+      if (tapRaf) {
+        cancelAnimationFrame(tapRaf);
+        tapRaf = 0;
+      }
       lockStep();
       inp.style.setProperty("--sl-tilt", "0deg");
       inp.style.setProperty("--sl-stretch", "1");
     };
 
-    /* Smooth spring tap animation that moves the actual thumb (inp.value) AND track fill at sub-pixel 60fps */
-    const animateTo = (goalVal, baseDuration) => {
-      stopTapAnim();
-      const startVal = Number(inp.value);
-      const goalQ = controlEngine.quantize(goalVal, { min, max, step });
-      const distPct = Math.abs(pctOf(goalQ) - pctOf(startVal));
-      if (isReduced() || Math.abs(goalQ - startVal) < 0.001) {
-        inp.value = String(goalQ);
-        visPct = targetPct = pctOf(goalQ);
-        inp.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
-        host?.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
-        inp.style.setProperty("--sl-tilt", "0deg");
-        inp.style.setProperty("--sl-stretch", "1");
-        applyVis(visPct);
-        sync(true);
-        return;
+    const sync = (fromUser = false) => {
+      const q = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+      if (String(q) !== inp.value && !fromUser) inp.value = String(q);
+      inp.setAttribute("aria-valuenow", String(q));
+      inp.setAttribute("aria-valuemin", String(minVal));
+      inp.setAttribute("aria-valuemax", String(maxVal));
+
+      applyVisuals(q, q);
+
+      if (out && !opts.customOutput) {
+        delete out.dataset.reelActive;
+        out.textContent = opts.format ? opts.format(q) : String(q);
       }
-      const duration = baseDuration ?? Math.max(200, Math.min(380, 180 + distPct * 2.2));
-      const dVal = goalQ - startVal;
-      const dir = Math.sign(dVal);
-      const spanVal = Math.abs(dVal);
-      unlockStep();
-      let lastDisp = null;
-      const t0 = performance.now();
-      const stepFrame = (now) => {
-        const u = Math.min(1, (now - t0) / duration);
-        // Smooth easeOutQuart glide with elastic spring pulse & tilt during travel
-        const eased = 1 - Math.pow(1 - u, 3.2);
-        const curVal = startVal + dVal * eased;
-        const curPct = pctOf(curVal);
-        const arc = Math.sin(Math.min(1, u) * Math.PI);
-        const stretch = 1 + arc * Math.min(0.24, 0.08 + (spanVal / span) * 0.2);
-        const tilt = dir * arc * Math.min(12, 4 + (spanVal / span) * 10);
-        inp.style.setProperty("--sl-stretch", stretch.toFixed(3));
-        inp.style.setProperty("--sl-tilt", `${tilt.toFixed(1)}deg`);
-        inp.value = String(curVal);
-        inp.style.setProperty("--sl-pct", `${curPct.toFixed(2)}%`);
-        host?.style.setProperty("--sl-pct", `${curPct.toFixed(2)}%`);
-        visPct = curPct;
-        applyVis(curPct);
-        if (out && !opts.customOutput) {
-          const disp = controlEngine.quantize(curVal, { min, max, step });
-          if (disp !== lastDisp) {
-            lastDisp = disp;
-            out.textContent = opts.format ? opts.format(disp) : String(disp);
-          }
-        }
-        const bucket = Math.round((curPct / 100) * milestones);
-        if (bucket !== lastBucket && (now - lastHapticAt > 32)) {
+
+      if (fromUser) {
+        const pos = posOf(q);
+        const bucket = Math.round(pos * milestones);
+        const now = performance.now();
+        if (bucket !== lastBucket && now - lastHapticAt > 36) {
           lastBucket = bucket;
           lastHapticAt = now;
           DS.haptic?.("tick", inp);
         }
+        lastVal = q;
+        opts.onChange?.(q, Number((pos * 100).toFixed(2)));
+        component.dispatch(inp, "change", { value: q, pct: Number((pos * 100).toFixed(2)) });
+      }
+    };
+
+    /* Tap Physics: Smooth spring overshoot curve with overrun (~9% around 200ms) and pullback to settle at 450-480ms */
+    const animateTo = (goalVal, startOverride) => {
+      stopTapAnim();
+      const startVal = startOverride !== undefined ? startOverride : controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+      const goalQ = controlEngine.quantize(goalVal, { min: minVal, max: maxVal, step });
+      const dist = goalQ - startVal;
+      const distPct = Math.abs((dist / span) * 100);
+
+      if (isReduced() || Math.abs(goalQ - startVal) < 0.0001) {
+        inp.value = String(goalQ);
+        sync(true);
+        return;
+      }
+
+      const duration = 460;
+      const moveDir = goalQ >= startVal ? 1 : -1;
+      const springEase = (t) => {
+        if (t >= 1) return 1;
+        const a = 5.5, b = 7;
+        return 1 - Math.exp(-a * t) * (Math.cos(b * t) - (a / b) * Math.sin(b * t));
+      };
+
+      unlockStep();
+      let lastDisp = null;
+      const t0 = performance.now();
+
+      const stepFrame = (now) => {
+        const u = Math.min(1, (now - t0) / duration);
+        const progress = springEase(u);
+        const curVal = startVal + dist * progress;
+        const clampedVal = Math.max(minVal, Math.min(maxVal, curVal));
+
+        const animVal = stepDecimals > 0 ? Number(clampedVal.toFixed(stepDecimals)) : Math.round(clampedVal);
+        inp.value = String(animVal);
+
+        // Lockstep fill and thumb update in the exact same frame
+        const disp = controlEngine.quantize(curVal, { min: minVal, max: maxVal, step });
+        applyVisuals(animVal, disp);
+
+        // Velocity tilt and stretch
+        const vel = Math.sin(Math.min(1, u) * Math.PI);
+        inp.style.setProperty("--sl-stretch", `${(1 + vel * Math.min(0.12, distPct * 0.0015)).toFixed(3)}`);
+        inp.style.setProperty("--sl-tilt", `${(moveDir * vel * Math.min(6, distPct * 0.08)).toFixed(1)}deg`);
+
+        if (disp !== lastDisp) {
+          lastDisp = disp;
+          if (out && !opts.customOutput) {
+            delete out.dataset.reelActive;
+            out.textContent = opts.format ? opts.format(disp) : String(disp);
+          }
+          opts.onChange?.(disp, Number(pctOf(disp).toFixed(2)));
+        }
+
         if (u < 1) {
           tapRaf = requestAnimationFrame(stepFrame);
         } else {
@@ -241,145 +325,172 @@ const controlEngine = {
           inp.value = String(goalQ);
           inp.style.setProperty("--sl-tilt", "0deg");
           inp.style.setProperty("--sl-stretch", "1");
-          if (out) {
-            out.classList.remove("is-pop");
-            void out.offsetWidth;
-            out.classList.add("is-pop");
-          }
           sync(true);
         }
       };
       tapRaf = requestAnimationFrame(stepFrame);
     };
 
-    const tick = () => {
-      if (isReduced()) {
-        visPct = targetPct; raf = 0;
-        applyVis(visPct);
-        return;
-      }
-      // Smooth exponential approach with zero overshoot
-      const delta = targetPct - visPct;
-      if (Math.abs(delta) < 0.08) {
-        visPct = targetPct; raf = 0;
-        applyVis(visPct);
-        return;
-      }
-      visPct += delta * 0.28;
-      applyVis(visPct);
-      raf = requestAnimationFrame(tick);
-    };
-
-    const sync = (fromUser = false, preserveMotion = false) => {
-      const q = controlEngine.quantize(inp.value, { min, max, step });
-      if (String(q) !== inp.value && !fromUser) inp.value = String(q);
-      targetPct = pctOf(q);
-      inp.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
-      host?.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
-      if (!preserveMotion && !dragging && !tapRaf) {
-        inp.style.setProperty("--sl-tilt", "0deg");
-        inp.style.setProperty("--sl-stretch", "1");
-      }
-      inp.setAttribute("aria-valuenow", String(q));
-      if (out && !opts.customOutput) {
-        out.textContent = opts.format ? opts.format(q) : String(q);
-      }
-      if (fromUser) {
-        const bucket = Math.round((targetPct / 100) * milestones);
-        const now = performance.now();
-        if (bucket !== lastBucket && now - lastHapticAt > 36) {
-          lastBucket = bucket;
-          lastHapticAt = now;
-          DS.haptic?.("tick", inp);
-        }
-        lastVal = q;
-        opts.onChange?.(q, targetPct);
-        component.dispatch(inp, "change", { value: q, pct: targetPct });
-      }
-      if (isReduced() || dragging) { visPct = targetPct; applyVis(visPct); }
-      else if (!raf) { raf = requestAnimationFrame(tick); }
-    };
-
     const valFromEvent = (e) => {
       const r = inp.getBoundingClientRect();
-      const thumbHalf = 12;
+      const thumbSize = parseFloat(getComputedStyle(inp).getPropertyValue("--sl-thumb-size")) || 24;
+      const thumbHalf = thumbSize / 2;
       const usable = Math.max(1, r.width - thumbHalf * 2);
       const frac = Math.max(0, Math.min(1, (e.clientX - r.left - thumbHalf) / usable));
-      return min + frac * span;
+      return minVal + frac * span;
     };
 
     const onDown = (e) => {
       if (inp.disabled) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      // Prevent browser instant-jump on track tap so we can animate both nub & fill smoothly
-      if (typeof e.clientX === "number") {
-        e.preventDefault();
-        inp.focus?.({ preventScroll: true });
-        dragging = true;
-        moved = false;
-        downX = e.clientX;
-        inp.classList.add("is-dragging");
-        host?.classList.add("is-dragging");
-        if (out) {
-          out.classList.remove("is-pop");
-          void out.offsetWidth;
-          out.classList.add("is-pop");
-        }
-        DS.haptic?.("tap", inp);
-        animateTo(valFromEvent(e), 240);
-        try { inp.setPointerCapture?.(e.pointerId); } catch { /* noop */ }
+      if (typeof e.clientX !== "number") return;
+      e.preventDefault();
+      inp.focus?.({ preventScroll: true });
+
+      activePointerId = e.pointerId;
+      try { inp.setPointerCapture?.(e.pointerId); } catch { /* noop */ }
+
+      dragging = true;
+      moved = false;
+      downX = e.clientX;
+      downY = e.clientY;
+      lastMoveX = e.clientX;
+
+      inp.classList.add("is-dragging");
+      host?.classList.add("is-dragging");
+      DS.haptic?.("tap", inp);
+
+      const goalQ = controlEngine.quantize(valFromEvent(e), { min: minVal, max: maxVal, step });
+      const currentVal = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+
+      if (Math.abs(goalQ - currentVal) > 0.0001) {
+        animateTo(goalQ, currentVal);
       }
     };
+
     const onMove = (e) => {
       if (!dragging) return;
-      if (!moved && Math.abs(e.clientX - downX) > 4) {
-        moved = true;
-        stopTapAnim();
+      if (!moved) {
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 3) {
+          moved = true;
+          stopTapAnim();
+        }
       }
       if (moved) {
-        const prevQ = Number(inp.value);
-        const q = controlEngine.quantize(valFromEvent(e), { min, max, step });
+        const dx = e.clientX - lastMoveX;
+        lastMoveX = e.clientX;
+        const tilt = Math.max(-8, Math.min(8, dx * 0.6));
+        const stretch = 1 + Math.min(0.12, Math.abs(dx) * 0.01);
+        inp.style.setProperty("--sl-tilt", `${tilt.toFixed(1)}deg`);
+        inp.style.setProperty("--sl-stretch", stretch.toFixed(3));
+
+        const q = controlEngine.quantize(valFromEvent(e), { min: minVal, max: maxVal, step });
         if (String(q) !== inp.value) {
-          const dv = q - prevQ;
-          const tilt = Math.max(-14, Math.min(14, (dv / span) * 160));
-          const stretch = 1 + Math.min(0.22, Math.abs(dv / span) * 2.2);
-          inp.style.setProperty("--sl-tilt", `${tilt.toFixed(1)}deg`);
-          inp.style.setProperty("--sl-stretch", stretch.toFixed(3));
           inp.value = String(q);
-          sync(true, true);
+          sync(true);
         }
       }
     };
+
     const onUp = (e) => {
       if (!dragging) return;
       dragging = false;
-      moved = false;
       inp.classList.remove("is-dragging");
       host?.classList.remove("is-dragging");
       inp.style.setProperty("--sl-tilt", "0deg");
       inp.style.setProperty("--sl-stretch", "1");
-      try { inp.releasePointerCapture?.(e.pointerId); } catch { /* noop */ }
+
+      if (activePointerId !== null) {
+        try { inp.releasePointerCapture?.(activePointerId); } catch { /* noop */ }
+        activePointerId = null;
+      }
+
+      if (!tapRaf) {
+        const q = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+        if (String(q) !== inp.value) {
+          inp.value = String(q);
+          sync(true);
+        }
+      }
     };
-    const onInput = () => { stopTapAnim(); sync(true); };
-    const onChange = () => { stopTapAnim(); sync(false); };
+
+    const onKeyDown = (e) => {
+      if (inp.disabled) return;
+      const cur = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+      const rawStepVal = step > 0 ? step : 1;
+      const bigStep = Math.max(rawStepVal, controlEngine.quantize(span * 0.1, { min: 0, max: span, step: rawStepVal }) || rawStepVal * 10);
+      let next = null;
+
+      switch (e.key) {
+        case "ArrowLeft":
+        case "ArrowDown":
+          next = cur - rawStepVal;
+          break;
+        case "ArrowRight":
+        case "ArrowUp":
+          next = cur + rawStepVal;
+          break;
+        case "PageDown":
+          next = cur - bigStep;
+          break;
+        case "PageUp":
+          next = cur + bigStep;
+          break;
+        case "Home":
+          next = minVal;
+          break;
+        case "End":
+          next = maxVal;
+          break;
+        default:
+          return;
+      }
+
+      e.preventDefault();
+      stopTapAnim();
+      const q = controlEngine.quantize(next, { min: minVal, max: maxVal, step: rawStepVal });
+      if (q !== cur || String(q) !== inp.value) {
+        inp.value = String(q);
+        sync(true);
+      }
+    };
+
+    const onInput = () => {
+      stopTapAnim();
+      const q = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+      if (String(q) !== inp.value) inp.value = String(q);
+      sync(true);
+    };
+
+    const onChange = () => {
+      stopTapAnim();
+      const q = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+      if (String(q) !== inp.value) inp.value = String(q);
+      sync(false);
+    };
 
     inp.addEventListener("pointerdown", onDown);
     inp.addEventListener("pointermove", onMove);
     inp.addEventListener("pointerup", onUp);
     inp.addEventListener("pointercancel", onUp);
+    inp.addEventListener("lostpointercapture", onUp);
     inp.addEventListener("blur", onUp);
+    inp.addEventListener("keydown", onKeyDown);
     inp.addEventListener("input", onInput);
     inp.addEventListener("change", onChange);
+
     sync(false);
-    applyVis(targetPct);
 
     const stop = () => {
-      cancelAnimationFrame(raf);
+      stopTapAnim();
       clearTimeout(inp.__slSettleT);
       inp.removeEventListener("pointerdown", onDown);
+      inp.removeEventListener("pointermove", onMove);
       inp.removeEventListener("pointerup", onUp);
       inp.removeEventListener("pointercancel", onUp);
+      inp.removeEventListener("lostpointercapture", onUp);
       inp.removeEventListener("blur", onUp);
+      inp.removeEventListener("keydown", onKeyDown);
       inp.removeEventListener("input", onInput);
       inp.removeEventListener("change", onChange);
       inp.__lrdlCtrlSlider = false;

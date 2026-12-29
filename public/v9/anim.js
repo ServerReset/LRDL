@@ -383,7 +383,7 @@ const _initReelObserver = () => {
     for (const m of muts) {
       const target = m.target?.nodeType === 3 ? m.target.parentElement : m.target;
       const host = target?.closest?.(REEL_SEL);
-      if (!host || _reelLock.has(host) || host.dataset.reelActive === "1") continue;
+      if (!host || _reelLock.has(host) || host.dataset.reelActive === "1" || host.closest?.(".slider-field")) continue;
       if (host.closest?.(".lrdl-reel")) continue;
       const next = host.textContent || "";
       const prev = _reelPrev.get(host);

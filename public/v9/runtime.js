@@ -1688,7 +1688,7 @@ function wireTransfers(root) {
 
 function wireSliders(root) {
   $$("input[type='range'], .slider", root).forEach((inp) => {
-    if (inp.__sl || inp.__lrdlCtrlSlider) return;
+    if (inp.__sl || inp.__lrdlCtrlSlider || inp.closest("[data-wrap-slider]")) return;
     if (window.DS?.control?.slider) {
       inp.__sl = true;
       window.DS.control.slider(inp);
