@@ -33,7 +33,7 @@ define("chart", {
         const h = (d.val / max) * 112;
         const x = 20 + i * bw + bw * 0.16;
         const w = bw * 0.68;
-        return `<rect class="ch-bar" x="${x.toFixed(1)}" y="${(132 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${d.color}" stroke="#18140f" stroke-width="2.2"><title>${esc(d.label)}: ${d.val}</title></rect><text x="${(x + w / 2).toFixed(1)}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(d.label)}</text>`;
+        return `<rect class="ch-bar" x="${x.toFixed(1)}" y="${(132 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${d.color}" stroke="var(--ink)" stroke-width="2.2"><title>${esc(d.label)}: ${d.val}</title></rect><text x="${(x + w / 2).toFixed(1)}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(d.label)}</text>`;
       }).join("");
       svg = `<svg viewBox="0 0 320 160" class="lrdl-chart-svg" role="img" aria-label="${esc(o.title || "Bar chart")}">${bars}</svg>`;
     } else if (v === "line" || v === "area") {
@@ -46,7 +46,7 @@ define("chart", {
       const fillPath = v === "area"
         ? `<polygon points="20,132 ${poly} 300,132" fill="${TONE_VAR[o.tone || "sky"]}" opacity="0.45"/>`
         : "";
-      const dots = pts.map(([x, y, d]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${TONE_VAR[o.tone || "sun"]}" stroke="#18140f" stroke-width="2"><title>${esc(d.label)}: ${d.val}</title></circle><text x="${x.toFixed(1)}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(d.label)}</text>`).join("");
+      const dots = pts.map(([x, y, d]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${TONE_VAR[o.tone || "sun"]}" stroke="var(--ink)" stroke-width="2"><title>${esc(d.label)}: ${d.val}</title></circle><text x="${x.toFixed(1)}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(d.label)}</text>`).join("");
       svg = `<svg viewBox="0 0 320 160" class="lrdl-chart-svg" role="img" aria-label="${esc(o.title || "Line chart")}">${fillPath}<polyline points="${poly}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
     } else {
       let acc = 0;
@@ -57,7 +57,7 @@ define("chart", {
         acc += len;
         return dash;
       }).join("");
-      svg = `<div class="ch-donut-wrap"><svg viewBox="0 0 160 160" class="lrdl-chart-donut" role="img" aria-label="${esc(o.title || "Donut chart")}">${segs}<circle cx="80" cy="80" r="38" fill="var(--white)" stroke="#18140f" stroke-width="2"/><text x="80" y="85" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor">${total}</text></svg><div class="ch-legend">${items.map((d) => `<span><i style="background:${d.color}"></i>${esc(d.label)} <b>${Math.round((d.val / total) * 100)}%</b></span>`).join("")}</div></div>`;
+      svg = `<div class="ch-donut-wrap"><svg viewBox="0 0 160 160" class="lrdl-chart-donut" role="img" aria-label="${esc(o.title || "Donut chart")}">${segs}<circle cx="80" cy="80" r="38" fill="var(--white)" stroke="var(--ink)" stroke-width="2"/><text x="80" y="85" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor">${total}</text></svg><div class="ch-legend">${items.map((d) => `<span><i style="background:${d.color}"></i>${esc(d.label)} <b>${Math.round((d.val / total) * 100)}%</b></span>`).join("")}</div></div>`;
     }
     return `<figure ${box(o, { box: "sm", cls: "lrdl-chart" })} data-variant="${v}" data-anim="slide-up" data-anim-on="view">${o.title ? `<figcaption class="stat-l">${esc(o.title)}</figcaption>` : ""}${svg}</figure>`;
   },
@@ -214,7 +214,7 @@ define("map-card", {
   render: (o) => {
     const v = ["card", "compact"].includes(o.variant) ? o.variant : "card";
     const addr = o.address || "742 Evergreen Terrace, San Francisco, CA";
-    const mapSvg = `<svg viewBox="0 0 320 140" class="mc-svg" role="img" aria-label="Map preview"><rect width="320" height="140" fill="var(--tint-mint)"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--white)" stroke-width="10"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="#18140f" stroke-width="1" opacity="0.2"/><circle cx="160" cy="70" r="20" fill="var(--rust)" opacity="0.28" class="mc-pulse"/><circle cx="160" cy="70" r="9" fill="var(--rust)" stroke="#18140f" stroke-width="2.5"/></svg>`;
+    const mapSvg = `<svg viewBox="0 0 320 140" class="mc-svg" role="img" aria-label="Map preview"><rect width="320" height="140" fill="var(--tint-mint)"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--white)" stroke-width="10"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--ink)" stroke-width="1" opacity="0.2"/><circle cx="160" cy="70" r="20" fill="var(--rust)" opacity="0.28" class="mc-pulse"/><circle cx="160" cy="70" r="9" fill="var(--rust)" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
     return `<div ${box(o, { box: "sm", cls: "lrdl-map" })} data-variant="${v}">${mapSvg}<div class="mc-foot"><div><b>${esc(o.title || "Studio HQ")}</b><small>${esc(addr)}</small></div><button type="button" class="btn" data-kind="ghost" data-size="sm" data-copy-addr="${esc(addr)}">Copy</button></div></div>`;
   },
   wire: (root) => {
@@ -244,7 +244,7 @@ define("qr-card", {
       for (let x = 0; x < 9; x++) {
         const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
         const bit = corner || ((x * 7 + y * 13 + x * y) % 3 === 0);
-        if (bit) cells.push(`<rect x="${x * 10 + 5}" y="${y * 10 + 5}" width="8" height="8" rx="1.5" fill="#18140f"/>`);
+        if (bit) cells.push(`<rect x="${x * 10 + 5}" y="${y * 10 + 5}" width="8" height="8" rx="1.5" fill="var(--ink)"/>`);
       }
     }
     return `<div ${box(o, { box: "sm", cls: "lrdl-qr" })} data-variant="${v}"><svg viewBox="0 0 100 100" class="qr-svg" role="img" aria-label="QR code">${cells.join("")}</svg><div class="qr-meta"><b>${esc(o.title || "Share LRDL v9")}</b><small>${esc(url)}</small></div></div>`;

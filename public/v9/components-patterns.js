@@ -9,7 +9,7 @@ const { define, surfaceAttrs } = DS.component;
 const box = (o, def = {}) => `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${surfaceAttrs(o, def)}`;
 
 const artSvg = (label, a, b) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="${esc(label)}"><rect width="320" height="200" fill="${a}"/><rect x="28" y="34" width="120" height="120" rx="22" fill="${b}" stroke="#18140f" stroke-width="4" transform="rotate(-6 88 94)"/><circle cx="230" cy="110" r="46" fill="#fffaf0" stroke="#18140f" stroke-width="4"/><text x="20" y="182" fill="#18140f" font-family="sans-serif" font-weight="900" font-size="16">${esc(label)}</text></svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="${esc(label)}"><rect width="320" height="200" fill="${a}"/><rect x="28" y="34" width="120" height="120" rx="22" fill="${b}" stroke="var(--ink)" stroke-width="4" transform="rotate(-6 88 94)"/><circle cx="230" cy="110" r="46" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/><text x="20" y="182" fill="var(--ink)" font-family="sans-serif" font-weight="900" font-size="16">${esc(label)}</text></svg>`;
 
 /* ---- 1. auth-card (variant: login | signup | reset) — Used for: SaaS sign-in, portals ---- */
 define("auth-card", {

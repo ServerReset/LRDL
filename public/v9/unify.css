@@ -84,19 +84,19 @@
   box-shadow: var(--shadow-uniform);
 }
 [data-theme="dark"] .btn[data-kind="primary"] {
-  border-color: #141311;
-  box-shadow: 0 0 0 1.5px rgba(245, 242, 234, 0.72), var(--shadow-uniform);
+  border-color: var(--paper);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 72%, transparent), var(--shadow-uniform);
 }
 [data-theme="dark"] .btn:not([data-kind="primary"]):not([data-kind="ghost"]) {
-  border-color: rgba(245, 242, 234, 0.82);
+  border-color: color-mix(in srgb, var(--ink) 82%, transparent);
 }
 .btn[data-kind="ghost"] {
   border-color: var(--ink);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .btn[data-kind="primary"] {
-    border-color: #141311;
-    box-shadow: 0 0 0 1.5px rgba(245, 242, 234, 0.72), var(--shadow-uniform);
+    border-color: var(--paper);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 72%, transparent), var(--shadow-uniform);
   }
 }
 
@@ -170,15 +170,15 @@
 }
 
 /* Standardized stoplight colors: green = good, yellow = warning, red = bad */
-[data-tone="good"], [data-tone="ok"], [data-tone="success"] { --tone-bg: var(--good); background-color: var(--good); color: #111814; }
-[data-tone="warn"], [data-tone="warning"] { --tone-bg: var(--warn); background-color: var(--warn); color: #1d1a10; }
-[data-tone="bad"], [data-tone="danger"], [data-tone="error"] { --tone-bg: var(--bad); background-color: var(--bad); color: #ffffff; }
+[data-tone="good"], [data-tone="ok"], [data-tone="success"] { --tone-bg: var(--good); background-color: var(--good); color: var(--on-bright); }
+[data-tone="warn"], [data-tone="warning"] { --tone-bg: var(--warn); background-color: var(--warn); color: var(--on-bright); }
+[data-tone="bad"], [data-tone="danger"], [data-tone="error"] { --tone-bg: var(--bad); background-color: var(--bad); color: var(--on-plum); }
 
 /* 5 playful swappable palette colors outside stoplight */
 [data-tone="c1"] { background-color: var(--c1); color: var(--on-bright); }
 [data-tone="c2"] { background-color: var(--c2); color: var(--on-bright); }
-[data-tone="c3"] { background-color: var(--c3); color: #ffffff; }
-[data-tone="c4"] { background-color: var(--c4); color: #ffffff; }
+[data-tone="c3"] { background-color: var(--c3); color: var(--on-plum); }
+[data-tone="c4"] { background-color: var(--c4); color: var(--on-plum); }
 [data-tone="c5"] { background-color: var(--c5); color: var(--on-bright); }
 
 /* Universal smooth transitions across interactive elements */

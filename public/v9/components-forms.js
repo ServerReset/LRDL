@@ -209,7 +209,7 @@ define("tag-input", {
 define("color-pick", {
   render: (o) => {
     const v = ["dots", "squares", "pills"].includes(o.variant) ? o.variant : "dots";
-    const swatches = list(o.swatches || "#ff5526|#ffda1f|#38beff|#45e898|#4d1970|#18140f");
+    const swatches = list(o.swatches || "var(--c1)|var(--c2)|var(--c3)|var(--c4)|var(--c5)|var(--good)|var(--warn)|var(--bad)");
     const init = o.value || swatches[0];
     const id = uid("cp");
     return `<div ${box(o, { box: "sm", cls: "lrdl-colorpick" })} data-color-pick data-variant="${v}"><div class="meter-head"><label for="${id}">${esc(o.label || "Accent color")}</label><output data-cp-out>${esc(init)}</output></div><div class="cp-row"><input id="${id}" type="color" class="cp-native" value="${esc(init)}"><div class="cp-swatches">${swatches.map((hex) => `<button type="button" class="cp-sw" data-cp-sw="${esc(hex)}" style="background:${esc(hex)}" aria-label="Pick ${esc(hex)}"></button>`).join("")}</div></div></div>`;

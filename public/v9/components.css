@@ -206,7 +206,7 @@
 .wiggly-bg, .wiggly-fg { fill: none; stroke-linecap: round; stroke-width: 5.5; }
 .wiggly-bg { stroke: color-mix(in srgb, var(--ink) 18%, transparent); }
 .wiggly-fg { stroke: var(--sl-accent); }
-.sl-color-slider input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(to right, #f44336, #ff9800, #ffeb3b, #4caf50, #2196f3, #9c27b0, #f44336); }
+.sl-color-slider input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(to right, hsl(0 84% 56%), hsl(60 84% 56%), hsl(120 84% 56%), hsl(180 84% 56%), hsl(240 84% 56%), hsl(300 84% 56%), hsl(360 84% 56%)); }
 .sl-color-slider input[type="range"]::-webkit-slider-thumb { background: var(--hue-col, var(--rust)); }
 .elastic-bubble { position: absolute; top: 0; left: var(--sl-vis, var(--sl-pct, 50%)); transform: translateX(-50%); padding: 2px 9px; border-radius: var(--pill); border: var(--line) solid var(--ink); background: var(--ink); color: var(--paper); font: 900 11px/1.2 var(--mono); pointer-events: none; }
 .stepped-dots { position: absolute; inset-inline: 10px; top: 50%; pointer-events: none; z-index: 1; }

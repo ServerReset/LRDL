@@ -55,7 +55,7 @@ define("starburst", {
       const a = (i * Math.PI) / spikes;
       pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
     }
-    return `<button type="button" class="lrdl-starburst" data-sb data-tone="${esc(tone)}" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts.join(" ")}" stroke="#18140f" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="sb-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
+    return `<button type="button" class="lrdl-starburst" data-sb data-tone="${esc(tone)}" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts.join(" ")}" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="sb-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-sb]").forEach((btn) => {
@@ -85,7 +85,7 @@ define("callout-tape", {
 define("swatch-deck", {
   render: (o) => {
     const v = ["cards", "pills"].includes(o.variant) ? o.variant : "cards";
-    const items = pairs(o.items || "Sun|#ffda1f;Mint|#45e898;Sky|#38beff;Rust|#ff5526;Plum|#4d1970");
+    const items = pairs(o.items || "Good|var(--good);Warn|var(--warn);Bad|var(--bad);Color 1|var(--c1);Color 2|var(--c2);Color 3|var(--c3);Color 4|var(--c4);Color 5|var(--c5)");
     return `<div class="lrdl-swatches" data-swatches data-variant="${v}" data-choreograph="cascade">${items.map(([name, hex]) => `<button type="button" class="sw-tile" data-sw-hex="${esc(hex)}" style="--sw:${esc(hex)}" aria-label="Copy ${esc(name)} ${esc(hex)}"><span class="sw-chip" aria-hidden="true"></span><span class="sw-meta"><b>${esc(name)}</b><small>${esc(hex)}</small></span></button>`).join("")}</div>`;
   },
   wire: (root) => {

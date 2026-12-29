@@ -74,24 +74,24 @@ const portraitSvg = (seed = 0, name = "Person") => {
   let hairBack = "";
   let hairFront = "";
   if (p.style === "bob") {
-    hairBack = `<path d="M22 46c0-17 12-28 28-28s28 11 28 28v22H22Z" fill="${p.hair}" stroke="#18140f" stroke-width="3"/>`;
+    hairBack = `<path d="M22 46c0-17 12-28 28-28s28 11 28 28v22H22Z" fill="${p.hair}" stroke="var(--ink)" stroke-width="3"/>`;
     hairFront = `<path d="M28 40c6-12 38-12 44 0-6-4-12-5-22-5s-16 1-22 5Z" fill="${p.hair}"/>`;
   } else if (p.style === "afro") {
-    hairBack = `<circle cx="50" cy="39" r="27" fill="${p.hair}" stroke="#18140f" stroke-width="3"/>`;
+    hairBack = `<circle cx="50" cy="39" r="27" fill="${p.hair}" stroke="var(--ink)" stroke-width="3"/>`;
   } else if (p.style === "bun") {
-    hairBack = `<circle cx="50" cy="18" r="10" fill="${p.hair}" stroke="#18140f" stroke-width="3"/><path d="M28 44c0-15 10-25 22-25s22 10 22 25Z" fill="${p.hair}" stroke="#18140f" stroke-width="3"/>`;
+    hairBack = `<circle cx="50" cy="18" r="10" fill="${p.hair}" stroke="var(--ink)" stroke-width="3"/><path d="M28 44c0-15 10-25 22-25s22 10 22 25Z" fill="${p.hair}" stroke="var(--ink)" stroke-width="3"/>`;
     hairFront = `<path d="M29 40c7-11 35-11 42 0-9-5-33-5-42 0Z" fill="${p.hair}"/>`;
   } else if (p.style === "cap") {
-    hairFront = `<path d="M27 36c0-13 10-21 23-21s23 8 23 21Z" fill="var(--sun)" stroke="#18140f" stroke-width="3"/><path d="M23 36h56v5c0 2-2 3-4 3H27c-2 0-4-1-4-3Z" fill="var(--sun)" stroke="#18140f" stroke-width="3"/>`;
+    hairFront = `<path d="M27 36c0-13 10-21 23-21s23 8 23 21Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/><path d="M23 36h56v5c0 2-2 3-4 3H27c-2 0-4-1-4-3Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>`;
   } else if (p.style === "curly") {
     hairBack = `<circle cx="31" cy="32" r="10" fill="${p.hair}"/><circle cx="50" cy="23" r="12" fill="${p.hair}"/><circle cx="69" cy="32" r="10" fill="${p.hair}"/><circle cx="29" cy="44" r="8" fill="${p.hair}"/><circle cx="71" cy="44" r="8" fill="${p.hair}"/>`;
   } else {
-    hairFront = `<path d="M29 41c0-14 9-23 21-23s21 9 21 23c-4-7-10-10-21-10s-17 3-21 10Z" fill="${p.hair}" stroke="#18140f" stroke-width="2.5"/>`;
+    hairFront = `<path d="M29 41c0-14 9-23 21-23s21 9 21 23c-4-7-10-10-21-10s-17 3-21 10Z" fill="${p.hair}" stroke="var(--ink)" stroke-width="2.5"/>`;
   }
   const glasses = p.glasses
-    ? `<g fill="none" stroke="#18140f" stroke-width="2.6"><circle cx="41" cy="46" r="6"/><circle cx="59" cy="46" r="6"/><path d="M47 46h6"/></g>`
+    ? `<g fill="none" stroke="var(--ink)" stroke-width="2.6"><circle cx="41" cy="46" r="6"/><circle cx="59" cy="46" r="6"/><path d="M47 46h6"/></g>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="${esc(name)}"><rect width="100" height="100" fill="${p.bg}"/><circle cx="82" cy="18" r="12" fill="#fff" opacity=".28"/>${hairBack}<path d="M16 100c3-20 17-30 34-30s31 10 34 30Z" fill="${p.shirt}" stroke="#18140f" stroke-width="3"/><rect x="43" y="61" width="14" height="14" rx="4" fill="${p.skin}" stroke="#18140f" stroke-width="2.5"/><circle cx="50" cy="45" r="20" fill="${p.skin}" stroke="#18140f" stroke-width="3"/><circle cx="42" cy="46" r="2.6" fill="#18140f"/><circle cx="58" cy="46" r="2.6" fill="#18140f"/>${glasses}<path d="M43 55c2.2 3.2 11.8 3.2 14 0" fill="none" stroke="#18140f" stroke-width="2.6" stroke-linecap="round"/>${hairFront}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="${esc(name)}"><rect width="100" height="100" fill="${p.bg}"/><circle cx="82" cy="18" r="12" fill="#fff" opacity=".28"/>${hairBack}<path d="M16 100c3-20 17-30 34-30s31 10 34 30Z" fill="${p.shirt}" stroke="var(--ink)" stroke-width="3"/><rect x="43" y="61" width="14" height="14" rx="4" fill="${p.skin}" stroke="var(--ink)" stroke-width="2.5"/><circle cx="50" cy="45" r="20" fill="${p.skin}" stroke="var(--ink)" stroke-width="3"/><circle cx="42" cy="46" r="2.6" fill="var(--ink)"/><circle cx="58" cy="46" r="2.6" fill="var(--ink)"/>${glasses}<path d="M43 55c2.2 3.2 11.8 3.2 14 0" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>${hairFront}</svg>`;
 };
 
 const hashSeed = (str) => {
@@ -313,7 +313,7 @@ define("cmdk", {
 define("image-grid", {
   render: (o) => {
     const tiles = pairs(o.items || "Studio Dusk|var(--rust);Sunlit Grid|var(--sun);Harbor Sky|var(--sky);Mint Field|var(--mint);Night Plum|var(--plum);Paper Stack|var(--tint-sun)");
-    const art = (label, bg, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="${esc(label)}"><rect width="320" height="220" fill="${bg}"/><circle cx="${70 + (i * 41) % 180}" cy="${68 + (i * 19) % 50}" r="${34 + (i % 3) * 8}" fill="#fff" opacity=".32" stroke="#18140f" stroke-width="3"/><path d="M0 170 Q90 ${110 + (i % 3) * 20} 180 165 T320 155 V220 H0Z" fill="#18140f" opacity=".18"/><text x="18" y="200" fill="${bg === "var(--plum)" || bg === "var(--rust)" ? "#fffaf0" : "#18140f"}" font-family="sans-serif" font-weight="900" font-size="18">${esc(label)}</text></svg>`;
+    const art = (label, bg, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="${esc(label)}"><rect width="320" height="220" fill="${bg}"/><circle cx="${70 + (i * 41) % 180}" cy="${68 + (i * 19) % 50}" r="${34 + (i % 3) * 8}" fill="var(--white)" opacity=".32" stroke="var(--ink)" stroke-width="3"/><path d="M0 170 Q90 ${110 + (i % 3) * 20} 180 165 T320 155 V220 H0Z" fill="var(--ink)" opacity=".18"/><text x="18" y="200" fill="${bg === "var(--plum)" || bg === "var(--rust)" ? "var(--on-plum)" : "var(--ink)"}" font-family="sans-serif" font-weight="900" font-size="18">${esc(label)}</text></svg>`;
     return `<div class="lrdl-img-grid" data-img-grid>${tiles.map(([label, bg], i) => `<button type="button" class="ig-tile" data-ig-open="${esc(label)}">${art(label, bg || "var(--sun)", i)}</button>`).join("")}</div>`;
   },
   wire: (root) => {

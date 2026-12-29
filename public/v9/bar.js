@@ -1107,7 +1107,7 @@ class LrdlBar extends HTMLElement {
       `color:${cs.color || "var(--paper)"}`,
       `border:${cs.borderWidth || "2px"} solid ${cs.borderColor || "var(--ink)"}`,
       `font:${cs.fontWeight || "800"} ${cs.fontSize || "13px"}/1 ${cs.fontFamily || "var(--sans)"}`,
-      "box-shadow:0 6px 18px rgba(0,0,0,0.28)",
+      "box-shadow:0 6px 18px color-mix(in srgb, var(--shadow-color) 45%, transparent)",
       "transform-origin:center center",
       "will-change:transform,opacity",
     ].join(";");
