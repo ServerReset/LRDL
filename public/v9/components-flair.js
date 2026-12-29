@@ -197,15 +197,21 @@ define("countdown-banner", {
       const h = host.querySelector("[data-cd-h]");
       const m = host.querySelector("[data-cd-m]");
       const s = host.querySelector("[data-cd-s]");
-      const paint = () => {
+      const tiles = [[d, "d"], [h, "h"], [m, "m"], [s, "s"]];
+      const paint = (animate = false) => {
         const t = DS.res.splitTime(secs);
-        if (d) d.textContent = t.d;
-        if (h) h.textContent = t.h;
-        if (m) m.textContent = t.m;
-        if (s) s.textContent = t.s;
+        for (const [el, k] of tiles) {
+          if (!el) continue;
+          const val = t[k];
+          if (el.dataset.cdVal === val) continue;
+          const prev = el.dataset.cdVal;
+          el.dataset.cdVal = val;
+          if (animate && DS.anim?.reel) DS.anim.reel(el, val, { prev, dir: -1 });
+          else el.textContent = val;
+        }
       };
-      paint();
-      const iv = setInterval(() => { secs = Math.max(0, secs - 1); paint(); }, 1000);
+      paint(false);
+      const iv = setInterval(() => { secs = Math.max(0, secs - 1); paint(true); }, 1000);
       DS.component.cleanup(host, () => clearInterval(iv));
     });
   },

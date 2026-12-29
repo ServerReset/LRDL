@@ -199,20 +199,31 @@
   vertical-align: baseline;
   line-height: inherit;
   font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  margin: 0;
+  padding: 0;
   font-variant-numeric: tabular-nums;
 }
-.lrdl-reel-static { display: inline-block; white-space: pre; }
+.lrdl-reel-static { display: inline-block; white-space: pre; font: inherit; color: inherit; margin: 0; }
 .lrdl-reel-col {
   position: relative;
   display: inline-grid;
   overflow: hidden;
   vertical-align: baseline;
   white-space: pre;
+  font: inherit;
+  color: inherit;
+  margin: 0;
 }
 .lrdl-reel-old,
 .lrdl-reel-new {
   grid-area: 1 / 1;
   display: inline-block;
+  font: inherit;
+  color: inherit;
+  margin: 0;
   will-change: transform, opacity;
 }
 

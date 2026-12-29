@@ -185,7 +185,7 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
 .cd-tiles { display: flex; flex-wrap: wrap; gap: 10px; }
 .cd-tile { display: grid; place-items: center; min-width: 60px; padding: 10px 8px; border: var(--line) solid var(--ink); border-radius: var(--r3); background: var(--white); color: var(--ink); }
 .cd-tile b { font: 900 1.45rem/1 var(--mono); }
-.cd-tile span { font: 800 10px/1 var(--mono); text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+.cd-tile > span { font: 800 10px/1 var(--mono); text-transform: uppercase; color: var(--muted); margin-top: 3px; }
 
 /* Changelog Card */
 .lrdl-changelog { display: grid; gap: 14px; align-content: start; }
