@@ -253,11 +253,12 @@ class LrdlBar extends HTMLElement {
     this._actionsBox = this._panel.querySelector("[data-bar-actions]");
     this._pages = new Map();
     this._contentsBtn = this.querySelector("[data-bar-contents]");
-    this._moreCount = this._contentsBtn?.querySelector("[data-bar-more-n]");
+    this._moreCount = this._contentsBtn?.querySelector("[data-bar-more-n]") || null;
     this._settingsBtn = this.querySelector("[data-bar-settings]");
 
-    this._contentsBtn.addEventListener("click", () => this._toggle("contents"));
+    if (this._contentsBtn) this._contentsBtn.addEventListener("click", () => this._toggle("contents"));
     this._settingsBtn.addEventListener("click", () => this._toggle("settings"));
+    this._syncTabs();
     this._scrim.addEventListener("click", () => this.close(false));
     this._panel.querySelector("[data-bar-close]").addEventListener("click", () => this.close());
 
@@ -1343,6 +1344,7 @@ class LrdlBar extends HTMLElement {
 
   /* ── open / close / switch ─────────────────────────────────────────── */
   _toggle(mode) {
+    if (mode === "contents" && this._noIndex) mode = "settings";
     if (this._mode === mode) { this.close(); return; }
     if (this._mode) { this._switch(mode); return; }
     this._open(mode);
@@ -1360,6 +1362,12 @@ class LrdlBar extends HTMLElement {
   _pageIds() {
     if (!this._tabsBox) return ["contents", "settings"];
     return [...this._tabsBox.querySelectorAll("[data-pane-tab]")].map((t) => t.dataset.paneTab);
+  }
+
+  _syncTabs() {
+    if (!this._tabsBox) return;
+    const tabs = [...this._tabsBox.querySelectorAll("[data-pane-tab]")];
+    this._tabsBox.hidden = tabs.length <= 1;
   }
 
   _scrollToPane(mode, instant = true) {
@@ -1393,8 +1401,8 @@ class LrdlBar extends HTMLElement {
     const hasActions = mode === "custom" && Boolean(this._actionsBox && this._actionsBox.childNodes.length);
     if (this._tabsBox) this._tabsBox.hidden = hasActions;
     if (this._actionsBox) this._actionsBox.hidden = !hasActions;
-    this._contentsBtn.setAttribute("aria-expanded", String(mode === "contents"));
-    this._settingsBtn.setAttribute("aria-expanded", String(mode === "settings"));
+    if (this._contentsBtn) this._contentsBtn.setAttribute("aria-expanded", String(mode === "contents"));
+    if (this._settingsBtn) this._settingsBtn.setAttribute("aria-expanded", String(mode === "settings"));
     this._panel.setAttribute(
       "aria-label",
       mode === "custom"
@@ -1864,7 +1872,7 @@ class LrdlBar extends HTMLElement {
     const wide = this._wide();
     this._clearStripStep();
     this._mode = mode;
-    if (!this._opener) this._opener = mode === "contents" ? this._contentsBtn : this._settingsBtn;
+    if (!this._opener) this._opener = (mode === "contents" && this._contentsBtn) ? this._contentsBtn : this._settingsBtn;
     document.body.classList.add("bar-card-open");
     this._setPane(mode);
 
@@ -2003,12 +2011,12 @@ class LrdlBar extends HTMLElement {
     }
     this._clearCustom();
     const token = ++this._token;
-    const opener = this._opener || (this._mode === "contents" ? this._contentsBtn : this._settingsBtn);
+    const opener = this._opener || ((this._mode === "contents" && this._contentsBtn) ? this._contentsBtn : this._settingsBtn);
     this._opener = null;
     const wide = this._wide();
     this._mode = null;
-    this._contentsBtn.setAttribute("aria-expanded", "false");
-    this._settingsBtn.setAttribute("aria-expanded", "false");
+    if (this._contentsBtn) this._contentsBtn.setAttribute("aria-expanded", "false");
+    if (this._settingsBtn) this._settingsBtn.setAttribute("aria-expanded", "false");
     document.body.classList.remove("bar-card-open");
     this._scrim.classList.remove("is-open");
     this._release?.(false);
@@ -2236,6 +2244,7 @@ class LrdlBar extends HTMLElement {
 
     this._pages.set(pid, { id: pid, label: label || pid, searchable: Boolean(searchable), onOpen, onClose, pane, tab });
     DS.wire?.(pane);
+    this._syncTabs();
     return true;
   }
 
@@ -2247,6 +2256,7 @@ class LrdlBar extends HTMLElement {
     meta.pane?.remove();
     meta.tab?.remove();
     this._pages.delete(pid);
+    this._syncTabs();
     return true;
   }
 
@@ -2329,7 +2339,10 @@ class LrdlBar extends HTMLElement {
     return true;
   }
 
-  openContents() { if (this._mode !== "contents") this._toggle("contents"); }
+  openContents() {
+    const mode = this._noIndex ? "settings" : "contents";
+    if (this._mode !== mode) this._toggle(mode);
+  }
   openSettings() { if (this._mode !== "settings") this._toggle("settings"); }
 }
 
