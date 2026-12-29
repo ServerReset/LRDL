@@ -211,11 +211,24 @@ define("field", {
     if (k.endsWith("slider")) {
       const min = num(o.min, 0), max = num(o.max, k === "color-slider" ? 360 : 100), step = num(o.step, 1, 0.01);
       const val = DS.control.quantize(o.value ?? (min + max) / 2, { min, max, step });
+      const span = Math.max(0.0001, max - min);
+      const pct = Math.max(0, Math.min(100, ((val - min) / span) * 100));
+      const pos = (pct / 100).toFixed(4);
       const n = Math.min(11, Math.max(3, Math.round((max - min) / step) + 1));
+      const MOODS = ["😴", "🥱", "🙂", "😄", "🤩", "🔥", "🚀"];
+      const mood = MOODS[Math.min(MOODS.length - 1, Math.max(0, Math.floor((pct / 100) * MOODS.length)))];
+      const initialText = k === "emoji-slider" ? `${mood} ${Math.round(val)}`
+        : k === "color-slider" ? `${Math.round(val)}°`
+        : String(Math.round(val));
+
       const extra = k === "wiggly-slider" ? `<svg class="wiggly-svg" viewBox="0 0 320 36" preserveAspectRatio="none" aria-hidden="true"><path class="wiggly-bg"/><path class="wiggly-fg"/></svg>`
-        : k === "elastic-slider" ? `<span class="elastic-bubble" aria-hidden="true">${val}</span>`
-        : k === "stepped-slider" ? `<div class="stepped-dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--np:${((i / (n - 1)) * 100).toFixed(1)}%"></i>`).join("")}</div>` : "";
-      return `<div class="slider-field sl-${esc(k)}" data-wrap-slider="${esc(k)}"${tone}><div class="meter-head"><label for="${id}">${esc(o.label || "Value")}</label><output>${k === "color-slider" ? `${val}°` : val}</output></div><div class="sl-stage">${extra}<input id="${id}" class="slider" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div></div>`;
+        : k === "elastic-slider" ? `<span class="elastic-bubble" aria-hidden="true" style="left:calc(12px + (100% - 24px) * ${pos})">${Math.round(val)}</span>`
+        : k === "stepped-slider" ? `<div class="stepped-dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i <= Math.round((pct / 100) * (n - 1)) ? "is-lit" : ""}" style="--np:${((i / (n - 1)) * 100).toFixed(1)}%"></i>`).join("")}</div>` : "";
+
+      const hueStyle = k === "color-slider" ? `--hue-col:hsl(${Math.round(val)} 84% 56%);` : "";
+      const styleAttr = ` style="${hueStyle}--sl-pct:${pct.toFixed(2)}%;--sl-pos:${pos};--sl-fill:calc(12px + (100% - 24px) * ${pos});"`;
+
+      return `<div class="slider-field sl-${esc(k)}" data-wrap-slider="${esc(k)}"${tone}${styleAttr}><div class="meter-head"><label for="${id}">${esc(o.label || "Value")}</label><output>${initialText}</output></div><div class="sl-stage">${extra}<input id="${id}" class="slider" type="range" min="${min}" max="${max}" step="${step}" value="${val}"${styleAttr}></div></div>`;
     }
     if (o.type === "textarea") return field(o.label || "Text", id, `<textarea id="${id}" class="textarea" rows="${num(o.rows, 3, 1, 12)}" placeholder="${esc(o.placeholder || "")}"></textarea>`);
     return field(o.label || "Field", id, `<input id="${id}" class="input" type="${esc(o.type || "text")}" placeholder="${esc(o.placeholder || "")}" value="${esc(o.value || "")}">`);
@@ -236,43 +249,127 @@ define("field", {
     });
     root.querySelectorAll("[data-wrap-slider]").forEach((host) => {
       const inp = host.querySelector("input[type=range]"); if (!inp || inp.__ws) return; inp.__ws = true;
+      inp.__sl = true; // Mark handled so runtime wireSliders does not conflict and inject raw unrounded floats
       const kind = host.dataset.wrapSlider, out = host.querySelector("output");
       const bubble = host.querySelector(".elastic-bubble"), bg = host.querySelector(".wiggly-bg"), fg = host.querySelector(".wiggly-fg");
       const dots = [...host.querySelectorAll(".stepped-dots i")];
+      const min = Number(inp.min || 0);
+      const max = Number(inp.max || (kind === "color-slider" ? 360 : 100));
+      const step = Number(inp.step || 1) || 1;
+      const span = Math.max(0.0001, max - min);
+
+      const getQuantized = (v) => DS.control.quantize(v, { min, max, step });
+      const formatVal = (v) => {
+        const q = getQuantized(v);
+        const s = String(step);
+        const dec = s.includes(".") ? s.split(".")[1].length : 0;
+        return dec > 0 ? q.toFixed(dec) : String(Math.round(q));
+      };
+      const updateOutputs = (qVal, p) => {
+        const textVal = formatVal(qVal);
+        if (out) {
+          if (kind === "emoji-slider") {
+            const moodIdx = Math.min(MOODS.length - 1, Math.max(0, Math.floor((p / 100) * MOODS.length)));
+            out.textContent = `${MOODS[moodIdx]} ${textVal}`;
+          } else if (kind === "color-slider") {
+            out.textContent = `${textVal}°`;
+          } else {
+            out.textContent = textVal;
+          }
+        }
+        if (bubble) {
+          bubble.textContent = textVal;
+        }
+      };
+
       let phase = 0, raf = 0, active = false;
       const drawWave = (p) => {
         if (!bg || !fg) return;
-        const t = p / 100, amp = 2.5 + t * 10.5, freq = 0.045 + t * 0.065;
-        const mk = (xMax) => {
-          const segs = Math.max(2, Math.round(xMax / 5));
-          return Array.from({ length: segs + 1 }, (_, i) => {
-            const x = (i / segs) * xMax;
-            return `${i ? "L" : "M"}${x.toFixed(1)},${(18 + Math.sin(x * freq + phase) * amp).toFixed(1)}`;
-          }).join("");
+        const t = Math.max(0, Math.min(100, p)) / 100;
+        const amp = 4.8;
+        const freq = 0.055;
+        const w = inp.offsetWidth || 320;
+        const xEnd = Math.max(0, Math.min(320, ((12 + t * (w - 24)) / w) * 320));
+        const mk = (xStart, xMax) => {
+          if (xMax <= xStart + 0.1) return "M0,18L0,18";
+          const segs = Math.max(2, Math.round((xMax - xStart) / 4));
+          const pts = [];
+          for (let i = 0; i <= segs; i++) {
+            const x = xStart + (i / segs) * (xMax - xStart);
+            const y = 18 + Math.sin(x * freq + phase) * amp;
+            pts.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
+          }
+          return pts.join("");
         };
-        bg.setAttribute("d", mk(320));
-        fg.setAttribute("d", t > 0.01 ? mk(t * 320) : "M0,18L0,18");
+        bg.setAttribute("d", mk(0, 320));
+        fg.setAttribute("d", xEnd > 0.5 ? mk(0, xEnd) : "M0,18L0,18");
       };
+
+      const syncVisuals = (p, v) => {
+        const pos = (p / 100).toFixed(4);
+        host.style.setProperty("--sl-pos", pos);
+        inp.style.setProperty("--sl-pos", pos);
+        host.style.setProperty("--sl-fill", `calc(12px + (100% - 24px) * ${pos})`);
+        inp.style.setProperty("--sl-fill", `calc(12px + (100% - 24px) * ${pos})`);
+
+        const q = getQuantized(v);
+        updateOutputs(q, p);
+
+        if (bubble) {
+          bubble.style.left = `calc(12px + (100% - 24px) * ${pos})`;
+        }
+        if (kind === "wiggly-slider") {
+          drawWave(p);
+        }
+        if (kind === "color-slider") {
+          const hue = Math.round(q) % 360;
+          host.style.setProperty("--hue-col", `hsl(${hue} 84% 56%)`);
+        }
+        if (dots.length) {
+          const curStep = Math.round((p / 100) * (dots.length - 1));
+          dots.forEach((d, i) => d.classList.toggle("is-lit", i <= curStep));
+        }
+      };
+
       DS.control.slider(inp, {
-        host, output: out, customOutput: kind === "emoji-slider" || kind === "color-slider",
+        host,
+        output: out,
+        customOutput: true,
         onVisual: (p, v) => {
-          if (kind === "wiggly-slider") drawWave(p);
-          if (bubble) bubble.textContent = String(v);
-          if (dots.length) dots.forEach((d, i) => d.classList.toggle("is-lit", (i / (dots.length - 1)) * 100 <= p + 0.5));
+          syncVisuals(p, v);
         },
         onChange: (v, p) => {
-          if (kind === "emoji-slider" && out) out.textContent = `${MOODS[Math.min(MOODS.length - 1, Math.floor((p / 100) * MOODS.length))]} ${v}`;
-          if (kind === "color-slider") { host.style.setProperty("--hue-col", `hsl(${v} 84% 56%)`); if (out) out.textContent = `${v}°`; }
+          const q = getQuantized(v);
+          updateOutputs(q, p);
+          if (kind === "color-slider") {
+            const hue = Math.round(q) % 360;
+            host.style.setProperty("--hue-col", `hsl(${hue} 84% 56%)`);
+          }
         },
       });
+
+      inp.addEventListener("input", () => {
+        const q = getQuantized(inp.value);
+        const p = Math.max(0, Math.min(100, ((q - min) / span) * 100));
+        syncVisuals(p, q);
+      });
+
       if (kind === "wiggly-slider") {
-        const loop = () => { if (!active || DS.reduced()) { raf = 0; return; } phase += 0.22; drawWave(inp.__visPct || 0); raf = requestAnimationFrame(loop); };
+        const loop = () => {
+          if (!active || DS.reduced()) { raf = 0; return; }
+          phase += 0.22;
+          drawWave(inp.__visPct ?? ((Number(inp.value) - min) / span) * 100);
+          raf = requestAnimationFrame(loop);
+        };
         inp.addEventListener("pointerdown", () => { active = true; if (!raf) loop(); });
         ["pointerup", "pointercancel", "blur"].forEach((ev) => inp.addEventListener(ev, () => { active = false; }));
-        drawWave(inp.__visPct || 50);
+        drawWave(inp.__visPct ?? ((Number(inp.value) - min) / span) * 100);
       }
-      if (kind === "emoji-slider" && out) out.textContent = `${MOODS[Math.min(MOODS.length - 1, Math.floor(((inp.__visPct || 50) / 100) * MOODS.length))]} ${inp.value}`;
-      if (kind === "color-slider") host.style.setProperty("--hue-col", `hsl(${inp.value} 84% 56%)`);
+
+      // Initial visual synchronization
+      const initQ = getQuantized(inp.value);
+      const initP = Math.max(0, Math.min(100, ((initQ - min) / span) * 100));
+      syncVisuals(initP, initQ);
     });
   },
   aliases: Object.fromEntries(["input", "switch", "segmented", "stepper", "rating", "slider", "wiggly-slider", "emoji-slider", "color-slider", "elastic-slider", "stepped-slider"].map((k) => [k, { kind: k }])),
