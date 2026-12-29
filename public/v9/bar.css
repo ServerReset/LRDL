@@ -300,8 +300,8 @@
 body.has-bar { padding-top: var(--bar-top, 0px); padding-bottom: var(--bar-bottom, 0px); }
 body.has-bar[data-bar-edge="top"] { --bar-top: calc(var(--bar-h, 56px) + 18px + var(--safe-top)); }
 body.has-bar[data-bar-edge="bottom"] { --bar-bottom: calc(var(--bar-h, 56px) + 18px + var(--safe-bottom)); }
-body.has-bar[data-bar-edge="left"] { padding-left: calc(var(--side-l, 0px) + var(--bar-w, 68px) + 24px + var(--safe-left, 0px)); padding-right: var(--side-r, 0px); }
-body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r, 0px) + var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); padding-left: var(--side-l, 0px); }
+body.has-bar[data-bar-edge="left"] { padding-left: calc(var(--side-l, 0px) + var(--bar-rail-w, 62px) + 24px + var(--safe-left, 0px)); padding-right: var(--side-r, 0px); }
+body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r, 0px) + var(--bar-rail-w, 62px) + 24px + var(--safe-right, 0px)); padding-left: var(--side-l, 0px); }
 
 /* ── wide screens: a left sidebar that shoves everything over ──────── */
 .bar-sidebar { display: none; }
@@ -820,8 +820,8 @@ body.side-r-open { --side-r: var(--sidebar-w); }
     max-width: calc(100vw - var(--side-l) - var(--side-r) - 20px);
   }
   #v9-toasts { left: calc(50% + (var(--side-l) - var(--side-r)) / 2) !important; }
-  body.has-bar[data-bar-edge="left"] { padding-left: calc(var(--side-l) + var(--bar-w, 68px) + 24px + var(--safe-left, 0px)); padding-right: var(--side-r); }
-  body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r) + var(--bar-w, 68px) + 24px + var(--safe-right, 0px)); padding-left: var(--side-l); }
+  body.has-bar[data-bar-edge="left"] { padding-left: calc(var(--side-l) + var(--bar-rail-w, 62px) + 24px + var(--safe-left, 0px)); padding-right: var(--side-r); }
+  body.has-bar[data-bar-edge="right"] { padding-right: calc(var(--side-r) + var(--bar-rail-w, 62px) + 24px + var(--safe-right, 0px)); padding-left: var(--side-l); }
   body.has-bar.bar-side-open[data-bar-edge="left"],
   body.has-bar.bar-side-open[data-bar-edge="right"] {
     padding-left: var(--side-l, 0px);

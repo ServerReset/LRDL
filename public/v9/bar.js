@@ -375,12 +375,7 @@ class LrdlBar extends HTMLElement {
         const { top, h } = vvBounds();
         return Math.max(top + HALF + 4, Math.min(top + h - HALF - 4, y));
       };
-      const pickEdge = (x, y, fvx, fvy) => {
-        if (Math.hypot(fvx, fvy) > 0.72) {
-          return Math.abs(fvx) > Math.abs(fvy)
-            ? (fvx < 0 ? "left" : "right")
-            : (fvy < 0 ? "top" : "bottom");
-        }
+      const pickEdge = (x, y) => {
         const { top, h } = vvBounds();
         const dTop = y - top;
         const dBot = (top + h) - y;
@@ -489,7 +484,7 @@ class LrdlBar extends HTMLElement {
 
         const cancelled = ev.type === "pointercancel";
         const cx = clampX(ev.clientX), cy = clampY(ev.clientY);
-        const next = cancelled ? startEdge : pickEdge(ev.clientX, ev.clientY, vx, vy);
+        const next = cancelled ? startEdge : (lastPreviewEdge || targetEdge || pickEdge(ev.clientX, ev.clientY, 0, 0));
         this._bar.classList.remove("is-dragging");
         this._bar.style.transform = "";
         this._place(next, !cancelled);
@@ -906,15 +901,21 @@ class LrdlBar extends HTMLElement {
 
   /* ── edge ──────────────────────────────────────────────────────────── */
   _savedEdge() {
+    try {
+      const s = localStorage.getItem("v9-bar-edge");
+      if (s === "top" || s === "bottom" || s === "left" || s === "right") return s;
+    } catch { /* ignore */ }
     return "bottom";
   }
 
   _place(edge, save) {
-    const e = "bottom";
+    const e = (edge === "top" || edge === "bottom" || edge === "left" || edge === "right") ? edge : "bottom";
     if (this._bar) this._bar.dataset.edge = e;
     document.body.dataset.barEdge = e;
     document.body.classList.add("has-bar");
-    try { localStorage.removeItem("v9-bar-edge"); } catch { /* ignore */ }
+    if (save) {
+      try { localStorage.setItem("v9-bar-edge", e); } catch { /* ignore */ }
+    }
     this._syncSettings();
     this._updateProgress();
     this._scheduleMeasure();
@@ -930,23 +931,22 @@ class LrdlBar extends HTMLElement {
     if (this._bar.classList.contains("is-dragging") || this._bar.classList.contains("is-snapping")) return;
     const r = this._bar.getBoundingClientRect();
     const edge = this._bar.dataset.edge || "bottom";
-    /* Don't let the transient tray or expanded panel inflate --bar-h / _pillH */
-    const stripH = this._bar.classList.contains("is-expanded") || this._bar.classList.contains("has-tray")
-      ? (this._pillH || 56)
-      : r.height;
-    if (!this._bar.classList.contains("is-expanded") && !this._bar.classList.contains("has-tray")) {
-      if (edge === "left" || edge === "right") this._railW = r.width;
-      else this._pillH = r.height;
+    const isVert = edge === "left" || edge === "right";
+    /* Don't let the transient tray, expanded panel, or vertical rail inflate --bar-h */
+    const expanded = this._bar.classList.contains("is-expanded") || this._bar.classList.contains("has-tray");
+    if (!expanded) {
+      if (isVert) this._railW = Math.min(96, Math.max(52, Math.round(r.width)));
+      else this._pillH = Math.min(84, Math.max(44, Math.round(r.height)));
     }
-    const railW = this._bar.classList.contains("is-expanded") || this._bar.classList.contains("has-tray")
-      ? (this._railW || 64)
-      : r.width;
+    const stripH = (isVert || expanded) ? (this._pillH || 56) : Math.min(84, Math.max(44, Math.round(r.height)));
+    const railW = this._railW || 62;
     const nh = Math.round(stripH);
-    const nw = Math.round((edge === "left" || edge === "right") ? railW : r.width);
+    const nw = Math.round(isVert ? railW : r.width);
     const totalH = Math.round(r.height);
     const trayH = this._bar.classList.contains("has-tray") && this._tray ? Math.round(this._tray.getBoundingClientRect().height) : 0;
     if (nh !== this._lastBarH) { this._lastBarH = nh; document.documentElement.style.setProperty("--bar-h", `${nh}px`); }
     if (nw !== this._lastBarW) { this._lastBarW = nw; document.documentElement.style.setProperty("--bar-w", `${nw}px`); }
+    if (railW !== this._lastRailW) { this._lastRailW = railW; document.documentElement.style.setProperty("--bar-rail-w", `${railW}px`); }
     if (totalH !== this._lastTotalH) { this._lastTotalH = totalH; document.documentElement.style.setProperty("--bar-total-h", `${totalH}px`); }
     if (trayH !== this._lastTrayH) { this._lastTrayH = trayH; document.documentElement.style.setProperty("--bar-tray-h", `${trayH}px`); }
   }
