@@ -217,8 +217,8 @@ class LrdlBar extends HTMLElement {
             <span class="bar-mark" aria-hidden="true">${escBar(mark)}</span>
             <span class="bar-brand-text">${escBar(brand)}</span>
           </a>`}
-          <div class="bar-links"${noSections ? " hidden" : ""}></div>
-          <div class="bar-subs" role="group" aria-label="In this section" hidden></div>
+          ${noSections ? "" : `<div class="bar-links"></div>
+          <div class="bar-subs" role="group" aria-label="In this section" hidden></div>`}
           <div class="bar-tools">
             ${noIndex ? "" : `<button class="bar-btn bar-contents-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${pid}" aria-label="Table of contents" title="Table of contents">${ICONS.list}<span class="bar-more-n" data-bar-more-n></span></button>`}
             <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${pid}" aria-label="Settings and accessibility" title="Settings and accessibility">${ICONS.gear}</button>
@@ -1494,7 +1494,6 @@ class LrdlBar extends HTMLElement {
     const token = ++this._token;
     const animate = !this._wide() && !DS.reduced();
     const box = this._bar;
-    const h0 = animate ? box.getBoundingClientRect().height : 0;
     const dockH0 = this._dock && !DS.reduced() ? this._dock.getBoundingClientRect().height : 0;
     const searchWasHidden = this._searchDock ? this._searchDock.hidden : true;
     const tabsWasHidden = this._tabsBox ? this._tabsBox.hidden : true;
@@ -1510,16 +1509,6 @@ class LrdlBar extends HTMLElement {
       this._stepInPaneItems(activePane, dir);
       DS.haptic?.("tick", this._panel);
     }
-    if (!animate) return;
-    const h1 = box.getBoundingClientRect().height;
-    if (Math.abs(h1 - h0) < 2) return;
-    box.style.height = `${h0}px`;
-    box.style.overflow = "hidden";
-    void box.offsetHeight;
-    box.style.transition = "height 0.32s var(--bar-spring, var(--ease))";
-    box.style.height = `${h1}px`;
-    const done = () => { if (token !== this._token) return; box.style.height = ""; box.style.overflow = ""; box.style.transition = ""; };
-    setTimeout(done, 360);
   }
 
   _initPageSwipe() {
