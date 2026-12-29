@@ -1919,14 +1919,18 @@ class LrdlBar extends HTMLElement {
 
       const handoff = () => {
         if (token !== this._token) return;
-        this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+        const oldAnims = this._sideAnim;
         this._sideAnim = null;
+        bar.classList.add("is-morphing");
         this._side.appendChild(this._panel);
         this._side.classList.remove("is-waiting");
+        document.body.classList.remove("bar-is-morphing-side");
         bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
         bar.style.cssText = "";
         this._morph.hidden = true;
-        document.body.classList.remove("bar-is-morphing-side");
+        void bar.offsetWidth;
+        bar.classList.remove("is-morphing");
+        oldAnims?.forEach?.((a) => { try { a.cancel(); } catch {} });
         this._fit();
         this._scrollToPane(mode, true);
         this._panel.classList.remove("is-handoff");
