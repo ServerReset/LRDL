@@ -214,9 +214,12 @@
   box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent);
   transition: transform var(--dur-fast) var(--spring-snappy), border-color var(--dur-fast);
 }
-.slider-field.is-dragging output {
-  transform: scale(1.06);
+.slider-field.is-dragging output,
+.slider-field.is-animating output {
+  transform: scale(1.08);
   border-color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
 .sl-stage {
@@ -224,14 +227,16 @@
   display: flex;
   align-items: center;
   min-height: 36px;
-  border-radius: var(--r2);
+  border-radius: var(--pill);
   outline: 2px solid transparent;
-  outline-offset: 3px;
-  transition: outline-color var(--dur-fast);
+  outline-offset: 4px;
+  transition: outline-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .slider-field:focus-within .sl-stage,
-.slider-field.is-dragging .sl-stage {
+.slider-field.is-dragging .sl-stage,
+.slider-field.is-animating .sl-stage {
   outline-color: var(--sl-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--sl-accent) 25%, transparent);
 }
 .sl-elastic-slider .sl-stage {
   padding-top: 26px;
@@ -301,6 +306,7 @@
   box-shadow: 0 4px 10px color-mix(in srgb, var(--shadow-color, #000) 32%, transparent), 0 0 0 3px color-mix(in srgb, var(--sl-accent) 24%, transparent);
 }
 .slider-field.is-dragging input[type="range"]::-webkit-slider-thumb,
+.slider-field.is-animating input[type="range"]::-webkit-slider-thumb,
 .slider-field input[type="range"]:active::-webkit-slider-thumb {
   cursor: grabbing;
   transform: rotate(var(--sl-tilt, 0deg)) scale(calc(var(--sl-stretch, 1) * 1.15));
@@ -325,6 +331,7 @@
   box-shadow: 0 4px 10px color-mix(in srgb, var(--shadow-color, #000) 32%, transparent), 0 0 0 3px color-mix(in srgb, var(--sl-accent) 24%, transparent);
 }
 .slider-field.is-dragging input[type="range"]::-moz-range-thumb,
+.slider-field.is-animating input[type="range"]::-moz-range-thumb,
 .slider-field input[type="range"]:active::-moz-range-thumb {
   cursor: grabbing;
   transform: rotate(var(--sl-tilt, 0deg)) scale(calc(var(--sl-stretch, 1) * 1.15));
@@ -361,7 +368,12 @@
   pointer-events: none;
   z-index: 5;
   white-space: nowrap;
-  transition: transform 0.14s var(--spring-snappy);
+  transition: transform 0.14s var(--spring-snappy), box-shadow 0.14s ease;
+}
+.slider-field.is-dragging .elastic-bubble,
+.slider-field.is-animating .elastic-bubble {
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 30%, transparent);
+  transform: translateX(-50%) rotate(var(--sl-tilt, 0deg)) scale(calc(var(--sl-stretch, 1) * 1.1));
 }
 .elastic-bubble::after {
   content: "";

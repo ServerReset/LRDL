@@ -198,6 +198,7 @@ const controlEngine = {
       inp.style.setProperty("--sl-pct", pctStr);
       inp.style.setProperty("--sl-thumb-x", fillCalc);
       inp.style.setProperty("--sl-fill-w", fillCalc);
+      inp.style.setProperty("--sl-fill", fillCalc);
       inp.style.setProperty("--sl-vis", fillCalc);
 
       if (host && host !== inp) {
@@ -205,6 +206,7 @@ const controlEngine = {
         host.style.setProperty("--sl-pct", pctStr);
         host.style.setProperty("--sl-thumb-x", fillCalc);
         host.style.setProperty("--sl-fill-w", fillCalc);
+        host.style.setProperty("--sl-fill", fillCalc);
         host.style.setProperty("--sl-vis", fillCalc);
       }
 
@@ -231,8 +233,14 @@ const controlEngine = {
         tapRaf = 0;
       }
       lockStep();
+      inp.classList.remove("is-animating");
+      host?.classList.remove("is-animating");
       inp.style.setProperty("--sl-tilt", "0deg");
       inp.style.setProperty("--sl-stretch", "1");
+      if (host && host !== inp) {
+        host.style.setProperty("--sl-tilt", "0deg");
+        host.style.setProperty("--sl-stretch", "1");
+      }
     };
 
     const sync = (fromUser = false) => {
@@ -278,6 +286,9 @@ const controlEngine = {
         return;
       }
 
+      inp.classList.add("is-animating");
+      host?.classList.add("is-animating");
+
       const duration = 460;
       const moveDir = goalQ >= startVal ? 1 : -1;
       const springEase = (t) => {
@@ -305,8 +316,14 @@ const controlEngine = {
 
         // Velocity tilt and stretch
         const vel = Math.sin(Math.min(1, u) * Math.PI);
-        inp.style.setProperty("--sl-stretch", `${(1 + vel * Math.min(0.12, distPct * 0.0015)).toFixed(3)}`);
-        inp.style.setProperty("--sl-tilt", `${(moveDir * vel * Math.min(6, distPct * 0.08)).toFixed(1)}deg`);
+        const stretchStr = `${(1 + vel * Math.min(0.12, distPct * 0.0015)).toFixed(3)}`;
+        const tiltStr = `${(moveDir * vel * Math.min(6, distPct * 0.08)).toFixed(1)}deg`;
+        inp.style.setProperty("--sl-stretch", stretchStr);
+        inp.style.setProperty("--sl-tilt", tiltStr);
+        if (host && host !== inp) {
+          host.style.setProperty("--sl-stretch", stretchStr);
+          host.style.setProperty("--sl-tilt", tiltStr);
+        }
 
         if (disp !== lastDisp) {
           lastDisp = disp;
@@ -322,9 +339,15 @@ const controlEngine = {
         } else {
           tapRaf = 0;
           lockStep();
+          inp.classList.remove("is-animating");
+          host?.classList.remove("is-animating");
           inp.value = String(goalQ);
           inp.style.setProperty("--sl-tilt", "0deg");
           inp.style.setProperty("--sl-stretch", "1");
+          if (host && host !== inp) {
+            host.style.setProperty("--sl-tilt", "0deg");
+            host.style.setProperty("--sl-stretch", "1");
+          }
           sync(true);
         }
       };
@@ -456,6 +479,7 @@ const controlEngine = {
     };
 
     const onInput = () => {
+      if (tapRaf) return;
       stopTapAnim();
       const q = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
       if (String(q) !== inp.value) inp.value = String(q);
@@ -463,10 +487,30 @@ const controlEngine = {
     };
 
     const onChange = () => {
+      if (tapRaf) return;
       stopTapAnim();
       const q = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
       if (String(q) !== inp.value) inp.value = String(q);
       sync(false);
+    };
+
+    const onMouseDown = (e) => {
+      // In WebKit/Blink, prevent native range input from jumping synchronously and canceling smooth spring
+      e.preventDefault();
+    };
+
+    const stage = host?.querySelector(".sl-stage");
+    const onStageDown = (e) => {
+      if (inp.disabled || e.target === inp) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (typeof e.clientX !== "number") return;
+      e.preventDefault();
+      inp.focus?.({ preventScroll: true });
+      const goalQ = controlEngine.quantize(valFromEvent(e), { min: minVal, max: maxVal, step });
+      const currentVal = controlEngine.quantize(inp.value, { min: minVal, max: maxVal, step });
+      if (Math.abs(goalQ - currentVal) > 0.0001) {
+        animateTo(goalQ, currentVal);
+      }
     };
 
     inp.addEventListener("pointerdown", onDown);
@@ -478,6 +522,10 @@ const controlEngine = {
     inp.addEventListener("keydown", onKeyDown);
     inp.addEventListener("input", onInput);
     inp.addEventListener("change", onChange);
+    inp.addEventListener("mousedown", onMouseDown);
+    if (stage) {
+      stage.addEventListener("pointerdown", onStageDown);
+    }
 
     sync(false);
 
@@ -493,6 +541,10 @@ const controlEngine = {
       inp.removeEventListener("keydown", onKeyDown);
       inp.removeEventListener("input", onInput);
       inp.removeEventListener("change", onChange);
+      inp.removeEventListener("mousedown", onMouseDown);
+      if (stage) {
+        stage.removeEventListener("pointerdown", onStageDown);
+      }
       inp.__lrdlCtrlSlider = false;
     };
     component.cleanup(inp, stop);
