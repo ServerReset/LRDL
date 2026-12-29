@@ -1933,7 +1933,9 @@ class LrdlBar extends HTMLElement {
         oldAnims?.forEach?.((a) => { try { a.cancel(); } catch {} });
         this._fit();
         this._scrollToPane(mode, true);
-        this._panel.classList.remove("is-handoff");
+        requestAnimationFrame(() => {
+          if (token === this._token) this._panel.classList.remove("is-handoff");
+        });
         this._focusPanel();
       };
       shellAnim.onfinish = handoff;
