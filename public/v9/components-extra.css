@@ -13,12 +13,12 @@
 /* Media Player */
 .lrdl-player { display: grid; gap: 12px; }
 .mp-screen { aspect-ratio: 16/9; border-radius: var(--r3); border: var(--line-3) solid var(--ink); background: linear-gradient(135deg, var(--plum), var(--rust), var(--sun)); display: grid; place-items: center; overflow: hidden; }
-.mp-big-play { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: var(--line-3) solid var(--ink); background: var(--white); font-size: 20px; box-shadow: var(--shadow-xs); }
+.mp-big-play { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: var(--line-3) solid var(--ink); background: var(--white); font-size: 20px; }
 .mp-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .mp-meta b { display: block; font-size: 14.5px; }
 .mp-meta small { color: var(--muted); font: 600 12px/1.2 var(--mono); }
 .mp-ctrl { display: flex; align-items: center; gap: 10px; }
-.mp-play { width: 38px; height: 38px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright); font-weight: 900; cursor: pointer; flex: none; box-shadow: var(--shadow-xs); }
+.mp-play { width: 38px; height: 38px; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright); font-weight: 900; cursor: pointer; flex: none; }
 .mp-scrub { flex: 1; min-width: 0; accent-color: var(--rust); }
 .mp-time { font: 700 12px/1 var(--mono); min-width: 34px; text-align: end; }
 
@@ -50,7 +50,7 @@
 /* Nav Bar */
 .lrdl-navbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .lrdl-navbar[data-variant="center"] .nb-links { margin-inline: auto; }
-.lrdl-navbar[data-variant="minimal"] { border: 0; border-bottom: var(--line-3) solid var(--ink); border-radius: 0; background: transparent; box-shadow: none; padding-inline: 0; }
+.lrdl-navbar[data-variant="minimal"] { border: 0; border-bottom: var(--line-3) solid var(--ink); border-radius: 0; background: transparent; padding-inline: 0; }
 .nb-brand { font: 900 1.15rem/1 var(--serif); color: var(--ink); text-decoration: none; }
 .nb-links { display: flex; flex-wrap: wrap; gap: 18px; }
 .nb-links a { font: 700 13.5px/1 var(--sans); color: var(--ink); text-decoration: none; }

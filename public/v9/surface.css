@@ -8,10 +8,10 @@
   --box-border-w: var(--line-3);
   --box-border: var(--ink);
   --box-radius: var(--r4);
-  --box-pad: var(--pad-card);
-  --box-shadow: var(--shadow-s);
-  --box-shadow-hover: var(--shadow);
-  --box-shadow-active: var(--shadow-xs);
+  --box-pad: var(--u-pad);
+  --box-shadow: var(--shadow-uniform);
+  --box-shadow-hover: var(--shadow-uniform);
+  --box-shadow-active: var(--shadow-uniform);
   --box-lift: var(--lift-card);
 }
 
@@ -47,25 +47,24 @@
   box-shadow: var(--box-shadow);
 }
 
-/* Surface-specific elevation defaults via --box-* tokens (no hardcoded duplicates) */
+/* Every surface inherits the single uniform shadow via --box-shadow */
 .panel,
-main .panel { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); --box-shadow-active: var(--shadow-s); --box-lift: var(--lift); box-shadow: var(--box-shadow); }
+main .panel { --box-shadow: var(--shadow-uniform); --box-shadow-hover: var(--shadow-uniform); --box-shadow-active: var(--shadow-uniform); --box-lift: var(--lift); box-shadow: var(--box-shadow); }
 .panel.flat,
 main .panel.flat,
 main .panel.flat:hover { --box-shadow: none; --box-shadow-hover: none; --box-shadow-active: none; --box-lift: 0px; box-shadow: none; transform: none; }
-.card, .pricing, .newsletter, .signin, .callout, .cta-band, .play-card { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); }
-.sticker { --box-shadow: var(--shadow-l); --box-shadow-hover: var(--shadow-xl); --box-shadow-active: var(--shadow); }
-.stat, .statband, .table-wrap, .hub, .hub-bar, .toc, .calendar, .poll,
+.card, .pricing, .newsletter, .signin, .callout, .cta-band, .play-card,
+.sticker, .stat, .statband, .table-wrap, .hub, .hub-bar, .toc, .calendar, .poll,
 .file-viewer, .post-card, .post, .testimonial, .feature, .flip-face, .tilt,
 .codeblock, .compare, .editor, .photo, .gitem, .player, .map, .ticket, .invoice,
 .price-card, .sidenav, .ms-card, .m3d, .pdf-studio, .sld-deck, .mds-studio,
 .pdf-canvas-frame, .sld-slide, .dv-card, .dev-card, .gm-tooltip,
 .wb-shell, .ps-shell, .ms-shell, .cns-bar,
-.block-code, .block-terminal, .block-json, .block-diff { --box-shadow: var(--shadow-s); }
+.block-code, .block-terminal, .block-json, .block-diff,
 .kb-col, .kb-card, .rs-pane, .integration, .transfer-list, .font-specimen,
 .token-table, .receipt, .motion-box, .card-link, .spoiler, .um-plain-fig,
 .ps-card, .ms-lane, .wb-stage-wrap, .mx-cell, .stk-wrap, .blt, .lb-row,
-.chk-box, .wn-item, .hc-card, .qz-box, .diff-box, .vdemo { --box-shadow: var(--shadow-xs); }
+.chk-box, .wn-item, .hc-card, .qz-box, .diff-box, .vdemo { --box-shadow: var(--shadow-uniform); }
 .alert { --box-shadow: none; }
 .um-media:not([data-um-controls]) :is(.ms-card.ms-image, .ms-card.ms-svg, .ms-stage) {
   --box-shadow: none;
@@ -74,7 +73,7 @@ main .panel.flat:hover { --box-shadow: none; --box-shadow-hover: none; --box-sha
   box-shadow: none;
 }
 .um-media:not([data-um-controls]) .um-plain-fig {
-  --box-shadow: var(--shadow-s);
+  --box-shadow: var(--shadow-uniform);
 }
 
 /* Explicit elevation & surface variants for .lrdl-box / [data-box] / box= modifier */
@@ -94,12 +93,16 @@ main .panel.flat:hover { --box-shadow: none; --box-shadow-hover: none; --box-sha
   --box-lift: 0px;
   --box-border-w: var(--line);
 }
-[data-box="xs"] { --box-shadow: var(--shadow-xs); --box-shadow-hover: var(--shadow-s); --box-shadow-active: none; }
-[data-box="sm"] { --box-shadow: var(--shadow-s); --box-shadow-hover: var(--shadow); --box-shadow-active: var(--shadow-xs); }
+[data-box="xs"],
+[data-box="sm"],
 [data-box="md"],
-[data-box=""] { --box-shadow: var(--shadow); --box-shadow-hover: var(--shadow-l); --box-shadow-active: var(--shadow-s); }
-[data-box="lg"] { --box-shadow: var(--shadow-l); --box-shadow-hover: var(--shadow-xl); --box-shadow-active: var(--shadow); }
-[data-box="xl"] { --box-shadow: var(--shadow-xl); --box-shadow-hover: var(--shadow-xl); --box-shadow-active: var(--shadow-l); }
+[data-box=""],
+[data-box="lg"],
+[data-box="xl"] {
+  --box-shadow: var(--shadow-uniform);
+  --box-shadow-hover: var(--shadow-uniform);
+  --box-shadow-active: var(--shadow-uniform);
+}
 [data-box="soft"] {
   --box-border-w: 1.5px;
   --box-border: var(--hairline-strong);
