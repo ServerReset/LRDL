@@ -577,8 +577,10 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
 .bar[data-edge="right"] .bar-subs { display: none; }
 .bar[data-edge="left"] .bar-brand-text,
 .bar[data-edge="right"] .bar-brand-text { display: none; }
+.bar[data-edge="left"] .bar-strip,
+.bar[data-edge="right"] .bar-strip { padding: 8px 6px; }
 .bar[data-edge="left"] .bar-brand,
-.bar[data-edge="right"] .bar-brand { padding-inline-end: 4px; }
+.bar[data-edge="right"] .bar-brand { padding: 0; }
 .bar[data-edge="left"] .bar-link-label,
 .bar[data-edge="right"] .bar-link-label { display: none; }
 .bar[data-edge="left"] .bar-link-short,

@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.17.1";
+const BAR_VERSION = "10.18.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -39,7 +39,8 @@ const GLYPHS = [
   [/workflow|flow|pipe|ops|branch|step/i, svg("M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6 9v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M12 14v1")],
   [/fun\s*lab|\blab\b|play|exper|toy|game|confetti/i, svg("M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M8.5 15h7")],
   [/extra\s*kit|bonus|addon|plus/i, svg("M12 5v14M5 12h14")],
-  [/struct|layer|arch|system|stack|schema/i, svg("M12 3l9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5")],
+  [/struct|tabs?|fold|accordion/i, svg("M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z")],
+  [/layer|arch|system|stack|schema/i, svg("M12 3l9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5")],
   [/pattern|template|recipe|blueprint/i, svg("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6m-3-3v6")],
   [/\b3d\b|model|mesh|cube|geometry|scene|webgl/i, svg("M12 3 4 7.5v9L12 21l8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5")],
   [/\bpdf\b|doc(ument)?|paper|spec|slide|markdown/i, svg("M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M8 13h8M8 17h5")],
@@ -63,8 +64,8 @@ const GLYPHS = [
   [/code|\bdev\b|\bapi\b|build|script/i, svg("m8 7-5 5 5 5M16 7l5 5-5 5")],
   [/team|people|author|\bwho\b/i, svg("M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-3A3.5 3.5 0 0 0 6 18.5V20M11 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z")],
   [/form|input|field|button|control|select/i, svg("M4 7h16M4 12h10M4 17h6M16 15l2 2 4-4")],
-  [/card|box|surface|panel|modal|dialog|popup|overlay/i, svg("M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3 10h18")],
-  [/\bbar\b|nav|menu|\btab|dock|rail/i, svg("M3 16h18v4H3zM6 12h12M8 8h8")],
+  [/\bbar\b|nav|menu|\btab|dock|rail|overlay/i, svg("M3 16h18v4H3zM6 12h12M8 8h8")],
+  [/card|box|surface|panel|modal|dialog|popup/i, svg("M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3 10h18")],
   [/list|table|grid|feed|row|log|history/i, svg("M4 6h16M4 10h16M4 14h16M4 18h16M9 6v12")],
   [/toast|alert|notice|warn|notif|banner|cookie/i, svg("M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6ZM10 19a2 2 0 0 0 4 0")],
   [/feedback|review|rat(e|ing)|star|like|score/i, svg("m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z")],
