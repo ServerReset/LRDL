@@ -941,90 +941,123 @@ const isRectColliding = (r1, r2, pad = 10) => {
   );
 };
 
+const clampPinToViewport = (el, margin = 8) => {
+  if (!el || typeof window === "undefined") return;
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  if (!vw) return;
+  const prevTrans = el.style.transition;
+  el.style.transition = "none";
+  el.style.setProperty("--pin-nudge-x", "0px");
+  el.style.setProperty("--pin-nudge-y", "0px");
+  const r = el.getBoundingClientRect();
+  let nx = 0;
+  if (r.left < margin) {
+    nx = Math.ceil(margin - r.left);
+  } else if (r.right > vw - margin) {
+    nx = Math.floor((vw - margin) - r.right);
+  }
+  el.style.setProperty("--pin-nudge-x", `${nx}px`);
+  if (nx !== 0) {
+    el.dataset.clamped = "true";
+  } else {
+    delete el.dataset.clamped;
+  }
+  void el.offsetWidth;
+  el.style.transition = prevTrans;
+};
+
 const resolvePinCollisions = (root = document) => {
   if (!root?.querySelectorAll) return;
   const pinned = [...root.querySelectorAll("[data-pin]")].filter((el) => {
     return el.offsetParent !== null && !el.closest("[hidden]");
   });
-  if (pinned.length < 2) return;
+  if (!pinned.length) return;
 
   pinned.forEach((el) => {
     if (!el.dataset.origPin) {
       el.dataset.origPin = el.getAttribute("data-pin") || "";
     }
+    el.style.setProperty("--pin-nudge-x", "0px");
+    el.style.setProperty("--pin-nudge-y", "0px");
   });
 
-  const hostOf = (el) => {
-    return el.closest(".lrdl-pin-stage, .lrdl-box, [data-box], .panel, .card, article") || el.parentElement;
-  };
+  if (pinned.length >= 2) {
+    const hostOf = (el) => {
+      return el.closest(".lrdl-pin-stage, .lrdl-box, [data-box], .panel, .card, article") || el.parentElement;
+    };
 
-  const placed = [];
+    const placed = [];
 
-  for (let i = 0; i < pinned.length; i++) {
-    const el = pinned[i];
-    const host = hostOf(el);
-    const origPin = el.dataset.origPin || el.getAttribute("data-pin") || "top-right";
-    let curPin = el.getAttribute("data-pin") || origPin;
+    for (let i = 0; i < pinned.length; i++) {
+      const el = pinned[i];
+      const host = hostOf(el);
+      const origPin = el.dataset.origPin || el.getAttribute("data-pin") || "top-right";
+      let curPin = el.getAttribute("data-pin") || origPin;
 
-    let rCur = el.getBoundingClientRect();
-    let collisionWith = placed.find((p) => isRectColliding(rCur, p.rect, 8));
+      let rCur = el.getBoundingClientRect();
+      let collisionWith = placed.find((p) => isRectColliding(rCur, p.rect, 8));
 
-    if (collisionWith) {
-      const occupiedOnHost = new Set(
-        placed.filter((p) => p.host === host).map((p) => p.pin)
-      );
+      if (collisionWith) {
+        const occupiedOnHost = new Set(
+          placed.filter((p) => p.host === host).map((p) => p.pin)
+        );
 
-      const prefs = PIN_DODGE_PREFS[origPin] || PIN_SLOTS;
-      let resolvedSlot = null;
+        const prefs = PIN_DODGE_PREFS[origPin] || PIN_SLOTS;
+        let resolvedSlot = null;
 
-      for (const candidate of prefs) {
-        if (candidate === curPin || occupiedOnHost.has(candidate)) continue;
+        for (const candidate of prefs) {
+          if (candidate === curPin || occupiedOnHost.has(candidate)) continue;
 
-        el.setAttribute("data-pin", candidate);
-        const rTest = el.getBoundingClientRect();
+          el.setAttribute("data-pin", candidate);
+          const rTest = el.getBoundingClientRect();
 
-        const hits = placed.some((p) => isRectColliding(rTest, p.rect, 8));
-        if (!hits) {
-          resolvedSlot = candidate;
-          rCur = rTest;
-          break;
+          const hits = placed.some((p) => isRectColliding(rTest, p.rect, 8));
+          if (!hits) {
+            resolvedSlot = candidate;
+            rCur = rTest;
+            break;
+          }
         }
-      }
 
-      if (resolvedSlot) {
-        curPin = resolvedSlot;
-        el.setAttribute("data-pin", resolvedSlot);
-        el.dataset.dodged = "true";
-        el.dataset.dodgedFrom = origPin;
-        el.classList.add("is-dodged");
-      } else {
-        el.setAttribute("data-pin", curPin);
-      }
-    } else {
-      if (el.dataset.dodged === "true" && curPin !== origPin) {
-        el.setAttribute("data-pin", origPin);
-        const rOrig = el.getBoundingClientRect();
-        const hits = placed.some((p) => isRectColliding(rOrig, p.rect, 8));
-        if (!hits) {
-          curPin = origPin;
-          rCur = rOrig;
-          delete el.dataset.dodged;
-          delete el.dataset.dodgedFrom;
-          el.classList.remove("is-dodged");
+        if (resolvedSlot) {
+          curPin = resolvedSlot;
+          el.setAttribute("data-pin", resolvedSlot);
+          el.dataset.dodged = "true";
+          el.dataset.dodgedFrom = origPin;
+          el.classList.add("is-dodged");
         } else {
           el.setAttribute("data-pin", curPin);
         }
+      } else {
+        if (el.dataset.dodged === "true" && curPin !== origPin) {
+          el.setAttribute("data-pin", origPin);
+          const rOrig = el.getBoundingClientRect();
+          const hits = placed.some((p) => isRectColliding(rOrig, p.rect, 8));
+          if (!hits) {
+            curPin = origPin;
+            rCur = rOrig;
+            delete el.dataset.dodged;
+            delete el.dataset.dodgedFrom;
+            el.classList.remove("is-dodged");
+          } else {
+            el.setAttribute("data-pin", curPin);
+          }
+        }
       }
-    }
 
-    placed.push({ el, host, pin: curPin, rect: rCur });
+      placed.push({ el, host, pin: curPin, rect: rCur });
+    }
   }
+
+  /* Shove any sticker that bleeds past the left or right viewport edges back on-screen */
+  pinned.forEach((el) => clampPinToViewport(el, 8));
 };
 
 DS.pin = {
   normalize: normalizePin,
   normalizePin,
   resolveCollisions: resolvePinCollisions,
+  clampToViewport: clampPinToViewport,
   isColliding: isRectColliding,
   SLOTS: PIN_SLOTS,
   PREFS: PIN_DODGE_PREFS,
@@ -1036,10 +1069,13 @@ DS.addWirer((root) => {
 
 if (typeof window !== "undefined") {
   let _pinResizeTimer = null;
-  window.addEventListener("resize", () => {
+  const _refreshPins = () => {
     clearTimeout(_pinResizeTimer);
     _pinResizeTimer = setTimeout(() => resolvePinCollisions(document), 60);
-  });
+  };
+  window.addEventListener("resize", _refreshPins);
+  window.addEventListener("load", _refreshPins);
+  document.addEventListener("lrdl:side-change", _refreshPins);
 }
 
 DS.ui = {
