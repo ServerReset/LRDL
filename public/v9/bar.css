@@ -129,23 +129,35 @@
   flex: none;
   display: flex;
   flex-direction: column;
-  margin-top: 0;
-  border-top: 1px solid var(--hairline);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  overflow: visible;
+  margin: 4px 10px calc(10px + var(--safe-bottom, 0px));
+  border: var(--line-3) solid var(--ink);
+  border-radius: var(--pill);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--drop-1), var(--bevel-top);
+  overflow: hidden;
   will-change: height;
 }
+.bar-panel-dock:has(.bar-search-dock:not([hidden])) {
+  border-radius: 24px;
+}
+.bar-panel-dock:has(.bar-search-dock[hidden]):has(.bar-tabs[hidden]):has(.bar-panel-actions[hidden]) {
+  align-self: center;
+  width: max-content;
+}
+.bar-morph .bar-panel-dock {
+  margin-bottom: 10px;
+}
 .bar-search-dock {
-  padding: 12px 16px 10px;
+  padding: 10px 10px 4px;
   border-bottom: 0;
 }
 .bar-search-dock[hidden] { display: none; }
 .bar-search-dock .bar-search { margin: 0; }
 .bar-panel-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
-  padding: 10px 16px 14px; flex: none;
+  padding: 6px 8px; flex: none;
 }
 .bar-panel-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
@@ -592,8 +604,6 @@ lrdl-bar a:not(:focus-visible), lrdl-bar button:not(:focus-visible) { outline: n
 .bar-morph .bar-panel-head {
   border-bottom: 0;
   border-top: 0;
-  padding-top: 10px;
-  padding-bottom: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1083,8 +1093,6 @@ html[data-motion="off"] body.has-bar.bar-is-dragging { transition: none !importa
 .bar-panel-head {
   border-bottom: 0;
   border-top: 0;
-  padding-top: 8px;
-  padding-bottom: 10px;
 }
 /* Inside Contents pane: search & Top button at bottom above the tabs */
 .bar-pane[data-pane="contents"]:not([hidden]) {
