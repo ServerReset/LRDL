@@ -10,17 +10,28 @@
    Re-skin a site: set the ten --pal-* values after this import. */
 
 :root, [data-palette], [data-theme] {
-  /* 2. semantic aliases */
+  /* 2. semantic aliases: 3 stoplight colors + 5 playful palette colors */
+  --good: #2eb872;
+  --warn: #f2c12e;
+  --bad: #e0483e;
+  --c1: var(--pal-c1, #3da5f5);
+  --c2: var(--pal-c2, #f47a3e);
+  --c3: var(--pal-c3, #7f6be8);
+  --c4: var(--pal-c4, #ec5f9e);
+  --c5: var(--pal-c5, #29b8b8);
+
   --paper: var(--pal-paper);
   --white: var(--pal-paper-raised);
   --ink: var(--pal-ink);
   --ink-soft: var(--pal-ink-soft);
   --rust: var(--pal-accent);
   --rust-ink: var(--pal-accent-deep);
-  --sun: var(--pal-sun);
-  --sky: var(--pal-sky);
-  --mint: var(--pal-mint);
-  --plum: var(--pal-plum);
+  --sun: var(--warn);
+  --sky: var(--c1);
+  --mint: var(--good);
+  --plum: var(--c3);
+  --pink: var(--c4);
+  --teal: var(--c5);
   --code-bg: var(--pal-code);
   --code-ink: var(--pal-code-ink);
 
@@ -174,21 +185,26 @@
 }
 
 :root {
-  /* 1. simplified palette - cream paper, ink, vermilion, sun, sky (+ mint for success) */
-  --pal-paper: #fbf5e8;
-  --pal-paper-raised: #fffdf5;
-  --pal-ink: #18140f;
-  --pal-ink-soft: #433d33;
-  --pal-accent: #ff5526;
-  --pal-accent-deep: #cc2f05;
-  --pal-sun: #ffda1f;
-  --pal-sky: #38beff;
-  --pal-mint: #45e898;
-  --pal-plum: #18140f;
-  --pal-code: #17130d;
-  --pal-code-ink: #f7f1e4;
-  --pal-on-bright: #18140f;
-  --pal-on-accent: #18140f;
+  /* 1. Cream Pop default — 3 stoplight (--good/--warn/--bad) + 5 playful (--pal-c1..--pal-c5) */
+  --pal-paper: #fbf6ec;
+  --pal-paper-raised: #fffdf8;
+  --pal-ink: #1d1a16;
+  --pal-ink-soft: #4a453c;
+  --pal-accent: #f47a3e;
+  --pal-accent-deep: #c9521a;
+  --pal-c1: #3da5f5;
+  --pal-c2: #f47a3e;
+  --pal-c3: #7f6be8;
+  --pal-c4: #ec5f9e;
+  --pal-c5: #29b8b8;
+  --pal-sun: var(--warn);
+  --pal-sky: var(--pal-c1);
+  --pal-mint: var(--good);
+  --pal-plum: var(--pal-c3);
+  --pal-code: #181612;
+  --pal-code-ink: #f7f2e8;
+  --pal-on-bright: #1d1a16;
+  --pal-on-accent: #1d1a16;
 }
 
 /* dark: remap the palette only; every derived token follows */
@@ -246,34 +262,71 @@
   }
 }
 
-/* alternate palettes - one attribute re-skins a page or a section */
-[data-palette="blueprint"] {
-  --pal-paper: #eef4fb; --pal-paper-raised: #ffffff; --pal-ink: #0d2137;
-  --pal-ink-soft: #33506d; --pal-accent: #1f6feb; --pal-accent-deep: #144fae;
-  --pal-sun: #ffd05a; --pal-sky: #8fd0ff; --pal-mint: #9be6c4; --pal-plum: #1b2a4a;
-  --tint-base: #ffffff; --tint-mint: #c8f1df; --tint-sun: #ffe5a4;
-  --tint-sky: #c1e5ff; --tint-rust: #84b0f4;
+/* alternate bright palettes — 3 fixed stoplight colors + 5 playful colors (--c1..--c5) */
+[data-palette="default"] {
+  --pal-paper: #fbf6ec; --pal-paper-raised: #fffdf8; --pal-ink: #1d1a16;
+  --pal-ink-soft: #4a453c; --pal-accent: #f47a3e; --pal-accent-deep: #c9521a;
+  --pal-c1: #3da5f5; --pal-c2: #f47a3e; --pal-c3: #7f6be8; --pal-c4: #ec5f9e; --pal-c5: #29b8b8;
+  --pal-sun: var(--warn); --pal-sky: var(--pal-c1); --pal-mint: var(--good); --pal-plum: var(--pal-c3);
+  --pal-on-bright: #1d1a16; --pal-on-accent: #1d1a16;
+  --tint-base: #fffdf8; --tint-mint: #cdeeda; --tint-sun: #fcecb3;
+  --tint-sky: #cce7fc; --tint-rust: #fbd4c1;
 }
-[data-palette="newsprint"] {
-  --pal-paper: #f4f1e8; --pal-paper-raised: #fffefb; --pal-ink: #171512;
-  --pal-ink-soft: #4a453c; --pal-accent: #b3261e; --pal-accent-deep: #8a1c16;
-  --pal-sun: #f2c94c; --pal-sky: #a8c7dd; --pal-mint: #b7d8b1; --pal-plum: #2d2433;
-  --tint-base: #fffefb; --tint-mint: #d7e9d2; --tint-sun: #f8e19b;
-  --tint-sky: #cfe0ea; --tint-rust: #d58781;
+[data-palette="arcade"] {
+  --pal-paper: #f4f7ff; --pal-paper-raised: #ffffff; --pal-ink: #14192d;
+  --pal-ink-soft: #3c4666; --pal-accent: #3d7cf7; --pal-accent-deep: #1e56cc;
+  --pal-c1: #3d7cf7; --pal-c2: #ff6b8b; --pal-c3: #22b8cf; --pal-c4: #8d67f7; --pal-c5: #ff9a3c;
+  --pal-sun: var(--warn); --pal-sky: var(--pal-c1); --pal-mint: var(--good); --pal-plum: var(--pal-c4);
+  --pal-on-bright: #14192d; --pal-on-accent: #14192d;
+  --tint-base: #ffffff; --tint-mint: #cdeeda; --tint-sun: #fcecb3;
+  --tint-sky: #d0e1ff; --tint-rust: #ffd4de;
 }
-[data-palette="forest"] {
-  --pal-paper: #f2f7ee; --pal-paper-raised: #fbfdf8; --pal-ink: #10251a;
-  --pal-ink-soft: #34523f; --pal-accent: #2f6b3a; --pal-accent-deep: #1d4a27;
-  --pal-sun: #e3c95a; --pal-sky: #a9d6e8; --pal-mint: #b7e4c7; --pal-plum: #2b1f3a;
-  --tint-base: #fbfdf8; --tint-mint: #d6efdd; --tint-sun: #eee0a1;
-  --tint-sky: #cee8ef; --tint-rust: #8bad90;
+[data-palette="citrus"] {
+  --pal-paper: #fcfaf0; --pal-paper-raised: #ffffff; --pal-ink: #1e1c14;
+  --pal-ink-soft: #4c4839; --pal-accent: #ff8c38; --pal-accent-deep: #cc6210;
+  --pal-c1: #ff8c38; --pal-c2: #24b0a8; --pal-c3: #4f86f7; --pal-c4: #e8638c; --pal-c5: #8273e6;
+  --pal-sun: var(--warn); --pal-sky: var(--pal-c3); --pal-mint: var(--good); --pal-plum: var(--pal-c5);
+  --pal-on-bright: #1e1c14; --pal-on-accent: #1e1c14;
+  --tint-base: #ffffff; --tint-mint: #cdeeda; --tint-sun: #fcecb3;
+  --tint-sky: #d4e2ff; --tint-rust: #ffe0c7;
+}
+[data-palette="reef"] {
+  --pal-paper: #effaf9; --pal-paper-raised: #ffffff; --pal-ink: #102426;
+  --pal-ink-soft: #355457; --pal-accent: #20a6d8; --pal-accent-deep: #0f7aa3;
+  --pal-c1: #20a6d8; --pal-c2: #f27457; --pal-c3: #6e7df0; --pal-c4: #e86ea5; --pal-c5: #1fb89e;
+  --pal-sun: var(--warn); --pal-sky: var(--pal-c1); --pal-mint: var(--good); --pal-plum: var(--pal-c3);
+  --pal-on-bright: #102426; --pal-on-accent: #102426;
+  --tint-base: #ffffff; --tint-mint: #cdeeda; --tint-sun: #fcecb3;
+  --tint-sky: #c9eefb; --tint-rust: #fcd5cb;
+}
+[data-palette="candy"] {
+  --pal-paper: #fff5f8; --pal-paper-raised: #ffffff; --pal-ink: #261620;
+  --pal-ink-soft: #573d4c; --pal-accent: #e85d99; --pal-accent-deep: #bd316f;
+  --pal-c1: #e85d99; --pal-c2: #3da5f5; --pal-c3: #8c63e8; --pal-c4: #ff9248; --pal-c5: #26b5b5;
+  --pal-sun: var(--warn); --pal-sky: var(--pal-c2); --pal-mint: var(--good); --pal-plum: var(--pal-c3);
+  --pal-on-bright: #261620; --pal-on-accent: #261620;
+  --tint-base: #ffffff; --tint-mint: #cdeeda; --tint-sun: #fcecb3;
+  --tint-sky: #cde6fc; --tint-rust: #fad2e3;
 }
 
-/* high contrast follows the same contract */
+/* harmonious dark pairs for each bright palette */
+[data-theme="dark"] {
+  --shadow-color: color-mix(in srgb, var(--ink) 28%, #000);
+  --scrim: color-mix(in srgb, #050403 68%, transparent);
+  --sheen: color-mix(in srgb, #fff 10%, transparent);
+  --dock-edge: color-mix(in srgb, #fff 26%, transparent);
+}
+[data-theme="dark"][data-palette="arcade"] { --pal-paper:#0f1424; --pal-paper-raised:#171f36; --pal-ink:#f2f5ff; --pal-ink-soft:#c5cee8; --pal-accent:#5a91ff; --pal-on-accent:#0f1424; --tint-base:#171f36; --tint-mint:#1a4732; --tint-sun:#524212; --tint-sky:#1f3861; --tint-rust:#522335; }
+[data-theme="dark"][data-palette="citrus"] { --pal-paper:#17150e; --pal-paper-raised:#221f15; --pal-ink:#fcfaf0; --pal-ink-soft:#d9d4c2; --pal-accent:#ff9d52; --pal-on-accent:#17150e; --tint-base:#221f15; --tint-mint:#1a4732; --tint-sun:#524212; --tint-sky:#1f3861; --tint-rust:#573215; }
+[data-theme="dark"][data-palette="reef"] { --pal-paper:#0c1c1f; --pal-paper-raised:#132a2e; --pal-ink:#effaf9; --pal-ink-soft:#bad6d4; --pal-accent:#3abae8; --pal-on-accent:#0c1c1f; --tint-base:#132a2e; --tint-mint:#1a4732; --tint-sun:#524212; --tint-sky:#154354; --tint-rust:#54281f; }
+[data-theme="dark"][data-palette="candy"] { --pal-paper:#1c1018; --pal-paper-raised:#291823; --pal-ink:#fff5f8; --pal-ink-soft:#dec3d1; --pal-accent:#f277ac; --pal-on-accent:#1c1018; --tint-base:#291823; --tint-mint:#1a4732; --tint-sun:#524212; --tint-sky:#1e3e5c; --tint-rust:#542239; }
+[data-theme="dark"][data-palette="default"] { --pal-paper:#14120f; --pal-paper-raised:#1f1c17; --pal-ink:#fbf6ec; --pal-ink-soft:#dad3c4; --pal-accent:#f48c56; --pal-on-accent:#14120f; --tint-base:#1f1c17; --tint-mint:#1a4732; --tint-sun:#524212; --tint-sky:#1d3f59; --tint-rust:#522a19; }
+
+/* high contrast survives inside scoped palettes/themes */
 @media (prefers-contrast: more) {
   :root {
     --hairline: color-mix(in srgb, var(--ink) 45%, transparent);
-  --hairline-strong: color-mix(in srgb, var(--ink) 70%, transparent);
+    --hairline-strong: color-mix(in srgb, var(--ink) 70%, transparent);
     --hairline-soft: color-mix(in srgb, var(--ink) 30%, transparent);
     --muted: color-mix(in srgb, var(--ink) 82%, transparent);
   }
@@ -283,116 +336,6 @@ html[data-contrast="more"] {
   --hairline-strong: color-mix(in srgb, var(--ink) 70%, transparent);
   --hairline-soft: color-mix(in srgb, var(--ink) 30%, transparent);
   --muted: color-mix(in srgb, var(--ink) 82%, transparent);
-}
-
-/* ── polish pass: contrast, dark + palette cascade, new palettes ─────── */
-
-/* dark paper never throws milky cream shadows or a weak scrim */
-[data-theme="dark"] {
-  --shadow-color: color-mix(in srgb, var(--ink) 30%, #000);
-  --scrim: color-mix(in srgb, #050403 70%, transparent);
-  --sheen: color-mix(in srgb, #fff 10%, transparent);
-  --dock-edge: color-mix(in srgb, #fff 26%, transparent);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --shadow-color: color-mix(in srgb, var(--ink) 30%, #000);
-    --scrim: color-mix(in srgb, #050403 70%, transparent);
-    --sheen: color-mix(in srgb, #fff 10%, transparent);
-    --dock-edge: color-mix(in srgb, #fff 26%, transparent);
-  }
-}
-/* a light scope nested in dark stays readable */
-[data-theme="light"] {
-  --pal-code: #17130d;
-  --tint-base: #f8f3e7; --tint-mint: #beeac9; --tint-sun: #fcdb8a;
-  --tint-sky: #add9f4; --tint-rust: #d99679;
-  --shadow-color: var(--ink);
-  --scrim: color-mix(in srgb, #0d0b08 48%, transparent);
-}
-
-/* the Cream swatch can render itself inside any other palette */
-[data-palette="default"] {
-  --pal-paper: #fbf6ec; --pal-paper-raised: #fffdf8; --pal-ink: #15130f;
-  --pal-ink-soft: #3d3a33; --pal-accent: #e2552b; --pal-accent-deep: #b23a14;
-  --pal-sun: #ffc83d; --pal-sky: #6fc3ff; --pal-mint: #8fe3b1; --pal-plum: #3b1f4a;
-  --pal-on-bright: #15130f; --pal-on-accent: #15130f;
-  --tint-base: #f8f3e7; --tint-mint: #beeac9; --tint-sun: #fcdb8a;
-  --tint-sky: #add9f4; --tint-rust: #d99679;
-}
-
-/* dark accents on light palettes take white text (WCAG AA) */
-[data-palette="blueprint"], [data-palette="newsprint"], [data-palette="forest"] { --pal-on-accent: #ffffff; }
-
-/* new palettes */
-[data-palette="terracotta"] {
-  --pal-paper: #f9f2ea; --pal-paper-raised: #fffaf4; --pal-ink: #24160e;
-  --pal-ink-soft: #55392a; --pal-accent: #c2410c; --pal-accent-deep: #9a3412;
-  --pal-sun: #eab308; --pal-sky: #7cb3d4; --pal-mint: #93c9a6; --pal-plum: #3a1d17;
-  --pal-on-accent: #ffffff;
-  --tint-base: #fffaf4; --tint-mint: #cfe6d6; --tint-sun: #f4dc8c; --tint-sky: #cadfec; --tint-rust: #e0a58a;
-}
-[data-palette="matcha"] {
-  --pal-paper: #f5f6ee; --pal-paper-raised: #fcfdf7; --pal-ink: #162317;
-  --pal-ink-soft: #3b5440; --pal-accent: #4a6b3b; --pal-accent-deep: #34502a;
-  --pal-sun: #e8c547; --pal-sky: #8cc0d8; --pal-mint: #b2dfb6; --pal-plum: #23301f;
-  --pal-on-accent: #ffffff;
-  --tint-base: #fcfdf7; --tint-mint: #d5ecd7; --tint-sun: #f1e2a2; --tint-sky: #d0e5ee; --tint-rust: #a9c19a;
-}
-[data-palette="studio"] {
-  --pal-paper: #f5f7fb; --pal-paper-raised: #ffffff; --pal-ink: #111827;
-  --pal-ink-soft: #3b475c; --pal-accent: #2563eb; --pal-accent-deep: #1d4ed8;
-  --pal-sun: #fbbf24; --pal-sky: #7dd3fc; --pal-mint: #6ee7b7; --pal-plum: #1e1b4b;
-  --pal-on-accent: #ffffff;
-  --tint-base: #ffffff; --tint-mint: #bff3de; --tint-sun: #fde5a1; --tint-sky: #c4e9fb; --tint-rust: #9ab8f3;
-}
-[data-palette="ink"] {
-  --pal-paper: #f8f7f3; --pal-paper-raised: #ffffff; --pal-ink: #111111;
-  --pal-ink-soft: #404040; --pal-accent: #d62828; --pal-accent-deep: #a81c1c;
-  --pal-sun: #f4c430; --pal-sky: #8fb8d6; --pal-mint: #99d5b2; --pal-plum: #222222;
-  --pal-on-accent: #ffffff;
-  --tint-base: #ffffff; --tint-mint: #cfe8d9; --tint-sun: #f8e194; --tint-sky: #d1e1ed; --tint-rust: #e59a9a;
-}
-[data-palette="rosepaper"] {
-  --pal-paper: #fbf4f2; --pal-paper-raised: #fffaf8; --pal-ink: #23141b;
-  --pal-ink-soft: #55394a; --pal-accent: #be2f57; --pal-accent-deep: #94203f;
-  --pal-sun: #f7c548; --pal-sky: #8fc3e8; --pal-mint: #8fd6b5; --pal-plum: #3a1630;
-  --pal-on-accent: #ffffff;
-  --tint-base: #fffaf8; --tint-mint: #cdebdc; --tint-sun: #fbe3a2; --tint-sky: #d1e5f3; --tint-rust: #e3a0b2;
-}
-[data-palette="midnight"] {
-  --pal-paper: #0d1321; --pal-paper-raised: #161f33; --pal-ink: #f3f6fc;
-  --pal-ink-soft: #bcc8df; --pal-accent: #ff7b54; --pal-accent-deep: #ffa488;
-  --pal-sun: #ffd166; --pal-sky: #64c5ff; --pal-mint: #6ee7b7; --pal-plum: #1b2447;
-  --pal-code: #080c16; --pal-on-accent: #15130f;
-  --tint-base: #161f33; --tint-mint: #1f4a47; --tint-sun: #4d4324; --tint-sky: #1f3f5c; --tint-rust: #5a2f2c;
-  --shadow-color: color-mix(in srgb, var(--ink) 30%, #000);
-  --scrim: color-mix(in srgb, #02040a 72%, transparent);
-  --sheen: color-mix(in srgb, #fff 10%, transparent);
-  --dock-edge: color-mix(in srgb, #fff 26%, transparent);
-  color-scheme: dark;
-}
-
-/* every light palette gets a harmonious dark pair (palette + theme on one element) */
-[data-theme="dark"][data-palette="blueprint"] { --pal-paper:#0b1522; --pal-paper-raised:#122136; --pal-ink:#eaf2fc; --pal-ink-soft:#b7c9de; --pal-accent:#5b9bff; --pal-accent-deep:#9cc3ff; --pal-on-accent:#0b1522; --pal-plum:#172641; --tint-base:#122136; --tint-mint:#1f4a40; --tint-sun:#4d4324; --tint-sky:#1f3f5c; --tint-rust:#24427a; }
-[data-theme="dark"][data-palette="newsprint"] { --pal-paper:#161411; --pal-paper-raised:#1f1c18; --pal-ink:#f4f1e8; --pal-ink-soft:#cfc8b8; --pal-accent:#ef6a61; --pal-accent-deep:#ff9d96; --pal-on-accent:#161411; --pal-plum:#2d2433; --tint-base:#1f1c18; --tint-mint:#2f4a30; --tint-sun:#554622; --tint-sky:#2c4252; --tint-rust:#5c2723; }
-[data-theme="dark"][data-palette="forest"] { --pal-paper:#0e1a13; --pal-paper-raised:#15261c; --pal-ink:#eef7ee; --pal-ink-soft:#bcd4c1; --pal-accent:#6fcf85; --pal-accent-deep:#9fe3b0; --pal-on-accent:#0e1a13; --pal-plum:#1a2a22; --tint-base:#15261c; --tint-mint:#24523a; --tint-sun:#4d4724; --tint-sky:#243f4a; --tint-rust:#2d5a3a; }
-[data-theme="dark"][data-palette="terracotta"] { --pal-paper:#1a110c; --pal-paper-raised:#251912; --pal-ink:#f9f2ea; --pal-ink-soft:#dcc7b5; --pal-accent:#f0763a; --pal-accent-deep:#ffa273; --pal-on-accent:#1a110c; --tint-base:#251912; --tint-mint:#2f4a38; --tint-sun:#574616; --tint-sky:#2a4152; --tint-rust:#6a3018; }
-[data-theme="dark"][data-palette="matcha"] { --pal-paper:#10170f; --pal-paper-raised:#18221a; --pal-ink:#f2f6e9; --pal-ink-soft:#c3d1bb; --pal-accent:#9ccb7d; --pal-accent-deep:#bfe2a6; --pal-on-accent:#10170f; --tint-base:#18221a; --tint-mint:#2a4a30; --tint-sun:#514a1f; --tint-sky:#294354; --tint-rust:#3d5a30; }
-[data-theme="dark"][data-palette="studio"] { --pal-paper:#0c1119; --pal-paper-raised:#141b27; --pal-ink:#f2f5fb; --pal-ink-soft:#bcc6d8; --pal-accent:#6c9bff; --pal-accent-deep:#a4c0ff; --pal-on-accent:#0c1119; --tint-base:#141b27; --tint-mint:#1f4a40; --tint-sun:#4d4324; --tint-sky:#1f3f5c; --tint-rust:#27408a; }
-[data-theme="dark"][data-palette="ink"] { --pal-paper:#0e0e0e; --pal-paper-raised:#181818; --pal-ink:#f4f3ee; --pal-ink-soft:#c8c8c2; --pal-accent:#ff5a5a; --pal-accent-deep:#ff9494; --pal-on-accent:#0e0e0e; --tint-base:#181818; --tint-mint:#2a4a38; --tint-sun:#554a1c; --tint-sky:#2c4050; --tint-rust:#5c2222; }
-[data-theme="dark"][data-palette="rosepaper"] { --pal-paper:#170d12; --pal-paper-raised:#22141b; --pal-ink:#fbf4f2; --pal-ink-soft:#d9bfca; --pal-accent:#f0678c; --pal-accent-deep:#ff9db8; --pal-on-accent:#170d12; --tint-base:#22141b; --tint-mint:#26493a; --tint-sun:#574516; --tint-sky:#2a4258; --tint-rust:#6a2238; }
-[data-theme="dark"][data-palette="default"] { --pal-paper:#14110d; --pal-paper-raised:#1d1913; --pal-ink:#fbf6ec; --pal-ink-soft:#d8d0bf; --pal-accent-deep:#ff9a78; --tint-base:#241f18; --tint-mint:#2e5640; --tint-sun:#5c4a22; --tint-sky:#26425c; --tint-rust:#5c2e20; }
-/* OS dark on the root with a chosen palette */
-@media (prefers-color-scheme: dark) {
-  :root[data-palette="blueprint"]:not([data-theme="light"]) { --pal-paper:#0b1522; --pal-paper-raised:#122136; --pal-ink:#eaf2fc; --pal-ink-soft:#b7c9de; --pal-accent:#5b9bff; --pal-accent-deep:#9cc3ff; --pal-on-accent:#0b1522; --tint-base:#122136; --tint-mint:#1f4a40; --tint-sun:#4d4324; --tint-sky:#1f3f5c; --tint-rust:#24427a; }
-  :root[data-palette="newsprint"]:not([data-theme="light"]) { --pal-paper:#161411; --pal-paper-raised:#1f1c18; --pal-ink:#f4f1e8; --pal-ink-soft:#cfc8b8; --pal-accent:#ef6a61; --pal-accent-deep:#ff9d96; --pal-on-accent:#161411; --tint-base:#1f1c18; --tint-mint:#2f4a30; --tint-sun:#554622; --tint-sky:#2c4252; --tint-rust:#5c2723; }
-  :root[data-palette="forest"]:not([data-theme="light"]) { --pal-paper:#0e1a13; --pal-paper-raised:#15261c; --pal-ink:#eef7ee; --pal-ink-soft:#bcd4c1; --pal-accent:#6fcf85; --pal-accent-deep:#9fe3b0; --pal-on-accent:#0e1a13; --tint-base:#15261c; --tint-mint:#24523a; --tint-sun:#4d4724; --tint-sky:#243f4a; --tint-rust:#2d5a3a; }
-  :root[data-palette="terracotta"]:not([data-theme="light"]) { --pal-paper:#1a110c; --pal-paper-raised:#251912; --pal-ink:#f9f2ea; --pal-ink-soft:#dcc7b5; --pal-accent:#f0763a; --pal-accent-deep:#ffa273; --pal-on-accent:#1a110c; --tint-base:#251912; --tint-mint:#2f4a38; --tint-sun:#574616; --tint-sky:#2a4152; --tint-rust:#6a3018; }
-  :root[data-palette="matcha"]:not([data-theme="light"]) { --pal-paper:#10170f; --pal-paper-raised:#18221a; --pal-ink:#f2f6e9; --pal-ink-soft:#c3d1bb; --pal-accent:#9ccb7d; --pal-accent-deep:#bfe2a6; --pal-on-accent:#10170f; --tint-base:#18221a; --tint-mint:#2a4a30; --tint-sun:#514a1f; --tint-sky:#294354; --tint-rust:#3d5a30; }
-  :root[data-palette="studio"]:not([data-theme="light"]) { --pal-paper:#0c1119; --pal-paper-raised:#141b27; --pal-ink:#f2f5fb; --pal-ink-soft:#bcc6d8; --pal-accent:#6c9bff; --pal-accent-deep:#a4c0ff; --pal-on-accent:#0c1119; --tint-base:#141b27; --tint-mint:#1f4a40; --tint-sun:#4d4324; --tint-sky:#1f3f5c; --tint-rust:#27408a; }
-  :root[data-palette="ink"]:not([data-theme="light"]) { --pal-paper:#0e0e0e; --pal-paper-raised:#181818; --pal-ink:#f4f3ee; --pal-ink-soft:#c8c8c2; --pal-accent:#ff5a5a; --pal-accent-deep:#ff9494; --pal-on-accent:#0e0e0e; --tint-base:#181818; --tint-mint:#2a4a38; --tint-sun:#554a1c; --tint-sky:#2c4050; --tint-rust:#5c2222; }
-  :root[data-palette="rosepaper"]:not([data-theme="light"]) { --pal-paper:#170d12; --pal-paper-raised:#22141b; --pal-ink:#fbf4f2; --pal-ink-soft:#d9bfca; --pal-accent:#f0678c; --pal-accent-deep:#ff9db8; --pal-on-accent:#170d12; --tint-base:#22141b; --tint-mint:#26493a; --tint-sun:#574516; --tint-sky:#2a4258; --tint-rust:#6a2238; }
 }
 
 /* high contrast survives inside scoped palettes/themes */

@@ -257,6 +257,44 @@ DS.wirer?.((root) => {
     el.__lrdlPar = true;
     scrollParallax(el, { speed: Number(el.dataset.parallax || -24) });
   });
+
+  /* Universal scroll-in entrance animation across EVERY component */
+  const UNIV_SEL = [
+    ".lrdl-box", ".lrdl-kh", ".lrdl-starburst", ".icon-tile", ".ppl-card",
+    ".sw-tile", ".st-pill", ".fb-chip", ".rx-btn", ".lrdl-filterbar",
+    ".lrdl-reactions", ".lrdl-people", ".lrdl-icon-set", ".lrdl-img-grid > *",
+    ".lrdl-activity > *", ".lrdl-statgrid > *", ".um", ".fold"
+  ].join(",");
+
+  if (!isReduced() && typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver((entries) => {
+      let i = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        io.unobserve(el);
+        const delay = Math.min(i * 28, 220);
+        i++;
+        play(el, "slide-up", { duration: 300, delay });
+      }
+    }, { threshold: 0.05, rootMargin: "0px 0px -12px 0px" });
+    root.querySelectorAll(UNIV_SEL).forEach((el) => {
+      if (el.__lrdlUnivIn) return;
+      el.__lrdlUnivIn = true;
+      io.observe(el);
+    });
+  }
 });
+
+/* Universal delegated tap/click pop animation for interactive controls */
+if (typeof document !== "undefined" && !window.__lrdlUnivTap) {
+  window.__lrdlUnivTap = true;
+  document.addEventListener("click", (e) => {
+    if (isReduced()) return;
+    const hit = e.target.closest?.(".btn, .fb-chip, .rx-btn, .sw-tile, .st-pill, .cm-act, .pg-btn, .star-btn, .icon-tile, .ig-tile, .lrdl-notif, .lrdl-cb, .lrdl-radio");
+    if (!hit || hit.closest(".bar, lrdl-bar") || hit.disabled) return;
+    play(hit, "pop", { duration: 200 });
+  }, { passive: true });
+}
 
 export { animEngine as anim };

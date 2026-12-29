@@ -74,9 +74,12 @@ const FALLBACK_GLYPH = svg("M12 4l8 8-8 8-8-8Z");
 const glyphFor = (label) => { for (const [re, g] of GLYPHS) if (re.test(label)) return g; return FALLBACK_GLYPH; };
 
 const PALETTES = [
-  ["device", "Device"], ["default", "Cream"], ["blueprint", "Blueprint"], ["newsprint", "Newsprint"], ["forest", "Forest"],
-  ["terracotta", "Terracotta"], ["matcha", "Matcha"], ["studio", "Studio"], ["ink", "Ink"],
-  ["rosepaper", "Rose"], ["midnight", "Midnight"],
+  ["device", "Device"],
+  ["default", "Cream Pop"],
+  ["arcade", "Arcade"],
+  ["citrus", "Citrus"],
+  ["reef", "Reef"],
+  ["candy", "Candy"],
 ];
 
 class LrdlBar extends HTMLElement {

@@ -104,3 +104,29 @@
 ) {
   box-shadow: 0 5px 0 var(--shadow-color);
 }
+
+/* Standardized stoplight colors: green = good, yellow = warning, red = bad */
+[data-tone="good"], [data-tone="ok"], [data-tone="success"] { --tone-bg: var(--good); background-color: var(--good); color: #111814; }
+[data-tone="warn"], [data-tone="warning"] { --tone-bg: var(--warn); background-color: var(--warn); color: #1d1a10; }
+[data-tone="bad"], [data-tone="danger"], [data-tone="error"] { --tone-bg: var(--bad); background-color: var(--bad); color: #ffffff; }
+
+/* 5 playful swappable palette colors outside stoplight */
+[data-tone="c1"] { background-color: var(--c1); color: var(--on-bright); }
+[data-tone="c2"] { background-color: var(--c2); color: var(--on-bright); }
+[data-tone="c3"] { background-color: var(--c3); color: #ffffff; }
+[data-tone="c4"] { background-color: var(--c4); color: #ffffff; }
+[data-tone="c5"] { background-color: var(--c5); color: var(--on-bright); }
+
+/* Universal smooth transitions across interactive elements */
+:is(
+  .lrdl-box, .btn, .badge, .input, .select, .textarea,
+  .sw-tile, .st-pill, .fb-chip, .rx-btn, .cm-act, .pg-btn,
+  .star-btn, .icon-tile, .ig-tile, .ppl-card, .otp-cell,
+  .lrdl-cb, .lrdl-radio, .lrdl-notif, .lrdl-cmdk-btn
+) {
+  transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

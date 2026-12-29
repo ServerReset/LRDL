@@ -55,9 +55,9 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
   await sleep(500);
   P("settings pane shown, same surface", await ev(`document.querySelector('[data-pane="settings"]').getAttribute('aria-hidden')==='false' && document.querySelector('[data-pane="contents"]').getAttribute('aria-hidden')==='true' && document.querySelector('.bar').classList.contains('is-expanded')`));
   P("accessibility merged into settings", await ev(`['textSize','leading','measure','contrast','invert','links','focus','motion','palette','grain'].every(s=>document.querySelector('[data-set="'+s+'"]'))`));
-  await ev(`document.querySelector('[data-set="palette"] [data-chip="terracotta"]').click(); document.querySelector('[data-set="textSize"] [data-chip="lg"]').click(); document.querySelector('[data-set="contrast"] [data-chip="more"]').click(); 1`);
+  await ev(`document.querySelector('[data-set="palette"] [data-chip="arcade"]').click(); document.querySelector('[data-set="textSize"] [data-chip="lg"]').click(); document.querySelector('[data-set="contrast"] [data-chip="more"]').click(); 1`);
   const st = await ev(`({p:document.documentElement.dataset.palette,t:document.documentElement.dataset.textSize,c:document.documentElement.dataset.contrast,fs:getComputedStyle(document.body).fontSize})`);
-  P("settings apply to html", st.p === "terracotta" && st.t === "lg" && st.c === "more" && parseFloat(st.fs) > 19.5, st);
+  P("settings apply to html", st.p === "arcade" && st.t === "lg" && st.c === "more" && parseFloat(st.fs) > 19.5, st);
   await ev(`document.querySelector('[data-bar-reset]').click(); 1`);
   const rs = await ev(`({p:document.documentElement.dataset.palette||null,t:document.documentElement.dataset.textSize||null,c:document.documentElement.dataset.contrast||null})`);
   P("reset clears every attribute", !rs.p && !rs.t && !rs.c, rs);
@@ -115,7 +115,7 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
   const contrast = await ev(`(()=>{
     const lum=(c)=>{const m=c.match(/[\\d.]+/g).map(Number);const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2])};
     const out={};
-    for(const p of ['blueprint','newsprint','forest','terracotta','matcha','studio','ink','rosepaper','midnight']){
+    for(const p of ['default','arcade','citrus','reef','candy']){
       const el=document.createElement('div');el.dataset.palette=p;document.body.appendChild(el);
       const cs=getComputedStyle(el);
       // resolve via probe elements

@@ -280,6 +280,7 @@ html[data-motion="off"] :is(.lrdl-skel, .lrdl-spinner, .lrdl-spin-dots i, .lrdl-
 [data-otp-field][data-variant="underline"] .otp-cell { border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; background: transparent; }
 [data-otp-field][data-variant="pill"] .otp-cell { border-radius: var(--pill); }
 .otp-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+[data-otp-enter] { min-height: 52px; padding-inline: 20px; }
 .otp-cell.is-spin { background: var(--sun); color: var(--on-bright); animation: otp-slot 140ms linear infinite; }
 .otp-cell.is-won { background: var(--mint); color: var(--on-bright); font-weight: 900; }
 @keyframes otp-slot { 0% { transform: translateY(-2px); } 50% { transform: translateY(2px); } 100% { transform: translateY(-2px); } }
