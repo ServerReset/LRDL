@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-palette="default">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LRDL v9 — All Components Sheet</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./base.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      padding: 20px clamp(16px, 3vw, 32px) 48px;
+    }
+    .sheet-head {
+      max-width: 1440px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--white);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--r4);
+      box-shadow: var(--shadow-uniform);
+    }
+    .sheet-title { display: grid; gap: 4px; }
+    .sheet-title h1 { margin: 0; font: 900 clamp(1.3rem, 2.2vw, 1.8rem)/1.1 var(--serif); }
+    .sheet-title p { margin: 0; font: 600 13px/1.3 var(--mono); color: var(--ink-soft); }
+    .sheet-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .s-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border: 2.5px solid var(--ink);
+      border-radius: var(--pill);
+      background: var(--white);
+      color: var(--ink);
+      font: 800 13px/1 var(--sans);
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-uniform);
+      transition: transform 140ms var(--spring-snappy), background-color 140ms var(--ease);
+    }
+    .s-btn:hover { transform: translateY(-2px); }
+    .s-btn:active { transform: scale(0.96); }
+    .s-btn.is-active { background: var(--c1); color: var(--on-bright); }
+    .sheet-stage {
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow-x: auto;
+      border: 2.5px solid var(--ink);
+      border-radius: var(--r4);
+      background: var(--paper);
+      box-shadow: var(--shadow-uniform);
+    }
+    .sheet-stage.is-full { max-width: none; }
+    .sheet-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+    }
+    .sheet-stage.is-full .sheet-img {
+      width: auto;
+      max-width: none;
+      cursor: zoom-out;
+    }
+  </style>
+</head>
+<body>
+  <header class="sheet-head">
+    <div class="sheet-title">
+      <h1>LRDL v9 — All Components</h1>
+      <p>14 sections · 291 component instances · 2216×3876px · Full non-truncated contact sheet</p>
+    </div>
+    <nav class="sheet-actions" aria-label="Contact sheet controls">
+      <button type="button" class="s-btn is-active" data-pick="dark">Dark</button>
+      <button type="button" class="s-btn" data-pick="light">Light</button>
+      <button type="button" class="s-btn" data-zoom>100% Zoom</button>
+      <a class="s-btn" data-raw href="./sheet/v9_all_components_dark.png" target="_blank" rel="noopener">Open PNG ↗</a>
+      <a class="s-btn" href="./index.html">← Live v9</a>
+    </nav>
+  </header>
+
+  <main class="sheet-stage" data-stage>
+    <img class="sheet-img" data-img src="./sheet/v9_all_components_dark.png" alt="LRDL v9 full component contact sheet (dark mode)" />
+  </main>
+
+  <script>
+    const html = document.documentElement;
+    const img = document.querySelector("[data-img]");
+    const raw = document.querySelector("[data-raw]");
+    const stage = document.querySelector("[data-stage]");
+    const zoomBtn = document.querySelector("[data-zoom]");
+    const picks = [...document.querySelectorAll("[data-pick]")];
+
+    const setMode = (mode) => {
+      const m = mode === "light" ? "light" : "dark";
+      html.setAttribute("data-theme", m);
+      const src = `./sheet/v9_all_components_${m}.png`;
+      img.src = src;
+      img.alt = `LRDL v9 full component contact sheet (${m} mode)`;
+      raw.href = src;
+      picks.forEach((b) => b.classList.toggle("is-active", b.dataset.pick === m));
+    };
+
+    const toggleZoom = () => {
+      const full = stage.classList.toggle("is-full");
+      zoomBtn.textContent = full ? "Fit Width" : "100% Zoom";
+      zoomBtn.classList.toggle("is-active", full);
+    };
+
+    picks.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.pick)));
+    zoomBtn.addEventListener("click", toggleZoom);
+    img.addEventListener("click", toggleZoom);
+  </script>
+</body>
+</html>
