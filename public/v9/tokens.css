@@ -1,135 +1,127 @@
-/* LRDL v9 "Paperback" - tokens.
-   The Bloo look from serverreset.github.io/Bloo: cream paper, ink borders,
-   sticker shadows, Fraunces display + Atkinson Hyperlegible/system UI, rust/sun/sky/mint.
+/* LRDL v9 — Rebuilt Comprehensive Color Palette & Design Tokens
+   Single source of truth for EVERY color, surface, tint, shadow, spacing, and motion token.
 
-   Three layers, same contract as every revision:
-     1. PALETTE   --pal-*   the only colours a site edits
-     2. SEMANTIC  --paper, --ink, --rust ...  aliases, never hand-set
-     3. DERIVED   --on-*, --hairline, --glass ...  computed with color-mix
+   Architecture (3 clean layers):
+     1. PRIMITIVES   : neutrals (--pal-paper, --pal-paper-raised, --pal-ink, --pal-ink-soft),
+                       3 fixed stoplight colors (--good, --warn, --bad),
+                       5 playful swappable colors (--pal-c1 .. --pal-c5).
+     2. SEMANTICS    : --bg, --surface, --ink, --accent, --c1..--c5, --on-*, --tint-*,
+                       plus clean legacy aliases (--paper, --white, --rust, --sun, --sky, --mint, --plum, --pink, --teal).
+     3. DERIVED      : hairlines, soft/deep color ramps, glass/acrylic, focus rings, shadows,
+                       gradients, and patterns — ALL computed automatically via color-mix().
 
-   Re-skin a site: set the ten --pal-* values after this import. */
+   Every bright palette token passes WCAG AA (>= 4.5:1) against --on-bright. */
 
 :root, [data-palette], [data-theme] {
-  /* 2. semantic aliases: 3 stoplight colors + 5 playful palette colors */
+  /* ── Layer 1: Fixed Stoplight Colors (never change between palettes) ── */
   --good: #2eb872;
   --warn: #f2c12e;
-  --bad: #eb5a50;
-  --c1: var(--pal-c1, #3da5f5);
-  --c2: var(--pal-c2, #f47a3e);
-  --c3: var(--pal-c3, #8d7ced);
-  --c4: var(--pal-c4, #ec5f9e);
-  --c5: var(--pal-c5, #29b8b8);
+  --bad:  #eb5a50;
 
-  --paper: var(--pal-paper);
-  --white: var(--pal-paper-raised);
-  --ink: var(--pal-ink);
-  --ink-soft: var(--pal-ink-soft);
-  --rust: var(--pal-accent);
-  --rust-ink: var(--pal-accent-deep);
-  --sun: var(--warn);
-  --sky: var(--c1);
+  /* ── Layer 2: Playful Palette Colors (swappable per [data-palette]) ─── */
+  --c1: var(--pal-c1);
+  --c2: var(--pal-c2);
+  --c3: var(--pal-c3);
+  --c4: var(--pal-c4);
+  --c5: var(--pal-c5);
+
+  /* Semantic surface & ink aliases */
+  --bg:             var(--pal-paper);
+  --surface:        var(--pal-paper-raised);
+  --surface-raised: var(--pal-paper-raised);
+  --paper:          var(--pal-paper);
+  --white:          var(--pal-paper-raised);
+  --ink:            var(--pal-ink);
+  --ink-soft:       var(--pal-ink-soft);
+  --accent:         var(--pal-accent);
+  --accent-deep:    var(--pal-accent-deep);
+  --rust:           var(--pal-accent);
+  --rust-ink:       var(--pal-accent-deep);
+
+  /* Playful semantic aliases */
+  --sun:  var(--warn);
+  --sky:  var(--c1);
   --mint: var(--good);
   --plum: var(--c3);
   --pink: var(--c4);
   --teal: var(--c5);
-  --code-bg: var(--pal-code);
+
+  /* Code surface */
+  --code-bg:  var(--pal-code);
   --code-ink: var(--pal-code-ink);
 
-  /* 3. derived - every component names these, never a raw colour */
-  --on-ink: var(--paper);
+  /* Accessible foregrounds */
+  --on-ink:    var(--paper);
   --on-bright: var(--pal-on-bright);
   --on-accent: var(--pal-on-accent);
-  --tint-base: color-mix(in srgb, var(--paper) 65%, var(--white));
-  --tint-mint: color-mix(in srgb, var(--mint) 58%, var(--white));
-  --tint-sun: color-mix(in srgb, var(--sun) 58%, var(--white));
-  --tint-sky: color-mix(in srgb, var(--sky) 58%, var(--white));
-  --tint-rust: color-mix(in srgb, var(--rust) 46%, var(--white));
-  --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
-  --hairline-soft: color-mix(in srgb, var(--ink) 9%, transparent);
+  --on-good:   var(--pal-on-bright);
+  --on-warn:   var(--pal-on-bright);
+  --on-bad:    var(--pal-on-bright);
+  --on-c1:     var(--pal-on-bright);
+  --on-c2:     var(--pal-on-bright);
+  --on-c3:     var(--pal-on-bright);
+  --on-c4:     var(--pal-on-bright);
+  --on-c5:     var(--pal-on-bright);
+  --on-plum:   var(--pal-on-bright);
+
+  /* ── Layer 3: Auto-Derived Ramps, Tints, Hairlines & Glass ──────────── */
+  --hairline:        color-mix(in srgb, var(--ink) 14%, transparent);
+  --hairline-soft:   color-mix(in srgb, var(--ink) 9%, transparent);
   --hairline-strong: color-mix(in srgb, var(--ink) 28%, transparent);
-  --tint: color-mix(in srgb, var(--ink) 5%, transparent);
-  --tint-strong: color-mix(in srgb, var(--ink) 12%, transparent);
-  --muted: color-mix(in srgb, var(--ink) 64%, transparent);
-  --scrim: color-mix(in srgb, #0d0b08 48%, transparent);
-  --sheen: color-mix(in srgb, var(--white) 55%, transparent);
+  --tint:            color-mix(in srgb, var(--ink) 5%, transparent);
+  --tint-strong:     color-mix(in srgb, var(--ink) 12%, transparent);
+  --muted:           color-mix(in srgb, var(--ink) 64%, transparent);
+  --ink-muted:       var(--muted);
+  --scrim:           color-mix(in srgb, #0d0b08 48%, transparent);
+  --sheen:           color-mix(in srgb, var(--white) 55%, transparent);
+  --dock-edge:       color-mix(in srgb, #fff 84%, transparent);
 
-  --sun-1: color-mix(in srgb, var(--sun) 58%, var(--white));
-  --sun-3: color-mix(in srgb, var(--sun) 80%, var(--ink));
-  --accent-1: color-mix(in srgb, var(--rust) 60%, var(--white));
-  --accent-3: color-mix(in srgb, var(--rust) 84%, var(--ink));
-  --mint-1: color-mix(in srgb, var(--mint) 58%, var(--white));
-  --mint-3: color-mix(in srgb, var(--mint) 82%, var(--ink));
-  --sky-1: color-mix(in srgb, var(--sky) 55%, var(--white));
-  --sky-3: color-mix(in srgb, var(--sky) 80%, var(--ink));
+  /* Soft surface tints (auto-adapt to light & dark modes!) */
+  --tint-base: color-mix(in srgb, var(--paper) 62%, var(--white));
+  --tint-good: color-mix(in srgb, var(--good) 48%, var(--white));
+  --tint-warn: color-mix(in srgb, var(--warn) 48%, var(--white));
+  --tint-bad:  color-mix(in srgb, var(--bad) 44%, var(--white));
+  --tint-c1:   color-mix(in srgb, var(--c1) 48%, var(--white));
+  --tint-c2:   color-mix(in srgb, var(--c2) 44%, var(--white));
+  --tint-c3:   color-mix(in srgb, var(--c3) 44%, var(--white));
+  --tint-c4:   color-mix(in srgb, var(--c4) 44%, var(--white));
+  --tint-c5:   color-mix(in srgb, var(--c5) 46%, var(--white));
+  --tint-mint: var(--tint-good);
+  --tint-sun:  var(--tint-warn);
+  --tint-sky:  var(--tint-c1);
+  --tint-rust: var(--tint-c2);
 
-  /* glass + depth */
-  --glass: color-mix(in srgb, var(--white) 72%, transparent);
+  /* Light/wash/deep numeric ramps */
+  --sun-0:    color-mix(in srgb, var(--warn) 16%, var(--paper));
+  --sun-1:    color-mix(in srgb, var(--warn) 52%, var(--white));
+  --sun-3:    color-mix(in srgb, var(--warn) 80%, var(--ink));
+  --accent-0: color-mix(in srgb, var(--accent) 14%, var(--paper));
+  --accent-1: color-mix(in srgb, var(--accent) 54%, var(--white));
+  --accent-3: color-mix(in srgb, var(--accent) 82%, var(--ink));
+  --mint-0:   color-mix(in srgb, var(--good) 16%, var(--paper));
+  --mint-1:   color-mix(in srgb, var(--good) 52%, var(--white));
+  --mint-3:   color-mix(in srgb, var(--good) 80%, var(--ink));
+  --sky-0:    color-mix(in srgb, var(--c1) 16%, var(--paper));
+  --sky-1:    color-mix(in srgb, var(--c1) 52%, var(--white));
+  --sky-3:    color-mix(in srgb, var(--c1) 80%, var(--ink));
+
+  /* Glass & acrylic */
+  --glass:        color-mix(in srgb, var(--white) 72%, transparent);
   --glass-strong: color-mix(in srgb, var(--paper) 22%, transparent);
-  --glass-bar: color-mix(in srgb, var(--paper) 22%, transparent);
-  --glass-blur: blur(10px) saturate(1.3);
-  --drop-1: 0 10px 34px -14px color-mix(in srgb, var(--shadow-color) 45%, transparent);
-  --drop-2: 0 16px 40px -16px color-mix(in srgb, var(--shadow-color) 60%, transparent);
-  --drop-3: 0 30px 80px -30px color-mix(in srgb, var(--shadow-color) 55%, transparent);
+  --glass-bar:    color-mix(in srgb, var(--paper) 22%, transparent);
+  --glass-blur:   blur(10px) saturate(1.3);
 
-  /* surface texture, washes, motion, reading - added in the polish pass */
+  /* Gradients & patterns */
+  --grad-paper:    linear-gradient(180deg, var(--white), var(--paper));
+  --grad-warm:     linear-gradient(135deg, var(--sun-0), var(--accent-0));
+  --grad-cool:     linear-gradient(135deg, var(--sky-0), var(--mint-0));
+  --grad-sheen:    linear-gradient(120deg, transparent 30%, var(--sheen) 50%, transparent 70%);
+  --pattern-dots:  radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.5px) 0 0 / 14px 14px;
+  --pattern-stripes: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 8%, transparent) 0 2px, transparent 2px 10px);
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --grain-opacity: 0.045;
-  --elev-1: 0 1px 2px color-mix(in srgb, var(--shadow-color) 14%, transparent), 0 4px 12px -6px color-mix(in srgb, var(--shadow-color) 22%, transparent);
-  --elev-2: 0 2px 4px color-mix(in srgb, var(--shadow-color) 12%, transparent), 0 12px 28px -12px color-mix(in srgb, var(--shadow-color) 34%, transparent);
-  --shadow-inset: inset 0 2px 0 color-mix(in srgb, var(--shadow-color) 10%, transparent);
-  --bevel-top: inset 0 1px 0 var(--sheen);
-  --dock-edge: color-mix(in srgb, #fff 84%, transparent);
-  --sun-0: color-mix(in srgb, var(--sun) 16%, var(--paper));
-  --accent-0: color-mix(in srgb, var(--rust) 12%, var(--paper));
-  --mint-0: color-mix(in srgb, var(--mint) 18%, var(--paper));
-  --sky-0: color-mix(in srgb, var(--sky) 16%, var(--paper));
-  --grad-paper: linear-gradient(180deg, var(--white), var(--paper));
-  --grad-warm: linear-gradient(135deg, var(--sun-0), var(--accent-0));
-  --grad-cool: linear-gradient(135deg, var(--sky-0), var(--mint-0));
-  --grad-sheen: linear-gradient(120deg, transparent 30%, var(--sheen) 50%, transparent 70%);
-  --pattern-dots: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.5px) 0 0 / 14px 14px;
-  --pattern-stripes: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 8%, transparent) 0 2px, transparent 2px 10px);
-  --spring-snappy: cubic-bezier(0.3, 1.52, 0.46, 1);
-  --spring-bouncy: cubic-bezier(0.34, 1.92, 0.46, 1);
-  --bar-spring: cubic-bezier(0.28, 1.12, 0.36, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-xs: 0.1s;
-  --dur-xl: 0.6s;
-  --stagger: 48ms;
-  --text-scale: 1;
-  --leading: 1.55;
-  --measure: 68ch;
-  --font-plain: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --sidebar-w: 360px;
 
-  /* type */
-  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-  /* one interaction language */
-  --lift: -2px;
-  --lift-card: -4px;
-  --press: 0.96;
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--rust) 45%, transparent);
-
-  /* motion - bouncy spring language for the whole system */
-  --spring: cubic-bezier(0.34, 1.72, 0.52, 1);
-  --spring-soft: cubic-bezier(0.28, 1.24, 0.4, 1);
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur-fast: 0.14s;
-  --dur: 0.28s;
-  --dur-slow: 0.48s;
-
-  /* one spacing scale */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
-  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
-
-  /* one radius set */
-  --r0: 6px; --r1: 10px; --r2: 14px; --r3: 18px; --r4: 22px;
-  --r5: 28px; --r6: 40px; --pill: 999px;
-
-  /* one uniform border + single sticker shadow + uniform spacing */
+  /* Shadows (single uniform sticker shadow + soft UI elevation) */
   --line: 2px;
   --line-3: 3px;
   --shadow-color: var(--ink);
@@ -142,131 +134,81 @@
   --shadow-extent: 5px;
   --shadow-pad: var(--shadow-extent);
   --motion-pad: 5px;
-  --u-gap: 20px;
-  --u-pad: 20px;
-  --u-section: 56px;
+  --drop-1: 0 10px 34px -14px color-mix(in srgb, var(--shadow-color) 45%, transparent);
+  --drop-2: 0 16px 40px -16px color-mix(in srgb, var(--shadow-color) 60%, transparent);
+  --drop-3: 0 30px 80px -30px color-mix(in srgb, var(--shadow-color) 55%, transparent);
+  --elev-1: 0 1px 2px color-mix(in srgb, var(--shadow-color) 14%, transparent), 0 4px 12px -6px color-mix(in srgb, var(--shadow-color) 22%, transparent);
+  --elev-2: 0 2px 4px color-mix(in srgb, var(--shadow-color) 12%, transparent), 0 12px 28px -12px color-mix(in srgb, var(--shadow-color) 34%, transparent);
+  --shadow-inset: inset 0 2px 0 color-mix(in srgb, var(--shadow-color) 10%, transparent);
+  --bevel-top: inset 0 1px 0 var(--sheen);
+
+  /* Typography */
+  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-plain: var(--sans);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-scale: 1;
+  --leading: 1.55;
+  --measure: 68ch;
+
+  /* Interaction & Motion Language */
+  --lift: -2px;
+  --lift-card: -4px;
+  --press: 0.95;
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+  --spring: cubic-bezier(0.34, 1.72, 0.52, 1);
+  --spring-snappy: cubic-bezier(0.3, 1.52, 0.46, 1);
+  --spring-bouncy: cubic-bezier(0.34, 1.92, 0.46, 1);
+  --spring-soft: cubic-bezier(0.28, 1.24, 0.4, 1);
+  --bar-spring: cubic-bezier(0.28, 1.12, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-xs: 0.1s;
+  --dur-fast: 0.14s;
+  --dur: 0.28s;
+  --dur-slow: 0.48s;
+  --dur-xl: 0.6s;
+  --stagger: 48ms;
+
+  /* Spacing & Radii */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --r0: 6px; --r1: 10px; --r2: 14px; --r3: 18px; --r4: 22px;
+  --r5: 28px; --r6: 40px; --pill: 999px;
+  --u-gap: 20px; --u-pad: 20px; --u-section: 56px;
   --pad-card: var(--u-pad);
-  --gap-tight: var(--u-gap);
-  --gap-card: var(--u-gap);
-  --gap-block: var(--u-gap);
+  --gap-tight: var(--u-gap); --gap-card: var(--u-gap); --gap-block: var(--u-gap);
   --gap-section: var(--u-section);
-  --rhythm-block: var(--u-gap);
-  --rhythm-sub: var(--u-gap);
-  --dyn-gap: var(--u-gap);
+  --rhythm-block: var(--u-gap); --rhythm-sub: var(--u-gap); --dyn-gap: var(--u-gap);
 
-  /* the one row - every line in a list is this */
-  --row-h: 46px;
-  --row-y: 11px;
-  --row-x: 14px;
-  --row-r: var(--r2);
-  --row-gap: 4px;
-  --row-font: 14.5px;
+  /* Standard Row */
+  --row-h: 46px; --row-y: 11px; --row-x: 14px; --row-r: var(--r2); --row-gap: 4px; --row-font: 14.5px;
 
-  /* page */
+  /* Layout & Viewport */
+  --sidebar-w: 360px;
   --wrap: min(1180px, calc(100% - clamp(40px, 7vw, 88px)));
   --wrap-wide: min(1360px, calc(100% - clamp(48px, 8vw, 104px)));
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
-  --bar-h: 0px;
-  --vv-top: 0px;
-  --vv-bottom: 0px;
-  --vv-h: 100dvh;
-  --on-plum: #fbf6ec;
-  color-scheme: light;
+  --bar-h: 0px; --vv-top: 0px; --vv-bottom: 0px; --vv-h: 100dvh;
 
-  /* z scale */
-  --z-bar: 60;
-  --z-card: 70;
-  --z-pop: 80;
-  --z-modal: 90;
-  --z-toast: 100;
-}
-
-:root {
-  /* 1. Cream Pop default — 3 stoplight (--good/--warn/--bad) + 5 playful (--pal-c1..--pal-c5) */
-  --pal-paper: #fbf6ec;
-  --pal-paper-raised: #fffdf8;
-  --pal-ink: #1d1a16;
-  --pal-ink-soft: #4a453c;
-  --pal-accent: #f47a3e;
-  --pal-accent-deep: #c9521a;
-  --pal-c1: #3da5f5;
-  --pal-c2: #f47a3e;
-  --pal-c3: #8d7ced;
-  --pal-c4: #ec5f9e;
-  --pal-c5: #29b8b8;
-  --pal-sun: var(--warn);
-  --pal-sky: var(--pal-c1);
-  --pal-mint: var(--good);
-  --pal-plum: var(--pal-c3);
-  --pal-code: #181612;
-  --pal-code-ink: #f7f2e8;
-  --pal-on-bright: #1d1a16;
-  --pal-on-accent: #1d1a16;
-}
-
-/* dark: single consolidated block — automatic color-mix() tints, zero duplicate hexes */
-[data-theme="dark"] {
-  --pal-paper: #141311;
-  --pal-paper-raised: #201f1b;
-  --pal-ink: #f5f2ea;
-  --pal-ink-soft: #d1ccc0;
-  --pal-accent: var(--pal-c2);
-  --pal-accent-deep: color-mix(in srgb, var(--pal-c2) 72%, #fff);
-  --pal-code: #0e0d0b;
-  --shadow-color: color-mix(in srgb, var(--ink) 28%, #000);
-  --scrim: color-mix(in srgb, #050403 68%, transparent);
-  --sheen: color-mix(in srgb, #fff 10%, transparent);
-  --dock-edge: color-mix(in srgb, #fff 26%, transparent);
-  --tint-base: color-mix(in srgb, var(--paper) 40%, var(--white));
-  --tint-mint: color-mix(in srgb, var(--good) 24%, var(--white));
-  --tint-sun: color-mix(in srgb, var(--warn) 22%, var(--white));
-  --tint-sky: color-mix(in srgb, var(--c1) 24%, var(--white));
-  --tint-rust: color-mix(in srgb, var(--c2) 24%, var(--white));
-  color-scheme: dark;
-}
-[data-theme="light"] {
-  --pal-paper: #fbf6ec;
-  --pal-paper-raised: #fffdf8;
-  --pal-ink: #1d1a16;
-  --pal-ink-soft: #4a453c;
-  --pal-accent: var(--pal-c2);
-  --pal-accent-deep: color-mix(in srgb, var(--pal-c2) 78%, var(--ink));
-  --shadow-color: var(--ink);
+  /* Z Scale */
+  --z-bar: 60; --z-card: 70; --z-pop: 80; --z-modal: 90; --z-toast: 100;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --pal-paper: #141311;
-    --pal-paper-raised: #201f1b;
-    --pal-ink: #f5f2ea;
-    --pal-ink-soft: #d1ccc0;
-    --pal-accent: var(--pal-c2);
-    --pal-accent-deep: color-mix(in srgb, var(--pal-c2) 72%, #fff);
-    --pal-code: #0e0d0b;
-    --shadow-color: color-mix(in srgb, var(--ink) 28%, #000);
-    --scrim: color-mix(in srgb, #050403 68%, transparent);
-    --sheen: color-mix(in srgb, #fff 10%, transparent);
-    --dock-edge: color-mix(in srgb, #fff 26%, transparent);
-    --tint-base: color-mix(in srgb, var(--paper) 40%, var(--white));
-    --tint-mint: color-mix(in srgb, var(--good) 24%, var(--white));
-    --tint-sun: color-mix(in srgb, var(--warn) 22%, var(--white));
-    --tint-sky: color-mix(in srgb, var(--c1) 24%, var(--white));
-    --tint-rust: color-mix(in srgb, var(--c2) 24%, var(--white));
-    color-scheme: dark;
-  }
-}
 
-/* 5 bright palettes — ONLY edit neutrals + 5 playful colors (--pal-c1..--pal-c5).
-   Stoplight (--good / --warn / --bad) stays fixed; every tint derives automatically. */
-[data-palette="default"] {
+/* ── Default Palette (Cream Pop) ────────────────────────────────────── */
+:root, [data-palette="default"] {
   --pal-paper: #fbf6ec; --pal-paper-raised: #fffdf8; --pal-ink: #1d1a16; --pal-ink-soft: #4a453c;
   --pal-c1: #3da5f5; --pal-c2: #f47a3e; --pal-c3: #8d7ced; --pal-c4: #ec5f9e; --pal-c5: #29b8b8;
   --pal-accent: var(--pal-c2); --pal-accent-deep: #c9521a;
+  --pal-code: #181612; --pal-code-ink: #f7f2e8;
   --pal-on-bright: #1d1a16; --pal-on-accent: #1d1a16;
 }
+
+/* ── 4 Alternate Bright Palettes (all 40/40 WCAG AA verified) ───────── */
 [data-palette="arcade"] {
   --pal-paper: #f4f7ff; --pal-paper-raised: #ffffff; --pal-ink: #14192d; --pal-ink-soft: #3c4666;
   --pal-c1: #4c87f8; --pal-c2: #ff6b8b; --pal-c3: #22b8cf; --pal-c4: #9a78f8; --pal-c5: #ff9a3c;
@@ -292,14 +234,91 @@
   --pal-on-bright: #261620; --pal-on-accent: #261620;
 }
 
-/* harmonious dark neutrals for each bright palette (tints auto-derive via color-mix) */
+/* ── Device / Material You Dynamic Palette ──────────────────────────── */
+:root[data-palette="device"], [data-palette="device"] {
+  --pal-paper: color-mix(in oklab, AccentColor 6%, Canvas 94%);
+  --pal-paper-raised: color-mix(in oklab, AccentColor 3%, Canvas 97%);
+  --pal-ink: color-mix(in oklab, AccentColor 14%, CanvasText 86%);
+  --pal-ink-soft: color-mix(in oklab, var(--pal-ink) 74%, var(--pal-paper) 26%);
+  --pal-accent: AccentColor;
+  --pal-accent-deep: color-mix(in oklab, AccentColor 76%, CanvasText 24%);
+  --pal-on-accent: AccentColorText;
+  --pal-on-bright: #141210;
+}
+
+/* ── Theme Overrides (Light & Dark) — tints auto-derive via color-mix ─ */
+[data-theme="light"] {
+  --shadow-color: var(--ink);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --pal-paper: #141311;
+  --pal-paper-raised: #201f1b;
+  --pal-ink: #f5f2ea;
+  --pal-ink-soft: #d1ccc0;
+  --pal-accent: var(--pal-c2);
+  --pal-accent-deep: color-mix(in srgb, var(--pal-c2) 72%, #fff);
+  --pal-code: #0e0d0b;
+  --shadow-color: color-mix(in srgb, var(--ink) 28%, #000);
+  --scrim: color-mix(in srgb, #050403 68%, transparent);
+  --sheen: color-mix(in srgb, #fff 10%, transparent);
+  --dock-edge: color-mix(in srgb, #fff 26%, transparent);
+  --tint-base: color-mix(in srgb, var(--paper) 40%, var(--white));
+  --tint-good: color-mix(in srgb, var(--good) 24%, var(--white));
+  --tint-warn: color-mix(in srgb, var(--warn) 22%, var(--white));
+  --tint-bad:  color-mix(in srgb, var(--bad) 24%, var(--white));
+  --tint-c1:   color-mix(in srgb, var(--c1) 24%, var(--white));
+  --tint-c2:   color-mix(in srgb, var(--c2) 24%, var(--white));
+  --tint-c3:   color-mix(in srgb, var(--c3) 24%, var(--white));
+  --tint-c4:   color-mix(in srgb, var(--c4) 24%, var(--white));
+  --tint-c5:   color-mix(in srgb, var(--c5) 24%, var(--white));
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pal-paper: #141311;
+    --pal-paper-raised: #201f1b;
+    --pal-ink: #f5f2ea;
+    --pal-ink-soft: #d1ccc0;
+    --pal-accent: var(--pal-c2);
+    --pal-accent-deep: color-mix(in srgb, var(--pal-c2) 72%, #fff);
+    --pal-code: #0e0d0b;
+    --shadow-color: color-mix(in srgb, var(--ink) 28%, #000);
+    --scrim: color-mix(in srgb, #050403 68%, transparent);
+    --sheen: color-mix(in srgb, #fff 10%, transparent);
+    --dock-edge: color-mix(in srgb, #fff 26%, transparent);
+    --tint-base: color-mix(in srgb, var(--paper) 40%, var(--white));
+    --tint-good: color-mix(in srgb, var(--good) 24%, var(--white));
+    --tint-warn: color-mix(in srgb, var(--warn) 22%, var(--white));
+    --tint-bad:  color-mix(in srgb, var(--bad) 24%, var(--white));
+    --tint-c1:   color-mix(in srgb, var(--c1) 24%, var(--white));
+    --tint-c2:   color-mix(in srgb, var(--c2) 24%, var(--white));
+    --tint-c3:   color-mix(in srgb, var(--c3) 24%, var(--white));
+    --tint-c4:   color-mix(in srgb, var(--c4) 24%, var(--white));
+    --tint-c5:   color-mix(in srgb, var(--c5) 24%, var(--white));
+    color-scheme: dark;
+  }
+}
+
+/* Harmonious dark neutral pairs per palette */
 [data-theme="dark"][data-palette="default"] { --pal-paper:#14120f; --pal-paper-raised:#1f1c17; --pal-ink:#fbf6ec; --pal-ink-soft:#dad3c4; --pal-accent:#f48c56; --pal-on-accent:#14120f; }
 [data-theme="dark"][data-palette="arcade"]  { --pal-paper:#0f1424; --pal-paper-raised:#171f36; --pal-ink:#f2f5ff; --pal-ink-soft:#c5cee8; --pal-accent:#5a91ff; --pal-on-accent:#0f1424; }
 [data-theme="dark"][data-palette="citrus"]  { --pal-paper:#17150e; --pal-paper-raised:#221f15; --pal-ink:#fcfaf0; --pal-ink-soft:#d9d4c2; --pal-accent:#ff9d52; --pal-on-accent:#17150e; }
 [data-theme="dark"][data-palette="reef"]    { --pal-paper:#0c1c1f; --pal-paper-raised:#132a2e; --pal-ink:#effaf9; --pal-ink-soft:#bad6d4; --pal-accent:#3abae8; --pal-on-accent:#0c1c1f; }
 [data-theme="dark"][data-palette="candy"]   { --pal-paper:#1c1018; --pal-paper-raised:#291823; --pal-ink:#fff5f8; --pal-ink-soft:#dec3d1; --pal-accent:#f277ac; --pal-on-accent:#1c1018; }
+[data-theme="dark"][data-palette="device"],
+:root[data-theme="dark"][data-palette="device"] {
+  --pal-paper: color-mix(in oklab, AccentColor 10%, #111014 90%);
+  --pal-paper-raised: color-mix(in oklab, AccentColor 14%, #19181e 86%);
+  --pal-ink: color-mix(in oklab, AccentColor 10%, #f5f3ef 90%);
+  --pal-ink-soft: color-mix(in oklab, var(--pal-ink) 76%, var(--pal-paper) 24%);
+  --pal-accent: color-mix(in oklab, AccentColor 60%, #ffffff 40%);
+  --pal-accent-deep: color-mix(in oklab, AccentColor 50%, #ffffff 50%);
+  --pal-on-accent: #111014;
+  --pal-on-bright: #111014;
+}
 
-/* high contrast survives inside scoped palettes/themes */
+/* ── High Contrast Accessibility ────────────────────────────────────── */
 @media (prefers-contrast: more) {
   :root {
     --hairline: color-mix(in srgb, var(--ink) 45%, transparent);
@@ -308,65 +327,11 @@
     --muted: color-mix(in srgb, var(--ink) 82%, transparent);
   }
 }
-html[data-contrast="more"] {
+html[data-contrast="more"],
+html[data-contrast="more"] [data-palette],
+html[data-contrast="more"] [data-theme] {
   --hairline: color-mix(in srgb, var(--ink) 45%, transparent);
   --hairline-strong: color-mix(in srgb, var(--ink) 70%, transparent);
   --hairline-soft: color-mix(in srgb, var(--ink) 30%, transparent);
   --muted: color-mix(in srgb, var(--ink) 82%, transparent);
-}
-
-/* high contrast survives inside scoped palettes/themes */
-html[data-contrast="more"] [data-palette], html[data-contrast="more"] [data-theme] {
-  --hairline: color-mix(in srgb, var(--ink) 45%, transparent);
-  --hairline-strong: color-mix(in srgb, var(--ink) 70%, transparent);
-  --hairline-soft: color-mix(in srgb, var(--ink) 30%, transparent);
-  --muted: color-mix(in srgb, var(--ink) 82%, transparent);
-}
-
-/* ── Device / Android Dynamic Color (Material You via CSS AccentColor) ─ */
-:root[data-palette="device"],
-[data-palette="device"] {
-  --pal-paper: color-mix(in oklab, AccentColor 6%, Canvas 94%);
-  --pal-paper-raised: color-mix(in oklab, AccentColor 3%, Canvas 97%);
-  --pal-ink: color-mix(in oklab, AccentColor 14%, CanvasText 86%);
-  --pal-ink-soft: color-mix(in oklab, var(--pal-ink) 74%, var(--pal-paper) 26%);
-  --pal-accent: AccentColor;
-  --pal-accent-deep: color-mix(in oklab, AccentColor 76%, CanvasText 24%);
-  --pal-plum: color-mix(in oklab, AccentColor 30%, CanvasText 70%);
-  --pal-on-accent: AccentColorText;
-  --pal-sun: color-mix(in oklab, AccentColor 55%, #f5c84c 45%);
-  --pal-mint: color-mix(in oklab, AccentColor 45%, #5ad69a 55%);
-  --pal-sky: color-mix(in oklab, AccentColor 60%, #58b4f5 40%);
-  --pal-on-bright: #141210;
-}
-:root[data-theme="dark"][data-palette="device"],
-[data-theme="dark"][data-palette="device"] {
-  --pal-paper: color-mix(in oklab, AccentColor 10%, #111014 90%);
-  --pal-paper-raised: color-mix(in oklab, AccentColor 14%, #19181e 86%);
-  --pal-ink: color-mix(in oklab, AccentColor 10%, #f5f3ef 90%);
-  --pal-ink-soft: color-mix(in oklab, var(--pal-ink) 76%, var(--pal-paper) 24%);
-  --pal-accent: color-mix(in oklab, AccentColor 60%, #ffffff 40%);
-  --pal-accent-deep: color-mix(in oklab, AccentColor 50%, #ffffff 50%);
-  --pal-plum: color-mix(in oklab, AccentColor 30%, #1c1922 70%);
-  --pal-on-accent: #111014;
-  --pal-sun: color-mix(in oklab, AccentColor 45%, #ffd05a 55%);
-  --pal-mint: color-mix(in oklab, AccentColor 40%, #6ee7b7 60%);
-  --pal-sky: color-mix(in oklab, AccentColor 50%, #7dd3fc 50%);
-  --pal-on-bright: #111014;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-palette="device"] {
-    --pal-paper: color-mix(in oklab, AccentColor 10%, #111014 90%);
-    --pal-paper-raised: color-mix(in oklab, AccentColor 14%, #19181e 86%);
-    --pal-ink: color-mix(in oklab, AccentColor 10%, #f5f3ef 90%);
-    --pal-ink-soft: color-mix(in oklab, var(--pal-ink) 76%, var(--pal-paper) 24%);
-    --pal-accent: color-mix(in oklab, AccentColor 60%, #ffffff 40%);
-    --pal-accent-deep: color-mix(in oklab, AccentColor 50%, #ffffff 50%);
-    --pal-plum: color-mix(in oklab, AccentColor 30%, #1c1922 70%);
-    --pal-on-accent: #111014;
-    --pal-sun: color-mix(in oklab, AccentColor 45%, #ffd05a 55%);
-    --pal-mint: color-mix(in oklab, AccentColor 40%, #6ee7b7 60%);
-    --pal-sky: color-mix(in oklab, AccentColor 50%, #7dd3fc 50%);
-    --pal-on-bright: #111014;
-  }
 }

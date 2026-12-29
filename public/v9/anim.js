@@ -397,6 +397,115 @@ if (typeof document !== "undefined") {
   else { _patchTextSwap(); _initReelObserver(); }
 }
 
+/* Universal tactile button press squash (composite: "add" never overrides centering transforms) */
+const press = (el, down = true) => {
+  if (!el || isReduced() || typeof el.animate !== "function") return;
+  try {
+    el.animate(
+      down
+        ? [{ transform: "scale(1, 1)" }, { transform: "scale(0.94, 0.91)" }]
+        : [{ transform: "scale(0.94, 0.91)" }, { transform: "scale(1.03, 1.04)", offset: 0.55 }, { transform: "scale(1, 1)" }],
+      { duration: down ? 100 : 240, easing: down ? "cubic-bezier(0.2, 0.8, 0.2, 1)" : EASE_SPRING, composite: "add" }
+    );
+  } catch { /* noop */ }
+};
+
+/* Universal 3D card flip lift & spring settle */
+const flipCard = (card, opts = {}) => {
+  if (!card || isReduced() || typeof card.animate !== "function") return;
+  try {
+    const inner = card.querySelector?.(".flip-inner") || card;
+    inner.animate(
+      [
+        { transform: "perspective(800px) scale(1) translateY(0)" },
+        { transform: "perspective(800px) scale(1.04) translateY(-6px)", offset: 0.45 },
+        { transform: "perspective(800px) scale(1) translateY(0)" },
+      ],
+      { duration: Number(opts.duration ?? 420), easing: EASE_SPRING, composite: "add" }
+    );
+  } catch { /* noop */ }
+};
+
+/* Universal smooth box expand/collapse for <details>, accordions & collapsible cards */
+const toggleBox = (el, forceOpen) => {
+  if (!el) return;
+  const isDetails = el.tagName === "DETAILS";
+  const willOpen = forceOpen !== undefined ? Boolean(forceOpen) : (isDetails ? !el.open : el.hidden);
+  if (isReduced() || typeof el.animate !== "function") {
+    if (isDetails) el.open = willOpen;
+    else el.hidden = !willOpen;
+    return;
+  }
+  if (el.__lrdlBoxAnim) { try { el.__lrdlBoxAnim.cancel(); } catch {} el.__lrdlBoxAnim = null; }
+  const h0 = el.getBoundingClientRect().height;
+  if (isDetails) {
+    if (willOpen) el.open = true;
+  } else {
+    el.hidden = false;
+  }
+  const h1 = isDetails && !willOpen
+    ? (el.querySelector("summary")?.getBoundingClientRect().height || 44)
+    : el.getBoundingClientRect().height;
+  if (Math.abs(h1 - h0) < 1) {
+    if (isDetails) el.open = willOpen;
+    else el.hidden = !willOpen;
+    return;
+  }
+  const prevOv = el.style.overflow;
+  el.style.overflow = "hidden";
+  const anim = el.animate(
+    [
+      { height: `${h0.toFixed(1)}px`, opacity: willOpen ? 0.86 : 1 },
+      { height: `${h1.toFixed(1)}px`, opacity: willOpen ? 1 : 0.72 },
+    ],
+    { duration: 280, easing: EASE_EXPO }
+  );
+  el.__lrdlBoxAnim = anim;
+  const done = () => {
+    el.__lrdlBoxAnim = null;
+    el.style.overflow = prevOv;
+    if (isDetails && !willOpen) el.open = false;
+    else if (!isDetails && !willOpen) el.hidden = true;
+  };
+  anim.onfinish = done;
+  anim.oncancel = done;
+};
+
+/* Universal page / tab-panel transition */
+const switchPage = (panel, opts = {}) => {
+  if (!panel || isReduced() || typeof panel.animate !== "function") return;
+  play(panel, opts.preset || "slide-up", { duration: Number(opts.duration ?? 260) });
+};
+
+/* Universal ResizeObserver height morph for dynamically sized containers */
+const _sizeMap = new WeakMap();
+const watchSize = (el, opts = {}) => {
+  if (!el || _sizeMap.has(el) || typeof ResizeObserver !== "function") return () => {};
+  let lastH = el.getBoundingClientRect().height;
+  const ro = new ResizeObserver((entries) => {
+    if (isReduced() || el.__lrdlBoxAnim || el.closest(".bar.is-dragging, .bar.is-morphing")) return;
+    const h = entries[0]?.contentRect?.height ?? el.getBoundingClientRect().height;
+    if (lastH > 0 && Math.abs(h - lastH) > 4 && Math.abs(h - lastH) < 600) {
+      const from = lastH;
+      lastH = h;
+      try {
+        el.animate(
+          [{ height: `${from.toFixed(1)}px` }, { height: `${h.toFixed(1)}px` }],
+          { duration: Number(opts.duration ?? 240), easing: EASE_EXPO }
+        );
+      } catch { /* noop */ }
+    } else {
+      lastH = h;
+    }
+  });
+  ro.observe(el);
+  _sizeMap.set(el, ro);
+  return () => { ro.disconnect(); _sizeMap.delete(el); };
+};
+
+/* Expose comprehensive universal API on DS.anim */
+Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize });
+
 /* Declarative auto-wiring on DS.wire */
 DS.wirer?.((root) => {
   root.querySelectorAll("[data-anim]").forEach((el) => {
@@ -428,6 +537,11 @@ DS.wirer?.((root) => {
     scrollParallax(el, { speed: Number(el.dataset.parallax || -24) });
   });
 
+  /* Universal smooth size watching for dynamic boxes/containers */
+  root.querySelectorAll("[data-auto-resize], [data-resize-anim], .lrdl-box[data-smooth-size]").forEach((el) => {
+    watchSize(el);
+  });
+
   /* Universal scroll-in entrance animation across EVERY component */
   const UNIV_SEL = [
     ".lrdl-box", ".lrdl-kh", ".lrdl-starburst", ".icon-tile", ".ppl-card",
@@ -456,14 +570,66 @@ DS.wirer?.((root) => {
   }
 });
 
-/* Universal delegated tap/click pop animation for interactive controls */
+/* Universal delegated interactions: buttons, checkboxes, switches, flips, boxes, tabs */
 if (typeof document !== "undefined" && !window.__lrdlUnivTap) {
   window.__lrdlUnivTap = true;
+  const BTN_SEL = ".btn, .fb-chip, .rx-btn, .sw-tile, .st-pill, .cm-act, .pg-btn, .star-btn, .icon-tile, .ig-tile, .lrdl-notif, .lrdl-cb, .lrdl-radio, .segmented button, .stepper button";
+
+  /* 1. Button press squash & spring release */
+  let activePressEl = null;
+  document.addEventListener("pointerdown", (e) => {
+    if (isReduced()) return;
+    const hit = e.target.closest?.(BTN_SEL);
+    if (!hit || hit.closest(".bar, lrdl-bar") || hit.disabled) return;
+    activePressEl = hit;
+    press(hit, true);
+  }, { passive: true });
+  const releasePress = () => {
+    if (!activePressEl) return;
+    const el = activePressEl;
+    activePressEl = null;
+    press(el, false);
+  };
+  document.addEventListener("pointerup", releasePress, { passive: true });
+  document.addEventListener("pointercancel", releasePress, { passive: true });
+
+  /* 2. Checkboxes, switches & radios spring pop */
+  document.addEventListener("change", (e) => {
+    if (isReduced()) return;
+    const inp = e.target;
+    if (!inp?.matches?.('input[type="checkbox"], input[type="radio"]')) return;
+    const row = inp.closest?.(".lrdl-cb, .switch, .lrdl-radio, .check-row, .oc-item") || inp;
+    play(row, inp.checked ? "pulse" : "pop", { duration: 240 });
+    const glyph = row.querySelector?.(".cb-box, .track, .rd-dot");
+    if (glyph) play(glyph, "rubber", { duration: 300 });
+  }, { passive: true });
+
+  /* 3. Card flipping 3D lift & settle */
   document.addEventListener("click", (e) => {
     if (isReduced()) return;
-    const hit = e.target.closest?.(".btn, .fb-chip, .rx-btn, .sw-tile, .st-pill, .cm-act, .pg-btn, .star-btn, .icon-tile, .ig-tile, .lrdl-notif, .lrdl-cb, .lrdl-radio");
-    if (!hit || hit.closest(".bar, lrdl-bar") || hit.disabled) return;
-    play(hit, "pop", { duration: 200 });
+    const card = e.target.closest?.(".flip, .flip-card, [data-flip]");
+    if (card) flipCard(card);
+  }, { passive: true });
+
+  /* 4. Boxes expanding & collapsing (<details> without an existing smooth handler) */
+  document.addEventListener("click", (e) => {
+    const sum = e.target.closest?.("details > summary");
+    if (!sum || isReduced()) return;
+    const det = sum.parentElement;
+    if (!det || det.hasAttribute("data-smooth-details") || det.__lrdlSmooth) return;
+    e.preventDefault();
+    toggleBox(det);
+  });
+
+  /* 5. Pages / tab panels animated transition */
+  document.addEventListener("click", (e) => {
+    if (isReduced()) return;
+    const tab = e.target.closest?.('[role="tab"]');
+    if (!tab) return;
+    const ctrl = tab.getAttribute("aria-controls");
+    if (!ctrl) return;
+    const panel = document.getElementById(ctrl);
+    if (panel) requestAnimationFrame(() => switchPage(panel));
   }, { passive: true });
 }
 
