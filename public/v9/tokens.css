@@ -118,26 +118,30 @@
   --r0: 6px; --r1: 10px; --r2: 14px; --r3: 18px; --r4: 22px;
   --r5: 28px; --r6: 40px; --pill: 999px;
 
-  /* one border + sticker shadow set */
+  /* one uniform border + single sticker shadow + uniform spacing */
   --line: 2px;
   --line-3: 3px;
   --shadow-color: var(--ink);
-  --shadow-xs: 2px 2px 0 var(--shadow-color);
-  --shadow-s: 3px 3px 0 var(--shadow-color);
-  --shadow: 6px 6px 0 var(--shadow-color);
-  --shadow-l: 8px 8px 0 var(--shadow-color);
-  --shadow-xl: 12px 12px 0 var(--shadow-color);
-  --shadow-extent: 8px;
+  --shadow-uniform: 5px 5px 0 var(--shadow-color);
+  --shadow-xs: var(--shadow-uniform);
+  --shadow-s: var(--shadow-uniform);
+  --shadow: var(--shadow-uniform);
+  --shadow-l: var(--shadow-uniform);
+  --shadow-xl: var(--shadow-uniform);
+  --shadow-extent: 5px;
   --shadow-pad: var(--shadow-extent);
-  --motion-pad: 6px;
-  --pad-card: clamp(16px, 2.4vw, 24px);
-  --gap-tight: calc(var(--s2) + var(--shadow-pad));
-  --gap-card: calc(var(--s4) + var(--shadow-pad) + var(--motion-pad));
-  --gap-block: calc(clamp(16px, 2vw, 24px) + var(--shadow-pad) + var(--motion-pad));
-  --gap-section: clamp(40px, 6vw, 72px);
-  --rhythm-block: var(--gap-block);
-  --rhythm-sub: calc(clamp(22px, 3vw, 34px) + var(--shadow-pad) + var(--motion-pad));
-  --dyn-gap: var(--gap-card);
+  --motion-pad: 5px;
+  --u-gap: 20px;
+  --u-pad: 20px;
+  --u-section: 56px;
+  --pad-card: var(--u-pad);
+  --gap-tight: var(--u-gap);
+  --gap-card: var(--u-gap);
+  --gap-block: var(--u-gap);
+  --gap-section: var(--u-section);
+  --rhythm-block: var(--u-gap);
+  --rhythm-sub: var(--u-gap);
+  --dyn-gap: var(--u-gap);
 
   /* the one row - every line in a list is this */
   --row-h: 46px;
@@ -170,7 +174,7 @@
 }
 
 :root {
-  /* 1. palette - the only colours you edit */
+  /* 1. simplified palette - cream paper, ink, vermilion, sun, sky (+ mint for success) */
   --pal-paper: #fbf5e8;
   --pal-paper-raised: #fffdf5;
   --pal-ink: #18140f;
@@ -180,7 +184,7 @@
   --pal-sun: #ffda1f;
   --pal-sky: #38beff;
   --pal-mint: #45e898;
-  --pal-plum: #4d1970;
+  --pal-plum: #18140f;
   --pal-code: #17130d;
   --pal-code-ink: #f7f1e4;
   --pal-on-bright: #18140f;
@@ -198,7 +202,7 @@
   --pal-sun: #ffdf29;
   --pal-sky: #4dc6ff;
   --pal-mint: #52f0a2;
-  --pal-plum: #3a1454;
+  --pal-plum: #2a241d;
   --pal-code: #0e0b07;
   --tint-base: #241f18;
   --tint-mint: #1d5e3d;
@@ -217,7 +221,7 @@
   --pal-sun: #ffda1f;
   --pal-sky: #38beff;
   --pal-mint: #45e898;
-  --pal-plum: #4d1970;
+  --pal-plum: #18140f;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -231,7 +235,7 @@
     --pal-sun: #ffdf29;
     --pal-sky: #4dc6ff;
     --pal-mint: #52f0a2;
-    --pal-plum: #3a1454;
+    --pal-plum: #2a241d;
     --pal-code: #0e0b07;
     --tint-base: #241f18;
     --tint-mint: #1d5e3d;

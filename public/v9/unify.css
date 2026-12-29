@@ -1,0 +1,106 @@
+/* LRDL v9 — System-Wide Unification Layer.
+   Guarantees one single uniform drop shadow (--shadow-uniform: 5px 5px 0 var(--shadow-color)),
+   uniform spacing (--u-gap: 20px, --u-pad: 20px, --u-section: 56px),
+   and simplified palette restraint across every component. */
+
+/* Uniform section rhythm */
+.section { padding: var(--u-section) 0 0; }
+.section:last-child { padding-bottom: var(--u-section); }
+.section-head { margin-bottom: var(--u-gap); padding: var(--u-gap) 0; gap: 10px; }
+
+/* Uniform gap across every layout & component grid */
+:is(
+  .grid, .grid-2, .grid-3, .grid-4,
+  .stack, .stack-tight, .cluster, .cluster-tight,
+  .split, .sidebar-lay, .switcher, .lrdl-bento,
+  .lrdl-statgrid[data-variant="cards"], .lrdl-statgrid[data-variant="strip"],
+  .lrdl-people[data-variant="grid"], .lrdl-people[data-variant="cards"],
+  .lrdl-people[data-variant="row"], .lrdl-icon-set, .lrdl-img-grid,
+  .lrdl-swatches, .lrdl-quotewall, .lrdl-statburst, .lrdl-fstrip,
+  .lrdl-stickers, .lrdl-kanban, .lrdl-cmp-plans, .lrdl-shortcuts[data-variant="card"],
+  .lrdl-reactions, .lrdl-filterbar .fb-list
+) {
+  gap: var(--u-gap);
+}
+
+/* Keep overlapping stacks deliberately tight */
+.lrdl-people[data-variant="stack"], .lrdl-avatar-group { gap: 0; }
+
+/* Uniform padding for standard card surfaces (preserve edge-to-edge bleed & media cards) */
+.lrdl-box:not(.lrdl-product):not(.lrdl-article):not(.lrdl-map):not(.lrdl-alert):not(.lrdl-announce):not(.lrdl-cta):not(.lrdl-cdown):not(.lrdl-profile[data-variant="mini"]):not(.lrdl-testimonial[data-variant="quote"]):not(.lrdl-feature[data-variant="minimal"]):not(.lrdl-empty[data-variant="plain"]) {
+  padding: var(--u-pad);
+}
+
+/* ONE SINGLE UNIFORM DROP SHADOW across every bordered UI element */
+:is(
+  .lrdl-box,
+  .btn,
+  .badge,
+  .input,
+  .select,
+  .textarea,
+  .lrdl-kh,
+  .kh-kicker,
+  .sw-tile,
+  .st-pill,
+  .cd-tile,
+  .fb-chip,
+  .rx-btn,
+  .cm-act,
+  .ppl-chip,
+  .ppl-img,
+  .pf-photo,
+  .lrdl-icon[data-variant]:not([data-variant="plain"]),
+  .icon-tile,
+  .ig-tile,
+  .lrdl-search,
+  .otp-cell,
+  .lrdl-cmdk-btn,
+  .mp-play,
+  .mp-big-play,
+  .qr-svg,
+  .lb-rank,
+  .um-stage,
+  .um-cmp,
+  .lrdl-pagination .pg-btn,
+  .lrdl-steps[data-variant="pills"] .step-item,
+  .lrdl-cb[data-variant="card"],
+  .lrdl-rg[data-variant="cards"] .lrdl-radio,
+  .lrdl-rg[data-variant="segmented"] .rg-items,
+  .lrdl-popover .pop-card,
+  .lrdl-menu .menu-pop,
+  .lrdl-avatar:not(.lrdl-avatar-group .lrdl-avatar),
+  .toolbar,
+  .box-ico,
+  .feat-ico,
+  .lrdl-slider-wrap .sl-bubble
+) {
+  box-shadow: var(--shadow-uniform);
+}
+
+/* Exempt borderless / flat-inline / bleed-edge variants from conflicting shadows */
+:is(
+  .lrdl-box[data-variant="inline"],
+  .lrdl-box[data-variant="minimal"],
+  .lrdl-box[data-variant="plain"],
+  .lrdl-box[data-variant="quote"],
+  .lrdl-search[data-variant="minimal"],
+  [data-otp-field][data-variant="underline"] .otp-cell,
+  .lrdl-copyfield[data-variant="inline"] .input,
+  .lrdl-navbar[data-variant="minimal"],
+  .lrdl-people[data-variant="stack"] .pf-photo,
+  .pf-photo.is-xs
+) {
+  box-shadow: none;
+}
+
+:is(
+  .marquee[data-variant="bleed"],
+  .lrdl-tape,
+  .lrdl-alert[data-variant="bleed"],
+  .lrdl-announce[data-variant="bleed"],
+  .lrdl-cta[data-variant="bleed"],
+  .lrdl-cdown[data-variant="bleed"]
+) {
+  box-shadow: 0 5px 0 var(--shadow-color);
+}
