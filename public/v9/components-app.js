@@ -183,10 +183,8 @@ define("key-value", {
 define("metric-row", {
   ownAttrs: ["tone"],
   render: (o) => {
-    const pts = list(o.points || "20|38|32|56|48|74|68|92").map((x) => num(x, 0, 0, 100));
-    const max = Math.max(1, ...pts);
-    const poly = pts.map((v, i) => `${((i / Math.max(1, pts.length - 1)) * 120).toFixed(1)},${(38 - (v / max) * 32).toFixed(1)}`).join(" ");
-    return `<div ${box(o, { box: "sm", lift: true, cls: "lrdl-metric" })}${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div class="mt-copy"><span class="stat-l">${esc(o.label || "Active Users")}</span><b>${esc(o.value || "14.2k")}</b><small>${esc(o.delta || "+18.4% this week")}</small></div><svg class="mt-spark" viewBox="0 0 120 42" aria-hidden="true"><polyline points="${poly}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+    const spark = DS.res.sparkline(o.points || "20|38|32|56|48|74|68|92", 120, 42);
+    return `<div ${box(o, { box: "sm", lift: true, cls: "lrdl-metric" })}${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div class="mt-copy"><span class="stat-l">${esc(o.label || "Active Users")}</span><b>${esc(o.value || "14.2k")}</b><small>${esc(o.delta || "+18.4% this week")}</small></div>${spark}</div>`;
   },
 });
 
@@ -194,7 +192,7 @@ define("metric-row", {
 define("cmdk", {
   render: (o) => {
     const raw = o.items || "Go to Boxes|#boxes;Go to Sliders|#sliders;Go to Forms|#forms;Go to App Kit|#app;Toggle Theme|#theme;Show Toast|#toast";
-    return `<div class="lrdl-cmdk-wrap"><button type="button" class="lrdl-cmdk-btn" data-cmdk-open data-cmdk-items="${esc(raw)}">${iconSvg("search", 16)}<span>${esc(o.label || "Quick command…")}</span><kbd class="kbd">⌘K</kbd></button></div>`;
+    return `<div class="lrdl-cmdk-wrap"><button type="button" class="lrdl-cmdk-btn" data-cmdk-open data-cmdk-items="${esc(raw)}">${iconSvg("search", 16)}<span>${esc(o.label || "Quick command…")}</span>${DS.ui.kbd("⌘K")}</button></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-cmdk-open]").forEach((btn) => {

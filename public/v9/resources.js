@@ -45,6 +45,14 @@ const OTP_WORDS = {
 const toneVar = (name, fallback = "var(--c1)") => TONE_VAR[String(name || "").toLowerCase()] || fallback;
 const toneOf = (i, pool = LEGACY_TONES) => pool[Math.abs(Number(i) || 0) % pool.length];
 
+const TONE_GLYPHS = {
+  rust: "!", bad: "!", danger: "!", error: "!",
+  mint: "✓", good: "✓", ok: "✓", success: "✓",
+  sun: "★", warn: "★", warning: "★",
+  sky: "i", c1: "i", info: "i",
+};
+const toneGlyph = (tone) => TONE_GLYPHS[String(tone || "").toLowerCase()] || "i";
+
 /* ── Deterministic Hash Helper ──────────────────────────────────────── */
 const hash = (str = "") => {
   let h = 0;
@@ -179,6 +187,80 @@ const starburstPoints = (spikes = 14, rOut = 48, rIn = 35) => {
     pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
   }
   return pts.join(" ");
+};
+
+/* Offline vector sparkline SVG generator */
+const sparkline = (ptsRaw = "20|38|32|56|48|74|68|92", width = 120, height = 42, opts = {}) => {
+  const pts = (Array.isArray(ptsRaw) ? ptsRaw : String(ptsRaw).split(/[|;,]/)).map((x) => Math.max(0, parseFloat(x) || 0));
+  const max = Math.max(1, ...pts);
+  const pad = opts.pad ?? 4;
+  const h = opts.h ?? (height - pad * 2 - (height === 42 ? 2 : 0));
+  const poly = pts.map((v, i) => `${((i / Math.max(1, pts.length - 1)) * width).toFixed(1)},${(height - pad - (v / max) * h).toFixed(1)}`).join(" ");
+  return `<svg class="mt-spark${opts.cls ? " " + opts.cls : ""}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><polyline points="${poly}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+};
+
+/* Offline map preview SVG generator */
+const map = (label = "Map preview", opts = {}) =>
+  `<svg viewBox="0 0 320 140" class="mc-svg${opts.cls ? " " + opts.cls : ""}" role="img" aria-label="${esc(label)}"><rect width="320" height="140" fill="var(--tint-mint)"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--white)" stroke-width="10"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--ink)" stroke-width="1" opacity="0.2"/><circle cx="160" cy="70" r="20" fill="var(--rust)" opacity="0.28" class="mc-pulse"/><circle cx="160" cy="70" r="9" fill="var(--rust)" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
+
+/* Starburst geometric component generator */
+const starburst = (label = "POW!", opts = {}) => {
+  const tone = opts.tone || "rust";
+  const sub = opts.sub || "";
+  const pts = starburstPoints(14, 48, 35);
+  const pin = opts.pin || opts.at || "";
+  const pinAttr = pin ? ` data-pin="${esc(DS.res?.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
+  const sizeAttr = ["xs", "sm", "md", "lg"].includes(opts.size) ? ` data-size="${esc(opts.size)}"` : "";
+  const ovAttr = opts.overlap ? ' data-overlap="true"' : "";
+  const styleAttr = opts.tilt ? ` style="--tilt:${esc(opts.tilt)}"` : "";
+  const aria = sub ? `${label} ${sub}` : label;
+  return `<button type="button" class="lrdl-starburst${opts.cls ? " " + opts.cls : ""}" data-sb data-tone="${esc(tone)}"${pinAttr}${sizeAttr}${ovAttr}${styleAttr} aria-label="${esc(opts.aria || aria)}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="sb-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
+};
+
+/* Offline vector chart SVG generator */
+const chartSvg = (variant = "bar", itemsRaw = "Mon:42;Tue:68;Wed:54;Thu:86;Fri:74;Sat:92", opts = {}) => {
+  const items = (Array.isArray(itemsRaw) ? itemsRaw : String(itemsRaw).split(";"))
+    .map((s) => (typeof s === "string" ? s.trim() : s)).filter(Boolean)
+    .map((it, i) => {
+      if (typeof it === "object" && it !== null) return { label: it.label || `#${i + 1}`, val: Number(it.val || 0), color: it.color || toneVar(toneOf(i)) };
+      const [l, v] = String(it).split(":");
+      return { label: (l || `#${i + 1}`).trim(), val: Math.max(0, parseFloat(v) || 0), color: toneVar(toneOf(i)) };
+    });
+  const max = Math.max(1, ...items.map((d) => d.val));
+  const total = Math.max(1, items.reduce((a, b) => a + b.val, 0));
+  if (variant === "bar") {
+    const bw = 280 / items.length;
+    const bars = items.map((d, i) => {
+      const h = (d.val / max) * 112;
+      const x = 20 + i * bw + bw * 0.16;
+      const w = bw * 0.68;
+      return `<rect class="ch-bar" x="${x.toFixed(1)}" y="${(132 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${d.color}" stroke="var(--ink)" stroke-width="2.2"><title>${esc(d.label)}: ${d.val}</title></rect><text x="${(x + w / 2).toFixed(1)}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(d.label)}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 320 160" class="lrdl-chart-svg" role="img" aria-label="${esc(opts.title || "Bar chart")}">${bars}</svg>`;
+  }
+  if (variant === "line" || variant === "area") {
+    const pts = items.map((d, i) => {
+      const x = 20 + (i / Math.max(1, items.length - 1)) * 280;
+      const y = 128 - (d.val / max) * 104;
+      return [x, y, d];
+    });
+    const poly = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const fillPath = variant === "area"
+      ? `<polygon points="20,132 ${poly} 300,132" fill="${toneVar(opts.tone || "sky")}" opacity="0.45"/>`
+      : "";
+    const dots = pts.map(([x, y, d]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${toneVar(opts.tone || "sun")}" stroke="var(--ink)" stroke-width="2"><title>${esc(d.label)}: ${d.val}</title></circle><text x="${x.toFixed(1)}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(d.label)}</text>`).join("");
+    return `<svg viewBox="0 0 320 160" class="lrdl-chart-svg" role="img" aria-label="${esc(opts.title || "Line chart")}">${fillPath}<polyline points="${poly}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
+  }
+  let acc = 0;
+  const r = 50, circ = 2 * Math.PI * r;
+  const segs = items.map((d) => {
+    const len = (d.val / total) * circ;
+    const dash = `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${d.color}" stroke-width="24" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"><title>${esc(d.label)}: ${d.val}</title></circle>`;
+    acc += len;
+    return dash;
+  }).join("");
+  const legend = items.map((d) => `<span><i style="background:${d.color}"></i>${esc(d.label)} <b>${Math.round((d.val / total) * 100)}%</b></span>`).join("");
+  return `<div class="ch-donut-wrap"><svg viewBox="0 0 160 160" class="lrdl-chart-donut" role="img" aria-label="${esc(opts.title || "Donut chart")}">${segs}<circle cx="80" cy="80" r="38" fill="var(--white)" stroke="var(--ink)" stroke-width="2"/><text x="80" y="85" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor">${total}</text></svg><div class="ch-legend">${legend}</div></div>`;
 };
 
 /* Canonical MM:SS time string formatter */
@@ -387,7 +469,7 @@ const arrowBtn = (dir = "prev", opts = {}) => {
 const stars = (val = 5, max = 5, opts = {}) => {
   const v = Math.max(1, Math.min(max, Number(val) || 5));
   const glyphs = "★".repeat(v) + "☆".repeat(Math.max(0, max - v));
-  const aria = opts.hidden ? ' aria-hidden="true"' : ` aria-label="${v} out of ${max} stars"`;
+  const aria = opts.hidden ? ' aria-hidden="true"' : ` aria-label="${esc(opts.label || opts.aria || `${v} out of ${max} stars`)}"`;
   return `<span class="tm-stars${opts.cls ? " " + opts.cls : ""}"${aria}>${glyphs}</span>`;
 };
 
@@ -396,6 +478,36 @@ const field = (label, forId, controlHtml, opts = {}) => {
   const extra = opts.extra ? " " + opts.extra : "";
   const labelHtml = label ? `<label${forId ? ` for="${esc(forId)}"` : ""}>${esc(label)}</label>` : "";
   return `<div class="field${opts.cls ? " " + opts.cls : ""}"${extra}>${labelHtml}${controlHtml}</div>`;
+};
+
+/* Universal keyboard shortcut badge */
+const kbd = (text, opts = {}) =>
+  `<kbd class="kbd${opts.cls ? " " + opts.cls : ""}"${opts.id ? ` id="${esc(opts.id)}"` : ""}>${esc(text)}</kbd>`;
+
+/* Universal numeric stepper component */
+const stepper = (val = 3, opts = {}) => {
+  const min = Number(opts.min ?? 0);
+  const max = Number(opts.max ?? 20);
+  const step = Number(opts.step ?? 1);
+  const tone = opts.tone ? ` data-tone="${esc(opts.tone)}"` : "";
+  return `<div class="stepper${opts.cls ? " " + opts.cls : ""}" data-wrap-stepper data-min="${min}" data-max="${max}" data-step="${step}" role="group" aria-label="${esc(opts.label || "Counter")}"${tone}><button type="button" data-step="-1" aria-label="Decrease">−</button><output data-value aria-live="polite">${val}</output><button type="button" data-step="1" aria-label="Increase">+</button></div>`;
+};
+
+/* Universal switch toggle input */
+const switchToggle = (label = "Toggle", opts = {}) => {
+  const tone = opts.tone ? ` data-tone="${esc(opts.tone)}"` : "";
+  const checked = opts.checked ? " checked" : "";
+  const idAttr = opts.id ? ` id="${esc(opts.id)}"` : "";
+  return `<label class="switch${opts.cls ? " " + opts.cls : ""}"${tone}><input type="checkbox"${idAttr}${checked}><span class="track" aria-hidden="true"></span><span>${esc(label)}</span></label>`;
+};
+
+/* Semantic responsive table wrapper */
+const table = (head = [], rows = [], opts = {}) => {
+  const hList = Array.isArray(head) ? head : String(head || "").split(/[|;,]/).map((s) => s.trim()).filter(Boolean);
+  const rList = Array.isArray(rows) ? rows : String(rows || "").split(";").map((r) => r.trim()).filter(Boolean).map((r) => r.split("|").map((c) => c.trim()));
+  const thead = `<thead><tr>${hList.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>`;
+  const tbody = `<tbody>${rList.map((r) => `<tr>${r.map((c, i) => `<td data-label="${esc(hList[i] || "")}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  return `<div ${box(opts, { box: "sm", cls: `table-wrap${opts.cls ? " " + opts.cls : ""}` })}><table class="v9-table">${thead}${tbody}</table></div>`;
 };
 
 /* Shared modal / drawer controller with focus-trap, escape guard, and floating bar delegation */
@@ -474,6 +586,7 @@ DS.res = {
   PERSON_PRESETS,
   toneVar,
   toneOf,
+  toneGlyph,
   hash,
   icon,
   portrait,
@@ -482,6 +595,10 @@ DS.res = {
   artWide,
   qrSvg,
   starburstPoints,
+  sparkline,
+  map,
+  starburst,
+  chartSvg,
   formatTime,
   splitTime,
   statusTone,
@@ -515,6 +632,10 @@ DS.ui = {
   closeBtn,
   arrowBtn,
   field,
+  kbd,
+  stepper,
+  switchToggle,
+  table,
   bindCopy,
   bindDismiss,
   bindSurface,

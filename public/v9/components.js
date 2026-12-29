@@ -45,7 +45,7 @@ define("text", {
     const tone = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
     if (t === "h2" || t === "h3" || t === "h4") return `<${t} class="${t}"${id}>${inner}</${t}>`;
     if (t === "prose") return `<div class="prose"${id}>${inner}</div>`;
-    if (t === "kbd") return `<kbd class="kbd"${id}>${inner}</kbd>`;
+    if (t === "kbd") return DS.ui.kbd(body || o.text || "", { id: o.id });
     if (t === "highlight") return `<mark class="hl-text"${id}${tone}>${inner}</mark>`;
     if (t === "gradient") return `<p class="grad-text"${id}>${inner}</p>`;
     if (t === "poster") return `<div class="poster-text"${id}${tone} data-poster="${esc(o.style || "stack")}" data-fx="sparkle" data-text-fit="28,116,0.11" tabindex="0" role="button" aria-label="${txt}"><span>${txt}</span></div>`;
@@ -90,7 +90,7 @@ define("box", {
     const k = String(o.kind || "box").toLowerCase();
     const head = `${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}`;
     if (k === "fold") return `<details ${box(o, { box: "sm", cls: "fold" })} data-smooth-details${has(o, "open") ? " open" : ""}><summary><span>${esc(o.title || "Details")}</span><span class="fold-plus" aria-hidden="true">+</span></summary><div class="fold-body">${body || esc(o.text || "")}</div></details>`;
-    if (k === "notice" || k === "callout") return `<div ${box(o, { box: "sm", cls: k })} role="${o.tone === "rust" ? "alert" : "note"}"><span class="box-ico" aria-hidden="true">${o.tone === "rust" ? "!" : o.tone === "mint" ? "✓" : o.tone === "sun" ? "★" : "i"}</span><div>${o.title ? `<b>${esc(o.title)}</b>` : ""}${body || `<p>${esc(o.text || "")}</p>`}</div></div>`;
+    if (k === "notice" || k === "callout") return `<div ${box(o, { box: "sm", cls: k })} role="${o.tone === "rust" ? "alert" : "note"}"><span class="box-ico" aria-hidden="true">${DS.res.toneGlyph(o.tone)}</span><div>${o.title ? `<b>${esc(o.title)}</b>` : ""}${body || `<p>${esc(o.text || "")}</p>`}</div></div>`;
     if (k === "quote") return `<blockquote ${box(o, { box: "sm", tone: o.tone || "sun", cls: "v9-quote" })}><p>${body || esc(o.text || "")}</p>${o.by ? `<small>— ${esc(o.by)}</small>` : ""}</blockquote>`;
     if (k === "stat") return `<div ${box(o, { box: "sm", lift: true, cls: "stat" })}><span class="stat-l">${esc(o.label || "Metric")}</span><span class="stat-v" data-count-to="${esc(num(o.value, 0))}" data-count-suffix="${esc(o.suffix || "")}">${esc(o.value || "0")}</span>${o.delta || o.note ? `<span class="stat-d">${esc(o.delta || "")}${o.delta && o.note ? " · " : ""}${esc(o.note || "")}</span>` : ""}</div>`;
     if (k === "sticker") {
@@ -198,12 +198,12 @@ define("field", {
     const k = String(o.kind || "input").toLowerCase();
     const tone = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
     const id = uid("f");
-    if (k === "switch") return `<label class="switch"${tone}><input type="checkbox"${has(o, "checked") ? " checked" : ""}><span class="track" aria-hidden="true"></span><span>${esc(o.label || "Toggle")}</span></label>`;
+    if (k === "switch") return DS.ui.switchToggle(o.label || "Toggle", { tone: o.tone, checked: has(o, "checked") });
     if (k === "segmented") {
       const items = list(o.items || "One|Two|Three");
       return `<div class="segmented lrdl-indicator-host" data-control-group="single" role="radiogroup" aria-label="${esc(o.label || "Options")}"${tone}><span class="lrdl-indicator" aria-hidden="true"></span>${items.map((it, i) => `<button type="button" data-item role="radio" aria-checked="${i === 0}" aria-pressed="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(it)}</button>`).join("")}</div>`;
     }
-    if (k === "stepper") return `<div class="stepper" data-wrap-stepper data-min="${num(o.min, 0)}" data-max="${num(o.max, 20)}" data-step="${num(o.step, 1, 0.1)}" role="group" aria-label="${esc(o.label || "Counter")}"${tone}><button type="button" data-step="-1" aria-label="Decrease">−</button><output data-value aria-live="polite">${num(o.value, 3)}</output><button type="button" data-step="1" aria-label="Increase">+</button></div>`;
+    if (k === "stepper") return DS.ui.stepper(num(o.value, 3), { min: num(o.min, 0), max: num(o.max, 20), step: num(o.step, 1, 0.1), tone: o.tone, label: o.label || "Counter" });
     if (k === "rating") {
       const max = num(o.max, 5, 3, 10), val = num(o.value, 4, 0, max);
       return `<div ${box(o, { box: "sm", cls: "rating-field" })} data-wrap-rating><div class="meter-head"><span>${esc(o.label || "Rating")}</span><output data-r-out>${val}/${max}</output></div><div class="star-row">${Array.from({ length: max }, (_, i) => `<button type="button" class="star-btn${i < val ? " is-on" : ""}" data-star="${i + 1}" aria-pressed="${i < val}">★</button>`).join("")}</div></div>`;
@@ -283,7 +283,7 @@ define("list", {
   render: (o) => {
     const t = String(o.type || "ul").toLowerCase();
     if (t === "kv") return `<dl class="kv-list">${pairs(o.items).map(([k, v]) => `<div class="kv-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
-    if (t === "keys") return `<div class="stack stack-tight">${pairs(o.items).map(([k, l]) => `<div class="cluster cluster-between"><span>${esc(l)}</span><span class="cluster cluster-tight">${k.split("+").map((x) => `<kbd class="kbd">${esc(x.trim())}</kbd>`).join("")}</span></div>`).join("")}</div>`;
+    if (t === "keys") return `<div class="stack stack-tight">${pairs(o.items).map(([k, l]) => `<div class="cluster cluster-between"><span>${esc(l)}</span><span class="cluster cluster-tight">${k.split("+").map((x) => DS.ui.kbd(x.trim())).join("")}</span></div>`).join("")}</div>`;
     return `<${t === "ol" ? "ol" : "ul"}>${list(o.items).map((x) => `<li>${esc(x)}</li>`).join("")}</${t === "ol" ? "ol" : "ul"}>`;
   },
   aliases: { kv: { type: "kv" }, dl: { type: "kv" }, keys: { type: "keys" } },
@@ -291,10 +291,7 @@ define("list", {
 
 define("table", {
   ownAttrs: ["tone"],
-  render: (o) => {
-    const head = list(o.head || "Name|Role|Status");
-    return `<div ${box(o, { box: "sm", cls: "table-wrap" })}><table class="v9-table"><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${pairs(o.rows || "Engine|Backend|Live;Wrappers|Thin UI|Live").map((r) => `<tr>${r.map((c, i) => `<td data-label="${esc(head[i] || "")}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  },
+  render: (o) => DS.ui.table(o.head || "Name|Role|Status", o.rows || "Engine|Backend|Live;Wrappers|Thin UI|Live", o),
 });
 
 define("code", {

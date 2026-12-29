@@ -28,9 +28,7 @@ define("kinetic-hero", {
       if (el.__kh) return; el.__kh = true;
       const word = el.querySelector("[data-kh-word]");
       const pop = () => {
-        DS.anim?.play(word, "rubber", { duration: 480 });
-        DS.fx?.confetti?.(el);
-        DS.haptic?.("success", el);
+        DS.anim?.celebrate?.(word, { anim: "rubber", fx: "confetti", haptic: "success", duration: 480, host: el });
       };
       DS.component?.onVisible?.(el, () => DS.anim?.play(word, "pop", { duration: 440 }), { once: true });
       el.addEventListener("pointerenter", () => DS.anim?.play(word, "wiggle", { duration: 380 }));
@@ -44,24 +42,13 @@ define("kinetic-hero", {
 define("starburst", {
   ownAttrs: ["tone", "size", "pin", "tilt", "overlap"],
   render: (o) => {
-    const tone = TONES.includes(o.tone) ? o.tone : "rust";
-    const label = o.text || "POW!";
-    const sub = o.sub || "";
-    const pts = DS.res.starburstPoints(14, 48, 35);
-    const pin = o.pin || o.at || "";
-    const pinAttr = pin ? ` data-pin="${esc(DS.res.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
-    const sizeAttr = ["xs", "sm", "md", "lg"].includes(o.size) ? ` data-size="${esc(o.size)}"` : "";
-    const ovAttr = has(o, "overlap") ? ' data-overlap="true"' : "";
-    const styleAttr = o.tilt ? ` style="--tilt:${esc(o.tilt)}"` : "";
-    return `<button type="button" class="lrdl-starburst" data-sb data-tone="${esc(tone)}"${pinAttr}${sizeAttr}${ovAttr}${styleAttr} aria-label="${esc(sub ? `${label} ${sub}` : label)}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="sb-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
+    return DS.res.starburst(o.text || "POW!", { ...o, tone, sub: o.sub, overlap: has(o, "overlap") });
   },
   wire: (root) => {
     root.querySelectorAll("[data-sb]").forEach((btn) => {
       if (btn.__sb) return; btn.__sb = true;
       btn.addEventListener("click", () => {
-        DS.anim?.play(btn, "rubber", { duration: 420 });
-        DS.fx?.sparkle?.(btn);
-        DS.haptic?.("snap", btn);
+        DS.anim?.celebrate?.(btn, { anim: "rubber", fx: "sparkle", haptic: "snap", duration: 420 });
       });
     });
   },
@@ -168,9 +155,7 @@ define("sticker-pack", {
       pack.addEventListener("click", (e) => {
         const b = e.target.closest("[data-st-btn]");
         if (!b) return;
-        DS.anim?.play(b, "rubber", { duration: 460 });
-        DS.fx?.confetti?.(b);
-        DS.haptic?.("snap", b);
+        DS.anim?.celebrate?.(b, { anim: "rubber", fx: "confetti", haptic: "snap", duration: 460 });
       });
     });
   },
@@ -302,9 +287,7 @@ define("pulse-deck", {
         card.dataset.pdVal = String(next);
         const num = card.querySelector(".pd-num");
         if (num) DS.anim?.reel?.(num, String(next));
-        DS.anim?.play(card, "rubber", { duration: 420 });
-        DS.fx?.confetti?.(card, 14);
-        DS.haptic?.("pop", card);
+        DS.anim?.celebrate?.(card, { anim: "rubber", fx: "confetti", haptic: "pop", duration: 420, count: 14 });
       });
     });
   },

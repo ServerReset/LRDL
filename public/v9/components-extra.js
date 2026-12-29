@@ -10,53 +10,12 @@ import { DS } from "./runtime.js";
 
 const { define } = DS.component;
 const { box } = DS.ui;
-const { LEGACY_TONES: TONES, TONE_VAR } = DS.res;
-
 /* ---- 1. chart (variant: bar | line | area | donut) ---- */
 define("chart", {
   ownAttrs: ["tone"],
   render: (o) => {
     const v = ["bar", "line", "area", "donut"].includes(o.variant) ? o.variant : "bar";
-    const items = String(o.items || "Mon:42;Tue:68;Wed:54;Thu:86;Fri:74;Sat:92")
-      .split(";").map((s) => s.trim()).filter(Boolean).map((s, i) => {
-        const [label, val] = s.split(":");
-        return { label: (label || `#${i + 1}`).trim(), val: num(val, 0, 0), color: TONE_VAR[TONES[i % TONES.length]] };
-      });
-    const max = Math.max(1, ...items.map((d) => d.val));
-    const total = Math.max(1, items.reduce((a, b) => a + b.val, 0));
-    let svg = "";
-    if (v === "bar") {
-      const bw = 280 / items.length;
-      const bars = items.map((d, i) => {
-        const h = (d.val / max) * 112;
-        const x = 20 + i * bw + bw * 0.16;
-        const w = bw * 0.68;
-        return `<rect class="ch-bar" x="${x.toFixed(1)}" y="${(132 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${d.color}" stroke="var(--ink)" stroke-width="2.2"><title>${esc(d.label)}: ${d.val}</title></rect><text x="${(x + w / 2).toFixed(1)}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(d.label)}</text>`;
-      }).join("");
-      svg = `<svg viewBox="0 0 320 160" class="lrdl-chart-svg" role="img" aria-label="${esc(o.title || "Bar chart")}">${bars}</svg>`;
-    } else if (v === "line" || v === "area") {
-      const pts = items.map((d, i) => {
-        const x = 20 + (i / Math.max(1, items.length - 1)) * 280;
-        const y = 128 - (d.val / max) * 104;
-        return [x, y, d];
-      });
-      const poly = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-      const fillPath = v === "area"
-        ? `<polygon points="20,132 ${poly} 300,132" fill="${TONE_VAR[o.tone || "sky"]}" opacity="0.45"/>`
-        : "";
-      const dots = pts.map(([x, y, d]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${TONE_VAR[o.tone || "sun"]}" stroke="var(--ink)" stroke-width="2"><title>${esc(d.label)}: ${d.val}</title></circle><text x="${x.toFixed(1)}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(d.label)}</text>`).join("");
-      svg = `<svg viewBox="0 0 320 160" class="lrdl-chart-svg" role="img" aria-label="${esc(o.title || "Line chart")}">${fillPath}<polyline points="${poly}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
-    } else {
-      let acc = 0;
-      const r = 50, circ = 2 * Math.PI * r;
-      const segs = items.map((d) => {
-        const len = (d.val / total) * circ;
-        const dash = `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${d.color}" stroke-width="24" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"><title>${esc(d.label)}: ${d.val}</title></circle>`;
-        acc += len;
-        return dash;
-      }).join("");
-      svg = `<div class="ch-donut-wrap"><svg viewBox="0 0 160 160" class="lrdl-chart-donut" role="img" aria-label="${esc(o.title || "Donut chart")}">${segs}<circle cx="80" cy="80" r="38" fill="var(--white)" stroke="var(--ink)" stroke-width="2"/><text x="80" y="85" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor">${total}</text></svg><div class="ch-legend">${items.map((d) => `<span><i style="background:${d.color}"></i>${esc(d.label)} <b>${Math.round((d.val / total) * 100)}%</b></span>`).join("")}</div></div>`;
-    }
+    const svg = DS.res.chartSvg(v, o.items, { tone: o.tone, title: o.title });
     return `<figure ${box(o, { box: "sm", cls: "lrdl-chart" })} data-variant="${v}" data-anim="slide-up" data-anim-on="view">${o.title ? `<figcaption class="stat-l">${esc(o.title)}</figcaption>` : ""}${svg}</figure>`;
   },
 });
@@ -198,7 +157,7 @@ define("shortcuts", {
   render: (o) => {
     const v = ["inline", "card", "list"].includes(o.variant) ? o.variant : "list";
     const items = pairs(o.items || "Command palette|⌘K;Toggle theme|⇧T;Focus search|/;Close overlay|Esc");
-    return `<div ${box(o, { box: v === "inline" ? "flat" : "sm", cls: "lrdl-shortcuts" })} data-variant="${v}">${items.map(([label, keys]) => `<div class="sc-row"><span>${esc(label)}</span><kbd class="kbd">${esc(keys)}</kbd></div>`).join("")}</div>`;
+    return `<div ${box(o, { box: v === "inline" ? "flat" : "sm", cls: "lrdl-shortcuts" })} data-variant="${v}">${items.map(([label, keys]) => `<div class="sc-row"><span>${esc(label)}</span>${DS.ui.kbd(keys)}</div>`).join("")}</div>`;
   },
 });
 
@@ -207,7 +166,7 @@ define("map-card", {
   render: (o) => {
     const v = ["card", "compact"].includes(o.variant) ? o.variant : "card";
     const addr = o.address || "742 Evergreen Terrace, San Francisco, CA";
-    const mapSvg = `<svg viewBox="0 0 320 140" class="mc-svg" role="img" aria-label="Map preview"><rect width="320" height="140" fill="var(--tint-mint)"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--white)" stroke-width="10"/><path d="M0 40 L320 55 M0 95 L320 82 M85 0 L72 140 M180 0 L195 140 M260 0 L250 140" stroke="var(--ink)" stroke-width="1" opacity="0.2"/><circle cx="160" cy="70" r="20" fill="var(--rust)" opacity="0.28" class="mc-pulse"/><circle cx="160" cy="70" r="9" fill="var(--rust)" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
+    const mapSvg = DS.res.map("Map preview");
     return `<div ${box(o, { box: "sm", cls: "lrdl-map" })} data-variant="${v}">${mapSvg}<div class="mc-foot"><div><b>${esc(o.title || "Studio HQ")}</b><small>${esc(addr)}</small></div>${DS.ui.btn("Copy", { kind: "ghost", size: "sm", extra: `data-copy-addr="${esc(addr)}"` })}</div></div>`;
   },
   wire: (root) => {

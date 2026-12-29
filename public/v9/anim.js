@@ -594,8 +594,22 @@ const trackIndicator = (indicator, target, opts = {}) => {
   if (instant) { void indicator.offsetWidth; indicator.style.transition = ""; }
 };
 
+/* Universal tactile celebration helper (preset + sound/haptic + confetti/sparkle) */
+const celebrate = (el, opts = {}) => {
+  if (!el) return;
+  const preset = opts.anim || opts.preset || "rubber";
+  const duration = Number(opts.duration ?? 420);
+  play(el, preset, { duration });
+  const target = opts.target || opts.host || el;
+  if (opts.fx !== false) {
+    if (opts.fx === "sparkle") DS.fx?.sparkle?.(target);
+    else DS.fx?.confetti?.(target, opts.count ?? 14);
+  }
+  DS.haptic?.(opts.haptic || "snap", target);
+};
+
 /* Expose comprehensive universal API on DS.anim */
-Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize, surface, dismiss, spinRoll, trackIndicator });
+Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize, surface, dismiss, spinRoll, trackIndicator, celebrate });
 
 /* Declarative auto-wiring on DS.wire */
 DS.wirer?.((root) => {
