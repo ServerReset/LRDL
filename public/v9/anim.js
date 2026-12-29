@@ -671,7 +671,7 @@ DS.wirer?.((root) => {
       }
     }, { threshold: 0.05, rootMargin: "0px 0px -12px 0px" });
     root.querySelectorAll(UNIV_SEL).forEach((el) => {
-      if (el.__lrdlUnivIn) return;
+      if (el.__lrdlUnivIn || el.hasAttribute("data-pin") || el.closest?.("[data-pin]")) return;
       el.__lrdlUnivIn = true;
       io.observe(el);
     });

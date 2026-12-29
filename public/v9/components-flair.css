@@ -167,7 +167,9 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
   justify-content: center;
   width: max-content;
   max-width: calc(100% + 48px);
-  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease, box-shadow 0.22s ease;
+  translate: var(--pin-nudge-x, 0px) var(--pin-nudge-y, 0px);
+  scale: 1;
+  transition: translate 0.32s cubic-bezier(0.34, 1.4, 0.64, 1), scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease, box-shadow 0.22s ease;
 }
 
 [data-pin].is-dodged {
@@ -346,45 +348,18 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
   50% { transform: translate(-50%, -54%) rotate(calc(var(--tilt, -3deg) + 2deg)); }
 }
 
-/* Hover, focus, and tactile reactions */
+/* Hover, focus, and tactile reactions — orthogonal scale preserves exact tilt & position */
 [data-pin]:hover,
 [data-pin]:focus-within {
   animation-play-state: paused !important;
   z-index: 30 !important;
+  scale: 1.12;
   filter: drop-shadow(4px 6px 0 var(--ink)) !important;
 }
 
-:is([data-pin="top-left"], [data-pin="tl"], [data-pin="left-top"]):hover {
-  transform: translate(-34%, -46%) rotate(var(--tilt, -10deg)) scale(1.14);
-}
-:is([data-pin="top-center"], [data-pin="top-middle"], [data-pin="top"], [data-pin="tc"], [data-pin="tm"]):hover {
-  transform: translate(-50%, -58%) rotate(var(--tilt, 0deg)) scale(1.14);
-}
-:is([data-pin="top-right"], [data-pin="tr"], [data-pin="right-top"]):hover {
-  transform: translate(34%, -46%) rotate(var(--tilt, 10deg)) scale(1.14);
-}
-:is([data-pin="left-center"], [data-pin="left-middle"], [data-pin="left"], [data-pin="lc"], [data-pin="lm"]):hover {
-  transform: translate(-50%, -50%) rotate(var(--tilt, -8deg)) scale(1.14);
-}
-:is([data-pin="right-center"], [data-pin="right-middle"], [data-pin="right"], [data-pin="rc"], [data-pin="rm"]):hover {
-  transform: translate(50%, -50%) rotate(var(--tilt, 8deg)) scale(1.14);
-}
-:is([data-pin="bottom-left"], [data-pin="bl"], [data-pin="left-bottom"]):hover {
-  transform: translate(-34%, 46%) rotate(var(--tilt, 9deg)) scale(1.14);
-}
-:is([data-pin="bottom-center"], [data-pin="bottom-middle"], [data-pin="bottom"], [data-pin="bc"], [data-pin="bm"]):hover {
-  transform: translate(-50%, 58%) rotate(var(--tilt, 0deg)) scale(1.14);
-}
-:is([data-pin="bottom-right"], [data-pin="br"], [data-pin="right-bottom"]):hover {
-  transform: translate(34%, 46%) rotate(var(--tilt, -9deg)) scale(1.14);
-}
-:is([data-pin="center"], [data-pin="c"], [data-pin="mid"], [data-pin="middle"]):hover {
-  transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)) scale(1.15);
-}
-
 [data-pin]:active {
-  transform: scale(0.94) !important;
-  transition: transform 0.08s ease !important;
+  scale: 0.92 !important;
+  transition: scale 0.08s ease !important;
 }
 
 /* Reduced motion accessibility */
@@ -395,19 +370,13 @@ html[data-motion="off"] [data-pin] {
   animation: none !important;
 }
 
-/* Mobile responsive adjustments */
+/* Mobile responsive adjustments (viewport clamping handled dynamically by DS.pin.clampToViewport) */
 @media (max-width: 560px) {
   .lrdl-pin-stage { margin-block: 28px !important; padding: 46px 20px !important; }
   .lrdl-starburst[data-pin][data-size="sm"] { width: 56px; height: 56px; }
   .lrdl-starburst[data-pin][data-size="sm"] .sb-text b { font-size: 11.5px; }
   .lrdl-starburst[data-pin][data-size="sm"] .sb-text small { font-size: 7px; }
   [data-pin] .badge, .badge[data-pin] { padding: 5px 11px; font-size: 10px; }
-  :is([data-pin="top-left"], [data-pin="tl"], [data-pin="left-top"]) { transform: translate(-20%, -35%) rotate(var(--tilt, -8deg)); }
-  :is([data-pin="top-right"], [data-pin="tr"], [data-pin="right-top"]) { transform: translate(20%, -35%) rotate(var(--tilt, 8deg)); }
-  :is([data-pin="bottom-left"], [data-pin="bl"], [data-pin="left-bottom"]) { transform: translate(-20%, 35%) rotate(var(--tilt, 7deg)); }
-  :is([data-pin="bottom-right"], [data-pin="br"], [data-pin="right-bottom"]) { transform: translate(20%, 35%) rotate(var(--tilt, -7deg)); }
-  :is([data-pin="left-center"], [data-pin="left-middle"], [data-pin="left"], [data-pin="lc"], [data-pin="lm"]) { transform: translate(-24%, -50%) rotate(var(--tilt, -6deg)); }
-  :is([data-pin="right-center"], [data-pin="right-middle"], [data-pin="right"], [data-pin="rc"], [data-pin="rm"]) { transform: translate(24%, -50%) rotate(var(--tilt, 6deg)); }
 }
 
 /* Callout Tape */
