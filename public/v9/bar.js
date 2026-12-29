@@ -201,18 +201,26 @@ class LrdlBar extends HTMLElement {
     const pid = `bar-${this.id || "main"}-panel`;
     this._pid = pid;
 
+    const noBrand = this.hasAttribute("no-brand") || this.hasAttribute("hide-brand");
+    const noSections = this.hasAttribute("no-sections") || this.hasAttribute("hide-sections");
+    const noIndex = this.hasAttribute("no-index") || this.hasAttribute("hide-index");
+    this._noBrand = noBrand;
+    this._noSections = noSections;
+    this._noIndex = noIndex;
+    this._noPalettes = this.hasAttribute("no-palettes") || this.hasAttribute("hide-palettes");
+
     this.innerHTML = `
       <div class="bar" data-edge="bottom">
         <div class="bar-tray" data-bar-tray aria-live="polite" hidden></div>
         <nav class="bar-strip" aria-label="${escBar(label)}">
-          <a class="bar-brand" href="${escBar(href)}" aria-label="${escBar(brand)}">
+          ${noBrand ? "" : `<a class="bar-brand" href="${escBar(href)}" aria-label="${escBar(brand)}">
             <span class="bar-mark" aria-hidden="true">${escBar(mark)}</span>
             <span class="bar-brand-text">${escBar(brand)}</span>
-          </a>
-          <div class="bar-links"></div>
+          </a>`}
+          <div class="bar-links"${noSections ? " hidden" : ""}></div>
           <div class="bar-subs" role="group" aria-label="In this section" hidden></div>
           <div class="bar-tools">
-            <button class="bar-btn bar-contents-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${pid}" aria-label="Table of contents" title="Table of contents">${ICONS.list}<span class="bar-more-n" data-bar-more-n></span></button>
+            ${noIndex ? "" : `<button class="bar-btn bar-contents-btn" type="button" data-bar-contents aria-expanded="false" aria-controls="${pid}" aria-label="Table of contents" title="Table of contents">${ICONS.list}<span class="bar-more-n" data-bar-more-n></span></button>`}
             <button class="bar-btn" type="button" data-bar-settings aria-expanded="false" aria-controls="${pid}" aria-label="Settings and accessibility" title="Settings and accessibility">${ICONS.gear}</button>
           </div>
         </nav>
@@ -591,10 +599,14 @@ class LrdlBar extends HTMLElement {
     const c = (set, items) => items.map(([v, l]) => this._chip(v, l)).join("");
     const swatches = PALETTES.map(([v, l]) =>
       `<button class="bar-chip bar-sw" type="button" data-chip="${v}" data-palette="${v}" aria-pressed="false"><span class="bar-sw-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${l}</span></button>`).join("");
+    const showIndex = !this._noIndex;
+    const showPalettes = !this._noPalettes;
+    const contentsTab = showIndex ? `<button class="bar-tab" type="button" role="tab" id="${pid}-tab-contents" aria-label="Contents" data-pane-tab="contents" aria-selected="true" aria-controls="${pid}-pane-contents">${ICONS.list}<span>Contents</span></button>` : "";
+    const settingsTab = `<button class="bar-tab" type="button" role="tab" id="${pid}-tab-settings" aria-label="Settings" data-pane-tab="settings" aria-selected="${showIndex ? "false" : "true"}" ${showIndex ? 'tabindex="-1"' : ""} aria-controls="${pid}-pane-settings">${ICONS.gear}<span>Settings</span></button>`;
     return `
       <div class="bar-panel" id="${pid}" role="region" aria-label="Menu" tabindex="-1">
         <div class="bar-panes">
-          <div class="bar-pane" data-pane="contents" role="tabpanel" id="${pid}-pane-contents" aria-labelledby="${pid}-tab-contents">
+          ${showIndex ? `<div class="bar-pane" data-pane="contents" role="tabpanel" id="${pid}-pane-contents" aria-labelledby="${pid}-tab-contents">
             <div class="bar-read" aria-live="off">
               <div class="bar-read-row"><b data-read-total>–</b><span data-read-left></span><span class="bar-read-pct" data-read-pct>0%</span></div>
               <div class="bar-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
@@ -602,15 +614,15 @@ class LrdlBar extends HTMLElement {
             <ul class="bar-list" data-bar-outline></ul>
             <p class="bar-empty" data-bar-empty hidden></p>
             <div class="bar-foot"><span class="bar-here" data-bar-here></span></div>
-          </div>
-          <div class="bar-pane" data-pane="settings" role="tabpanel" id="${pid}-pane-settings" aria-labelledby="${pid}-tab-settings" hidden>
+          </div>` : ""}
+          <div class="bar-pane" data-pane="settings" role="tabpanel" id="${pid}-pane-settings" aria-labelledby="${pid}-tab-settings" ${showIndex ? "hidden" : ""}>
             <div class="bar-preview" aria-hidden="true">
               <b>Aa</b><span>The quick brown fox, <u>a link</u>, and a <mark>highlight</mark>.</span>
             </div>
             <div class="bar-set">
               <div class="bar-set-sec">Appearance</div>
               ${this._group("Theme", "theme", c("theme", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]))}
-              ${this._group("Palette", "palette", swatches, "is-swatches")}
+              ${showPalettes ? this._group("Palette", "palette", swatches, "is-swatches") : ""}
               ${this._group("Paper grain", "grain", c("grain", [["off", "Off"], ["on", "On"]]))}
               <div class="bar-set-sec">Reading</div>
               ${this._group("Text size", "textSize", c("textSize", [["sm", "A−"], ["md", "A"], ["lg", "A+"], ["xl", "A++"]]))}
@@ -638,7 +650,7 @@ class LrdlBar extends HTMLElement {
           <div class="bar-pane bar-pane-custom" data-pane="custom" role="region" aria-label="Panel" hidden></div>
         </div>
         <div class="bar-panel-dock" data-bar-dock>
-          <div class="bar-search-dock" data-bar-search-dock>
+          <div class="bar-search-dock" data-bar-search-dock${showIndex ? "" : " hidden"}>
             <label class="bar-search">${ICONS.search}<span class="sr-only">Filter sections</span>
               <input class="bar-search-input" type="search" placeholder="Filter sections" autocomplete="off" enterkeyhint="go">
               <span class="bar-count" data-bar-count aria-live="polite"></span>
@@ -647,8 +659,8 @@ class LrdlBar extends HTMLElement {
           </div>
           <div class="bar-panel-head">
             <div class="bar-tabs" role="tablist" aria-label="Menu section">
-              <button class="bar-tab" type="button" role="tab" id="${pid}-tab-contents" aria-label="Contents" data-pane-tab="contents" aria-selected="true" aria-controls="${pid}-pane-contents">${ICONS.list}<span>Contents</span></button>
-              <button class="bar-tab" type="button" role="tab" id="${pid}-tab-settings" aria-label="Settings" data-pane-tab="settings" aria-selected="false" tabindex="-1" aria-controls="${pid}-pane-settings">${ICONS.gear}<span>Settings</span></button>
+              ${contentsTab}
+              ${settingsTab}
             </div>
             <div class="bar-panel-actions" data-bar-actions hidden></div>
             <button class="bar-close" type="button" data-bar-close aria-label="Close menu">${ICONS.close}</button>
