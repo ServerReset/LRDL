@@ -6,7 +6,7 @@ import { esc, has, list, uid } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box } = DS.ui;
+const { box, closeBtn } = DS.ui;
 const { OTP_WORDS } = DS.res;
 
 /* 1. select (custom fluid listbox — zero native OS popup) */
@@ -97,7 +97,7 @@ define("search", {
   render: (o) => {
     const id = uid("srch");
     const v = ["pill", "box", "minimal"].includes(o.variant) ? o.variant : "pill";
-    return `<div class="lrdl-search" data-variant="${v}" data-search-field><span class="srch-ico" aria-hidden="true">⌕</span><label class="sr-only" for="${id}">${esc(o.label || "Search")}</label><input id="${id}" class="srch-input" type="search" placeholder="${esc(o.placeholder || "Search components…")}" autocomplete="off"><button type="button" class="srch-clear" data-srch-clear aria-label="Clear search" hidden>×</button></div>`;
+    return `<div class="lrdl-search" data-variant="${v}" data-search-field><span class="srch-ico" aria-hidden="true">⌕</span><label class="sr-only" for="${id}">${esc(o.label || "Search")}</label><input id="${id}" class="srch-input" type="search" placeholder="${esc(o.placeholder || "Search components…")}" autocomplete="off">${closeBtn("Clear search", { cls: "srch-clear", extra: "data-srch-clear", hidden: true })}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-search-field]").forEach((host) => {
@@ -145,43 +145,23 @@ define("otp", {
         }
       };
 
-      const runSlot = () => {
+      const runSlot = async () => {
         if (spinning) return;
         spinning = true;
         won = false;
-        cells.forEach((c) => { c.classList.remove("is-won"); c.classList.add("is-spin"); });
-        const pool = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement?.dataset?.motion === "off";
-
-        if (reduced) {
-          cells.forEach((c, i) => { c.value = word[i] || ""; c.classList.remove("is-spin"); c.classList.add("is-won"); });
-          spinning = false; won = true;
-          DS.haptic?.("success", host);
-          return;
-        }
-
-        const timers = [];
-        cells.forEach((cell, i) => {
-          const spinIv = setInterval(() => {
-            cell.value = pool[Math.floor(Math.random() * pool.length)];
-          }, 48);
-          timers.push(spinIv);
-          const lockDelay = 260 + i * 115;
-          setTimeout(() => {
-            clearInterval(spinIv);
-            cell.value = word[i] || "";
-            cell.classList.remove("is-spin");
+        cells.forEach((c) => c.classList.remove("is-won"));
+        await DS.anim?.spinRoll?.(cells, word, {
+          onLock: (cell) => {
             cell.classList.add("is-won");
-            DS.anim?.play(cell, "pop", { duration: 240 });
             DS.haptic?.("tick", cell);
-            if (i === len - 1) {
-              spinning = false;
-              won = true;
-              DS.haptic?.("success", host);
-              DS.fx?.confetti?.(host);
-              DS.bus?.emit("otp:verified", { word, length: len, el: host });
-            }
-          }, lockDelay);
+          },
+          onDone: () => {
+            spinning = false;
+            won = true;
+            DS.haptic?.("success", host);
+            DS.fx?.confetti?.(host);
+            DS.bus?.emit("otp:verified", { word, length: len, el: host });
+          },
         });
       };
 

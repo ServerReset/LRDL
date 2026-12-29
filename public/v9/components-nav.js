@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, btn, badge, bindDismiss, bindSurface } = DS.ui;
+const { box, btn, badge, closeBtn, arrowBtn, bindDismiss, bindSurface, bindModal } = DS.ui;
 
 /* 1. breadcrumb (sep: slash | chevron | dot) */
 define("breadcrumb", {
@@ -36,7 +36,7 @@ define("pagination", {
     const mid = v === "compact"
       ? `<span class="pg-compact" data-pg-compact aria-live="polite">${cur} / ${total}</span>`
       : `<div class="pg-pages" data-pg-pages><i class="pg-ind" data-pg-ind aria-hidden="true"></i>${pages}</div>`;
-    return `<nav class="lrdl-pagination" data-pagination data-variant="${v}" data-total="${total}" data-current="${cur}" aria-label="${esc(o.label || "Pagination")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><button type="button" class="pg-btn" data-pg-prev aria-label="Previous page"${cur <= 1 ? " disabled" : ""}>‹</button>${mid}<button type="button" class="pg-btn" data-pg-next aria-label="Next page"${cur >= total ? " disabled" : ""}>›</button></nav>`;
+    return `<nav class="lrdl-pagination" data-pagination data-variant="${v}" data-total="${total}" data-current="${cur}" aria-label="${esc(o.label || "Pagination")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${arrowBtn("prev", { extra: "data-pg-prev", aria: "Previous page", disabled: cur <= 1 })}${mid}${arrowBtn("next", { extra: "data-pg-next", aria: "Next page", disabled: cur >= total })}</nav>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-pagination]").forEach((nav) => {
@@ -51,12 +51,7 @@ define("pagination", {
       const placeInd = (instant = false) => {
         if (!ind || !pagesWrap) return;
         const active = btns.find((b) => b.getAttribute("aria-current") === "page");
-        if (!active) return;
-        if (instant) ind.style.transition = "none";
-        ind.style.width = `${active.offsetWidth}px`;
-        ind.style.height = `${active.offsetHeight}px`;
-        ind.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
-        if (instant) { void ind.offsetWidth; ind.style.transition = ""; }
+        if (active) DS.anim?.trackIndicator?.(ind, active, { instant });
       };
       const setPage = (p) => {
         const cur = DS.control.quantize(p, { min: 1, max: total, step: 1 });
@@ -175,59 +170,12 @@ define("modal", {
     const title = o.title || "Dialog Title";
     const content = body || `<p>${esc(o.text || "This accessible modal uses DS.guard.escape, DS.guard.focusRestore, and DS.trapFocus.")}</p>`;
     const trigger = btn(triggerLabel, { kind: o.kind || "primary", tone: o.tone, extra: `data-modal-open="${id}"` });
-    return `<div class="lrdl-modal-wrap" data-modal-wrap>${trigger}<div id="${id}" class="lrdl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="${id}-title" hidden><div ${box(o, { box: "lg", cls: "lrdl-modal-card" })}><div class="modal-head"><h3 class="h3" id="${id}-title">${esc(title)}</h3><button type="button" class="modal-x" data-modal-close aria-label="Close dialog">×</button></div><div class="modal-body">${content}</div><div class="modal-foot">${btn("Cancel", { kind: "ghost", extra: `data-modal-close` })}${btn("Confirm", { kind: "primary", extra: `data-modal-close` })}</div></div></div></div>`;
+    return `<div class="lrdl-modal-wrap" data-modal-wrap>${trigger}<div id="${id}" class="lrdl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="${id}-title" hidden><div ${box(o, { box: "lg", cls: "lrdl-modal-card" })}><div class="modal-head"><h3 class="h3" id="${id}-title">${esc(title)}</h3>${closeBtn("Close dialog", { cls: "modal-x", extra: "data-modal-close" })}</div><div class="modal-body">${content}</div><div class="modal-foot">${btn("Cancel", { kind: "ghost", extra: `data-modal-close` })}${btn("Confirm", { kind: "primary", extra: `data-modal-close` })}</div></div></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-modal-open]").forEach((btn) => {
-      if (btn.__md) return; btn.__md = true;
       const target = document.getElementById(btn.dataset.modalOpen);
-      if (!target) return;
-      const card = target.querySelector(".lrdl-modal-card");
-      const titleEl = target.querySelector(".h3");
-      const bodyEl = target.querySelector(".modal-body");
-      let offEsc = null, restore = null, releaseTrap = null;
-      const closeStandalone = () => {
-        if (target.hidden) return;
-        target.hidden = true;
-        offEsc?.(); offEsc = null;
-        releaseTrap?.(); releaseTrap = null;
-        restore?.(); restore = null;
-        DS.haptic?.("close", btn);
-      };
-      const open = () => {
-        const bar = document.querySelector("lrdl-bar");
-        if (bar && typeof bar.openCustomPanel === "function") {
-          const clone = bodyEl ? bodyEl.cloneNode(true) : document.createElement("div");
-          const acts = document.createElement("div");
-          acts.className = "modal-foot";
-          const cancel = document.createElement("button");
-          cancel.type = "button"; cancel.className = "btn"; cancel.dataset.kind = "ghost"; cancel.textContent = "Cancel";
-          const ok = document.createElement("button");
-          ok.type = "button"; ok.className = "btn"; ok.dataset.kind = "primary"; ok.textContent = "Confirm";
-          cancel.addEventListener("click", () => bar.close());
-          ok.addEventListener("click", () => { bar.close(); DS.toast?.({ text: "Confirmed", tone: "ok", ms: 1600, origin: ok }); });
-          acts.append(cancel, ok);
-          bar.openCustomPanel({
-            id: target.id,
-            title: titleEl ? titleEl.textContent : "Dialog",
-            content: clone,
-            actions: acts,
-            opener: btn,
-          });
-          return;
-        }
-        restore = DS.guard.focusRestore(btn);
-        target.hidden = false;
-        DS.motion?.pop?.(card);
-        DS.haptic?.("open", card);
-        releaseTrap = DS.trapFocus?.(card);
-        offEsc = DS.guard.escape(() => { closeStandalone(); return true; });
-        target.querySelector("[data-modal-close]")?.focus();
-      };
-      btn.addEventListener("click", open);
-      target.addEventListener("click", (e) => {
-        if (e.target === target || e.target.closest("[data-modal-close]")) closeStandalone();
-      });
+      if (target) bindModal(btn, target, { panelSel: ".lrdl-modal-card", closeSel: "[data-modal-close]" });
     });
   },
   aliases: { dialog: {} },
@@ -241,48 +189,12 @@ define("drawer", {
     const side = ["left", "right", "bottom"].includes(o.side) ? o.side : "right";
     const content = body || `<p>${esc(o.text || "Slide-over sheet with Escape close and focus restoration.")}</p>`;
     const trigger = btn(o.trigger || o.label || "Open Drawer", { kind: o.kind || "default", tone: o.tone, extra: `data-drawer-open="${id}"` });
-    return `<div class="lrdl-drawer-wrap">${trigger}<div id="${id}" class="lrdl-drawer-backdrop" data-side="${esc(side)}" role="dialog" aria-modal="true" aria-labelledby="${id}-title" hidden><aside ${box(o, { box: "xl", cls: "lrdl-drawer-panel" })}><div class="modal-head"><h3 class="h3" id="${id}-title">${esc(o.title || "Details")}</h3><button type="button" class="modal-x" data-drawer-close aria-label="Close drawer">×</button></div><div class="modal-body">${content}</div></aside></div></div>`;
+    return `<div class="lrdl-drawer-wrap">${trigger}<div id="${id}" class="lrdl-drawer-backdrop" data-side="${esc(side)}" role="dialog" aria-modal="true" aria-labelledby="${id}-title" hidden><aside ${box(o, { box: "xl", cls: "lrdl-drawer-panel" })}><div class="modal-head"><h3 class="h3" id="${id}-title">${esc(o.title || "Details")}</h3>${closeBtn("Close drawer", { cls: "modal-x", extra: "data-drawer-close" })}</div><div class="modal-body">${content}</div></aside></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-drawer-open]").forEach((btn) => {
-      if (btn.__dr) return; btn.__dr = true;
       const target = document.getElementById(btn.dataset.drawerOpen);
-      if (!target) return;
-      const panel = target.querySelector(".lrdl-drawer-panel");
-      const titleEl = target.querySelector(".h3");
-      const bodyEl = target.querySelector(".modal-body");
-      let offEsc = null, restore = null, releaseTrap = null;
-      const closeStandalone = () => {
-        if (target.hidden) return;
-        target.hidden = true;
-        offEsc?.(); offEsc = null;
-        releaseTrap?.(); releaseTrap = null;
-        restore?.(); restore = null;
-        DS.haptic?.("close", btn);
-      };
-      const open = () => {
-        const bar = document.querySelector("lrdl-bar");
-        if (bar && typeof bar.openCustomPanel === "function") {
-          const clone = bodyEl ? bodyEl.cloneNode(true) : document.createElement("div");
-          bar.openCustomPanel({
-            id: target.id,
-            title: titleEl ? titleEl.textContent : "Details",
-            content: clone,
-            opener: btn,
-          });
-          return;
-        }
-        restore = DS.guard.focusRestore(btn);
-        target.hidden = false;
-        DS.haptic?.("open", panel);
-        releaseTrap = DS.trapFocus?.(panel);
-        offEsc = DS.guard.escape(() => { closeStandalone(); return true; });
-        target.querySelector("[data-drawer-close]")?.focus();
-      };
-      btn.addEventListener("click", open);
-      target.addEventListener("click", (e) => {
-        if (e.target === target || e.target.closest("[data-drawer-close]")) closeStandalone();
-      });
+      if (target) bindModal(btn, target, { panelSel: ".lrdl-drawer-panel", closeSel: "[data-drawer-close]", hasActions: false });
     });
   },
 });
@@ -321,7 +233,7 @@ define("alert", {
     const v = has(o, "bleed") ? "bleed" : (["card", "bleed", "inline"].includes(o.variant) ? o.variant : "card");
     const dismissible = has(o, "dismissible") || has(o, "closable");
     const ico = o.tone === "rust" ? "!" : o.tone === "mint" ? "✓" : o.tone === "sun" ? "★" : "i";
-    return `<div ${box(o, { box: v === "inline" ? "flat" : "sm", cls: "lrdl-alert" })} data-variant="${v}" role="${o.tone === "rust" ? "alert" : "status"}" data-alert><span class="box-ico" aria-hidden="true">${ico}</span><div class="alert-copy">${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${esc(o.text || "Heads up — important update.")}</p></div>${dismissible ? `<button type="button" class="alert-x" data-alert-x aria-label="Dismiss alert">×</button>` : ""}</div>`;
+    return `<div ${box(o, { box: v === "inline" ? "flat" : "sm", cls: "lrdl-alert" })} data-variant="${v}" role="${o.tone === "rust" ? "alert" : "status"}" data-alert><span class="box-ico" aria-hidden="true">${ico}</span><div class="alert-copy">${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${esc(o.text || "Heads up — important update.")}</p></div>${dismissible ? closeBtn("Dismiss alert", { cls: "alert-x", extra: "data-alert-x" }) : ""}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-alert-x]").forEach((b) => {

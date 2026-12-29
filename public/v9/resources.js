@@ -154,6 +154,66 @@ const art = (label, opts = {}) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="${esc(label)}"><rect width="320" height="200" fill="${a}"/><rect x="28" y="34" width="120" height="120" rx="22" fill="${b}" stroke="var(--ink)" stroke-width="4" transform="rotate(-6 88 94)"/><circle cx="230" cy="110" r="46" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/><text x="20" y="182" fill="var(--ink)" font-family="sans-serif" font-weight="900" font-size="16">${esc(label)}</text></svg>`;
 };
 
+const artCard = (label, a, b) => art(label, { variant: "card", a, b });
+const artWide = (label, a = "var(--rust)", b = "var(--sun)", c = "var(--sky)") => art(label, { variant: "wide", a, b, c });
+
+/* Shared 9×9 vector QR code generator */
+const qrSvg = (opts = {}) => {
+  const cells = [];
+  for (let y = 0; y < 9; y++) {
+    for (let x = 0; x < 9; x++) {
+      const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
+      const bit = corner || ((x * 7 + y * 13 + x * y) % 3 === 0);
+      if (bit) cells.push(`<rect x="${x * 10 + 5}" y="${y * 10 + 5}" width="8" height="8" rx="1.5" fill="var(--ink)"/>`);
+    }
+  }
+  return `<svg viewBox="0 0 100 100" class="qr-svg${opts.cls ? " " + opts.cls : ""}" role="img" aria-label="${esc(opts.label || "QR code")}">${cells.join("")}</svg>`;
+};
+
+/* Shared starburst polygon points calculator */
+const starburstPoints = (spikes = 14, rOut = 48, rIn = 35) => {
+  const pts = [];
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? rOut : rIn;
+    const a = (i * Math.PI) / spikes;
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return pts.join(" ");
+};
+
+/* Canonical MM:SS time string formatter */
+const formatTime = (totalSec = 0) => {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/* Canonical countdown time unit splitter */
+const splitTime = (totalSec = 0) => {
+  const secs = Math.max(0, Math.floor(Number(totalSec) || 0));
+  return {
+    d: String(Math.floor(secs / 86400)).padStart(2, "0"),
+    h: String(Math.floor((secs % 86400) / 3600)).padStart(2, "0"),
+    m: String(Math.floor((secs % 3600) / 60)).padStart(2, "0"),
+    s: String(secs % 60).padStart(2, "0"),
+  };
+};
+
+/* Canonical status-to-tone resolver */
+const statusTone = (status = "") => {
+  const s = String(status || "").toLowerCase();
+  if (["active", "paid", "ok", "good", "done", "operational"].includes(s)) return "mint";
+  if (["review", "due", "warn", "warning", "degraded"].includes(s)) return "sun";
+  if (["paused", "danger", "error", "bad", "down"].includes(s)) return "rust";
+  return "sun";
+};
+
+/* Canonical uptime bar strip generator */
+const uptimeStrip = (status = "ok", count = 14) =>
+  Array.from({ length: count }, (_, i) => {
+    const cls = status === "warn" && i === 11 ? "is-warn" : "is-ok";
+    return `<i class="${cls}" aria-hidden="true"></i>`;
+  }).join("");
+
 /* ── Shared Primitive UI Builders (DS.ui) ───────────────────────────── */
 const box = (o = {}, def = {}) =>
   `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${DS.component.surfaceAttrs(o, def)}`;
@@ -304,9 +364,104 @@ const bindToggle = (el, opts = {}) => {
   });
 };
 
+/* Shared close / dismiss button */
+const closeBtn = (label = "Close", opts = {}) => {
+  const cls = opts.cls || "alert-x";
+  const extra = opts.extra ? " " + opts.extra : "";
+  const hidden = opts.hidden ? " hidden" : "";
+  return `<button type="button" class="${esc(cls)}" aria-label="${esc(label)}"${extra}${hidden}>×</button>`;
+};
+
+/* Shared directional pagination / navigation arrow button */
+const arrowBtn = (dir = "prev", opts = {}) => {
+  const isPrev = dir === "prev" || dir === "left";
+  const glyph = opts.glyph || (isPrev ? "‹" : "›");
+  const cls = opts.cls || "pg-btn";
+  const dis = opts.disabled ? " disabled" : "";
+  const extra = opts.extra ? " " + opts.extra : "";
+  const aria = opts.aria || (isPrev ? "Previous" : "Next");
+  return `<button type="button" class="${esc(cls)}" aria-label="${esc(aria)}"${extra}${dis}>${glyph}</button>`;
+};
+
+/* Shared star rating display */
+const stars = (val = 5, max = 5, opts = {}) => {
+  const v = Math.max(1, Math.min(max, Number(val) || 5));
+  const glyphs = "★".repeat(v) + "☆".repeat(Math.max(0, max - v));
+  const aria = opts.hidden ? ' aria-hidden="true"' : ` aria-label="${v} out of ${max} stars"`;
+  return `<span class="tm-stars${opts.cls ? " " + opts.cls : ""}"${aria}>${glyphs}</span>`;
+};
+
 /* Shared form field wrapper */
-const field = (label, forId, controlHtml, opts = {}) =>
-  `<div class="field${opts.cls ? " " + opts.cls : ""}">${label ? `<label${forId ? ` for="${esc(forId)}"` : ""}>${esc(label)}</label>` : ""}${controlHtml}</div>`;
+const field = (label, forId, controlHtml, opts = {}) => {
+  const extra = opts.extra ? " " + opts.extra : "";
+  const labelHtml = label ? `<label${forId ? ` for="${esc(forId)}"` : ""}>${esc(label)}</label>` : "";
+  return `<div class="field${opts.cls ? " " + opts.cls : ""}"${extra}>${labelHtml}${controlHtml}</div>`;
+};
+
+/* Shared modal / drawer controller with focus-trap, escape guard, and floating bar delegation */
+const bindModal = (trigger, target, opts = {}) => {
+  if (!trigger || !target || trigger.__lrdlModal) return null;
+  trigger.__lrdlModal = true;
+  const panel = target.querySelector(opts.panelSel || ".lrdl-modal-card, .lrdl-drawer-panel");
+  const titleEl = target.querySelector(".h3, .modal-head h3");
+  const bodyEl = target.querySelector(".modal-body");
+  const closeSel = opts.closeSel || "[data-modal-close], [data-drawer-close]";
+  let offEsc = null, restore = null, releaseTrap = null;
+
+  const close = () => {
+    if (target.hidden) return;
+    target.hidden = true;
+    offEsc?.(); offEsc = null;
+    releaseTrap?.(); releaseTrap = null;
+    restore?.(); restore = null;
+    DS.haptic?.("close", trigger);
+    opts.onClose?.();
+  };
+
+  const open = () => {
+    const bar = document.querySelector("lrdl-bar");
+    if (bar && typeof bar.openCustomPanel === "function" && opts.barPanel !== false) {
+      const clone = bodyEl ? bodyEl.cloneNode(true) : document.createElement("div");
+      let acts = null;
+      if (opts.hasActions !== false && target.querySelector(".modal-foot")) {
+        acts = document.createElement("div");
+        acts.className = "modal-foot";
+        const cancel = document.createElement("button");
+        cancel.type = "button"; cancel.className = "btn"; cancel.dataset.kind = "ghost"; cancel.textContent = "Cancel";
+        const ok = document.createElement("button");
+        ok.type = "button"; ok.className = "btn"; ok.dataset.kind = "primary"; ok.textContent = "Confirm";
+        cancel.addEventListener("click", () => bar.close());
+        ok.addEventListener("click", () => { bar.close(); DS.toast?.({ text: "Confirmed", tone: "ok", ms: 1600, origin: ok }); });
+        acts.append(cancel, ok);
+      }
+      bar.openCustomPanel({
+        id: target.id,
+        title: titleEl ? titleEl.textContent : "Dialog",
+        content: clone,
+        actions: acts,
+        opener: trigger,
+      });
+      return;
+    }
+    restore = DS.guard?.focusRestore?.(trigger);
+    target.hidden = false;
+    if (panel) {
+      DS.motion?.pop?.(panel);
+      DS.haptic?.("open", panel);
+      releaseTrap = DS.trapFocus?.(panel);
+    }
+    offEsc = DS.guard?.escape?.(() => { close(); return true; });
+    target.querySelector(closeSel)?.focus();
+    opts.onOpen?.();
+  };
+
+  trigger.addEventListener("click", open);
+  target.addEventListener("click", (e) => {
+    if (e.target === target || e.target.closest(closeSel)) close();
+  });
+
+  return { open, close };
+};
 
 DS.res = {
   STOPLIGHT,
@@ -323,6 +478,14 @@ DS.res = {
   icon,
   portrait,
   art,
+  artCard,
+  artWide,
+  qrSvg,
+  starburstPoints,
+  formatTime,
+  splitTime,
+  statusTone,
+  uptimeStrip,
 };
 
 DS.ui = {
@@ -333,11 +496,16 @@ DS.ui = {
   avatar,
   stat,
   track,
+  stars,
+  closeBtn,
+  arrowBtn,
   field,
   bindCopy,
   bindDismiss,
   bindSurface,
+  bindModal,
   bindToggle,
 };
 
 export { DS };
+

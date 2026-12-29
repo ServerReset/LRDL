@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, badge, btn, bindCopy } = DS.ui;
+const { box, badge, btn, field, bindCopy } = DS.ui;
 
 /* 1. section (hero | palette | section) */
 define("section", {
@@ -213,8 +213,8 @@ define("field", {
         : k === "stepped-slider" ? `<div class="stepped-dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--np:${((i / (n - 1)) * 100).toFixed(1)}%"></i>`).join("")}</div>` : "";
       return `<div class="slider-field sl-${esc(k)}" data-wrap-slider="${esc(k)}"${tone}><div class="meter-head"><label for="${id}">${esc(o.label || "Value")}</label><output>${k === "color-slider" ? `${val}°` : val}</output></div><div class="sl-stage">${extra}<input id="${id}" class="slider" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div></div>`;
     }
-    if (o.type === "textarea") return `<div class="field"><label for="${id}">${esc(o.label || "Text")}</label><textarea id="${id}" class="textarea" rows="${num(o.rows, 3, 1, 12)}" placeholder="${esc(o.placeholder || "")}"></textarea></div>`;
-    return `<div class="field"><label for="${id}">${esc(o.label || "Field")}</label><input id="${id}" class="input" type="${esc(o.type || "text")}" placeholder="${esc(o.placeholder || "")}" value="${esc(o.value || "")}"></div>`;
+    if (o.type === "textarea") return field(o.label || "Text", id, `<textarea id="${id}" class="textarea" rows="${num(o.rows, 3, 1, 12)}" placeholder="${esc(o.placeholder || "")}"></textarea>`);
+    return field(o.label || "Field", id, `<input id="${id}" class="input" type="${esc(o.type || "text")}" placeholder="${esc(o.placeholder || "")}" value="${esc(o.value || "")}">`);
   },
   wire: (root) => {
     const MOODS = ["😴", "🥱", "🙂", "😄", "🤩", "🔥", "🚀"];

@@ -545,8 +545,57 @@ const dismiss = async (el, opts = {}) => {
   opts.onDone?.();
 };
 
+/* Universal slot-machine spin & lock-in for character cells / OTP codes / scrambled reveal */
+const spinRoll = (cells, word, opts = {}) => {
+  if (!cells || !cells.length) return Promise.resolve();
+  const pool = opts.pool || "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const len = cells.length;
+  if (isReduced()) {
+    cells.forEach((c, i) => {
+      c.value = word[i] || "";
+      opts.onLock?.(c, i, word[i] || "");
+    });
+    opts.onDone?.();
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    cells.forEach((c) => {
+      c.classList?.add?.("is-spin");
+      opts.onStart?.(c);
+    });
+    cells.forEach((cell, i) => {
+      const iv = setInterval(() => {
+        cell.value = pool[Math.floor(Math.random() * pool.length)];
+      }, Number(opts.interval ?? 48));
+      const lockDelay = Number(opts.baseDelay ?? 260) + i * Number(opts.stepDelay ?? 115);
+      setTimeout(() => {
+        clearInterval(iv);
+        cell.value = word[i] || "";
+        cell.classList?.remove?.("is-spin");
+        opts.onLock?.(cell, i, word[i] || "");
+        play(cell, opts.preset || "pop", { duration: 240 });
+        if (i === len - 1) {
+          opts.onDone?.();
+          resolve();
+        }
+      }, lockDelay);
+    });
+  });
+};
+
+/* Universal sliding indicator position tracker */
+const trackIndicator = (indicator, target, opts = {}) => {
+  if (!indicator || !target) return;
+  const instant = Boolean(opts.instant || isReduced());
+  if (instant) indicator.style.transition = "none";
+  indicator.style.width = `${target.offsetWidth}px`;
+  indicator.style.height = `${target.offsetHeight}px`;
+  indicator.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+  if (instant) { void indicator.offsetWidth; indicator.style.transition = ""; }
+};
+
 /* Expose comprehensive universal API on DS.anim */
-Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize, surface, dismiss });
+Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize, surface, dismiss, spinRoll, trackIndicator });
 
 /* Declarative auto-wiring on DS.wire */
 DS.wirer?.((root) => {

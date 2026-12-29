@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, badge, chip, track, bindCopy, bindDismiss } = DS.ui;
+const { box, badge, chip, track, closeBtn, bindCopy, bindDismiss } = DS.ui;
 
 /* ---- 1. data-table (variant: card | striped | compact) — live filter + sort + row select ---- */
 define("data-table", {
@@ -15,9 +15,8 @@ define("data-table", {
     const cols = list(o.cols || "Member|Role|Status|Tasks");
     const raw = o.rows || "Ada Lovelace|Architect|Active|24;Grace Hopper|Systems|Active|19;Maya Chen|Design Eng|Review|14;Leo Park|Motion|Active|11;Alan Turing|Logic|Paused|8";
     const rows = raw.split(";").map((r) => r.trim()).filter(Boolean).map((r) => r.split("|").map((c) => c.trim()));
-    const toneFor = (s) => s === "Active" ? "mint" : s === "Review" ? "sun" : "rust";
     const ths = cols.map((c, i) => `<th><button type="button" class="dt-sort" data-dt-col="${i}" data-dir="">${esc(c)} <span aria-hidden="true">↕</span></button></th>`).join("");
-    const trs = rows.map((r) => `<tr data-dt-row><td><input type="checkbox" data-dt-chk aria-label="Select ${esc(r[0] || "row")}"></td>${r.map((c, i) => i === 2 ? `<td>${badge(c, { version: "pill", tone: toneFor(c), fill: "solid" })}</td>` : `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+    const trs = rows.map((r) => `<tr data-dt-row><td><input type="checkbox" data-dt-chk aria-label="Select ${esc(r[0] || "row")}"></td>${r.map((c, i) => i === 2 ? `<td>${badge(c, { version: "pill", tone: DS.res.statusTone(c), fill: "solid" })}</td>` : `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
     return `<div ${box(o, { box: "sm", cls: "lrdl-dt" })} data-dt data-variant="${v}"><div class="dt-top"><input type="search" class="input dt-search" data-dt-search placeholder="${esc(o.placeholder || "Filter rows…")}" aria-label="Filter table"><span class="dt-count" data-dt-count>${rows.length} rows</span></div><div class="dt-wrap"><table class="dt-table"><thead><tr><th class="dt-chk-col"><input type="checkbox" data-dt-all aria-label="Select all"></th>${ths}</tr></thead><tbody>${trs}</tbody></table></div><p class="dt-empty" data-dt-empty hidden>No matching rows.</p></div>`;
   },
   wire: (root) => {
@@ -172,7 +171,7 @@ define("billing-invoice", {
     const items = pairs(o.items || "Studio License|$49.00;Motion Engine Add-on|$19.00;Team Seat x2|$24.00");
     const sub = items.reduce((s, [, p]) => s + (parseFloat(String(p).replace(/[^0-9.]/g, "")) || 0), 0);
     const tax = sub * 0.08;
-    return `<div ${box(o, { box: "sm", cls: "lrdl-invoice" })} data-variant="${v}"><div class="inv-head"><div><span class="stat-l">Invoice #${esc(o.number || "INV-2026-09")}</span><b>${esc(o.client || "Acme Design Co.")}</b></div>${badge(o.status || "Paid", { version: "pill", tone: o.status === "Due" ? "sun" : "mint", fill: "solid" })}</div><div class="inv-lines">${items.map(([n, p]) => `<div class="inv-row"><span>${esc(n)}</span><b>${esc(p)}</b></div>`).join("")}</div><div class="inv-totals"><div class="inv-row"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div><div class="inv-row"><span>Tax (8%)</span><span>$${tax.toFixed(2)}</span></div><div class="inv-row is-total"><span>Total</span><b>$${(sub + tax).toFixed(2)}</b></div></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-invoice" })} data-variant="${v}"><div class="inv-head"><div><span class="stat-l">Invoice #${esc(o.number || "INV-2026-09")}</span><b>${esc(o.client || "Acme Design Co.")}</b></div>${badge(o.status || "Paid", { version: "pill", tone: DS.res.statusTone(o.status || "Paid"), fill: "solid" })}</div><div class="inv-lines">${items.map(([n, p]) => `<div class="inv-row"><span>${esc(n)}</span><b>${esc(p)}</b></div>`).join("")}</div><div class="inv-totals"><div class="inv-row"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div><div class="inv-row"><span>Tax (8%)</span><span>$${tax.toFixed(2)}</span></div><div class="inv-row is-total"><span>Total</span><b>$${(sub + tax).toFixed(2)}</b></div></div></div>`;
   },
 });
 
@@ -238,11 +237,7 @@ define("status-page", {
   render: (o) => {
     const v = ["card", "compact"].includes(o.variant) ? o.variant : "card";
     const services = pairs(o.items || "API Gateway|ok;CDN Edge|ok;Build Pipeline|warn;Auth Service|ok");
-    const strip = (st) => Array.from({ length: 14 }, (_, i) => {
-      const cls = st === "warn" && i === 11 ? "is-warn" : "is-ok";
-      return `<i class="${cls}" aria-hidden="true"></i>`;
-    }).join("");
-    return `<div ${box(o, { box: "sm", cls: "lrdl-status" })} data-variant="${v}"><div class="st-head"><span class="stat-l">System Status</span>${badge("99.98% Uptime", { version: "pill", tone: "mint", fill: "solid" })}</div><div class="st-list">${services.map(([name, st]) => `<div class="st-row"><div class="st-meta"><i class="st-dot is-${esc(st)}"></i><b>${esc(name)}</b><small>${st === "warn" ? "Degraded" : "Operational"}</small></div><div class="st-bars">${strip(st)}</div></div>`).join("")}</div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-status" })} data-variant="${v}"><div class="st-head"><span class="stat-l">System Status</span>${badge("99.98% Uptime", { version: "pill", tone: "mint", fill: "solid" })}</div><div class="st-list">${services.map(([name, st]) => `<div class="st-row"><div class="st-meta"><i class="st-dot is-${esc(st)}"></i><b>${esc(name)}</b><small>${st === "warn" ? "Degraded" : "Operational"}</small></div><div class="st-bars">${DS.res.uptimeStrip(st, 14)}</div></div>`).join("")}</div></div>`;
   },
 });
 
@@ -251,7 +246,7 @@ define("announcement-bar", {
   ownAttrs: ["tone"],
   render: (o) => {
     const v = has(o, "pill") ? "pill" : "bleed";
-    return `<div ${box(o, { box: v === "pill" ? "sm" : "flat", cls: "lrdl-announce" })} data-announce data-variant="${v}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div class="an-copy">${badge(o.kicker || o.tag || "NEW", { version: "pill", tone: "rust", fill: "solid" })}<span>${esc(o.text || "LRDL v9 now ships DS.anim, Workflow Kit, and shadow-aware spacing.")}</span>${o.href ? `<a href="${esc(safeHref(o.href))}">${esc(o.cta || "Read notes →")}</a>` : ""}</div><button type="button" class="alert-x" data-an-x aria-label="Dismiss announcement">×</button></div>`;
+    return `<div ${box(o, { box: v === "pill" ? "sm" : "flat", cls: "lrdl-announce" })} data-announce data-variant="${v}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div class="an-copy">${badge(o.kicker || o.tag || "NEW", { version: "pill", tone: "rust", fill: "solid" })}<span>${esc(o.text || "LRDL v9 now ships DS.anim, Workflow Kit, and shadow-aware spacing.")}</span>${o.href ? `<a href="${esc(safeHref(o.href))}">${esc(o.cta || "Read notes →")}</a>` : ""}</div>${closeBtn("Dismiss announcement", { cls: "alert-x", extra: "data-an-x" })}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-an-x]").forEach((b) => {

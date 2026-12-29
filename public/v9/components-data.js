@@ -6,9 +6,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box } = DS.ui;
-const demoSvg = (label, a = "var(--rust)", b = "var(--sun)", c = "var(--sky)") =>
-  DS.res.art(label, { variant: "wide", a, b, c });
+const { box, arrowBtn, stars } = DS.ui;
 
 /* 1. avatar & avatar-group (variant: circle | rounded | square) */
 define("avatar", {
@@ -34,7 +32,7 @@ define("media", {
     if (ver === "compare") {
       const a = o.before || "Before";
       const b = o.after || "After";
-      return `<figure class="um um-cmp" data-um-cmp style="--pos:50%"><div class="um-cmp-before">${demoSvg(a, "var(--plum)", "var(--sun)", "var(--sky)")}</div><div class="um-cmp-after">${demoSvg(b, "var(--rust)", "var(--mint)", "var(--paper)")}</div><div class="um-cmp-line" aria-hidden="true"></div><input class="um-cmp-range" type="range" min="0" max="100" value="50" aria-label="Compare ${esc(a)} and ${esc(b)}"></figure>`;
+      return `<figure class="um um-cmp" data-um-cmp style="--pos:50%"><div class="um-cmp-before">${DS.res.artWide(a, "var(--plum)", "var(--sun)", "var(--sky)")}</div><div class="um-cmp-after">${DS.res.artWide(b, "var(--rust)", "var(--mint)", "var(--paper)")}</div><div class="um-cmp-line" aria-hidden="true"></div><input class="um-cmp-range" type="range" min="0" max="100" value="50" aria-label="Compare ${esc(a)} and ${esc(b)}"></figure>`;
     }
     const items = o.items
       ? pairs(o.items).map(([label, alt]) => ({ label, alt: alt || label }))
@@ -44,8 +42,8 @@ define("media", {
           { label: "Token Reactive", alt: "Switch palettes to recolor live" },
         ];
     const multi = items.length > 1;
-    const slides = items.map((it, i) => `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}">${demoSvg(it.label, i % 3 === 1 ? "var(--sky)" : i % 3 === 2 ? "var(--plum)" : "var(--rust)")}<span class="um-alt">${esc(it.alt)}</span></div>`).join("");
-    const arrows = multi ? `<button type="button" class="um-arrow prev" data-um-prev aria-label="Previous slide">‹</button><button type="button" class="um-arrow next" data-um-next aria-label="Next slide">›</button>` : "";
+    const slides = items.map((it, i) => `<div class="um-slide${i === 0 ? " is-active" : ""}" data-um-slide="${i}">${DS.res.artWide(it.label, i % 3 === 1 ? "var(--sky)" : i % 3 === 2 ? "var(--plum)" : "var(--rust)")}<span class="um-alt">${esc(it.alt)}</span></div>`).join("");
+    const arrows = multi ? `${arrowBtn("prev", { cls: "um-arrow prev", extra: "data-um-prev", aria: "Previous slide" })}${arrowBtn("next", { cls: "um-arrow next", extra: "data-um-next", aria: "Next slide" })}` : "";
     const dots = multi ? `<div class="um-dots" role="tablist" aria-label="Slides">${items.map((_, i) => `<button type="button" class="um-dot${i === 0 ? " is-active" : ""}" data-um-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="Slide ${i + 1}"></button>`).join("")}<span class="um-count" data-um-count aria-live="polite">1 / ${items.length}</span></div>` : "";
     return `<figure class="um" data-um tabindex="0"${multi ? ' role="region" aria-roledescription="carousel" aria-label="Media gallery"' : ""}><div class="um-stage" data-um-stage>${slides}${arrows}</div>${dots}</figure>`;
   },
@@ -145,9 +143,7 @@ define("testimonial", {
   render: (o) => {
     const v = ["card", "quote", "compact"].includes(o.variant) ? o.variant : "card";
     const name = o.name || "Maya Chen";
-    const ini = name.split(/\s+/).map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
-    const stars = "★".repeat(num(o.stars, 5, 1, 5));
-    return `<figure ${box(o, { box: v === "card" ? "sm" : "flat", lift: v === "card", cls: "lrdl-testimonial" })} data-variant="${v}"><span class="tm-stars" aria-label="${num(o.stars, 5, 1, 5)} out of 5 stars">${stars}</span><blockquote>“${esc(o.text || "Moving every edge case into the backend made every new component take five minutes.")}”</blockquote><figcaption>${DS.ui.avatar(name, { size: "sm", tone: "mint" })}<div><b>${esc(name)}</b><small>${esc(o.role || "Design Engineer")}</small></div></figcaption></figure>`;
+    return `<figure ${box(o, { box: v === "card" ? "sm" : "flat", lift: v === "card", cls: "lrdl-testimonial" })} data-variant="${v}">${stars(num(o.stars, 5, 1, 5))}<blockquote>“${esc(o.text || "Moving every edge case into the backend made every new component take five minutes.")}”</blockquote><figcaption>${DS.ui.avatar(name, { size: "sm", tone: "mint" })}<div><b>${esc(name)}</b><small>${esc(o.role || "Design Engineer")}</small></div></figcaption></figure>`;
   },
 });
 
@@ -176,7 +172,7 @@ define("progress-group", {
 
 /* 9. calendar (interactive month grid) */
 define("calendar", {
-  render: (o) => `<div ${box(o, { box: "sm", cls: "lrdl-cal" })} data-calendar><div class="cal-head"><button type="button" class="pg-btn" data-cal-prev aria-label="Previous month">‹</button><b data-cal-title>Month</b><button type="button" class="pg-btn" data-cal-next aria-label="Next month">›</button></div><div class="cal-dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="cal-grid" data-cal-grid role="grid"></div></div>`,
+  render: (o) => `<div ${box(o, { box: "sm", cls: "lrdl-cal" })} data-calendar><div class="cal-head">${arrowBtn("prev", { extra: "data-cal-prev", aria: "Previous month" })}<b data-cal-title>Month</b>${arrowBtn("next", { extra: "data-cal-next", aria: "Next month" })}</div><div class="cal-dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="cal-grid" data-cal-grid role="grid"></div></div>`,
   wire: (root) => {
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
     root.querySelectorAll("[data-calendar]").forEach((host) => {

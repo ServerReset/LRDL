@@ -46,15 +46,8 @@ define("starburst", {
   render: (o) => {
     const tone = TONES.includes(o.tone) ? o.tone : "rust";
     const label = o.text || "POW!";
-    const sub = o.sub || "";
-    const pts = [];
-    const spikes = 14, rOut = 48, rIn = 35;
-    for (let i = 0; i < spikes * 2; i++) {
-      const r = i % 2 === 0 ? rOut : rIn;
-      const a = (i * Math.PI) / spikes;
-      pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
-    }
-    return `<button type="button" class="lrdl-starburst" data-sb data-tone="${esc(tone)}" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts.join(" ")}" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="sb-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
+    const pts = DS.res.starburstPoints(14, 48, 35);
+    return `<button type="button" class="lrdl-starburst" data-sb data-tone="${esc(tone)}" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="sb-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-sb]").forEach((btn) => {
@@ -205,14 +198,11 @@ define("countdown-banner", {
       const m = host.querySelector("[data-cd-m]");
       const s = host.querySelector("[data-cd-s]");
       const paint = () => {
-        const dd = Math.floor(secs / 86400);
-        const hh = Math.floor((secs % 86400) / 3600);
-        const mm = Math.floor((secs % 3600) / 60);
-        const ss = secs % 60;
-        if (d) d.textContent = String(dd).padStart(2, "0");
-        if (h) h.textContent = String(hh).padStart(2, "0");
-        if (m) m.textContent = String(mm).padStart(2, "0");
-        if (s) s.textContent = String(ss).padStart(2, "0");
+        const t = DS.res.splitTime(secs);
+        if (d) d.textContent = t.d;
+        if (h) h.textContent = t.h;
+        if (m) m.textContent = t.m;
+        if (s) s.textContent = t.s;
       };
       paint();
       const iv = setInterval(() => { secs = Math.max(0, secs - 1); paint(); }, 1000);

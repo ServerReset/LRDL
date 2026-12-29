@@ -6,8 +6,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, btn, badge, track } = DS.ui;
-const artSvg = (label, a, b) => DS.res.art(label, { variant: "card", a, b });
+const { box, btn, badge, track, field, stars } = DS.ui;
 
 /* ---- 1. auth-card (variant: login | signup | reset) — Used for: SaaS sign-in, portals ---- */
 define("auth-card", {
@@ -16,7 +15,7 @@ define("auth-card", {
     const id = uid("auth");
     const pwBtn = btn("Show", { kind: "ghost", size: "sm", extra: 'data-pw-toggle aria-label="Show password"' });
     const ctaBtn = btn(v === "signup" ? "Sign up" : v === "reset" ? "Send link" : "Sign in", { kind: "primary", type: "submit", extra: "data-auth-cta" });
-    return `<div ${box(o, { box: "md", cls: "lrdl-auth" })} data-auth data-variant="${v}"><div class="auth-tabs" role="tablist" aria-label="Account action"><button type="button" data-auth-mode="login" aria-selected="${v === "login"}">Sign in</button><button type="button" data-auth-mode="signup" aria-selected="${v === "signup"}">Create</button><button type="button" data-auth-mode="reset" aria-selected="${v === "reset"}">Reset</button></div><h3 class="h3" data-auth-title>${v === "signup" ? "Create your account" : v === "reset" ? "Reset password" : "Welcome back"}</h3><form class="auth-form" data-auth-form><div class="field" data-auth-name-wrap${v === "signup" ? "" : " hidden"}><label for="${id}-n">Full name</label><input id="${id}-n" class="input" type="text" placeholder="Maya Chen"></div><div class="field"><label for="${id}-e">Email</label><input id="${id}-e" class="input" type="email" placeholder="you@studio.dev" required></div><div class="field" data-auth-pw-wrap${v === "reset" ? " hidden" : ""}><label for="${id}-p">Password</label><div class="pw-row"><input id="${id}-p" class="input" type="password" placeholder="••••••••" minlength="6">${pwBtn}</div></div>${ctaBtn}</form></div>`;
+    return `<div ${box(o, { box: "md", cls: "lrdl-auth" })} data-auth data-variant="${v}"><div class="auth-tabs" role="tablist" aria-label="Account action"><button type="button" data-auth-mode="login" aria-selected="${v === "login"}">Sign in</button><button type="button" data-auth-mode="signup" aria-selected="${v === "signup"}">Create</button><button type="button" data-auth-mode="reset" aria-selected="${v === "reset"}">Reset</button></div><h3 class="h3" data-auth-title>${v === "signup" ? "Create your account" : v === "reset" ? "Reset password" : "Welcome back"}</h3><form class="auth-form" data-auth-form>${field("Full name", `${id}-n`, `<input id="${id}-n" class="input" type="text" placeholder="Maya Chen">`, { extra: `data-auth-name-wrap${v === "signup" ? "" : " hidden"}` })}${field("Email", `${id}-e`, `<input id="${id}-e" class="input" type="email" placeholder="you@studio.dev" required>`)}${field("Password", `${id}-p`, `<div class="pw-row"><input id="${id}-p" class="input" type="password" placeholder="••••••••" minlength="6">${pwBtn}</div>`, { extra: `data-auth-pw-wrap${v === "reset" ? " hidden" : ""}` })}${ctaBtn}</form></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-auth]").forEach((card) => {
@@ -63,7 +62,7 @@ define("product-card", {
     const price = o.price || "$68";
     const old = o.compare || "";
     const b = o.badge ? badge(o.badge, { version: "pill", tone: o.tone || "rust", fill: "solid", cls: "pc-badge" }) : "";
-    return `<article ${box(o, { box: "sm", lift: true, cls: "lrdl-product" })} data-variant="${v}" data-product><div class="pc-media">${b}${artSvg(name, o.bg || "var(--tint-sun)", "var(--mint)")}</div><div class="pc-body"><div class="pc-head"><b>${esc(name)}</b><span class="pc-price">${old ? `<s>${esc(old)}</s>` : ""}<strong>${esc(price)}</strong></span></div><p>${esc(o.text || "Heavyweight cotton fleece with bold embroidered ink crest.")}</p><div class="pc-foot"><span class="tm-stars" aria-label="5 stars">★★★★★</span>${btn("Add to cart", { kind: "primary", size: "sm", extra: 'data-pc-add data-qty="0"' })}</div></div></article>`;
+    return `<article ${box(o, { box: "sm", lift: true, cls: "lrdl-product" })} data-variant="${v}" data-product><div class="pc-media">${b}${DS.res.artCard(name, o.bg || "var(--tint-sun)", "var(--mint)")}</div><div class="pc-body"><div class="pc-head"><b>${esc(name)}</b><span class="pc-price">${old ? `<s>${esc(old)}</s>` : ""}<strong>${esc(price)}</strong></span></div><p>${esc(o.text || "Heavyweight cotton fleece with bold embroidered ink crest.")}</p><div class="pc-foot">${stars(5)}${btn("Add to cart", { kind: "primary", size: "sm", extra: 'data-pc-add data-qty="0"' })}</div></div></article>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-pc-add]").forEach((btn) => {
@@ -158,7 +157,7 @@ define("article-card", {
   ownAttrs: ["tone"],
   render: (o) => {
     const v = ["card", "featured", "list"].includes(o.variant) ? o.variant : "card";
-    return `<article ${box(o, { box: "sm", lift: true, cls: "lrdl-article" })} data-variant="${v}"><div class="art-thumb">${artSvg(o.tag || "Guide", o.bg || "var(--sky)", "var(--sun)")}</div><div class="art-copy"><div class="art-meta">${badge(o.tag || "Guide", { version: "tag", tone: o.tone || "sun" })}<small>${esc(o.read || "4 min read")}</small></div><h3 class="h3">${esc(o.title || "Designing with shadow-aware spacing")}</h3><p>${esc(o.text || "Why hard sticker shadows need explicit motion and gap budgets across every viewport.")}</p></div></article>`;
+    return `<article ${box(o, { box: "sm", lift: true, cls: "lrdl-article" })} data-variant="${v}"><div class="art-thumb">${DS.res.artCard(o.tag || "Guide", o.bg || "var(--sky)", "var(--sun)")}</div><div class="art-copy"><div class="art-meta">${badge(o.tag || "Guide", { version: "tag", tone: o.tone || "sun" })}<small>${esc(o.read || "4 min read")}</small></div><h3 class="h3">${esc(o.title || "Designing with shadow-aware spacing")}</h3><p>${esc(o.text || "Why hard sticker shadows need explicit motion and gap budgets across every viewport.")}</p></div></article>`;
   },
 });
 

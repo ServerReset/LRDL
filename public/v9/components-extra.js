@@ -82,7 +82,7 @@ define("media-player", {
       const timeEl = host.querySelector("[data-mp-time]");
       const speeds = ["1×", "1.5×", "2×"];
       let si = 0, playing = false, iv = null;
-      const fmt = (p) => { const s = Math.round((p / 100) * 134); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+      const fmt = (p) => DS.res.formatTime((p / 100) * 134);
       const stop = () => { playing = false; host.dataset.playing = "false"; playBtn.textContent = "▶"; playBtn.setAttribute("aria-label", "Play"); clearInterval(iv); iv = null; };
       playBtn.addEventListener("click", () => {
         if (playing) { stop(); DS.haptic?.("tap", playBtn); return; }
@@ -108,7 +108,7 @@ define("timer", {
   render: (o) => {
     const v = ["countdown", "stopwatch"].includes(o.variant) ? o.variant : "countdown";
     const startSec = v === "countdown" ? num(o.seconds, 25, 1, 3600) : 0;
-    const fmt = `${String(Math.floor(startSec / 60)).padStart(2, "0")}:${String(startSec % 60).padStart(2, "0")}`;
+    const fmt = DS.res.formatTime(startSec);
     return `<div ${box(o, { box: "sm", cls: "lrdl-timer" })} data-timer data-variant="${v}" data-start="${startSec}"><span class="stat-l">${esc(o.label || (v === "countdown" ? "Focus Timer" : "Stopwatch"))}</span><b class="tm-readout" data-tm-out>${fmt}</b><div class="cluster">${DS.ui.btn("Start", { kind: "primary", size: "sm", extra: "data-tm-go" })}${DS.ui.btn("Reset", { kind: "ghost", size: "sm", extra: "data-tm-rst" })}</div></div>`;
   },
   wire: (root) => {
@@ -120,7 +120,7 @@ define("timer", {
       const goBtn = host.querySelector("[data-tm-go]");
       const rstBtn = host.querySelector("[data-tm-rst]");
       let sec = startVal, iv = null;
-      const paint = () => { out.textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; };
+      const paint = () => { out.textContent = DS.res.formatTime(sec); };
       const stop = () => { clearInterval(iv); iv = null; goBtn.textContent = "Start"; };
       goBtn.addEventListener("click", () => {
         if (iv) { stop(); DS.haptic?.("tap", goBtn); return; }
@@ -231,14 +231,6 @@ define("qr-card", {
   render: (o) => {
     const v = ["card", "mini"].includes(o.variant) ? o.variant : "card";
     const url = o.url || "https://serverreset.github.io/LRDL/v9/";
-    const cells = [];
-    for (let y = 0; y < 9; y++) {
-      for (let x = 0; x < 9; x++) {
-        const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
-        const bit = corner || ((x * 7 + y * 13 + x * y) % 3 === 0);
-        if (bit) cells.push(`<rect x="${x * 10 + 5}" y="${y * 10 + 5}" width="8" height="8" rx="1.5" fill="var(--ink)"/>`);
-      }
-    }
-    return `<div ${box(o, { box: "sm", cls: "lrdl-qr" })} data-variant="${v}"><svg viewBox="0 0 100 100" class="qr-svg" role="img" aria-label="QR code">${cells.join("")}</svg><div class="qr-meta"><b>${esc(o.title || "Share LRDL v9")}</b><small>${esc(url)}</small></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-qr" })} data-variant="${v}">${DS.res.qrSvg({ label: o.title || "QR code" })}<div class="qr-meta"><b>${esc(o.title || "Share LRDL v9")}</b><small>${esc(url)}</small></div></div>`;
   },
 });

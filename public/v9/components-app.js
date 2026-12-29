@@ -8,7 +8,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, btn, track } = DS.ui;
+const { box, btn, track, stars } = DS.ui;
 const { ICONS, icon: iconSvg, portrait: portraitSvg, hash: hashSeed } = DS.res;
 
 /* ---- 1. icon (variant: plain | badge | circle | square; size: sm | md | lg | xl) ---- */
@@ -132,7 +132,7 @@ define("rating-summary", {
     const total = num(o.total, 1284, 0);
     const counts = list(o.bars || "78|14|5|2|1").map((x) => num(x, 0, 0, 100));
     const bars = [5, 4, 3, 2, 1].map((s, i) => `<div class="rs-row"><span>${s}★</span>${track(counts[i] || 0)}<small>${counts[i] || 0}%</small></div>`).join("");
-    return `<div ${box(o, { box: "sm", cls: "lrdl-rating-sum" })}><div class="rs-head"><b>${score.toFixed(1)}</b><div><span class="tm-stars" aria-hidden="true">★★★★★</span><small>${total.toLocaleString()} reviews</small></div></div><div class="rs-bars">${bars}</div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-rating-sum" })}><div class="rs-head"><b>${score.toFixed(1)}</b><div>${stars(5, 5, { hidden: true })}<small>${total.toLocaleString()} reviews</small></div></div><div class="rs-bars">${bars}</div></div>`;
   },
 });
 
