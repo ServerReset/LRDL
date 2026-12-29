@@ -1770,6 +1770,242 @@ class LrdlBar extends HTMLElement {
     el.__stepT = setTimeout(() => el.classList.remove("is-stepping-in"), 240);
   }
 
+  _cancelSideAnim() {
+    clearTimeout(this._sideSettleT);
+    this._sideSettleT = null;
+    if (this._sideAnim) {
+      this._sideAnim.forEach((a) => { try { a.cancel(); } catch {} });
+      this._sideAnim = null;
+    }
+    if (this._sideChoreo) {
+      this._sideChoreo.forEach((a) => { try { a.cancel(); } catch {} });
+      this._sideChoreo = null;
+    }
+    this._panel?.classList.remove("is-side-choreo");
+  }
+
+  _sideSpringShell(bar, first, last, { mode = "open", edge = "bottom", sideEdge = "left" } = {}) {
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const isVert = edge === "left" || edge === "right";
+    const sign = sideEdge === "right" ? -1 : 1;
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    const rPill = Math.round(Math.min(
+      mode === "open" ? first.width : last.width,
+      mode === "open" ? first.height : last.height
+    ) / 2);
+    const rBox = "var(--r5, 24px)";
+    const maxW = Math.min(window.innerWidth - 16, (mode === "open" ? last.width : first.width) + 22);
+    const maxH = Math.min(window.innerHeight - 16, (mode === "open" ? last.height : first.height) + 12);
+
+    if (mode === "open") {
+      // Curved launch arc: lift up slightly from bottom (or drop down from top) before docking
+      const arcX = isVert ? dx * 0.24 - sign * 10 : dx * 0.28;
+      const arcY = isVert ? dy * 0.36 : (edge === "top" ? Math.max(18, dy * 0.34) : Math.min(-24, dy * 0.34));
+      const tiltLaunch = isVert ? sign * -1.4 : (dx >= 0 ? -1.8 : 1.8);
+      const tiltImpact = -tiltLaunch * 0.34;
+      const stretchW = clamp(first.width + (last.width - first.width) * 0.42, first.width, last.width);
+      const stretchH = clamp(first.height + (last.height - first.height) * 0.62, first.height, maxH);
+      const midR = Math.round(clamp(rPill * 0.55 + 12, 22, 40));
+
+      return bar.animate(
+        [
+          {
+            transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.96, 0.92)`,
+            width: `${first.width.toFixed(1)}px`,
+            height: `${first.height.toFixed(1)}px`,
+            borderRadius: `${rPill}px`,
+            boxShadow: "var(--drop-3)",
+            offset: 0,
+          },
+          {
+            transform: `translate3d(${arcX.toFixed(1)}px, ${arcY.toFixed(1)}px, 0) rotate(${tiltLaunch.toFixed(2)}deg) scale(1.01, 1.03)`,
+            width: `${stretchW.toFixed(1)}px`,
+            height: `${stretchH.toFixed(1)}px`,
+            borderRadius: `${midR}px`,
+            boxShadow: "0 28px 64px -18px rgba(0,0,0,0.42), 0 0 0 2px var(--ink)",
+            offset: 0.30,
+          },
+          {
+            transform: `translate3d(${(sign * 7).toFixed(1)}px, -2px, 0) rotate(${tiltImpact.toFixed(2)}deg) scale(1.025, 0.992)`,
+            width: `${maxW.toFixed(1)}px`,
+            height: `${Math.min(window.innerHeight - 12, last.height + 6).toFixed(1)}px`,
+            borderRadius: "20px",
+            boxShadow: "0 22px 52px -16px rgba(0,0,0,0.34), 0 0 0 2px var(--ink)",
+            offset: 0.64,
+          },
+          {
+            transform: `translate3d(${(-sign * 2.5).toFixed(1)}px, 1px, 0) rotate(${(tiltLaunch * 0.08).toFixed(2)}deg) scale(0.994, 1.004)`,
+            width: `${Math.max(120, last.width - 7).toFixed(1)}px`,
+            height: `${last.height.toFixed(1)}px`,
+            borderRadius: rBox,
+            boxShadow: "var(--drop-3)",
+            offset: 0.84,
+          },
+          {
+            transform: "translate3d(0, 0, 0) rotate(0deg) scale(1, 1)",
+            width: `${last.width.toFixed(1)}px`,
+            height: `${last.height.toFixed(1)}px`,
+            borderRadius: rBox,
+            boxShadow: "var(--drop-3)",
+            offset: 1,
+          },
+        ],
+        { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+    }
+
+    // Close trajectory: anticipation puff -> swooping arc -> bouncy pill landing squash
+    const puffW = clamp(first.width + 14, first.width, maxW);
+    const arcX = dx * 0.42;
+    const arcY = isVert ? dy * 0.46 : (edge === "top" ? Math.max(14, dy * 0.52) : Math.min(-18, dy * 0.52));
+    const tiltSwoop = dx >= 0 ? -1.4 : 1.4;
+    const squashW = Math.min(window.innerWidth - 16, last.width + 20);
+    const squashH = Math.max(30, last.height - 5);
+
+    return bar.animate(
+      [
+        {
+          transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(0deg) scale(1, 1)`,
+          width: `${first.width.toFixed(1)}px`,
+          height: `${first.height.toFixed(1)}px`,
+          borderRadius: rBox,
+          boxShadow: "var(--drop-3)",
+          offset: 0,
+        },
+        {
+          transform: `translate3d(${(dx - sign * 5).toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${(sign * 0.55).toFixed(2)}deg) scale(1.018, 0.992)`,
+          width: `${puffW.toFixed(1)}px`,
+          height: `${first.height.toFixed(1)}px`,
+          borderRadius: "20px",
+          boxShadow: "0 24px 56px -16px rgba(0,0,0,0.36), 0 0 0 2px var(--ink)",
+          offset: 0.16,
+        },
+        {
+          transform: `translate3d(${arcX.toFixed(1)}px, ${arcY.toFixed(1)}px, 0) rotate(${tiltSwoop.toFixed(2)}deg) scale(0.97, 0.95)`,
+          width: `${clamp(last.width + (first.width - last.width) * 0.36, last.width, first.width).toFixed(1)}px`,
+          height: `${clamp(last.height + (first.height - last.height) * 0.30, last.height, first.height).toFixed(1)}px`,
+          borderRadius: "36px",
+          boxShadow: "0 18px 40px -14px rgba(0,0,0,0.30), 0 0 0 2px var(--ink)",
+          offset: 0.56,
+        },
+        {
+          transform: "translate3d(0, 3px, 0) rotate(0deg) scale(1.04, 0.90)",
+          width: `${squashW.toFixed(1)}px`,
+          height: `${squashH.toFixed(1)}px`,
+          borderRadius: `${rPill}px`,
+          boxShadow: "var(--drop-2)",
+          offset: 0.80,
+        },
+        {
+          transform: "translate3d(0, -1px, 0) rotate(0deg) scale(0.985, 1.03)",
+          width: `${Math.max(80, last.width - 5).toFixed(1)}px`,
+          height: `${(last.height + 2).toFixed(1)}px`,
+          borderRadius: `${rPill}px`,
+          boxShadow: "var(--drop-3)",
+          offset: 0.92,
+        },
+        {
+          transform: "translate3d(0, 0, 0) rotate(0deg) scale(1, 1)",
+          width: `${last.width.toFixed(1)}px`,
+          height: `${last.height.toFixed(1)}px`,
+          borderRadius: `${rPill}px`,
+          boxShadow: "var(--drop-3)",
+          offset: 1,
+        },
+      ],
+      { duration: 430, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  }
+
+  _choreographSideIn(panel, sideEdge, token) {
+    if (!panel || DS.reduced() || typeof panel.animate !== "function") return;
+    panel.classList.add("is-side-choreo");
+    const fromX = sideEdge === "right" ? 18 : -18;
+    const anims = [];
+    const springEase = "cubic-bezier(0.34, 1.42, 0.64, 1)";
+
+    const head = panel.querySelector(".bar-panel-head");
+    if (head) {
+      anims.push(head.animate(
+        [
+          { opacity: 0, transform: `translate3d(${(fromX * 0.7).toFixed(1)}px, -10px, 0) scale(0.94)` },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+        ],
+        { duration: 290, delay: 0, easing: springEase, fill: "both" }
+      ));
+    }
+
+    const search = panel.querySelector(".bar-search:not([hidden])");
+    if (search) {
+      anims.push(search.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 12px, 0) scale(0.95)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+        ],
+        { duration: 280, delay: 30, easing: springEase, fill: "both" }
+      ));
+    }
+
+    const activePane = [...panel.querySelectorAll(".bar-pane")].find((p) => !p.hidden);
+    if (activePane) {
+      const items = [
+        ...activePane.querySelectorAll(":scope .bar-list > li, :scope .bar-set > *, :scope .bar-custom-body > *")
+      ].slice(0, 12);
+      items.forEach((el, i) => {
+        anims.push(el.animate(
+          [
+            { opacity: 0, transform: `translate3d(${fromX.toFixed(1)}px, 10px, 0) scale(0.92)` },
+            { opacity: 1, transform: `translate3d(${(-fromX * 0.1).toFixed(1)}px, -1px, 0) scale(1.018)`, offset: 0.72 },
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+          ],
+          { duration: 300, delay: 24 + i * 20, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
+        ));
+      });
+    }
+
+    this._sideChoreo = anims;
+    const lastAnim = anims[anims.length - 1];
+    if (lastAnim) {
+      const clean = () => {
+        if (token !== this._token) return;
+        this._sideChoreo = null;
+        panel.classList.remove("is-side-choreo");
+      };
+      lastAnim.onfinish = clean;
+      lastAnim.oncancel = clean;
+    } else {
+      panel.classList.remove("is-side-choreo");
+    }
+  }
+
+  _bounceStripIn(strip) {
+    if (!strip || DS.reduced() || typeof strip.animate !== "function") {
+      this._stepIn(strip);
+      return;
+    }
+    strip.animate(
+      [
+        { opacity: 0, transform: "scale(0.86, 1.12)" },
+        { opacity: 1, transform: "scale(1.04, 0.96)", offset: 0.56 },
+        { opacity: 1, transform: "scale(0.99, 1.01)", offset: 0.80 },
+        { opacity: 1, transform: "scale(1, 1)" },
+      ],
+      { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+    const items = [...strip.querySelectorAll(".bar-brand, .bar-link, .bar-btn")].slice(0, 10);
+    items.forEach((el, i) => {
+      el.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 6px, 0) scale(0.82)" },
+          { opacity: 1, transform: "translate3d(0, -1px, 0) scale(1.06)", offset: 0.62 },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+        ],
+        { duration: 280, delay: i * 18, easing: "cubic-bezier(0.34, 1.38, 0.64, 1)", fill: "both" }
+      );
+    });
+  }
+
   _open(mode) {
     const token = ++this._token;
     const wide = this._wide();
@@ -1784,8 +2020,7 @@ class LrdlBar extends HTMLElement {
       const bar = this._bar;
       const first = bar.getBoundingClientRect();
       this._cancelBarSizeAnim();
-      this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
-      this._sideAnim = null;
+      this._cancelSideAnim();
       this._clearFlip();
       this._side.dataset.side = sideEdge;
       document.body.dataset.barSide = sideEdge;
@@ -1804,7 +2039,7 @@ class LrdlBar extends HTMLElement {
         return;
       }
 
-      /* Single-element morph: this._bar itself empties, reshapes into the side window, then slides page content in */
+      /* Single-element spring morph: pill/rail leaps along a curved arc with squash, stretch, tilt & bounce into the side box */
       document.body.classList.add("bar-is-morphing-side");
       this._panel.classList.add("is-handoff");
       this._morph.hidden = false;
@@ -1816,31 +2051,9 @@ class LrdlBar extends HTMLElement {
       bar.style.height = `${last.height}px`;
       bar.style.borderRadius = "var(--r5, 24px)";
       bar.style.transform = "translate3d(0, 0, 0)";
-      const r0 = Math.round(Math.min(first.width, first.height) / 2);
-      const dx = first.left - last.left;
-      const dy = first.top - last.top;
-      const isVert = edge === "left" || edge === "right";
-      const slideX = sideEdge === "right" ? 16 : -16;
+      bar.style.transformOrigin = sideEdge === "right" ? "right center" : "left center";
 
-      const shellAnim = bar.animate(
-        [
-          {
-            transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`,
-            width: `${first.width.toFixed(1)}px`,
-            height: `${first.height.toFixed(1)}px`,
-            borderRadius: `${r0}px`,
-            offset: 0,
-          },
-          {
-            transform: "translate3d(0, 0, 0)",
-            width: `${last.width.toFixed(1)}px`,
-            height: `${last.height.toFixed(1)}px`,
-            borderRadius: "var(--r5, 24px)",
-            offset: 1,
-          },
-        ],
-        { duration: 400, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-      );
+      const shellAnim = this._sideSpringShell(bar, first, last, { mode: "open", edge, sideEdge });
       this._sideAnim = [shellAnim];
 
       const handoff = () => {
@@ -1853,10 +2066,16 @@ class LrdlBar extends HTMLElement {
         document.body.classList.remove("bar-is-morphing-side");
         this._sideAnim = null;
         this._fit();
-        this._stepIn(this._panel);
-        requestAnimationFrame(() => {
-          if (token === this._token) this._panel.classList.remove("is-handoff");
-        });
+        this._panel.classList.remove("is-handoff");
+        /* Subtle follow-through elastic settle on the docked side box */
+        this._side.animate(
+          [
+            { transform: `translate3d(${sideEdge === "right" ? -2 : 2}px, var(--vv-top, 0px), 0) scale(1.006, 0.998)` },
+            { transform: "translate3d(0, var(--vv-top, 0px), 0) scale(1, 1)" },
+          ],
+          { duration: 220, easing: "cubic-bezier(0.34, 1.48, 0.64, 1)" }
+        );
+        this._choreographSideIn(this._panel, sideEdge, token);
       };
       shellAnim.onfinish = handoff;
       shellAnim.oncancel = () => {
@@ -1965,8 +2184,7 @@ class LrdlBar extends HTMLElement {
       const bar = this._bar;
       const sideOpen = !this._side.hidden && this._side.classList.contains("is-open");
       const first = sideOpen ? this._side.getBoundingClientRect() : bar.getBoundingClientRect();
-      this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
-      this._sideAnim = null;
+      this._cancelSideAnim();
 
       /* Hide side container, expand page back, and measure resting pill/rail rect */
       this._side.classList.remove("is-open", "is-flipping", "is-waiting");
@@ -1990,7 +2208,7 @@ class LrdlBar extends HTMLElement {
         this._morph.style.cssText = "";
         this._morph.hidden = true;
         this._hold.appendChild(this._panel);
-        this._panel.classList.remove("is-handoff");
+        this._panel.classList.remove("is-handoff", "is-side-choreo");
         document.body.classList.remove("bar-is-morphing-side");
         this._sideAnim = null;
         this._fit();
@@ -2000,7 +2218,8 @@ class LrdlBar extends HTMLElement {
       if (!canAnim) {
         doneWide();
       } else {
-        const closeSlideX = (this._side.dataset.side === "right") ? 14 : -14;
+        const edge = this._bar?.dataset.edge || "bottom";
+        const sideEdge = this._side.dataset.side || this._sideEdge();
         document.body.classList.add("bar-is-morphing-side");
         this._panel.classList.add("is-handoff");
         this._morph.hidden = false;
@@ -2011,34 +2230,15 @@ class LrdlBar extends HTMLElement {
         bar.style.width = `${targetBar.width}px`;
         bar.style.height = `${targetBar.height}px`;
         const rEnd = Math.round(Math.min(targetBar.width, targetBar.height) / 2);
-        const dx = first.left - targetBar.left;
-        const dy = first.top - targetBar.top;
         bar.style.borderRadius = `${rEnd}px`;
         bar.style.transform = "translate3d(0, 0, 0)";
+        bar.style.transformOrigin = sideEdge === "right" ? "right center" : "left center";
 
-        const shellAnim = bar.animate(
-          [
-            {
-              transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`,
-              width: `${first.width.toFixed(1)}px`,
-              height: `${first.height.toFixed(1)}px`,
-              borderRadius: "var(--r5, 24px)",
-              offset: 0,
-            },
-            {
-              transform: "translate3d(0, 0, 0)",
-              width: `${targetBar.width.toFixed(1)}px`,
-              height: `${targetBar.height.toFixed(1)}px`,
-              borderRadius: `${rEnd}px`,
-              offset: 1,
-            },
-          ],
-          { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-        );
+        const shellAnim = this._sideSpringShell(bar, first, targetBar, { mode: "close", edge, sideEdge });
         this._sideAnim = [shellAnim];
         const finishClose = () => {
           doneWide();
-          if (token === this._token) this._stepIn(this._strip);
+          if (token === this._token) this._bounceStripIn(this._strip);
         };
         shellAnim.onfinish = finishClose;
         shellAnim.oncancel = finishClose;
