@@ -94,7 +94,7 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
 .lrdl-starburst[data-size="sm"] .sb-text b { font-size: 13px; }
 .lrdl-starburst[data-size="sm"] .sb-text small { font-size: 8.5px; }
 .lrdl-starburst[data-size="lg"] .sb-text b { font-size: 19px; }
-.lrdl-starburst:hover { transform: scale(1.1) rotate(var(--tilt, -4deg)); z-index: 20; filter: drop-shadow(5px 5px 0 var(--ink)); }
+.lrdl-starburst:hover { z-index: 20; }
 .lrdl-starburst[data-overlap="true"] { margin-inline: -16px; }
 .lrdl-starburst svg { width: 100%; height: 100%; fill: var(--rust); animation: sb-spin 16s linear infinite; }
 .lrdl-starburst[data-tone="sun"] svg { fill: var(--sun); }
@@ -347,13 +347,10 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
   50% { transform: translate(-50%, -54%) rotate(calc(var(--tilt, -3deg) + 2deg)); }
 }
 
-/* Hover, focus, and tactile reactions — orthogonal scale preserves exact tilt & position */
+/* Hover & keyboard focus — raise z-index only; no extra drop-shadow layer or stuck scale */
 [data-pin]:hover,
-[data-pin]:focus-within {
-  animation-play-state: paused !important;
+[data-pin]:focus-visible {
   z-index: 30 !important;
-  scale: 1.12;
-  filter: drop-shadow(4px 6px 0 var(--ink)) !important;
 }
 
 /* Reduced motion accessibility */
