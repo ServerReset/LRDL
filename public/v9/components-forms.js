@@ -59,34 +59,94 @@ define("search", {
   },
 });
 
-/* 5. otp (one-time passcode; variant: box | underline | pill) */
+/* 5. otp (one-time passcode; length 3-8; variant: box | underline | pill) */
+const OTP_WORDS = { 3: "YAY", 4: "GOOD", 5: "GREAT", 6: "SUPERB", 7: "AWESOME", 8: "SPLENDID" };
+
 define("otp", {
   render: (o) => {
     const v = ["box", "underline", "pill"].includes(o.variant) ? o.variant : "box";
-    const len = DS.control.quantize(o.length ?? 4, { min: 4, max: 8, step: 1 });
+    const len = DS.control.quantize(o.length ?? 4, { min: 3, max: 8, step: 1 });
     const boxes = Array.from({ length: len }, (_, i) => `<input class="otp-cell" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit ${i + 1} of ${len}" data-otp-i="${i}">`).join("");
-    return `<div class="field" data-otp-field data-variant="${v}" data-len="${len}"><span class="otp-label">${esc(o.label || "Verification code")}</span><div class="otp-row" role="group" aria-label="${esc(o.label || "One-time passcode")}">${boxes}</div></div>`;
+    return `<div class="field" data-otp-field data-variant="${v}" data-len="${len}"><span class="otp-label">${esc(o.label || "Verification code")}</span><div class="otp-wrap"><div class="otp-row" role="group" aria-label="${esc(o.label || "One-time passcode")}">${boxes}</div><button type="button" class="btn" data-kind="primary" data-size="sm" data-otp-enter>Enter</button></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-otp-field]").forEach((host) => {
       if (host.__otp) return; host.__otp = true;
       const cells = [...host.querySelectorAll(".otp-cell")];
+      const enterBtn = host.querySelector("[data-otp-enter]");
+      const len = cells.length;
+      const word = OTP_WORDS[len] || "GOOD";
+      let spinning = false, won = false;
+
+      const clearWon = () => {
+        if (!won) return;
+        won = false;
+        cells.forEach((c) => { c.value = ""; c.classList.remove("is-won", "is-spin"); });
+      };
+
       const emit = () => {
         const val = cells.map((c) => c.value).join("");
-        if (val.length === cells.length) {
-          DS.haptic?.("success", host);
+        if (val.length === len && !won) {
+          DS.haptic?.("select", host);
           DS.bus?.emit("otp:complete", { code: val, el: host });
           DS.component.dispatch(host, "complete", { code: val });
         }
       };
+
+      const runSlot = () => {
+        if (spinning) return;
+        spinning = true;
+        won = false;
+        cells.forEach((c) => { c.classList.remove("is-won"); c.classList.add("is-spin"); });
+        const pool = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement?.dataset?.motion === "off";
+
+        if (reduced) {
+          cells.forEach((c, i) => { c.value = word[i] || ""; c.classList.remove("is-spin"); c.classList.add("is-won"); });
+          spinning = false; won = true;
+          DS.haptic?.("success", host);
+          return;
+        }
+
+        const timers = [];
+        cells.forEach((cell, i) => {
+          const spinIv = setInterval(() => {
+            cell.value = pool[Math.floor(Math.random() * pool.length)];
+          }, 48);
+          timers.push(spinIv);
+          const lockDelay = 260 + i * 115;
+          setTimeout(() => {
+            clearInterval(spinIv);
+            cell.value = word[i] || "";
+            cell.classList.remove("is-spin");
+            cell.classList.add("is-won");
+            DS.anim?.play(cell, "pop", { duration: 240 });
+            DS.haptic?.("tick", cell);
+            if (i === len - 1) {
+              spinning = false;
+              won = true;
+              DS.haptic?.("success", host);
+              DS.fx?.confetti?.(host);
+              DS.bus?.emit("otp:verified", { word, length: len, el: host });
+            }
+          }, lockDelay);
+        });
+      };
+
+      enterBtn?.addEventListener("click", runSlot);
+
       cells.forEach((cell, i) => {
+        cell.addEventListener("focus", () => { if (won && !spinning) clearWon(); });
         cell.addEventListener("input", () => {
+          if (spinning) return;
+          if (won) clearWon();
           cell.value = cell.value.replace(/\D/g, "").slice(0, 1);
           if (cell.value && cells[i + 1]) cells[i + 1].focus();
           DS.haptic?.("tick", cell);
           emit();
         });
         cell.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); runSlot(); return; }
           if (e.key === "Backspace" && !cell.value && cells[i - 1]) cells[i - 1].focus();
           else if (e.key === "ArrowLeft" && cells[i - 1]) { e.preventDefault(); cells[i - 1].focus(); }
           else if (e.key === "ArrowRight" && cells[i + 1]) { e.preventDefault(); cells[i + 1].focus(); }
@@ -95,6 +155,7 @@ define("otp", {
           const digits = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, cells.length);
           if (!digits) return;
           e.preventDefault();
+          clearWon();
           digits.split("").forEach((d, idx) => { if (cells[idx]) cells[idx].value = d; });
           cells[Math.min(digits.length, cells.length - 1)]?.focus();
           emit();

@@ -279,6 +279,10 @@ html[data-motion="off"] :is(.lrdl-skel, .lrdl-spinner, .lrdl-spin-dots i, .lrdl-
 .lrdl-search[data-variant="minimal"] { border: 0; border-bottom: var(--line-3) solid var(--ink); border-radius: 0; background: transparent; padding-inline: 2px; }
 [data-otp-field][data-variant="underline"] .otp-cell { border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; background: transparent; }
 [data-otp-field][data-variant="pill"] .otp-cell { border-radius: var(--pill); }
+.otp-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.otp-cell.is-spin { background: var(--sun); color: var(--on-bright); animation: otp-slot 140ms linear infinite; }
+.otp-cell.is-won { background: var(--mint); color: var(--on-bright); font-weight: 900; }
+@keyframes otp-slot { 0% { transform: translateY(-2px); } 50% { transform: translateY(2px); } 100% { transform: translateY(-2px); } }
 [data-tag-input][data-variant="pill"] .ti-box { border-radius: var(--pill); padding-inline: 16px; }
 [data-color-pick][data-variant="squares"] .cp-sw { border-radius: var(--r1); }
 [data-color-pick][data-variant="pills"] .cp-sw { width: 42px; height: 22px; border-radius: var(--pill); }

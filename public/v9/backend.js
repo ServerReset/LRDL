@@ -146,7 +146,7 @@ const controlEngine = {
 
     let targetPct = pctOf(Number(inp.value));
     let visPct = targetPct;
-    let vel = 0, raf = 0, dragging = false;
+    let raf = 0, tapRaf = 0, dragging = false, downX = 0, moved = false;
     let lastVal = Number(inp.value);
     let lastBucket = Math.round((targetPct / 100) * milestones);
     let lastHapticAt = 0;
@@ -159,20 +159,65 @@ const controlEngine = {
       opts.onVisual?.(clamped, Number(inp.value));
     };
 
+    const stopTapAnim = () => {
+      if (tapRaf) { cancelAnimationFrame(tapRaf); tapRaf = 0; }
+    };
+
+    /* Smooth zero-overshoot tap animation that moves the actual nub (inp.value) AND track fill */
+    const animateTo = (goalVal, duration = 220) => {
+      stopTapAnim();
+      const startVal = Number(inp.value);
+      const goalQ = controlEngine.quantize(goalVal, { min, max, step });
+      if (isReduced() || Math.abs(goalQ - startVal) < 0.001) {
+        inp.value = String(goalQ);
+        visPct = targetPct = pctOf(goalQ);
+        inp.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
+        host?.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
+        applyVis(visPct);
+        sync(true);
+        return;
+      }
+      const t0 = performance.now();
+      const stepFrame = (now) => {
+        const u = Math.min(1, (now - t0) / duration);
+        // easeOutCubic — monotonically approaches target with ZERO overshoot/overstretch
+        const eased = 1 - Math.pow(1 - u, 3);
+        const curVal = startVal + (goalQ - startVal) * eased;
+        const curPct = pctOf(curVal);
+        inp.value = String(curVal);
+        inp.style.setProperty("--sl-pct", `${curPct.toFixed(2)}%`);
+        host?.style.setProperty("--sl-pct", `${curPct.toFixed(2)}%`);
+        visPct = curPct;
+        applyVis(curPct);
+        if (out && !opts.customOutput) {
+          const disp = controlEngine.quantize(curVal, { min, max, step });
+          out.textContent = opts.format ? opts.format(disp) : String(disp);
+        }
+        if (u < 1) {
+          tapRaf = requestAnimationFrame(stepFrame);
+        } else {
+          tapRaf = 0;
+          inp.value = String(goalQ);
+          sync(true);
+        }
+      };
+      tapRaf = requestAnimationFrame(stepFrame);
+    };
+
     const tick = () => {
       if (isReduced()) {
-        visPct = targetPct; vel = 0; raf = 0;
+        visPct = targetPct; raf = 0;
         applyVis(visPct);
         return;
       }
-      const force = (targetPct - visPct) * 0.34;
-      vel = (vel + force) * 0.62;
-      visPct += vel;
-      if (Math.abs(targetPct - visPct) < 0.08 && Math.abs(vel) < 0.08) {
-        visPct = targetPct; vel = 0; raf = 0;
+      // Smooth exponential approach with zero overshoot
+      const delta = targetPct - visPct;
+      if (Math.abs(delta) < 0.08) {
+        visPct = targetPct; raf = 0;
         applyVis(visPct);
         return;
       }
+      visPct += delta * 0.28;
       applyVis(visPct);
       raf = requestAnimationFrame(tick);
     };
@@ -183,16 +228,13 @@ const controlEngine = {
       targetPct = pctOf(q);
       inp.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
       host?.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
+      inp.style.setProperty("--sl-tilt", "0deg");
+      inp.style.setProperty("--sl-stretch", "1");
       inp.setAttribute("aria-valuenow", String(q));
       if (out && !opts.customOutput) {
         out.textContent = opts.format ? opts.format(q) : String(q);
       }
       if (fromUser) {
-        const dv = q - lastVal;
-        const tilt = Math.max(-14, Math.min(14, (dv / span) * 180));
-        const stretch = 1 + Math.min(0.18, Math.abs(dv / span) * 2.2);
-        inp.style.setProperty("--sl-tilt", `${tilt.toFixed(1)}deg`);
-        inp.style.setProperty("--sl-stretch", stretch.toFixed(3));
         const bucket = Math.round((targetPct / 100) * milestones);
         const now = performance.now();
         if (bucket !== lastBucket && now - lastHapticAt > 36) {
@@ -204,34 +246,64 @@ const controlEngine = {
         opts.onChange?.(q, targetPct);
         component.dispatch(inp, "change", { value: q, pct: targetPct });
       }
-      if (isReduced()) { visPct = targetPct; applyVis(visPct); }
+      if (isReduced() || dragging) { visPct = targetPct; applyVis(visPct); }
       else if (!raf) { raf = requestAnimationFrame(tick); }
     };
 
-    const onDown = () => {
-      if (inp.disabled) return;
-      dragging = true;
-      inp.classList.add("is-dragging");
-      host?.classList.add("is-dragging");
-      DS.haptic?.("tap", inp);
+    const valFromEvent = (e) => {
+      const r = inp.getBoundingClientRect();
+      const thumbHalf = 12;
+      const usable = Math.max(1, r.width - thumbHalf * 2);
+      const frac = Math.max(0, Math.min(1, (e.clientX - r.left - thumbHalf) / usable));
+      return min + frac * span;
     };
-    const onUp = () => {
+
+    const onDown = (e) => {
+      if (inp.disabled) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      // Prevent browser instant-jump on track tap so we can animate both nub & fill smoothly
+      if (typeof e.clientX === "number") {
+        e.preventDefault();
+        inp.focus?.({ preventScroll: true });
+        dragging = true;
+        moved = false;
+        downX = e.clientX;
+        inp.classList.add("is-dragging");
+        host?.classList.add("is-dragging");
+        DS.haptic?.("tap", inp);
+        animateTo(valFromEvent(e), 220);
+        try { inp.setPointerCapture?.(e.pointerId); } catch { /* noop */ }
+      }
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      if (!moved && Math.abs(e.clientX - downX) > 4) {
+        moved = true;
+        stopTapAnim();
+      }
+      if (moved) {
+        const q = controlEngine.quantize(valFromEvent(e), { min, max, step });
+        if (String(q) !== inp.value) {
+          inp.value = String(q);
+          sync(true);
+        }
+      }
+    };
+    const onUp = (e) => {
       if (!dragging) return;
       dragging = false;
+      moved = false;
       inp.classList.remove("is-dragging");
       host?.classList.remove("is-dragging");
       inp.style.setProperty("--sl-tilt", "0deg");
       inp.style.setProperty("--sl-stretch", "1");
-      if (!isReduced()) {
-        inp.classList.add("is-settled");
-        clearTimeout(inp.__slSettleT);
-        inp.__slSettleT = setTimeout(() => inp.classList.remove("is-settled"), 260);
-      }
+      try { inp.releasePointerCapture?.(e.pointerId); } catch { /* noop */ }
     };
-    const onInput = () => sync(true);
-    const onChange = () => sync(false);
+    const onInput = () => { stopTapAnim(); sync(true); };
+    const onChange = () => { stopTapAnim(); sync(false); };
 
     inp.addEventListener("pointerdown", onDown);
+    inp.addEventListener("pointermove", onMove);
     inp.addEventListener("pointerup", onUp);
     inp.addEventListener("pointercancel", onUp);
     inp.addEventListener("blur", onUp);
