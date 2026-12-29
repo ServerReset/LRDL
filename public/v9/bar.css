@@ -623,14 +623,14 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 .bar-link-short {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--tint);
+  background: transparent;
   flex: none;
   transition: background 0.2s var(--ease), color 0.2s var(--ease);
 }
-.bar-link-short svg { width: 14px; height: 14px; }
+.bar-link-short svg { width: 18px; height: 18px; display: block; background: transparent; }
 .bar-link[aria-current="page"] {
   background: transparent;
   color: var(--paper);
@@ -642,26 +642,27 @@ html[data-motion="off"] .bar-progress i { animation: none !important; transition
 }
 .bar-link[aria-current="page"] .bar-link-short,
 .bar-link[aria-current="page"] .bar-link-short svg {
-  background: color-mix(in oklab, var(--paper) 18%, transparent);
+  background: transparent;
   color: var(--paper);
 }
 .bar.is-icons .bar-link {
   position: relative;
   z-index: 2;
-  width: 36px;
-  min-width: 36px;
-  height: 36px;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
   padding: 0;
   border-radius: 50%;
-  background: var(--tint);
+  background: transparent;
 }
 .bar.is-icons .bar-link[aria-current="page"] { background: transparent; color: var(--paper); }
 .bar.is-icons .bar-link[aria-current="page"] .bar-link-short { background: transparent; color: var(--paper); }
 .bar.is-icons .bar-link[aria-current="page"] .bar-link-short svg { background: transparent; color: var(--paper); }
-.bar.is-icons .bar-link-short { width: 36px; height: 36px; background: transparent; }
-.bar.is-icons .bar-link-short svg { width: 17px; height: 17px; }
+.bar.is-icons .bar-link-short { width: 38px; height: 38px; background: transparent; }
+.bar.is-icons .bar-link-short svg { width: 22px; height: 22px; }
 .bar.is-icons .bar-indicator { border-radius: 50%; z-index: 1; }
 .bar-btn { background: transparent; border: 0; border-radius: 50%; box-shadow: none; }
+.bar-btn svg { width: 21px; height: 21px; display: block; }
 .bar-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
 
 /* Keep settings airy — not every group wrapped in a heavy bounding box */
@@ -890,10 +891,10 @@ body.side-r-open { --side-r: var(--sidebar-w); }
 
 /* Crisp, symmetric round icon holding shapes */
 .bar-btn { padding: 0; }
-.bar-more { border-radius: var(--pill); padding-inline: 10px; height: 36px; }
-.bar-link-short, .bar-link-short:has(svg) { width: 24px; height: 24px; }
-.bar-link-short svg { width: 14px; height: 14px; display: block; }
-.bar-link:hover .bar-link-short { background: color-mix(in oklab, var(--on-bright) 12%, transparent); }
+.bar-more { border-radius: var(--pill); padding-inline: 10px; height: 38px; }
+.bar-link-short, .bar-link-short:has(svg) { width: 38px; height: 38px; background: transparent; }
+.bar-link-short svg { width: 22px; height: 22px; display: block; background: transparent; }
+.bar-link:hover .bar-link-short { background: transparent; }
 .bar-indicator { box-shadow: none; transition: transform 0.28s var(--ease-out-expo), width 0.26s var(--ease-out-expo), height 0.26s var(--ease-out-expo), opacity 0.16s var(--ease); }
 .bar-indicator.is-tracking { transition: opacity 0.16s var(--ease); }
 .bar.is-compact .bar-subs { display: none; }
@@ -905,13 +906,13 @@ body.side-r-open { --side-r: var(--sidebar-w); }
 .bar[data-edge="left"] .bar-link-short,
 .bar[data-edge="right"] .bar-link-short { background: transparent; width: 38px; height: 38px; }
 .bar[data-edge="left"] .bar-link,
-.bar[data-edge="right"] .bar-link { background: var(--tint); }
+.bar[data-edge="right"] .bar-link { background: transparent; }
 
 @media (min-width: 1440px) {
-  .bar.is-icons .bar-link { width: 40px; min-width: 40px; height: 40px; }
-  .bar.is-icons .bar-link-short { width: 40px; height: 40px; }
-  .bar.is-icons .bar-link-short svg { width: 18px; height: 18px; }
-  .bar-more { height: 40px; }
+  .bar.is-icons .bar-link { width: 42px; min-width: 42px; height: 42px; }
+  .bar.is-icons .bar-link-short { width: 42px; height: 42px; }
+  .bar.is-icons .bar-link-short svg { width: 24px; height: 24px; }
+  .bar-more { height: 42px; }
 }
 
 /* Mobile touch-target & accessible label polish */

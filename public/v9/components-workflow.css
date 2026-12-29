@@ -6,9 +6,9 @@
 .dt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .dt-search { flex: 1 1 200px; max-width: 320px; }
 .dt-count { font: 700 12px/1 var(--mono); color: var(--muted); }
-.dt-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.dt-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 440px; }
-.dt-table th, .dt-table td { padding: 10px 12px; text-align: start; border-bottom: 1.5px solid var(--hairline); white-space: nowrap; }
+.dt-wrap { width: 100%; overflow-x: hidden; }
+.dt-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.dt-table th, .dt-table td { padding: 9px 8px; text-align: start; border-bottom: 1.5px solid var(--hairline); white-space: normal; overflow-wrap: anywhere; }
 .dt-table thead th { font: 800 11.5px/1 var(--mono); text-transform: uppercase; color: var(--muted); border-bottom: var(--line) solid var(--ink); }
 .dt-chk-col { width: 34px; }
 .dt-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: var(--ink); }
@@ -43,8 +43,8 @@
 .ce-actions { display: flex; gap: 8px; }
 .ce-btn { padding: 4px 10px; border: 1.5px solid color-mix(in srgb, var(--code-ink) 35%, transparent); border-radius: var(--pill); background: transparent; color: var(--code-ink); font: 700 11.5px/1 var(--mono); cursor: pointer; }
 .ce-btn[aria-pressed="true"], .ce-btn:hover { background: var(--sun); color: var(--on-bright); border-color: var(--ink); }
-.ce-pre { margin: 0; overflow-x: auto; font: 600 12.5px/1.65 var(--mono); }
-.ce-pre.is-wrap code { white-space: pre-wrap; word-break: break-word; }
+.ce-pre { margin: 0; overflow-x: hidden; font: 600 12.5px/1.65 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.ce-pre code { white-space: pre-wrap; word-break: break-word; }
 .ce-line { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; }
 .ce-ln { color: color-mix(in srgb, var(--code-ink) 45%, transparent); text-align: end; user-select: none; }
 
