@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box } = DS.ui;
+const { box, btn, badge, bindDismiss, bindSurface } = DS.ui;
 
 /* 1. breadcrumb (sep: slash | chevron | dot) */
 define("breadcrumb", {
@@ -134,41 +134,32 @@ define("menu", {
     const id = uid("menu");
     const items = pairs(o.items || "Duplicate|copy;Rename|edit;Archive|archive;Delete|danger");
     const listHtml = items.map(([label, kind]) => `<button type="button" role="menuitem" class="menu-item${kind === "danger" ? " is-danger" : ""}" data-menu-val="${esc(label)}">${esc(label)}</button>`).join("");
-    return `<div class="lrdl-menu" data-menu><button type="button" class="btn" data-kind="${esc(o.kind || "default")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} data-menu-btn aria-haspopup="menu" aria-expanded="false" aria-controls="${id}">${esc(o.label || "Actions")} <span aria-hidden="true">▾</span></button><div id="${id}" class="lrdl-box menu-pop" data-box="md" role="menu" hidden>${listHtml}</div></div>`;
+    const trigger = btn(`${esc(o.label || "Actions")} <span aria-hidden="true">▾</span>`, {
+      kind: o.kind || "default",
+      tone: o.tone,
+      raw: true,
+      extra: `data-menu-btn aria-haspopup="menu" aria-expanded="false" aria-controls="${id}"`,
+    });
+    return `<div class="lrdl-menu" data-menu>${trigger}<div id="${id}" class="lrdl-box menu-pop" data-box="md" role="menu" hidden>${listHtml}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-menu]").forEach((host) => {
       if (host.__mn) return; host.__mn = true;
-      const btn = host.querySelector("[data-menu-btn]");
+      const trigger = host.querySelector("[data-menu-btn]");
       const pop = host.querySelector(".menu-pop");
-      if (!btn || !pop) return;
-      let offEsc = null, offOut = null;
-      const close = (restore = false) => {
-        if (pop.hidden) return;
-        pop.hidden = true;
-        btn.setAttribute("aria-expanded", "false");
-        offEsc?.(); offEsc = null;
-        offOut?.(); offOut = null;
-        if (restore) btn.focus();
-      };
-      const open = () => {
-        pop.hidden = false;
-        btn.setAttribute("aria-expanded", "true");
-        DS.motion?.pop?.(pop);
-        DS.haptic?.("open", btn);
-        offEsc = DS.guard.escape(() => { close(true); return true; });
-        offOut = DS.guard.outsideClick(pop, () => close(false), { ignore: btn });
-        pop.querySelector("[role=menuitem]")?.focus();
-      };
+      if (!trigger || !pop) return;
       DS.interact.roving(pop, "[role=menuitem]", { orientation: "vertical" });
-      btn.addEventListener("click", () => (pop.hidden ? open() : close(false)));
+      const surf = bindSurface(trigger, pop, {
+        host,
+        onOpen: () => pop.querySelector("[role=menuitem]")?.focus(),
+      });
       pop.addEventListener("click", (e) => {
         const item = e.target.closest("[role=menuitem]");
         if (!item) return;
         DS.haptic?.("select", item);
         DS.toast?.({ text: `Selected: ${item.dataset.menuVal}`, tone: "ok", ms: 1600 });
         DS.component.dispatch(host, "select", { value: item.dataset.menuVal });
-        close(true);
+        surf?.close(true);
       });
     });
   },
@@ -183,7 +174,8 @@ define("modal", {
     const triggerLabel = o.trigger || o.label || "Open Modal";
     const title = o.title || "Dialog Title";
     const content = body || `<p>${esc(o.text || "This accessible modal uses DS.guard.escape, DS.guard.focusRestore, and DS.trapFocus.")}</p>`;
-    return `<div class="lrdl-modal-wrap" data-modal-wrap><button type="button" class="btn" data-kind="${esc(o.kind || "primary")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} data-modal-open="${id}">${esc(triggerLabel)}</button><div id="${id}" class="lrdl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="${id}-title" hidden><div ${box(o, { box: "lg", cls: "lrdl-modal-card" })}><div class="modal-head"><h3 class="h3" id="${id}-title">${esc(title)}</h3><button type="button" class="modal-x" data-modal-close aria-label="Close dialog">×</button></div><div class="modal-body">${content}</div><div class="modal-foot"><button type="button" class="btn" data-kind="ghost" data-modal-close>Cancel</button><button type="button" class="btn" data-kind="primary" data-modal-close>Confirm</button></div></div></div></div>`;
+    const trigger = btn(triggerLabel, { kind: o.kind || "primary", tone: o.tone, extra: `data-modal-open="${id}"` });
+    return `<div class="lrdl-modal-wrap" data-modal-wrap>${trigger}<div id="${id}" class="lrdl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="${id}-title" hidden><div ${box(o, { box: "lg", cls: "lrdl-modal-card" })}><div class="modal-head"><h3 class="h3" id="${id}-title">${esc(title)}</h3><button type="button" class="modal-x" data-modal-close aria-label="Close dialog">×</button></div><div class="modal-body">${content}</div><div class="modal-foot">${btn("Cancel", { kind: "ghost", extra: `data-modal-close` })}${btn("Confirm", { kind: "primary", extra: `data-modal-close` })}</div></div></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-modal-open]").forEach((btn) => {
@@ -248,7 +240,8 @@ define("drawer", {
     const id = uid("drawer");
     const side = ["left", "right", "bottom"].includes(o.side) ? o.side : "right";
     const content = body || `<p>${esc(o.text || "Slide-over sheet with Escape close and focus restoration.")}</p>`;
-    return `<div class="lrdl-drawer-wrap"><button type="button" class="btn" data-kind="${esc(o.kind || "default")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} data-drawer-open="${id}">${esc(o.trigger || o.label || "Open Drawer")}</button><div id="${id}" class="lrdl-drawer-backdrop" data-side="${esc(side)}" role="dialog" aria-modal="true" aria-labelledby="${id}-title" hidden><aside ${box(o, { box: "xl", cls: "lrdl-drawer-panel" })}><div class="modal-head"><h3 class="h3" id="${id}-title">${esc(o.title || "Details")}</h3><button type="button" class="modal-x" data-drawer-close aria-label="Close drawer">×</button></div><div class="modal-body">${content}</div></aside></div></div>`;
+    const trigger = btn(o.trigger || o.label || "Open Drawer", { kind: o.kind || "default", tone: o.tone, extra: `data-drawer-open="${id}"` });
+    return `<div class="lrdl-drawer-wrap">${trigger}<div id="${id}" class="lrdl-drawer-backdrop" data-side="${esc(side)}" role="dialog" aria-modal="true" aria-labelledby="${id}-title" hidden><aside ${box(o, { box: "xl", cls: "lrdl-drawer-panel" })}><div class="modal-head"><h3 class="h3" id="${id}-title">${esc(o.title || "Details")}</h3><button type="button" class="modal-x" data-drawer-close aria-label="Close drawer">×</button></div><div class="modal-body">${content}</div></aside></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-drawer-open]").forEach((btn) => {
@@ -299,7 +292,8 @@ define("popover", {
   ownAttrs: ["tone"],
   render: (o, body) => {
     const id = uid("pop");
-    return `<span class="lrdl-popover" data-popover><button type="button" class="btn" data-size="sm" data-kind="${esc(o.kind || "ghost")}" data-pop-btn aria-expanded="false" aria-controls="${id}">${esc(o.label || "Info")}</button><div id="${id}" ${box(o, { box: "md", cls: "pop-card" })} role="dialog" hidden>${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${body || esc(o.text || "Lightweight contextual card.")}</p></div></span>`;
+    const trigger = btn(o.label || "Info", { size: "sm", kind: o.kind || "ghost", extra: `data-pop-btn aria-expanded="false" aria-controls="${id}"` });
+    return `<span class="lrdl-popover" data-popover>${trigger}<div id="${id}" ${box(o, { box: "md", cls: "pop-card" })} role="dialog" hidden>${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${body || esc(o.text || "Lightweight contextual card.")}</p></div></span>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-popover]").forEach((host) => {
@@ -315,7 +309,8 @@ define("popover", {
 define("tooltip", {
   render: (o) => {
     const id = DS.a11y.id("tip");
-    return `<span class="lrdl-tooltip"><button type="button" class="badge badge-link" data-version="chip" aria-describedby="${id}">${esc(o.label || "Hover me")}</button><span id="${id}" class="tip-bubble" role="tooltip">${esc(o.text || "Helpful hint")}</span></span>`;
+    const trigger = badge(o.label || "Hover me", { tag: "button", cls: "badge-link", extra: `data-version="chip" aria-describedby="${id}"` });
+    return `<span class="lrdl-tooltip">${trigger}<span id="${id}" class="tip-bubble" role="tooltip">${esc(o.text || "Helpful hint")}</span></span>`;
   },
 });
 
@@ -329,14 +324,8 @@ define("alert", {
     return `<div ${box(o, { box: v === "inline" ? "flat" : "sm", cls: "lrdl-alert" })} data-variant="${v}" role="${o.tone === "rust" ? "alert" : "status"}" data-alert><span class="box-ico" aria-hidden="true">${ico}</span><div class="alert-copy">${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${esc(o.text || "Heads up — important update.")}</p></div>${dismissible ? `<button type="button" class="alert-x" data-alert-x aria-label="Dismiss alert">×</button>` : ""}</div>`;
   },
   wire: (root) => {
-    root.querySelectorAll("[data-alert-x]").forEach((btn) => {
-      if (btn.__lrdlAx) return; btn.__lrdlAx = true;
-      btn.addEventListener("click", async () => {
-        const host = btn.closest("[data-alert]");
-        if (!host) return;
-        DS.haptic?.("close", btn);
-        await DS.resize.expand(host, false, { duration: 220 });
-      });
+    root.querySelectorAll("[data-alert-x]").forEach((b) => {
+      bindDismiss(b, (el) => el.closest("[data-alert]"));
     });
   },
   aliases: { banner: { variant: "bleed" } },
@@ -345,7 +334,13 @@ define("alert", {
 /* 10. toast-trigger */
 define("toast-btn", {
   ownAttrs: ["tone", "size"],
-  render: (o) => `<button type="button" class="btn" data-kind="${esc(o.kind || "default")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${o.size ? ` data-size="${esc(o.size)}"` : ""} data-toast-msg="${esc(o.text || "Saved changes!")}" data-toast-tone="${esc(o.toastTone || o.tone || "ok")}">${esc(o.label || "Show Toast")}</button>`,
+  render: (o) =>
+    btn(o.label || "Show Toast", {
+      kind: o.kind || "default",
+      tone: o.tone,
+      size: o.size,
+      extra: `data-toast-msg="${esc(o.text || "Saved changes!")}" data-toast-tone="${esc(o.toastTone || o.tone || "ok")}"`,
+    }),
   wire: (root) => {
     root.querySelectorAll("[data-toast-msg]").forEach((btn) => {
       if (btn.__tb) return; btn.__tb = true;

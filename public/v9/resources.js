@@ -170,14 +170,20 @@ const btn = (label, opts = {}) => {
     opts.extra || "",
   ].filter(Boolean).join(" ");
   const ico = opts.icon ? icon(opts.icon, opts.size === "sm" ? 14 : 16) : "";
-  return `<${tag} ${attrs}>${ico}${esc(label)}</${tag}>`;
+  const inner = opts.raw ? label : esc(label);
+  return `<${tag} ${attrs}>${ico}${inner}</${tag}>`;
 };
 
 const badge = (label, opts = {}) => {
+  const tag = opts.href ? "a" : (opts.tag || "span");
   const v = opts.version || opts.variant || "pill";
   const tone = opts.tone ? ` data-tone="${esc(opts.tone)}"` : "";
   const fill = opts.fill ? ` data-fill="${esc(opts.fill)}"` : "";
-  return `<span class="badge${opts.cls ? " " + opts.cls : ""}" data-version="${esc(v)}"${tone}${fill}>${esc(label)}</span>`;
+  const href = opts.href ? ` href="${esc(safeHref(opts.href))}"` : "";
+  const type = tag === "button" ? ` type="${esc(opts.type || "button")}"` : "";
+  const extra = opts.extra ? " " + opts.extra : "";
+  const cls = `badge${opts.href ? " badge-link" : ""}${opts.cls ? " " + opts.cls : ""}`;
+  return `<${tag} class="${cls}" data-version="${esc(v)}"${tone}${fill}${href}${type}${extra}>${esc(label)}</${tag}>`;
 };
 
 const chip = (label, opts = {}) => {
@@ -204,7 +210,15 @@ const avatar = (name = "LR", opts = {}) => {
 const stat = (label, value, opts = {}) =>
   `<div ${box(opts, { box: "sm", cls: `stat-tile${opts.cls ? " " + opts.cls : ""}` })}><span class="stat-l">${esc(label)}</span><b class="stat-v" data-reel>${esc(value)}</b>${opts.delta ? `<small class="stat-d">${esc(opts.delta)}</small>` : ""}</div>`;
 
-/* Shared copy-to-clipboard button behavior with reel text swap + toast + haptic */
+/* Shared progress / level track bar */
+const track = (pct = 0, opts = {}) => {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const bg = opts.tone ? toneVar(opts.tone) : (opts.bg || "");
+  const style = `width:${p}%${bg ? `;background:${bg}` : ""}`;
+  return `<div class="rs-track${opts.cls ? " " + opts.cls : ""}"><i${opts.extra ? " " + opts.extra : ""} style="${style}"></i></div>`;
+};
+
+/* Shared copy-to-clipboard button behavior with text swap + toast + haptic */
 const bindCopy = (el, getText, opts = {}) => {
   if (!el || el.__lrdlCopy) return;
   el.__lrdlCopy = true;
@@ -212,15 +226,28 @@ const bindCopy = (el, getText, opts = {}) => {
     const val = typeof getText === "function" ? getText(el) : String(getText ?? "");
     DS.copy?.(val);
     DS.haptic?.("success", el);
-    DS.anim?.play(el, "pop", { duration: 220 });
+    DS.anim?.play?.(el, "pop", { duration: 220 });
     if (opts.swap !== false) {
       const orig = el.textContent;
-      DS.text?.swap?.(el, opts.doneLabel || "Copied!", { resize: false });
-      setTimeout(() => DS.text?.swap?.(el, orig, { resize: false }), opts.ms || 1200);
+      DS.text?.swap?.(el, opts.doneLabel || "Copied!", { effect: opts.effect || "fade", resize: false });
+      setTimeout(() => DS.text?.swap?.(el, orig, { effect: opts.effect || "fade", resize: false }), opts.ms || 1200);
     }
     if (opts.toast !== false) {
       DS.toast?.({ text: opts.toastText || `Copied`, tone: "ok", ms: 1500, origin: el });
     }
+  });
+};
+
+/* Shared dismiss / collapse action (alert, announcement, cookie card) */
+const bindDismiss = (btn, getTarget, opts = {}) => {
+  if (!btn || btn.__lrdlDsm) return;
+  btn.__lrdlDsm = true;
+  btn.addEventListener("click", async () => {
+    const target = typeof getTarget === "function" ? getTarget(btn) : (getTarget || btn.closest?.(opts.sel || "[data-alert], [data-cookie-card], [data-announce]"));
+    if (!target) return;
+    DS.haptic?.("close", btn);
+    await DS.resize?.expand?.(target, false, { duration: opts.duration ?? 220 });
+    opts.onDismiss?.(target);
   });
 };
 
@@ -305,8 +332,10 @@ DS.ui = {
   chip,
   avatar,
   stat,
+  track,
   field,
   bindCopy,
+  bindDismiss,
   bindSurface,
   bindToggle,
 };

@@ -13,15 +13,7 @@ const demoSvg = (label, a = "var(--rust)", b = "var(--sun)", c = "var(--sky)") =
 /* 1. avatar & avatar-group (variant: circle | rounded | square) */
 define("avatar", {
   ownAttrs: ["tone"],
-  render: (o) => {
-    const v = ["circle", "rounded", "square"].includes(o.variant) ? o.variant : "circle";
-    const name = o.name || o.label || "LR";
-    const initials = name.split(/\s+/).map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
-    const size = ["xs", "sm", "md", "lg", "xl"].includes(o.size) ? o.size : "md";
-    const status = ["online", "away", "busy"].includes(o.status) ? `<i class="av-status is-${o.status}" aria-label="${o.status}"></i>` : "";
-    const inner = o.src ? `<img src="${esc(safeHref(o.src))}" alt="${esc(name)}" data-guard-media>` : `<span>${esc(initials)}</span>`;
-    return `<span class="lrdl-avatar is-${size}" data-variant="${v}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} title="${esc(name)}">${inner}${status}</span>`;
-  },
+  render: (o) => DS.ui.avatar(o.name || o.label, o),
 });
 
 define("avatar-group", {
@@ -29,10 +21,7 @@ define("avatar-group", {
     const names = list(o.items || "Ada Lovelace|Grace Hopper|Alan Turing|Margaret Hamilton|Linus Torvalds");
     const max = num(o.max, 4, 1, 8);
     const tones = ["sun", "mint", "sky", "rust"];
-    const shown = names.slice(0, max).map((n, i) => {
-      const ini = n.split(/\s+/).map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
-      return `<span class="lrdl-avatar is-md" data-tone="${tones[i % tones.length]}" title="${esc(n)}"><span>${esc(ini)}</span></span>`;
-    }).join("");
+    const shown = names.slice(0, max).map((n, i) => DS.ui.avatar(n, { size: "md", tone: tones[i % tones.length] })).join("");
     const extra = names.length > max ? `<span class="lrdl-avatar is-md is-more">+${names.length - max}</span>` : "";
     return `<div class="lrdl-avatar-group" role="group" aria-label="${esc(o.label || "Team members")}">${shown}${extra}</div>`;
   },
@@ -158,7 +147,7 @@ define("testimonial", {
     const name = o.name || "Maya Chen";
     const ini = name.split(/\s+/).map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
     const stars = "★".repeat(num(o.stars, 5, 1, 5));
-    return `<figure ${box(o, { box: v === "card" ? "sm" : "flat", lift: v === "card", cls: "lrdl-testimonial" })} data-variant="${v}"><span class="tm-stars" aria-label="${num(o.stars, 5, 1, 5)} out of 5 stars">${stars}</span><blockquote>“${esc(o.text || "Moving every edge case into the backend made every new component take five minutes.")}”</blockquote><figcaption><span class="lrdl-avatar is-sm" data-tone="mint"><span>${esc(ini)}</span></span><div><b>${esc(name)}</b><small>${esc(o.role || "Design Engineer")}</small></div></figcaption></figure>`;
+    return `<figure ${box(o, { box: v === "card" ? "sm" : "flat", lift: v === "card", cls: "lrdl-testimonial" })} data-variant="${v}"><span class="tm-stars" aria-label="${num(o.stars, 5, 1, 5)} out of 5 stars">${stars}</span><blockquote>“${esc(o.text || "Moving every edge case into the backend made every new component take five minutes.")}”</blockquote><figcaption>${DS.ui.avatar(name, { size: "sm", tone: "mint" })}<div><b>${esc(name)}</b><small>${esc(o.role || "Design Engineer")}</small></div></figcaption></figure>`;
   },
 });
 
@@ -224,9 +213,9 @@ define("calendar", {
 /* 10. kanban (responsive 3-col board, click arrow to advance cards with FLIP) */
 define("kanban", {
   render: () => `<div class="lrdl-kanban" data-kanban>
-    <div class="lrdl-box kb-col" data-box="flat" data-kb-col="todo"><div class="kb-head"><b>To Do</b><span class="badge" data-kb-count>2</span></div><div class="kb-items"><button type="button" class="lrdl-box kb-card" data-box="xs" data-kb-move>Audit tokens →</button><button type="button" class="lrdl-box kb-card" data-box="xs" data-kb-move>Add unit checks →</button></div></div>
-    <div class="lrdl-box kb-col" data-box="flat" data-tone="sun" data-kb-col="doing"><div class="kb-head"><b>Doing</b><span class="badge" data-kb-count>1</span></div><div class="kb-items"><button type="button" class="lrdl-box kb-card" data-box="xs" data-kb-move>Polish sliders →</button></div></div>
-    <div class="lrdl-box kb-col" data-box="flat" data-tone="mint" data-kb-col="done"><div class="kb-head"><b>Done</b><span class="badge" data-kb-count>1</span></div><div class="kb-items"><button type="button" class="lrdl-box kb-card" data-box="xs" data-kb-move>Backend engine ✓</button></div></div>
+    <div ${box({}, { box: "flat", cls: "kb-col" })} data-kb-col="todo"><div class="kb-head"><b>To Do</b>${DS.ui.badge(2, { extra: "data-kb-count" })}</div><div class="kb-items"><button type="button" ${box({}, { box: "xs", cls: "kb-card" })} data-kb-move>Audit tokens →</button><button type="button" ${box({}, { box: "xs", cls: "kb-card" })} data-kb-move>Add unit checks →</button></div></div>
+    <div ${box({}, { box: "flat", tone: "sun", cls: "kb-col" })} data-kb-col="doing"><div class="kb-head"><b>Doing</b>${DS.ui.badge(1, { extra: "data-kb-count" })}</div><div class="kb-items"><button type="button" ${box({}, { box: "xs", cls: "kb-card" })} data-kb-move>Polish sliders →</button></div></div>
+    <div ${box({}, { box: "flat", tone: "mint", cls: "kb-col" })} data-kb-col="done"><div class="kb-head"><b>Done</b>${DS.ui.badge(1, { extra: "data-kb-count" })}</div><div class="kb-items"><button type="button" ${box({}, { box: "xs", cls: "kb-card" })} data-kb-move>Backend engine ✓</button></div></div>
   </div>`,
   wire: (root) => {
     root.querySelectorAll("[data-kanban]").forEach((board) => {
@@ -257,19 +246,14 @@ define("copy-field", {
   },
   wire: (root) => {
     root.querySelectorAll("[data-copy-val]").forEach((btn) => {
-      if (btn.__cv) return; btn.__cv = true;
-      btn.addEventListener("click", () => {
-        DS.copy?.(btn.dataset.copyVal || "");
-        DS.text.swap(btn, "Copied!", { effect: "fade", resize: false });
-        setTimeout(() => DS.text.swap(btn, "Copy", { effect: "fade", resize: false }), 1200);
-      });
+      DS.ui.bindCopy(btn, () => btn.dataset.copyVal, { toast: false });
     });
   },
 });
 
 /* 12. links / tags / footer (footer variant: bar | stacked | bleed) */
 define("links", {
-  render: (o) => `<div class="cluster">${pairs(o.items || "GitHub|https://github.com/ServerReset;Docs|#").map(([t, h]) => `<a class="badge badge-link" data-version="pill" href="${esc(safeHref(h))}">${esc(t)}</a>`).join("")}</div>`,
+  render: (o) => `<div class="cluster">${pairs(o.items || "GitHub|https://github.com/ServerReset;Docs|#").map(([t, h]) => DS.ui.badge(t, { version: "pill", href: h })).join("")}</div>`,
 });
 
 define("tags", {
@@ -279,6 +263,6 @@ define("tags", {
 define("footer", {
   render: (o) => {
     const v = has(o, "bleed") ? "bleed" : (["bar", "stacked", "bleed"].includes(o.variant) ? o.variant : "bar");
-    return `<footer class="lrdl-footer" data-variant="${v}"><div ${box(o, { box: v === "bleed" ? "flat" : "md", cls: "footer-card" })}><div class="footer-brand"><span class="hero-kicker">${esc(o.brand || "LRDL v9")}</span><p>${esc(o.note || "Zero bloat. Shared backend engines. Thin declarative wrappers.")}</p></div><div class="cluster">${pairs(o.links || "Boxes|#boxes;Forms|#forms;Nav|#nav;Data|#data").map(([t, h]) => `<a class="badge badge-link" data-version="pill" href="${esc(safeHref(h))}">${esc(t)}</a>`).join("")}</div></div></footer>`;
+    return `<footer class="lrdl-footer" data-variant="${v}"><div ${box(o, { box: v === "bleed" ? "flat" : "md", cls: "footer-card" })}><div class="footer-brand"><span class="hero-kicker">${esc(o.brand || "LRDL v9")}</span><p>${esc(o.note || "Zero bloat. Shared backend engines. Thin declarative wrappers.")}</p></div><div class="cluster">${pairs(o.links || "Boxes|#boxes;Forms|#forms;Nav|#nav;Data|#data").map(([t, h]) => DS.ui.badge(t, { version: "pill", href: h })).join("")}</div></div></footer>`;
   },
 });

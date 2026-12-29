@@ -119,7 +119,7 @@ define("otp", {
     const v = ["box", "underline", "pill"].includes(o.variant) ? o.variant : "box";
     const len = DS.control.quantize(o.length ?? 4, { min: 3, max: 8, step: 1 });
     const boxes = Array.from({ length: len }, (_, i) => `<input class="otp-cell" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit ${i + 1} of ${len}" data-otp-i="${i}">`).join("");
-    return `<div class="field" data-otp-field data-variant="${v}" data-len="${len}"><span class="otp-label">${esc(o.label || "Verification code")}</span><div class="otp-wrap"><div class="otp-row" role="group" aria-label="${esc(o.label || "One-time passcode")}">${boxes}</div><button type="button" class="btn" data-kind="primary" data-size="sm" data-otp-enter>Enter</button></div></div>`;
+    return `<div class="field" data-otp-field data-variant="${v}" data-len="${len}"><span class="otp-label">${esc(o.label || "Verification code")}</span><div class="otp-wrap"><div class="otp-row" role="group" aria-label="${esc(o.label || "One-time passcode")}">${boxes}</div>${DS.ui.btn("Enter", { kind: "primary", size: "sm", extra: "data-otp-enter" })}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-otp-field]").forEach((host) => {
@@ -223,7 +223,7 @@ define("tag-input", {
     const v = ["box", "pill"].includes(o.variant) ? o.variant : "box";
     const initial = list(o.items || "Paper|Ink|Motion");
     const chips = initial.map((t) => `<span class="ti-chip" data-ti-val="${esc(t)}">${esc(t)}<button type="button" data-ti-rm aria-label="Remove ${esc(t)}">×</button></span>`).join("");
-    return `<div class="field" data-tag-input data-variant="${v}"><span class="otp-label">${esc(o.label || "Tags")}</span><div class="lrdl-box ti-box" data-box="flat" data-auto-resize="height"><div class="ti-chips">${chips}</div><input class="ti-inp" type="text" placeholder="${esc(o.placeholder || "Type & press Enter…")}" aria-label="Add tag"></div></div>`;
+    return `<div class="field" data-tag-input data-variant="${v}"><span class="otp-label">${esc(o.label || "Tags")}</span><div ${box({}, { box: "flat", cls: "ti-box" })} data-auto-resize="height"><div class="ti-chips">${chips}</div><input class="ti-inp" type="text" placeholder="${esc(o.placeholder || "Type & press Enter…")}" aria-label="Add tag"></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-tag-input]").forEach((host) => {
@@ -303,7 +303,7 @@ define("file-drop", {
 
 /* 9. form-demo (showcases DS.form serialize, validate, shake, error text & reset) */
 define("form-demo", {
-  render: (o) => `<form ${box(o, { box: "md", cls: "lrdl-form-demo" })} data-form-demo novalidate><h3 class="h3">${esc(o.title || "Validated Form")}</h3><div class="field"><label for="fd-name">Name</label><input id="fd-name" name="name" class="input" type="text" placeholder="Ada Lovelace"><small class="field-err" data-error-for="name" hidden></small></div><div class="field"><label for="fd-email">Email</label><input id="fd-email" name="email" class="input" type="email" placeholder="ada@example.com"><small class="field-err" data-error-for="email" hidden></small></div><div class="cluster"><button type="submit" class="btn" data-kind="primary">Validate &amp; Submit</button><button type="reset" class="btn" data-kind="ghost">Reset</button></div><p class="form-status" data-form-status role="status" aria-live="polite" hidden></p></form>`,
+  render: (o) => `<form ${box(o, { box: "md", cls: "lrdl-form-demo" })} data-form-demo novalidate><h3 class="h3">${esc(o.title || "Validated Form")}</h3>${DS.ui.field("Name", "fd-name", '<input id="fd-name" name="name" class="input" type="text" placeholder="Ada Lovelace"><small class="field-err" data-error-for="name" hidden></small>')}${DS.ui.field("Email", "fd-email", '<input id="fd-email" name="email" class="input" type="email" placeholder="ada@example.com"><small class="field-err" data-error-for="email" hidden></small>')}<div class="cluster">${DS.ui.btn("Validate & Submit", { type: "submit", kind: "primary" })}${DS.ui.btn("Reset", { type: "reset", kind: "ghost" })}</div><p class="form-status" data-form-status role="status" aria-live="polite" hidden></p></form>`,
   wire: (root) => {
     root.querySelectorAll("[data-form-demo]").forEach((form) => {
       if (form.__fm) return; form.__fm = true;

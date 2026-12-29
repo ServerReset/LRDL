@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box } = DS.ui;
+const { box, badge, btn, bindCopy } = DS.ui;
 
 /* 1. section (hero | palette | section) */
 define("section", {
@@ -98,11 +98,11 @@ define("box", {
     if (k === "ribbon") return `<div ${box(o, { box: "md", lift: true, cls: "box-ribbon" })}>${o.label ? `<span class="ribbon-tag">${esc(o.label)}</span>` : ""}${head}</div>`;
     if (k === "polaroid") return `<figure ${box(o, { box: "md", lift: true, cls: "box-polaroid" })} data-haptic="tap"><div class="polaroid-art">${body || `<span>${esc(o.art || "✦")}</span>`}</div><figcaption>${esc(o.title || o.text || "Snapshot")}</figcaption></figure>`;
     if (k === "stamp") return `<button type="button" ${box(o, { box: "flat", cls: "box-stamp" })} data-fx="sparkle"><span>${esc(o.text || o.title || "OK")}</span></button>`;
-    if (k === "flip-card") return `<button type="button" class="flip-card" data-flip aria-pressed="false"><span class="flip-inner"><span ${box(o, { box: "md", cls: "flip-face" })}><h3 class="h3">${esc(o.title || "Flip me")}</h3><p>${esc(o.front || o.text || "Click to flip.")}</p></span><span class="lrdl-box flip-face flip-back" data-box="md" data-tone="${esc(o.backTone || o.tone || "ink")}" data-fill="solid"><h3 class="h3">${esc(o["back-title"] || "Back")}</h3><p>${esc(o.back || "Thin wrapper + CSS 3D.")}</p></span></span></button>`;
+    if (k === "flip-card") return `<button type="button" class="flip-card" data-flip aria-pressed="false"><span class="flip-inner"><span ${box(o, { box: "md", cls: "flip-face" })}><h3 class="h3">${esc(o.title || "Flip me")}</h3><p>${esc(o.front || o.text || "Click to flip.")}</p></span><span ${box(o, { box: "md", tone: o.backTone || o.tone || "ink", fill: "solid", cls: "flip-face flip-back" })}><h3 class="h3">${esc(o["back-title"] || "Back")}</h3><p>${esc(o.back || "Thin wrapper + CSS 3D.")}</p></span></span></button>`;
     if (k === "checklist") {
       const items = pairs(o.items || "Thin wrappers|done;Backend handles state|done;Check all for confetti");
       const done = items.filter(([, s]) => String(s).toLowerCase() === "done").length;
-      return `<div ${box(o, { box: "md", cls: "v9-checklist" })} data-checklist><div class="chk-head"><h3 class="h3">${esc(o.title || "Checklist")}</h3><span class="badge" data-version="pill" data-tone="mint" data-chk-out>${done}/${items.length}</span></div>${items.map(([l, s]) => `<label class="chk-row${String(s).toLowerCase() === "done" ? " is-done" : ""}"><input type="checkbox"${String(s).toLowerCase() === "done" ? " checked" : ""}><span class="chk-mark" aria-hidden="true">✓</span><span>${esc(l)}</span></label>`).join("")}</div>`;
+      return `<div ${box(o, { box: "md", cls: "v9-checklist" })} data-checklist><div class="chk-head"><h3 class="h3">${esc(o.title || "Checklist")}</h3>${badge(`${done}/${items.length}`, { version: "pill", tone: "mint", extra: "data-chk-out" })}</div>${items.map(([l, s]) => `<label class="chk-row${String(s).toLowerCase() === "done" ? " is-done" : ""}"><input type="checkbox"${String(s).toLowerCase() === "done" ? " checked" : ""}><span class="chk-mark" aria-hidden="true">✓</span><span>${esc(l)}</span></label>`).join("")}</div>`;
     }
     if (k === "reactions") {
       const items = pairs(o.items || "🔥|12;🎉|9;💖|7;⚡|5");
@@ -303,8 +303,7 @@ define("code", {
     return `<div ${box(o, { box: "sm", cls: "code-shell" })} data-kind="${esc(k)}"><div class="code-head"><span>${esc(o.label || k)}</span><button type="button" class="code-copy" data-copy-snippet="${esc(plain)}">Copy</button></div><pre class="code-box"><code>${inner}</code></pre></div>`;
   },
   wire: (root) => root.querySelectorAll("[data-copy-snippet]").forEach((b) => {
-    if (b.__cp) return; b.__cp = true;
-    b.addEventListener("click", () => { DS.copy?.(b.dataset.copySnippet || ""); DS.text.swap(b, "Copied!", { effect: "fade", resize: false }); setTimeout(() => DS.text.swap(b, "Copy", { effect: "fade", resize: false }), 1200); });
+    bindCopy(b, () => b.dataset.copySnippet || "", { toast: false, effect: "fade", ms: 1200 });
   }),
   aliases: { diff: { version: "diff" }, terminal: { version: "terminal" } },
 });

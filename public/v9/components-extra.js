@@ -71,7 +71,7 @@ define("media-player", {
     const screen = v === "video"
       ? `<div class="mp-screen"><div class="mp-art"><span class="mp-big-play" aria-hidden="true">▶</span></div></div>`
       : "";
-    return `<div ${box(o, { box: "sm", cls: "lrdl-player" })} data-player data-variant="${v}" data-playing="false">${screen}<div class="mp-meta"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button type="button" class="btn" data-kind="ghost" data-size="sm" data-mp-speed>1×</button></div><div class="mp-ctrl"><button type="button" class="mp-play" data-mp-play aria-label="Play">▶</button><input type="range" class="mp-scrub" min="0" max="100" value="28" aria-label="Seek"><span class="mp-time" data-mp-time>0:38</span></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-player" })} data-player data-variant="${v}" data-playing="false">${screen}<div class="mp-meta"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div>${DS.ui.btn("1×", { kind: "ghost", size: "sm", extra: "data-mp-speed" })}</div><div class="mp-ctrl"><button type="button" class="mp-play" data-mp-play aria-label="Play">▶</button><input type="range" class="mp-scrub" min="0" max="100" value="28" aria-label="Seek"><span class="mp-time" data-mp-time>0:38</span></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-player]").forEach((host) => {
@@ -141,7 +141,7 @@ define("timer", {
 /* ---- 4. compare-plans (billing toggle monthly | yearly) ---- */
 define("compare-plans", {
   render: () => {
-    return `<div class="lrdl-cmp-plans" data-cmp-plans><div class="cp-toggle-row"><span class="stat-l">Billing</span><div class="lrdl-rg" data-variant="segmented"><div class="rg-items"><label class="lrdl-radio"><input type="radio" name="bill-mode" value="mo" checked><span>Monthly</span></label><label class="lrdl-radio"><input type="radio" name="bill-mode" value="yr"><span>Yearly (-20%)</span></label></div></div></div><div class="grid-3"><div class="lrdl-box lrdl-pricing" data-box="sm" data-lift><span class="stat-l">Starter</span><div class="pr-price"><b data-mo="$12" data-yr="$9">$12</b><span>/mo</span></div><p class="pr-desc">Core tokens & thin wrappers.</p></div><div class="lrdl-box lrdl-pricing is-popular" data-box="lg" data-lift data-variant="featured"><span class="badge pr-badge" data-version="pill" data-tone="rust" data-fill="solid">Best Value</span><span class="stat-l">Pro</span><div class="pr-price"><b data-mo="$29" data-yr="$23">$29</b><span>/mo</span></div><p class="pr-desc">Full engine, anim & app kit.</p></div><div class="lrdl-box lrdl-pricing" data-box="sm" data-lift><span class="stat-l">Team</span><div class="pr-price"><b data-mo="$79" data-yr="$63">$79</b><span>/mo</span></div><p class="pr-desc">Multi-brand palettes & priority.</p></div></div></div>`;
+    return `<div class="lrdl-cmp-plans" data-cmp-plans><div class="cp-toggle-row"><span class="stat-l">Billing</span><div class="lrdl-rg" data-variant="segmented"><div class="rg-items"><label class="lrdl-radio"><input type="radio" name="bill-mode" value="mo" checked><span>Monthly</span></label><label class="lrdl-radio"><input type="radio" name="bill-mode" value="yr"><span>Yearly (-20%)</span></label></div></div></div><div class="grid-3"><div ${box({}, { box: "sm", lift: true, cls: "lrdl-pricing" })}><span class="stat-l">Starter</span><div class="pr-price"><b data-mo="$12" data-yr="$9">$12</b><span>/mo</span></div><p class="pr-desc">Core tokens & thin wrappers.</p></div><div ${box({}, { box: "lg", lift: true, cls: "lrdl-pricing is-popular" })} data-variant="featured">${DS.ui.badge("Best Value", { version: "pill", tone: "rust", fill: "solid", cls: "pr-badge" })}<span class="stat-l">Pro</span><div class="pr-price"><b data-mo="$29" data-yr="$23">$29</b><span>/mo</span></div><p class="pr-desc">Full engine, anim & app kit.</p></div><div ${box({}, { box: "sm", lift: true, cls: "lrdl-pricing" })}><span class="stat-l">Team</span><div class="pr-price"><b data-mo="$79" data-yr="$63">$79</b><span>/mo</span></div><p class="pr-desc">Multi-brand palettes & priority.</p></div></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-cmp-plans]").forEach((host) => {
@@ -164,7 +164,7 @@ define("spotlight", {
   render: (o) => {
     const v = ["split", "center", "bold"].includes(o.variant) ? o.variant : "split";
     const kicker = o.kicker ? DS.ui.badge(o.kicker, { version: "pill", tone: o.tone || "sun", fill: "solid" }) : "";
-    const actions = `<div class="cluster"><a class="btn" data-kind="primary" href="${esc(safeHref(o.href, "#app"))}">${esc(o.cta || "Explore Kit")}</a>${o.secondary ? `<a class="btn" data-kind="ghost" href="${esc(safeHref(o.href2, "#"))}">${esc(o.secondary)}</a>` : ""}</div>`;
+    const actions = `<div class="cluster">${DS.ui.btn(o.cta || "Explore Kit", { kind: "primary", href: o.href || "#app" })}${o.secondary ? DS.ui.btn(o.secondary, { kind: "ghost", href: o.href2 || "#" }) : ""}</div>`;
     const art = v === "split" ? `<div class="hr-art" aria-hidden="true" data-parallax="-18"><div class="hr-orb is-a"></div><div class="hr-orb is-b"></div><div class="hr-orb is-c"></div></div>` : "";
     return `<header ${box(o, { box: "lg", cls: "lrdl-hero" })} data-variant="${v}"><div class="hr-copy">${kicker}<h2 class="hr-title">${esc(o.title || "Build faster with bold defaults.")}</h2><p class="hr-lead">${esc(o.text || "Shared animation engine, token-driven surfaces, and single-component flags.")}</p>${actions}</div>${art}</header>`;
   },
@@ -188,12 +188,7 @@ define("cookie-card", {
   wire: (root) => {
     root.querySelectorAll("[data-cookie-card]").forEach((card) => {
       if (card.__ckc) return; card.__ckc = true;
-      card.querySelectorAll("[data-ck-act]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          DS.haptic?.("close", btn);
-          await DS.resize.expand(card, false, { duration: 220 });
-        });
-      });
+      card.querySelectorAll("[data-ck-act]").forEach((btn) => DS.ui.bindDismiss(btn, card));
     });
   },
 });
@@ -217,8 +212,7 @@ define("map-card", {
   },
   wire: (root) => {
     root.querySelectorAll("[data-copy-addr]").forEach((btn) => {
-      if (btn.__ma) return; btn.__ma = true;
-      btn.addEventListener("click", () => { DS.copy?.(btn.dataset.copyAddr); DS.anim?.play(btn, "pop"); });
+      DS.ui.bindCopy(btn, () => btn.dataset.copyAddr, { toast: false });
     });
   },
 });
@@ -228,7 +222,7 @@ define("upload-queue", {
   render: (o) => {
     const v = ["card", "compact"].includes(o.variant) ? o.variant : "card";
     const files = pairs(o.items || "design-tokens.json|100;hero-banner.svg|68;motion-spec.pdf|24");
-    return `<div ${box(o, { box: "sm", cls: "lrdl-uploads" })} data-variant="${v}" data-choreograph="cascade">${files.map(([name, pct]) => `<div class="uq-row"><div class="uq-head"><b>${esc(name)}</b><small>${esc(pct)}%</small></div><div class="rs-track"><i style="width:${num(pct, 0, 0, 100)}%;background:${num(pct, 0) >= 100 ? "var(--mint)" : "var(--sky)"}"></i></div></div>`).join("")}</div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-uploads" })} data-variant="${v}" data-choreograph="cascade">${files.map(([name, pct]) => `<div class="uq-row"><div class="uq-head"><b>${esc(name)}</b><small>${esc(pct)}%</small></div>${DS.ui.track(num(pct, 0, 0, 100), { bg: num(pct, 0) >= 100 ? "var(--mint)" : "var(--sky)" })}</div>`).join("")}</div>`;
   },
 });
 

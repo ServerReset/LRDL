@@ -537,8 +537,16 @@ const surface = (el, open, onDone, opts = {}) => {
   }
 };
 
+/* Universal smooth collapse & hide for dismissible banners, cards, and alerts */
+const dismiss = async (el, opts = {}) => {
+  if (!el) return;
+  if (isReduced()) { el.hidden = true; opts.onDone?.(); return; }
+  await DS.resize?.expand?.(el, false, { duration: Number(opts.duration ?? 220) });
+  opts.onDone?.();
+};
+
 /* Expose comprehensive universal API on DS.anim */
-Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize, surface });
+Object.assign(animEngine, { press, flipCard, toggleBox, switchPage, watchSize, surface, dismiss });
 
 /* Declarative auto-wiring on DS.wire */
 DS.wirer?.((root) => {

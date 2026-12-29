@@ -112,7 +112,7 @@ define("bento-grid", {
       { cls: "", tone: "sky", k: "Contrast", v: "AA+", d: "Verified on every palette." },
       { cls: "is-wide", tone: "rust", k: "Overflow", v: "0px", d: "Clean from 320px to 1440px." },
     ];
-    return `<div class="lrdl-bento" data-variant="${v}" data-choreograph="center">${tiles.map((t) => `<div class="lrdl-box bento-tile ${t.cls}" data-box="md" data-lift data-tone="${t.tone}" data-fill="solid" data-anim="pop" data-anim-on="click"><span class="stat-l">${esc(t.k)}</span><b class="bento-num">${esc(t.v)}</b><p>${esc(t.d)}</p></div>`).join("")}</div>`;
+    return `<div class="lrdl-bento" data-variant="${v}" data-choreograph="center">${tiles.map((t) => `<div ${box({}, { box: "md", lift: true, tone: t.tone, fill: "solid", cls: `bento-tile ${t.cls}` })} data-anim="pop" data-anim-on="click"><span class="stat-l">${esc(t.k)}</span><b class="bento-num">${esc(t.v)}</b><p>${esc(t.d)}</p></div>`).join("")}</div>`;
   },
 });
 
@@ -121,7 +121,7 @@ define("split-cta", {
   ownAttrs: ["tone"],
   render: (o) => {
     const tone = TONES.includes(o.tone) ? o.tone : "plum";
-    return `<div class="lrdl-box lrdl-splitcta" data-box="lg" data-tone="${esc(tone)}" data-fill="solid"><div class="sc-left"><span class="sc-kicker">${esc(o.kicker || "DROP-IN FLAIR")}</span><h3 class="sc-title">${esc(o.title || "Color-drenched by default.")}</h3><p>${esc(o.text || "Swap palettes once — every sticker, shadow, badge, and headline transforms together.")}</p></div><div class="sc-right"><a class="btn" data-kind="chunky" data-tone="sun" href="${esc(safeHref(o.href, "#flair"))}">${esc(o.cta || "Jump In →")}</a></div></div>`;
+    return `<div ${box(o, { box: "lg", tone, fill: "solid", cls: "lrdl-splitcta" })}><div class="sc-left"><span class="sc-kicker">${esc(o.kicker || "DROP-IN FLAIR")}</span><h3 class="sc-title">${esc(o.title || "Color-drenched by default.")}</h3><p>${esc(o.text || "Swap palettes once — every sticker, shadow, badge, and headline transforms together.")}</p></div><div class="sc-right">${DS.ui.btn(o.cta || "Jump In →", { kind: "chunky", tone: "sun", href: o.href || "#flair" })}</div></div>`;
   },
 });
 
@@ -133,7 +133,7 @@ define("quote-wall", {
         const [text, who, tone, tilt] = s.split("|");
         return { text, who, tone: tone || "sun", tilt: tilt || "0deg" };
       });
-    return `<div class="lrdl-quotewall" data-choreograph="cascade">${items.map((q) => `<blockquote class="lrdl-box qw-card" data-box="sm" data-lift data-tone="${esc(q.tone)}" data-fill="solid" style="--qw-tilt:${esc(q.tilt)}" data-anim="wiggle" data-anim-on="click"><p>“${esc(q.text)}”</p><footer>— ${esc(q.who)}</footer></blockquote>`).join("")}</div>`;
+    return `<div class="lrdl-quotewall" data-choreograph="cascade">${items.map((q) => `<blockquote ${box({}, { box: "sm", lift: true, tone: q.tone, fill: "solid", cls: "qw-card" })} style="--qw-tilt:${esc(q.tilt)}" data-anim="wiggle" data-anim-on="click"><p>“${esc(q.text)}”</p><footer>— ${esc(q.who)}</footer></blockquote>`).join("")}</div>`;
   },
 });
 
@@ -145,7 +145,7 @@ define("stat-burst", {
         const [val, suf, label, tone] = s.split("|");
         return { val: num(val, 0), suf: suf || "", label, tone: tone || "sun" };
       });
-    return `<div class="lrdl-statburst">${items.map((it, i) => `<div class="lrdl-box sb-card" data-box="md" data-lift data-tone="${esc(it.tone)}" data-fill="solid" style="--sb-tilt:${i % 2 === 0 ? "-2deg" : "2deg"}"><b class="sb-num" data-sb-num="${it.val}" data-sb-suf="${esc(it.suf)}">${it.val}${esc(it.suf)}</b><span class="stat-l">${esc(it.label)}</span></div>`).join("")}</div>`;
+    return `<div class="lrdl-statburst">${items.map((it, i) => `<div ${box({}, { box: "md", lift: true, tone: it.tone, fill: "solid", cls: "sb-card" })} style="--sb-tilt:${i % 2 === 0 ? "-2deg" : "2deg"}"><b class="sb-num" data-sb-num="${it.val}" data-sb-suf="${esc(it.suf)}">${it.val}${esc(it.suf)}</b><span class="stat-l">${esc(it.label)}</span></div>`).join("")}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-sb-num]").forEach((el) => {
@@ -185,7 +185,7 @@ define("feature-strip", {
         const [ico, title, text, tone] = s.split("|");
         return { ico, title, text, tone: tone || "sun" };
       });
-    return `<div class="lrdl-fstrip" data-choreograph="cascade">${items.map((f) => `<div class="lrdl-box fs-card" data-box="sm" data-lift data-tone="${esc(f.tone)}" data-fill="solid" data-anim="swing" data-anim-on="hover"><span class="fs-ico" aria-hidden="true">${esc(f.ico)}</span><div><b>${esc(f.title)}</b><small>${esc(f.text)}</small></div></div>`).join("")}</div>`;
+    return `<div class="lrdl-fstrip" data-choreograph="cascade">${items.map((f) => `<div ${box({}, { box: "sm", lift: true, tone: f.tone, fill: "solid", cls: "fs-card" })} data-anim="swing" data-anim-on="hover"><span class="fs-ico" aria-hidden="true">${esc(f.ico)}</span><div><b>${esc(f.title)}</b><small>${esc(f.text)}</small></div></div>`).join("")}</div>`;
   },
 });
 
@@ -238,7 +238,7 @@ define("changelog-card", {
 define("palette-bar", {
   render: () => {
     const pals = DS.res.PALETTES;
-    return `<div ${box({}, { box: "sm", cls: "lrdl-palbar" })} data-palbar role="group" aria-label="Live palette switcher"><span class="stat-l">Live Palette</span><div class="pb-list">${pals.map(([id, label, sw]) => `<button type="button" class="pb-pill" data-pal-pick="${id}" aria-pressed="${id === "default" ? "true" : "false"}"><i style="background:${sw}" aria-hidden="true"></i><span>${esc(label)}</span></button>`).join("")}</div><button type="button" class="btn pb-theme" data-kind="ghost" data-size="sm" data-pal-theme aria-label="Toggle dark or light mode">Dark / Light</button></div>`;
+    return `<div ${box({}, { box: "sm", cls: "lrdl-palbar" })} data-palbar role="group" aria-label="Live palette switcher"><span class="stat-l">Live Palette</span><div class="pb-list">${pals.map(([id, label, sw]) => `<button type="button" class="pb-pill" data-pal-pick="${id}" aria-pressed="${id === "default" ? "true" : "false"}"><i style="background:${sw}" aria-hidden="true"></i><span>${esc(label)}</span></button>`).join("")}</div>${DS.ui.btn("Dark / Light", { kind: "ghost", size: "sm", cls: "pb-theme", aria: "Toggle dark or light mode", extra: "data-pal-theme" })}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-palbar]").forEach((bar) => {
@@ -288,7 +288,7 @@ define("pulse-deck", {
       ["POP", "c4", 31],
       ["GLOW", "c5", 45],
     ];
-    return `<div class="lrdl-pulsedeck" data-pulsedeck data-choreograph="cascade">${items.map(([label, tone, start]) => `<button type="button" class="lrdl-box pd-card" data-pd-card data-tone="${tone}" data-fill="solid" data-pd-val="${start}" aria-label="${label} counter"><span class="pd-label">${label}</span><b class="pd-num" data-reel>${start}</b><small>Tap to roll +1</small></button>`).join("")}</div>`;
+    return `<div class="lrdl-pulsedeck" data-pulsedeck data-choreograph="cascade">${items.map(([label, tone, start]) => `<button type="button" ${box({}, { tone, fill: "solid", cls: "pd-card" })} data-pd-card data-pd-val="${start}" aria-label="${label} counter"><span class="pd-label">${label}</span><b class="pd-num" data-reel>${start}</b><small>Tap to roll +1</small></button>`).join("")}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-pulsedeck]").forEach((deck) => {

@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box } = DS.ui;
+const { box, badge, chip, track, bindCopy, bindDismiss } = DS.ui;
 
 /* ---- 1. data-table (variant: card | striped | compact) — live filter + sort + row select ---- */
 define("data-table", {
@@ -17,7 +17,7 @@ define("data-table", {
     const rows = raw.split(";").map((r) => r.trim()).filter(Boolean).map((r) => r.split("|").map((c) => c.trim()));
     const toneFor = (s) => s === "Active" ? "mint" : s === "Review" ? "sun" : "rust";
     const ths = cols.map((c, i) => `<th><button type="button" class="dt-sort" data-dt-col="${i}" data-dir="">${esc(c)} <span aria-hidden="true">↕</span></button></th>`).join("");
-    const trs = rows.map((r) => `<tr data-dt-row><td><input type="checkbox" data-dt-chk aria-label="Select ${esc(r[0] || "row")}"></td>${r.map((c, i) => i === 2 ? `<td>${DS.ui.badge(c, { version: "pill", tone: toneFor(c), fill: "solid" })}</td>` : `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+    const trs = rows.map((r) => `<tr data-dt-row><td><input type="checkbox" data-dt-chk aria-label="Select ${esc(r[0] || "row")}"></td>${r.map((c, i) => i === 2 ? `<td>${badge(c, { version: "pill", tone: toneFor(c), fill: "solid" })}</td>` : `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
     return `<div ${box(o, { box: "sm", cls: "lrdl-dt" })} data-dt data-variant="${v}"><div class="dt-top"><input type="search" class="input dt-search" data-dt-search placeholder="${esc(o.placeholder || "Filter rows…")}" aria-label="Filter table"><span class="dt-count" data-dt-count>${rows.length} rows</span></div><div class="dt-wrap"><table class="dt-table"><thead><tr><th class="dt-chk-col"><input type="checkbox" data-dt-all aria-label="Select all"></th>${ths}</tr></thead><tbody>${trs}</tbody></table></div><p class="dt-empty" data-dt-empty hidden>No matching rows.</p></div>`;
   },
   wire: (root) => {
@@ -82,7 +82,7 @@ define("filter-bar", {
     const v = ["pills", "chips", "toolbar"].includes(o.variant) ? o.variant : "pills";
     const items = list(o.items || "All|Design|Motion|Forms|Data|A11y");
     const ex = has(o, "exclusive") ? "true" : "false";
-    const btns = items.map((label, i) => `<button type="button" class="fb-chip" data-fb-chip aria-pressed="${i === 0}">${esc(label)}</button>`).join("");
+    const btns = items.map((label, i) => chip(label, { pressed: i === 0, extra: "data-fb-chip" })).join("");
     return `<div class="lrdl-filterbar${v === "toolbar" ? " lrdl-box" : ""}"${v === "toolbar" ? ' data-box="sm"' : ""} data-filterbar data-variant="${v}" data-exclusive="${ex}" role="group" aria-label="${esc(o.label || "Filters")}"><div class="fb-list">${btns}</div><span class="fb-meta" data-fb-meta>1 active</span><button type="button" class="fb-clear" data-fb-clear>Reset</button></div>`;
   },
   wire: (root) => {
@@ -95,12 +95,12 @@ define("filter-bar", {
         const n = chips.filter((c) => c.getAttribute("aria-pressed") === "true").length;
         if (meta) meta.textContent = `${n} active`;
       };
-      chips.forEach((chip) => {
-        chip.addEventListener("click", () => {
-          if (ex) chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
-          else chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
-          DS.anim?.play(chip, "pop", { duration: 180 });
-          DS.haptic?.("select", chip);
+      chips.forEach((c) => {
+        c.addEventListener("click", () => {
+          if (ex) chips.forEach((other) => other.setAttribute("aria-pressed", String(other === c)));
+          else c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+          DS.anim?.play(c, "pop", { duration: 180 });
+          DS.haptic?.("select", c);
           sync();
         });
       });
@@ -146,7 +146,7 @@ define("code-editor", {
     const sample = body || o.code || `DS.anim.play(card, "bounce");\nDS.anim.number(kpi, 0, 14200, { suffix: "+" });\nDS.anim.choreograph(grid, ":scope > *", { pattern: "center" });`;
     const lines = String(sample).trim().split("\n");
     const numbered = lines.map((l, i) => `<div class="ce-line"><span class="ce-ln" aria-hidden="true">${i + 1}</span><code>${esc(l)}</code></div>`).join("");
-    return `<div ${box(o, { box: v === "minimal" ? "flat" : "sm", cls: "lrdl-codeed" })} data-codeed data-variant="${v}"><div class="ce-head">${DS.ui.badge(lang.toUpperCase(), { version: "tag", tone: "sun" })}<div class="ce-actions"><button type="button" class="ce-btn" data-ce-wrap aria-pressed="false">Wrap</button><button type="button" class="ce-btn" data-ce-copy data-code="${esc(lines.join("\n"))}">Copy</button></div></div><pre class="ce-pre" data-ce-pre>${numbered}</pre></div>`;
+    return `<div ${box(o, { box: v === "minimal" ? "flat" : "sm", cls: "lrdl-codeed" })} data-codeed data-variant="${v}"><div class="ce-head">${badge(lang.toUpperCase(), { version: "tag", tone: "sun" })}<div class="ce-actions"><button type="button" class="ce-btn" data-ce-wrap aria-pressed="false">Wrap</button><button type="button" class="ce-btn" data-ce-copy data-code="${esc(lines.join("\n"))}">Copy</button></div></div><pre class="ce-pre" data-ce-pre>${numbered}</pre></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-codeed]").forEach((ed) => {
@@ -160,12 +160,7 @@ define("code-editor", {
         pre.classList.toggle("is-wrap", on);
         DS.haptic?.("tick", wrapBtn);
       });
-      copyBtn?.addEventListener("click", () => {
-        DS.copy?.(copyBtn.dataset.code || "");
-        DS.text?.swap?.(copyBtn, "Copied!", { effect: "fade", resize: false });
-        DS.haptic?.("success", copyBtn);
-        setTimeout(() => DS.text?.swap?.(copyBtn, "Copy", { effect: "fade", resize: false }), 1200);
-      });
+      if (copyBtn) bindCopy(copyBtn, () => copyBtn.dataset.code || "", { toast: false });
     });
   },
 });
@@ -177,7 +172,7 @@ define("billing-invoice", {
     const items = pairs(o.items || "Studio License|$49.00;Motion Engine Add-on|$19.00;Team Seat x2|$24.00");
     const sub = items.reduce((s, [, p]) => s + (parseFloat(String(p).replace(/[^0-9.]/g, "")) || 0), 0);
     const tax = sub * 0.08;
-    return `<div ${box(o, { box: "sm", cls: "lrdl-invoice" })} data-variant="${v}"><div class="inv-head"><div><span class="stat-l">Invoice #${esc(o.number || "INV-2026-09")}</span><b>${esc(o.client || "Acme Design Co.")}</b></div>${DS.ui.badge(o.status || "Paid", { version: "pill", tone: o.status === "Due" ? "sun" : "mint", fill: "solid" })}</div><div class="inv-lines">${items.map(([n, p]) => `<div class="inv-row"><span>${esc(n)}</span><b>${esc(p)}</b></div>`).join("")}</div><div class="inv-totals"><div class="inv-row"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div><div class="inv-row"><span>Tax (8%)</span><span>$${tax.toFixed(2)}</span></div><div class="inv-row is-total"><span>Total</span><b>$${(sub + tax).toFixed(2)}</b></div></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-invoice" })} data-variant="${v}"><div class="inv-head"><div><span class="stat-l">Invoice #${esc(o.number || "INV-2026-09")}</span><b>${esc(o.client || "Acme Design Co.")}</b></div>${badge(o.status || "Paid", { version: "pill", tone: o.status === "Due" ? "sun" : "mint", fill: "solid" })}</div><div class="inv-lines">${items.map(([n, p]) => `<div class="inv-row"><span>${esc(n)}</span><b>${esc(p)}</b></div>`).join("")}</div><div class="inv-totals"><div class="inv-row"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div><div class="inv-row"><span>Tax (8%)</span><span>$${tax.toFixed(2)}</span></div><div class="inv-row is-total"><span>Total</span><b>$${(sub + tax).toFixed(2)}</b></div></div></div>`;
   },
 });
 
@@ -188,7 +183,7 @@ define("onboarding-checklist", {
     const items = list(o.items || "Pick your palette|Customize floating bar|Wire DS.anim presets|Ship to production");
     const rows = items.map((t, i) => `<label class="ob-row"><input type="checkbox" data-ob-chk${i < 2 ? " checked" : ""}><span>${esc(t)}</span></label>`).join("");
     const pct = Math.round((Math.min(2, items.length) / items.length) * 100);
-    return `<div ${box(o, { box: "sm", cls: "lrdl-onboard" })} data-onboard data-variant="${v}"><div class="ob-head"><span class="stat-l">${esc(o.title || "Launch Checklist")}</span><b data-ob-pct>${pct}%</b></div><div class="rs-track"><i data-ob-bar style="width:${pct}%;background:var(--mint)"></i></div><div class="ob-list">${rows}</div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-onboard" })} data-onboard data-variant="${v}"><div class="ob-head"><span class="stat-l">${esc(o.title || "Launch Checklist")}</span><b data-ob-pct>${pct}%</b></div>${track(pct, { bg: "var(--mint)", extra: "data-ob-bar" })}<div class="ob-list">${rows}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-onboard]").forEach((host) => {
@@ -247,7 +242,7 @@ define("status-page", {
       const cls = st === "warn" && i === 11 ? "is-warn" : "is-ok";
       return `<i class="${cls}" aria-hidden="true"></i>`;
     }).join("");
-    return `<div ${box(o, { box: "sm", cls: "lrdl-status" })} data-variant="${v}"><div class="st-head"><span class="stat-l">System Status</span>${DS.ui.badge("99.98% Uptime", { version: "pill", tone: "mint", fill: "solid" })}</div><div class="st-list">${services.map(([name, st]) => `<div class="st-row"><div class="st-meta"><i class="st-dot is-${esc(st)}"></i><b>${esc(name)}</b><small>${st === "warn" ? "Degraded" : "Operational"}</small></div><div class="st-bars">${strip(st)}</div></div>`).join("")}</div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-status" })} data-variant="${v}"><div class="st-head"><span class="stat-l">System Status</span>${badge("99.98% Uptime", { version: "pill", tone: "mint", fill: "solid" })}</div><div class="st-list">${services.map(([name, st]) => `<div class="st-row"><div class="st-meta"><i class="st-dot is-${esc(st)}"></i><b>${esc(name)}</b><small>${st === "warn" ? "Degraded" : "Operational"}</small></div><div class="st-bars">${strip(st)}</div></div>`).join("")}</div></div>`;
   },
 });
 
@@ -256,15 +251,11 @@ define("announcement-bar", {
   ownAttrs: ["tone"],
   render: (o) => {
     const v = has(o, "pill") ? "pill" : "bleed";
-    return `<div ${box(o, { box: v === "pill" ? "sm" : "flat", cls: "lrdl-announce" })} data-announce data-variant="${v}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div class="an-copy">${DS.ui.badge(o.kicker || o.tag || "NEW", { version: "pill", tone: "rust", fill: "solid" })}<span>${esc(o.text || "LRDL v9 now ships DS.anim, Workflow Kit, and shadow-aware spacing.")}</span>${o.href ? `<a href="${esc(safeHref(o.href))}">${esc(o.cta || "Read notes →")}</a>` : ""}</div><button type="button" class="alert-x" data-an-x aria-label="Dismiss announcement">×</button></div>`;
+    return `<div ${box(o, { box: v === "pill" ? "sm" : "flat", cls: "lrdl-announce" })} data-announce data-variant="${v}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><div class="an-copy">${badge(o.kicker || o.tag || "NEW", { version: "pill", tone: "rust", fill: "solid" })}<span>${esc(o.text || "LRDL v9 now ships DS.anim, Workflow Kit, and shadow-aware spacing.")}</span>${o.href ? `<a href="${esc(safeHref(o.href))}">${esc(o.cta || "Read notes →")}</a>` : ""}</div><button type="button" class="alert-x" data-an-x aria-label="Dismiss announcement">×</button></div>`;
   },
   wire: (root) => {
-    root.querySelectorAll("[data-announce]").forEach((bar) => {
-      if (bar.__an) return; bar.__an = true;
-      bar.querySelector("[data-an-x]")?.addEventListener("click", async () => {
-        DS.haptic?.("close", bar);
-        await DS.resize.expand(bar, false, { duration: 220 });
-      });
+    root.querySelectorAll("[data-an-x]").forEach((b) => {
+      bindDismiss(b, (el) => el.closest("[data-announce]"));
     });
   },
 });

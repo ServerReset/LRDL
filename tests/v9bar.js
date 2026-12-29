@@ -1,8 +1,58 @@
 /* v9 bar test: morph (<1024) and left push sidebar (>=1024), TOC, settings.
    Real headless Chrome over raw CDP (Node 22, no dependencies).
-   URL=http://127.0.0.1:8765/v9/index.html node tests/v9bar.js */
+   node tests/v9bar.js */
+const fs = require("fs");
+const path = require("path");
+const http = require("http");
 const { spawn } = require("child_process");
-const URL_ = process.env.URL || "http://127.0.0.1:8765/v9/index.html";
+
+const PUBLIC_DIR = path.resolve(__dirname, "../public");
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".woff2": "font/woff2",
+};
+
+function startServerIfNeeded() {
+  if (process.env.URL) return Promise.resolve({ url: process.env.URL, server: null });
+  return new Promise((resolve) => {
+    const handler = (req, res) => {
+      const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
+      let filePath = path.join(PUBLIC_DIR, urlPath);
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, "index.html");
+      }
+      if (!filePath.startsWith(PUBLIC_DIR) || !fs.existsSync(filePath)) {
+        res.writeHead(404);
+        res.end("Not found");
+        return;
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+      fs.createReadStream(filePath).pipe(res);
+    };
+    const srv = http.createServer(handler);
+    srv.listen(8765, "127.0.0.1", () => {
+      resolve({ server: srv, url: "http://127.0.0.1:8765/v9/index.html" });
+    });
+    srv.on("error", (err) => {
+      if (err.code === "EADDRINUSE") {
+        resolve({ server: null, url: "http://127.0.0.1:8765/v9/index.html" });
+      } else {
+        const alt = http.createServer(handler);
+        alt.listen(0, "127.0.0.1", () => {
+          resolve({ server: alt, url: `http://127.0.0.1:${alt.address().port}/v9/index.html` });
+        });
+      }
+    });
+  });
+}
+
 const PORT = 9300 + Math.floor(Math.random() * 500);
 const chrome = spawn("google-chrome", ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
   `--remote-debugging-port=${PORT}`, "--remote-allow-origins=*", `--user-data-dir=/tmp/v9bar-${Date.now()}`, "about:blank"], { stdio: "ignore" });
@@ -10,7 +60,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0;
 const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"} ${n}${ok ? "" : "  " + JSON.stringify(d)}`); };
 
+let serverInstance = null;
+
 (async () => {
+  const { server, url: URL_ } = await startServerIfNeeded();
+  serverInstance = server;
   let list;
   for (let i = 0; i < 30; i++) { try { list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); if (list[0]) break; } catch { /* retry */ } await sleep(300); }
   const ws = new WebSocket(list.find((t) => t.type === "page").webSocketDebuggerUrl);
@@ -194,5 +248,5 @@ const P = (n, ok, d) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}
   P("on-accent text passes AA on every palette", low.length === 0, low);
   P("no uncaught errors", errs.length === 0, errs);
   console.log("FAILS", fails);
-  ws.close(); chrome.kill(); process.exit(fails ? 1 : 0);
-})().catch((e) => { console.log("ERR", e); chrome.kill(); process.exit(1); });
+  ws.close(); chrome.kill(); if (serverInstance) serverInstance.close(); process.exit(fails ? 1 : 0);
+})().catch((e) => { console.log("ERR", e); chrome.kill(); if (serverInstance) serverInstance.close(); process.exit(1); });

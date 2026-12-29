@@ -8,7 +8,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box } = DS.ui;
+const { box, btn, track } = DS.ui;
 const { ICONS, icon: iconSvg, portrait: portraitSvg, hash: hashSeed } = DS.res;
 
 /* ---- 1. icon (variant: plain | badge | circle | square; size: sm | md | lg | xl) ---- */
@@ -52,7 +52,7 @@ define("profile", {
         }).join("")
       : "";
     const verified = has(o, "verified") ? `<span class="pf-verified" title="Verified" aria-label="Verified">${iconSvg("verified", 16)}</span>` : "";
-    const cta = o.cta !== "none" ? DS.ui.btn(has(o, "following") ? "Following" : (o.cta || "Follow"), { kind: has(o, "following") ? "default" : "primary", size: "sm", extra: `data-pf-follow aria-pressed="${has(o, "following")}"` }) : "";
+    const cta = o.cta !== "none" ? btn(has(o, "following") ? "Following" : (o.cta || "Follow"), { kind: has(o, "following") ? "default" : "primary", size: "sm", extra: `data-pf-follow aria-pressed="${has(o, "following")}"` }) : "";
     return `<article ${box(o, { box: v === "mini" ? "flat" : "md", lift: v === "card", cls: "lrdl-profile" })} data-variant="${v}">${v === "banner" ? `<div class="pf-cover"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}></div>` : ""}<div class="pf-top"><div class="pf-photo">${photo}${status}</div><div class="pf-id"><div class="pf-name"><b>${esc(name)}</b>${verified}</div><span class="pf-handle">${esc(handle)}</span></div>${cta}</div>${v !== "mini" && v !== "inline" ? `<p class="pf-bio">${esc(bio)}</p>` : ""}${stats && v !== "mini" ? `<div class="pf-stats">${stats}</div>` : ""}</article>`;
   },
   wire: (root) => {
@@ -75,7 +75,7 @@ define("people", {
     if (v === "stack" || v === "row") {
       return `<div class="lrdl-people" data-variant="${v}" role="list" aria-label="${esc(o.label || "People")}">${shown.map((p) => `<div class="ppl-chip" role="listitem" title="${esc(p.name)} — ${esc(p.role)}"><div class="pf-photo is-sm">${portraitSvg(p.seed, p.name)}</div>${v === "row" ? `<span>${esc(p.name.split(" ")[0])}</span>` : ""}</div>`).join("")}${extra}</div>`;
     }
-    return `<div class="lrdl-people" data-variant="${v}" role="list" aria-label="${esc(o.label || "Team")}">${shown.map((p) => `<figure class="ppl-card${v === "cards" ? " lrdl-box" : ""}"${v === "cards" ? ' data-box="sm" data-lift' : ""} role="listitem"><div class="ppl-img">${portraitSvg(p.seed, p.name)}</div><figcaption><b>${esc(p.name)}</b><small>${esc(p.role)}</small></figcaption></figure>`).join("")}</div>`;
+    return `<div class="lrdl-people" data-variant="${v}" role="list" aria-label="${esc(o.label || "Team")}">${shown.map((p) => `<figure ${v === "cards" ? box({}, { box: "sm", lift: true, cls: "ppl-card" }) : 'class="ppl-card"'} role="listitem"><div class="ppl-img">${portraitSvg(p.seed, p.name)}</div><figcaption><b>${esc(p.name)}</b><small>${esc(p.role)}</small></figcaption></figure>`).join("")}</div>`;
   },
 });
 
@@ -131,7 +131,7 @@ define("rating-summary", {
     const score = num(o.score, 4.8, 0, 5);
     const total = num(o.total, 1284, 0);
     const counts = list(o.bars || "78|14|5|2|1").map((x) => num(x, 0, 0, 100));
-    const bars = [5, 4, 3, 2, 1].map((s, i) => `<div class="rs-row"><span>${s}★</span><div class="rs-track"><i style="width:${counts[i] || 0}%"></i></div><small>${counts[i] || 0}%</small></div>`).join("");
+    const bars = [5, 4, 3, 2, 1].map((s, i) => `<div class="rs-row"><span>${s}★</span>${track(counts[i] || 0)}<small>${counts[i] || 0}%</small></div>`).join("");
     return `<div ${box(o, { box: "sm", cls: "lrdl-rating-sum" })}><div class="rs-head"><b>${score.toFixed(1)}</b><div><span class="tm-stars" aria-hidden="true">★★★★★</span><small>${total.toLocaleString()} reviews</small></div></div><div class="rs-bars">${bars}</div></div>`;
   },
 });
@@ -145,7 +145,8 @@ define("chat", {
       return { side: side?.trim() === "out" ? "out" : "in", who: (who || "Ada").trim(), text: rest.join("|").trim() || m };
     });
     const bubbles = msgs.map((m) => `<div class="chat-msg is-${m.side}">${m.side === "in" ? `<div class="pf-photo is-xs">${portraitSvg(hashSeed(m.who), m.who)}</div>` : ""}<div class="chat-bubble"><b>${esc(m.who)}</b><p>${esc(m.text)}</p></div></div>`).join("");
-    return `<div ${box(o, { box: "md", cls: "lrdl-chat" })} data-chat><div class="chat-log" data-chat-log aria-live="polite">${bubbles}</div><form class="chat-form" data-chat-form><input class="input" type="text" placeholder="Write a message…" aria-label="Message"><button type="submit" class="btn" data-kind="primary" data-size="sm" aria-label="Send">${iconSvg("send", 16)}</button></form></div>`;
+    const sendBtn = btn(iconSvg("send", 16), { kind: "primary", size: "sm", type: "submit", raw: true, extra: 'aria-label="Send"' });
+    return `<div ${box(o, { box: "md", cls: "lrdl-chat" })} data-chat><div class="chat-log" data-chat-log aria-live="polite">${bubbles}</div><form class="chat-form" data-chat-form><input class="input" type="text" placeholder="Write a message…" aria-label="Message">${sendBtn}</form></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-chat]").forEach((host) => {
