@@ -85,7 +85,7 @@ define("text", {
 
 /* 4. box (panel | card | notice | callout | quote | stat | fold | sticker | ticket | ribbon | polaroid | stamp | flip-card | checklist | reactions | timeline) */
 define("box", {
-  ownAttrs: ["tone", "box", "badge", "fill"],
+  ownAttrs: ["tone", "box", "badge", "fill", "pin", "tilt"],
   render: (o, body) => {
     const k = String(o.kind || "box").toLowerCase();
     const head = `${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}`;
@@ -96,6 +96,11 @@ define("box", {
     if (k === "sticker") {
       const pin = o.pin || o.at || "";
       const pinAttr = pin ? ` data-pin="${esc(DS.res.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
+      if (pin && !o.title && !body) {
+        const tone = o.tone || "sun";
+        const label = esc(o.text || o.label || o.badge || "STICKER");
+        return `<button type="button" class="st-pill lrdl-sticker" data-st-btn data-tone="${esc(tone)}"${pinAttr} style="--tilt:${esc(o.tilt || "-2deg")}" aria-label="${label}">${label}</button>`;
+      }
       return `<div ${box(o, { box: "lg", lift: true, cls: "box-sticker" })} data-haptic="tap"${pinAttr} style="--tilt:${esc(o.tilt || "-2deg")}">${o.badge ? `<span class="sticker-kicker">${esc(o.badge)}</span>` : ""}${head}</div>`;
     }
     if (k === "ticket") return `<div ${box(o, { box: "md", lift: true, cls: "box-ticket" })} data-haptic="tap"><div class="ticket-main">${head}</div><div class="ticket-stub"><b>${esc(o.stub || "NO.09")}</b><small>${esc(o.sub || "PASS")}</small></div></div>`;
@@ -166,9 +171,12 @@ define("btn", {
 
 /* 6. badge (badge | tag | chip | pill | dot | sparkle | stamp | outline | solid) */
 define("badge", {
-  ownAttrs: ["tone", "size"],
+  ownAttrs: ["tone", "size", "pin", "tilt"],
   render: (o, body) => {
-    const attrs = `class="badge${o.href ? " badge-link" : ""}" data-version="${esc(o.version || "badge")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${o.fill ? ` data-fill="${esc(o.fill)}"` : ""}`;
+    const pin = o.pin || o.at || "";
+    const pinAttr = pin ? ` data-pin="${esc(DS.res?.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
+    const styleAttr = o.tilt ? ` style="--tilt:${esc(o.tilt)}"` : "";
+    const attrs = `class="badge${o.href ? " badge-link" : ""}" data-version="${esc(o.version || "badge")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${o.fill ? ` data-fill="${esc(o.fill)}"` : ""}${pinAttr}${styleAttr}`;
     const inner = body || esc(o.text || o.label || "Badge");
     return o.href ? `<a ${attrs} href="${esc(safeHref(o.href))}">${inner}</a>` : `<span ${attrs}>${inner}</span>`;
   },

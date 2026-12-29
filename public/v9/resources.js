@@ -298,7 +298,7 @@ const uptimeStrip = (status = "ok", count = 14) =>
 
 /* ── Shared Primitive UI Builders (DS.ui) ───────────────────────────── */
 const box = (o = {}, def = {}) =>
-  `class="lrdl-box${def.cls ? " " + def.cls : ""}" ${DS.component.surfaceAttrs(o, def)}`;
+  `class="lrdl-box${def.cls ? " " + def.cls : ""}${o.cls ? " " + o.cls : ""}" ${DS.component.surfaceAttrs(o, def)}`;
 
 const btn = (label, opts = {}) => {
   const tag = opts.href ? "a" : "button";
@@ -323,9 +323,12 @@ const badge = (label, opts = {}) => {
   const fill = opts.fill ? ` data-fill="${esc(opts.fill)}"` : "";
   const href = opts.href ? ` href="${esc(safeHref(opts.href))}"` : "";
   const type = tag === "button" ? ` type="${esc(opts.type || "button")}"` : "";
+  const pin = opts.pin || opts.at || "";
+  const pinAttr = pin ? ` data-pin="${esc(DS.res?.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
+  const styleAttr = opts.tilt ? ` style="--tilt:${esc(opts.tilt)}"` : "";
   const extra = opts.extra ? " " + opts.extra : "";
   const cls = `badge${opts.href ? " badge-link" : ""}${opts.cls ? " " + opts.cls : ""}`;
-  return `<${tag} class="${cls}" data-version="${esc(v)}"${tone}${fill}${href}${type}${extra}>${esc(label)}</${tag}>`;
+  return `<${tag} class="${cls}" data-version="${esc(v)}"${tone}${fill}${pinAttr}${styleAttr}${href}${type}${extra}>${esc(label)}</${tag}>`;
 };
 
 const chip = (label, opts = {}) => {

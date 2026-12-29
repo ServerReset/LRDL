@@ -108,44 +108,281 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
 .sb-text small { font: 800 10px/1.1 var(--mono); text-transform: uppercase; margin-top: 2px; }
 @keyframes sb-spin { to { transform: rotate(360deg); } }
 
-/* Universal 8-point corner / edge / center sticker & starburst overlap positioning */
-:has(> [data-pin]) { position: relative; overflow: visible !important; }
-.lrdl-box:has(> [data-pin]) { margin-block: 38px; padding: 42px 34px; text-align: center; }
+/* ==========================================================================
+   Universal 8-Point Corner / Edge / Center Floating Sticker Pinning System
+   Supports: top-left, top-center (top/top-middle), top-right,
+             left-center (left/left-middle), right-center (right/right-middle),
+             bottom-left, bottom-center (bottom/bottom-middle), bottom-right,
+             center (mid/middle).
+   Slaps onto ANY component, bleeds over edges, floats with organic physics.
+   ========================================================================== */
+
+/* Host element must stay relative with visible overflow so floating stickers can overlap borders */
+:has(> [data-pin]),
+:has(> .lrdl-mod[data-pin]),
+[data-pin-host] {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+/* Dedicated sticker playground stage */
+.lrdl-pin-stage {
+  margin-block: 40px !important;
+  padding: 56px 36px !important;
+  text-align: center;
+  position: relative;
+  overflow: visible !important;
+}
+
+/* Base pinned sticker styling */
 [data-pin] {
   position: absolute !important;
-  z-index: var(--pin-z, 12);
+  z-index: var(--pin-z, 16);
   margin: 0 !important;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% + 48px);
+  will-change: transform;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease, box-shadow 0.22s ease;
 }
-[data-pin="top-left"] { top: 0; left: 0; transform: translate(-34%, -38%) rotate(var(--tilt, -10deg)); }
-[data-pin="top-center"] { top: 0; left: 50%; transform: translate(-50%, -50%) rotate(var(--tilt, -2deg)); }
-[data-pin="top-right"] { top: 0; right: 0; transform: translate(34%, -38%) rotate(var(--tilt, 10deg)); }
-[data-pin="left-center"] { top: 50%; left: 0; transform: translate(-42%, -50%) rotate(var(--tilt, -7deg)); }
-[data-pin="right-center"] { top: 50%; right: 0; transform: translate(42%, -50%) rotate(var(--tilt, 7deg)); }
-[data-pin="bottom-left"] { bottom: 0; left: 0; transform: translate(-34%, 38%) rotate(var(--tilt, 8deg)); }
-[data-pin="bottom-center"] { bottom: 0; left: 50%; transform: translate(-50%, 50%) rotate(var(--tilt, 2deg)); }
-[data-pin="bottom-right"] { bottom: 0; right: 0; transform: translate(34%, 38%) rotate(var(--tilt, -8deg)); }
-[data-pin="center"] { top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(var(--tilt, -4deg)); }
-[data-pin]:hover { z-index: 24; }
-.lrdl-starburst[data-pin="top-left"]:hover { transform: translate(-34%, -38%) rotate(var(--tilt, -10deg)) scale(1.12); }
-.lrdl-starburst[data-pin="top-center"]:hover { transform: translate(-50%, -50%) rotate(var(--tilt, -2deg)) scale(1.12); }
-.lrdl-starburst[data-pin="top-right"]:hover { transform: translate(34%, -38%) rotate(var(--tilt, 10deg)) scale(1.12); }
-.lrdl-starburst[data-pin="left-center"]:hover { transform: translate(-42%, -50%) rotate(var(--tilt, -7deg)) scale(1.12); }
-.lrdl-starburst[data-pin="right-center"]:hover { transform: translate(42%, -50%) rotate(var(--tilt, 7deg)) scale(1.12); }
-.lrdl-starburst[data-pin="bottom-left"]:hover { transform: translate(-34%, 38%) rotate(var(--tilt, 8deg)) scale(1.12); }
-.lrdl-starburst[data-pin="bottom-center"]:hover { transform: translate(-50%, 50%) rotate(var(--tilt, 2deg)) scale(1.12); }
-.lrdl-starburst[data-pin="bottom-right"]:hover { transform: translate(34%, 38%) rotate(var(--tilt, -8deg)) scale(1.12); }
-.lrdl-starburst[data-pin="center"]:hover { transform: translate(-50%, -50%) rotate(var(--tilt, -4deg)) scale(1.12); }
 
-/* Pinned sticker demo box */
+.lrdl-mod[data-pin] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Tactile sticker badges / pills when pinned */
+[data-pin] .badge,
+.badge[data-pin] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 2px solid var(--ink);
+  border-radius: var(--pill);
+  box-shadow: 2.5px 3px 0 var(--ink), 0 4px 12px rgba(0, 0, 0, 0.12);
+  font: 900 11.5px/1 var(--sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 7px 15px;
+  cursor: pointer;
+  background: var(--paper);
+  color: var(--ink);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+}
+
+[data-pin] .badge[data-fill="solid"][data-tone="rust"],
+.badge[data-pin][data-fill="solid"][data-tone="rust"] {
+  background: var(--rust);
+  color: var(--on-accent);
+}
+[data-pin] .badge[data-fill="solid"][data-tone="sun"],
+.badge[data-pin][data-fill="solid"][data-tone="sun"] {
+  background: var(--sun);
+  color: var(--on-bright);
+}
+[data-pin] .badge[data-fill="solid"][data-tone="mint"],
+.badge[data-pin][data-fill="solid"][data-tone="mint"] {
+  background: var(--mint);
+  color: var(--on-bright);
+}
+[data-pin] .badge[data-fill="solid"][data-tone="sky"],
+.badge[data-pin][data-fill="solid"][data-tone="sky"] {
+  background: var(--sky);
+  color: var(--on-bright);
+}
+[data-pin] .badge[data-fill="solid"][data-tone="plum"],
+.badge[data-pin][data-fill="solid"][data-tone="plum"] {
+  background: var(--plum);
+  color: var(--on-bright);
+}
+[data-pin] .badge[data-fill="solid"][data-tone="ink"],
+.badge[data-pin][data-fill="solid"][data-tone="ink"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.st-pill[data-pin],
+.lrdl-sticker[data-pin] {
+  box-shadow: 3px 3.5px 0 var(--ink), 0 6px 14px rgba(0, 0, 0, 0.14);
+  white-space: nowrap;
+}
+
+/* 8-Point Pinning Placement */
+:is([data-pin="top-left"], [data-pin="tl"], [data-pin="left-top"]) {
+  top: 0;
+  left: 0;
+  transform: translate(-34%, -38%) rotate(var(--tilt, -8deg));
+  animation: lrdl-pin-float-tl 3.8s ease-in-out infinite;
+}
+
+:is([data-pin="top-center"], [data-pin="top-middle"], [data-pin="top"], [data-pin="tc"], [data-pin="tm"]) {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--tilt, -2deg));
+  animation: lrdl-pin-float-tc 4.2s ease-in-out infinite;
+}
+
+:is([data-pin="top-right"], [data-pin="tr"], [data-pin="right-top"]) {
+  top: 0;
+  right: 0;
+  transform: translate(34%, -38%) rotate(var(--tilt, 8deg));
+  animation: lrdl-pin-float-tr 3.6s ease-in-out infinite;
+}
+
+:is([data-pin="left-center"], [data-pin="left-middle"], [data-pin="left"], [data-pin="lc"], [data-pin="lm"]) {
+  top: 50%;
+  left: 0;
+  transform: translate(-44%, -50%) rotate(var(--tilt, -6deg));
+  animation: lrdl-pin-float-lc 4.0s ease-in-out infinite;
+}
+
+:is([data-pin="right-center"], [data-pin="right-middle"], [data-pin="right"], [data-pin="rc"], [data-pin="rm"]) {
+  top: 50%;
+  right: 0;
+  transform: translate(44%, -50%) rotate(var(--tilt, 6deg));
+  animation: lrdl-pin-float-rc 4.4s ease-in-out infinite;
+}
+
+:is([data-pin="bottom-left"], [data-pin="bl"], [data-pin="left-bottom"]) {
+  bottom: 0;
+  left: 0;
+  transform: translate(-34%, 38%) rotate(var(--tilt, 7deg));
+  animation: lrdl-pin-float-bl 4.1s ease-in-out infinite;
+}
+
+:is([data-pin="bottom-center"], [data-pin="bottom-middle"], [data-pin="bottom"], [data-pin="bc"], [data-pin="bm"]) {
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%) rotate(var(--tilt, 2deg));
+  animation: lrdl-pin-float-bc 3.9s ease-in-out infinite;
+}
+
+:is([data-pin="bottom-right"], [data-pin="br"], [data-pin="right-bottom"]) {
+  bottom: 0;
+  right: 0;
+  transform: translate(34%, 38%) rotate(var(--tilt, -7deg));
+  animation: lrdl-pin-float-br 4.3s ease-in-out infinite;
+}
+
+:is([data-pin="center"], [data-pin="c"], [data-pin="mid"], [data-pin="middle"]) {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--tilt, -3deg));
+  animation: lrdl-pin-float-c 3.7s ease-in-out infinite;
+}
+
+/* Stagger float phase delays */
+[data-pin]:nth-child(odd) { animation-delay: -0.8s; }
+[data-pin]:nth-child(even) { animation-delay: -2.1s; }
+[data-pin]:nth-child(3n) { animation-delay: -1.3s; }
+
+/* Living organic float physics keyframes */
+@keyframes lrdl-pin-float-tl {
+  0%, 100% { transform: translate(-34%, -38%) rotate(var(--tilt, -8deg)); }
+  50% { transform: translate(-34%, -44%) rotate(calc(var(--tilt, -8deg) + 2deg)); }
+}
+@keyframes lrdl-pin-float-tc {
+  0%, 100% { transform: translate(-50%, -50%) rotate(var(--tilt, -2deg)); }
+  50% { transform: translate(-50%, -56%) rotate(calc(var(--tilt, -2deg) + 1.5deg)); }
+}
+@keyframes lrdl-pin-float-tr {
+  0%, 100% { transform: translate(34%, -38%) rotate(var(--tilt, 8deg)); }
+  50% { transform: translate(34%, -44%) rotate(calc(var(--tilt, 8deg) - 2deg)); }
+}
+@keyframes lrdl-pin-float-lc {
+  0%, 100% { transform: translate(-44%, -50%) rotate(var(--tilt, -6deg)); }
+  50% { transform: translate(-48%, -50%) rotate(calc(var(--tilt, -6deg) + 1.8deg)); }
+}
+@keyframes lrdl-pin-float-rc {
+  0%, 100% { transform: translate(44%, -50%) rotate(var(--tilt, 6deg)); }
+  50% { transform: translate(48%, -50%) rotate(calc(var(--tilt, 6deg) - 1.8deg)); }
+}
+@keyframes lrdl-pin-float-bl {
+  0%, 100% { transform: translate(-34%, 38%) rotate(var(--tilt, 7deg)); }
+  50% { transform: translate(-34%, 44%) rotate(calc(var(--tilt, 7deg) - 2deg)); }
+}
+@keyframes lrdl-pin-float-bc {
+  0%, 100% { transform: translate(-50%, 50%) rotate(var(--tilt, 2deg)); }
+  50% { transform: translate(-50%, 56%) rotate(calc(var(--tilt, 2deg) - 1.5deg)); }
+}
+@keyframes lrdl-pin-float-br {
+  0%, 100% { transform: translate(34%, 38%) rotate(var(--tilt, -7deg)); }
+  50% { transform: translate(34%, 44%) rotate(calc(var(--tilt, -7deg) + 2deg)); }
+}
+@keyframes lrdl-pin-float-c {
+  0%, 100% { transform: translate(-50%, -50%) rotate(var(--tilt, -3deg)); }
+  50% { transform: translate(-50%, -54%) rotate(calc(var(--tilt, -3deg) + 2deg)); }
+}
+
+/* Hover, focus, and tactile reactions */
+[data-pin]:hover,
+[data-pin]:focus-within {
+  animation-play-state: paused !important;
+  z-index: 30 !important;
+  filter: drop-shadow(4px 6px 0 var(--ink)) !important;
+}
+
+:is([data-pin="top-left"], [data-pin="tl"], [data-pin="left-top"]):hover {
+  transform: translate(-34%, -46%) rotate(var(--tilt, -10deg)) scale(1.14);
+}
+:is([data-pin="top-center"], [data-pin="top-middle"], [data-pin="top"], [data-pin="tc"], [data-pin="tm"]):hover {
+  transform: translate(-50%, -58%) rotate(var(--tilt, 0deg)) scale(1.14);
+}
+:is([data-pin="top-right"], [data-pin="tr"], [data-pin="right-top"]):hover {
+  transform: translate(34%, -46%) rotate(var(--tilt, 10deg)) scale(1.14);
+}
+:is([data-pin="left-center"], [data-pin="left-middle"], [data-pin="left"], [data-pin="lc"], [data-pin="lm"]):hover {
+  transform: translate(-50%, -50%) rotate(var(--tilt, -8deg)) scale(1.14);
+}
+:is([data-pin="right-center"], [data-pin="right-middle"], [data-pin="right"], [data-pin="rc"], [data-pin="rm"]):hover {
+  transform: translate(50%, -50%) rotate(var(--tilt, 8deg)) scale(1.14);
+}
+:is([data-pin="bottom-left"], [data-pin="bl"], [data-pin="left-bottom"]):hover {
+  transform: translate(-34%, 46%) rotate(var(--tilt, 9deg)) scale(1.14);
+}
+:is([data-pin="bottom-center"], [data-pin="bottom-middle"], [data-pin="bottom"], [data-pin="bc"], [data-pin="bm"]):hover {
+  transform: translate(-50%, 58%) rotate(var(--tilt, 0deg)) scale(1.14);
+}
+:is([data-pin="bottom-right"], [data-pin="br"], [data-pin="right-bottom"]):hover {
+  transform: translate(34%, 46%) rotate(var(--tilt, -9deg)) scale(1.14);
+}
+:is([data-pin="center"], [data-pin="c"], [data-pin="mid"], [data-pin="middle"]):hover {
+  transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)) scale(1.15);
+}
+
+[data-pin]:active {
+  transform: scale(0.94) !important;
+  transition: transform 0.08s ease !important;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  [data-pin] { animation: none !important; }
+}
+html[data-motion="off"] [data-pin] {
+  animation: none !important;
+}
+
+/* Mobile responsive adjustments */
 @media (max-width: 560px) {
-  .lrdl-box:has(> [data-pin]) { margin: 36px 12px; padding: 44px 26px; }
-  .lrdl-starburst[data-pin][data-size="sm"] { width: 62px; height: 62px; }
-  [data-pin="top-left"] { transform: translate(-22%, -38%) rotate(var(--tilt, -10deg)); }
-  [data-pin="top-right"] { transform: translate(22%, -38%) rotate(var(--tilt, 10deg)); }
-  [data-pin="bottom-left"] { transform: translate(-22%, 38%) rotate(var(--tilt, 8deg)); }
-  [data-pin="bottom-right"] { transform: translate(22%, 38%) rotate(var(--tilt, -8deg)); }
-  [data-pin="left-center"] { transform: translate(-24%, -50%) rotate(var(--tilt, -7deg)); }
-  [data-pin="right-center"] { transform: translate(24%, -50%) rotate(var(--tilt, 7deg)); }
+  .lrdl-pin-stage { margin-block: 28px !important; padding: 46px 20px !important; }
+  .lrdl-starburst[data-pin][data-size="sm"] { width: 56px; height: 56px; }
+  .lrdl-starburst[data-pin][data-size="sm"] .sb-text b { font-size: 11.5px; }
+  .lrdl-starburst[data-pin][data-size="sm"] .sb-text small { font-size: 7px; }
+  [data-pin] .badge, .badge[data-pin] { padding: 5px 11px; font-size: 10px; }
+  :is([data-pin="top-left"], [data-pin="tl"], [data-pin="left-top"]) { transform: translate(-20%, -35%) rotate(var(--tilt, -8deg)); }
+  :is([data-pin="top-right"], [data-pin="tr"], [data-pin="right-top"]) { transform: translate(20%, -35%) rotate(var(--tilt, 8deg)); }
+  :is([data-pin="bottom-left"], [data-pin="bl"], [data-pin="left-bottom"]) { transform: translate(-20%, 35%) rotate(var(--tilt, 7deg)); }
+  :is([data-pin="bottom-right"], [data-pin="br"], [data-pin="right-bottom"]) { transform: translate(20%, 35%) rotate(var(--tilt, -7deg)); }
+  :is([data-pin="left-center"], [data-pin="left-middle"], [data-pin="left"], [data-pin="lc"], [data-pin="lm"]) { transform: translate(-24%, -50%) rotate(var(--tilt, -6deg)); }
+  :is([data-pin="right-center"], [data-pin="right-middle"], [data-pin="right"], [data-pin="rc"], [data-pin="rm"]) { transform: translate(24%, -50%) rotate(var(--tilt, 6deg)); }
 }
 
 /* Callout Tape */
