@@ -59,7 +59,7 @@ define("text", {
     }
     if (t === "typewriter") {
       const phrases = list(o.items || o.text || "Thin wrappers, deep backend.|Animated with DS.resize & DS.text.");
-      return `<button type="button" ${box(o, { box: "sm", lift: true, cls: "typewriter-pill" })} data-tw-phrases="${esc(JSON.stringify(phrases))}" aria-label="Cycle text"><span aria-hidden="true">▸</span><span data-tw-out>${esc(phrases[0] || "")}</span><span class="tw-caret" aria-hidden="true"></span></button>`;
+      return `<button type="button" ${box(o, { box: "sm", lift: true, cls: "typewriter-pill" })} data-tw-phrases="${esc(JSON.stringify(phrases))}" aria-label="Cycle text"><span class="tw-prompt" aria-hidden="true">▸</span><span class="tw-body"><span data-tw-out>${esc(phrases[0] || "")}</span><span class="tw-caret" aria-hidden="true"></span></span></button>`;
     }
     return `<p${id}>${inner}</p>`;
   },

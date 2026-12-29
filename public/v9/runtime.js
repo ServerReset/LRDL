@@ -1688,7 +1688,13 @@ function wireTransfers(root) {
 
 function wireSliders(root) {
   $$("input[type='range'], .slider", root).forEach((inp) => {
-    if (inp.__sl) return; inp.__sl = true;
+    if (inp.__sl || inp.__lrdlCtrlSlider) return;
+    if (window.DS?.control?.slider) {
+      inp.__sl = true;
+      window.DS.control.slider(inp);
+      return;
+    }
+    inp.__sl = true;
     const box = inp.closest(".slider-field");
     const out = box && !box.matches("[data-emoji-slider],[data-color-slider]") ? box.querySelector("output") : null;
     const min = Number(inp.min || 0);

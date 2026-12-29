@@ -263,15 +263,23 @@
   --scrim: color-mix(in srgb, #050403 68%, transparent);
   --sheen: color-mix(in srgb, #fff 10%, transparent);
   --dock-edge: color-mix(in srgb, #fff 26%, transparent);
-  --tint-base: color-mix(in srgb, var(--paper) 40%, var(--white));
-  --tint-good: color-mix(in srgb, var(--good) 24%, var(--white));
-  --tint-warn: color-mix(in srgb, var(--warn) 22%, var(--white));
-  --tint-bad:  color-mix(in srgb, var(--bad) 24%, var(--white));
-  --tint-c1:   color-mix(in srgb, var(--c1) 24%, var(--white));
-  --tint-c2:   color-mix(in srgb, var(--c2) 24%, var(--white));
-  --tint-c3:   color-mix(in srgb, var(--c3) 24%, var(--white));
-  --tint-c4:   color-mix(in srgb, var(--c4) 24%, var(--white));
-  --tint-c5:   color-mix(in srgb, var(--c5) 24%, var(--white));
+  --tint-base: color-mix(in oklab, var(--paper) 40%, var(--pal-paper-raised));
+  --tint-good: color-mix(in oklab, var(--good) 22%, var(--pal-paper-raised));
+  --tint-warn: color-mix(in oklab, var(--warn) 24%, var(--pal-paper-raised));
+  --tint-bad:  color-mix(in oklab, var(--bad) 22%, var(--pal-paper-raised));
+  --tint-c1:   color-mix(in oklab, var(--c1) 22%, var(--pal-paper-raised));
+  --tint-c2:   color-mix(in oklab, var(--c2) 22%, var(--pal-paper-raised));
+  --tint-c3:   color-mix(in oklab, var(--c3) 22%, var(--pal-paper-raised));
+  --tint-c4:   color-mix(in oklab, var(--c4) 22%, var(--pal-paper-raised));
+  --tint-c5:   color-mix(in oklab, var(--c5) 22%, var(--pal-paper-raised));
+  --sun-0:     color-mix(in oklab, var(--warn) 16%, var(--paper));
+  --sun-1:     color-mix(in oklab, var(--warn) 38%, var(--pal-paper-raised));
+  --mint-0:    color-mix(in oklab, var(--good) 16%, var(--paper));
+  --mint-1:    color-mix(in oklab, var(--good) 38%, var(--pal-paper-raised));
+  --sky-0:     color-mix(in oklab, var(--c1) 16%, var(--paper));
+  --sky-1:     color-mix(in oklab, var(--c1) 38%, var(--pal-paper-raised));
+  --accent-0:  color-mix(in oklab, var(--accent) 16%, var(--paper));
+  --accent-1:  color-mix(in oklab, var(--accent) 38%, var(--pal-paper-raised));
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -287,15 +295,23 @@
     --scrim: color-mix(in srgb, #050403 68%, transparent);
     --sheen: color-mix(in srgb, #fff 10%, transparent);
     --dock-edge: color-mix(in srgb, #fff 26%, transparent);
-    --tint-base: color-mix(in srgb, var(--paper) 40%, var(--white));
-    --tint-good: color-mix(in srgb, var(--good) 24%, var(--white));
-    --tint-warn: color-mix(in srgb, var(--warn) 22%, var(--white));
-    --tint-bad:  color-mix(in srgb, var(--bad) 24%, var(--white));
-    --tint-c1:   color-mix(in srgb, var(--c1) 24%, var(--white));
-    --tint-c2:   color-mix(in srgb, var(--c2) 24%, var(--white));
-    --tint-c3:   color-mix(in srgb, var(--c3) 24%, var(--white));
-    --tint-c4:   color-mix(in srgb, var(--c4) 24%, var(--white));
-    --tint-c5:   color-mix(in srgb, var(--c5) 24%, var(--white));
+    --tint-base: color-mix(in oklab, var(--paper) 40%, var(--pal-paper-raised));
+    --tint-good: color-mix(in oklab, var(--good) 22%, var(--pal-paper-raised));
+    --tint-warn: color-mix(in oklab, var(--warn) 24%, var(--pal-paper-raised));
+    --tint-bad:  color-mix(in oklab, var(--bad) 22%, var(--pal-paper-raised));
+    --tint-c1:   color-mix(in oklab, var(--c1) 22%, var(--pal-paper-raised));
+    --tint-c2:   color-mix(in oklab, var(--c2) 22%, var(--pal-paper-raised));
+    --tint-c3:   color-mix(in oklab, var(--c3) 22%, var(--pal-paper-raised));
+    --tint-c4:   color-mix(in oklab, var(--c4) 22%, var(--pal-paper-raised));
+    --tint-c5:   color-mix(in oklab, var(--c5) 22%, var(--pal-paper-raised));
+    --sun-0:     color-mix(in oklab, var(--warn) 16%, var(--paper));
+    --sun-1:     color-mix(in oklab, var(--warn) 38%, var(--pal-paper-raised));
+    --mint-0:    color-mix(in oklab, var(--good) 16%, var(--paper));
+    --mint-1:    color-mix(in oklab, var(--good) 38%, var(--pal-paper-raised));
+    --sky-0:     color-mix(in oklab, var(--c1) 16%, var(--paper));
+    --sky-1:     color-mix(in oklab, var(--c1) 38%, var(--pal-paper-raised));
+    --accent-0:  color-mix(in oklab, var(--accent) 16%, var(--paper));
+    --accent-1:  color-mix(in oklab, var(--accent) 38%, var(--pal-paper-raised));
     color-scheme: dark;
   }
 }

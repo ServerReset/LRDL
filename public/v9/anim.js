@@ -359,6 +359,9 @@ const _patchTextSwap = () => {
   DS.text.swap = (el, next, opts = {}) => {
     if (!el) return origSwap(el, next, opts);
     if (opts.effect === "none" || isReduced()) return origSwap(el, next, opts);
+    if (opts.effect && opts.effect !== "reel") return origSwap(el, next, opts);
+    const str = String(next ?? "");
+    if (str.length > 36 || (str.includes(" ") && str.length > 20)) return origSwap(el, next, opts);
     reel(el, next, opts);
     return el;
   };

@@ -180,7 +180,7 @@ const controlEngine = {
       inp.style.setProperty("--sl-stretch", "1");
     };
 
-    /* Smooth tap animation that glides the actual thumb (inp.value) AND track fill at sub-pixel 60fps */
+    /* Smooth spring tap animation that moves the actual thumb (inp.value) AND track fill at sub-pixel 60fps */
     const animateTo = (goalVal, baseDuration) => {
       stopTapAnim();
       const startVal = Number(inp.value);
@@ -191,27 +191,33 @@ const controlEngine = {
         visPct = targetPct = pctOf(goalQ);
         inp.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
         host?.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
+        inp.style.setProperty("--sl-tilt", "0deg");
+        inp.style.setProperty("--sl-stretch", "1");
         applyVis(visPct);
         sync(true);
         return;
       }
       const duration = baseDuration ?? Math.max(200, Math.min(380, 180 + distPct * 2.2));
-      const moveDir = goalQ >= startVal ? 1 : -1;
+      const dVal = goalQ - startVal;
+      const dir = Math.sign(dVal);
+      const spanVal = Math.abs(dVal);
       unlockStep();
       let lastDisp = null;
       const t0 = performance.now();
       const stepFrame = (now) => {
         const u = Math.min(1, (now - t0) / duration);
-        // Smooth easeOutQuart glide with subtle velocity stretch along travel
+        // Smooth easeOutQuart glide with elastic spring pulse & tilt during travel
         const eased = 1 - Math.pow(1 - u, 3.2);
-        const curVal = startVal + (goalQ - startVal) * eased;
+        const curVal = startVal + dVal * eased;
         const curPct = pctOf(curVal);
-        const vel = Math.sin(Math.min(1, u) * Math.PI);
+        const arc = Math.sin(Math.min(1, u) * Math.PI);
+        const stretch = 1 + arc * Math.min(0.24, 0.08 + (spanVal / span) * 0.2);
+        const tilt = dir * arc * Math.min(12, 4 + (spanVal / span) * 10);
+        inp.style.setProperty("--sl-stretch", stretch.toFixed(3));
+        inp.style.setProperty("--sl-tilt", `${tilt.toFixed(1)}deg`);
         inp.value = String(curVal);
         inp.style.setProperty("--sl-pct", `${curPct.toFixed(2)}%`);
         host?.style.setProperty("--sl-pct", `${curPct.toFixed(2)}%`);
-        inp.style.setProperty("--sl-stretch", `${(1 + vel * Math.min(0.14, distPct * 0.002)).toFixed(3)}`);
-        inp.style.setProperty("--sl-tilt", `${(moveDir * vel * Math.min(8, distPct * 0.1)).toFixed(1)}deg`);
         visPct = curPct;
         applyVis(curPct);
         if (out && !opts.customOutput) {
@@ -221,6 +227,12 @@ const controlEngine = {
             out.textContent = opts.format ? opts.format(disp) : String(disp);
           }
         }
+        const bucket = Math.round((curPct / 100) * milestones);
+        if (bucket !== lastBucket && (now - lastHapticAt > 32)) {
+          lastBucket = bucket;
+          lastHapticAt = now;
+          DS.haptic?.("tick", inp);
+        }
         if (u < 1) {
           tapRaf = requestAnimationFrame(stepFrame);
         } else {
@@ -229,6 +241,11 @@ const controlEngine = {
           inp.value = String(goalQ);
           inp.style.setProperty("--sl-tilt", "0deg");
           inp.style.setProperty("--sl-stretch", "1");
+          if (out) {
+            out.classList.remove("is-pop");
+            void out.offsetWidth;
+            out.classList.add("is-pop");
+          }
           sync(true);
         }
       };
@@ -253,14 +270,16 @@ const controlEngine = {
       raf = requestAnimationFrame(tick);
     };
 
-    const sync = (fromUser = false) => {
+    const sync = (fromUser = false, preserveMotion = false) => {
       const q = controlEngine.quantize(inp.value, { min, max, step });
       if (String(q) !== inp.value && !fromUser) inp.value = String(q);
       targetPct = pctOf(q);
       inp.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
       host?.style.setProperty("--sl-pct", `${targetPct.toFixed(2)}%`);
-      inp.style.setProperty("--sl-tilt", "0deg");
-      inp.style.setProperty("--sl-stretch", "1");
+      if (!preserveMotion && !dragging && !tapRaf) {
+        inp.style.setProperty("--sl-tilt", "0deg");
+        inp.style.setProperty("--sl-stretch", "1");
+      }
       inp.setAttribute("aria-valuenow", String(q));
       if (out && !opts.customOutput) {
         out.textContent = opts.format ? opts.format(q) : String(q);
@@ -301,8 +320,13 @@ const controlEngine = {
         downX = e.clientX;
         inp.classList.add("is-dragging");
         host?.classList.add("is-dragging");
+        if (out) {
+          out.classList.remove("is-pop");
+          void out.offsetWidth;
+          out.classList.add("is-pop");
+        }
         DS.haptic?.("tap", inp);
-        animateTo(valFromEvent(e));
+        animateTo(valFromEvent(e), 240);
         try { inp.setPointerCapture?.(e.pointerId); } catch { /* noop */ }
       }
     };
@@ -313,10 +337,16 @@ const controlEngine = {
         stopTapAnim();
       }
       if (moved) {
+        const prevQ = Number(inp.value);
         const q = controlEngine.quantize(valFromEvent(e), { min, max, step });
         if (String(q) !== inp.value) {
+          const dv = q - prevQ;
+          const tilt = Math.max(-14, Math.min(14, (dv / span) * 160));
+          const stretch = 1 + Math.min(0.22, Math.abs(dv / span) * 2.2);
+          inp.style.setProperty("--sl-tilt", `${tilt.toFixed(1)}deg`);
+          inp.style.setProperty("--sl-stretch", stretch.toFixed(3));
           inp.value = String(q);
-          sync(true);
+          sync(true, true);
         }
       }
     };
