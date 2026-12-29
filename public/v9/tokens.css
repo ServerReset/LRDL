@@ -13,10 +13,10 @@
   /* 2. semantic aliases: 3 stoplight colors + 5 playful palette colors */
   --good: #2eb872;
   --warn: #f2c12e;
-  --bad: #e0483e;
+  --bad: #eb5a50;
   --c1: var(--pal-c1, #3da5f5);
   --c2: var(--pal-c2, #f47a3e);
-  --c3: var(--pal-c3, #7f6be8);
+  --c3: var(--pal-c3, #8d7ced);
   --c4: var(--pal-c4, #ec5f9e);
   --c5: var(--pal-c5, #29b8b8);
 
@@ -194,7 +194,7 @@
   --pal-accent-deep: #c9521a;
   --pal-c1: #3da5f5;
   --pal-c2: #f47a3e;
-  --pal-c3: #7f6be8;
+  --pal-c3: #8d7ced;
   --pal-c4: #ec5f9e;
   --pal-c5: #29b8b8;
   --pal-sun: var(--warn);
@@ -263,13 +263,13 @@
    Stoplight (--good / --warn / --bad) stays fixed; every tint derives automatically. */
 [data-palette="default"] {
   --pal-paper: #fbf6ec; --pal-paper-raised: #fffdf8; --pal-ink: #1d1a16; --pal-ink-soft: #4a453c;
-  --pal-c1: #3da5f5; --pal-c2: #f47a3e; --pal-c3: #7f6be8; --pal-c4: #ec5f9e; --pal-c5: #29b8b8;
+  --pal-c1: #3da5f5; --pal-c2: #f47a3e; --pal-c3: #8d7ced; --pal-c4: #ec5f9e; --pal-c5: #29b8b8;
   --pal-accent: var(--pal-c2); --pal-accent-deep: #c9521a;
   --pal-on-bright: #1d1a16; --pal-on-accent: #1d1a16;
 }
 [data-palette="arcade"] {
   --pal-paper: #f4f7ff; --pal-paper-raised: #ffffff; --pal-ink: #14192d; --pal-ink-soft: #3c4666;
-  --pal-c1: #3d7cf7; --pal-c2: #ff6b8b; --pal-c3: #22b8cf; --pal-c4: #8d67f7; --pal-c5: #ff9a3c;
+  --pal-c1: #4c87f8; --pal-c2: #ff6b8b; --pal-c3: #22b8cf; --pal-c4: #9a78f8; --pal-c5: #ff9a3c;
   --pal-accent: var(--pal-c1); --pal-accent-deep: #1e56cc;
   --pal-on-bright: #14192d; --pal-on-accent: #14192d;
 }
@@ -287,7 +287,7 @@
 }
 [data-palette="candy"] {
   --pal-paper: #fff5f8; --pal-paper-raised: #ffffff; --pal-ink: #261620; --pal-ink-soft: #573d4c;
-  --pal-c1: #e85d99; --pal-c2: #3da5f5; --pal-c3: #8c63e8; --pal-c4: #ff9248; --pal-c5: #26b5b5;
+  --pal-c1: #e85d99; --pal-c2: #3da5f5; --pal-c3: #9a75ec; --pal-c4: #ff9248; --pal-c5: #26b5b5;
   --pal-accent: var(--pal-c1); --pal-accent-deep: #bd316f;
   --pal-on-bright: #261620; --pal-on-accent: #261620;
 }

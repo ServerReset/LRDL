@@ -172,13 +172,13 @@
 /* Standardized stoplight colors: green = good, yellow = warning, red = bad */
 [data-tone="good"], [data-tone="ok"], [data-tone="success"] { --tone-bg: var(--good); background-color: var(--good); color: var(--on-bright); }
 [data-tone="warn"], [data-tone="warning"] { --tone-bg: var(--warn); background-color: var(--warn); color: var(--on-bright); }
-[data-tone="bad"], [data-tone="danger"], [data-tone="error"] { --tone-bg: var(--bad); background-color: var(--bad); color: var(--on-plum); }
+[data-tone="bad"], [data-tone="danger"], [data-tone="error"] { --tone-bg: var(--bad); background-color: var(--bad); color: var(--on-bright); }
 
 /* 5 playful swappable palette colors outside stoplight */
 [data-tone="c1"] { background-color: var(--c1); color: var(--on-bright); }
 [data-tone="c2"] { background-color: var(--c2); color: var(--on-bright); }
-[data-tone="c3"] { background-color: var(--c3); color: var(--on-plum); }
-[data-tone="c4"] { background-color: var(--c4); color: var(--on-plum); }
+[data-tone="c3"] { background-color: var(--c3); color: var(--on-bright); }
+[data-tone="c4"] { background-color: var(--c4); color: var(--on-bright); }
 [data-tone="c5"] { background-color: var(--c5); color: var(--on-bright); }
 
 /* Universal smooth transitions across interactive elements */

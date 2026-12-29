@@ -87,7 +87,8 @@ main > section:nth-of-type(5n+5) .section-head { border-top-color: var(--plum); 
 .lrdl-starburst[data-tone="sky"] svg { fill: var(--sky); }
 .lrdl-starburst[data-tone="plum"] svg { fill: var(--plum); }
 .sb-text { position: absolute; display: grid; text-align: center; transform: rotate(-8deg); color: var(--on-bright); font-family: var(--sans); pointer-events: none; }
-.lrdl-starburst[data-tone="plum"] .sb-text { color: var(--on-plum); }
+.lrdl-starburst[data-tone="plum"] .sb-text { color: var(--on-bright); }
+.lrdl-starburst { overflow: visible; }
 .sb-text b { font: 900 16px/1 var(--sans); letter-spacing: 0.02em; }
 .sb-text small { font: 800 10px/1.1 var(--mono); text-transform: uppercase; }
 @keyframes sb-spin { to { transform: rotate(360deg); } }

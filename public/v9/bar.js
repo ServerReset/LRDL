@@ -1319,11 +1319,20 @@ class LrdlBar extends HTMLElement {
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on || (mode === "custom" && t.dataset.paneTab === "contents") ? 0 : -1;
     });
-    this._panel.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = false; p.setAttribute('aria-hidden', String(p.dataset.pane !== mode)); });
+    const isCustom = mode === "custom";
+    this._panel.querySelectorAll("[data-pane]").forEach((p) => {
+      const on = p.dataset.pane === mode;
+      p.hidden = isCustom ? !on : (p.dataset.pane === "custom");
+      p.setAttribute("aria-hidden", String(!on));
+    });
     const activePane = this._panel.querySelector(`[data-pane="${mode}"]`);
     if (activePane && this._panesBox) {
-      const left = activePane.offsetLeft - this._panesBox.offsetLeft;
-      this._panesBox.scrollTo({ left, behavior: (DS.reduced() ? 'auto' : 'smooth') });
+      if (isCustom) {
+        this._panesBox.scrollTo({ left: 0, behavior: "auto" });
+      } else {
+        const left = activePane.offsetLeft - this._panesBox.offsetLeft;
+        this._panesBox.scrollTo({ left, behavior: (DS.reduced() ? "auto" : "smooth") });
+      }
     }
     if (this._searchDock) {
       const showSearch = mode === "contents" || Boolean(pageMeta?.searchable);
@@ -2161,8 +2170,20 @@ class LrdlBar extends HTMLElement {
     this._custom = { id: cid, title: title || "Panel", onClose: typeof onClose === "function" ? onClose : null };
     this._customPane.innerHTML = "";
     this._customPane.setAttribute("aria-label", this._custom.title);
+    if (title) {
+      const h = document.createElement("h3");
+      h.className = "bar-custom-title h3";
+      h.style.margin = "0 0 10px";
+      h.textContent = String(title);
+      this._customPane.appendChild(h);
+    }
     if (content instanceof Node) this._customPane.appendChild(content);
-    else if (content != null) this._customPane.innerHTML = String(content);
+    else if (content != null) {
+      const wrap = document.createElement("div");
+      wrap.className = "bar-custom-body";
+      wrap.innerHTML = String(content);
+      this._customPane.appendChild(wrap);
+    }
     if (this._actionsBox) {
       this._actionsBox.innerHTML = "";
       if (actions instanceof Node) this._actionsBox.appendChild(actions);
