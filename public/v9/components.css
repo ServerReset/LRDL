@@ -173,13 +173,13 @@
 .switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; border: var(--line) solid var(--box-border); background: var(--white); transition: transform var(--dur) var(--spring); }
 .switch input:checked + .track { background: var(--mint); }
 .switch input:checked + .track::after { transform: translateX(20px); }
-.segmented { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 4px; border: var(--line) solid var(--box-border); border-radius: var(--pill); background: var(--tint); }
-.segmented button { position: relative; z-index: 1; padding: 7px 14px; border: 0; border-radius: var(--pill); background: transparent; color: var(--ink); font: 800 13px/1 var(--sans); cursor: pointer; }
+.segmented { display: flex; flex-wrap: nowrap; width: 100%; gap: 3px; padding: 4px; border: var(--line) solid var(--box-border); border-radius: var(--pill); background: var(--tint); }
+.segmented button { position: relative; z-index: 1; flex: 1 1 0; padding: 9px 12px; border: 0; border-radius: var(--pill); background: transparent; color: var(--ink); font: 800 13px/1 var(--sans); cursor: pointer; text-align: center; white-space: nowrap; }
 .segmented button[aria-pressed="true"] { color: var(--paper); }
-.stepper { display: inline-flex; align-items: center; border: var(--line) solid var(--box-border); border-radius: var(--pill); background: var(--white); overflow: hidden; }
-.stepper output { min-width: 44px; text-align: center; font: 900 15px/1 var(--mono); }
-.stepper button { width: 38px; height: 36px; border: 0; background: transparent; font: 900 18px/1 var(--mono); cursor: pointer; }
-.stepper button:hover:not(:disabled) { background: var(--sun); }
+.stepper { display: flex; align-items: center; justify-content: space-between; width: 100%; border: var(--line) solid var(--box-border); border-radius: var(--pill); background: var(--white); overflow: hidden; }
+.stepper output { flex: 1 1 auto; min-width: 44px; text-align: center; font: 900 15px/1 var(--mono); }
+.stepper button { width: 52px; height: 40px; flex: none; border: 0; background: transparent; color: var(--ink); font: 900 18px/1 var(--mono); cursor: pointer; }
+.stepper button:hover:not(:disabled) { background: var(--sun); color: var(--on-bright); }
 .rating-field { display: grid; gap: 8px; }
 .star-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .star-btn { width: 38px; height: 38px; border: var(--line) solid var(--ink); border-radius: var(--r2); background: var(--paper); color: var(--hairline-strong); font-size: 19px; cursor: pointer; }

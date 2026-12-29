@@ -274,9 +274,9 @@ html[data-motion="off"] :is(.lrdl-skel, .lrdl-spinner, .lrdl-spin-dots i, .lrdl-
 .lrdl-rg[data-variant="row"] .rg-items, .lrdl-rg[data-variant="cards"] .rg-items { flex-direction: row; flex-wrap: wrap; gap: 10px; }
 .lrdl-rg[data-variant="cards"] .lrdl-radio { padding: 8px 14px; border: var(--line) solid var(--ink); border-radius: var(--r3); background: var(--white); }
 .lrdl-rg[data-variant="cards"] .lrdl-radio:has(input:checked) { background: var(--tint-sun); }
-.lrdl-rg[data-variant="segmented"] .rg-items { display: inline-flex; flex-direction: row; gap: 0; border: var(--line) solid var(--ink); border-radius: var(--pill); overflow: hidden; background: var(--white); }
+.lrdl-rg[data-variant="segmented"] .rg-items { display: flex; flex-direction: row; width: 100%; gap: 0; border: var(--line) solid var(--ink); border-radius: var(--pill); overflow: hidden; background: var(--white); }
 .lrdl-rg[data-variant="segmented"] .rd-dot { display: none; }
-.lrdl-rg[data-variant="segmented"] .lrdl-radio { padding: 7px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
+.lrdl-rg[data-variant="segmented"] .lrdl-radio { flex: 1 1 0; justify-content: center; text-align: center; padding: 9px 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
 .lrdl-rg[data-variant="segmented"] .lrdl-radio:has(input:checked) { background: var(--ink); color: var(--paper); }
 .lrdl-search[data-variant="box"] { border-radius: var(--r3); }
 .lrdl-search[data-variant="minimal"] { border: 0; border-bottom: var(--line-3) solid var(--ink); border-radius: 0; background: transparent; padding-inline: 2px; }
