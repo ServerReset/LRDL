@@ -219,7 +219,7 @@
 .bar-clear[hidden] { display: none; }
 
 .bar-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.bar-list li { margin: 0; animation: bar-row-in 0.38s var(--ease-out-expo) both; animation-delay: calc(min(var(--i, 1), 12) * 22ms); }
+.bar-list li { margin: 0; }
 @keyframes bar-row-in { from { opacity: 0; transform: translateX(-8px); } }
 .bar-list a {
   display: flex; align-items: center; gap: 10px;
@@ -423,9 +423,7 @@ body.has-bar[data-bar-edge="right"] {
 .bar-list li > a { border-radius: var(--r2, 10px); }
 .bar-search { box-shadow: var(--shadow-xs); }
 .bar-set-foot { border: var(--line) solid var(--hairline-strong); border-radius: var(--r3, 14px); padding: 12px; background: var(--white); box-shadow: var(--shadow-xs); }
-.bar-set > * { animation: bar-rise 0.5s var(--ease-out-expo, var(--ease)) both; animation-delay: calc(var(--k, 0) * 25ms); }
-.bar-set > :nth-child(2){--k:1}.bar-set > :nth-child(3){--k:2}.bar-set > :nth-child(4){--k:3}.bar-set > :nth-child(5){--k:4}
-.bar-set > :nth-child(6){--k:5}.bar-set > :nth-child(7){--k:6}.bar-set > :nth-child(8){--k:7}.bar-set > :nth-child(n+9){--k:8}
+.bar-set > * { margin: 0; }
 @keyframes bar-rise { from { opacity: 0; transform: translateY(10px); } }
 
 /* ── no browser tap box / mouse-click ring (keyboard focus keeps its ring) ── */
@@ -1386,7 +1384,6 @@ body.has-bar .scrollprogress {
 @keyframes bar-wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-6deg) scale(1.08)} 75%{transform:rotate(6deg) scale(1.08)} }
 @keyframes bar-floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
 .bar-tab:hover svg { animation: bar-wiggle .35s var(--ease); }
-.bar-tab[aria-selected="true"] { animation: bar-pop .28s var(--ease-out-expo); }
 .bar-btn:hover { transform: translateY(-2px) scale(1.04) rotate(-1deg); }
 .bar-btn:active { transform: translateY(1px) scale(.96) rotate(0deg); }
 .bar-link:hover .bar-link-short { animation: bar-floaty .5s var(--ease) infinite; }
