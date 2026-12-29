@@ -870,9 +870,9 @@ body.side-r-open { --side-r: var(--sidebar-w); }
 
 /* Airy, non-boxy surfaces inside tray, contents & settings */
 .bar-tray { border-bottom: 1px solid var(--hairline); }
-.bar-toast { border: 0; border-inline-start: 3px solid var(--hairline-strong); animation: none; }
+.bar-toast { border: 0; border-inline-start: 0; animation: none; }
 .bar-toast-act { border: 0; min-height: 30px; }
-.bar-toast-x { width: 32px; height: 32px; }
+.bar-toast-x { width: 28px; height: 28px; }
 .bar-notice { border: 1px solid var(--hairline-strong); box-shadow: none; background: var(--tint); animation: none; }
 .bar-notice-btn { border: 0; background: var(--white); min-height: 34px; }
 .bar-notice-btn.is-primary { background: var(--ink); color: var(--paper); }
@@ -1134,31 +1134,37 @@ html[data-motion="off"] body.has-bar.bar-is-dragging { transition: none !importa
   padding: 6px 10px 10px;
   transform-origin: top center;
 }
-/* Detached bottom-center floating toast/notice dock when bar is on left/right sidebar */
+/* Detached bottom-center floating toast/notice pill when bar is on left/right sidebar */
 .bar-tray.is-detached {
   position: fixed;
-  left: 50%;
+  left: calc(50% + (var(--page-pad-l, 0px) - var(--page-pad-r, 0px)) / 2);
   right: auto;
   top: auto;
   bottom: calc(18px + var(--safe-bottom) + var(--vv-bottom, 0px));
   transform: translate3d(-50%, 0, 0);
-  width: min(380px, calc(100vw - 24px));
+  width: fit-content;
+  min-width: min(140px, calc(100vw - var(--page-pad-l, 0px) - var(--page-pad-r, 0px) - 24px));
+  max-width: min(380px, calc(100vw - var(--page-pad-l, 0px) - var(--page-pad-r, 0px) - 24px));
   max-height: min(calc(var(--vv-h, 100dvh) * 0.44), 320px);
-  padding: 10px 12px;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--r4, 20px);
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--drop-2), var(--bevel-top);
+  padding: 6px 8px 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--shadow-uniform);
   z-index: 110;
   transform-origin: bottom center;
   transition: opacity 0.22s var(--ease), transform 0.28s var(--ease-out-expo);
 }
+.bar-tray.is-detached:has(.bar-notice) {
+  width: min(360px, calc(100vw - var(--page-pad-l, 0px) - var(--page-pad-r, 0px) - 24px));
+  border-radius: var(--r4, 20px);
+  padding: 12px;
+}
 .bar-tray.is-detached.is-entering,
 .bar-tray.is-detached.is-closing {
   opacity: 0;
-  transform: translate3d(-50%, 14px, 0) scale(0.95);
+  transform: translate3d(-50%, 14px, 0) scale(0.94);
   pointer-events: none;
 }
 .bar[data-edge="top"] .bar-tray.is-entering,

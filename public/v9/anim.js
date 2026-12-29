@@ -211,6 +211,129 @@ const progressBar = (el, pct, opts = {}) => {
   el.style.width = `${clamped}%`;
 };
 
+/* Universal slot-machine vertical reel for numbers AND words.
+   Numbers roll up when increasing and down when decreasing, digit by digit.
+   Words/labels roll vertically through a crisp overflow-hidden slot mask. */
+const _reelPrev = new WeakMap();
+const _reelLock = new WeakSet();
+const _reelTimers = new WeakMap();
+
+const _parseNum = (s) => {
+  const m = String(s || "").replace(/,/g, "").match(/-?\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+};
+
+const reel = (el, nextRaw, opts = {}) => {
+  if (!el) return;
+  const next = String(nextRaw ?? "");
+  const prev = String(opts.prev ?? _reelPrev.get(el) ?? el.textContent ?? "");
+  _reelPrev.set(el, next);
+  if (prev === next) return;
+  if (isReduced() || typeof el.animate !== "function" || el.children.length > 0 && !el.dataset.reelActive) {
+    _reelLock.add(el);
+    el.textContent = next;
+    _reelLock.delete(el);
+    return;
+  }
+
+  const prevTimer = _reelTimers.get(el);
+  if (prevTimer) clearTimeout(prevTimer);
+
+  const n0 = _parseNum(prev);
+  const n1 = _parseNum(next);
+  const bothNum = Number.isFinite(n0) && Number.isFinite(n1) && (/\d/.test(prev) && /\d/.test(next));
+  const dir = opts.dir ?? (bothNum ? (n1 >= n0 ? 1 : -1) : 1); // 1 = roll up, -1 = roll down
+  const dur = Number(opts.duration ?? 300);
+
+  // Build slot columns: unchanged chars stay static, changed chars/words spin vertically
+  const wrap = document.createElement("span");
+  wrap.className = "lrdl-reel";
+  wrap.setAttribute("aria-hidden", "true");
+
+  const splitMode = bothNum ? "char" : (prev.includes(" ") || next.includes(" ") ? "word" : "whole");
+
+  let slots = [];
+  if (splitMode === "char") {
+    const a = [...prev];
+    const b = [...next];
+    const len = Math.max(a.length, b.length);
+    const padA = Array(Math.max(0, len - a.length)).fill("");
+    const padB = Array(Math.max(0, len - b.length)).fill("");
+    const aa = [...padA, ...a];
+    const bb = [...padB, ...b];
+    for (let i = 0; i < len; i++) {
+      slots.push({ oldTxt: aa[i], newTxt: bb[i], changed: aa[i] !== bb[i] });
+    }
+  } else if (splitMode === "word") {
+    const a = prev.split(/(\s+)/);
+    const b = next.split(/(\s+)/);
+    const len = Math.max(a.length, b.length);
+    for (let i = 0; i < len; i++) {
+      slots.push({ oldTxt: a[i] || "", newTxt: b[i] || "", changed: (a[i] || "") !== (b[i] || "") });
+    }
+  } else {
+    slots.push({ oldTxt: prev, newTxt: next, changed: true });
+  }
+
+  let delayIdx = 0;
+  slots.forEach(({ oldTxt, newTxt, changed }) => {
+    if (!changed) {
+      const st = document.createElement("span");
+      st.className = "lrdl-reel-static";
+      st.textContent = newTxt;
+      wrap.appendChild(st);
+      return;
+    }
+    const col = document.createElement("span");
+    col.className = "lrdl-reel-col";
+    const oEl = document.createElement("span");
+    oEl.className = "lrdl-reel-old";
+    oEl.textContent = oldTxt || "\u00a0";
+    const nEl = document.createElement("span");
+    nEl.className = "lrdl-reel-new";
+    nEl.textContent = newTxt || "\u00a0";
+    col.append(oEl, nEl);
+    wrap.appendChild(col);
+
+    const delay = Math.min(140, delayIdx * 28);
+    delayIdx++;
+    const exitY = dir > 0 ? "-115%" : "115%";
+    const enterY = dir > 0 ? "115%" : "-115%";
+    oEl.animate(
+      [
+        { transform: "translate3d(0,0,0)", opacity: 1 },
+        { transform: `translate3d(0,${exitY},0)`, opacity: 0 },
+      ],
+      { duration: dur, delay, easing: EASE_EXPO, fill: "forwards" }
+    );
+    nEl.animate(
+      [
+        { transform: `translate3d(0,${enterY},0)`, opacity: 0 },
+        { transform: "translate3d(0,0,0)", opacity: 1 },
+      ],
+      { duration: dur, delay, easing: EASE_SPRING, fill: "both" }
+    );
+  });
+
+  el.setAttribute("aria-label", next);
+  el.dataset.reelActive = "1";
+  _reelLock.add(el);
+  el.textContent = "";
+  el.appendChild(wrap);
+  _reelLock.delete(el);
+
+  const settleMs = dur + Math.min(140, delayIdx * 28) + 40;
+  const tid = setTimeout(() => {
+    if (!el.isConnected || el.dataset.reelActive !== "1") return;
+    _reelLock.add(el);
+    el.textContent = next;
+    delete el.dataset.reelActive;
+    el.removeAttribute("aria-label");
+    _reelLock.delete(el);
+  }, settleMs);
+  _reelTimers.set(el, tid);
+};
+
 const animEngine = {
   presets: PRESETS,
   play,
@@ -222,10 +345,57 @@ const animEngine = {
   sequence,
   number,
   progressBar,
+  reel,
   isReduced,
 };
 
 DS.anim = animEngine;
+
+/* Upgrade DS.text.swap to route through the universal vertical slot-machine reel */
+const _patchTextSwap = () => {
+  if (!DS.text || typeof DS.text.swap !== "function" || DS.text.__reelPatched) return;
+  const origSwap = DS.text.swap.bind(DS.text);
+  DS.text.__reelPatched = true;
+  DS.text.swap = (el, next, opts = {}) => {
+    if (!el) return origSwap(el, next, opts);
+    if (opts.effect === "none" || isReduced()) return origSwap(el, next, opts);
+    reel(el, next, opts);
+    return el;
+  };
+};
+_patchTextSwap();
+
+/* Universal MutationObserver: any dynamic number/word update inside outputs, timers,
+   counters, prices, stats, or badges automatically rolls vertically like a slot machine */
+const REEL_SEL = "output, .stat-v, .cd-tile b, .timer-out, .pg-compact, .bar-read-pct, [data-reel], [data-cart-total], [data-cp-out], .meter-val, .sl-val, .stepper output, [data-rate-out], [data-dt-count], [data-fb-meta]";
+
+let _reelObs = null;
+const _initReelObserver = () => {
+  if (_reelObs || typeof MutationObserver !== "function" || !document.body) return;
+  document.querySelectorAll(REEL_SEL).forEach((el) => {
+    if (!_reelPrev.has(el)) _reelPrev.set(el, el.textContent || "");
+  });
+  _reelObs = new MutationObserver((muts) => {
+    if (isReduced()) return;
+    for (const m of muts) {
+      const target = m.target?.nodeType === 3 ? m.target.parentElement : m.target;
+      const host = target?.closest?.(REEL_SEL);
+      if (!host || _reelLock.has(host) || host.dataset.reelActive === "1") continue;
+      if (host.closest?.(".lrdl-reel")) continue;
+      const next = host.textContent || "";
+      const prev = _reelPrev.get(host);
+      if (prev === undefined) { _reelPrev.set(host, next); continue; }
+      if (prev !== next && next.length <= 48) {
+        reel(host, next, { prev });
+      }
+    }
+  });
+  _reelObs.observe(document.body, { characterData: true, childList: true, subtree: true });
+};
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { _patchTextSwap(); _initReelObserver(); }, { once: true });
+  else { _patchTextSwap(); _initReelObserver(); }
+}
 
 /* Declarative auto-wiring on DS.wire */
 DS.wirer?.((root) => {

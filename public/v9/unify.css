@@ -191,6 +191,32 @@
   transition: transform var(--dur-fast) var(--spring-snappy), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 }
 
+/* Universal slot-machine vertical reel for numbers & words (DS.anim.reel) */
+.lrdl-reel {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: baseline;
+  line-height: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.lrdl-reel-static { display: inline-block; white-space: pre; }
+.lrdl-reel-col {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: baseline;
+  white-space: pre;
+}
+.lrdl-reel-old,
+.lrdl-reel-new {
+  grid-area: 1 / 1;
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .lrdl-reel-old { display: none; }
 }
+html[data-motion="off"] .lrdl-reel-old { display: none; }
