@@ -1316,7 +1316,7 @@ body.has-bar .scrollprogress {
     opacity: 1;
     transition: visibility 0s, box-shadow 0.3s var(--ease);
   }
-  .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; opacity: 1 !important; z-index: 82 !important; will-change: transform, width, height, opacity, border-radius; }
+  .bar-sidebar.is-flipping { transition: none !important; visibility: visible !important; opacity: 1 !important; z-index: 82 !important; will-change: transform, opacity; }
   .bar-sidebar.is-waiting { transition: none !important; opacity: 0 !important; visibility: visible !important; pointer-events: none !important; transform: translate3d(0, var(--vv-top, 0px), 0) scale(1) !important; }
   body.bar-side-open[data-bar-side="left"] { --side-l: var(--sidebar-w); --side-r: 0px; }
   body.bar-side-open[data-bar-side="right"] { --side-l: 0px; --side-r: var(--sidebar-w); }
@@ -1334,7 +1334,7 @@ body.has-bar .scrollprogress {
     backdrop-filter: var(--glass-blur) !important;
     z-index: 82 !important;
     transition: none !important;
-    will-change: transform, width, height, border-radius, box-shadow;
+    will-change: transform, opacity;
   }
   .bar { transition: opacity 0.2s var(--ease) 0.06s; }
 }
@@ -1432,17 +1432,23 @@ body.has-bar .scrollprogress {
   pointer-events: none;
 }
 
-/* ── Real optical Liquid Glass refraction (progressive enhancement) ── */
-@supports (backdrop-filter: url(#lrdl-refract-bar)) {
-  .bar,
-  .bar-sidebar {
-    -webkit-backdrop-filter: url(#lrdl-refract-bar) var(--glass-blur);
-    backdrop-filter: url(#lrdl-refract-bar) var(--glass-blur);
+/* ── Real optical Liquid Glass refraction (desktop fine-pointer, idle only) ── */
+@media (hover: hover) and (pointer: fine) {
+  @supports (backdrop-filter: url(#lrdl-refract-bar)) {
+    .bar:not(.is-dragging):not(.is-morphing):not(.is-side-morphing),
+    .bar-sidebar:not(.is-flipping) {
+      -webkit-backdrop-filter: url(#lrdl-refract-bar) var(--glass-blur);
+      backdrop-filter: url(#lrdl-refract-bar) var(--glass-blur);
+    }
+    .bar-panel-dock {
+      -webkit-backdrop-filter: url(#lrdl-refract-pebble) var(--glass-blur-pebble);
+      backdrop-filter: url(#lrdl-refract-pebble) var(--glass-blur-pebble);
+    }
   }
-  .bar-panel-dock {
-    -webkit-backdrop-filter: url(#lrdl-refract-pebble) var(--glass-blur-pebble);
-    backdrop-filter: url(#lrdl-refract-pebble) var(--glass-blur-pebble);
-  }
+}
+/* Pause heavy ambient animations while dragging or morphing the bar/sidebar */
+body:is(.bar-is-dragging, .bar-is-morphing-side) :is([data-pin], .lrdl-starburst svg, .marquee-track, .tape-track) {
+  animation-play-state: paused !important;
 }
 
 /* more fun */

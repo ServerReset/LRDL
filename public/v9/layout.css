@@ -11,6 +11,7 @@ main .wrap { width: min(1180px, 100%); }
 main .wrap-wide { width: min(1360px, 100%); }
 
 .section { padding: clamp(48px, 7vw, 96px) 0 0; }
+.section + .section { content-visibility: auto; contain-intrinsic-size: auto 520px; }
 .section:last-child { padding-bottom: clamp(48px, 7vw, 96px); }
 .section-head {
   display: grid;

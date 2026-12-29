@@ -390,12 +390,14 @@ const _initReelObserver = () => {
     if (!_reelPrev.has(el)) _reelPrev.set(el, el.textContent || "");
   });
   _reelObs = new MutationObserver((muts) => {
-    if (isReduced()) return;
+    if (isReduced() || document.body.classList.contains("bar-is-dragging")) return;
+    const seen = new Set();
     for (const m of muts) {
       const target = m.target?.nodeType === 3 ? m.target.parentElement : m.target;
-      const host = target?.closest?.(REEL_SEL);
-      if (!host || _reelLock.has(host) || host.dataset.reelActive === "1" || host.closest?.(".slider-field")) continue;
-      if (host.closest?.(".lrdl-reel")) continue;
+      if (!target || target.closest?.(".lrdl-reel, .bar, .bar-panel, .bar-sidebar")) continue;
+      const host = target.closest?.(REEL_SEL);
+      if (!host || seen.has(host) || _reelLock.has(host) || host.dataset.reelActive === "1" || host.closest?.(".slider-field")) continue;
+      seen.add(host);
       const next = host.textContent || "";
       const prev = _reelPrev.get(host);
       if (prev === undefined) { _reelPrev.set(host, next); continue; }
@@ -673,17 +675,20 @@ DS.wirer?.((root) => {
   ].join(",");
 
   if (!isReduced() && typeof IntersectionObserver === "function") {
-    const io = new IntersectionObserver((entries) => {
-      let i = 0;
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const el = entry.target;
-        io.unobserve(el);
-        const delay = Math.min(i * 28, 220);
-        i++;
-        play(el, "slide-up", { duration: 300, delay });
-      }
-    }, { threshold: 0.05, rootMargin: "0px 0px -12px 0px" });
+    if (!window.__lrdlUnivIO) {
+      window.__lrdlUnivIO = new IntersectionObserver((entries) => {
+        let i = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const el = entry.target;
+          window.__lrdlUnivIO.unobserve(el);
+          const delay = Math.min(i * 28, 180);
+          i++;
+          play(el, "slide-up", { duration: 280, delay });
+        }
+      }, { threshold: 0.05, rootMargin: "0px 0px -12px 0px" });
+    }
+    const io = window.__lrdlUnivIO;
     root.querySelectorAll(UNIV_SEL).forEach((el) => {
       if (el.__lrdlUnivIn || el.hasAttribute("data-pin") || el.closest?.("[data-pin]")) return;
       el.__lrdlUnivIn = true;
