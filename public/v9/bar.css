@@ -227,7 +227,7 @@
 .bar.is-side-morphing .bar-pane,
 .bar.is-morphing .bar-pane { animation: none !important; transition: none !important; }
 /* custom panel pane (dialogs / lightbox / popovers / user pages hosted inside lrdl-bar) */
-.bar-pane-custom { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px; padding: 18px 20px; }
+.bar-pane-custom { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px; padding: 18px 20px 86px; }
 .bar-pane-custom .bar-custom-title { margin: 0; font: 800 22px/1.15 var(--serif); color: var(--ink); }
 .bar-pane-user { display: grid; align-content: start; gap: 12px; padding: 12px 14px; }
 .bar-pane-custom .bar-custom-body { display: grid; gap: 12px; color: var(--ink-soft); line-height: 1.55; }

@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.16.0";
+const BAR_VERSION = "10.16.1";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1318,18 +1318,27 @@ class LrdlBar extends HTMLElement {
       ? [...this._tray.querySelectorAll(".bar-toast")].find((t) => !t.dataset.hasAction && !t.classList.contains("is-leaving"))
       : null;
     if (existing) {
-      existing.dataset.tone = tone;
-      existing.setAttribute("role", tone === "err" ? "alert" : "status");
-      const msg = existing.querySelector(".bar-toast-msg");
-      if (msg) {
-        const prev = msg.textContent || "";
-        if (prev !== text) {
-          if (DS.anim?.reel) DS.anim.reel(msg, text, { prev, duration: 240 });
-          else msg.textContent = text;
+      const roll = () => {
+        existing.dataset.tone = tone;
+        existing.setAttribute("role", tone === "err" ? "alert" : "status");
+        const msg = existing.querySelector(".bar-toast-msg");
+        if (msg) {
+          const prev = msg.textContent || "";
+          if (prev !== text) {
+            if (DS.anim?.reel) DS.anim.reel(msg, text, { prev, duration: 240 });
+            else msg.textContent = text;
+          }
         }
+        this._syncTray();
+        scheduleAutoClose(existing);
+      };
+      const origin = o.origin || this._recentTrigger(null);
+      if (origin && !DS.reduced() && !this._mode) {
+        this._lastTrigger = null;
+        this.slamFrom(origin, roll);
+      } else {
+        roll();
       }
-      this._syncTray();
-      scheduleAutoClose(existing);
       return existing;
     }
 
@@ -1385,9 +1394,18 @@ class LrdlBar extends HTMLElement {
     el.addEventListener("focusin", () => { clearTimeout(el.__lrdlCloseT); el.__lrdlCloseT = null; });
     el.addEventListener("focusout", () => { if (life > 0 && !el.__lrdlCloseT) el.__lrdlCloseT = setTimeout(close, 1600); });
 
-    this._tray.appendChild(el);
-    this._syncTray();
-    scheduleAutoClose(el);
+    const mount = () => {
+      this._tray.appendChild(el);
+      this._syncTray();
+      scheduleAutoClose(el);
+    };
+    const origin = o.origin || this._recentTrigger(null);
+    if (origin && !DS.reduced() && !this._mode) {
+      this._lastTrigger = null;
+      this.slamFrom(origin, mount);
+    } else {
+      mount();
+    }
     return el;
   }
 
