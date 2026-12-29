@@ -6,7 +6,7 @@ import { esc, has, list, uid } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, closeBtn } = DS.ui;
+const { box, closeBtn, checkbox, radioGroup } = DS.ui;
 const { OTP_WORDS } = DS.res;
 
 /* 1. select (custom fluid listbox — zero native OS popup) */
@@ -15,7 +15,7 @@ define("select", {
     const id = uid("sel");
     const opts = list(o.items || "Option A|Option B|Option C");
     const initial = opts[0] || "";
-    return `<div class="field lrdl-sel" data-lrdl-sel><label id="${id}-lbl" for="${id}-btn">${esc(o.label || "Choose")}</label><input type="hidden" name="${esc(o.name || id)}" value="${esc(initial)}" data-sel-val><div class="select-wrap"><button id="${id}-btn" type="button" class="select sel-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-list" aria-labelledby="${id}-lbl ${id}-btn" data-sel-btn><span data-sel-text>${esc(initial)}</span></button><span class="select-chev" aria-hidden="true">▾</span><ul id="${id}-list" class="sel-list lrdl-box" data-box="sm" role="listbox" aria-labelledby="${id}-lbl" hidden>${opts.map((x, i) => `<li class="sel-opt${i === 0 ? " is-sel" : ""}" role="option" tabindex="-1" aria-selected="${i === 0}" data-sel-opt="${esc(x)}">${esc(x)}</li>`).join("")}</ul></div></div>`;
+    return `<div class="field lrdl-sel" data-lrdl-sel><label id="${id}-lbl" for="${id}-btn">${esc(o.label || "Choose")}</label><input type="hidden" name="${esc(o.name || id)}" value="${esc(initial)}" data-sel-val><div class="select-wrap"><button id="${id}-btn" type="button" class="select sel-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-list" aria-labelledby="${id}-lbl ${id}-btn" data-sel-btn><span data-sel-text>${esc(initial)}</span></button><span class="select-chev" aria-hidden="true">▾</span><ul id="${id}-list" ${box({}, { box: "sm", cls: "sel-list" })} role="listbox" aria-labelledby="${id}-lbl" hidden>${opts.map((x, i) => `<li class="sel-opt${i === 0 ? " is-sel" : ""}" role="option" tabindex="-1" aria-selected="${i === 0}" data-sel-opt="${esc(x)}">${esc(x)}</li>`).join("")}</ul></div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-lrdl-sel]").forEach((host) => {
@@ -74,22 +74,13 @@ define("select", {
 /* 2. checkbox (variant: box | switch | card) */
 define("checkbox", {
   ownAttrs: ["tone"],
-  render: (o) => {
-    const id = uid("cb");
-    const v = ["box", "switch", "card"].includes(o.variant) ? o.variant : "box";
-    return `<label class="lrdl-cb" data-variant="${v}" for="${id}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><input id="${id}" name="${esc(o.name || id)}" type="checkbox"${has(o, "checked") ? " checked" : ""}><span class="cb-box" aria-hidden="true">${v === "switch" ? "" : "✓"}</span><span>${esc(o.label || "Accept terms")}</span></label>`;
-  },
+  render: (o) => checkbox(o.label, o),
 });
 
 /* 3. radio-group (variant: stack | row | cards | segmented) */
 define("radio-group", {
   ownAttrs: ["tone"],
-  render: (o) => {
-    const name = uid("rg");
-    const v = ["stack", "row", "cards", "segmented"].includes(o.variant) ? o.variant : "stack";
-    const opts = list(o.items || "Small|Medium|Large");
-    return `<fieldset class="lrdl-rg" data-variant="${v}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}><legend>${esc(o.label || "Select one")}</legend><div class="rg-items">${opts.map((x, i) => `<label class="lrdl-radio"><input type="radio" name="${name}" value="${esc(x)}"${i === 0 ? " checked" : ""}><span class="rd-dot" aria-hidden="true"></span><span>${esc(x)}</span></label>`).join("")}</div></fieldset>`;
-  },
+  render: (o) => radioGroup(o.label, list(o.items || "Small|Medium|Large"), o),
 });
 
 /* 4. search (with clear button & Escape clear; variant: pill | box | minimal) */

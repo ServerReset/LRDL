@@ -8,7 +8,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, btn, track, stars } = DS.ui;
+const { box, btn, track, stars, notification, bindNotification, ratingSummary, keyValue } = DS.ui;
 const { ICONS, icon: iconSvg, portrait: portraitSvg, hash: hashSeed } = DS.res;
 
 /* ---- 1. icon (variant: plain | badge | circle | square; size: sm | md | lg | xl) ---- */
@@ -108,32 +108,13 @@ define("comment", {
 /* ---- 5. notification (unread dot, mark-as-read on click) ---- */
 define("notification", {
   ownAttrs: ["tone"],
-  render: (o) => {
-    const unread = has(o, "unread");
-    const ico = o.icon || "bell";
-    return `<button type="button" ${box(o, { box: "sm", cls: `lrdl-notif${unread ? " is-unread" : ""}` })} data-notif aria-label="${esc(o.title || "Notification")}"><span class="lrdl-icon" data-variant="circle" data-size="sm" data-tone="${esc(o.tone || "sun")}" aria-hidden="true">${iconSvg(ico, 16)}</span><span class="nt-copy"><b>${esc(o.title || "New comment on your post")}</b><small>${esc(o.text || "Just now")}</small></span>${unread ? `<i class="nt-dot" aria-label="Unread"></i>` : ""}</button>`;
-  },
-  wire: (root) => {
-    root.querySelectorAll("[data-notif]").forEach((el) => {
-      if (el.__nt) return; el.__nt = true;
-      el.addEventListener("click", () => {
-        el.classList.remove("is-unread");
-        el.querySelector(".nt-dot")?.remove();
-        DS.haptic?.("tick", el);
-      });
-    });
-  },
+  render: (o) => notification(o.title || "New comment on your post", o.text || "Just now", o),
+  wire: (root) => bindNotification(root),
 });
 
 /* ---- 6. rating-summary (score + stars + 5->1 breakdown bars) ---- */
 define("rating-summary", {
-  render: (o) => {
-    const score = num(o.score, 4.8, 0, 5);
-    const total = num(o.total, 1284, 0);
-    const counts = list(o.bars || "78|14|5|2|1").map((x) => num(x, 0, 0, 100));
-    const bars = [5, 4, 3, 2, 1].map((s, i) => `<div class="rs-row"><span>${s}★</span>${track(counts[i] || 0)}<small>${counts[i] || 0}%</small></div>`).join("");
-    return `<div ${box(o, { box: "sm", cls: "lrdl-rating-sum" })}><div class="rs-head"><b>${score.toFixed(1)}</b><div>${stars(5, 5, { hidden: true })}<small>${total.toLocaleString()} reviews</small></div></div><div class="rs-bars">${bars}</div></div>`;
-  },
+  render: (o) => ratingSummary(o.score, o.total, o.bars, o),
 });
 
 /* ---- 7. chat (message bubbles + live send input) ---- */
@@ -172,11 +153,7 @@ define("chat", {
 
 /* ---- 8. key-value (variant: rows | grid | card) ---- */
 define("key-value", {
-  render: (o) => {
-    const v = ["rows", "grid", "card"].includes(o.variant) ? o.variant : "rows";
-    const rows = pairs(o.items || "Status|Active;Plan|Studio Pro;Version|10.7;Contrast|AA+ Verified");
-    return `<dl ${box(o, { box: v === "card" ? "sm" : "flat", cls: "lrdl-kv" })} data-variant="${v}">${rows.map(([k, val]) => `<div class="kv-row"><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join("")}</dl>`;
-  },
+  render: (o) => keyValue(o.items || "Status|Active;Plan|Studio Pro;Version|10.7;Contrast|AA+ Verified", o),
 });
 
 /* ---- 9. metric-row (KPI card with inline SVG sparkline) ---- */

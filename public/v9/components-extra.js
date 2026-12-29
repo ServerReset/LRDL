@@ -9,7 +9,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box } = DS.ui;
+const { box, shortcuts, uploadQueue } = DS.ui;
 /* ---- 1. chart (variant: bar | line | area | donut) ---- */
 define("chart", {
   ownAttrs: ["tone"],
@@ -154,11 +154,7 @@ define("cookie-card", {
 
 /* ---- 8. shortcuts (variant: inline | card | list) ---- */
 define("shortcuts", {
-  render: (o) => {
-    const v = ["inline", "card", "list"].includes(o.variant) ? o.variant : "list";
-    const items = pairs(o.items || "Command palette|⌘K;Toggle theme|⇧T;Focus search|/;Close overlay|Esc");
-    return `<div ${box(o, { box: v === "inline" ? "flat" : "sm", cls: "lrdl-shortcuts" })} data-variant="${v}">${items.map(([label, keys]) => `<div class="sc-row"><span>${esc(label)}</span>${DS.ui.kbd(keys)}</div>`).join("")}</div>`;
-  },
+  render: (o) => shortcuts(o.items || "Command palette|⌘K;Toggle theme|⇧T;Focus search|/;Close overlay|Esc", o),
 });
 
 /* ---- 9. map-card (variant: card | compact) ---- */
@@ -178,11 +174,7 @@ define("map-card", {
 
 /* ---- 10. upload-queue (variant: card | compact) ---- */
 define("upload-queue", {
-  render: (o) => {
-    const v = ["card", "compact"].includes(o.variant) ? o.variant : "card";
-    const files = pairs(o.items || "design-tokens.json|100;hero-banner.svg|68;motion-spec.pdf|24");
-    return `<div ${box(o, { box: "sm", cls: "lrdl-uploads" })} data-variant="${v}" data-choreograph="cascade">${files.map(([name, pct]) => `<div class="uq-row"><div class="uq-head"><b>${esc(name)}</b><small>${esc(pct)}%</small></div>${DS.ui.track(num(pct, 0, 0, 100), { bg: num(pct, 0) >= 100 ? "var(--mint)" : "var(--sky)" })}</div>`).join("")}</div>`;
-  },
+  render: (o) => uploadQueue(o.items || "design-tokens.json|100;hero-banner.svg|68;motion-spec.pdf|24", o),
 });
 
 /* ---- 11. qr-card (variant: card | mini) ---- */

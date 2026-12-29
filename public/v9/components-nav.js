@@ -6,20 +6,11 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, btn, badge, closeBtn, arrowBtn, bindDismiss, bindSurface, bindModal } = DS.ui;
+const { box, btn, badge, closeBtn, arrowBtn, breadcrumb, steps, bindSteps, skeleton, spinner, bindDismiss, bindSurface, bindModal } = DS.ui;
 
 /* 1. breadcrumb (sep: slash | chevron | dot) */
 define("breadcrumb", {
-  render: (o) => {
-    const sep = ["slash", "chevron", "dot"].includes(o.sep) ? o.sep : "slash";
-    const items = pairs(o.items || "Home|#;Docs|#;Components|#");
-    const last = items.length - 1;
-    const html = items.map(([label, href], i) => {
-      if (i === last) return `<li><span aria-current="page">${esc(label)}</span></li>`;
-      return `<li><a href="${esc(safeHref(href))}">${esc(label)}</a></li>`;
-    }).join("");
-    return `<nav class="lrdl-bc" data-sep="${sep}" aria-label="${esc(o.label || "Breadcrumb")}"><ol>${html}</ol></nav>`;
-  },
+  render: (o) => breadcrumb(pairs(o.items || "Home|#;Docs|#;Components|#"), o),
 });
 
 /* 2. pagination (variant: boxed | pills | compact) */
@@ -85,40 +76,9 @@ define("pagination", {
 /* 3. steps (workflow progress stepper; variant: line | pills | minimal) */
 define("steps", {
   ownAttrs: ["tone"],
-  render: (o) => {
-    const v = ["line", "pills", "minimal"].includes(o.variant) ? o.variant : "line";
-    const items = list(o.items || "Draft|Review|Polish|Ship");
-    const cur = num(o.current, 2, 1, items.length);
-    const interactive = has(o, "interactive");
-    const lis = items.map((label, i) => {
-      const n = i + 1;
-      const state = n < cur ? "done" : n === cur ? "active" : "pending";
-      const content = `<span class="step-dot" aria-hidden="true">${state === "done" ? "✓" : n}</span><span class="step-label">${esc(label)}</span>`;
-      return `<li class="step-item is-${state}" data-step-i="${n}">${interactive ? `<button type="button" class="step-btn" data-step-go="${n}" aria-current="${state === "active" ? "step" : "false"}">${content}</button>` : content}</li>`;
-    }).join("");
-    return `<ol class="lrdl-steps${has(o, "vertical") ? " is-vertical" : ""}" data-steps data-variant="${v}" data-current="${cur}" aria-label="${esc(o.label || "Progress steps")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}>${lis}</ol>`;
-  },
+  render: (o) => steps(list(o.items || "Draft|Review|Polish|Ship"), o.current, o),
   wire: (root) => {
-    root.querySelectorAll("[data-steps]").forEach((ol) => {
-      if (ol.__st) return; ol.__st = true;
-      ol.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-step-go]");
-        if (!btn) return;
-        const cur = Number(btn.dataset.stepGo);
-        ol.dataset.current = String(cur);
-        ol.querySelectorAll(".step-item").forEach((li) => {
-          const n = Number(li.dataset.stepI);
-          const state = n < cur ? "done" : n === cur ? "active" : "pending";
-          li.className = `step-item is-${state}`;
-          const dot = li.querySelector(".step-dot");
-          if (dot) dot.textContent = state === "done" ? "✓" : String(n);
-          const b = li.querySelector(".step-btn");
-          if (b) b.setAttribute("aria-current", state === "active" ? "step" : "false");
-        });
-        DS.haptic?.("select", btn);
-        DS.bus?.emit("steps:change", { step: cur, el: ol });
-      });
-    });
+    root.querySelectorAll("[data-steps]").forEach((ol) => bindSteps(ol));
   },
 });
 
@@ -135,7 +95,7 @@ define("menu", {
       raw: true,
       extra: `data-menu-btn aria-haspopup="menu" aria-expanded="false" aria-controls="${id}"`,
     });
-    return `<div class="lrdl-menu" data-menu>${trigger}<div id="${id}" class="lrdl-box menu-pop" data-box="md" role="menu" hidden>${listHtml}</div></div>`;
+    return `<div class="lrdl-menu" data-menu>${trigger}<div id="${id}" ${box({}, { box: "md", cls: "menu-pop" })} role="menu" hidden>${listHtml}</div></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-menu]").forEach((host) => {
@@ -232,7 +192,7 @@ define("alert", {
   render: (o) => {
     const v = has(o, "bleed") ? "bleed" : (["card", "bleed", "inline"].includes(o.variant) ? o.variant : "card");
     const dismissible = has(o, "dismissible") || has(o, "closable");
-    const ico = o.tone === "rust" ? "!" : o.tone === "mint" ? "✓" : o.tone === "sun" ? "★" : "i";
+    const ico = DS.res.toneGlyph(o.tone);
     return `<div ${box(o, { box: v === "inline" ? "flat" : "sm", cls: "lrdl-alert" })} data-variant="${v}" role="${o.tone === "rust" ? "alert" : "status"}" data-alert><span class="box-ico" aria-hidden="true">${ico}</span><div class="alert-copy">${o.title ? `<b>${esc(o.title)}</b>` : ""}<p>${esc(o.text || "Heads up — important update.")}</p></div>${dismissible ? closeBtn("Dismiss alert", { cls: "alert-x", extra: "data-alert-x" }) : ""}</div>`;
   },
   wire: (root) => {
@@ -266,26 +226,11 @@ define("toast-btn", {
 
 /* 11. skeleton (kind: card | text | avatar; variant: shimmer | pulse | static) */
 define("skeleton", {
-  render: (o) => {
-    const kind = String(o.kind || "card").toLowerCase();
-    const v = ["shimmer", "pulse", "static"].includes(o.variant) ? o.variant : "shimmer";
-    if (kind === "text") return `<div class="lrdl-skel-group" data-variant="${v}" aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-line"></span><span class="lrdl-skel is-line is-short"></span><span class="lrdl-skel is-line is-med"></span></div>`;
-    if (kind === "avatar") return `<div class="lrdl-skel-row" data-variant="${v}" aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-circle"></span><div class="lrdl-skel-group"><span class="lrdl-skel is-line is-med"></span><span class="lrdl-skel is-line is-short"></span></div></div>`;
-    return `<div ${box(o, { box: "sm", cls: "lrdl-skel-card" })} data-variant="${v}" aria-busy="true" aria-label="Loading"><span class="lrdl-skel is-block"></span><span class="lrdl-skel is-line is-med"></span><span class="lrdl-skel is-line is-short"></span></div>`;
-  },
+  render: (o) => skeleton(o),
 });
 
 /* 12. spinner (variant: ring | dots | bars; size: sm | md | lg) */
 define("spinner", {
   ownAttrs: ["tone"],
-  render: (o) => {
-    const v = ["ring", "dots", "bars"].includes(o.variant) ? o.variant : "ring";
-    const size = ["sm", "md", "lg"].includes(o.size) ? o.size : "md";
-    const glyph = v === "dots"
-      ? `<span class="lrdl-spin-dots" data-size="${size}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true"><i></i><i></i><i></i></span>`
-      : v === "bars"
-        ? `<span class="lrdl-spin-bars" data-size="${size}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true"><i></i><i></i><i></i><i></i></span>`
-        : `<span class="lrdl-spinner" data-size="${size}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""} aria-hidden="true"></span>`;
-    return `<span class="lrdl-spinner-wrap" role="status" aria-live="polite">${glyph}${o.label ? `<span>${esc(o.label)}</span>` : `<span class="sr-only">Loading…</span>`}</span>`;
-  },
+  render: (o) => spinner(o),
 });

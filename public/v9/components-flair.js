@@ -8,7 +8,7 @@ import { esc, has, list, pairs, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box } = DS.ui;
+const { box, swatch, sticker, marquee } = DS.ui;
 const { LEGACY_TONES: TONES } = DS.res;
 
 /* ---- 1. kinetic-hero (variant: tilt | stamp | stacked | neon) ---- */
@@ -60,9 +60,14 @@ define("callout-tape", {
   render: (o) => {
     const v = ["slant", "flat", "bleed"].includes(o.variant) ? o.variant : "slant";
     const tone = TONES.includes(o.tone) ? o.tone : "sun";
-    const items = list(o.items || "BRIGHT PALETTE|TILTED TYPE|BOLD SHADOWS|ZERO CLIP|LIVE SPRINGS");
-    const row = items.map((t) => `<span>${esc(t)}</span><i aria-hidden="true">★</i>`).join("");
-    return `<div class="lrdl-tape" data-variant="${v}" data-tone="${esc(tone)}" role="region" aria-label="Highlight tape"><div class="tape-track">${row}${row}</div></div>`;
+    return marquee(o.items || "BRIGHT PALETTE|TILTED TYPE|BOLD SHADOWS|ZERO CLIP|LIVE SPRINGS", {
+      cls: "lrdl-tape",
+      trackCls: "tape-track",
+      variant: v,
+      tone,
+      glyph: "★",
+      aria: "Highlight tape",
+    });
   },
 });
 
@@ -71,7 +76,7 @@ define("swatch-deck", {
   render: (o) => {
     const v = ["cards", "pills"].includes(o.variant) ? o.variant : "cards";
     const items = pairs(o.items || "Good|var(--good);Warn|var(--warn);Bad|var(--bad);Color 1|var(--c1);Color 2|var(--c2);Color 3|var(--c3);Color 4|var(--c4);Color 5|var(--c5)");
-    return `<div class="lrdl-swatches" data-swatches data-variant="${v}" data-choreograph="cascade">${items.map(([name, hex]) => `<button type="button" class="sw-tile" data-sw-hex="${esc(hex)}" style="--sw:${esc(hex)}" aria-label="Copy ${esc(name)} ${esc(hex)}"><span class="sw-chip" aria-hidden="true"></span><span class="sw-meta"><b>${esc(name)}</b><small>${esc(hex)}</small></span></button>`).join("")}</div>`;
+    return `<div class="lrdl-swatches" data-swatches data-variant="${v}" data-choreograph="cascade">${items.map(([name, hex]) => swatch(name, hex)).join("")}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-swatches]").forEach((deck) => {
@@ -147,7 +152,7 @@ define("stat-burst", {
 define("sticker-pack", {
   render: (o) => {
     const items = pairs(o.items || "POP!|sun;ZOOM|mint;WOW|sky;BAM!|rust;FRESH|plum;ZING|sun");
-    return `<div class="lrdl-stickers" data-stickers>${items.map(([label, tone], i) => `<button type="button" class="st-pill" data-st-btn data-tone="${esc(tone || TONES[i % TONES.length])}" style="--st-tilt:${[-5, 4, -3, 5, -4, 3][i % 6]}deg">${esc(label)}</button>`).join("")}</div>`;
+    return `<div class="lrdl-stickers" data-stickers>${items.map(([label, tone], i) => sticker(label, { tone: tone || TONES[i % TONES.length], stTilt: `${[-5, 4, -3, 5, -4, 3][i % 6]}deg` })).join("")}</div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-st-btn]").forEach((b) => {

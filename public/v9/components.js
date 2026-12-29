@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, uid, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, badge, btn, field, bindCopy } = DS.ui;
+const { box, badge, btn, field, sticker, meter, segmented, ratingField, bindRating, bindReactions, bindChecklist, marquee, keyValue, bindCopy } = DS.ui;
 
 /* 1. section (hero | palette | section) */
 define("section", {
@@ -50,13 +50,7 @@ define("text", {
     if (t === "gradient") return `<p class="grad-text"${id}>${inner}</p>`;
     if (t === "poster") return `<div class="poster-text"${id}${tone} data-poster="${esc(o.style || "stack")}" data-fx="sparkle" data-text-fit="28,116,0.11" tabindex="0" role="button" aria-label="${txt}"><span>${txt}</span></div>`;
     if (t === "wobbly") return `<p class="wobbly-text"${id} data-text-anim="wave" data-text-trigger="hover" tabindex="0">${txt}</p>`;
-    if (t === "marquee") {
-      const v = has(o, "pill") ? "pill" : has(o, "bleed") || has(o, "edge") ? "bleed" : (["pill", "bleed"].includes(o.variant) ? o.variant : "bleed");
-      const rev = has(o, "reverse") ? ' data-reverse="true"' : "";
-      const spd = ["fast", "slow"].includes(o.speed) ? ` data-speed="${o.speed}"` : "";
-      const row = list(o.items || o.text || "Paper|Ink|Springs|Haptics|Tokens|Color").map((it) => `<span>${esc(it)}</span><i aria-hidden="true">✦</i>`).join("");
-      return `<div class="marquee"${id}${tone} data-variant="${v}"${rev}${spd} role="region" aria-label="Ticker"><div class="marquee-track">${row}${row}</div></div>`;
-    }
+    if (t === "marquee") return marquee(o.items || o.text || "Paper|Ink|Springs|Haptics|Tokens|Color", { ...o, id: o.id, tone: o.tone });
     if (t === "typewriter") {
       const phrases = list(o.items || o.text || "Thin wrappers, deep backend.|Animated with DS.resize & DS.text.");
       return `<button type="button" ${box(o, { box: "sm", lift: true, cls: "typewriter-pill" })} data-tw-phrases="${esc(JSON.stringify(phrases))}" aria-label="Cycle text"><span class="tw-prompt" aria-hidden="true">▸</span><span class="tw-body"><span data-tw-out>${esc(phrases[0] || "")}</span><span class="tw-caret" aria-hidden="true"></span></span></button>`;
@@ -95,12 +89,10 @@ define("box", {
     if (k === "stat") return `<div ${box(o, { box: "sm", lift: true, cls: "stat" })}><span class="stat-l">${esc(o.label || "Metric")}</span><span class="stat-v" data-count-to="${esc(num(o.value, 0))}" data-count-suffix="${esc(o.suffix || "")}">${esc(o.value || "0")}</span>${o.delta || o.note ? `<span class="stat-d">${esc(o.delta || "")}${o.delta && o.note ? " · " : ""}${esc(o.note || "")}</span>` : ""}</div>`;
     if (k === "sticker") {
       const pin = o.pin || o.at || "";
-      const pinAttr = pin ? ` data-pin="${esc(DS.res.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
       if (pin && !o.title && !body) {
-        const tone = o.tone || "sun";
-        const label = esc(o.text || o.label || o.badge || "STICKER");
-        return `<button type="button" class="st-pill lrdl-sticker" data-st-btn data-tone="${esc(tone)}"${pinAttr} style="--tilt:${esc(o.tilt || "-2deg")}" aria-label="${label}">${label}</button>`;
+        return sticker(o.text || o.label || o.badge || "STICKER", { ...o, cls: "lrdl-sticker" });
       }
+      const pinAttr = pin ? ` data-pin="${esc(DS.res.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
       return `<div ${box(o, { box: "lg", lift: true, cls: "box-sticker" })} data-haptic="tap"${pinAttr} style="--tilt:${esc(o.tilt || "-2deg")}">${o.badge ? `<span class="sticker-kicker">${esc(o.badge)}</span>` : ""}${head}</div>`;
     }
     if (k === "ticket") return `<div ${box(o, { box: "md", lift: true, cls: "box-ticket" })} data-haptic="tap"><div class="ticket-main">${head}</div><div class="ticket-stub"><b>${esc(o.stub || "NO.09")}</b><small>${esc(o.sub || "PASS")}</small></div></div>`;
@@ -127,44 +119,20 @@ define("box", {
       if (el.__fl) return; el.__fl = true;
       DS.interact.press(el, { haptic: "select", onPress: () => el.setAttribute("aria-pressed", String(el.classList.toggle("is-flipped"))) });
     });
-    root.querySelectorAll("[data-checklist]").forEach((el) => {
-      if (el.__cl) return; el.__cl = true;
-      const out = el.querySelector("[data-chk-out]");
-      el.addEventListener("change", (e) => {
-        const cb = e.target.closest("input[type=checkbox]");
-        if (!cb) return;
-        cb.closest(".chk-row")?.classList.toggle("is-done", cb.checked);
-        const all = [...el.querySelectorAll("input[type=checkbox]")];
-        const done = all.filter((x) => x.checked).length;
-        if (out) DS.text.swap(out, `${done}/${all.length}`, { effect: "fade", resize: false });
-        if (done === all.length) DS.fx.confetti(out || el); else DS.haptic?.("tick", cb);
-      });
-    });
-    root.querySelectorAll("[data-reactions]").forEach((el) => {
-      if (el.__rx) return; el.__rx = true;
-      el.addEventListener("click", (e) => {
-        const btn = e.target.closest(".react-btn");
-        if (!btn) return;
-        const on = btn.classList.toggle("is-on");
-        btn.setAttribute("aria-pressed", String(on));
-        const n = btn.querySelector("[data-n]");
-        if (n) n.textContent = String(Math.max(0, Number(n.textContent) + (on ? 1 : -1)));
-      });
-    });
+    root.querySelectorAll("[data-checklist]").forEach((el) => bindChecklist(el));
+    root.querySelectorAll("[data-reactions]").forEach((el) => bindReactions(el));
   },
   aliases: Object.fromEntries(["panel", "card", "notice", "callout", "quote", "stat", "fold", "sticker", "ticket", "ribbon", "polaroid", "stamp", "flip-card", "checklist", "reactions", "timeline"].map((k) => [k, { kind: k }])),
 });
 
 /* 5. btn (default | primary | accent | ghost | chunky | confetti | sparkle | jello | magnetic | skip) */
 define("btn", {
-  ownAttrs: ["size", "tone"],
+  ownAttrs: ["size", "tone", "pin", "tilt"],
   render: (o, body) => {
     const k = String(o.kind || "").toLowerCase();
-    const label = body || esc(o.text || o.label || "Action");
-    if (k === "skip") return `<a class="skip" href="${esc(safeHref(o.href, "#main"))}">${label}</a>`;
-    const fxAttr = k === "confetti" ? ' data-fx="confetti"' : k === "sparkle" ? ' data-fx="sparkle"' : k === "jello" ? " data-jello" : k === "magnetic" ? " data-magnetic" : "";
-    const attrs = `class="btn"${o.kind ? ` data-kind="${esc(o.kind)}"` : ""}${o.size ? ` data-size="${esc(o.size)}"` : ""}${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${fxAttr} data-ripple`;
-    return o.href ? `<a ${attrs} href="${esc(safeHref(o.href))}">${label}</a>` : `<button type="button" ${attrs}>${label}</button>`;
+    const label = body || o.text || o.label || "Action";
+    if (k === "skip") return `<a class="skip" href="${esc(safeHref(o.href, "#main"))}">${body || esc(label)}</a>`;
+    return btn(label, { ...o, raw: Boolean(body) });
   },
   aliases: { chunky: { kind: "chunky" }, confetti: { kind: "confetti" }, sparkle: { kind: "sparkle" }, jello: { kind: "jello" }, magnetic: { kind: "magnetic" }, skip: { kind: "skip" } },
 });
@@ -173,12 +141,11 @@ define("btn", {
 define("badge", {
   ownAttrs: ["tone", "size", "pin", "tilt"],
   render: (o, body) => {
-    const pin = o.pin || o.at || "";
-    const pinAttr = pin ? ` data-pin="${esc(DS.res?.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
-    const styleAttr = o.tilt ? ` style="--tilt:${esc(o.tilt)}"` : "";
-    const attrs = `class="badge${o.href ? " badge-link" : ""}" data-version="${esc(o.version || "badge")}"${o.tone ? ` data-tone="${esc(o.tone)}"` : ""}${o.fill ? ` data-fill="${esc(o.fill)}"` : ""}${pinAttr}${styleAttr}`;
-    const inner = body || esc(o.text || o.label || "Badge");
-    return o.href ? `<a ${attrs} href="${esc(safeHref(o.href))}">${inner}</a>` : `<span ${attrs}>${inner}</span>`;
+    return badge(body || o.text || o.label || "Badge", {
+      ...o,
+      raw: Boolean(body),
+      defaultVersion: "badge",
+    });
   },
   aliases: { tag: { version: "tag" }, chip: { version: "chip" }, pill: { version: "pill" } },
 });
@@ -187,14 +154,8 @@ define("badge", {
 define("meter", {
   ownAttrs: ["tone"],
   render: (o) => {
-    const max = num(o.max, 100, 1), val = num(o.value, 0, 0, max), pct = Math.round((val / max) * 100);
-    const v = String(o.version || "").toLowerCase();
-    const tone = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
-    if (v === "radial") {
-      const c = (2 * Math.PI * 38).toFixed(2);
-      return `<div ${box(o, { box: "sm", lift: true, cls: "meter-radial" })} role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${val}"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="mr-track" cx="48" cy="48" r="38"/><circle class="mr-fill" cx="48" cy="48" r="38" stroke-dasharray="${c}" stroke-dashoffset="${(c * (1 - val / max)).toFixed(2)}"/></svg><div class="mr-meta"><b data-count-to="${val}" data-count-suffix="%">${pct}%</b><span>${esc(o.label || "Score")}</span></div></div>`;
-    }
-    return `<div class="meter"${tone}${v ? ` data-version="${esc(v)}"` : ""}><div class="meter-head"><span>${esc(o.label || "Progress")}</span><span>${esc(o.text || `${pct}%`)}</span></div><div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${val}"><i class="meter-fill" style="--p:${(val / max).toFixed(3)}"></i></div></div>`;
+    const max = num(o.max, 100, 1), val = num(o.value, 0, 0, max);
+    return meter(val, max, o);
   },
   aliases: { radial: { version: "radial" } },
 });
@@ -207,14 +168,11 @@ define("field", {
     const tone = o.tone ? ` data-tone="${esc(o.tone)}"` : "";
     const id = uid("f");
     if (k === "switch") return DS.ui.switchToggle(o.label || "Toggle", { tone: o.tone, checked: has(o, "checked") });
-    if (k === "segmented") {
-      const items = list(o.items || "One|Two|Three");
-      return `<div class="segmented lrdl-indicator-host" data-control-group="single" role="radiogroup" aria-label="${esc(o.label || "Options")}"${tone}><span class="lrdl-indicator" aria-hidden="true"></span>${items.map((it, i) => `<button type="button" data-item role="radio" aria-checked="${i === 0}" aria-pressed="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(it)}</button>`).join("")}</div>`;
-    }
+    if (k === "segmented") return segmented(o.items || "One|Two|Three", o);
     if (k === "stepper") return DS.ui.stepper(num(o.value, 3), { min: num(o.min, 0), max: num(o.max, 20), step: num(o.step, 1, 0.1), tone: o.tone, label: o.label || "Counter" });
     if (k === "rating") {
       const max = num(o.max, 5, 3, 10), val = num(o.value, 4, 0, max);
-      return `<div ${box(o, { box: "sm", cls: "rating-field" })} data-wrap-rating><div class="meter-head"><span>${esc(o.label || "Rating")}</span><output data-r-out>${val}/${max}</output></div><div class="star-row">${Array.from({ length: max }, (_, i) => `<button type="button" class="star-btn${i < val ? " is-on" : ""}" data-star="${i + 1}" aria-pressed="${i < val}">★</button>`).join("")}</div></div>`;
+      return ratingField(val, max, o);
     }
     if (k.endsWith("slider")) {
       const min = num(o.min, 0), max = num(o.max, k === "color-slider" ? 360 : 100), step = num(o.step, 1, 0.01);
@@ -244,17 +202,7 @@ define("field", {
   wire: (root) => {
     const MOODS = ["😴", "🥱", "🙂", "😄", "🤩", "🔥", "🚀"];
     root.querySelectorAll("[data-wrap-stepper]").forEach((el) => DS.control.stepper(el));
-    root.querySelectorAll("[data-wrap-rating]").forEach((el) => {
-      if (el.__rt) return; el.__rt = true;
-      const btns = [...el.querySelectorAll("[data-star]")], out = el.querySelector("[data-r-out]");
-      el.addEventListener("click", (e) => {
-        const b = e.target.closest("[data-star]"); if (!b) return;
-        const v = Number(b.dataset.star);
-        btns.forEach((s, i) => { s.classList.toggle("is-on", i < v); s.setAttribute("aria-pressed", String(i < v)); });
-        if (out) out.textContent = `${v}/${btns.length}`;
-        if (v === btns.length) DS.fx.sparkle(b); else DS.haptic?.("select", b);
-      });
-    });
+    root.querySelectorAll("[data-wrap-rating]").forEach((el) => bindRating(el));
     root.querySelectorAll("[data-wrap-slider]").forEach((host) => {
       const inp = host.querySelector("input[type=range]"); if (!inp || inp.__ws) return; inp.__ws = true;
       inp.__sl = true; // Mark handled so runtime wireSliders does not conflict and inject raw unrounded floats

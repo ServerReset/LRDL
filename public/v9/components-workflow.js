@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, badge, chip, track, closeBtn, bindCopy, bindDismiss } = DS.ui;
+const { box, badge, chip, track, closeBtn, bindCopy, bindDismiss, bindReactions } = DS.ui;
 
 /* ---- 1. data-table (variant: card | striped | compact) — live filter + sort + row select ---- */
 define("data-table", {
@@ -82,7 +82,7 @@ define("filter-bar", {
     const items = list(o.items || "All|Design|Motion|Forms|Data|A11y");
     const ex = has(o, "exclusive") ? "true" : "false";
     const btns = items.map((label, i) => chip(label, { pressed: i === 0, extra: "data-fb-chip" })).join("");
-    return `<div class="lrdl-filterbar${v === "toolbar" ? " lrdl-box" : ""}"${v === "toolbar" ? ' data-box="sm"' : ""} data-filterbar data-variant="${v}" data-exclusive="${ex}" role="group" aria-label="${esc(o.label || "Filters")}"><div class="fb-list">${btns}</div><span class="fb-meta" data-fb-meta>1 active</span><button type="button" class="fb-clear" data-fb-clear>Reset</button></div>`;
+    return `<div ${box(o, { box: v === "toolbar" ? "sm" : "flat", cls: "lrdl-filterbar" })} data-filterbar data-variant="${v}" data-exclusive="${ex}" role="group" aria-label="${esc(o.label || "Filters")}"><div class="fb-list">${btns}</div><span class="fb-meta" data-fb-meta>1 active</span><button type="button" class="fb-clear" data-fb-clear>Reset</button></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-filterbar]").forEach((bar) => {
@@ -216,19 +216,7 @@ define("reaction-bar", {
     return `<div class="lrdl-reactions" data-reactions data-variant="${v}" role="group" aria-label="Reactions">${items.map(([em, n], i) => `<button type="button" class="rx-btn" data-rx-btn data-base="${num(n, 0)}" aria-pressed="${i === 1}"><span aria-hidden="true">${esc(em)}</span><b data-rx-n>${num(n, 0) + (i === 1 ? 1 : 0)}</b></button>`).join("")}</div>`;
   },
   wire: (root) => {
-    root.querySelectorAll("[data-reactions]").forEach((bar) => {
-      if (bar.__rx) return; bar.__rx = true;
-      bar.querySelectorAll("[data-rx-btn]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const on = btn.getAttribute("aria-pressed") !== "true";
-          btn.setAttribute("aria-pressed", String(on));
-          const n = Number(btn.dataset.base || 0) + (on ? 1 : 0);
-          btn.querySelector("[data-rx-n]").textContent = String(n);
-          DS.anim?.play(btn, on ? "pop" : "pulse", { duration: 220 });
-          DS.haptic?.(on ? "select" : "tick", btn);
-        });
-      });
-    });
+    root.querySelectorAll("[data-reactions]").forEach((bar) => bindReactions(bar));
   },
 });
 

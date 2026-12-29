@@ -111,7 +111,7 @@ define("stat-grid", {
         const [label, val, delta] = s.split(":");
         return { label, val, delta: delta || "" };
       });
-    return `<div class="lrdl-statgrid${v === "strip" ? " lrdl-box" : ""}"${v === "strip" ? ' data-box="sm"' : ""} data-variant="${v}">${items.map((it, i) => {
+    return `<div ${box(o, { box: v === "strip" ? "sm" : "flat", cls: "lrdl-statgrid" })} data-variant="${v}">${items.map((it, i) => {
       const cardAttr = v === "cards" ? box({}, { box: "sm", lift: true, tone: ["sun", "mint", "sky", "paper"][i % 4], cls: "sg-item" }) : 'class="sg-item"';
       return `<div ${cardAttr}><span class="stat-l">${esc(it.label)}</span><b>${esc(it.val)}</b>${it.delta ? badge(it.delta, { version: "pill", tone: it.delta.startsWith("-") ? "rust" : "mint", fill: "solid" }) : ""}</div>`;
     }).join("")}</div>`;
