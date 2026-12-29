@@ -383,8 +383,8 @@ const bindCopy = (el, getText, opts = {}) => {
     DS.anim?.play?.(el, "pop", { duration: 220 });
     if (opts.swap !== false) {
       const orig = el.textContent;
-      DS.text?.swap?.(el, opts.doneLabel || "Copied!", { effect: opts.effect || "fade", resize: false });
-      setTimeout(() => DS.text?.swap?.(el, orig, { effect: opts.effect || "fade", resize: false }), opts.ms || 1200);
+      DS.text?.swap?.(el, opts.doneLabel || "Copied!", { effect: opts.effect || "reel", resize: false });
+      setTimeout(() => DS.text?.swap?.(el, orig, { effect: opts.effect || "reel", resize: false }), opts.ms || 1200);
     }
     if (opts.toast !== false) {
       DS.toast?.({ text: opts.toastText || `Copied`, tone: "ok", ms: 1500, origin: el });

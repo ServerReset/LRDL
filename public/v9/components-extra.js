@@ -167,7 +167,7 @@ define("map-card", {
   },
   wire: (root) => {
     root.querySelectorAll("[data-copy-addr]").forEach((btn) => {
-      DS.ui.bindCopy(btn, () => btn.dataset.copyAddr, { toast: false });
+      DS.ui.bindCopy(btn, () => btn.dataset.copyAddr, { toastText: "Copied", doneLabel: "Copied!" });
     });
   },
 });

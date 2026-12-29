@@ -319,7 +319,7 @@ define("code", {
     return `<div ${box(o, { box: "sm", cls: "code-shell" })} data-kind="${esc(k)}"><div class="code-head"><span>${esc(o.label || k)}</span><button type="button" class="code-copy" data-copy-snippet="${esc(plain)}">Copy</button></div><pre class="code-box"><code>${inner}</code></pre></div>`;
   },
   wire: (root) => root.querySelectorAll("[data-copy-snippet]").forEach((b) => {
-    bindCopy(b, () => b.dataset.copySnippet || "", { toast: false, effect: "fade", ms: 1200 });
+    bindCopy(b, () => b.dataset.copySnippet || "", { toastText: "Copied", doneLabel: "Copied!", ms: 1200 });
   }),
   aliases: { diff: { version: "diff" }, terminal: { version: "terminal" } },
 });
