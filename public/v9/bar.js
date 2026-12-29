@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.11.0";
+const BAR_VERSION = "10.12.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -200,6 +200,27 @@ class LrdlBar extends HTMLElement {
     const mark = this.getAttribute("mark") || brand.slice(0, 1);
     const pid = `bar-${this.id || "main"}-panel`;
     this._pid = pid;
+
+    if (!document.getElementById("lrdl-liquid-glass-svg")) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const wrap = document.createElement("div");
+      wrap.setAttribute("aria-hidden", "true");
+      wrap.innerHTML = `<svg id="lrdl-liquid-glass-svg" xmlns="${svgNS}" style="position:fixed;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true">
+        <defs>
+          <filter id="lrdl-refract-bar" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.011 0.017" numOctaves="2" seed="7" result="noise"/>
+            <feGaussianBlur in="noise" stdDeviation="2.4" result="smooth"/>
+            <feDisplacementMap in="SourceGraphic" in2="smooth" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <filter id="lrdl-refract-pebble" x="-16%" y="-16%" width="132%" height="132%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="2" seed="11" result="noise"/>
+            <feGaussianBlur in="noise" stdDeviation="2.0" result="smooth"/>
+            <feDisplacementMap in="SourceGraphic" in2="smooth" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+      </svg>`;
+      document.body.appendChild(wrap.firstElementChild);
+    }
 
     const noBrand = this.hasAttribute("no-brand") || this.hasAttribute("hide-brand");
     const noSections = this.hasAttribute("no-sections") || this.hasAttribute("hide-sections");
@@ -1583,6 +1604,7 @@ class LrdlBar extends HTMLElement {
         if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
         if (Math.abs(my) > Math.abs(mx) * 0.85) { cleanup(); return; }
         active = true;
+        try { this._panesBox.setPointerCapture(pid); } catch {}
         this._panesBox.classList.add("is-swiping");
         paneEl.classList.add("is-swipe-active");
       }
