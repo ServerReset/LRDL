@@ -13,6 +13,7 @@ import "./components-data.js";
 import "./components-app.js";
 import "./components-extra.js";
 import "./components-patterns.js";
+import "./components-workflow.js";
 import "./bar.js";
 
 DS.ready(() => {

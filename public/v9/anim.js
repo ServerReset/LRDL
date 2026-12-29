@@ -172,6 +172,45 @@ const scrollParallax = (el, opts = {}) => {
   return () => _parallaxItems.delete(item);
 };
 
+/* Chain multi-step animation sequences sequentially */
+const sequence = async (steps = []) => {
+  for (const step of steps) {
+    if (typeof step === "function") await step();
+    else if (step && step.el) await play(step.el, step.preset || "pop", step.opts || {});
+  }
+};
+
+/* Smooth damped-spring numeric counter for KPIs, invoices, and checklists */
+const number = (el, from, to, opts = {}) => {
+  if (!el) return { stop: () => {} };
+  const decimals = Number(opts.decimals ?? 0);
+  const prefix = opts.prefix ?? "";
+  const suffix = opts.suffix ?? "";
+  return spring(Number(from || 0), Number(to || 0), {
+    stiffness: opts.stiffness ?? 180,
+    damping: opts.damping ?? 24,
+    onUpdate: (v) => {
+      el.textContent = `${prefix}${decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString()}${suffix}`;
+    },
+    onDone: (v) => {
+      el.textContent = `${prefix}${decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString()}${suffix}`;
+      opts.onDone?.(v);
+    },
+  });
+};
+
+/* Animate a progress bar fill smoothly to a percentage */
+const progressBar = (el, pct, opts = {}) => {
+  if (!el) return;
+  const clamped = Math.max(0, Math.min(100, Number(pct || 0)));
+  if (isReduced()) {
+    el.style.width = `${clamped}%`;
+    return;
+  }
+  el.style.transition = `width ${Number(opts.duration ?? 360)}ms ${opts.easing || EASE_SPRING}`;
+  el.style.width = `${clamped}%`;
+};
+
 const animEngine = {
   presets: PRESETS,
   play,
@@ -180,6 +219,9 @@ const animEngine = {
   morph,
   spring,
   scrollParallax,
+  sequence,
+  number,
+  progressBar,
   isReduced,
 };
 
