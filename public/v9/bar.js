@@ -1857,91 +1857,68 @@ class LrdlBar extends HTMLElement {
     this._setPane(mode);
 
     if (wide) {
-      const edge = this._bar?.dataset.edge || "bottom";
       const sideEdge = this._sideEdge();
       const bar = this._bar;
+      const side = this._side;
       const first = bar.getBoundingClientRect();
       this._cancelBarSizeAnim();
       this._cancelSideAnim();
       this._clearFlip();
-      this._side.dataset.side = sideEdge;
+      this._clearStripStep();
+      side.dataset.side = sideEdge;
       document.body.dataset.barSide = sideEdge;
-      this._side.hidden = false;
-      this._side.classList.add("is-open", "is-waiting");
+      /* Mount panel into sidebar ONCE at frame 0 — never reparented or re-rendered */
+      if (this._panel.parentElement !== side) side.appendChild(this._panel);
+      this._morph.hidden = true;
+      side.style.cssText = "";
+      side.hidden = false;
+      side.classList.add("is-open", "is-flipping");
+      side.classList.remove("is-waiting");
       document.body.classList.add("bar-side-open");
-      void this._side.offsetWidth;
-      const last = this._side.getBoundingClientRect();
-      const canAnim = !DS.reduced() && typeof bar.animate === "function" && last.width > 0 && last.height > 0 && first.width > 0 && first.height > 0;
+      this._fit();
+      void side.offsetWidth;
+      const last = side.getBoundingClientRect();
+      const canAnim = !DS.reduced() && typeof side.animate === "function" && last.width > 0 && last.height > 0 && first.width > 0 && first.height > 0;
 
       if (!canAnim) {
-        this._side.appendChild(this._panel);
-        this._side.classList.remove("is-waiting");
-        this._fit();
+        side.classList.remove("is-flipping");
         this._scrollToPane(mode, true);
         this._focusPanel();
         return;
       }
 
-      /* Desktop morph: smooth WAAPI shell transition with in-flight content crossfade */
       document.body.classList.add("bar-is-morphing-side");
       this._panel.classList.add("is-handoff");
-      this._morph.hidden = false;
-      this._morph.appendChild(this._panel);
-      bar.classList.add("is-expanded", "is-side-morphing", "is-emptying");
-      bar.style.left = `${last.left}px`;
-      bar.style.top = `${last.top}px`;
-      bar.style.width = `${last.width}px`;
-      bar.style.height = `${last.height}px`;
-      bar.style.borderRadius = "var(--r5, 24px)";
-      bar.style.transform = "translate3d(0, 0, 0)";
-      bar.style.transformOrigin = sideEdge === "right" ? "right center" : "left center";
-
       const rPill = Math.round(Math.min(first.width, first.height) / 2);
-      const shellAnim = this._shellMorph(bar, first, last, rPill, "var(--r5, 24px)", 340);
-      const stripAnim = this._strip.animate(
-        [
-          { opacity: 1, transform: "scale(1)" },
-          { opacity: 0, transform: "scale(0.92)" },
-        ],
-        { duration: 110, easing: "ease-out", fill: "both" }
-      );
+      const shellAnim = this._shellMorph(side, first, last, rPill, "var(--r5, 24px)", 320);
       const fromX = sideEdge === "right" ? 14 : -14;
       const panelAnim = this._panel.animate(
         [
           { opacity: 0, transform: `translate3d(${fromX}px, 0, 0) scale(0.97)`, offset: 0 },
-          { opacity: 0.25, transform: `translate3d(${(fromX * 0.5).toFixed(1)}px, 0, 0) scale(0.985)`, offset: 0.25 },
-          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)", offset: 0.75 },
+          { opacity: 0.35, transform: `translate3d(${(fromX * 0.45).toFixed(1)}px, 0, 0) scale(0.985)`, offset: 0.25 },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)", offset: 0.72 },
           { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)", offset: 1 },
         ],
-        { duration: 340, easing: "cubic-bezier(0.2, 1, 0.3, 1)", fill: "both" }
+        { duration: 320, easing: "cubic-bezier(0.2, 1, 0.3, 1)", fill: "both" }
       );
-      this._sideAnim = [shellAnim, stripAnim, panelAnim];
+      this._sideAnim = [shellAnim, panelAnim];
 
-      const handoff = () => {
+      const doneOpenSide = () => {
         if (token !== this._token) return;
         const oldAnims = this._sideAnim;
         this._sideAnim = null;
-        bar.classList.add("is-morphing");
-        this._side.appendChild(this._panel);
-        this._side.classList.remove("is-waiting");
+        /* Same component stays open — zero reparenting, zero bar flash, zero re-render */
+        side.classList.remove("is-flipping");
         document.body.classList.remove("bar-is-morphing-side");
-        bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
-        bar.style.cssText = "";
-        this._morph.hidden = true;
-        void bar.offsetWidth;
-        bar.classList.remove("is-morphing");
         oldAnims?.forEach?.((a) => { try { a.cancel(); } catch {} });
-        this._fit();
         this._scrollToPane(mode, true);
         requestAnimationFrame(() => {
           if (token === this._token) this._panel.classList.remove("is-handoff");
         });
         this._focusPanel();
       };
-      shellAnim.onfinish = handoff;
-      shellAnim.oncancel = () => {
-        if (token === this._token) handoff();
-      };
+      shellAnim.onfinish = doneOpenSide;
+      shellAnim.oncancel = () => { if (token === this._token) doneOpenSide(); };
       return;
     }
 
@@ -2044,8 +2021,9 @@ class LrdlBar extends HTMLElement {
 
     if (wide || !this._bar.classList.contains("is-expanded")) {
       const bar = this._bar;
-      const sideOpen = !this._side.hidden && this._side.classList.contains("is-open");
-      const first = sideOpen ? this._side.getBoundingClientRect() : bar.getBoundingClientRect();
+      const side = this._side;
+      const sideOpen = !side.hidden && side.classList.contains("is-open");
+      const first = sideOpen ? side.getBoundingClientRect() : bar.getBoundingClientRect();
       this._cancelSideAnim();
       this._cancelBarSizeAnim();
       this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
@@ -2053,10 +2031,7 @@ class LrdlBar extends HTMLElement {
       this._clearStripStep();
       this._strip.style.cssText = "";
 
-      /* Hide side container, expand page back, and measure resting pill/rail rect */
-      this._side.classList.remove("is-open", "is-flipping", "is-waiting");
-      this._side.style.transformOrigin = "";
-      this._side.hidden = true;
+      /* Reveal floating bar underneath cleanly with transitions suppressed to measure exact resting rect */
       document.body.classList.remove("bar-side-open");
       delete document.body.dataset.barSide;
       bar.classList.add("is-morphing");
@@ -2070,38 +2045,44 @@ class LrdlBar extends HTMLElement {
 
       const doneWide = () => {
         if (token !== this._token) return;
-        this._sideAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
+        const oldAnims = this._sideAnim;
         this._sideAnim = null;
-        bar.classList.remove("is-expanded", "is-side-morphing", "is-emptying");
-        bar.style.cssText = "";
-        this._morph.style.cssText = "";
-        this._morph.hidden = true;
+        side.classList.remove("is-open", "is-flipping", "is-waiting");
+        side.style.cssText = "";
+        side.hidden = true;
+        document.body.classList.remove("bar-is-morphing-side");
         this._hold.appendChild(this._panel);
         this._panel.classList.remove("is-handoff", "is-side-choreo");
-        document.body.classList.remove("bar-is-morphing-side");
+        oldAnims?.forEach?.((a) => { try { a.cancel(); } catch {} });
         this._fit();
       };
 
-      const canAnim = !DS.reduced() && typeof bar.animate === "function" && first.width > 0 && first.height > 0 && targetBar.width > 0 && targetBar.height > 0;
+      const canAnim = sideOpen && !DS.reduced() && typeof side.animate === "function" && first.width > 0 && first.height > 0 && targetBar.width > 0 && targetBar.height > 0;
       if (!canAnim) {
         doneWide();
       } else {
-        const sideEdge = this._side.dataset.side || this._sideEdge();
         document.body.classList.add("bar-is-morphing-side");
-        this._panel.classList.add("is-handoff");
-        this._morph.hidden = false;
-        this._morph.appendChild(this._panel);
-        bar.classList.add("is-expanded", "is-side-morphing", "is-emptying");
-        bar.style.left = `${targetBar.left}px`;
-        bar.style.top = `${targetBar.top}px`;
-        bar.style.width = `${targetBar.width}px`;
-        bar.style.height = `${targetBar.height}px`;
+        side.classList.add("is-flipping");
+        side.style.left = `${targetBar.left}px`;
+        side.style.top = `${targetBar.top}px`;
+        side.style.right = "auto";
+        side.style.bottom = "auto";
+        side.style.width = `${targetBar.width}px`;
+        side.style.height = `${targetBar.height}px`;
         const rEnd = Math.round(Math.min(targetBar.width, targetBar.height) / 2);
-        bar.style.borderRadius = `${rEnd}px`;
-        bar.style.transform = "translate3d(0, 0, 0)";
-        bar.style.transformOrigin = sideEdge === "right" ? "right center" : "left center";
+        side.style.borderRadius = `${rEnd}px`;
+        side.style.transform = "translate3d(0, 0, 0)";
+        this._panel.classList.add("is-handoff");
 
-        const shellAnim = this._shellMorph(bar, first, targetBar, 24, rEnd, 260);
+        const shellAnim = this._shellMorph(side, first, targetBar, 24, rEnd, 260);
+        const sideFade = side.animate(
+          [
+            { opacity: 1, offset: 0 },
+            { opacity: 1, offset: 0.45 },
+            { opacity: 0, offset: 1 },
+          ],
+          { duration: 260, easing: "ease-out", fill: "both" }
+        );
         const panelClose = this._panel.animate(
           [
             { opacity: 1, transform: "scale(1)" },
@@ -2110,7 +2091,7 @@ class LrdlBar extends HTMLElement {
           { duration: 85, easing: "ease-out", fill: "both" }
         );
         this._stepInStripItems(28);
-        this._sideAnim = [shellAnim, panelClose];
+        this._sideAnim = [shellAnim, sideFade, panelClose];
         shellAnim.onfinish = doneWide;
         shellAnim.oncancel = doneWide;
       }
