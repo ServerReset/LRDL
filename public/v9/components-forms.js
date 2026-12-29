@@ -9,12 +9,93 @@ const { define } = DS.component;
 const { box } = DS.ui;
 const { OTP_WORDS } = DS.res;
 
-/* 1. select */
+/* 1. select (custom fluid listbox — zero native OS popup) */
 define("select", {
   render: (o) => {
     const id = uid("sel");
     const opts = list(o.items || "Option A|Option B|Option C");
-    return `<div class="field"><label for="${id}">${esc(o.label || "Choose")}</label><div class="select-wrap"><select id="${id}" name="${esc(o.name || id)}" class="select">${opts.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join("")}</select><span class="select-chev" aria-hidden="true">▾</span></div></div>`;
+    const initial = opts[0] || "";
+    return `<div class="field lrdl-sel" data-lrdl-sel><label id="${id}-lbl" for="${id}-btn">${esc(o.label || "Choose")}</label><input type="hidden" name="${esc(o.name || id)}" value="${esc(initial)}" data-sel-val><div class="select-wrap"><button id="${id}-btn" type="button" class="select sel-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-list" aria-labelledby="${id}-lbl ${id}-btn" data-sel-btn><span data-sel-text>${esc(initial)}</span></button><span class="select-chev" aria-hidden="true">▾</span><ul id="${id}-list" class="sel-list lrdl-box" data-box="sm" role="listbox" aria-labelledby="${id}-lbl" hidden>${opts.map((x, i) => `<li class="sel-opt${i === 0 ? " is-sel" : ""}" role="option" tabindex="-1" aria-selected="${i === 0}" data-sel-opt="${esc(x)}">${esc(x)}</li>`).join("")}</ul></div></div>`;
+  },
+  wire: (root) => {
+    root.querySelectorAll("[data-lrdl-sel]").forEach((host) => {
+      if (host.__sel) return; host.__sel = true;
+      const btn = host.querySelector("[data-sel-btn]");
+      const txt = host.querySelector("[data-sel-text]");
+      const inp = host.querySelector("[data-sel-val]");
+      const menu = host.querySelector(".sel-list");
+      const opts = [...host.querySelectorAll("[data-sel-opt]")];
+      if (!btn || !menu || !opts.length) return;
+      let offEsc = null, offOut = null, idx = 0, closing = false;
+      const pick = (i, focusBtn = true) => {
+        idx = Math.max(0, Math.min(opts.length - 1, i));
+        const val = opts[idx].dataset.selOpt;
+        opts.forEach((el, k) => {
+          el.classList.toggle("is-sel", k === idx);
+          el.setAttribute("aria-selected", String(k === idx));
+        });
+        if (inp) inp.value = val;
+        if (txt && txt.textContent !== val) {
+          if (DS.text?.swap) DS.text.swap(txt, val, { effect: "reel", resize: false });
+          else txt.textContent = val;
+        }
+        inp?.dispatchEvent(new Event("change", { bubbles: true }));
+        DS.haptic?.("tap", btn);
+        close(focusBtn);
+      };
+      const close = (focusBtn = false) => {
+        if (menu.hidden || closing) return;
+        offEsc?.(); offEsc = null; offOut?.(); offOut = null;
+        btn.setAttribute("aria-expanded", "false");
+        host.classList.remove("is-open");
+        const finish = () => { menu.hidden = true; closing = false; if (focusBtn) btn.focus(); };
+        if (typeof menu.animate === "function" && !DS.anim?.reduced?.()) {
+          closing = true;
+          const a = menu.animate(
+            [{ opacity: 1, transform: "translateY(0) scale(1)" }, { opacity: 0, transform: "translateY(-6px) scale(.97)" }],
+            { duration: 140, easing: "cubic-bezier(.4,0,1,1)" }
+          );
+          a.onfinish = finish; a.oncancel = finish;
+        } else finish();
+      };
+      const open = () => {
+        if (!menu.hidden && !closing) { close(false); return; }
+        closing = false;
+        menu.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+        host.classList.add("is-open");
+        if (typeof menu.animate === "function" && !DS.anim?.reduced?.()) {
+          menu.animate(
+            [{ opacity: 0, transform: "translateY(-8px) scale(.96)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
+            { duration: 220, easing: "cubic-bezier(.22,1.28,.36,1)" }
+          );
+        }
+        DS.haptic?.("open", btn);
+        offEsc = DS.guard?.escape?.(() => { close(true); return true; }) || null;
+        offOut = DS.guard?.outsideClick?.(menu, () => close(false), { ignore: btn }) || null;
+        opts[idx]?.focus();
+      };
+      btn.addEventListener("click", open);
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+      menu.addEventListener("click", (e) => {
+        const opt = e.target.closest("[data-sel-opt]");
+        if (!opt) return;
+        pick(opts.indexOf(opt), true);
+      });
+      menu.addEventListener("keydown", (e) => {
+        const cur = opts.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); opts[(cur + 1) % opts.length]?.focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); opts[(cur - 1 + opts.length) % opts.length]?.focus(); }
+        else if (e.key === "Home") { e.preventDefault(); opts[0]?.focus(); }
+        else if (e.key === "End") { e.preventDefault(); opts[opts.length - 1]?.focus(); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (cur >= 0) pick(cur, true); }
+      });
+    });
   },
 });
 

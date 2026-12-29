@@ -199,23 +199,37 @@ define("metric-row", {
 /* ---- 10. cmdk (Command Palette button + Ctrl/Cmd+K modal with live filter) ---- */
 define("cmdk", {
   render: (o) => {
-    const id = uid("cmdk");
-    const items = pairs(o.items || "Go to Boxes|#boxes;Go to Sliders|#sliders;Go to Forms|#forms;Go to App Kit|#app;Toggle Theme|#theme;Show Toast|#toast");
-    return `<div class="lrdl-cmdk-wrap"><button type="button" class="lrdl-cmdk-btn" data-cmdk-open="${id}">${iconSvg("search", 16)}<span>${esc(o.label || "Quick command…")}</span><kbd class="kbd">⌘K</kbd></button><div id="${id}" class="lrdl-modal-backdrop" role="dialog" aria-modal="true" aria-label="Command palette" hidden><div class="lrdl-box lrdl-cmdk-card" data-box="lg"><div class="cmdk-head">${iconSvg("search", 18)}<input type="search" class="cmdk-inp" placeholder="Type a command…" autocomplete="off" aria-label="Filter commands"><button type="button" class="modal-x" data-cmdk-close aria-label="Close">×</button></div><div class="cmdk-list" role="listbox">${items.map(([label, href]) => `<a class="cmdk-item" href="${esc(safeHref(href))}" role="option" data-cmdk-item>${esc(label)}</a>`).join("")}</div></div></div></div>`;
+    const raw = o.items || "Go to Boxes|#boxes;Go to Sliders|#sliders;Go to Forms|#forms;Go to App Kit|#app;Toggle Theme|#theme;Show Toast|#toast";
+    return `<div class="lrdl-cmdk-wrap"><button type="button" class="lrdl-cmdk-btn" data-cmdk-open data-cmdk-items="${esc(raw)}">${iconSvg("search", 16)}<span>${esc(o.label || "Quick command…")}</span><kbd class="kbd">⌘K</kbd></button></div>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-cmdk-open]").forEach((btn) => {
       if (btn.__ck) return; btn.__ck = true;
-      const modal = document.getElementById(btn.dataset.cmdkOpen);
-      if (!modal) return;
-      const inp = modal.querySelector(".cmdk-inp");
-      const items = [...modal.querySelectorAll("[data-cmdk-item]")];
-      let offEsc = null, restore = null;
-      const close = () => { if (modal.hidden) return; modal.hidden = true; offEsc?.(); offEsc = null; restore?.(); restore = null; };
-      const open = () => { restore = DS.guard.focusRestore(btn); modal.hidden = false; inp.value = ""; items.forEach((a) => (a.hidden = false)); offEsc = DS.guard.escape(() => { close(); return true; }); inp.focus(); DS.haptic?.("open", modal); };
-      btn.addEventListener("click", open);
-      modal.addEventListener("click", (e) => { if (e.target === modal || e.target.closest("[data-cmdk-close]") || e.target.closest("[data-cmdk-item]")) close(); });
-      inp.addEventListener("input", () => { const q = inp.value.trim().toLowerCase(); items.forEach((a) => { a.hidden = q && !a.textContent.toLowerCase().includes(q); }); });
+      btn.addEventListener("click", () => {
+        const items = pairs(btn.dataset.cmdkItems || "");
+        const bar = document.querySelector("lrdl-bar");
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `<div class="cmdk-head">${iconSvg("search", 18)}<input type="search" class="cmdk-inp" placeholder="Type a command…" autocomplete="off" aria-label="Filter commands"></div><div class="lrdl-cmdk-list" role="listbox">${items.map(([label, href]) => `<a class="cmdk-item" href="${esc(safeHref(href))}" role="option" data-cmdk-item>${esc(label)}</a>`).join("")}</div>`;
+        const inp = wrap.querySelector(".cmdk-inp");
+        const links = [...wrap.querySelectorAll("[data-cmdk-item]")];
+        inp?.addEventListener("input", () => {
+          const q = inp.value.trim().toLowerCase();
+          links.forEach((a) => { a.hidden = Boolean(q && !a.textContent.toLowerCase().includes(q)); });
+        });
+        wrap.addEventListener("click", (e) => {
+          const a = e.target.closest("[data-cmdk-item]");
+          if (!a) return;
+          if (bar) bar.close();
+          DS.haptic?.("tap", a);
+        });
+        if (bar && typeof bar.openCustomPanel === "function") {
+          bar.openCustomPanel({ id: "cmdk", title: "Quick Command", content: wrap, opener: btn });
+          requestAnimationFrame(() => inp?.focus());
+          return;
+        }
+        DS.haptic?.("open", btn);
+        DS.toast?.({ text: "Quick command ready", tone: "ok", ms: 1600, origin: btn });
+      });
     });
   },
 });

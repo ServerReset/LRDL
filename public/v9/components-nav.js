@@ -306,19 +306,32 @@ define("popover", {
       if (host.__pv) return; host.__pv = true;
       const btn = host.querySelector("[data-pop-btn]");
       const card = host.querySelector(".pop-card");
-      let offEsc = null, offOut = null;
+      let offEsc = null, offOut = null, closing = false;
       const close = (ret = false) => {
-        if (card.hidden) return;
-        card.hidden = true;
+        if (card.hidden || closing) return;
         btn.setAttribute("aria-expanded", "false");
         offEsc?.(); offEsc = null; offOut?.(); offOut = null;
-        if (ret) btn.focus();
+        const done = () => { card.hidden = true; closing = false; if (ret) btn.focus(); };
+        if (typeof card.animate === "function" && !DS.anim?.reduced?.()) {
+          closing = true;
+          const a = card.animate(
+            [{ opacity: 1, transform: "translateY(0) scale(1)" }, { opacity: 0, transform: "translateY(-6px) scale(.96)" }],
+            { duration: 140, easing: "cubic-bezier(.4,0,1,1)" }
+          );
+          a.onfinish = done; a.oncancel = done;
+        } else done();
       };
       btn.addEventListener("click", () => {
-        if (!card.hidden) { close(false); return; }
+        if (!card.hidden && !closing) { close(false); return; }
+        closing = false;
         card.hidden = false;
         btn.setAttribute("aria-expanded", "true");
-        DS.motion?.pop?.(card);
+        if (typeof card.animate === "function" && !DS.anim?.reduced?.()) {
+          card.animate(
+            [{ opacity: 0, transform: "translateY(-8px) scale(.94)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
+            { duration: 240, easing: "cubic-bezier(.22,1.28,.36,1)" }
+          );
+        } else DS.motion?.pop?.(card);
         DS.haptic?.("open", btn);
         offEsc = DS.guard.escape(() => { close(true); return true; });
         offOut = DS.guard.outsideClick(card, () => close(false), { ignore: btn });
