@@ -122,14 +122,16 @@
 .bar-scrim.is-open { opacity: 0; visibility: hidden; pointer-events: none; }
 
 /* the panel (one element, two homes) */
-.bar-panel { outline: none; min-height: 0; display: flex; flex-direction: column; height: 100%; }
+.bar-panel { position: relative; outline: none; min-height: 0; display: flex; flex-direction: column; height: 100%; }
 .bar-panel-dock {
-  position: relative;
-  z-index: 2;
-  flex: none;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + var(--safe-bottom, 0px));
+  z-index: 6;
   display: flex;
   flex-direction: column;
-  margin: 4px 10px calc(10px + var(--safe-bottom, 0px));
+  margin: 0;
   border: var(--line-3) solid var(--ink);
   border-radius: var(--pill);
   background: var(--glass-bar);
@@ -143,11 +145,13 @@
   border-radius: 24px;
 }
 .bar-panel-dock:has(.bar-search-dock[hidden]):has(.bar-tabs[hidden]):has(.bar-panel-actions[hidden]) {
-  align-self: center;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   width: max-content;
 }
 .bar-morph .bar-panel-dock {
-  margin-bottom: 10px;
+  bottom: 10px;
 }
 .bar-search-dock {
   padding: 10px 10px 4px;
@@ -189,7 +193,8 @@
 .bar-close:hover { background: var(--tint-strong); transform: rotate(90deg); }
 .bar-panes { position: relative; min-height: 0; flex: 1; display: flex; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0; scrollbar-width: none; touch-action: pan-y; }
 .bar-panes::-webkit-scrollbar { display: none; }
-.bar-pane { flex: 0 0 100%; min-width: 100%; overflow-y: auto; padding: 14px 24px 28px; overscroll-behavior: contain; }
+.bar-pane { flex: 0 0 100%; min-width: 100%; overflow-y: auto; padding: 14px 24px 86px; overscroll-behavior: contain; }
+.bar-panel:has(.bar-search-dock:not([hidden])) .bar-pane { padding-bottom: 136px; }
 .bar-pane { will-change: contents; }
 .bar-pane[hidden] { display: none !important; }
 /* Prevent re-parenting handoff from double-firing any tab, dock, or pane animation */
@@ -354,7 +359,7 @@ body.has-bar[data-bar-edge="right"] {
   .bar-sidebar[hidden] { display: none; }
   .bar-sidebar.is-open, :dir(rtl) .bar-sidebar.is-open { transform: none; visibility: visible; transition: transform 0.42s var(--ease-out-expo), visibility 0s; }
   .bar-sidebar .bar-panel { height: 100%; }
-  .bar-sidebar .bar-panes { padding-bottom: 28px; }
+  .bar-sidebar .bar-panes { padding-bottom: 0; }
 
   /* the page moves over; the bar re-centres in what is left */
   .bar { transition: opacity 0.18s var(--ease), transform 0.28s var(--ease-out-expo); }
