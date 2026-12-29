@@ -47,8 +47,17 @@ define("starburst", {
   wire: (root) => {
     root.querySelectorAll("[data-sb]").forEach((btn) => {
       if (btn.__sb) return; btn.__sb = true;
+      const label = btn.querySelector(".sb-text");
       btn.addEventListener("click", () => {
         DS.anim?.celebrate?.(btn, { anim: "rubber", fx: "sparkle", haptic: "snap", duration: 420 });
+        if (label) DS.anim?.play?.(label, "rubber", { duration: 420, delay: 32 });
+      });
+    });
+    root.querySelectorAll(".badge[data-pin]").forEach((b) => {
+      if (b.__pinPop) return; b.__pinPop = true;
+      b.style.cursor = "pointer";
+      b.addEventListener("click", () => {
+        DS.anim?.celebrate?.(b, { anim: "rubber", fx: "sparkle", haptic: "snap", duration: 420 });
       });
     });
   },

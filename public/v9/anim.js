@@ -702,7 +702,7 @@ if (typeof document !== "undefined" && !window.__lrdlUnivTap) {
   document.addEventListener("pointerdown", (e) => {
     if (isReduced()) return;
     const hit = e.target.closest?.(BTN_SEL);
-    if (!hit || hit.closest(".bar, lrdl-bar") || hit.disabled) return;
+    if (!hit || hit.closest(".bar, lrdl-bar") || hit.disabled || hit.matches("[data-pin], [data-sb], [data-st-btn]")) return;
     activePressEl = hit;
     press(hit, true);
   }, { passive: true });
