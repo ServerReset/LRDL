@@ -276,6 +276,7 @@ const reel = (el, nextRaw, opts = {}) => {
   }
 
   let delayIdx = 0;
+  const colJobs = [];
   slots.forEach(({ oldTxt, newTxt, changed }) => {
     if (!changed) {
       const st = document.createElement("span");
@@ -288,10 +289,10 @@ const reel = (el, nextRaw, opts = {}) => {
     col.className = "lrdl-reel-col";
     const oEl = document.createElement("span");
     oEl.className = "lrdl-reel-old";
-    oEl.textContent = oldTxt || "\u00a0";
+    oEl.textContent = oldTxt || "";
     const nEl = document.createElement("span");
     nEl.className = "lrdl-reel-new";
-    nEl.textContent = newTxt || "\u00a0";
+    nEl.textContent = newTxt || "";
     col.append(oEl, nEl);
     wrap.appendChild(col);
 
@@ -313,26 +314,32 @@ const reel = (el, nextRaw, opts = {}) => {
       ],
       { duration: dur, delay, easing: EASE_SPRING, fill: "both" }
     );
+    colJobs.push({ col, oEl, nEl, hasOld: Boolean(oldTxt), hasNew: Boolean(newTxt), delay });
   });
 
-  const prevW = (el.tagName === "BUTTON" || el.classList?.contains?.("badge") || opts.morphWidth) ? el.getBoundingClientRect().width : 0;
   el.setAttribute("aria-label", next);
   el.dataset.reelActive = "1";
   _reelLock.add(el);
   el.textContent = "";
   el.appendChild(wrap);
   _reelLock.delete(el);
-  if (prevW > 0) {
-    const nextW = el.getBoundingClientRect().width;
-    if (Math.abs(nextW - prevW) > 1.5) {
-      try {
-        el.animate(
-          [{ width: `${prevW.toFixed(1)}px` }, { width: `${nextW.toFixed(1)}px` }],
-          { duration: Math.max(220, dur), easing: EASE_EXPO }
-        );
-      } catch { /* noop */ }
-    }
-  }
+
+  /* Measure intrinsic old/new widths once and smoothly glide each column to exact final width */
+  const widths = colJobs.map(({ oEl, nEl, hasOld, hasNew }) => ({
+    w0: hasOld ? oEl.getBoundingClientRect().width : 0,
+    w1: hasNew ? nEl.getBoundingClientRect().width : 0,
+  }));
+  colJobs.forEach(({ col, delay }, idx) => {
+    const { w0, w1 } = widths[idx];
+    if (Math.abs(w1 - w0) < 0.5) return;
+    col.style.width = `${w1.toFixed(2)}px`;
+    try {
+      col.animate(
+        [{ width: `${w0.toFixed(2)}px` }, { width: `${w1.toFixed(2)}px` }],
+        { duration: dur, delay, easing: EASE_EXPO, fill: "both" }
+      );
+    } catch { /* noop */ }
+  });
 
   const settleMs = dur + Math.min(140, delayIdx * 28) + 40;
   const tid = setTimeout(() => {

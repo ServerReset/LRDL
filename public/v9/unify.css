@@ -210,6 +210,7 @@
 .lrdl-reel-col {
   position: relative;
   display: inline-grid;
+  justify-items: start;
   overflow: hidden;
   vertical-align: baseline;
   white-space: pre;
@@ -221,6 +222,8 @@
 .lrdl-reel-new {
   grid-area: 1 / 1;
   display: inline-block;
+  width: max-content;
+  white-space: pre;
   font: inherit;
   color: inherit;
   margin: 0;
