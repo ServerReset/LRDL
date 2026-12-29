@@ -40,14 +40,20 @@ define("kinetic-hero", {
   },
 });
 
-/* ---- 2. starburst (variant: sun | rust | mint | sky) ---- */
+/* ---- 2. starburst (variant: sun | rust | mint | sky | plum; supports pin/tilt/size/overlap) ---- */
 define("starburst", {
-  ownAttrs: ["tone"],
+  ownAttrs: ["tone", "size", "pin", "tilt", "overlap"],
   render: (o) => {
     const tone = TONES.includes(o.tone) ? o.tone : "rust";
     const label = o.text || "POW!";
+    const sub = o.sub || "";
     const pts = DS.res.starburstPoints(14, 48, 35);
-    return `<button type="button" class="lrdl-starburst" data-sb data-tone="${esc(tone)}" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="sb-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
+    const pin = o.pin || o.at || "";
+    const pinAttr = pin ? ` data-pin="${esc(DS.res.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
+    const sizeAttr = ["xs", "sm", "md", "lg"].includes(o.size) ? ` data-size="${esc(o.size)}"` : "";
+    const ovAttr = has(o, "overlap") ? ' data-overlap="true"' : "";
+    const styleAttr = o.tilt ? ` style="--tilt:${esc(o.tilt)}"` : "";
+    return `<button type="button" class="lrdl-starburst" data-sb data-tone="${esc(tone)}"${pinAttr}${sizeAttr}${ovAttr}${styleAttr} aria-label="${esc(sub ? `${label} ${sub}` : label)}"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="sb-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
   },
   wire: (root) => {
     root.querySelectorAll("[data-sb]").forEach((btn) => {

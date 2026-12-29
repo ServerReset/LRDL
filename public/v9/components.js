@@ -93,7 +93,11 @@ define("box", {
     if (k === "notice" || k === "callout") return `<div ${box(o, { box: "sm", cls: k })} role="${o.tone === "rust" ? "alert" : "note"}"><span class="box-ico" aria-hidden="true">${o.tone === "rust" ? "!" : o.tone === "mint" ? "✓" : o.tone === "sun" ? "★" : "i"}</span><div>${o.title ? `<b>${esc(o.title)}</b>` : ""}${body || `<p>${esc(o.text || "")}</p>`}</div></div>`;
     if (k === "quote") return `<blockquote ${box(o, { box: "sm", tone: o.tone || "sun", cls: "v9-quote" })}><p>${body || esc(o.text || "")}</p>${o.by ? `<small>— ${esc(o.by)}</small>` : ""}</blockquote>`;
     if (k === "stat") return `<div ${box(o, { box: "sm", lift: true, cls: "stat" })}><span class="stat-l">${esc(o.label || "Metric")}</span><span class="stat-v" data-count-to="${esc(num(o.value, 0))}" data-count-suffix="${esc(o.suffix || "")}">${esc(o.value || "0")}</span>${o.delta || o.note ? `<span class="stat-d">${esc(o.delta || "")}${o.delta && o.note ? " · " : ""}${esc(o.note || "")}</span>` : ""}</div>`;
-    if (k === "sticker") return `<div ${box(o, { box: "lg", lift: true, cls: "box-sticker" })} data-haptic="tap" style="--tilt:${esc(o.tilt || "-2deg")}">${o.badge ? `<span class="sticker-kicker">${esc(o.badge)}</span>` : ""}${head}</div>`;
+    if (k === "sticker") {
+      const pin = o.pin || o.at || "";
+      const pinAttr = pin ? ` data-pin="${esc(DS.res.normalizePin ? DS.res.normalizePin(pin) : pin)}"` : "";
+      return `<div ${box(o, { box: "lg", lift: true, cls: "box-sticker" })} data-haptic="tap"${pinAttr} style="--tilt:${esc(o.tilt || "-2deg")}">${o.badge ? `<span class="sticker-kicker">${esc(o.badge)}</span>` : ""}${head}</div>`;
+    }
     if (k === "ticket") return `<div ${box(o, { box: "md", lift: true, cls: "box-ticket" })} data-haptic="tap"><div class="ticket-main">${head}</div><div class="ticket-stub"><b>${esc(o.stub || "NO.09")}</b><small>${esc(o.sub || "PASS")}</small></div></div>`;
     if (k === "ribbon") return `<div ${box(o, { box: "md", lift: true, cls: "box-ribbon" })}>${o.label ? `<span class="ribbon-tag">${esc(o.label)}</span>` : ""}${head}</div>`;
     if (k === "polaroid") return `<figure ${box(o, { box: "md", lift: true, cls: "box-polaroid" })} data-haptic="tap"><div class="polaroid-art">${body || `<span>${esc(o.art || "✦")}</span>`}</div><figcaption>${esc(o.title || o.text || "Snapshot")}</figcaption></figure>`;

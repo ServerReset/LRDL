@@ -111,6 +111,7 @@ const MOD_KEYS = [
   "tone", "size", "elevate", "motion", "badge", "tooltip",
   "copy", "share", "compact", "glass", "split", "live", "box",
   "resize", "fx", "text-anim", "magnetic", "tilt-3d", "ripple",
+  "pin", "at", "tilt", "overlap",
 ];
 const TEXT_ANIMS = new Set(["rise", "wave", "pop", "blur", "type", "scramble"]);
 const FX_MODES = new Set(["confetti", "sparkle", "jello"]);
@@ -183,6 +184,13 @@ export function extractModifiers(attrs = {}, blockName = "") {
       mods.tilt3d = true; hasMods = true; delete cleanAttrs[key];
     } else if (key === "ripple" && has(attrs, "ripple")) {
       mods.ripple = true; hasMods = true; delete cleanAttrs[key];
+    } else if ((key === "pin" || key === "at") && raw) {
+      mods.pin = DS.res?.normalizePin ? DS.res.normalizePin(raw) : raw.toLowerCase();
+      hasMods = true; delete cleanAttrs[key];
+    } else if (key === "tilt" && raw) {
+      mods.tilt = raw; hasMods = true; delete cleanAttrs[key];
+    } else if (key === "overlap" && has(attrs, "overlap")) {
+      mods.overlap = true; hasMods = true; delete cleanAttrs[key];
     }
   }
 
@@ -191,7 +199,7 @@ export function extractModifiers(attrs = {}, blockName = "") {
 
 export function applyModifiers(html, mods, blockName = "") {
   const hasRootBox = /^\s*<[a-z0-9-]+[^>]*class="[^"]*\blrdl-box\b/i.test(html);
-  const onlyBox = mods.box && !mods.tone && !mods.size && !mods.elevate && !mods.motion && !mods.tooltip && !mods.compact && !mods.glass && !mods.split && !mods.live && !mods.badge && !mods.copy && !mods.share && !mods.resize && !mods.fx && !mods.textAnim && !mods.magnetic && !mods.tilt3d && !mods.ripple;
+  const onlyBox = mods.box && !mods.tone && !mods.size && !mods.elevate && !mods.motion && !mods.tooltip && !mods.compact && !mods.glass && !mods.split && !mods.live && !mods.badge && !mods.copy && !mods.share && !mods.resize && !mods.fx && !mods.textAnim && !mods.magnetic && !mods.tilt3d && !mods.ripple && !mods.pin && !mods.tilt && !mods.overlap;
   if (hasRootBox && onlyBox) {
     if (/^\s*<[a-z0-9-]+[^>]*\bdata-box="[^"]*"/i.test(html)) {
       return html.replace(/(\bdata-box=")[^"]*(")/i, `$1${esc(mods.box)}$2`);
@@ -216,6 +224,9 @@ export function applyModifiers(html, mods, blockName = "") {
   if (mods.magnetic) attrParts.push("data-magnetic");
   if (mods.tilt3d) attrParts.push("data-tilt-3d");
   if (mods.ripple) attrParts.push("data-ripple");
+  if (mods.pin) attrParts.push(`data-pin="${esc(mods.pin)}"`);
+  if (mods.overlap) attrParts.push('data-overlap="true"');
+  if (mods.tilt) attrParts.push(`style="--tilt:${esc(mods.tilt)}"`);
 
   const chrome = [];
   if (mods.badge) {

@@ -486,6 +486,21 @@ DS.res = {
   splitTime,
   statusTone,
   uptimeStrip,
+  normalizePin: (raw = "") => {
+    const k = String(raw || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+    const map = {
+      tl: "top-left", "left-top": "top-left", "top-left": "top-left",
+      tc: "top-center", tm: "top-center", top: "top-center", "top-middle": "top-center", "top-center": "top-center",
+      tr: "top-right", "right-top": "top-right", "top-right": "top-right",
+      lc: "left-center", lm: "left-center", left: "left-center", "left-middle": "left-center", "middle-left": "left-center", "left-center": "left-center",
+      rc: "right-center", rm: "right-center", right: "right-center", "right-middle": "right-center", "middle-right": "right-center", "right-center": "right-center",
+      bl: "bottom-left", "left-bottom": "bottom-left", "bottom-left": "bottom-left",
+      bc: "bottom-center", bm: "bottom-center", bottom: "bottom-center", "bottom-middle": "bottom-center", "bottom-center": "bottom-center",
+      br: "bottom-right", "right-bottom": "bottom-right", "bottom-right": "bottom-right",
+      c: "center", mid: "center", middle: "center", center: "center",
+    };
+    return map[k] || "top-right";
+  },
 };
 
 DS.ui = {
