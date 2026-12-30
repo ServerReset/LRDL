@@ -293,6 +293,17 @@ section id="controls" nav="Structured" title="Tabs, folds, tables & code" lead="
   h4 id="c-nested" text="Deeper levels"
   p text="Level four headings stay indented cleanly under their parent section."
 
+section id="game" nav="Game Kit" title="Game & party kit (from just one!)" lead="New cooperative game primitives extracted from just one! — timer ring, phase rail, duplicate-canceling clue wall, spotlight word card, and share/copy invite button."
+  phase-rail items="Clues|Check|Guess|Judge|Next" current="1" label="Round phase"
+  grid cols="2"
+    word-card tone="sun" level="Mystery Word" words="SATURN|COMPASS|VOLCANO|LANTERN|ORIGAMI|GLACIER"
+    stack
+      timer-ring seconds="45" label="Round timer"
+      cluster
+        invite-btn label="Copy invite link" url="https://lordreset.duckdns.org/just1/"
+        btn text="Play just one! →" href="./just1.html" kind="chunky" tone="mint"
+  clue-wall items="Ada:Galaxy|Ben:Orbit|Cy:Galaxy|Dee:Moon|Eli:Rings"
+
 section id="architecture" nav="Architecture" title="Layered architecture" lead="Shared backend engines below, thin declarative wrappers above."
   timeline items="engine.js|DS.resize, DS.text, DS.fx, DS.interact & auto-GC;backend.js|DS.store, DS.control, DS.guard, DS.theme & mount;scaffold.js|DS.schema, DS.bus, DS.scheduler, DS.errors, DS.a11y & DS.form;components*.js|50+ thin declarative component wrappers"
 

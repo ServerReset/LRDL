@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>just one! — LRDL v9 Cooperative Word Game</title>
+<meta name="description" content="Just One — cooperative one-word clue game rebuilt on LRDL v9 Paperback using timer-ring, phase-rail, clue-wall, word-card, and invite-btn.">
+<link rel="stylesheet" href="./lrdl.css">
+<script type="module" src="./lrdl.js"></script>
+</head>
+<body>
+<a class="skip" href="#play">Skip to game</a>
+<lrdl-bar brand="just one!" mark="1" label="Game"></lrdl-bar>
+<main>
+  <div class="wrap">
+    <script type="text/ldl">
+hero kicker="Cooperative Word Game · LRDL v9" title="just one!" lead="One player guesses; everyone else writes a single-word clue. Any duplicate clue gets crossed out. Powered by the new LRDL v9 Game & Party Kit."
+  cluster
+    btn text="Jump to board" href="#play" kind="primary" size="lg" arrow
+    invite-btn label="Copy invite link" size="lg"
+    btn text="LRDL Components" href="./index.html#game" kind="ghost" size="lg"
+
+section id="play" nav="Play" title="Play a round" lead="Pass-and-play or screen-share — type clues below, cancel duplicates, reveal the survivors, and judge the guess."
+  phase-rail items="Clues|Check|Guess|Judge|Next" current="0" label="Round phase"
+  grid cols="2"
+    word-card tone="sun" level="Mystery Word" words="SATURN|COMPASS|VOLCANO|LANTERN|ORIGAMI|GLACIER|ESPRESSO|SUBMARINE|BAMBOO|TORNADO|MARATHON|CHAMELEON"
+    stack
+      timer-ring seconds="45" label="Round timer"
+      panel title="Add a player clue"
+        form id="j1-form" class="cluster"
+          input name="who" class="input" type="text" placeholder="Player" aria-label="Player name" style="flex:1 1 110px"
+          input name="clue" class="input" type="text" placeholder="One-word clue" aria-label="Clue word" style="flex:2 1 140px"
+          btn text="Add clue" type="submit" kind="primary"
+  clue-wall items="Ada:Galaxy|Ben:Orbit|Cy:Galaxy|Dee:Moon"
+
+section id="rules" nav="Rules" title="How to play" lead="Three rules, zero accounts, zero trackers."
+  grid cols="3"
+    card box="sm" tone="sun" title="1. One word" text="Everyone except the guesser writes a single-word clue for the mystery word."
+    card box="sm" tone="mint" title="2. Hide duplicates" text="Press Check duplicates — any clue written more than once is crossed out and hidden."
+    card box="sm" tone="sky" title="3. Guess & judge" text="Reveal the surviving clues, take one guess, and stamp YES! or WOMP WOMP."
+
+footer brand="just one! · LRDL v9" note="Original game design by cjquines · Built with LRDL v9 Game & Party Kit." links="Component Lab|./index.html#game;Lord Reset|./lordreset.html;Source|https://github.com/ServerReset/just1"
+
+bar-page id="how" label="Rules"
+  stack
+    card box="sm" tone="mint" title="Quick Rules" text="1) Write one clue each. 2) Cancel matching clues. 3) Reveal survivors & guess. 4) Stamp the verdict!"
+    </script>
+  </div>
+</main>
+<script type="module">
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("j1-form");
+    const grid = document.querySelector("[data-cw-grid]");
+    if (!form || !grid) return;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const who = (form.elements.who?.value || "").trim() || "Player";
+      const clue = (form.elements.clue?.value || "").trim().split(/\s+/)[0];
+      if (!clue) return;
+      const card = document.createElement("div");
+      card.className = "cw-card";
+      card.dataset.cwCard = "";
+      card.dataset.cwWord = clue.toLowerCase();
+      card.innerHTML = `<span class="cw-who"></span><span class="cw-word"></span>`;
+      card.querySelector(".cw-who").textContent = who;
+      card.querySelector(".cw-word").textContent = clue;
+      grid.appendChild(card);
+      card.animate?.([{ transform: "scale(0.85)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 220, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+      if (form.elements.clue) form.elements.clue.value = "";
+      form.elements.clue?.focus();
+    });
+  });
+</script>
+</body>
+</html>
