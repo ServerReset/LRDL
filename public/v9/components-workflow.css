@@ -94,3 +94,123 @@
 .lrdl-announce[data-tone="sky"] { background: var(--sky); }
 .an-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 700 13.5px/1.3 var(--sans); }
 .an-copy a { color: var(--ink); font-weight: 900; text-decoration: underline; }
+
+/* Credential Row (non-overlapping label + masked/copyable value + actions) */
+.lrdl-cred-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 10px 12px;
+  border: var(--line) solid var(--hairline-strong);
+  border-radius: var(--r3);
+  background: var(--paper);
+  color: var(--ink);
+  min-width: 0;
+}
+.cr-label {
+  font: 800 11.5px/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cr-val {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 13.5px/1.3 var(--mono);
+  color: var(--ink);
+  user-select: all;
+}
+.cr-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+@media (max-width: 480px) {
+  .lrdl-cred-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cr-label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Service Directory Card */
+.lrdl-service-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.sv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sv-title {
+  margin: 0;
+  font: 900 1.25rem/1.15 var(--serif);
+  color: var(--ink);
+}
+.sv-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.sv-url {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 12.5px/1.3 var(--mono);
+  color: var(--rust-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sv-fold {
+  border: var(--line) solid var(--hairline-strong);
+  border-radius: var(--r3);
+  background: var(--tint);
+  overflow: hidden;
+}
+.sv-fold > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  font: 800 13px/1.2 var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sv-fold > summary::-webkit-details-marker { display: none; }
+.sv-fold-body {
+  display: grid;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+.sv-steps {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+

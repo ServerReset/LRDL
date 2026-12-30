@@ -33,4 +33,13 @@ DS.ready(() => {
   }
   /* the bar reads the page, so it refreshes after assembly */
   document.querySelectorAll("lrdl-bar").forEach((bar) => bar.refresh?.());
+  /* automatic base haptics across every button, link pill, tab, and disclosure summary */
+  if (!window.__lrdlBaseHaptics) {
+    window.__lrdlBaseHaptics = true;
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target?.closest?.("button, a.btn, a.pill, [role='tab'], summary, .kb-card, .cal-day");
+      if (!target || target.disabled || target.closest("[data-no-haptic], [data-pin], [data-sb], .bar, .bar-panel")) return;
+      DS.haptic?.("tap", target);
+    }, { passive: true });
+  }
 });

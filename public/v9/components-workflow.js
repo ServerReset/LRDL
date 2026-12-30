@@ -250,3 +250,87 @@ define("announcement-bar", {
     });
   },
 });
+
+/* ---- 10. cred-row (non-overlapping label, masked/plain value, reveal + copy) ---- */
+const renderCredRow = ({ label = "Value", value = "", secret = false } = {}) => {
+  const masked = secret ? "•".repeat(Math.min(12, Math.max(8, String(value).length))) : String(value);
+  return `<div class="lrdl-cred-row" data-cred-row data-secret="${secret ? "1" : "0"}" data-raw="${esc(value)}">
+    <span class="cr-label">${esc(label)}</span>
+    <code class="cr-val" data-cr-val>${esc(masked)}</code>
+    <span class="cr-acts">
+      ${secret ? btn("Show", { kind: "ghost", size: "sm", extra: "data-cr-toggle" }) : ""}
+      ${btn("Copy", { kind: "primary", size: "sm", extra: "data-cr-copy" })}
+    </span>
+  </div>`;
+};
+
+define("cred-row", {
+  render: (o) => renderCredRow({ label: o.label || "Value", value: o.value || "", secret: has(o, "secret") }),
+  wire: (root) => {
+    root.querySelectorAll("[data-cred-row]").forEach((row) => {
+      if (row.__cr) return; row.__cr = true;
+      const valEl = row.querySelector("[data-cr-val]");
+      const toggleBtn = row.querySelector("[data-cr-toggle]");
+      const copyBtn = row.querySelector("[data-cr-copy]");
+      const raw = row.dataset.raw || "";
+      let revealed = row.dataset.secret !== "1";
+
+      toggleBtn?.addEventListener("click", () => {
+        revealed = !revealed;
+        if (valEl) valEl.textContent = revealed ? raw : "•".repeat(Math.min(12, Math.max(8, raw.length)));
+        const lbl = revealed ? "Hide" : "Show";
+        if (DS.anim?.reel) DS.anim.reel(toggleBtn, lbl, { duration: 160 });
+        else toggleBtn.textContent = lbl;
+        DS.haptic?.("tap", toggleBtn);
+      });
+
+      copyBtn?.addEventListener("click", async () => {
+        try { await DS.kit?.copyText?.(raw); } catch { /* fallback handled in copyText */ }
+        const orig = copyBtn.textContent.trim();
+        if (DS.anim?.reel) DS.anim.reel(copyBtn, "Copied!", { duration: 180 });
+        else copyBtn.textContent = "Copied!";
+        DS.haptic?.("success", copyBtn);
+        DS.toast?.({ text: `${row.querySelector(".cr-label")?.textContent || "Value"} copied`, tone: "ok", ms: 1600, origin: copyBtn });
+        setTimeout(() => {
+          if (DS.anim?.reel) DS.anim.reel(copyBtn, orig, { duration: 180 });
+          else copyBtn.textContent = orig;
+        }, 1600);
+      });
+    });
+  },
+});
+
+/* ---- 11. service-card (self-hosted service directory card with login & setup fold) ---- */
+define("service-card", {
+  ownAttrs: ["tone"],
+  render: (o) => {
+    const url = safeHref(o.url || o.href || "#");
+    const urlLabel = String(o.url || o.href || "").replace(/^https?:\/\//, "");
+    const status = o.status || "sign-in";
+    const cat = o.category || "Service";
+    const steps = o.steps ? list(o.steps) : [];
+    const hasCreds = Boolean(o.user || o.pass || steps.length);
+    const foldOpen = has(o, "open") ? " open" : "";
+    return `<article ${box(o, { box: "md", cls: "lrdl-service-card" })} data-service-card>
+      <div class="sv-head">
+        <div class="sv-meta">
+          ${badge(status, { version: "pill", tone: status === "public" ? "mint" : status === "offline" ? "rust" : "sky" })}
+          ${badge(cat, { version: "tag" })}
+        </div>
+        ${o.url ? `<a class="btn" data-kind="default" data-size="sm" href="${esc(url)}" target="_blank" rel="noopener">Open →</a>` : ""}
+      </div>
+      <h3 class="sv-title">${esc(o.title || "Service")}</h3>
+      ${o.text ? `<p class="sv-desc">${esc(o.text)}</p>` : ""}
+      ${urlLabel ? `<a class="sv-url" href="${esc(url)}" target="_blank" rel="noopener">${esc(urlLabel)}</a>` : ""}
+      ${hasCreds ? `<details class="sv-fold" data-smooth-details${foldOpen}>
+        <summary><span>Login &amp; setup</span><span class="fold-plus" aria-hidden="true">+</span></summary>
+        <div class="sv-fold-body">
+          ${o.user ? renderCredRow({ label: "Username", value: o.user, secret: false }) : ""}
+          ${o.pass ? renderCredRow({ label: "Password", value: o.pass, secret: true }) : ""}
+          ${steps.length ? `<ol class="sv-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+        </div>
+      </details>` : ""}
+    </article>`;
+  },
+});
+

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>Lord Reset — Services Hub</title>
+<meta name="description" content="Private homelab services directory — built on LRDL v9 Paperback with service-card, cred-row, and automatic base haptics.">
+<link rel="stylesheet" href="/lrdl/v9/lrdl.css">
+<script type="module" src="/lrdl/v9/lrdl.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#media">Skip to services</a>
+<lrdl-bar brand="Services" mark="S" label="Hub"></lrdl-bar>
+<main>
+  <div class="wrap">
+    <script type="text/ldl">
+hero kicker="Lord Reset · Private Hub" title="Every service behind one key." em="one key." lead="Clean credentials with one-tap copy, masked secrets, smooth setup folds, and zero jammed text."
+  cluster
+    btn text="Media" href="#media" kind="primary" size="lg"
+    btn text="Home & Lab" href="#home" kind="chunky" tone="sun" size="lg"
+    btn text="Main Site" href="https://lordreset.duckdns.org/" kind="ghost" size="lg"
+
+section id="media" nav="Media" title="Media & requests" lead="Tap Login & setup to reveal masked credentials and copy them cleanly with one tap."
+  grid cols="2"
+    service-card title="Media Requests" category="Media" status="sign-in" url="https://requests.lordreset.duckdns.org/" text="Ask for a film or series and it lands in Moonfin when it is ready." user="{{REQUESTS_USER}}" pass="{{REQUESTS_PASS}}" steps="Open requests.lordreset.duckdns.org.|Sign in with the household login.|Search for a film or series and tap Request." open
+    service-card title="Moonfin" category="Media" status="sign-in" url="https://lordreset.duckdns.org/" text="Films, shows, and music streamed straight from home — zero trackers." user="{{MEDIA_USER}}" pass="{{MEDIA_PASS}}" steps="Open the Moonfin app or web client.|Enter the server URL and sign in.|Pick a profile and press play."
+
+section id="home" nav="Home & Lab" title="Home & infrastructure" lead="Core self-hosted utilities running on Proxmox, HAOS, and a Raspberry Pi."
+  grid cols="2"
+    service-card title="Home Assistant" category="Home" status="sign-in" url="https://homeofmine.duckdns.org/" text="Automations, lights, climate, and voice preconditioning for both IONIQ 5s." user="{{HA_USER}}" pass="{{HA_PASS}}" steps="Open homeofmine.duckdns.org.|Sign in with your household passkey or account."
+    service-card title="just one!" category="Games" status="public" url="https://lordreset.duckdns.org/just1/" text="Cooperative one-word clue party game — share a room name and play in seconds."
+
+footer brand="Lord Reset · Services" note="Replace {{PLACEHOLDER}} tokens on your private server before publishing. Never commit real passwords to git." links="Main Site|https://lordreset.duckdns.org/;Home Assistant|https://homeofmine.duckdns.org/;LRDL Lab|/test/"
+    </script>
+  </div>
+</main>
+</body>
+</html>
