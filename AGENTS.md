@@ -10,6 +10,8 @@ Before pushing v10 changes:
 - `node tests/v10/lint.js`
 - `node tests/v10/audit.js <family> --quick` for each family touched (full run, without `--quick`, before a release)
 - `node tests/v10/<family>.test.js`
+- `node tests/v10/leak.js` (no family stylesheet may restyle another)
+- `node tests/v10/apps.test.js` if a page in `public/v10/apps/` is affected
 - Core or kit changes: run all of the above for every family.
 
 The rules for writing a component are in `docs/V10.md`.

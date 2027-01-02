@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shelf and Co — demo shop</title>
+<meta name="description" content="A demo shop with products, basket, checkout, order tracking and reviews. All data is fictional.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Shelf" mark="store" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Things for people who drop things." em="drop things." lead="A small shop of sturdy everyday objects. Thick walls, strong handles." art="bowl"><lr-button label="Shop the shelf" href="#shelf" tone="accent" size="lg"></lr-button></lr-hero>
+<lr-section id="shelf" title="The shelf" nav="Shelf" icon="store">
+<lr-grid min="270">
+<lr-product name="Tall mug" price="18" currency="GBP" art="mug" rating="4.8" reviews="96" colors="Rust|rust; Sky|sky; Moss|mint" text="Holds a proper amount of tea."></lr-product>
+<lr-product name="Desk lamp" price="42" was="52" currency="GBP" art="lamp" rating="4.9" reviews="212" colors="Sun|sun; Plum|plum" text="Bends where you ask it to."></lr-product>
+<lr-product name="Market tote" price="24" currency="GBP" art="tote" rating="4.6" reviews="41" colors="Sky|sky; Rust|rust" text="Carries a week of leeks."></lr-product>
+</lr-grid>
+</lr-section>
+<lr-section title="Your basket" nav="Basket" icon="shopping-bag">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-cart currency="GBP" items="Tall mug|18|2|Rust|mug|rust; Desk lamp|42|1|Sun|lamp|sun" shipping="4.5" free-over="75" codes="HELLO10|10%; FREEPOST|shipping"></lr-cart>
+<lr-coupon amount="10%" title="First order, on us" code="HELLO10" until="2027-03-31"></lr-coupon>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-checkout currency="GBP" items="Tall mug|18|2|Rust|mug|rust; Desk lamp|42|1|Sun|lamp|sun" delivery="Standard|4.5|3 to 5 days; Tomorrow|9|Order by 2 pm; Collect|0|The shop, Fridays" bank="Your bank"></lr-checkout>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="After that" nav="Orders" icon="package">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-order eta="Thursday" number="S-1042" at="2" steps="Ordered|Mon 09:12|We got it.; Packed|Mon 16:40|Wrapped by Ines, who takes corners seriously.; On its way|Tue 07:05|Left the depot.; Delivered" items="Tall mug|18|2|Rust|mug|rust"></lr-order>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-reviews counts="148; 41; 12; 5; 2" items="Priya N|5|Survived a toddler|Twice. The mug is fine, the floor less so.|2026-12-18; Tom A|4|Solid|Good weight. One star off because my sister took it.|2026-12-02; Lena M|5|No notes||2026-11-21"></lr-reviews>
+</lr-stack>
+</lr-split>
+</lr-section>
+</main>
+</body>
+</html>

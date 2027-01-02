@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Elsewhere — trip planner</title>
+<meta name="description" content="A demo trip planner: search, flights, itinerary, weather, map, stay and boarding pass. All data is fictional.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Elsewhere" mark="plane" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Somewhere else, soon." em="soon." lead="Elsewhere keeps the flights, the bed, the weather and the plan in one place." art="sea"></lr-hero>
+<lr-section title="Find it" nav="Flights" icon="search">
+<lr-trip-search from="London" to="Lisbon" start="2027-03-12" end="2027-03-15" adults="2" places="LHR|London|Heathrow; LIS|Lisbon|Portugal; OPO|Porto|Portugal; CPH|Copenhagen|Denmark; KEF|Reykjavík|Iceland; HND|Tokyo|Japan"></lr-trip-search>
+<lr-flight date="2027-03-12" currency="GBP" legs="LHR|LIS|07:40|10:25|2h 45m|Skylark|SK214|Airbus A320" cities="LHR|London; LIS|Lisbon" fares="Light|82|A seat and good wishes; Classic|118|23 kg bag, pick a seat; Flex|164|Change your mind, twice" value="Classic"></lr-flight>
+</lr-section>
+<lr-section title="The trip" nav="Plan" icon="map">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-itinerary title="Three days in Lisbon" from="2027-03-12" starts="11:30" items="1|Pastéis, two each|30|Stand at the counter|croissant; 1|Castle on the hill|1h 30m|Go before the coaches|landmark|tram 15; 1|Lunch at Zé's|1h 15m|No sign, blue door|utensils|walk 8; 1|Nap|1h||bed|walk 12; 2|Train to Sintra|45|Sit on the left|train-front; 2|The palace|2h|Wear shoes|mountain|walk 25; 2|Fado|2h 30m||music|train 45; 3|Tile museum|1h 30m||palette; 3|Ferry over the river|40|Grilled fish, other side|ship|walk 15"></lr-itinerary>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-weather place="Lisbon" hour="11" hours="12|cloud; 12|cloud; 11|cloud; 11|partly; 11|partly; 11|partly; 12|sun; 13|sun; 14|sun; 15|sun; 16|partly; 17|partly; 18|partly; 18|sun; 18|sun; 17|cloud; 16|rain; 15|rain; 14|partly; 14|partly; 13|cloud; 13|cloud; 12|cloud; 12|sun" days="11|18|partly; 12|19|sun; 12|20|sun; 10|16|rain; 9|17|partly"></lr-weather>
+<lr-map seed="lisbon" route="walk" label="Day one" pins="Bed|18|72|bed|sky|Third floor, no lift.; Pastry|42|40|croissant|sun|Queue moves fast.; Castle|66|22|landmark|rust|Peacocks.; Lunch|80|64|utensils|mint|Blue door."></lr-map>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="Bed and boarding" nav="Stay" icon="bed">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-stay name="A flat with a lemon tree" place="Alfama, Lisbon" price="112" nights="3" fee="35" rating="4.9" reviews="212" currency="GBP" text="Two rooms, one balcony, a great many stairs. The neighbour is a very old dog." has="Balcony, Kitchen, Wi-Fi, Washer, Dogs welcome" art="city"></lr-stay>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-boarding-pass name="Sam Fern" from="LHR|London" to="LIS|Lisbon" flight="SK214" date="2027-03-12" boards="07:05" departs="07:40" gate="B34" seat="12A" group="2" ref="Q7KX2M"></lr-boarding-pass>
+<lr-sheet-grid label="Trip sums" cells="What|Nights|Each|Total; Flat|3|112|=B2*C2; Flights|2|118|=B3*C3; Pastries|6|1.3|=B4*C4; All in|||=SUM(D2:D4)"></lr-sheet-grid>
+</lr-stack>
+</lr-split>
+</lr-section>
+</main>
+</body>
+</html>

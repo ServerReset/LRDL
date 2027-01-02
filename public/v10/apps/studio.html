@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bench — demo studio</title>
+<meta name="description" content="A demo creative desk: editor, sketch pad, calculator, converter, timer, files and notes.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Bench" mark="pen-tool" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Make the thing." em="thing." lead="A desk with the tools already out: words, drawings, sums and files."></lr-hero>
+<lr-section title="Write" nav="Write" icon="pen-line">
+<lr-editor name="note" value="&lt;h2&gt;Notes on a small boat&lt;/h2&gt;&lt;p&gt;Everything on a boat has &lt;strong&gt;two names&lt;/strong&gt; and is &lt;em&gt;slightly wet&lt;/em&gt;.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Check the bilge&lt;/li&gt;&lt;li&gt;Check it again&lt;/li&gt;&lt;/ul&gt;"></lr-editor>
+</lr-section>
+<lr-section title="Draw" nav="Draw" icon="paintbrush">
+<lr-sketch></lr-sketch>
+</lr-section>
+<lr-section title="Reckon" nav="Sums" icon="calculator">
+<lr-grid min="300">
+<lr-calculator value="19.5*3+4"></lr-calculator>
+<lr-converter value="26.2" from="mi" to="km"></lr-converter>
+<lr-pomodoro></lr-pomodoro>
+</lr-grid>
+</lr-section>
+<lr-section title="Keep" nav="Files" icon="folder">
+<lr-files title="Studio" quota="50 GB" items="Boat/Hull drawing.png|3.8 MB|2026-12-09; Boat/Oar sizes.xlsx|96 KB|2026-12-28; Boat/Photos/; Lease.pdf|420 KB|2026-03-14; Harbour.jpg|5.2 MB|2026-12-18; Theme tune final FINAL.wav|48 MB|2026-12-20"></lr-files>
+<lr-note items="Buy more varnish|sun; Ask Mo about the trailer|sky" save="studio.notes"></lr-note>
+</lr-section>
+</main>
+</body>
+</html>

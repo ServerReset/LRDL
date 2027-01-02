@@ -112,3 +112,6 @@
 .lr-ring { position: relative; display: inline-grid; place-items: center; width: var(--size); max-width: 100%; aspect-ratio: 1; flex: none; } .lr-ring > * { grid-area: 1/1; } .lr-ring svg { width: 100%; height: 100%; rotate: -90deg; } .lr-ring circle { fill: none; } .lr-ring-edge { stroke: var(--line-c); } .lr-ring-base { stroke: var(--sunken); } .lr-ring-val { stroke: var(--tone); stroke-dasharray: var(--v) 100; transition: stroke-dasharray var(--d-3) var(--ease); } .lr-ring-body { text-align: center; line-height: 1.15; max-width: 68%; display: grid; justify-items: center; }
 .lr-stars { position: relative; display: inline-block; white-space: nowrap; line-height: 0; flex: none; } .lr-stars > span { display: inline-flex; gap: 1px; } .lr-stars .lr-i { --i: 1.05rem; stroke-width: 1.6; stroke: var(--line-c); fill: var(--surface); } .lr-stars > span + span { position: absolute; inset: 0 auto 0 0; width: var(--v); overflow: hidden; } [dir=rtl] .lr-stars > span + span { inset: 0 0 0 auto; } .lr-stars > span + span .lr-i { fill: var(--sun); }
 .lr-head { align-items: flex-start; } .lr-surface > .lr-head:not(:last-child) { margin-block-end: var(--s-4); }
+
+/* a stack of avatars */
+.lr-avatars { display: inline-flex; padding-inline-end: 2px; } .lr-avatars > * + * { margin-inline-start: -.625rem; }

@@ -15,4 +15,7 @@ export const FAMILIES = {
   ops: ["device", "thermostat", "light", "lock", "camera", "energy", "ev", "remote", "service", "uptime", "deploy", "host", "log", "terminal", "creds", "cron", "topology", "keymap"],
   marketing: ["marquee", "burst", "kinetic", "bento", "features", "logos", "testimonials", "cta", "countdown", "changelog", "newsletter", "footer", "team", "roadmap", "article", "cookies", "frame", "quote", "sticker"],
   tools: ["app-shell", "panes", "editor", "code-editor", "sketch", "image-editor", "calculator", "converter", "files", "sheet-grid", "nodes", "sequencer", "piano", "theme-builder", "setting-list", "window"],
+  work: ["ticket-queue", "org-chart", "okr", "timesheet", "roster", "approvals", "contacts", "meeting", "deals", "sprint", "standup", "decision"],
+  civic: ["departures", "parking", "parcel", "donate", "petition", "volunteer", "library", "floor-plan", "kitchen", "queue", "chargers", "split-bill"],
+  home: ["plants", "pets", "shopping-list", "chores", "meal-plan", "subscriptions", "wardrobe", "car-log", "watchlist", "shelf", "birthdays", "packing"],
 };

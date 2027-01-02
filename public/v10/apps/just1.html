@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>just one! — cooperative word game</title>
+<meta name="description" content="A cooperative one-word clue party game. Pass one phone round and play in ten seconds.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="just one!" mark="1" href="#top"></lr-bar>
+<main>
+<lr-hero title="just one!" lead="One player guesses; everyone else writes a single-word clue. Any duplicate clue gets crossed out.">
+<lr-button label="Play" href="#play" tone="accent" size="lg" trail="arrow-down"></lr-button>
+<lr-button label="Copy invite link" icon="link" variant="soft" tone="ink" size="lg" do="share"></lr-button>
+</lr-hero>
+<lr-section id="play" title="Play a round" nav="Play" lead="Pass one phone round, or share a screen. No accounts." icon="users">
+<lr-phases bind="just1" label="Round" items="Write|pencil; Check|copy-check; Guess|lightbulb; Judge|check"></lr-phases>
+<lr-split ratio="2/1">
+<lr-clues bind="just1" tone="sun" words="Saturn; Compass; Volcano; Lantern; Origami; Glacier; Espresso; Submarine; Bamboo; Tornado; Marathon; Chameleon"></lr-clues>
+<lr-timer label="Round timer" seconds="45"></lr-timer>
+</lr-split>
+</lr-section>
+<lr-section id="rules" title="How to play" nav="Rules" icon="book-open">
+<lr-features variant="numbers" items="1|Everyone except the guesser writes a single-word clue for the mystery word.; 2|Clues written more than once are crossed out. Tap one to strike or save it.; 3|The guesser sees what survived, takes one guess, and the table finds out."></lr-features>
+</lr-section>
+<lr-footer brand="just one!" legal="Original game design by cjquines." links="More|Lord Reset=lordreset.html|All apps=index.html|Source=https://github.com/ServerReset/just1"></lr-footer>
+</main>
+</body>
+</html>

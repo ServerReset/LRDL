@@ -20,7 +20,7 @@ const { serve, chromium } = require("./lib");
   let p = await open(1280, 800);
   await p.click(".lr-bar-links a:nth-of-type(4)"); await gap(p, 1400);
   ok(await current(p) === "Questions" && await ev(p, () => Math.abs(document.getElementById("questions").getBoundingClientRect().top) < 90), "link scrolls to its section and takes the droplet");
-  const d = await ev(p, () => { const a = document.querySelector(".lr-bar-links [aria-current]").getBoundingClientRect(); const x = document.querySelector(".lr-bar-links .lr-drop").getBoundingClientRect(); return Math.abs(a.left - x.left) + Math.abs(a.width - x.width); }); ok(d < 2, "droplet sits exactly on the current link");
+  const d = await ev(p, () => { const a = document.querySelector(".lr-bar-links [aria-current]").getBoundingClientRect(); const x = document.querySelector(".lr-bar-links .lr-bar-drop").getBoundingClientRect(); return Math.abs(a.left - x.left) + Math.abs(a.width - x.width); }); ok(d < 2, "droplet sits exactly on the current link");
   await ev(p, () => scrollTo(0, 0)); await gap(p, 400); ok(await current(p) === "", "no current link above the first section");
   await ev(p, () => scrollTo(0, 1e6)); await gap(p, 400); ok(await current(p) === "Visit" && await ev(p, () => +getComputedStyle(document.querySelector("lr-bar")).getPropertyValue("--read") === 1), "page end: last section, gauge full");
 

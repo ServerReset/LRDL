@@ -54,7 +54,7 @@ export default () => {
       return html`<div class="lr-bar-glass">
         <div class="lr-bar-row" role="toolbar" aria-label="${p.brand || "Site"}">
           ${(p.brand || p.mark) && html`<a class="lr-bar-brand" href="${p.href}" aria-label="${p.brand || "Home"}"><span class="lr-tile" aria-hidden="true">${icon(p.mark || p.brand[0].toUpperCase())}</span>${p.brand && html`<span class="lr-ellip">${p.brand}</span>`}</a>`}
-          <nav class="lr-seg lr-bar-links" aria-label="Sections"><i class="lr-drop" data-decor></i>${s.links.map((l) => html`<a${attrs({ href: l.href, target: l.out && "_blank", rel: l.out && "noopener" })}>${icon(l.icon)}<span>${l.label}</span></a>`)}</nav>
+          <nav class="lr-bar-seg lr-bar-links" aria-label="Sections"><i class="lr-bar-drop" data-decor></i>${s.links.map((l) => html`<a${attrs({ href: l.href, target: l.out && "_blank", rel: l.out && "noopener" })}>${icon(l.icon)}<span>${l.label}</span></a>`)}</nav>
           <div class="lr-bar-tools">${s.links.length > 0 && tool("contents", "list", "Contents")}${tool("settings", "settings-2", "Settings")}</div>
         </div>
         <div class="lr-bar-panel" role="group" tabindex="-1" aria-label="${s.page === "settings" ? "Settings" : "Contents"}"${attrs({ hidden: !s.page })}>${s.page === "settings" ? page("Settings", resetBtn(), settingsView(!p.inline && p.edge)) : s.page && page("Contents", s.left && html`<span class="lr-sub lr-tab">${s.left}</span>`, contents(s))}</div>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fernbank — demo bank</title>
+<meta name="description" content="A demo banking app with accounts, payments, budgets and cards. All data is fictional.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Fernbank" mark="landmark" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Your money, minus the drama." em="minus the drama." lead="Fernbank is a pretend bank. The sums are real, the pounds are not."></lr-hero>
+<lr-section title="Today" nav="Accounts" icon="wallet">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-balance label="Everyday account" value="4820.55" currency="GBP" tone="mint" since="December" history="3610,3580,3866,3790,4210,4102,4340,4505,4388,4630,4594,4820.55" actions="Add|plus; Send|arrow-up-right; Request|hand-coins"></lr-balance>
+<lr-transfer people="Priya Nair; Tom Okafor; Wen Li; Mirela Hadzic" balance="4820.55" currency="GBP"></lr-transfer>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-transactions currency="GBP" items="2027-01-02|Corner Grocer|-42.18|groceries; 2027-01-02|Blue Door Coffee|-4.6|coffee|The usual; 2026-12-31|Wages|2250|income|December; 2026-12-30|Northern Rail|-28.9|transport; 2026-12-29|Gas and power|-96.4|bills; 2026-12-28|Cinema|-24|fun|Two tickets, one nap; 2026-12-28|Refund, lamp|39|income; 2026-12-27|Noodle bar|-31.75|food"></lr-transactions>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="January, so far" nav="Budget" icon="chart-pie">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-budget date="2027-01-18" currency="GBP" items="Groceries|212|320|shopping-basket; Eating out|146|120|utensils; Transport|64|120|train-front; Fun|58|110|ticket; Home|45|200|house"></lr-budget>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-chart title="Spending, by month" type="bar" unit="£" figure="last" labels="Aug,Sep,Oct,Nov,Dec,Jan" series="Spent|1480,1390,1525,1410,1890,620"></lr-chart>
+<lr-goal title="A boat, a small one" unit="GBP" value="3240" target="5000" step="50" since="2026-06-01" by="2027-06-20" history="0,180,420,700,760,1200,1640,1700,2150,2600,2980,3240" milestones="1500|Oars; 3500|Hull"></lr-goal>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="Cards" nav="Cards" icon="credit-card">
+<lr-grid min="320">
+<lr-pay-card bank="Fernbank" name="Sam Fern" number="4242424242424242" expiry="09/29" cvc="318" tone="teal"></lr-pay-card>
+<lr-stats items="interest this year|£41.20|+12%; fees paid|£0; direct debits|7"></lr-stats>
+</lr-grid>
+</lr-section>
+</main>
+</body>
+</html>

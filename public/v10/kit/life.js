@@ -101,7 +101,7 @@ export function dial(el, { get, set, min, max, text, label, off }) {
 
 /* ── drawn marks ────────────────────────────────────────────────────── */
 /** tick box that draws its own tick */
-export const check = (on, label, o = {}) => html`<button type="button" class="lr-check" role="checkbox" aria-checked="${String(Boolean(on))}" aria-label="${label}" data-act="${o.act || "check"}"${o.i == null ? "" : raw(` data-i="${o.i}"`)} data-feel="${on ? "tap" : "success"}"><svg class="lr-check-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6l4.3 4.3 8.8-9.6" pathLength="1"/></svg></button>`;
+export const check = (on, label, o = {}) => html`<button type="button" class="lr-lf-check" role="checkbox" aria-checked="${String(Boolean(on))}" aria-label="${label}" data-act="${o.act || "check"}"${o.i == null ? "" : raw(` data-i="${o.i}"`)} data-feel="${on ? "tap" : "success"}"><svg class="lr-check-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6l4.3 4.3 8.8-9.6" pathLength="1"/></svg></button>`;
 /* eyes, brows and mouth at five moods; everything between is a straight mix */
 /*            w   corner mid  open | eye: rx bend stroke | brow: y tilt | cheek */
 const MOODS = [[13, 72, 58, 1, 3, 3, 7, 28, 5, 0], [14, 69, 63, 0, 1, 0, 9, 26, 3, 0], [15, 66, 66, 0, .5, 0, 10.5, 24, .5, 0], [18, 63, 75, 2, .5, 0, 11.5, 22, .5, .6], [24, 60, 74, 20, 7, -12, 5, 20, 1, 1]];
@@ -109,7 +109,7 @@ const MOODS = [[13, 72, 58, 1, 3, 3, 7, 28, 5, 0], [14, 69, 63, 0, 1, 0, 9, 26, 
 export function face(v) {
   const x = clamp(v, 0, 1) * 4; const i = Math.min(3, Math.floor(x)); const k = x - i; const [w, yc, ym, open, rx, bend, ew, by, tilt, cheek] = MOODS[i].map((a, j) => +(a + (MOODS[i + 1][j] - a) * (i === 3 && j > 3 && j < 7 ? 1 - (1 - k) ** 3 : k)).toFixed(2));
   const eye = (cx) => `M${cx - rx} 43Q${cx} ${43 + bend} ${cx + rx} 43`;
-  return html`<svg class="lr-face" viewBox="0 0 100 100" aria-hidden="true"><circle class="lr-face-skin" cx="50" cy="50" r="47"/><g class="lr-face-cheek" opacity="${cheek}"><ellipse cx="21" cy="57" rx="7" ry="5"/><ellipse cx="79" cy="57" rx="7" ry="5"/></g><path class="lr-face-line" stroke-width="${ew}" d="${eye(34)}${eye(66)}"/><path class="lr-face-line" stroke-width="3.4" d="M27 ${by + tilt + 2}Q33 ${by - 2.5} 40 ${by - tilt}M73 ${by + tilt + 2}Q67 ${by - 2.5} 60 ${by - tilt}"/><path class="lr-face-mouth" d="M${50 - w} ${yc}Q50 ${ym} ${50 + w} ${yc}Q50 ${ym + open * 2} ${50 - w} ${yc}Z"/></svg>`;
+  return html`<svg class="lr-lf-face" viewBox="0 0 100 100" aria-hidden="true"><circle class="lr-face-skin" cx="50" cy="50" r="47"/><g class="lr-face-cheek" opacity="${cheek}"><ellipse cx="21" cy="57" rx="7" ry="5"/><ellipse cx="79" cy="57" rx="7" ry="5"/></g><path class="lr-face-line" stroke-width="${ew}" d="${eye(34)}${eye(66)}"/><path class="lr-face-line" stroke-width="3.4" d="M27 ${by + tilt + 2}Q33 ${by - 2.5} 40 ${by - tilt}M73 ${by + tilt + 2}Q67 ${by - 2.5} 60 ${by - tilt}"/><path class="lr-face-mouth" d="M${50 - w} ${yc}Q50 ${ym} ${50 + w} ${yc}Q50 ${ym + open * 2} ${50 - w} ${yc}Z"/></svg>`;
 }
 export const MOOD_WORDS = ["Rough", "Low", "Fine", "Good", "Brilliant"];
 export const moodWord = (v) => MOOD_WORDS[Math.round((clamp(v, 0, 100) / 100) * 4)];

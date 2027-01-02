@@ -28,7 +28,6 @@ lr-hero[align=center] .lr-hero-copy { justify-items: center; text-align: center;
 lr-split { display: grid; gap: var(--g, var(--gap)); grid-template-columns: minmax(0, 1fr); } @media (min-width: 760px) { lr-split { grid-template-columns: minmax(0, var(--a, 1fr)) minmax(0, var(--b, 1fr)); } }
 .lr-auto > *, lr-split > * { min-width: 0; }
 .lr-divider { display: flex; align-items: center; gap: .75rem; } .lr-divider::before, .lr-divider::after { content: ""; flex: 1; border-top: var(--hair); }
-.lr-avatars { display: inline-flex; padding-inline-end: 2px; } .lr-avatars > * + * { margin-inline-start: -.625rem; }
 .lr-art-box { padding: 0; overflow: clip; }
 lr-text { max-width: var(--measure); } lr-text[size=sm] { font-size: var(--t-sm); } lr-text[size=lg] { font-size: var(--t-lg); } lr-text[size=xl] { font-size: var(--t-xl); line-height: 1.45; } lr-text > * + * { margin-block-start: .8em; } lr-text > :is(h2, h3) { margin-block-start: 1.3em; }
 .lr-code { position: relative; background: var(--code-bg); color: var(--code-ink); border-radius: var(--r-md); --ink: var(--code-ink); --hover: color-mix(in oklab, var(--code-ink) 16%, transparent); } .lr-code pre { margin: 0; padding: .875rem 3.25rem .875rem 1rem; overflow-x: auto; font-size: var(--t-xs); line-height: 1.6; border-radius: inherit; } .lr-code > .lr-btn { position: absolute; inset-block-start: .375rem; inset-inline-end: .375rem; color: var(--code-ink); } .lr-code-title { padding: .625rem 1rem 0; font-size: var(--t-xs); opacity: .75; }

@@ -8,7 +8,7 @@ import { roving } from "../core/input.js";
 /** droplet(box, find): the ink pill behind the current item. It stretches
     towards its next home, then pulls itself together. Call sync() on change. */
 export function droplet(box, find) {
-  const drop = box.querySelector(":scope > .lr-drop"); let key = "";
+  const drop = box.querySelector(":scope > .lr-bar-drop"); let key = "";
   const sync = (glide = true) => {
     const el = find(); const cs = getComputedStyle(drop);
     if (!el?.offsetWidth) { drop.style.opacity = 0; key = ""; return; }
@@ -24,7 +24,7 @@ export function droplet(box, find) {
   return { sync, off: onSize(box, () => sync(false)) };
 }
 /** seg("theme", [["auto","Auto"]…], value, "Theme"): one choice out of a few */
-export const seg = (name, options, value, label) => html`<div class="lr-seg" role="radiogroup" aria-label="${label}" data-seg="${name}"><i class="lr-drop" data-decor></i>${options.map(([v, text, aria]) => html`<button type="button" role="radio"${attrs({ "aria-checked": String(v === value), "aria-label": aria, "data-v": v })}>${text}</button>`)}</div>`;
+export const seg = (name, options, value, label) => html`<div class="lr-bar-seg" role="radiogroup" aria-label="${label}" data-seg="${name}"><i class="lr-bar-drop" data-decor></i>${options.map(([v, text, aria]) => html`<button type="button" role="radio"${attrs({ "aria-checked": String(v === value), "aria-label": aria, "data-v": v })}>${text}</button>`)}</div>`;
 
 const title = (s) => s[0].toUpperCase() + s.slice(1);
 /** seven paint chips; the chosen one opens up */
@@ -41,7 +41,7 @@ export const settingsView = (edge) => html`<div class="lr-set">
   ${line("Text", seg("text", ["sm", "md", "lg", "xl"].map((v, i) => [v, raw(`<span style="font-size:${.82 + i * .2}rem">A</span>`), ["Small", "Normal", "Large", "Largest"][i]]), prefs.get("text"), "Text size"))}
   ${line("Viewing", seg("distance", [["near", "Near"], ["far", "Across the room"]], prefs.get("distance") === "far" ? "far" : "near", "Viewing distance"))}
   ${edge && line("Bar", seg("edge", [["top", "Top"], ["bottom", "Bottom"]], edge, "Bar position"))}
-  <div class="lr-toggles">${SWITCHES.map(([label, ic, k, on, off]) => html`<button type="button" class="lr-toggle" role="switch" aria-checked="${String(prefs.get(k) !== off)}" data-feel="toggle" data-flip="${k}|${on}|${off}">${icon(ic)}<span>${label}</span></button>`)}</div>
+  <div class="lr-toggles">${SWITCHES.map(([label, ic, k, on, off]) => html`<button type="button" class="lr-bar-toggle" role="switch" aria-checked="${String(prefs.get(k) !== off)}" data-feel="toggle" data-flip="${k}|${on}|${off}">${icon(ic)}<span>${label}</span></button>`)}</div>
 </div>`;
 
 /** call fn when a preference changes, or the page flips data-theme by itself */
@@ -57,7 +57,7 @@ export function wirePrefs(c, other = {}) {
   const sync = () => {
     for (const [box, w] of live) if (!box.isConnected) { w.stop(); live.delete(box); }
     for (const box of c.$$("[data-seg]")) {
-      if (!live.has(box)) { const d = box.querySelector(".lr-drop") && droplet(box, () => box.querySelector("[aria-checked=true]")); const r = roving(box, "[role=radio]", { axis: "x", current: "[aria-checked=true]", onMove: choose }); live.set(box, { d, r, stop() { d?.off(); r(); } }); d?.sync(false); }
+      if (!live.has(box)) { const d = box.querySelector(".lr-bar-drop") && droplet(box, () => box.querySelector("[aria-checked=true]")); const r = roving(box, "[role=radio]", { axis: "x", current: "[aria-checked=true]", onMove: choose }); live.set(box, { d, r, stop() { d?.off(); r(); } }); d?.sync(false); }
       const w = live.get(box); w.d?.sync(); w.r.sync(box.querySelector("[aria-checked=true]"));
     }
   };

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gentle — demo fitness tracker</title>
+<meta name="description" content="A demo fitness app: activity rings, workouts, water, food, sleep and habits. All data is fictional.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Gentle" mark="heart-pulse" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Move a bit. Then sit down." em="sit down." lead="Rings, lifts, water, food and sleep, without anybody shouting at you."></lr-hero>
+<lr-section title="Today" nav="Today" icon="activity">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-rings items="Move|512|600|kcal; Exercise|26|30|min; Stand|9|12|hours"></lr-rings>
+<lr-water value="1250" save="fit.water"></lr-water>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-streak value="12" best="31" freezes="2" days="111101111111f11111110" label="days of moving" save="fit.streak"></lr-streak>
+<lr-pulse value="72" age="34" label="Resting"></lr-pulse>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="Lift" nav="Lift" icon="dumbbell">
+<lr-workout items="Bench press|4|8|52.5; Back squat|5|5|80; Curls|3|12|10; Pull-ups|3|6" save="fit.workout"></lr-workout>
+</lr-section>
+<lr-section title="Eat and sleep" nav="Rest" icon="moon">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-macros items="Porridge, banana|410|14|72|8; Flat white|120|7|9|6; Chicken wrap|540|38|48|21; Apple|95|0|25|0" save="fit.macros"></lr-macros>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-sleep start="23:10" score="78" items="awake|8; light|32; deep|48; light|26; rem|18; light|44; deep|36; light|22; awake|5; light|30; rem|34; light|48; deep|12; light|26; rem|42; light|24; awake|7; light|18"></lr-sleep>
+<lr-breathe pattern="4-7-8" rounds="4"></lr-breathe>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="Habits" nav="Habits" icon="check-check">
+<lr-habits items="Stretch|11011101111101111011111101111111110; Walk before coffee|10010111011110111101110011011101111; No phone in bed|00100110001101110010110100111000111" save="fit.habits"></lr-habits>
+</lr-section>
+</main>
+</body>
+</html>

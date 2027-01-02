@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plank — demo project tool</title>
+<meta name="description" content="A demo project tool with a board, timeline, to-dos, agenda and chat. All data is fictional.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Plank" mark="hammer" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Shed, version two." em="version two." lead="A small project tool, loaded with a small project. The old shed did not survive it."><lr-avatars items="Priya Nair; Tom Okafor; Wen Li; Mirela Hadzic" size="lg"></lr-avatars></lr-hero>
+<lr-section title="Board" nav="Board" icon="kanban">
+<lr-kanban columns="To do|sky; Doing|sun|2; Checking|plum; Done|mint" items="Order the timber|Done|Buy|Priya Nair; Level the base|Done|Dig|Tom Okafor; Frame the walls|Doing|Build|Wen Li|2027-01-06; Find the spirit level|Doing|Chore|Tom Okafor|2027-01-03; Roof felt|To do|Buy|Priya Nair|2027-01-09; Ask about the window|To do|Ask|Mirela Hadzic; Draw the door|Checking|Design|Mirela Hadzic|2027-01-05"></lr-kanban>
+</lr-section>
+<lr-section title="Timeline" nav="Timeline" icon="calendar">
+<lr-gantt title="Four weekends, allegedly" items="Clear the site|2026-12-27|2026-12-29|100; Base|2026-12-30|2027-01-02|100|Clear the site; Frame|2027-01-03|2027-01-08|40|Base; Roof|2027-01-09|2027-01-12|0|Frame; Door and window|2027-01-13|2027-01-17|0|Frame; Sit in it|2027-01-19|||Roof|rust"></lr-gantt>
+</lr-section>
+<lr-section title="Today" nav="Today" icon="list-checks">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-todo title="Today" items="Collect screws|today 4pm|!!; Return the borrowed saw|yesterday|!!!; Sweep up|today||done; Photograph the base for Gran|tomorrow|!"></lr-todo>
+<lr-agenda now="10:42" items="Timber delivery|9:00|10:00|sun|Drive; Frame the back wall|10:30|12:30|mint|Garden; Lunch|13:00|14:00|rust|Bench; Call the window man|15:30|16:00|plum|Phone"></lr-agenda>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-chat title="Shed crew" status="online" messages="day|Today; Wen Li|Back wall is up. It is mostly vertical.|09:38; You|Mostly?|09:41||||read; Wen Li|Within the tolerance of a shed.|09:42" replies="Photo or it did not happen.|; Find the level first.|" height="420"></lr-chat>
+</lr-stack>
+</lr-split>
+</lr-section>
+</main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lord Reset — Adi, builder, tinkerer, homelab</title>
+<meta name="description" content="Adi (Lord Reset / ServerReset): Android, Wear OS and XR apps, EV tooling for the IONIQ 5, custom mechanical keyboards, firmware and a self-hosted homelab in Sunnyvale.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Lord Reset" mark="L" href="#top"></lr-bar>
+<main>
+<lr-hero title="I build things and keep them running." em="keep them running." kicker="Adi · Sunnyvale, CA" lead="Android, Wear OS and XR apps, Hyundai IONIQ 5 tooling, custom mechanical keyboards, firmware, and a self-hosted rack at home. No ads, no analytics, no third-party scripts.">
+<lr-button label="Services hub" href="https://services.lordreset.duckdns.org/" tone="accent" size="lg" trail="arrow-right"></lr-button>
+<lr-button label="The work" href="#work" variant="soft" tone="ink" size="lg"></lr-button>
+<lr-button label="Play just one!" href="just1.html" variant="soft" tone="ink" size="lg"></lr-button>
+</lr-hero>
+<lr-marquee items="Android; Wear OS; Android XR; IONIQ 5; KiCad; ZMK; MicroPython; Proxmox; Home Assistant; 3D printing; Material 3 Expressive"></lr-marquee>
+<lr-stats items="open-source repos|30+; IONIQ 5s automated|2; homelab nodes|4; trackers and ads|0"></lr-stats>
+<lr-section id="about" title="Builder, tinkerer, homelab owner." nav="About" lead="I like owning what I use: the phone app that talks straight to the car, the keyboard PCB under my fingers, the DNS and services humming at home." icon="user">
+<lr-grid cols="3">
+<lr-kv title="At a glance" items="Handle|Lord Reset · ServerReset; Home|Sunnyvale, California; Builds|Android, Wear OS, XR and PCBs; Drives|Two Hyundai IONIQ 5s; Runs|Proxmox, an HAOS cluster and a Pi; Plays|City builders and Rocket League"></lr-kv>
+<lr-card title="One key for the house" text="Films, photos, music, DNS and files are all self-hosted behind a single passkey. Bloo talks straight to the car maker and nobody else.">
+<lr-cluster><lr-button size="sm" variant="soft" tone="ink" label="Services" href="services.html"></lr-button><lr-button size="sm" variant="soft" tone="ink" label="Home Assistant" href="https://homeofmine.duckdns.org/"></lr-button><lr-button size="sm" variant="soft" tone="ink" label="GitHub" href="https://github.com/ServerReset"></lr-button></lr-cluster>
+</lr-card>
+<lr-card tone="sun" fill="solid" title="Currently obsessed with" text="Expressive Material 3 apps, adaptive Android XR widgets, local-first vehicle automation and low-power liquid-glass UI."></lr-card>
+</lr-grid>
+</lr-section>
+<lr-section id="work" title="Things that got out." nav="Work" lead="Sixteen shipped projects: cars, phones and XR, custom hardware, and the rack at home." icon="rocket">
+<h3>EVs and cars</h3>
+<lr-grid cols="4">
+<lr-card tone="sky" fill="solid" title="Bloo" href="https://serverreset.github.io/Bloo/" text="Independent Android and Wear OS client for Hyundai, Genesis and Kia: lock, climate, charge and live status. Talks straight to the car, with no server of mine."><lr-button slot="footer" size="sm" variant="soft" tone="ink" label="Source" href="https://github.com/ServerReset/Bloo"></lr-button></lr-card>
+<lr-card title="Hyundai Voice Control" href="https://github.com/ServerReset/hyundai-voice-control" text="Home Assistant and Google Home voice preconditioning for Bluelink, with seat and steering comfort parsing and auto comfort by outside temperature."></lr-card>
+<lr-card title="HMG Quick Actions" href="https://github.com/ServerReset/hmg-quick-actions" text="Two HMG-API button mods for Gen5W head units: battery preconditioning on and off, and the charge port door. Built for my IONIQ 5."></lr-card>
+<lr-card title="EV Astera" href="https://github.com/ServerReset/ev-astera" text="EV charging coordination, stall scheduling and carpools, built for Astera."></lr-card>
+</lr-grid>
+<h3>Android, Wear OS and XR</h3>
+<lr-grid cols="4">
+<lr-card tone="mint" fill="solid" title="FNB Studio" href="https://github.com/ServerReset/FNB-Studio" text="Android companion for the FNIRSI FNB USB power tester over Bluetooth LE and USB HID, with Material 3 Expressive and signed APK auto-updates."></lr-card>
+<lr-card title="GlassWidgets" href="https://github.com/ServerReset/GlassWidgets" text="Status widgets for Google Intelligent Eyewear (Android XR): battery, connection and recent imports from the projected-device SDK."></lr-card>
+<lr-card title="OpenCode" href="https://github.com/ServerReset/OpenCode" text="Material 3 Expressive Android client for the OpenCode AI coding agent, built in Jetpack Compose."></lr-card>
+<lr-card title="Oregon Trail" href="https://github.com/ServerReset/oregon-trail" text="A faithful, full-featured ASCII recreation of The Oregon Trail for Android. Ford the river, die of dysentery."></lr-card>
+</lr-grid>
+<h3>Hardware, keyboards and handhelds</h3>
+<lr-grid cols="4">
+<lr-card tone="sun" fill="solid" title="I’m Board" href="https://github.com/ServerReset/im-board-zmk" text="Two-layer mechanical keyboard PCB: 161 nets, 280 footprints and an A* autorouter, running custom ZMK firmware. I type on it daily."></lr-card>
+<lr-card title="ThumbTurbo" href="https://github.com/ServerReset/ThumbTurbo" text="Top-down micro racer for a 128×128 screen: 50 circuits, 99 track pieces, plain MicroPython."></lr-card>
+<lr-card title="AYANEO Pocket Micro" href="https://github.com/ServerReset/pocket-micro" text="GammaOS Next setup, tuning, emulator notes and a session log for pocket-sized retro gaming."></lr-card>
+<lr-card title="Framework Control" href="https://github.com/ServerReset/framework-control" text="Lightweight Linux and Windows service for fan, power and charging control, with a live RPM overlay, for Framework laptops. A fork."></lr-card>
+</lr-grid>
+<h3>Homelab, design systems and games</h3>
+<lr-grid cols="4">
+<lr-card tone="plum" fill="solid" title="LRDL v10" href="../index.html" text="Lord Reset Design Language: one import, one line per component. 264 tags in 17 families, loaded only when a page uses them. No build step."><lr-button slot="footer" size="sm" variant="soft" tone="ink" label="Source" href="https://github.com/ServerReset/LRDL"></lr-button></lr-card>
+<lr-card title="hub-cluster" href="https://github.com/ServerReset/hub-cluster" text="Self-hosted HAOS and Linux hub cluster: provision, join, fail over and recover."></lr-card>
+<lr-card title="homelab-ai-map" href="https://github.com/ServerReset/homelab-ai-map" text="A map of my homelab documentation for AI agents: where docs live, the read order and the rules."></lr-card>
+<lr-card title="just one!" href="just1.html" text="A dependency-free take on the cooperative word game. Pass the phone round and play in ten seconds."><lr-button slot="footer" size="sm" variant="soft" tone="ink" label="Source" href="https://github.com/ServerReset/just1"></lr-button></lr-card>
+</lr-grid>
+</lr-section>
+<lr-section id="lab" title="Experiments and skills" nav="Lab" lead="Playgrounds, agent skills and UI prototypes I keep tinkering on." icon="flask-conical">
+<lr-grid cols="3">
+<lr-card title="build-good-android-apps" href="https://github.com/ServerReset/build-good-android-apps" text="Agent skill for building dynamic, adaptive, accessible Material 3 Expressive Android apps, keyboard and mouse first."></lr-card>
+<lr-card title="sparse-reach" href="https://github.com/ServerReset/sparse-reach" text="Sparse-attention playground: design an attention pattern and watch multi-hop reachability grow layer by layer."></lr-card>
+<lr-card title="sparse-atlas" href="https://github.com/ServerReset/sparse-atlas" text="An interactive field guide to sparse attention, built as a standalone autonomous experiment."></lr-card>
+</lr-grid>
+<lr-cluster><lr-button variant="soft" tone="ink" label="All 30+ repositories on GitHub" href="https://github.com/ServerReset" trail="arrow-up-right"></lr-button></lr-cluster>
+</lr-section>
+<lr-section id="arcade" title="Little games, no install." em="no install." nav="Arcade" icon="dice-5">
+<lr-grid min="300">
+<lr-memory title="Sticker pairs" items="zap; keyboard; car; key-round" tone="sky"></lr-memory>
+<lr-card title="Keyhole hunt" text="Ten seconds, one moving keyhole. Tap it as often as you can.">
+<div id="arena" style="position:relative;height:10rem"><lr-button id="key" icon="key-round" aria="Catch the keyhole" tone="accent" size="lg" style="position:absolute" hidden></lr-button></div>
+<p class="lr-sub" id="hunt-say" aria-live="polite">Press start.</p>
+<lr-button id="hunt" label="Start" icon="play"></lr-button>
+</lr-card>
+<lr-card id="fact" tone="mint" fill="solid" title="House fact machine" text="The rack is quieter than the AC and louder than the fridge.">
+<lr-button id="next-fact" label="Another fact" icon="shuffle" tone="ink"></lr-button>
+</lr-card>
+</lr-grid>
+</lr-section>
+<lr-section id="questions" title="Short answers." nav="FAQ" icon="message-circle">
+<lr-accordion items="Do I need an account?|No. The about and the work are public. Signing in is only for the services hub, with the passkey the family already has.; Does this page track me?|No analytics, no ads, no cookies of its own, no third-party scripts. Fonts and LRDL are served directly from this machine.; Why Lord Reset?|A handle that stuck, from a habit of fixing things by starting them over. ServerReset is the same joke with a straighter face.; Is Bloo allowed?|It signs in with your own car account, the same way the official app does. Hyundai has not endorsed it. They have not complained either.; Why two IONIQ 5s?|Because once you precondition a cabin by voice and add a charge-port button to the head unit, going back is impossible.; Is the rack haunted?|Only by a VLAN that refuses to die.; Do you sleep?|Yes. The automations have learned not to wake me at 2 a.m. Most of the time."></lr-accordion>
+</lr-section>
+<lr-cta tone="sun" title="Look around. *Stay a while.*" text="All services live behind one passkey; all code lives openly on GitHub." action="Services hub" href="services.html" more="GitHub" morehref="https://github.com/ServerReset"></lr-cta>
+<lr-footer brand="Lord Reset" legal="Built by Adi in Sunnyvale · Runs at home · No trackers." links="Sites|Services=services.html|just one!=just1.html|All apps=index.html; Elsewhere|Home Assistant=https://homeofmine.duckdns.org/|GitHub=https://github.com/ServerReset|LRDL=../index.html"></lr-footer>
+</main>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const facts = ["The rack is quieter than the AC and louder than the fridge.", "Both IONIQ 5s precondition faster than the kettle boils.", "I’m Board has 161 nets, 280 footprints and zero regrets.", "LRDL loads only the component families a page actually uses.", "The guest Wi-Fi VLAN has never once seen the Proxmox subnet."];
+  let fact = 0;
+  $("next-fact").addEventListener("click", () => $("fact").setAttribute("text", facts[++fact % facts.length]));
+  let score = 0, timer = 0;
+  const hop = () => { const key = $("key"), box = $("arena"); key.style.left = `${Math.random() * (box.clientWidth - key.offsetWidth)}px`; key.style.top = `${Math.random() * (box.clientHeight - key.offsetHeight)}px`; };
+  $("key").addEventListener("click", () => { $("hunt-say").textContent = `Caught ${++score}`; hop(); });
+  $("hunt").addEventListener("click", () => {
+    clearInterval(timer);
+    let left = 10; score = 0; $("key").hidden = false; $("hunt-say").textContent = "Catch the keyhole!"; hop();
+    timer = setInterval(() => { if (--left) return; clearInterval(timer); $("key").hidden = true; $("hunt-say").textContent = `Time! Final score: ${score}`; }, 1000);
+  });
+}
+</script>
+</body>
+</html>

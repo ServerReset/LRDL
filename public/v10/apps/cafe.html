@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Noodle Room — demo restaurant</title>
+<meta name="description" content="A demo restaurant site: menu and ordering, events, tickets, booking and hours. All data is fictional.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Noodle Room" mark="utensils" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Noodles, then a song." em="a song." lead="A canteen with a back room. Eat at the counter, stay for whoever is playing." art="bowl"><lr-button label="Book a table" href="#book" tone="accent" size="lg"></lr-button></lr-hero>
+<lr-section title="Menu" nav="Menu" icon="utensils">
+<lr-grid min="280">
+<lr-menu-item name="Dan dan noodles" price="11.5" currency="GBP" spicy="2" text="Chilli, sesame, crushed peanuts. Wear a dark shirt." options="Size|Regular; Size|Large|3; Extras|Soft egg|1.5|many; Extras|Greens|2|many"></lr-menu-item>
+<lr-menu-item name="Miso aubergine" price="9" currency="GBP" veg text="Sticky, collapsing, excellent on rice."></lr-menu-item>
+<lr-menu-item name="Pork and chive dumplings" price="8" currency="GBP" text="Six. Nobody shares six."></lr-menu-item>
+</lr-grid>
+<lr-cart title="Your order" currency="GBP"></lr-cart>
+</lr-section>
+<lr-section title="Tonight" nav="Events" icon="music">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-event title="Open piano night" em="piano" start="2027-01-08T20:00" end="2027-01-08T23:00" place="The back room" text="Bring a song or a strong opinion." people="Priya Nair; Tom Okafor; Wen Li; Mirela Hadzic" going="17" room="30"></lr-event>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-ticket title="Songs for a broken lift" em="broken lift" venue="The Otters" start="2027-01-22T20:30" doors="19:00" place="Table 4" seat="2" code="NDL-4821-C14" art="orbit" tone="plum"></lr-ticket>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section id="book" title="Visit" nav="Visit" icon="map-pin">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-booking title="A table for a while" host="Mo, at the door" mins="90" hours="Tue-Sun|12:00-14:30,18:00-21:00"></lr-booking>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-opening-hours name="Noodle Room" hours="Mon|closed; Tue-Thu|12:00-22:00; Fri-Sat|12:00-00:00; Sun|12:00-20:00"></lr-opening-hours>
+<lr-recipe title="Chilli oil, ours-ish" time="20 min" serves="8" text="Makes a jar. Lasts a week if hidden." ingredients="Neutral oil|250|ml; Chilli flakes|60|g; Garlic cloves|4; Soy sauce|2|tbsp; Sesame seeds|20|g" steps="Warm the oil|Gently, with the garlic.; Pour it over|Onto the chilli and seeds. It will hiss.; Season|Add the soy once it calms down."></lr-recipe>
+</lr-stack>
+</lr-split>
+</lr-section>
+</main>
+</body>
+</html>

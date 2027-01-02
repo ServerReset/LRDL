@@ -123,7 +123,7 @@ export function portrait(name) {
 
 /** viewer([{src, alt}], i): full-size pictures in a modal, arrows to move */
 export function viewer(items, i = 0) {
-  const d = Object.assign(document.createElement("dialog"), { className: "lr-viewer" }); d.setAttribute("aria-label", "Pictures"); document.body.append(d);
+  const d = Object.assign(document.createElement("dialog"), { className: "lr-so-viewer" }); d.setAttribute("aria-label", "Pictures"); document.body.append(d);
   const draw = () => { d.innerHTML = String(html`${pic(items[i].src, items[i].alt || `Picture ${i + 1}`)}<div class="lr-between"><span class="lr-label lr-tab" aria-live="polite">${i + 1} of ${items.length}</span><span class="lr-cluster" style="--g:4px">${items.length > 1 && html`${ibtn("chevron-left", "Previous", { act: "-1", cls: "lr-mirror" })}${ibtn("chevron-right", "Next", { act: "1", cls: "lr-mirror" })}`}${ibtn("x", "Close", { act: "x" })}</span></div>`); };
   const go = (n) => { if (items.length < 2) return; i = (i + n + items.length) % items.length; draw(); animate(d.firstElementChild, [{ transform: `translateX(${n * 40}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { ms: 320 }); d.querySelector(`[data-act="${n}"]`).focus(); feel("tick"); };
   draw(); const close = openModal(d, { onClose: () => d.remove() });

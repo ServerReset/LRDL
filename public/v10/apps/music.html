@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Needle — demo music player</title>
+<meta name="description" content="A demo music app with a playlist, podcast, drum machine and piano. All tracks are made up.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Needle" mark="music" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Quiet, then loud." em="then loud." lead="Your records, a podcast, and two instruments for when the neighbours are out."></lr-hero>
+<lr-section title="Listen" nav="Listen" icon="headphones">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-playlist title="Slow Sunday" items="Window Seat|Marlo Finch|3:12; Two Left Gloves|Odette and the Tide|2:47; Kettle Song|Hollis Ray|4:05; Nobody's Umbrella|The Small Hours|3:33; Postcards to Myself|Ines Calder|2:58; Lights on the Ring Road|Marlo Finch|5:21"></lr-playlist>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-podcast title="The lighthouse keeper's Wi-Fi" show="Small Problems" duration="42:10" chapters="0:00|A very remote router; 6:20|Why lighthouses are round; 15:45|Gulls versus cables; 27:30|The ladder incident; 36:05|Letters from listeners"></lr-podcast>
+<lr-audio title="Kettle Song" artist="Hollis Ray" duration="4:05"></lr-audio>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="Make a noise" nav="Play" icon="piano">
+<lr-sequencer bpm="96" tracks="Kick|kick|x-------x-x-----; Snare|snare|----x-------x---; Hat|hat|x-x-x-x-x-x-x-x-; Open hat|open|------x-------x-"></lr-sequencer>
+<lr-piano></lr-piano>
+</lr-section>
+</main>
+</body>
+</html>

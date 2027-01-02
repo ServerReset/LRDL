@@ -34,12 +34,12 @@ export const indexOf = (items, v) => { const i = items.findIndex((x) => x.label 
 /** "Delete it? *No undo.*" gives the house italic aside */
 export const aside = (s) => String(s).split(/\*([^*]+)\*/).map((x, i) => (i % 2 ? html`<em>${x}</em>` : x));
 export const mine = (c, t) => { let x = t?.parentElement; while (x && !x.localName.startsWith("lr-")) x = x.parentElement; return x === c.el; };
-export const count = (n, tone) => (n === "" || n == null ? "" : html`<span class="lr-count"${attrs({ tone })}>${n}</span>`);
+export const count = (n, tone) => (n === "" || n == null ? "" : html`<span class="lr-nv-count"${attrs({ tone })}>${n}</span>`);
 
 /* ── menus ──────────────────────────────────────────────────────────── */
 export function menu(items, label, id, cls = "") {
   const lead = items.some((i) => i.icon || i.check);
-  return html`<div class="lr-pop lr-menu ${cls}" popover="manual" id="${id}"><div class="lr-pop-in" role="menu" tabindex="-1" aria-label="${label || "Menu"}">${items.map((i) => {
+  return html`<div class="lr-nv-pop lr-nv-menu ${cls}" popover="manual" id="${id}"><div class="lr-pop-in" role="menu" tabindex="-1" aria-label="${label || "Menu"}">${items.map((i) => {
     if (i.kind === "rule") return raw("<hr role=\"separator\">"); if (i.kind === "head") return html`<p class="lr-meta lr-menu-head" role="presentation">${i.label}</p>`;
     const tag = raw(i.href && !i.disabled ? "a" : "button"); const role = i.check ? `menuitem${i.check}` : "menuitem";
     return html`<${tag}${attrs({ class: "lr-option", role, tabindex: "-1", type: !i.href && "button", href: !i.disabled && i.href, tone: i.tone, do: !i.disabled && i.do, "data-path": i.path, "aria-disabled": i.disabled && "true", "aria-checked": i.check && String(Boolean(i.on)), "aria-haspopup": i.kids.length > 0 && "menu", "aria-expanded": i.kids.length > 0 && "false" })}>${lead && html`<i class="lr-menu-lead">${i.check ? icon(i.check === "radio" ? "circle-dot" : "check") : i.icon && icon(i.icon)}</i>`}<span>${i.label}</span>${i.kids.length ? html`<i class="lr-flip">${icon("chevron-right")}</i>` : i.note && html`<span class="lr-meta">${keyLabel(i.note).join(/Ctrl|Shift|Alt/.test(keyLabel(i.note)) ? " " : "")}</span>`}</${tag}>`;
@@ -58,7 +58,7 @@ export function openMenu(panel, anchor, { pick, first, onClose, ...o }) {
   } });
   const listen = (t, type, fn) => { t.addEventListener(type, fn); return () => t.removeEventListener(type, fn); };
   const off = [
-    listen(list, "keydown", (e) => { if (e.key === flipX && pk.current?.ariaHasPopup) { e.preventDefault(); open(pk.current, true); } else if (e.key === backX && panel.parentElement.closest(".lr-menu")) { e.preventDefault(); close(); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }),
+    listen(list, "keydown", (e) => { if (e.key === flipX && pk.current?.ariaHasPopup) { e.preventDefault(); open(pk.current, true); } else if (e.key === backX && panel.parentElement.closest(".lr-nv-menu")) { e.preventDefault(); close(); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }),
     listen(list, "pointerover", (e) => { const el = e.target.closest(".lr-option"); if (!el || e.pointerType === "touch") return; clearTimeout(timer); timer = setTimeout(() => { if (!isPanelOpen(panel)) return; if (el.ariaHasPopup) open(el); else shut(); }, sub ? 220 : 90); }),
   ];
   if (first) pk.active(list.querySelector(".lr-option:not([aria-disabled=true])"));
@@ -83,7 +83,7 @@ export function hold(c, fn, ms = 480) { let t = 0; const stop = () => clearTimeo
 /* ── tooltip: hover, focus, press and hold. One at a time, warm once shown ── */
 let warm = 0; let shown = null;
 export function tip(c, sel, make, { side = "top" } = {}) {
-  let t = 0; let on = null; const box = Object.assign(document.createElement("div"), { className: "lr-pop lr-hint-pop", role: "tooltip", popover: "manual", id: c.id("tip"), __lr: true }); box.innerHTML = '<div class="lr-pop-in"></div>';
+  let t = 0; let on = null; const box = Object.assign(document.createElement("div"), { className: "lr-nv-pop lr-hint-pop", role: "tooltip", popover: "manual", id: c.id("tip"), __lr: true }); box.innerHTML = '<div class="lr-pop-in"></div>';
   const hide = () => { clearTimeout(t); if (!on) return; on.removeAttribute("aria-describedby"); on = null; shown = null; warm = Date.now(); closePanel(box); };
   const show = (el) => { const body = make(el); if (!body || on === el || !el.isConnected) return; shown?.(); hide(); if (!box.isConnected) c.el.append(box); box.firstChild.innerHTML = String(body); on = el; shown = hide; const a = el.matches("button,a,input") ? el : el.querySelector("button,a[href],input,[tabindex]") || el; a.setAttribute("aria-describedby", box.id); on = a; openPanel(box, { getBoundingClientRect: () => el.getBoundingClientRect() }, { side, align: "center", manual: true, quiet: true, focus: "none" }); };
   const hit = (e) => e.target.closest?.(sel || "*") && (sel ? e.target.closest(sel) : c.el);
@@ -96,11 +96,11 @@ export function tip(c, sel, make, { side = "top" } = {}) {
   return { show, hide };
 }
 
-/* ── glide: one indicator that springs between items. Needs <i class="lr-glide"> ── */
+/* ── glide: one indicator that springs between items. Needs <i class="lr-nv-glide"> ── */
 export function glide(c, box, sel) {
   let was = null;
   const sync = (to) => {
-    const b = box(); const i = b?.querySelector(":scope > .lr-glide"); if (!i) return; const el = to?.nodeType ? to : b.querySelector(sel); i.toggleAttribute("data-off", !el || !el.offsetParent); if (!el?.offsetParent) return;
+    const b = box(); const i = b?.querySelector(":scope > .lr-nv-glide"); if (!i) return; const el = to?.nodeType ? to : b.querySelector(sel); i.toggleAttribute("data-off", !el || !el.offsetParent); if (!el?.offsetParent) return;
     const o = { x: 0, y: 0 }; for (let n = el; n && n !== b; n = n.offsetParent) { o.x += n.offsetLeft; o.y += n.offsetTop; }
     const set = () => { i.style.cssText = `--x:${o.x}px;--y:${o.y}px;--w:${el.offsetWidth}px;--h:${el.offsetHeight}px`; };
     if (was !== i || !to) { i.setAttribute("data-jump", ""); set(); i.offsetWidth; i.removeAttribute("data-jump"); was = i; } else set(); /* eslint-disable-line no-unused-expressions */

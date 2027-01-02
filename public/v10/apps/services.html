@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lord Reset — services hub</title>
+<meta name="description" content="The household's self-hosted services: media, home, EV, network tools and party games, with offline QR codes.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Services" mark="S" href="#top"></lr-bar>
+<main>
+<lr-hero title="Every service behind one key." em="one key." kicker="Lord Reset · private homelab hub" lead="Household media, EV automation, network tools and party games, hosted at home in Sunnyvale. Zero ads, zero trackers, one passkey.">
+<lr-button label="Media" href="#media" tone="accent" size="lg"></lr-button>
+<lr-button label="Home and EV" href="#home" variant="soft" tone="ink" size="lg"></lr-button>
+<lr-button label="Tools and play" href="#tools" variant="soft" tone="ink" size="lg"></lr-button>
+<lr-button label="Main site" href="https://lordreset.duckdns.org/" variant="ghost" tone="ink" size="lg"></lr-button>
+</lr-hero>
+<lr-stats items="hosted services|11; cluster uptime|99.9%; passkey and local SSO|1; third-party trackers|0"></lr-stats>
+<lr-section id="media" title="Media and requests" nav="Media" lead="Open one, scan its QR code onto a phone, or unfold the key for the sign-in details." icon="clapperboard">
+<lr-grid cols="3">
+<lr-service title="Moonfin" icon="clapperboard" status="online" url="https://lordreset.duckdns.org/" text="Films, shows and music streamed straight from home. Direct play, no trackers." user="{{MEDIA_USER}}" pass="{{MEDIA_PASS}}" steps="Open the Moonfin app or web client.; Enter the server URL and sign in.; Pick a profile and press play."></lr-service>
+<lr-service title="Media Requests" icon="film" status="sign-in" url="https://requests.lordreset.duckdns.org/" text="Ask for any film or series and it lands in Moonfin when it is ready." user="{{REQUESTS_USER}}" pass="{{REQUESTS_PASS}}" steps="Open requests.lordreset.duckdns.org.; Sign in with the household login.; Search for a title and tap Request."></lr-service>
+<lr-service title="Music Box" icon="music" status="beta" url="https://musicbox.lordreset.duckdns.org/" text="Request an artist or album, browse the lossless library and search YouTube Music." reset></lr-service>
+<lr-service title="Grab" icon="download" status="sign-in" url="https://grab.lordreset.duckdns.org/" text="Paste a link and it is fetched, tagged and filed into the household library." reset></lr-service>
+</lr-grid>
+</lr-section>
+<lr-section id="home" title="Home, EV and cluster" nav="Home and EV" lead="Automations, voice preconditioning for both IONIQ 5s, and the Proxmox and HAOS nodes running the house." icon="house">
+<lr-grid cols="3">
+<lr-service title="Home Assistant" icon="house" status="online" url="https://homeofmine.duckdns.org/" text="Lights, climate, solar, presence and voice preconditioning for both IONIQ 5s." user="{{HA_USER}}" pass="{{HA_PASS}}" steps="Open homeofmine.duckdns.org.; Sign in with your household passkey.; Pin the mobile companion app."></lr-service>
+<lr-service title="Bloo" icon="car" status="public" url="https://serverreset.github.io/Bloo/" text="Android and Wear OS client for Hyundai, Genesis and Kia. Install the signed build, sign in with Bluelink, add climate and lock tiles."></lr-service>
+<lr-service title="Proxmox Cluster" icon="server" status="sign-in" url="https://pve.lordreset.duckdns.org/" text="Multi-node virtualization cluster hosting HAOS, media containers, DNS and automated backups." user="{{PVE_USER}}" pass="{{PVE_PASS}}" reset></lr-service>
+</lr-grid>
+</lr-section>
+<lr-section id="tools" title="Utilities and party games" nav="Tools and play" lead="DNS filtering, a private file vault, the design system showcase and zero-install party games." icon="dice-5">
+<lr-grid cols="3">
+<lr-service title="just one!" icon="users" status="public" url="https://lordreset.duckdns.org/just1/" text="Cooperative one-word clue party game. Send the link and play in ten seconds."></lr-service>
+<lr-service title="LRDL Lab" icon="palette" status="public" url="https://lordreset.duckdns.org/test/" text="Live showcase of the LRDL component library. Version 10 has 264 tags in 17 families."></lr-service>
+<lr-service title="Pi-hole DNS" icon="shield-check" status="online" url="https://dns.lordreset.duckdns.org/" text="Local recursive DNS and network-wide ad and tracker blocking on the household Raspberry Pi." user="{{DNS_USER}}" pass="{{DNS_PASS}}"></lr-service>
+<lr-service title="File Vault" icon="lock" status="sign-in" url="https://files.lordreset.duckdns.org/" text="Encrypted household photo backup, firmware archives and KiCad PCB backups." user="{{VAULT_USER}}" pass="{{VAULT_PASS}}" reset></lr-service>
+</lr-grid>
+</lr-section>
+<lr-section id="access" title="Getting a new device in" nav="Access" icon="key-round">
+<lr-features variant="numbers" items="1|Scan or open. The QR button on any service opens its address on a phone or tablet, no typing.; 2|Sign in with the household passkey, or the masked credentials under the key button.; 3|Need a fresh password? The key button on Music Box, Grab, Proxmox and File Vault makes one to set on the server."></lr-features>
+<lr-accordion items="Where are the real passwords stored?|Never in git. Placeholder tokens are substituted on the private server at deploy time.; Does this work on local Wi-Fi without internet?|Yes. Split-horizon DNS routes every lordreset.duckdns.org hostname straight to the rack, and QR codes are drawn on the page itself.; What if a service shows down or beta?|Check the Proxmox Cluster card or ping Adi. Maintenance windows usually last under two minutes."></lr-accordion>
+</lr-section>
+<lr-footer brand="Services" legal="Lord Reset · private homelab hub" links="Sites|Main site=https://lordreset.duckdns.org/|Home Assistant=https://homeofmine.duckdns.org/|just one!=https://lordreset.duckdns.org/just1/|LRDL Lab=https://lordreset.duckdns.org/test/; Here|Lord Reset=lordreset.html|All apps=index.html"></lr-footer>
+</main>
+</body>
+</html>

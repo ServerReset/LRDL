@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nightschool — demo learning app</title>
+<meta name="description" content="A demo learning app with a course, quiz, flashcards, streaks and a leaderboard. All data is fictional.">
+<script src="../lrdl.js"></script>
+</head>
+<body>
+<lr-bar brand="Nightschool" mark="telescope" href="index.html"></lr-bar>
+<main>
+<lr-hero title="Learn a thing, keep the thing." em="keep the thing." lead="A course on the night sky, a quiz to check you were listening, and cards for the bus."></lr-hero>
+<lr-section title="Course" nav="Course" icon="graduation-cap">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-course title="The sky, from a garden" items="#Before it gets dark; Which way is north|4 min|done; Letting your eyes adjust|7 min|done; #The easy ones; The Moon, properly|11 min|done; Planets do not twinkle|9 min; Finding Saturn|12 min; #Showing off; Naming stars at parties|6 min" tone="plum"></lr-course>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-xp title="Stargazer" value="640"></lr-xp>
+<lr-streak value="6" best="19" freezes="1" days="1111110111111" label="clear nights" action="Looked up" save="learn.streak"></lr-streak>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="Check" nav="Quiz" icon="lightbulb">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-quiz title="Space, roughly" items="Which planet has the shortest day?|Mars, *Jupiter, Earth, Venus|Ten hours. Jupiter is enormous and in a hurry.; Which of these have rings?|*Saturn, *Uranus, Mercury, *Neptune|All four giants do. Saturn just has better publicity.; Sound travels through space.|false|No air, no noise.; What is the nearest star to Earth?|=The Sun/Sun/Sol|Eight light minutes away."></lr-quiz>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-flashcards title="Sky words" items="Zenith|Straight up; Waxing|Growing, as the Moon does; Conjunction|Two things looking close from here; Albedo|How shiny something is; Meteor|The streak, not the rock"></lr-flashcards>
+</lr-stack>
+</lr-split>
+</lr-section>
+<lr-section title="Company" nav="Friends" icon="trophy">
+<lr-split ratio="1/1">
+<lr-stack gap="lg">
+<lr-leaderboard title="This week" you="Priya" unit="pts" step="10" items="Tomás|420; Wen|405; Ines|400; Kofi|390; Priya|385; Hannah|350; Jonah|310"></lr-leaderboard>
+</lr-stack>
+<lr-stack gap="lg">
+<lr-achievement icon="moon" tone="plum" title="Night owl" text="Saw Saturn before bed." date="Unlocked 28 December"></lr-achievement>
+<lr-achievement icon="telescope" tone="sky" title="Proper kit" text="Log five nights with binoculars." value="3" max="5"></lr-achievement>
+</lr-stack>
+</lr-split>
+</lr-section>
+</main>
+</body>
+</html>
