@@ -317,7 +317,11 @@ const reel = (el, nextRaw, opts = {}) => {
     colJobs.push({ col, oEl, nEl, hasOld: Boolean(oldTxt), hasNew: Boolean(newTxt), delay });
   });
 
+  if (!("reelOrigAria" in el.dataset)) {
+    el.dataset.reelOrigAria = el.hasAttribute("aria-label") ? el.getAttribute("aria-label") : "\0";
+  }
   el.setAttribute("aria-label", next);
+  el.dataset.reelVal = next;
   el.dataset.reelActive = "1";
   _reelLock.add(el);
   el.textContent = "";
@@ -347,7 +351,10 @@ const reel = (el, nextRaw, opts = {}) => {
     _reelLock.add(el);
     el.textContent = next;
     delete el.dataset.reelActive;
-    el.removeAttribute("aria-label");
+    const orig = el.dataset.reelOrigAria;
+    delete el.dataset.reelOrigAria;
+    if (orig && orig !== "\0") el.setAttribute("aria-label", orig);
+    else el.removeAttribute("aria-label");
     _reelLock.delete(el);
   }, settleMs);
   _reelTimers.set(el, tid);

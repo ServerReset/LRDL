@@ -290,7 +290,49 @@ const ARCHETYPES = [
   "counter", "filter", "checklist", "alert", "search", "quote",
 ];
 
-const titleize = (slug) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+const WORD_MAP = {
+  sku: "SKU", kpi: "KPI", api: "API", qr: "QR", id: "ID", sso: "SSO", sla: "SLA",
+  dns: "DNS", tls: "TLS", cdn: "CDN", pto: "PTO", rma: "RMA", nda: "NDA", dpa: "DPA",
+  tos: "ToS", gdpr: "GDPR", ccpa: "CCPA", aqi: "AQI", uv: "UV", ev: "EV", bpm: "BPM",
+  fps: "FPS", xp: "XP", kda: "KDA", tvl: "TVL", mcap: "Market Cap", arr: "ARR", mrr: "MRR",
+  ltv: "LTV", cac: "CAC", arpu: "ARPU", dau: "DAU", mau: "MAU", pnr: "PNR", ach: "ACH",
+  kyc: "KYC", iban: "IBAN", fx: "FX", apy: "APY", apr: "APR", hoa: "HOA", mls: "MLS",
+  mtg: "Mortgage", btn: "Button", chk: "Check", est: "Estimate", dl: "Download",
+  tgl: "Toggle", cnt: "Count", sum: "Summary", opt: "Option", ver: "Version",
+  pkg: "Package", mem: "Memory", cpu: "CPU", eta: "ETA", amt: "Amount", bal: "Balance",
+  pct: "Percent", qtr: "Quarter", rfp: "RFP", pdf: "PDF", csv: "CSV", sql: "SQL",
+  ssh: "SSH", cli: "CLI", sdk: "SDK", cors: "CORS", scim: "SCIM", mfa: "MFA",
+  ip: "IP", oauth: "OAuth", hdr: "HDR", drm: "DRM", wifi: "Wi-Fi", hvac: "HVAC",
+  fw: "Firmware", kwh: "kWh", soc: "SoC", vin: "VIN", ota: "OTA", gpx: "GPX",
+  vod: "VOD", wod: "WOD", amrap: "AMRAP", emom: "EMOM", rpe: "RPE", vo2: "VO2",
+  faq: "FAQ", qa: "Q&A", nps: "NPS", csat: "CSAT", frt: "FRT", art: "ART",
+  hr: "HR", okr: "OKR", w2: "W-2", hsa: "HSA", daf: "DAF", isrc: "ISRC",
+  rss: "RSS", eq: "EQ", dac: "DAC", pgp: "PGP", mvp: "MVP", var: "VAR",
+  bol: "BOL", hos: "HOS", pod: "POD", zpl: "ZPL", ens: "ENS", lp: "LP",
+  oi: "OI", pnl: "PnL", tp: "TP", sl: "SL", rpc: "RPC", eth: "ETH", gwei: "Gwei",
+  bps: "bps", utc: "UTC", tz: "TZ", url: "URL", ui: "UI", ux: "UX",
+};
+
+const ARCH_RULES = [
+  ["copy", /(^|-)(copy|id|code|key|sha|url|pin|iban|vin|mls|dns|ref|hash|ssid|isrc|rss|pgp|bol|bib|token|handle|invite|seed|trace|ssh|cmd|embed|cite)(-|$)/],
+  ["alert", /(^|-)(alert|warn|err|notice|banner|delay|leak|smoke|ice|hail|storm|fraud|dispute|dunning|margin|drop-warn|wildfire|freeze|allergy|hazmat|damage)(-|$)/],
+  ["counter", /(^|-)(cart|qty|cnt|count|seat|bag|rep|pallet|meal|coat|tree|well|book|cup|pod-count|party|ticket-qty|mint-qty|step-streak)(-|$)/],
+  ["quote", /(^|-)(price|rate|cost|fee|quote|est|calc|plan|tier|pay|bill|loan|mtg|hoa|tax|down|retainer|duty|tariff|tuition|copay|donate|budget|spend|tip|bundle|deal|swap|limit-ord)(-|$)/],
+  ["toggle", /(^|-)(tgl|toggle|mode|mute|lock|arm|freeze|auto|flag|save|sync|dark|pause|on|off|enforce|sandbox|lossless|cross|caption|mono|redact|roundup|sweep|away|night|camp|dog|wash|pet|napkin|cutlery|mod)(-|$)/],
+  ["rating", /(^|-)(review|star|vote|nps|csat|rpe|feedback|mood|pain|rank|mvp|thumb|like-ratio|bias|eco-score|walk-score|risk-score|sleep-score|credit)(-|$)/],
+  ["stepper", /(^|-)(step|track|prog|flow|phase|chain|stage|trail|due|eta|status|queue|prep|checkin|checkout|onboard|offboard|offer|refund|mig|funnel|series|round|shift)(-|$)/],
+  ["filter", /(^|-)(filter|pick|sort|chip|reg|zone|level|size|lang|theme|tab|preset|season|genre|spice|crust|diet|gran|juris|chain|env|cohort|branch|edition|map-veto|ban-pick)(-|$)/],
+  ["checklist", /(^|-)(chk|check|list|task|todo|quest|pack|intake|audit|verify|ack|waiver|policy|honor|exam|thesis|sign|form|consent|rubric|bg-check|rug-check|health|schema|hygiene|habit)(-|$)/],
+  ["metric", /(^|-)(kpi|stat|score|num|pct|bal|meter|gauge|temp|bpm|fps|ping|latency|bar|util|volt|kwh|psi|aqi|uv|humid|dew|press|wind|gust|vis|swell|rain|snow|pollen|p95|cov|size|weight|cap|yield|pnl|tvl|mcap|vol|dom|spread|gas|nonce|arr|mrr|ltv|cac|arpu|dau|mau|reach|karma|streak|pts|miles|sqft|pace|power|elev|cal|protein|hours|rows|lag|hit)(-|$)/],
+  ["search", /(^|-)(search|find|lookup|log|query|note|dir|nav|hist|archive|kb|source|transcript|glossary|index|guide|map|radar|browse|explore|inbox)(-|$)/],
+];
+
+const pickArchetype = (slug, idx) => {
+  for (const [arch, re] of ARCH_RULES) if (re.test(slug)) return arch;
+  return ARCHETYPES[idx % 2 === 0 ? 2 : 0]; /* default cleanly to action / metric */
+};
+
+const titleize = (slug) => slug.split("-").map((w) => WORD_MAP[w] || (w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
 
 /* Registry metadata exposed for docs, search, and automated testing */
 const CATALOG = [];
@@ -385,19 +427,20 @@ function wireCatalogCard(host) {
   if (valEl || cntEl) {
     const target = valEl || cntEl;
     const min = valEl ? 0 : 1;
+    let curVal = parseInt(target.dataset.reelVal || target.textContent, 10) || 0;
     dec?.addEventListener("click", () => {
-      const n = Math.max(min, (parseInt(target.textContent, 10) || 0) - 1);
-      setLabel(target, String(n), { duration: 150 });
+      curVal = Math.max(min, curVal - 1);
+      setLabel(target, String(curVal), { duration: 150 });
       DS.haptic?.("tick", host);
     });
     inc?.addEventListener("click", () => {
-      const n = (parseInt(target.textContent, 10) || 0) + 1;
-      setLabel(target, String(n), { duration: 150 });
+      curVal = curVal + 1;
+      setLabel(target, String(curVal), { duration: 150 });
       DS.haptic?.("tick", host);
     });
     roll?.addEventListener("click", () => {
-      const n = Math.floor(Math.random() * 900) + 10;
-      setLabel(target, String(n), { duration: 200 });
+      curVal = Math.floor(Math.random() * 900) + 10;
+      setLabel(target, String(curVal), { duration: 200 });
       DS.haptic?.("tap", host);
     });
   }
@@ -500,7 +543,7 @@ for (const [domain, domainLabel, tone, suffixes] of DOMAINS) {
   suffixes.forEach((slug, idx) => {
     const name = `${domain}-${slug}`;
     const label = titleize(slug);
-    const arch = ARCHETYPES[(idx + seed) % ARCHETYPES.length];
+    const arch = pickArchetype(slug, idx);
     const entry = { name, domain, domainLabel, label, tone, arch, seed: seed++ };
     CATALOG.push(entry);
     define(name, {

@@ -117,7 +117,7 @@ define("hero-split-reveal", {
 define("hero-deck", {
   render: (o) => {
     const cards = [
-      ["1,050+ Ready Blocks", "Commerce, rideshare, healthcare, dev tools, education, travel, fitness & more — registered and ready."],
+      ["1,080+ Ready Blocks", "Commerce, rideshare, healthcare, dev tools, education, travel, fitness & more — registered and ready."],
       ["Single-Line Import", "Drop lrdl.css + lrdl.js onto any page. Get auto-contrast, base haptics, and the floating glass bar."],
       ["Zero Build Tooling", "Pure ES modules and CSS custom properties. Edit, save, refresh — ships straight to static hosting."],
     ];
@@ -167,7 +167,7 @@ define("hero-bento", {
       <h2 class="hx-title" style="color:var(--on-bright)">${esc(o.title || "Every workflow. One system.")}</h2>
       <p class="hx-lead" style="color:var(--on-bright)">Drop a single tag to ship full interactive flows with consistent tokens, haptics, and contrast.</p>
     </div>
-    <div class="hb-tile is-mint"><small>COMPONENTS</small><b class="hb-num" data-hb-c>1,050+</b><span>Registered blocks</span></div>
+    <div class="hb-tile is-mint"><small>COMPONENTS</small><b class="hb-num" data-hb-c>1,080+</b><span>Registered blocks</span></div>
     <div class="hb-tile is-sky"><small>THEMES</small><b class="hb-num">10</b><span>Light × dark palettes</span></div>
     <div class="hb-tile"><small>BUILD STEP</small><b class="hb-num">0</b><span>Pure ES modules</span></div>
   </section>`,
@@ -178,7 +178,7 @@ define("hero-ticker-wall", {
   render: (o) => {
     const ribbon = (txt) => Array.from({ length: 8 }, () => `<span>${esc(txt)}</span><span aria-hidden="true">✦</span>`).join("");
     return `<section class="lrdl-hero-x lrdl-hero-wall" data-hero-wall>
-      <div class="hw-ribbon" aria-hidden="true"><div class="hw-track">${ribbon("LRDL V9 PAPERBACK · 1,050+ BLOCKS · ZERO BUILD")}</div></div>
+      <div class="hw-ribbon" aria-hidden="true"><div class="hw-track">${ribbon("LRDL V9 PAPERBACK · 1,080+ BLOCKS · ZERO BUILD")}</div></div>
       <div class="hw-body">
         ${badge("NEW RELEASE", { version: "pill", tone: "sun", fill: "solid" })}
         <h2 class="hx-title">${esc(o.title || "Build wildly. Ship cleanly.")}</h2>
