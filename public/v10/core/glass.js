@@ -8,7 +8,7 @@
    Chromium refracts. Safari and Firefox cannot run SVG filters on a backdrop,
    so they get the same surface with frost instead. html[data-glass] can force
    "frost" or "solid"; reduced transparency always gets solid. */
-import { onSize } from "./motion.js";
+import { onSize, unit } from "./motion.js";
 const root = document.documentElement;
 const NS = "http://www.w3.org/2000/svg";
 const canRefract = Boolean(window.chrome || navigator.userAgentData?.brands?.some((b) => /Chromium/.test(b.brand))) && CSS.supports("backdrop-filter", "url(#a)");
@@ -51,7 +51,7 @@ function build(fid, r, edge, blur) {
   const imgs = url.map((href, i) => svg("feImage", { href, preserveAspectRatio: "none", result: `s${i}` }));
   f.append(svg("feFlood", { "flood-color": "rgb(128,128,0)", result: "flat" }), ...imgs, merge(["flat", ...url.map((_, i) => `s${i}`)], { result: "map" }),
     svg("feGaussianBlur", { in: "SourceGraphic", stdDeviation: blur }), svg("feColorMatrix", { type: "saturate", values: 1.5, result: "fog" }), svg("feFlood", { style: "flood-color:var(--glass-tint)", result: "tint" }),
-    svg("feGaussianBlur", { in: "SourceGraphic", stdDeviation: .5, result: "clear" }));
+    svg("feGaussianBlur", { in: "SourceGraphic", stdDeviation: blur / 14, result: "clear" }));
   /* three channels, bent by slightly different amounts: chromatic dispersion */
   ["1 0 0 0 0 0 0 0 0 0 0 0 0 0 0", "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0", "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0"].forEach((only, i) => f.append(svg("feDisplacementMap", { in: "clear", in2: "map", scale: power * (1 - i * .07), xChannelSelector: "R", yChannelSelector: "G" }), svg("feColorMatrix", { values: `${only} 0 0 0 1 0`, result: `c${i}` })));
   f.append(svg("feBlend", { in: "c0", in2: "c1", mode: "screen", result: "rg" }), svg("feBlend", { in: "rg", in2: "c2", mode: "screen", result: "bent" }),
@@ -68,10 +68,10 @@ export function glass(el, { refract = true } = {}) {
   el.classList.add("lr-glass");
   const drop = () => { lens?.f.remove(); lens = null; key = ""; el.style.removeProperty("--lens"); el.removeAttribute("data-lens"); };
   const cut = () => {
-    const cs = getComputedStyle(el); const w = parseFloat(cs.width); const h = parseFloat(cs.height); if (!w || !h) return;
-    if (!refract || !canRefract || solid.matches || ["frost", "solid"].includes(root.dataset.glass) || w * h > 900000) { drop(); return; }
+    const u = unit(); const cs = getComputedStyle(el); const w = parseFloat(cs.width); const h = parseFloat(cs.height); if (!w || !h) return;
+    if (!refract || !canRefract || solid.matches || ["frost", "solid"].includes(root.dataset.glass) || w * h > 900000 * u * u) { drop(); return; }
     const corner = cs.borderTopLeftRadius; const half = Math.min(w, h) / 2; const r = Math.floor(Math.min(corner.includes("%") ? half : parseFloat(corner) || 0, half));
-    const edge = Math.round(Math.min(half, Math.max(10, Math.min(24, r * .8)))); const blur = h > 110 ? 9 : 6; const k = `${r}|${edge}|${blur}`;
+    const edge = Math.round(Math.min(half, Math.max(10 * u, Math.min(24 * u, r * .8)))); const blur = Math.round((h > 110 * u ? 9 : 6) * u); const k = `${r}|${edge}|${blur}`;
     if (k !== key) { lens?.f.remove(); lens = build(fid, r, edge, blur); defs ||= document.body.appendChild(svg("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;pointer-events:none" })); defs.append(lens.f); key = k; }
     lens.fit(w, h); el.style.setProperty("--lens", `url(#${fid})`); el.setAttribute("data-lens", "");
   };

@@ -7,8 +7,8 @@
 :root { --m: min(100vh, 62.5vw); font-size: max(100%, 100% + (var(--m) - 1080px) * .0056, 112.5% + (var(--m) - 1440px) * .0167); }
 :root[data-distance="far"] { font-size: max(150%, 150% + (var(--m) - 1080px) * .0222); }
 @media (max-width: 300px), (max-height: 300px) { :root { font-size: 90%; } }
-:root {
-  /* palette: cream */
+:root, [data-palette] {
+  /* palette: cream. Every palette starts from it, so a nested swatch never inherits the page's */
   --p-paper: #fbf6ec; --p-raised: #fffdf8; --p-ink: #1d1a16;
   --p-rust: #f47a3e; --p-sun: #f6c433; --p-sky: #4fb0f7; --p-mint: #35bd7a; --p-plum: #9a8af0; --p-pink: #f075ab; --p-teal: #2dbdb9;
   --p-accent: var(--p-rust); --p-bad: #ee6157;

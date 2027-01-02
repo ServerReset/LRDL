@@ -5,7 +5,7 @@ const subs = new Set();
 export const PREFS = {
   theme: ["auto", "light", "dark"],
   palette: ["cream", "arcade", "citrus", "reef", "candy", "forest", "mono"],
-  text: ["sm", "md", "lg", "xl"],
+  text: ["md", "sm", "lg", "xl"],
   font: ["brand", "plain"],
   distance: ["auto", "near", "far"],
   density: ["cozy", "compact"],

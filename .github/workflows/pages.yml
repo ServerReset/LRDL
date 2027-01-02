@@ -52,6 +52,8 @@ jobs:
               fs.writeFileSync(fp, src);
             }
           '
+      - name: Stamp v10 assets
+        run: node tools/stamp.mjs "$GITHUB_SHA"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

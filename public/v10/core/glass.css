@@ -7,7 +7,8 @@
   --glass-body: color-mix(in srgb, var(--p-raised) 20%, transparent);  /* the whole pane, rim included */
   --glass-lit: color-mix(in srgb, var(--glass-rim) 95%, transparent); --glass-dim: color-mix(in srgb, var(--glass-rim) 40%, transparent); --glass-shade: color-mix(in srgb, var(--p-ink) 24%, transparent);
 }
-[data-theme=dark] { --glass-tint: color-mix(in srgb, var(--p-raised) 68%, transparent); --glass-body: color-mix(in srgb, var(--p-raised) 24%, transparent); --glass-lit: color-mix(in srgb, var(--glass-rim) 62%, transparent); --glass-dim: color-mix(in srgb, var(--glass-rim) 14%, transparent); --glass-shade: color-mix(in srgb, var(--p-paper) 60%, transparent); }
+[data-theme=dark] { --glass-tint: color-mix(in srgb, var(--p-raised) 62%, transparent); --glass-body: color-mix(in srgb, var(--p-raised) 34%, transparent); --glass-lit: color-mix(in srgb, var(--glass-rim) 62%, transparent); --glass-dim: color-mix(in srgb, var(--glass-rim) 14%, transparent); --glass-shade: color-mix(in srgb, var(--p-paper) 60%, transparent); }
+[data-contrast=more] { --glass-tint: var(--p-raised); }
 .lr-glass { --gx: 24%; --gy: 0%; isolation: isolate; color: var(--ink);
   background: radial-gradient(10.625rem 5.625rem at var(--gx) var(--gy), var(--glass-dim), transparent 72%) var(--glass-frost);
   -webkit-backdrop-filter: blur(1.125rem) saturate(1.7); backdrop-filter: blur(1.125rem) saturate(1.7);

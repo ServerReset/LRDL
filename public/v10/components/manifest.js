@@ -13,6 +13,6 @@ export const FAMILIES = {
   life: ["todo", "note", "pomodoro", "habits", "agenda", "mood", "rings", "workout", "sleep", "water", "meds", "macros", "pulse", "breathe", "goal", "streak"],
   play: ["quiz", "flashcards", "course", "leaderboard", "achievement", "xp", "scoreboard", "timer", "dice", "hand", "word-grid", "tictactoe", "bracket", "clues", "wheel", "memory", "phases"],
   ops: ["device", "thermostat", "light", "lock", "camera", "energy", "ev", "remote", "service", "uptime", "deploy", "host", "log", "terminal", "creds", "cron", "topology", "keymap"],
-  marketing: ["marquee", "burst", "kinetic", "bento", "features", "logos", "testimonials", "cta", "countdown", "changelog", "newsletter", "footer", "team", "roadmap", "article", "cookies", "frame", "quote", "pin"],
+  marketing: ["marquee", "burst", "kinetic", "bento", "features", "logos", "testimonials", "cta", "countdown", "changelog", "newsletter", "footer", "team", "roadmap", "article", "cookies", "frame", "quote", "sticker"],
   tools: ["app-shell", "panes", "editor", "code-editor", "sketch", "image-editor", "calculator", "converter", "files", "sheet-grid", "nodes", "sequencer", "piano", "theme-builder", "setting-list", "window"],
 };
