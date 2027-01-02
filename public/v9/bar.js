@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.29.0";
+const BAR_VERSION = "10.29.1";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -36,6 +36,8 @@ ICONS.more = svg("M5 12h.01M12 12h.01M19 12h.01");
 const GLYPHS = [
   [/\bheroes\b/i, svg("M12 2l3 6.5L22 9.5l-5 4.8 1.2 6.7L12 17.8 5.8 21 7 14.3 2 9.5l7-1Z")],
   [/\bcatalog\b/i, svg("M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z")],
+  [/\bwork\b|portfolio|projects?/i, svg("M4 6a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z")],
+  [/\barcade\b/i, svg("M6 4h12v4a6 6 0 0 1-12 0V4ZM6 6H4a2 2 0 0 0 0 4h2m12-4h2a2 2 0 0 1 0 4h-2M12 14v4m-4 2h8")],
   [/flair|spark|shine|star|energy|bold/i, svg("M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z")],
   [/slider|range|dial|knob|tune|adjust/i, svg("M4 7h10m4 0h2M16 5v4M4 17h4m4 0h8M10 15v4M4 12h16")],
   [/\bflows?\b|checkout|pay|commerce|book/i, svg("M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0")],

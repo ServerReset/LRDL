@@ -145,6 +145,7 @@
   gap: 14px;
   padding: 20px;
   align-content: start;
+  align-self: start;
   min-width: 0;
   border: var(--std-stroke, var(--line)) solid var(--ink);
   background: var(--paper);
