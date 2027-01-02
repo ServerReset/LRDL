@@ -193,7 +193,7 @@ define("cmdk", {
         });
         if (bar && typeof bar.openCustomPanel === "function") {
           bar.openCustomPanel({ id: "cmdk", title: "Quick Command", content: wrap, opener: btn });
-          requestAnimationFrame(() => inp?.focus());
+          DS.scheduler.write(() => inp?.focus());
           return;
         }
         DS.haptic?.("open", btn);

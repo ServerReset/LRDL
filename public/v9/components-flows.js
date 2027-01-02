@@ -512,24 +512,22 @@ define("chat-flow", {
       "Dark mode?": "Yep — auto-contrast across light, dark & all 5 palettes.",
       "Pricing?": "100% dependency-free and zero trackers.",
     };
-    root.querySelectorAll("[data-chat]").forEach((host) => {
-      if (host.__ch) return; host.__ch = true;
+    DS.component.once(root, "[data-chat]", (host) => {
       const log = host.querySelector("[data-ch-log]");
       const inp = host.querySelector("[data-ch-in]");
       const send = (txt) => {
         const clean = String(txt || "").trim();
         if (!clean) return;
-        const u = document.createElement("div"); u.className = "ch-msg is-user"; u.textContent = clean; log.appendChild(u);
+        log.appendChild(DS.ui.el("div", "ch-msg is-user", clean));
         log.scrollTop = log.scrollHeight;
         setTimeout(() => {
-          const b = document.createElement("div"); b.className = "ch-msg is-bot";
-          b.textContent = replies[clean] || `Got it! "${clean}" — all live in LRDL v9.`;
-          log.appendChild(b); log.scrollTop = log.scrollHeight;
+          log.appendChild(DS.ui.el("div", "ch-msg is-bot", replies[clean] || `Got it! "${clean}" — all live in LRDL v9.`));
+          log.scrollTop = log.scrollHeight;
         }, 380);
         DS.haptic?.("tap", host);
       };
       host.querySelectorAll("[data-ch-q]").forEach((q) => q.addEventListener("click", () => send(q.dataset.chQ)));
       host.querySelector("[data-ch-form]")?.addEventListener("submit", (e) => { e.preventDefault(); send(inp.value); inp.value = ""; });
-    });
+    }, "chat-flow");
   },
 });

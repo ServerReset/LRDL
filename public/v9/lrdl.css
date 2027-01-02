@@ -1,11 +1,15 @@
-/* LRDL v9 "Paperback" - one import (scaffolding + backend engine + thin wrappers + floating bar).
+/* LRDL v9 "Paperback" - single-line Layer 3 CSS import.
    <link rel="stylesheet" href="/lrdl/v9/lrdl.css"> */
+
+/* Layer 1: Tokens, base, layout, surfaces & engine */
 @import url("./fonts.css");
 @import url("./tokens.css");
 @import url("./base.css");
 @import url("./layout.css");
 @import url("./surface.css");
 @import url("./engine.css");
+
+/* Layer 2: Thin component wrappers */
 @import url("./components.css");
 @import url("./components-std.css");
 @import url("./components-app.css");
@@ -16,6 +20,8 @@
 @import url("./components-game.css");
 @import url("./components-flows.css");
 @import url("./components-heroes.css");
+
+/* Layer 3: Unify, modifiers & floating bar */
 @import url("./unify.css");
 @import url("./modifiers.css");
 @import url("./bar.css");

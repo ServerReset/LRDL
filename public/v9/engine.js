@@ -863,6 +863,44 @@ const fxEngine = {
     el.__jelloT = setTimeout(() => el.classList.remove("lrdl-is-jello"), 650);
   },
 
+  magnetField(host, els, opts = {}) {
+    if (!host || !els?.length) return () => {};
+    const maxX = opts.maxX ?? 10;
+    const maxY = opts.maxY ?? 8;
+    const gain = opts.gain ?? 0.08;
+    let raf = 0, lastX = 0, lastY = 0;
+    const flush = () => {
+      raf = 0;
+      if (isReduced()) return;
+      const rects = els.map((el) => el.getBoundingClientRect());
+      for (let i = 0; i < els.length; i++) {
+        const r = rects[i];
+        const dx = Math.max(-maxX, Math.min(maxX, (lastX - (r.left + r.width / 2)) * gain));
+        const dy = Math.max(-maxY, Math.min(maxY, (lastY - (r.top + r.height / 2)) * gain));
+        els[i].style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      }
+    };
+    const onMove = (e) => {
+      if (isReduced()) return;
+      lastX = e.clientX; lastY = e.clientY;
+      if (opts.immediate) { flush(); return; }
+      if (!raf) raf = requestAnimationFrame(flush);
+    };
+    const onLeave = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      for (const el of els) el.style.transform = "";
+    };
+    host.addEventListener("pointermove", onMove, { passive: true });
+    host.addEventListener("pointerleave", onLeave, { passive: true });
+    const stop = () => {
+      onLeave();
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerleave", onLeave);
+    };
+    DS.component?.cleanup?.(host, stop);
+    return stop;
+  },
+
   magnetic(el, opts = {}) {
     if (!el || el.__lrdlMag) return () => {};
     el.__lrdlMag = true;
@@ -1145,6 +1183,16 @@ const componentEngine = {
     if (typeof spec.wire === "function") {
       DS.addWirer(spec.wire);
     }
+  },
+
+  once(root, selector, fn, key = selector) {
+    if (!root || typeof fn !== "function") return;
+    const flag = `__lrdlOnce_${key}`;
+    root.querySelectorAll(selector).forEach((el) => {
+      if (el[flag]) return;
+      el[flag] = true;
+      fn(el);
+    });
   },
 
   surfaceAttrs(o = {}, defaults = {}) {

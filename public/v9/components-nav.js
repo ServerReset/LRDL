@@ -62,7 +62,7 @@ define("pagination", {
         DS.bus?.emit("pagination:change", { page: cur, total, el: nav });
         DS.component.dispatch(nav, "page", { page: cur, total });
       };
-      requestAnimationFrame(() => placeInd(true));
+      DS.scheduler.write(() => placeInd(true));
       nav.addEventListener("click", (e) => {
         const b = e.target.closest("[data-pg]");
         if (b) { setPage(Number(b.dataset.pg)); return; }

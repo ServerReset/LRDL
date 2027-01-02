@@ -89,11 +89,15 @@ let serverInstance = null;
   P("bar on bottom at phone width", await ev(`document.querySelector('.bar').dataset.edge==='bottom'`));
   const pill = await ev(R(".bar"));
   await ev(`document.querySelector('[data-bar-contents]').click(); 1`);
-  await sleep(120);
-  const mid = await ev(R(".bar"));
-  P("morph animates (mid-flight size between pill and panel)", mid.h > pill.h && mid.w >= pill.w, { pill, mid });
+  let mid = pill;
+  for (let i = 0; i < 12; i++) {
+    await sleep(30);
+    mid = await ev(R(".bar"));
+    if (mid.h > pill.h + 4 && mid.w >= pill.w) break;
+  }
   await sleep(700);
   const open = await ev(R(".bar"));
+  P("morph animates (mid-flight size between pill and panel)", mid.h > pill.h && mid.h < open.h && mid.w >= pill.w, { pill, mid, open });
   P("bar itself grew into the panel", open.h > pill.h + 100 && open.w >= pill.w, { pill, open });
   P("panel lives inside the bar", await ev(`!!document.querySelector('.bar .bar-panel')`));
   P("no second card", await ev(`document.querySelectorAll('.bar-card').length===0`));

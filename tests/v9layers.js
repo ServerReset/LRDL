@@ -143,6 +143,26 @@ function startServer() {
       await new Promise((r) => setTimeout(r, 160));
       const afterRm = ticks;
 
+      /* DS.component.once() & DS.ui.el() tests */
+      const { DS } = await import("./runtime.js");
+      const onceBox = DS.ui.el("div", "once-test", "hello");
+      onceBox.setAttribute("data-once-t", "1");
+      document.body.appendChild(onceBox);
+      let wireCount = 0;
+      DS.component.once(document, "[data-once-t]", () => wireCount++, "once-t");
+      DS.component.once(document, "[data-once-t]", () => wireCount++, "once-t");
+      onceBox.remove();
+
+      /* Single-fire haptic test on a plain button click */
+      const testBtn = DS.ui.el("button", "", "Tap");
+      document.body.appendChild(testBtn);
+      let hapticCount = 0;
+      const origHaptic = DS.haptic;
+      DS.haptic = (...args) => { hapticCount++; return origHaptic?.(...args); };
+      testBtn.click();
+      DS.haptic = origHaptic;
+      testBtn.remove();
+
       return {
         hasLayers: Boolean(layers?.layer1 && layers?.layer2 && layers?.layer3),
         version: L?.version,
@@ -154,6 +174,9 @@ function startServer() {
         themeOk: pal === "reef" && mode === "dark" && themeHits >= 2,
         schedOk: beforeRm >= 2 && afterRm === beforeRm,
         schedDetail: { beforeRm, afterRm },
+        onceOk: wireCount === 1 && onceBox.className === "once-test" && onceBox.textContent === "hello",
+        hapticOnceOk: hapticCount <= 1,
+        hapticCount,
       };
     })()`);
 
@@ -164,6 +187,8 @@ function startServer() {
     check("LRDL.list('fintech') returns 40 blocks", res.fintechCount === 40, String(res.fintechCount));
     check("DS.theme setters mutate DOM & fire onChange", res.themeOk);
     check("DS.scheduler.every() auto-stops when detached", res.schedOk, JSON.stringify(res.schedDetail));
+    check("DS.component.once() & DS.ui.el() work cleanly", res.onceOk);
+    check("single-fire haptics on button click (no double fire)", res.hapticOnceOk, `count=${res.hapticCount}`);
     console.log(`\nLAYERS RESULT: ${passes} PASS, ${fails} FAIL`);
   } finally {
     cdp?.close();

@@ -1,5 +1,7 @@
-/* LRDL v9 "Paperback" - one script import (scaffolding + backend engines + thin wrappers + floating bar).
+/* LRDL v9 "Paperback" - single-line Layer 3 JS import.
    <script type="module" src="/lrdl/v9/lrdl.js"></script> */
+
+/* Layer 1: Shared service engines */
 import { DS } from "./runtime.js";
 import { assemble } from "./blocks.js";
 import "./engine.js";
@@ -7,6 +9,8 @@ import "./anim.js";
 import "./resources.js";
 import "./backend.js";
 import "./scaffold.js";
+
+/* Layer 2: Thin component wrappers */
 import "./components.js";
 import "./components-nav.js";
 import "./components-forms.js";
@@ -20,6 +24,8 @@ import "./components-game.js";
 import "./components-flows.js";
 import "./components-heroes.js";
 import "./components-catalog.js";
+
+/* Layer 3: Contrast guard, floating bar & single-line public API */
 import "./contrast.js";
 import "./bar.js";
 import "./layers.js";

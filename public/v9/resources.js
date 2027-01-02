@@ -389,6 +389,14 @@ const setLabel = (el, text, opts = {}) => {
   else el.textContent = next;
 };
 
+/* Minimal DOM element builder for thin Layer 2 wrappers */
+const makeEl = (tag = "div", cls = "", text = "") => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== "" && text != null) node.textContent = String(text);
+  return node;
+};
+
 /* Shared copy-to-clipboard button behavior with text swap + toast + haptic */
 const bindCopy = (el, getText, opts = {}) => {
   if (!el || el.__lrdlCopy) return;
@@ -1146,6 +1154,7 @@ DS.ui = {
   uploadQueue,
   bindCopy,
   setLabel,
+  el: makeEl,
   bindDismiss,
   bindSurface,
   bindModal,

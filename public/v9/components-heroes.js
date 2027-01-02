@@ -21,26 +21,14 @@ define("hero-magnet", {
     </section>`;
   },
   wire: (root) => {
-    root.querySelectorAll("[data-hero-magnet]").forEach((host) => {
-      if (host.__hm) return; host.__hm = true;
+    DS.component.once(root, "[data-hero-magnet]", (host) => {
       const els = [...host.querySelectorAll("[data-hm-el]")];
-      host.addEventListener("pointermove", (e) => {
-        if (DS.reduced()) return;
-        for (const el of els) {
-          const r = el.getBoundingClientRect();
-          const dx = Math.max(-10, Math.min(10, (e.clientX - (r.left + r.width / 2)) * 0.08));
-          const dy = Math.max(-8, Math.min(8, (e.clientY - (r.top + r.height / 2)) * 0.08));
-          el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-        }
-      });
-      host.addEventListener("pointerleave", () => {
-        els.forEach((el) => { el.style.transform = ""; });
-      });
+      DS.fx.magnetField(host, els, { maxX: 10, maxY: 8, gain: 0.08 });
       host.querySelector("[data-hm-go]")?.addEventListener("click", (e) => {
         DS.fx?.confetti?.(e.currentTarget, { count: 18 });
         DS.haptic?.("success", host);
       });
-    });
+    }, "hero-magnet");
   },
 });
 
@@ -62,8 +50,7 @@ define("hero-slot", {
       ["FAST", "PLAYFUL", "LIQUID", "SMART", "CLEAN", "BRIGHT"],
       ["PAPER", "GLASS", "CRAFT", "UI KIT", "SYSTEM", "WEB"],
     ];
-    root.querySelectorAll("[data-hero-slot]").forEach((host) => {
-      if (host.__hs) return; host.__hs = true;
+    DS.component.once(root, "[data-hero-slot]", (host) => {
       const drums = [...host.querySelectorAll("[data-hs-reel]")];
       const status = host.querySelector("[data-hs-status]");
       const spin = () => {
@@ -80,7 +67,7 @@ define("hero-slot", {
       };
       host.querySelector("[data-hs-spin]")?.addEventListener("click", spin);
       drums.forEach((d) => d.addEventListener("click", spin));
-    });
+    }, "hero-slot");
   },
 });
 
@@ -103,13 +90,12 @@ define("hero-split-reveal", {
     </div>
   </section>`,
   wire: (root) => {
-    root.querySelectorAll("[data-hero-split]").forEach((host) => {
-      if (host.__hsr) return; host.__hsr = true;
+    DS.component.once(root, "[data-hero-split]", (host) => {
       const inp = host.querySelector("[data-hsr-in]");
       inp?.addEventListener("input", () => {
         host.style.setProperty("--pos", `${inp.value}%`);
       });
-    });
+    }, "hero-split");
   },
 });
 
@@ -139,8 +125,7 @@ define("hero-deck", {
     </section>`;
   },
   wire: (root) => {
-    root.querySelectorAll("[data-hero-deck]").forEach((host) => {
-      if (host.__hd) return; host.__hd = true;
+    DS.component.once(root, "[data-hero-deck]", (host) => {
       const cards = [...host.querySelectorAll("[data-hd-card]")];
       const countEl = host.querySelector("[data-hd-count]");
       let top = 0;
@@ -155,7 +140,7 @@ define("hero-deck", {
       };
       host.querySelector("[data-hd-next]")?.addEventListener("click", deal);
       cards.forEach((c) => c.addEventListener("click", deal));
-    });
+    }, "hero-deck");
   },
 });
 

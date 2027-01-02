@@ -318,6 +318,7 @@ function makeCdp(wsUrl) {
 
       const mag = document.querySelector("[data-hero-magnet]");
       mag?.dispatchEvent(new PointerEvent("pointermove", { clientX: 220, clientY: 220, bubbles: true }));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const chipTx = mag?.querySelector("[data-hm-el]")?.style.transform || "";
       mag?.dispatchEvent(new PointerEvent("pointerleave", { bubbles: true }));
       const chipReset = mag?.querySelector("[data-hm-el]")?.style.transform || "";
