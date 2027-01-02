@@ -102,7 +102,7 @@ define("accordion", {
   render: (o) => {
     const items = pairs(o.items || "How does it stay fast?|All resize/scroll work uses pooled observers and rAF batching.;Does it adapt to dark mode?|Every component pulls solely from tokens.css.;What about accessibility?|ARIA, keyboard navigation, RTL, and reduced motion are handled in the backend.");
     const ex = has(o, "exclusive") ? " data-exclusive" : "";
-    const rows = items.map(([q, a], i) => `<details ${box(o, { box: "sm", cls: "fold" })} data-smooth-details${i === 0 ? " open" : ""}><summary><span>${esc(q)}</span><span class="fold-plus" aria-hidden="true">+</span></summary><div class="fold-body">${esc(a)}</div></details>`).join("");
+    const rows = items.map(([q, a], i) => `<details ${box(o, { box: "sm", cls: `fold${i === 0 ? " is-expanded" : ""}` })} data-smooth-details${i === 0 ? " open" : ""}><summary><span>${esc(q)}</span><span class="fold-plus" aria-hidden="true">+</span></summary><div class="fold-track"><div class="fold-inner"><div class="fold-body">${esc(a)}</div></div></div></details>`).join("");
     return `<div class="stack stack-tight" data-accordion${ex}>${rows}</div>`;
   },
   wire: (root) => {

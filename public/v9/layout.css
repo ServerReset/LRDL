@@ -22,6 +22,21 @@ main .wrap-wide { width: min(1360px, 100%); }
 }
 .section-head .h2 { margin: 0; }
 .section-head .lead { margin: 0; }
+.section-h2 { display: flex; align-items: center; gap: 12px; }
+.section-h2 > span:last-child { min-width: 0; }
+.section-ico {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: clamp(36px, 4.5vw, 44px);
+  height: clamp(36px, 4.5vw, 44px);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r2);
+  background: var(--tint-sun);
+  color: var(--on-bright);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.section-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .section-head-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4); }
 
 .group { margin-top: var(--s7); }

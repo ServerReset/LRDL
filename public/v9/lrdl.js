@@ -34,6 +34,12 @@ import "./layers.js";
 DS.ready(() => {
   assemble(document);
   DS.wire(document);
+  /* Populate section heading icons from the same single-source glyph map as the floating bar */
+  if (typeof DS.glyphFor === "function") {
+    document.querySelectorAll("[data-sec-ico]").forEach((el) => {
+      if (!el.firstChild) el.innerHTML = DS.glyphFor(el.dataset.secIco || "");
+    });
+  }
   /* Layer 3 default: importing lrdl gives every page a minimal settings/accessibility floating bar out of the box */
   if (!document.querySelector("lrdl-bar") && document.body && !document.body.hasAttribute("data-no-bar")) {
     const bar = document.createElement("lrdl-bar");

@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.26.0";
+const BAR_VERSION = "10.28.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -42,7 +42,7 @@ const GLYPHS = [
   [/workflow|pipe|ops|branch|step/i, svg("M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6 9v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M12 14v1")],
   [/game\s*kit|party/i, svg("M6 12h4m-2-2v4m7-2h.01M17 10h.01M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-2.5l-2-2h-5l-2 2H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3Z")],
   [/fun\s*lab|\blab\b|play|exper|toy|game|confetti/i, svg("M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M8.5 15h7")],
-  [/extra\s*kit|bonus|addon|plus/i, svg("M12 5v14M5 12h14")],
+  [/extra\s*kit|bonus|addon|plus/i, svg("M12 3l9 9-9 9-9-9 9-9ZM12 8v8M8 12h8")],
   [/struct|tabs?|fold|accordion/i, svg("M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z")],
   [/layer|arch|system|stack|schema/i, svg("M12 3l9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5")],
   [/pattern|template|recipe|blueprint/i, svg("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6m-3-3v6")],
@@ -84,6 +84,8 @@ const GLYPHS = [
 ];
 const FALLBACK_GLYPH = svg("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z");
 const glyphFor = (label) => { for (const [re, g] of GLYPHS) if (re.test(label)) return g; return FALLBACK_GLYPH; };
+DS.glyphFor = glyphFor;
+window.LRDL_GLYPH = glyphFor;
 
 const PALETTES = [
   ["device", "Device"],

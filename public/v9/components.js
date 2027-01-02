@@ -17,7 +17,7 @@ define("section", {
       return `<header class="hero"${o.id ? ` id="${esc(o.id)}"` : ""}>${o.kicker ? `<span class="hero-kicker">${esc(o.kicker)}</span>` : ""}<h1 class="hero-title" data-text-anim="rise" data-text-trigger="mount">${t}</h1>${o.lead ? `<p class="hero-lead">${esc(o.lead)}</p>` : ""}${body || ""}</header>`;
     }
     if (k === "palette") return `<div data-palette="${esc(o.name || "default")}">${body || ""}</div>`;
-    return `<section class="section"${o.id ? ` id="${esc(o.id)}"` : ""}${o.nav ? ` data-nav="${esc(o.nav)}"` : ""}>${o.kicker ? `<span class="hero-kicker">${esc(o.kicker)}</span>` : ""}${o.title ? `<h2 class="h2">${esc(o.title)}</h2>` : ""}${o.lead ? `<p class="lead">${esc(o.lead)}</p>` : ""}${body || ""}</section>`;
+    return `<section class="section"${o.id ? ` id="${esc(o.id)}"` : ""}${o.nav ? ` data-nav="${esc(o.nav)}"` : ""}>${o.kicker ? `<span class="hero-kicker">${esc(o.kicker)}</span>` : ""}${o.title ? `<h2 class="h2 section-h2"><span class="section-ico" aria-hidden="true" data-sec-ico="${esc(o.nav || o.title)}"></span><span>${esc(o.title)}</span></h2>` : ""}${o.lead ? `<p class="lead">${esc(o.lead)}</p>` : ""}${body || ""}</section>`;
   },
   aliases: { hero: { kind: "hero" }, palette: { kind: "palette" } },
 });
@@ -83,7 +83,7 @@ define("box", {
   render: (o, body) => {
     const k = String(o.kind || "box").toLowerCase();
     const head = `${o.title ? `<h3 class="h3">${esc(o.title)}</h3>` : ""}${o.text ? `<p>${esc(o.text)}</p>` : ""}${body || ""}`;
-    if (k === "fold") return `<details ${box(o, { box: "sm", cls: "fold" })} data-smooth-details${has(o, "open") ? " open" : ""}><summary><span>${esc(o.title || "Details")}</span><span class="fold-plus" aria-hidden="true">+</span></summary><div class="fold-body">${body || esc(o.text || "")}</div></details>`;
+    if (k === "fold") return `<details ${box(o, { box: "sm", cls: `fold${has(o, "open") ? " is-expanded" : ""}` })} data-smooth-details${has(o, "open") ? " open" : ""}><summary><span>${esc(o.title || "Details")}</span><span class="fold-plus" aria-hidden="true">+</span></summary><div class="fold-track"><div class="fold-inner"><div class="fold-body">${body || esc(o.text || "")}</div></div></div></details>`;
     if (k === "notice" || k === "callout") return `<div ${box(o, { box: "sm", cls: k })} role="${o.tone === "rust" ? "alert" : "note"}"><span class="box-ico" aria-hidden="true">${DS.res.toneGlyph(o.tone)}</span><div>${o.title ? `<b>${esc(o.title)}</b>` : ""}${body || `<p>${esc(o.text || "")}</p>`}</div></div>`;
     if (k === "quote") return `<blockquote ${box(o, { box: "sm", tone: o.tone || "sun", cls: "v9-quote" })}><p>${body || esc(o.text || "")}</p>${o.by ? `<small>— ${esc(o.by)}</small>` : ""}</blockquote>`;
     if (k === "stat") return `<div ${box(o, { box: "sm", lift: true, cls: "stat" })}><span class="stat-l">${esc(o.label || "Metric")}</span><span class="stat-v" data-count-to="${esc(num(o.value, 0))}" data-count-suffix="${esc(o.suffix || "")}">${esc(o.value || "0")}</span>${o.delta || o.note ? `<span class="stat-d">${esc(o.delta || "")}${o.delta && o.note ? " · " : ""}${esc(o.note || "")}</span>` : ""}</div>`;

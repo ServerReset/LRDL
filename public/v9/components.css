@@ -111,8 +111,21 @@
 .fold summary > span:first-child { flex: 1 1 auto; min-width: 0; }
 .fold summary::-webkit-details-marker { display: none; }
 .fold-plus { display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; aspect-ratio: 1; padding: 0; border-radius: 50%; border: var(--line) solid var(--ink); background: var(--sun); color: var(--on-bright); font: 900 16px/1 var(--mono); transition: transform 0.28s var(--spring-snappy), background-color 0.2s var(--ease), color 0.2s var(--ease); }
-.fold[open]:not(.is-closing) .fold-plus { transform: rotate(45deg); background: var(--rust); color: var(--on-accent); }
-.fold-body { margin-top: var(--s3); color: var(--ink-soft); }
+.fold.is-expanded .fold-plus,
+.fold[open]:not(.is-closing):not([data-smooth-details]) .fold-plus { transform: rotate(45deg); background: var(--rust); color: var(--on-accent); }
+.fold-track { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+.fold-inner { overflow: hidden; min-height: 0; }
+.fold.is-expanded > .fold-track,
+.fold[open]:not(.is-closing):not([data-smooth-details]) > .fold-track { grid-template-rows: 1fr; }
+.fold-body { margin-top: 0; padding-top: var(--s3); color: var(--ink-soft); opacity: 0; transform: translate3d(0, -6px, 0); transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.fold.is-expanded .fold-body,
+.fold[open]:not(.is-closing):not([data-smooth-details]) .fold-body { opacity: 1; transform: translate3d(0, 0, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .fold-track, .fold-body, .fold-plus { transition: none !important; }
+}
+html[data-motion="off"] .fold-track,
+html[data-motion="off"] .fold-body,
+html[data-motion="off"] .fold-plus { transition: none !important; }
 .box-sticker { transform: rotate(var(--tilt, -2deg)); cursor: pointer; }
 .box-sticker:hover { transform: rotate(0deg) translate3d(0, var(--box-lift), 0); }
 .sticker-kicker { display: inline-block; margin-bottom: 6px; padding: 3px 9px; border-radius: var(--pill); border: 1.5px solid var(--ink); background: var(--white); font: 900 10.5px/1 var(--mono); text-transform: uppercase; }

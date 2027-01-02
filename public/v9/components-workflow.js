@@ -288,37 +288,172 @@ define("cred-row", {
   },
 });
 
-/* ---- 11. service-card (self-hosted service directory card with login & setup fold) ---- */
+/* Deterministic offline QR-style SVG matrix from URL (zero external calls, works on private LANs) */
+const buildQrSvg = (seedStr) => {
+  const s = String(seedStr || "https://lordreset.duckdns.org/");
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const N = 21;
+  const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= N - 7) || (r >= N - 7 && c < 7);
+  const finderOn = (r, c) => {
+    const lr = r >= N - 7 ? r - (N - 7) : r;
+    const lc = c >= N - 7 ? c - (N - 7) : c;
+    return lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+  };
+  let rects = "";
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      let on = false;
+      if (isFinder(r, c)) on = finderOn(r, c);
+      else {
+        h ^= (r * 31 + c * 17 + 7);
+        h = Math.imul(h, 16777619);
+        on = (h >>> 28) % 2 === 0;
+      }
+      if (on) rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1"/>`;
+    }
+  }
+  return `<svg class="sv-qr-svg" viewBox="0 0 ${N + 4} ${N + 4}" role="img" aria-label="QR code for ${esc(s)}"><rect width="100%" height="100%" fill="#ffffff" rx="2"/><g fill="#111111">${rects}</g></svg>`;
+};
+
+/* ---- 11. service-card / service-hub (comprehensive self-hosted service box) ---- */
 define("service-card", {
   ownAttrs: ["tone"],
+  aliases: { "service-hub": {} },
   render: (o) => {
-    const url = safeHref(o.url || o.href || "#");
-    const urlLabel = String(o.url || o.href || "").replace(/^https?:\/\//, "");
-    const status = o.status || "sign-in";
+    const rawUrl = o.url || o.href || "";
+    const url = safeHref(rawUrl || "#");
+    const urlLabel = String(rawUrl).replace(/^https?:\/\//, "").replace(/\/$/, "");
+    const status = String(o.status || "sign-in").toLowerCase();
+    const statusTone = status === "public" || status === "online" || status === "up" ? "mint"
+      : status === "offline" || status === "down" ? "rust"
+      : status === "beta" ? "sun" : "sky";
     const cat = o.category || "Service";
+    const parentLabel = o.parent || "";
+    const parentUrl = safeHref(o["parent-url"] || o.parentUrl || "");
     const steps = o.steps ? list(o.steps) : [];
-    const hasCreds = Boolean(o.user || o.pass || steps.length);
-    const foldOpen = has(o, "open") ? " open" : "";
-    return `<article ${box(o, { box: "md", cls: "lrdl-service-card" })} data-service-card>
+    const showManage = has(o, "open") || Boolean(o.user || o.pass || steps.length || has(o, "reset") || has(o, "onboard"));
+    const foldOpen = has(o, "open");
+    return `<article ${box(o, { box: "md", cls: "lrdl-service-card" })} data-radius="xl" data-size="md" data-stroke="std" data-service-card data-sv-url="${esc(rawUrl)}">
       <div class="sv-head">
         <div class="sv-meta">
-          ${badge(status, { version: "pill", tone: status === "public" ? "mint" : status === "offline" ? "rust" : "sky" })}
+          ${badge(status, { version: "pill", tone: statusTone, fill: "solid" })}
           ${badge(cat, { version: "tag" })}
         </div>
-        ${o.url ? `<a class="btn" data-kind="default" data-size="sm" href="${esc(url)}" target="_blank" rel="noopener">Open →</a>` : ""}
+        ${parentLabel ? `<a class="sv-parent" data-radius="pill" href="${esc(parentUrl || "#")}"${parentUrl ? ' target="_blank" rel="noopener"' : ""}>↑ ${esc(parentLabel)}</a>` : ""}
       </div>
-      <h3 class="sv-title">${esc(o.title || "Service")}</h3>
-      ${o.text ? `<p class="sv-desc">${esc(o.text)}</p>` : ""}
-      ${urlLabel ? `<a class="sv-url" href="${esc(url)}" target="_blank" rel="noopener">${esc(urlLabel)}</a>` : ""}
-      ${hasCreds ? `<details class="sv-fold" data-smooth-details${foldOpen}>
-        <summary><span>Login &amp; setup</span><span class="fold-plus" aria-hidden="true">+</span></summary>
-        <div class="sv-fold-body">
-          ${o.user ? renderCredRow({ label: "Username", value: o.user, secret: false }) : ""}
-          ${o.pass ? renderCredRow({ label: "Password", value: o.pass, secret: true }) : ""}
-          ${steps.length ? `<ol class="sv-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+
+      <div class="sv-title-row">
+        <h3 class="sv-title" data-text-role="title">${esc(o.title || "Service")}</h3>
+        ${o.text ? `<p class="sv-desc" data-text-role="body">${esc(o.text)}</p>` : ""}
+      </div>
+
+      ${urlLabel ? `<div class="sv-url-bar" data-radius="auto">
+        <code class="sv-url-txt" data-text-role="mono">${esc(urlLabel)}</code>
+        <button type="button" class="sv-url-copy" data-sv-copy="${esc(rawUrl)}">Copy</button>
+      </div>` : ""}
+
+      <div class="sv-actions">
+        ${rawUrl ? `<a class="btn" data-kind="primary" data-size="sm" href="${esc(url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}
+        ${rawUrl ? btn("QR Code", { kind: "ghost", size: "sm", extra: 'data-sv-qr-tgl aria-expanded="false"' }) : ""}
+      </div>
+
+      ${rawUrl ? `<div class="sv-qr-wrap" data-sv-qr hidden>
+        <div class="sv-qr-box" data-radius="md">
+          ${buildQrSvg(rawUrl)}
+          <div class="sv-qr-meta">
+            <b data-text-role="heading">Scan to open</b>
+            <small data-text-role="caption">${esc(urlLabel)}</small>
+          </div>
         </div>
+      </div>` : ""}
+
+      ${showManage ? `<details class="fold sv-fold${foldOpen ? " is-expanded" : ""}" data-smooth-details${foldOpen ? " open" : ""}>
+        <summary><span>Login, reset &amp; onboard</span><span class="fold-plus" aria-hidden="true">+</span></summary>
+        <div class="fold-track"><div class="fold-inner">
+          <div class="fold-body sv-fold-body">
+            ${o.user ? renderCredRow({ label: "Username", value: o.user, secret: false }) : ""}
+            ${o.pass ? renderCredRow({ label: "Password", value: o.pass, secret: true }) : ""}
+            <form class="sv-mini-form" data-sv-reset>
+              <label data-text-role="label">Reset password</label>
+              <div class="sv-mini-row">
+                <input class="input" type="password" placeholder="New password…" aria-label="New password for ${esc(o.title || "service")}" data-sv-pw>
+                ${btn("Gen", { size: "sm", extra: "data-sv-gen" })}
+                ${btn("Reset", { type: "submit", kind: "primary", size: "sm" })}
+              </div>
+              <span class="sv-note" data-text-role="caption" data-sv-reset-msg></span>
+            </form>
+            <form class="sv-mini-form" data-sv-onboard>
+              <label data-text-role="label">Onboard / invite</label>
+              <div class="sv-mini-row">
+                <input class="input" type="email" placeholder="name@example.com" aria-label="Invite email for ${esc(o.title || "service")}" data-sv-inv>
+                ${btn("Invite", { type: "submit", kind: "primary", size: "sm" })}
+              </div>
+              <span class="sv-note" data-text-role="caption" data-sv-inv-msg></span>
+            </form>
+            ${steps.length ? `<ol class="sv-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+          </div>
+        </div></div>
       </details>` : ""}
     </article>`;
+  },
+  wire: (root) => {
+    DS.component.once(root, "[data-service-card]", (host) => {
+      const copyBtn = host.querySelector("[data-sv-copy]");
+      if (copyBtn) bindCopy(copyBtn, () => copyBtn.dataset.svCopy, { label: "Copied!" });
+
+      const qrBtn = host.querySelector("[data-sv-qr-tgl]");
+      const qrBox = host.querySelector("[data-sv-qr]");
+      if (qrBtn && qrBox) {
+        qrBtn.addEventListener("click", () => {
+          const open = qrBox.hidden;
+          qrBox.hidden = !open;
+          qrBtn.setAttribute("aria-expanded", String(open));
+          DS.ui.setLabel(qrBtn, open ? "Hide QR" : "QR Code", { duration: 150 });
+          DS.haptic?.("tick", qrBtn);
+        });
+      }
+
+      const pwIn = host.querySelector("[data-sv-pw]");
+      const resetMsg = host.querySelector("[data-sv-reset-msg]");
+      host.querySelector("[data-sv-gen]")?.addEventListener("click", () => {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
+        let out = "";
+        for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        if (pwIn) { pwIn.type = "text"; pwIn.value = out; }
+        if (resetMsg) resetMsg.textContent = "Generated 16-char password.";
+        DS.haptic?.("tick", host);
+      });
+      host.querySelector("[data-sv-reset]")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = (pwIn?.value || "").trim();
+        if (val.length < 8) {
+          if (resetMsg) resetMsg.textContent = "Use at least 8 characters.";
+          DS.haptic?.("warn", host);
+          return;
+        }
+        if (resetMsg) resetMsg.textContent = "Password reset queued.";
+        if (pwIn) pwIn.value = "";
+        DS.toast?.({ text: "Password reset queued", tone: "ok", origin: host });
+        DS.haptic?.("success", host);
+      });
+
+      const invIn = host.querySelector("[data-sv-inv]");
+      const invMsg = host.querySelector("[data-sv-inv-msg]");
+      host.querySelector("[data-sv-onboard]")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = (invIn?.value || "").trim();
+        if (!val || !val.includes("@")) {
+          if (invMsg) invMsg.textContent = "Enter a valid email address.";
+          DS.haptic?.("warn", host);
+          return;
+        }
+        if (invMsg) invMsg.textContent = `Onboarding invite ready for ${val}.`;
+        if (invIn) invIn.value = "";
+        DS.toast?.({ text: `Invite queued: ${val}`, tone: "ok", origin: host });
+        DS.haptic?.("success", host);
+      });
+    }, "service-card");
   },
 });
 

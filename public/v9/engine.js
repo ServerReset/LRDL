@@ -429,83 +429,53 @@ const resizeEngine = {
     }
   },
 
+  ensureFoldTrack(detailsEl) {
+    let track = detailsEl.querySelector(":scope > .fold-track");
+    if (track) return track;
+    const kids = [...detailsEl.children].filter((el) => el.tagName !== "SUMMARY");
+    if (!kids.length) return null;
+    track = document.createElement("div");
+    track.className = "fold-track";
+    const inner = document.createElement("div");
+    inner.className = "fold-inner";
+    for (const k of kids) inner.appendChild(k);
+    track.appendChild(inner);
+    detailsEl.appendChild(track);
+    return track;
+  },
   setDetailsOpen(detailsEl, wantOpen) {
     if (!detailsEl) return;
-    const summary = detailsEl.querySelector(":scope > summary");
-    const body = detailsEl.querySelector(":scope > .fold-body") || detailsEl.querySelector(":scope > *:not(summary)");
-    if (!summary) { detailsEl.open = Boolean(wantOpen); return; }
     const targetOpen = Boolean(wantOpen);
+    const tok = (detailsEl.__lrdlFoldTok || 0) + 1;
+    detailsEl.__lrdlFoldTok = tok;
+    clearTimeout(detailsEl.__lrdlFoldTimer);
     if (isReduced() || typeof detailsEl.animate !== "function") {
       detailsEl.classList.remove("is-closing");
+      detailsEl.classList.toggle("is-expanded", targetOpen);
       detailsEl.open = targetOpen;
       return;
     }
-    const startH = detailsEl.getBoundingClientRect().height;
-    cancelResizeAnim(detailsEl);
-    try { detailsEl.__lrdlBodyAnim?.cancel(); } catch { /* ignore */ }
-    detailsEl.__lrdlBodyAnim = null;
-    const cs = getComputedStyle(detailsEl);
-    const closedH = summary.getBoundingClientRect().height +
-      parseFloat(cs.paddingTop || 0) +
-      parseFloat(cs.paddingBottom || 0) +
-      parseFloat(cs.borderTopWidth || 0) +
-      parseFloat(cs.borderBottomWidth || 0);
-    const prevOv = detailsEl.style.overflow;
-    detailsEl.style.overflow = "hidden";
-    const restore = () => {
-      detailsEl.style.overflow = prevOv;
-      detailsEl.classList.remove("is-closing");
-    };
+    const track = resizeEngine.ensureFoldTrack(detailsEl);
+    if (!track) {
+      detailsEl.open = targetOpen;
+      return;
+    }
     if (targetOpen) {
       detailsEl.classList.remove("is-closing");
-      detailsEl.open = true;
-      const endH = detailsEl.getBoundingClientRect().height;
-      const anim = detailsEl.animate(
-        [{ height: `${startH.toFixed(1)}px` }, { height: `${endH.toFixed(1)}px` }],
-        { duration: 280, easing: EASE_EXPO }
-      );
-      if (body && typeof body.animate === "function") {
-        detailsEl.__lrdlBodyAnim = body.animate(
-          [
-            { opacity: 0, transform: "translate3d(0, -6px, 0)" },
-            { opacity: 1, transform: "translate3d(0, 0, 0)" },
-          ],
-          { duration: 240, easing: EASE_EXPO }
-        );
+      if (!detailsEl.open) {
+        detailsEl.open = true;
+        /* Commit closed state for one layout read so 0fr -> 1fr always transitions cleanly */
+        void track.offsetHeight;
       }
-      _resizeState.set(detailsEl, { anim, restore });
-      const done = () => { if (_resizeState.get(detailsEl)?.anim === anim) { restore(); _resizeState.delete(detailsEl); } };
-      anim.onfinish = done;
-      anim.oncancel = done;
+      detailsEl.classList.add("is-expanded");
     } else {
+      detailsEl.classList.remove("is-expanded");
       detailsEl.classList.add("is-closing");
-      const anim = detailsEl.animate(
-        [{ height: `${startH.toFixed(1)}px` }, { height: `${closedH.toFixed(1)}px` }],
-        { duration: 220, easing: EASE_EXPO }
-      );
-      if (body && typeof body.animate === "function") {
-        detailsEl.__lrdlBodyAnim = body.animate(
-          [
-            { opacity: 1, transform: "translate3d(0, 0, 0)" },
-            { opacity: 0, transform: "translate3d(0, -4px, 0)" },
-          ],
-          { duration: 160, easing: "ease-out" }
-        );
-      }
-      _resizeState.set(detailsEl, { anim, restore });
-      anim.onfinish = () => {
-        if (_resizeState.get(detailsEl)?.anim === anim) {
-          detailsEl.open = false;
-          restore();
-          _resizeState.delete(detailsEl);
-        }
-      };
-      anim.oncancel = () => {
-        if (_resizeState.get(detailsEl)?.anim === anim) {
-          restore();
-          _resizeState.delete(detailsEl);
-        }
-      };
+      detailsEl.__lrdlFoldTimer = setTimeout(() => {
+        if (detailsEl.__lrdlFoldTok !== tok) return;
+        detailsEl.open = false;
+        detailsEl.classList.remove("is-closing");
+      }, 360);
     }
   },
   smoothDetails(detailsEl) {
@@ -513,12 +483,13 @@ const resizeEngine = {
     detailsEl.__lrdlSmoothDet = true;
     const summary = detailsEl.querySelector(":scope > summary");
     if (!summary) return;
+    resizeEngine.ensureFoldTrack(detailsEl);
+    detailsEl.classList.toggle("is-expanded", Boolean(detailsEl.open));
     summary.addEventListener("click", (e) => {
       if (isReduced() || typeof detailsEl.animate !== "function") return;
       e.preventDefault();
       DS.haptic?.("tick", summary);
-      const isClosing = detailsEl.classList.contains("is-closing");
-      const wantOpen = isClosing ? true : !detailsEl.open;
+      const wantOpen = !detailsEl.classList.contains("is-expanded");
       resizeEngine.setDetailsOpen(detailsEl, wantOpen);
     });
   },
