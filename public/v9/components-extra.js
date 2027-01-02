@@ -182,6 +182,6 @@ define("qr-card", {
   render: (o) => {
     const v = ["card", "mini"].includes(o.variant) ? o.variant : "card";
     const url = o.url || "https://serverreset.github.io/LRDL/v9/";
-    return `<div ${box(o, { box: "sm", cls: "lrdl-qr" })} data-variant="${v}">${DS.res.qrSvg({ label: o.title || "QR code" })}<div class="qr-meta"><b>${esc(o.title || "Share LRDL v9")}</b><small>${esc(url)}</small></div></div>`;
+    return `<div ${box(o, { box: "sm", cls: "lrdl-qr" })} data-variant="${v}">${DS.res.qrSvg({ data: url, label: o.title || `QR code for ${url}` })}<div class="qr-meta"><b>${esc(o.title || "Share LRDL v9")}</b><small>${esc(url)}</small></div></div>`;
   },
 });

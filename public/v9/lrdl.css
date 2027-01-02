@@ -1,28 +1,30 @@
 /* LRDL v9 "Paperback" - single-line Layer 3 CSS import.
    <link rel="stylesheet" href="/lrdl/v9/lrdl.css"> */
 
+@layer tokens, base, layout, surface, standards, engine, components, unify, modifiers, bar;
+
 /* Layer 1: Tokens, base, layout, surfaces & engine */
-@import url("./fonts.css");
-@import url("./tokens.css");
-@import url("./base.css");
-@import url("./layout.css");
-@import url("./surface.css");
-@import url("./standards.css");
-@import url("./engine.css");
+@import url("./fonts.css") layer(tokens);
+@import url("./tokens.css") layer(tokens);
+@import url("./base.css") layer(base);
+@import url("./layout.css") layer(layout);
+@import url("./surface.css") layer(surface);
+@import url("./standards.css") layer(standards);
+@import url("./engine.css") layer(engine);
 
 /* Layer 2: Thin component wrappers */
-@import url("./components.css");
-@import url("./components-std.css");
-@import url("./components-app.css");
-@import url("./components-extra.css");
-@import url("./components-patterns.css");
-@import url("./components-workflow.css");
-@import url("./components-flair.css");
-@import url("./components-game.css");
-@import url("./components-flows.css");
-@import url("./components-heroes.css");
+@import url("./components.css") layer(components);
+@import url("./components-std.css") layer(components);
+@import url("./components-app.css") layer(components);
+@import url("./components-extra.css") layer(components);
+@import url("./components-patterns.css") layer(components);
+@import url("./components-workflow.css") layer(components);
+@import url("./components-flair.css") layer(components);
+@import url("./components-game.css") layer(components);
+@import url("./components-flows.css") layer(components);
+@import url("./components-heroes.css") layer(components);
 
 /* Layer 3: Unify, modifiers & floating bar */
-@import url("./unify.css");
-@import url("./modifiers.css");
-@import url("./bar.css");
+@import url("./unify.css") layer(unify);
+@import url("./modifiers.css") layer(modifiers);
+@import url("./bar.css") layer(bar);

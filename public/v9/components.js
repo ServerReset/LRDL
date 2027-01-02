@@ -323,10 +323,10 @@ define("code", {
     const k = String(o.version || o.kind || "code").toLowerCase();
     const from = o.from || o.source || "";
     const raw = String(body || o.text || "").replace(/\r\n/g, "\n").replace(/\n$/, "");
-    const lines = raw ? raw.split("\n") : [];
-    const plain = raw;
+    const lines = !raw ? [] : (k === "terminal" && !raw.includes("\n") && raw.includes(";") ? raw.split(";").map((s) => s.trim()).filter(Boolean) : raw.split("\n"));
+    const plain = k === "terminal" ? lines.join("\n") : raw;
     const inner = !raw ? "" : k === "diff" ? lines.map((l) => `<span class="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : ""}">${esc(l)}</span>`).join("\n")
-      : k === "terminal" ? lines.map((l) => `<span class="term-line"><i>$</i> ${esc(l.replace(/^\$\s*/, ""))}</span>`).join("\n") : esc(plain);
+      : k === "terminal" ? lines.map((l) => l.startsWith("#") ? `<span class="term-line is-comment">${esc(l)}</span>` : `<span class="term-line"><i>$</i> ${esc(l.replace(/^\$\s*/, ""))}</span>`).join("\n") : esc(plain);
     const label = o.label || (k === "text" ? "Text" : k);
     const srcAttr = from ? ` data-copy-from="${esc(from)}"` : ` data-copy-snippet="${esc(plain)}"`;
     return `<div ${box(o, { box: "sm", cls: "code-shell" })} data-kind="${esc(k)}"><div class="code-head"><span>${esc(label)}</span><button type="button" class="code-copy"${srcAttr}>Copy</button></div><pre class="code-box"><code>${inner}</code></pre></div>`;

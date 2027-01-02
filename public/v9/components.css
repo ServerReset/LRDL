@@ -194,8 +194,10 @@ html[data-motion="off"] .fold-plus { transition: none !important; }
 .segmented button { position: relative; z-index: 1; flex: 1 1 0; padding: 9px 12px; border: 0; border-radius: var(--pill); background: transparent; color: var(--ink); font: 800 13px/1 var(--sans); cursor: pointer; text-align: center; white-space: nowrap; }
 .segmented button[aria-pressed="true"] { color: var(--paper); }
 .stepper { display: flex; align-items: center; justify-content: space-between; width: 100%; border: var(--line) solid var(--box-border); border-radius: var(--pill); background: var(--white); overflow: hidden; }
-.stepper output { flex: 1 1 auto; min-width: 44px; text-align: center; font: 900 15px/1 var(--mono); }
-.stepper button { width: 52px; height: 40px; flex: none; border: 0; background: transparent; color: var(--ink); font: 900 18px/1 var(--mono); cursor: pointer; }
+.stepper output { flex: 1 1 auto; min-width: 44px; text-align: center; font: 900 15px/1 var(--mono); padding-inline: 8px; }
+.stepper button { width: 52px; height: 40px; flex: none; border: 0; background: transparent; color: var(--ink); font: 900 18px/1 var(--mono); cursor: pointer; display: grid; place-items: center; }
+.stepper button:first-child { border-inline-end: var(--line) solid var(--box-border); }
+.stepper button:last-child { border-inline-start: var(--line) solid var(--box-border); }
 .stepper button:hover:not(:disabled) { background: var(--sun); color: var(--on-bright); }
 .rating-field { display: grid; gap: 8px; }
 .star-row { display: flex; flex-wrap: wrap; gap: 6px; }

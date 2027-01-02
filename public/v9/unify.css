@@ -46,7 +46,7 @@
 
 /* ONE SINGLE UNIFORM DROP SHADOW across every bordered UI element */
 :is(
-  .lrdl-box,
+  .lrdl-box:not(.lrdl-alert),
   .btn,
   .badge,
   .input,
@@ -87,18 +87,22 @@
   .toolbar,
   .box-ico,
   .feat-ico,
-  .lrdl-slider-wrap .sl-bubble
+  .lrdl-slider-wrap .sl-bubble,
+  .stepper
 ) {
   box-shadow: var(--shadow-uniform);
 }
 :is(.lrdl-box[data-box="flat"], .lrdl-box[data-box="none"], .flat) {
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
-/* Crisp universal button outline so white/light buttons never merge into their shadow */
+/* Crisp universal button outline so light & dark buttons never merge into their offset shadow */
 .btn {
   border: 2.5px solid var(--ink);
   box-shadow: var(--shadow-uniform);
+}
+.btn[data-kind="primary"] {
+  box-shadow: 0 0 0 2px var(--paper), var(--shadow-uniform);
 }
 [data-theme="dark"] .btn[data-kind="primary"] {
   border-color: var(--paper);
@@ -141,7 +145,7 @@
 ) {
   --bleed-shift: calc((var(--page-pad-l, var(--side-l, 0px)) - var(--page-pad-r, var(--side-r, 0px))) / 2);
   width: 100vw;
-  max-width: none !important;
+  max-width: none;
   margin-inline-start: calc(50% - 50vw - var(--bleed-shift));
   margin-inline-end: calc(50% - 50vw + var(--bleed-shift));
   position: relative;

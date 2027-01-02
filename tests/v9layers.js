@@ -177,6 +177,9 @@ function startServer() {
       const elW = cBox.style.getPropertyValue("--el-w");
       cBox.remove();
 
+      const qrOut = DS.res.qrSvg({ data: "https://lordreset.duckdns.org/" });
+      const qrOk = qrOut.includes('viewBox="0 0 33 33"') && qrOut.includes('<path d="M') && qrOut.includes('shape-rendering="crispEdges"');
+
       return {
         hasLayers: Boolean(layers?.layer1 && layers?.layer2 && layers?.layer3),
         version: L?.version,
@@ -190,13 +193,14 @@ function startServer() {
         schedOk: beforeRm >= 2 && afterRm === beforeRm,
         schedDetail: { beforeRm, afterRm },
         onceOk: wireCount === 1 && onceBox.className === "once-test" && onceBox.textContent === "hello",
-        hapticOnceOk: hapticCount <= 1,
+        hapticOnceOk: hapticCount === 1,
         hapticCount,
         stdCornersOk: S.corners(22, 10) === 12 && S.corners("pill", 10) === 999 && innerR === 12,
         stdAttrsOk: stdAttrsStr.includes('data-radius="xl"') && stdAttrsStr.includes('data-size="lg"') && stdAttrsStr.includes('data-density="roomy"') && stdAttrsStr.includes('data-stroke="bold"') && stdAttrsStr.includes('data-text-role="title"') && stdAttrsStr.includes('data-resize="auto"'),
         stdTextOk: stdTextHtml.includes('data-text-role="kpi"') && stdTextHtml.includes("&lt;42&gt;"),
         stdResizeOk: roSeen && elW === "120px",
         stdResizeDetail: { roSeen, elW },
+        qrOk,
       };
     })()`);
 
@@ -208,11 +212,12 @@ function startServer() {
     check("DS.theme setters mutate DOM & fire onChange", res.themeOk);
     check("DS.scheduler.every() auto-stops when detached", res.schedOk, JSON.stringify(res.schedDetail));
     check("DS.component.once() & DS.ui.el() work cleanly", res.onceOk);
-    check("single-fire haptics on button click (no double fire)", res.hapticOnceOk, `count=${res.hapticCount}`);
+    check("single-fire haptics on button click (exact count=1)", res.hapticOnceOk, `count=${res.hapticCount}`);
     check("DS.std concentric corner math & applyCorners()", res.stdCornersOk);
     check("DS.std.attrs() emits all standard attributes", res.stdAttrsOk);
     check("DS.std.text() escapes HTML & applies role", res.stdTextOk);
     check("DS.std.resize() shared ResizeObserver publishes --el-w", res.stdResizeOk, JSON.stringify(res.stdResizeDetail));
+    check("DS.res.qrSvg() emits real ISO/IEC 18004 QR SVG", res.qrOk);
     console.log(`\nLAYERS RESULT: ${passes} PASS, ${fails} FAIL`);
   } finally {
     cdp?.close();

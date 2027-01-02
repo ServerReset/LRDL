@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.31.1";
+const BAR_VERSION = "10.32.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1979,7 +1979,7 @@ class LrdlBar extends HTMLElement {
           offset: 1,
         },
       ],
-      { duration, easing: "cubic-bezier(0.2, 1, 0.3, 1)" }
+      { duration, easing: "cubic-bezier(0.2, 1, 0.3, 1)", fill: "both" }
     );
   }
 
@@ -2087,6 +2087,7 @@ class LrdlBar extends HTMLElement {
     /* small screens: unified single-element WAAPI morph with in-flight crossfade */
     const bar = this._bar;
     const first = bar.getBoundingClientRect();
+    this._cancelBarSizeAnim();
     this._clearFlip();
     this._mobAnim?.forEach?.((a) => { try { a.cancel(); } catch {} });
     this._mobAnim = null;

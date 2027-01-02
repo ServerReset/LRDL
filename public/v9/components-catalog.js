@@ -537,7 +537,7 @@ function wireCatalogCard(host) {
   }
 }
 
-/* Register all 1,080 domain components */
+/* Register all 1,080 domain components (render-only; one shared wirer handles all) */
 let seed = 1;
 for (const [domain, domainLabel, tone, suffixes] of DOMAINS) {
   suffixes.forEach((slug, idx) => {
@@ -548,10 +548,12 @@ for (const [domain, domainLabel, tone, suffixes] of DOMAINS) {
     CATALOG.push(entry);
     define(name, {
       render: () => renderArchetype(entry),
-      wire: (root) => root.querySelectorAll(`[data-cat-name="${name}"]`).forEach(wireCatalogCard),
     });
   });
 }
+DS.addWirer((root) => {
+  root.querySelectorAll("[data-cat-name]").forEach(wireCatalogCard);
+});
 
 window.LRDL_CATALOG = CATALOG;
 

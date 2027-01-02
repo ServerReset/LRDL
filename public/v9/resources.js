@@ -173,17 +173,202 @@ const art = (label, opts = {}) => {
 const artCard = (label, a, b) => art(label, { variant: "card", a, b });
 const artWide = (label, a = "var(--rust)", b = "var(--sun)", c = "var(--sky)") => art(label, { variant: "wide", a, b, c });
 
-/* Shared 9×9 vector QR code generator */
-const qrSvg = (opts = {}) => {
-  const cells = [];
-  for (let y = 0; y < 9; y++) {
-    for (let x = 0; x < 9; x++) {
-      const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
-      const bit = corner || ((x * 7 + y * 13 + x * y) % 3 === 0);
-      if (bit) cells.push(`<rect x="${x * 10 + 5}" y="${y * 10 + 5}" width="8" height="8" rx="1.5" fill="var(--ink)"/>`);
+/* Genuine ISO/IEC 18004 byte-mode QR Code SVG encoder (Versions 1–6, ECC-L, zero deps).
+   Produces crisp, phone-scannable single-path SVGs with a 4-module quiet zone. */
+const QR_GF_EXP = new Uint8Array(512);
+const QR_GF_LOG = new Uint8Array(256);
+{
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    QR_GF_EXP[i] = x;
+    QR_GF_LOG[x] = i;
+    x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+  }
+  for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+}
+/* Version specs for ECC-L: [version, dataCodewords, ecPerBlock, blocks, alignCoords] */
+const QR_VERSIONS = [
+  [1, 19, 7, 1, []],
+  [2, 34, 10, 1, [6, 18]],
+  [3, 55, 15, 1, [6, 22]],
+  [4, 80, 20, 1, [6, 26]],
+  [5, 108, 26, 1, [6, 30]],
+  [6, 136, 18, 2, [6, 34]],
+];
+const qrRsEncode = (data, ecLen) => {
+  let gen = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    const root = QR_GF_EXP[i];
+    for (let j = 0; j < gen.length; j++) {
+      next[j] ^= gen[j];
+      if (gen[j]) next[j + 1] ^= QR_GF_EXP[QR_GF_LOG[gen[j]] + QR_GF_LOG[root]];
+    }
+    gen = next;
+  }
+  const rem = new Uint8Array(ecLen);
+  for (let i = 0; i < data.length; i++) {
+    const f = data[i] ^ rem[0];
+    rem.copyWithin(0, 1);
+    rem[ecLen - 1] = 0;
+    if (f) {
+      const lf = QR_GF_LOG[f];
+      for (let j = 0; j < ecLen; j++) rem[j] ^= QR_GF_EXP[QR_GF_LOG[gen[j + 1]] + lf];
     }
   }
-  return `<svg viewBox="0 0 100 100" class="qr-svg${opts.cls ? " " + opts.cls : ""}" role="img" aria-label="${esc(opts.label || "QR code")}">${cells.join("")}</svg>`;
+  return rem;
+};
+const qrEncodeMatrix = (text) => {
+  const bytes = typeof TextEncoder !== "undefined"
+    ? new TextEncoder().encode(String(text || "https://lordreset.duckdns.org/"))
+    : Uint8Array.from(String(text || "https://lordreset.duckdns.org/"), (c) => c.charCodeAt(0) & 0xff);
+  const spec = QR_VERSIONS.find(([, dc]) => bytes.length + 2 <= dc) || QR_VERSIONS[QR_VERSIONS.length - 1];
+  const [ver, totalData, ecPerBlock, numBlocks, align] = spec;
+  const payload = bytes.length + 2 <= totalData ? bytes : bytes.slice(0, totalData - 2);
+  /* Build bit buffer: mode 0100 (byte) + 8-bit length + payload + terminator + 0xEC/0x11 pad */
+  const bits = [];
+  const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(0b0100, 4);
+  pushBits(payload.length, 8);
+  for (const b of payload) pushBits(b, 8);
+  const capBits = totalData * 8;
+  for (let i = 0; i < 4 && bits.length < capBits; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const dataCw = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let v = 0;
+    for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+    dataCw.push(v);
+  }
+  for (let p = 0; dataCw.length < totalData; p++) dataCw.push(p % 2 === 0 ? 0xec : 0x11);
+  /* Split blocks, compute RS ECC, interleave */
+  const blkLen = totalData / numBlocks;
+  const dataBlks = [];
+  const ecBlks = [];
+  for (let b = 0; b < numBlocks; b++) {
+    const slice = dataCw.slice(b * blkLen, (b + 1) * blkLen);
+    dataBlks.push(slice);
+    ecBlks.push(qrRsEncode(slice, ecPerBlock));
+  }
+  const codewords = [];
+  for (let i = 0; i < blkLen; i++) for (let b = 0; b < numBlocks; b++) codewords.push(dataBlks[b][i]);
+  for (let i = 0; i < ecPerBlock; i++) for (let b = 0; b < numBlocks; b++) codewords.push(ecBlks[b][i]);
+  /* Build module matrix + function mask */
+  const N = 17 + 4 * ver;
+  const mod = Array.from({ length: N }, () => new Uint8Array(N));
+  const fn = Array.from({ length: N }, () => new Uint8Array(N));
+  const setFn = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { mod[r][c] = v ? 1 : 0; fn[r][c] = 1; } };
+  const drawFinder = (r0, c0) => {
+    for (let dr = -1; dr <= 7; dr++) {
+      for (let dc = -1; dc <= 7; dc++) {
+        const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+          (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        setFn(r0 + dr, c0 + dc, on);
+      }
+    }
+  };
+  drawFinder(0, 0);
+  drawFinder(0, N - 7);
+  drawFinder(N - 7, 0);
+  for (const r of align) {
+    for (const c of align) {
+      if (fn[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          setFn(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+        }
+      }
+    }
+  }
+  for (let i = 8; i < N - 8; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+  setFn(4 * ver + 9, 8, 1);
+  for (let i = 0; i < 9; i++) { if (i !== 6) { fn[8][i] = 1; fn[i][8] = 1; } }
+  for (let i = N - 8; i < N; i++) fn[8][i] = 1;
+  for (let i = N - 7; i < N; i++) fn[i][8] = 1;
+  /* Zigzag data placement */
+  let bitIdx = 0;
+  const totalBits = codewords.length * 8;
+  for (let right = N - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    const upward = (((N - 1 - right) >> 1) % 2) === 0;
+    for (let step = 0; step < N; step++) {
+      const r = upward ? N - 1 - step : step;
+      for (let dx = 0; dx < 2; dx++) {
+        const c = right - dx;
+        if (fn[r][c]) continue;
+        const bit = bitIdx < totalBits ? ((codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) : 0;
+        mod[r][c] = bit;
+        bitIdx++;
+      }
+    }
+  }
+  /* Pick best mask (0..7) by balance + consecutive-run penalty */
+  const maskFn = [
+    (r, c) => (r + c) % 2 === 0,
+    (r) => r % 2 === 0,
+    (_, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => ((r >> 1) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+    (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+  ];
+  let bestMask = 0;
+  let bestScore = Infinity;
+  for (let m = 0; m < 8; m++) {
+    let dark = 0;
+    let pen = 0;
+    for (let r = 0; r < N; r++) {
+      let run = 1;
+      let prev = mod[r][0] ^ (!fn[r][0] && maskFn[m](r, 0) ? 1 : 0);
+      dark += prev;
+      for (let c = 1; c < N; c++) {
+        const v = mod[r][c] ^ (!fn[r][c] && maskFn[m](r, c) ? 1 : 0);
+        dark += v;
+        if (v === prev) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; }
+        else { run = 1; prev = v; }
+      }
+    }
+    const pct = Math.abs((dark * 100) / (N * N) - 50);
+    pen += Math.floor(pct / 5) * 10;
+    if (pen < bestScore) { bestScore = pen; bestMask = m; }
+  }
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (!fn[r][c] && maskFn[bestMask](r, c)) mod[r][c] ^= 1;
+    }
+  }
+  /* Format info: ECC-L (01) + 3-bit mask -> BCH(15,5) ^ 0x5412 */
+  const fmtData = (0b01 << 3) | bestMask;
+  let fmt = fmtData << 10;
+  for (let i = 14; i >= 10; i--) if ((fmt >> i) & 1) fmt ^= 0x537 << (i - 10);
+  const fmtBits = ((fmtData << 10) | fmt) ^ 0x5412;
+  const fBit = (i) => (fmtBits >> i) & 1;
+  const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  c1.forEach(([r, c], idx) => { mod[r][c] = fBit(14 - idx); });
+  for (let i = 0; i < 7; i++) mod[N - 1 - i][8] = fBit(14 - i);
+  for (let i = 0; i < 8; i++) mod[8][N - 8 + i] = fBit(7 - i);
+  return { N, mod };
+};
+
+const qrSvg = (opts = {}) => {
+  const o = typeof opts === "string" ? { data: opts } : (opts || {});
+  const data = String(o.data || o.url || o.text || "https://lordreset.duckdns.org/");
+  const { N, mod } = qrEncodeMatrix(data);
+  const q = 4;
+  const parts = [];
+  for (let r = 0; r < N; r++) {
+    let c = 0;
+    while (c < N) {
+      if (!mod[r][c]) { c++; continue; }
+      const start = c;
+      while (c < N && mod[r][c]) c++;
+      parts.push(`M${start + q} ${r + q}h${c - start}v1h-${c - start}z`);
+    }
+  }
+  const size = N + q * 2;
+  const cls = o.cls ? ` ${o.cls}` : "";
+  return `<svg viewBox="0 0 ${size} ${size}" class="qr-svg${cls}" shape-rendering="crispEdges" role="img" aria-label="${esc(o.label || `QR code for ${data}`)}"><rect width="100%" height="100%" fill="#ffffff"/><path d="${parts.join("")}" fill="#111111"/></svg>`;
 };
 
 /* Shared starburst polygon points calculator */

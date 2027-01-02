@@ -288,33 +288,7 @@ define("cred-row", {
   },
 });
 
-/* Deterministic offline QR-style SVG matrix from URL (zero external calls, works on private LANs) */
-const buildQrSvg = (seedStr) => {
-  const s = String(seedStr || "https://lordreset.duckdns.org/");
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const N = 21;
-  const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= N - 7) || (r >= N - 7 && c < 7);
-  const finderOn = (r, c) => {
-    const lr = r >= N - 7 ? r - (N - 7) : r;
-    const lc = c >= N - 7 ? c - (N - 7) : c;
-    return lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-  };
-  let rects = "";
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      let on = false;
-      if (isFinder(r, c)) on = finderOn(r, c);
-      else {
-        h ^= (r * 31 + c * 17 + 7);
-        h = Math.imul(h, 16777619);
-        on = (h >>> 28) % 2 === 0;
-      }
-      if (on) rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1"/>`;
-    }
-  }
-  return `<svg class="sv-qr-svg" viewBox="0 0 ${N + 4} ${N + 4}" role="img" aria-label="QR code for ${esc(s)}"><rect width="100%" height="100%" fill="#ffffff" rx="2"/><g fill="#111111">${rects}</g></svg>`;
-};
+/* QR codes are rendered via DS.res.qrSvg() (ISO/IEC 18004 byte-mode encoder in resources.js) */
 
 /* ---- 11. service-card / service-hub (comprehensive self-hosted service box) ---- */
 define("service-card", {
@@ -360,7 +334,7 @@ define("service-card", {
 
       ${rawUrl ? `<div class="sv-qr-wrap" data-sv-qr hidden>
         <div class="sv-qr-box" data-radius="md">
-          ${buildQrSvg(rawUrl)}
+          ${DS.res.qrSvg({ data: rawUrl, cls: "sv-qr-svg" })}
           <div class="sv-qr-meta">
             <b data-text-role="heading">Scan to open</b>
             <small data-text-role="caption">${esc(urlLabel)}</small>

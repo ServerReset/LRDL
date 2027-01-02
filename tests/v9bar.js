@@ -88,13 +88,21 @@ let serverInstance = null;
   P("assembled, no stray ldl script", await ev(`document.querySelectorAll('script[type="text/ldl"]').length===0`));
   P("bar on bottom at phone width", await ev(`document.querySelector('.bar').dataset.edge==='bottom'`));
   const pill = await ev(R(".bar"));
-  await ev(`document.querySelector('[data-bar-contents]').click(); 1`);
-  let mid = pill;
-  for (let i = 0; i < 12; i++) {
-    await sleep(30);
-    mid = await ev(R(".bar"));
-    if (mid.h > pill.h + 4 && mid.w >= pill.w) break;
-  }
+  const mid = await ev(`new Promise((resolve) => {
+    const bar = document.querySelector('.bar');
+    const pillH = bar.getBoundingClientRect().height;
+    let best = null;
+    const t0 = performance.now();
+    document.querySelector('[data-bar-contents]').click();
+    const tick = () => {
+      const r = bar.getBoundingClientRect();
+      const box = { l: r.left, t: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom };
+      if (!best && box.h > pillH + 4 && box.h < 679) best = box;
+      if (best || performance.now() - t0 > 650) return resolve(best || box);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })`);
   await sleep(700);
   const open = await ev(R(".bar"));
   P("morph animates (mid-flight size between pill and panel)", mid.h > pill.h && mid.h < open.h && mid.w >= pill.w, { pill, mid, open });

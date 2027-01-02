@@ -29,6 +29,8 @@
 /* Compare Plans */
 .lrdl-cmp-plans { display: grid; gap: var(--dyn-computed-gap, var(--gap-card, 20px)); }
 .cp-toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.cp-toggle-row .lrdl-rg { width: auto; flex: 0 1 auto; }
+.cp-toggle-row .lrdl-rg[data-variant="segmented"] .rg-items { width: auto; }
 
 /* Hero */
 .lrdl-hero { display: grid; gap: 28px; align-items: center; }

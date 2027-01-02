@@ -230,23 +230,24 @@ function wire(root = document) {
     let lastTick = 0;
     let lastInvalid = 0;
 
+    const fireHaptic = (kind, el) => (typeof window.DS?.haptic === "function" ? window.DS.haptic(kind, el) : kit.haptic(kind, el));
     root.addEventListener("click", (e) => {
       const explicit = e.target.closest?.("[data-haptic]");
       if (explicit) {
         const kind = explicit.dataset.haptic;
-        if (kind !== "off") kit.haptic(kind || "tap", explicit);
+        if (kind !== "off") fireHaptic(kind || "tap", explicit);
         return;
       }
       const el = e.target.closest?.(
         "button, a.btn, a.pill, .kb-card, .cal-day, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='switch'], [role='checkbox'], [role='radio'], summary, .chip, .bar-link, [data-dlg-open], [data-lb-open], a[download]"
       );
       if (!el || el.disabled || el.getAttribute("aria-disabled") === "true" || el.closest("[data-no-haptic]")) return;
-      if (el.matches("a[download]")) kit.haptic("success", el);
-      else if (el.matches("[data-dlg-open], [data-lb-open]")) kit.haptic("open", el);
-      else if (el.matches("[role='tab'], [role='option'], [role='menuitem']")) kit.haptic("select", el);
-      else if (el.matches("[role='switch'], [role='checkbox'], [role='radio'], [aria-pressed]")) kit.haptic("toggle", el);
+      if (el.matches("a[download]")) fireHaptic("success", el);
+      else if (el.matches("[data-dlg-open], [data-lb-open]")) fireHaptic("open", el);
+      else if (el.matches("[role='tab'], [role='option'], [role='menuitem']")) fireHaptic("select", el);
+      else if (el.matches("[role='switch'], [role='checkbox'], [role='radio'], [aria-pressed]")) fireHaptic("toggle", el);
       else if (el.matches("summary")) return; /* handled by details toggle event */
-      else kit.haptic("tap", el);
+      else fireHaptic("tap", el);
     }, { passive: true });
 
     root.addEventListener("change", (e) => {

@@ -44,7 +44,7 @@ jobs:
                 src = src.replace(/(\b(?:from|import)\s+["'\''])(\.\/[^"'\''?]+\.js)(["'\''])/g, `$1$2?v=${stamp}$3`);
               } else if (name === "lrdl.css") {
                 src = src.replace(/(@import\s+url\(["'\''])(\.\/[^"'\''?]+\.css)(["'\'']\))/g, `$1$2?v=${stamp}$3`);
-              } else if (name === "index.html") {
+              } else if (name.endsWith(".html")) {
                 src = src.replace(/((?:href|src)=["'\''])(\.\/lrdl\.(?:css|js))(["'\''])/g, `$1$2?v=${stamp}$3`);
               } else {
                 continue;

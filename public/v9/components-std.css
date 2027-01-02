@@ -65,17 +65,17 @@
 .tip-bubble { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); padding: 6px 10px; border-radius: var(--r2); background: var(--ink); color: var(--paper); font: 700 12px/1.2 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; z-index: 30; transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
 .lrdl-tooltip:hover .tip-bubble, .lrdl-tooltip:focus-within .tip-bubble { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Alert / Banner */
-.lrdl-alert { display: flex; align-items: flex-start; gap: 12px; border-inline-start-width: 6px; }
+/* Alert / Banner (inset accent stripe avoids diagonal border-miter bleed on rounded corners) */
+.lrdl-alert { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 14px 20px; overflow: hidden; --alert-accent: var(--ink); box-shadow: inset 6px 0 0 var(--alert-accent), var(--shadow-uniform); }
 .lrdl-alert[hidden] { display: none; }
 .alert-copy { flex: 1; min-width: 0; }
 .alert-copy p { margin: 2px 0 0; }
 .alert-x { border: 0; background: transparent; color: var(--ink); width: 28px; height: 28px; border-radius: 50%; font: 800 18px/1 var(--mono); cursor: pointer; }
 .alert-x:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
-.lrdl-alert[data-tone="mint"] { border-inline-start-color: var(--mint); }
-.lrdl-alert[data-tone="sun"] { border-inline-start-color: var(--sun); }
-.lrdl-alert[data-tone="sky"] { border-inline-start-color: var(--sky); }
-.lrdl-alert[data-tone="rust"] { border-inline-start-color: var(--rust); }
+.lrdl-alert[data-tone="mint"] { --alert-accent: var(--mint); }
+.lrdl-alert[data-tone="sun"] { --alert-accent: var(--sun); }
+.lrdl-alert[data-tone="sky"] { --alert-accent: var(--sky); }
+.lrdl-alert[data-tone="rust"] { --alert-accent: var(--rust); }
 
 /* Skeleton & Spinner */
 .lrdl-skel-card, .lrdl-skel-group { display: grid; gap: 10px; }
@@ -240,6 +240,7 @@
 .lrdl-kanban { display: grid; gap: var(--dyn-computed-gap, var(--gap-card, 16px)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .kb-col { display: grid; gap: 10px; align-content: start; }
 .kb-head { display: flex; justify-content: space-between; align-items: center; }
+.kb-head .badge { background: var(--white); color: var(--ink); }
 .kb-items { display: grid; gap: 8px; }
 .kb-card { width: 100%; text-align: left; font: 700 13.5px/1.3 var(--sans); cursor: pointer; }
 .lrdl-copyfield { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -294,9 +295,9 @@ html[data-motion="off"] :is(.lrdl-skel, .lrdl-spinner, .lrdl-spin-dots i, .lrdl-
 .lrdl-rg[data-variant="row"] .rg-items, .lrdl-rg[data-variant="cards"] .rg-items { flex-direction: row; flex-wrap: wrap; gap: 10px; }
 .lrdl-rg[data-variant="cards"] .lrdl-radio { padding: 8px 14px; border: var(--line) solid var(--ink); border-radius: var(--r3); background: var(--white); }
 .lrdl-rg[data-variant="cards"] .lrdl-radio:has(input:checked) { background: var(--tint-sun); color: var(--on-bright); }
-.lrdl-rg[data-variant="segmented"] .rg-items { display: flex; flex-direction: row; width: 100%; gap: 0; border: var(--line) solid var(--ink); border-radius: var(--pill); overflow: hidden; background: var(--white); }
+.lrdl-rg[data-variant="segmented"] .rg-items { display: inline-flex; flex-direction: row; width: 100%; gap: 3px; padding: 3px; border: var(--line) solid var(--ink); border-radius: var(--pill); overflow: hidden; background: var(--white); box-sizing: border-box; }
 .lrdl-rg[data-variant="segmented"] .rd-dot { display: none; }
-.lrdl-rg[data-variant="segmented"] .lrdl-radio { flex: 1 1 0; justify-content: center; text-align: center; padding: 9px 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+.lrdl-rg[data-variant="segmented"] .lrdl-radio { flex: 1 1 0; justify-content: center; text-align: center; padding: 8px 14px; border-radius: var(--pill); font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; }
 .lrdl-rg[data-variant="segmented"] .lrdl-radio:has(input:checked) { background: var(--ink); color: var(--paper); }
 .lrdl-search[data-variant="box"] { border-radius: var(--r3); }
 .lrdl-search[data-variant="minimal"] { border: 0; border-bottom: var(--line-3) solid var(--ink); border-radius: 0; background: transparent; padding-inline: 2px; }
