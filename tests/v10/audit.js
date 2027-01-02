@@ -6,7 +6,7 @@ const { serve, families, axePath, chromium } = require("./lib");
 const fs = require("fs");
 const args = process.argv.slice(2); const quick = args.includes("--quick"); const want = args.filter((a) => !a.startsWith("--"));
 const RUNS = quick ? [{ w: 390 }, { w: 1280, theme: "dark", axe: 1 }] : [
-  { w: 280 }, { w: 320, torture: 1 }, { w: 390, axe: 1, touch: 1 }, { w: 768 }, { w: 1280, axe: 1 }, { w: 1280, theme: "dark", axe: 1 }, { w: 1920 },
+  { w: 200, h: 200 }, { w: 280 }, { w: 320, torture: 1 }, { w: 390, axe: 1, touch: 1 }, { w: 768 }, { w: 1280, axe: 1 }, { w: 1280, theme: "dark", axe: 1 }, { w: 1920, h: 1080 }, { w: 3840, h: 2160 }, { w: 5120, h: 1440 }, { w: 1920, h: 1080, distance: "far" },
   { w: 390, dir: "rtl" }, { w: 1280, torture: 1 }, { w: 390, text: "xl", density: "compact" }, { w: 1280, palette: "reef", axe: 1 }, { w: 1280, palette: "arcade", theme: "dark", axe: 1 }, { w: 1280, palette: "candy", axe: 1 }, { w: 1280, palette: "mono", axe: 1 },
 ];
 const inspect = ({ touch, torture }) => {
@@ -43,9 +43,9 @@ const inspect = ({ touch, torture }) => {
     let n = 0;
     const todo = [...RUNS]; const pool = (fn) => Promise.all([1, 2, 3, 4].map(async () => { while (todo.length) await fn(todo.shift()); }));
     await pool(async (run) => {
-      const ctx = await b.newContext({ viewport: { width: run.w, height: 900 }, reducedMotion: "reduce", hasTouch: Boolean(run.touch), isMobile: Boolean(run.touch) }); const p = await ctx.newPage(); const errs = [];
+      const ctx = await b.newContext({ viewport: { width: run.w, height: run.h || 900 }, reducedMotion: "reduce", hasTouch: Boolean(run.touch), isMobile: Boolean(run.touch) }); const p = await ctx.newPage(); const errs = [];
       p.on("pageerror", (e) => errs.push(`JS ${e.message.split("\n")[0]}`)); p.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/Permissions|GL Driver|preload/.test(m.text())) errs.push(`console ${m.text().slice(0, 200)}`); });
-      const { w, axe: ax, touch, ...qs } = run; await p.goto(`${s.url}/v10/demo/stage.html?${new URLSearchParams({ f, ...qs })}`); await p.waitForSelector("html[data-staged]", { timeout: 20000 }).catch(() => errs.push("stage never finished")); await p.waitForTimeout(500);
+      const { w, axe: ax, touch, h: _h, ...qs } = run; await p.goto(`${s.url}/v10/demo/stage.html?${new URLSearchParams({ f, ...qs })}`); await p.waitForSelector("html[data-staged]", { timeout: 20000 }).catch(() => errs.push("stage never finished")); await p.waitForTimeout(500);
       errs.push(...await p.evaluate(inspect, run));
       if (ax && axe) { await p.evaluate(axe); const r = await p.evaluate(() => axe.run(".stage", { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"], resultTypes: ["violations"] })); for (const v of r.violations) for (const x of v.nodes.slice(0, 6)) errs.push(`axe ${v.id}: ${x.target.join(" ").slice(0, 110)} ${x.any[0]?.message?.slice(0, 130) || x.none?.[0]?.message || ""}`); }
       if (errs.length) { n += errs.length; console.log(`\n✗ ${f} ${JSON.stringify(run)}`); [...new Set(errs)].slice(0, 25).forEach((e) => console.log(`   ${e}`)); } await ctx.close();

@@ -8,6 +8,7 @@ import * as prefs from "./prefs.js";
 import * as glass from "./glass.js";
 import * as format from "./format.js";
 import { icon, icons } from "./icons.js";
+import "./tv.js";
 import { runAction } from "./actions.js";
 import { FAMILIES } from "../components/manifest.js";
 
@@ -39,7 +40,7 @@ const scan = (node) => Promise.all([...wanted(node, new Set())].map(load));
 export async function boot() {
   Object.assign(LR, element, feel, motion, overlay, input, format, { prefs: prefs.prefs, glass: glass.glass, icon, icons, load, scan, run: runAction });
   /* LR.make.button({ label: "Go" }) - every tag as a function */
-  LR.make = new Proxy({}, { get: (_, tag) => (props, ...kids) => element.make(String(tag), props, ...kids) });
+  LR.make = new Proxy(element.make, { get: (_, tag) => (props, ...kids) => element.make(String(tag), props, ...kids) });
   document.body.setAttribute("data-lr", "");
   await scan(document.body);
   /* families can render tags of other families */

@@ -1,7 +1,7 @@
 /* Everything that floats: anchored popovers, modal dialogs and toasts.
    Native popover/<dialog> supply the top layer, focus containment and Escape. */
 import { glass } from "./glass.js";
-import { animate, leave, still } from "./motion.js";
+import { animate, leave, still, unit } from "./motion.js";
 import { feel } from "./feel.js";
 import { icon } from "./icons.js";
 import { esc } from "./element.js";
@@ -9,7 +9,7 @@ import { esc } from "./element.js";
 /** place(panel, anchor, {side, align, gap, match}): flips, shifts, caps height.
     anchor: element or {x,y}. Logical align (start follows RTL). */
 export function place(panel, anchor, { side = "bottom", align = "start", gap = 8, match = false } = {}) {
-  const pad = 8; const vw = document.documentElement.clientWidth; const vh = innerHeight;
+  const u = unit(); const pad = 8 * u; gap *= u; const vw = document.documentElement.clientWidth; const vh = innerHeight;
   const a = anchor.getBoundingClientRect?.() || { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y, width: 0, height: 0 };
   Object.assign(panel.style, { position: "fixed", margin: "0", inset: "auto", maxHeight: "", maxWidth: `${vw - pad * 2}px` });
   if (match) panel.style.minWidth = `${Math.min(a.width, vw - pad * 2)}px`;

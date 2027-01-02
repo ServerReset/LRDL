@@ -2,6 +2,9 @@
 const root = document.documentElement;
 const mq = matchMedia("(prefers-reduced-motion: reduce)");
 export const still = () => root.dataset.motion === "off" || (mq.matches && root.dataset.motion !== "full");
+/** unit(): how many px a design pixel is right now (1 on a laptop, ~1.9 on a 4K
+    wall). Multiply by it whenever JS draws or measures in px. */
+export const unit = () => parseFloat(getComputedStyle(root).fontSize) / 16;
 const gentle = () => root.dataset.motion === "gentle";
 
 /** spring({bounce:.3, ms:420}) -> {easing, duration} */

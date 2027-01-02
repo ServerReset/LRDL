@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LRDL v10: one line each</title>
+<meta name="description" content="The Lord Reset design language. One import, one line per component, everything visual from one core.">
+<script src="./lrdl.js"></script>
+<link rel="stylesheet" href="./demo/gallery.css">
+</head>
+<body>
+<a class="lr-btn lr-skip" tone="ink" href="#main">Skip to content</a>
+<lr-bar brand="LRDL" mark="L"></lr-bar>
+<main id="main">
+  <lr-hero title="One import. One line each." em="One line each." lead="Everything an app needs, drawn from one set of colours, corners, shadows, springs and taps. Change any of it once.">
+    <lr-button tone="ink" size="lg" trail="arrow-down" do="go:#basics">See the parts</lr-button>
+    <lr-button size="lg" href="./apps/">See whole apps</lr-button>
+  </lr-hero>
+  <lr-section id="start" title="Start here. It is short." em="It is short." nav="Start" icon="rocket">
+    <lr-code code='&lt;script src="/lrdl/v10/lrdl.js">&lt;/script>'></lr-code>
+    <p class="lr-sub">That was the setup. Every example below shows the exact line that made it; press the code to copy it.</p>
+  </lr-section>
+  <div id="gallery"></div>
+</main>
+<script type="module" src="./demo/gallery.js"></script>
+</body>
+</html>

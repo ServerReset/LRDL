@@ -21,12 +21,12 @@ export function wedge(cx, cy, r0, r1, a, b) { if (b - a >= 1) b = a + .9999; con
 /** spark([..], {tone, area, h}) inline sparkline that stretches to its box */
 export function spark(v, { tone, area = true, h = 40, label = "" } = {}) {
   if (!v?.length) return ""; if (v.length === 1) v = [v[0], v[0]]; const lo = Math.min(...v); const hi = Math.max(...v); const X = scale(0, v.length - 1, 0, 100); const Y = scale(lo, hi === lo ? lo + 1 : hi, h - 4, 4); const p = v.map((y, i) => [X(i), Y(y)]);
-  return html`<svg class="lr-spark" ${tone ? raw(`tone="${tone}"`) : ""} viewBox="0 0 100 ${h}" preserveAspectRatio="none" style="height:${h}px" ${label ? html`role="img" aria-label="${label}"` : raw('aria-hidden="true"')}>${area && html`<path class="lr-spark-area" d="${areaPath(p, h)}"/>`}<path class="lr-spark-line" vector-effect="non-scaling-stroke" d="${linePath(p)}"/></svg>`;
+  return html`<svg class="lr-spark" ${tone ? raw(`tone="${tone}"`) : ""} viewBox="0 0 100 ${h}" preserveAspectRatio="none" style="height:${h / 16}rem" ${label ? html`role="img" aria-label="${label}"` : raw('aria-hidden="true"')}>${area && html`<path class="lr-spark-area" d="${areaPath(p, h)}"/>`}<path class="lr-spark-line" vector-effect="non-scaling-stroke" d="${linePath(p)}"/></svg>`;
 }
 /** ring(72, {size, width, tone, body, label}) progress ring with centred content */
 export function ring(v, { size = 120, width = 14, tone, body = "", label = "Progress" } = {}) {
   const r = 50 - (width / size) * 50 - 1; const w = (width / size) * 100; const k = Math.max(0, Math.min(100, +v || 0));
-  return html`<span class="lr-ring" ${tone ? raw(`tone="${tone}"`) : ""} role="img" aria-label="${label}: ${Math.round(k)}%" style="--size:${size}px;--v:${k}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="lr-ring-edge" cx="50" cy="50" r="${r}" stroke-width="${w + 3}"/><circle class="lr-ring-base" cx="50" cy="50" r="${r}" stroke-width="${w}"/><circle class="lr-ring-val" cx="50" cy="50" r="${r}" stroke-width="${w}" pathLength="100"/></svg><span class="lr-ring-body">${body}</span></span>`;
+  return html`<span class="lr-ring" ${tone ? raw(`tone="${tone}"`) : ""} role="img" aria-label="${label}: ${Math.round(k)}%" style="--size:${size / 16}rem;--v:${k}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="lr-ring-edge" cx="50" cy="50" r="${r}" stroke-width="${w + 3}"/><circle class="lr-ring-base" cx="50" cy="50" r="${r}" stroke-width="${w}"/><circle class="lr-ring-val" cx="50" cy="50" r="${r}" stroke-width="${w}" pathLength="100"/></svg><span class="lr-ring-body">${body}</span></span>`;
 }
 /** the fixed series order; never cycle past it - fold extras into "Other" */
 export const SERIES = ["rust", "sky", "sun", "plum", "mint", "pink", "teal"];

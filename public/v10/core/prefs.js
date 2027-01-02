@@ -7,6 +7,7 @@ export const PREFS = {
   palette: ["cream", "arcade", "citrus", "reef", "candy", "forest", "mono"],
   text: ["sm", "md", "lg", "xl"],
   font: ["brand", "plain"],
+  distance: ["auto", "near", "far"],
   density: ["cozy", "compact"],
   contrast: ["normal", "more"],
   links: ["plain", "underline"],

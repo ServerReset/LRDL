@@ -1,11 +1,18 @@
-/* Liquid glass. core/glass.js cuts the lens; this lights it. Put .lr-glass on
-   floating things only: glass on the page itself has nothing to bend. */
-.lr-glass { --gx: 30%; --gy: 0%; isolation: isolate; background: var(--glass-frost); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); box-shadow: var(--float); color: var(--ink); }
-.lr-glass[data-lens] { background: var(--glass-fill); backdrop-filter: var(--lens); }
-/* rim light: bright where the light hits, returns faintly on the far side */
-.lr-glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 3; background: conic-gradient(from 300deg, color-mix(in srgb, var(--glass-rim) var(--glass-rim-a), transparent) 0 12%, color-mix(in srgb, var(--glass-rim) 18%, transparent) 30%, color-mix(in srgb, var(--ink) 16%, transparent) 44%, color-mix(in srgb, var(--glass-rim) 74%, transparent) 56%, color-mix(in srgb, var(--ink) 12%, transparent) 74%, color-mix(in srgb, var(--glass-rim) var(--glass-rim-a), transparent)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-/* inner bevel and a specular bloom that follows the pointer */
-.lr-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent), inset 0 1px 7px color-mix(in srgb, var(--glass-rim) 46%, transparent), inset 0 -7px 14px -8px color-mix(in srgb, var(--ink) 20%, transparent); background: radial-gradient(150px 90px at var(--gx) var(--gy), color-mix(in srgb, var(--glass-rim) 38%, transparent), transparent 70%); }
-[data-theme=dark] .lr-glass::after { background: radial-gradient(150px 90px at var(--gx) var(--gy), color-mix(in srgb, var(--glass-rim) 11%, transparent), transparent 70%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent), inset 0 1px 6px color-mix(in srgb, var(--glass-rim) 12%, transparent); }
-[data-glass=solid] .lr-glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } [data-glass=solid] .lr-glass::before { background: var(--line-c); }
-@media (prefers-reduced-transparency: reduce) { .lr-glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } .lr-glass::before { background: var(--line-c); } }
+/* Liquid glass. core/glass.js cuts the lens; this tints and lights it. Put
+   .lr-glass on floating things only: glass on the page itself has nothing to
+   bend. Light and tint are the element's own background and shadow, never
+   pseudo-elements, so they hold still while the content scrolls. */
+:root, [data-theme] {
+  --glass-tint: color-mix(in srgb, var(--p-raised) 60%, transparent);  /* the frosted middle */
+  --glass-body: color-mix(in srgb, var(--p-raised) 20%, transparent);  /* the whole pane, rim included */
+  --glass-lit: color-mix(in srgb, var(--glass-rim) 95%, transparent); --glass-dim: color-mix(in srgb, var(--glass-rim) 40%, transparent); --glass-shade: color-mix(in srgb, var(--p-ink) 24%, transparent);
+}
+[data-theme=dark] { --glass-tint: color-mix(in srgb, var(--p-raised) 68%, transparent); --glass-body: color-mix(in srgb, var(--p-raised) 24%, transparent); --glass-lit: color-mix(in srgb, var(--glass-rim) 62%, transparent); --glass-dim: color-mix(in srgb, var(--glass-rim) 14%, transparent); --glass-shade: color-mix(in srgb, var(--p-paper) 60%, transparent); }
+.lr-glass { --gx: 24%; --gy: 0%; isolation: isolate; color: var(--ink);
+  background: radial-gradient(10.625rem 5.625rem at var(--gx) var(--gy), var(--glass-dim), transparent 72%) var(--glass-frost);
+  -webkit-backdrop-filter: blur(1.125rem) saturate(1.7); backdrop-filter: blur(1.125rem) saturate(1.7);
+  /* light from the top left, caught again at the bottom right; a dark hairline keeps the edge on white */
+  box-shadow: inset 1.5px 1.5px 1px -.5px var(--glass-lit), inset -1.5px -1.5px 1px -.5px var(--glass-lit), inset 0 0 0 1px var(--glass-dim), inset .3125rem .375rem .5625rem -.375rem var(--glass-lit), inset -.3125rem -.4375rem .625rem -.4375rem var(--glass-shade), 0 0 0 1px var(--glass-shade), var(--float); }
+.lr-glass[data-lens] { background-color: var(--glass-body); -webkit-backdrop-filter: none; backdrop-filter: var(--lens); }
+[data-glass=solid] .lr-glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 0 1.5px var(--line-c), var(--float); }
+@media (prefers-reduced-transparency: reduce) { .lr-glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 0 1.5px var(--line-c), var(--float); } }

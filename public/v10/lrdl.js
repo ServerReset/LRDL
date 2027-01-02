@@ -36,9 +36,12 @@
   try { saved = JSON.parse(localStorage.getItem("lr-prefs") || "{}"); } catch { /* storage blocked */ }
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;
   const author = root.dataset.theme;
-  for (const k of ["palette", "motion", "contrast", "text", "font", "links", "density", "haptics", "sound", "glass"]) if (saved[k]) root.dataset[k] = saved[k];
+  for (const k of ["palette", "motion", "contrast", "distance", "text", "font", "links", "density", "haptics", "sound", "glass"]) if (saved[k]) root.dataset[k] = saved[k];
   root.dataset.theme = saved.theme || author || (dark ? "dark" : "light");
   root.dataset.themeAuthor = author || "";
+
+  /* a television: nobody reads 16px from a sofa. core/tv.js adds D-pad focus */
+  if (!root.dataset.distance && (/\b(TV|SmartTV|Tizen|Web0S|BRAVIA|AFT\w+|CrKey|HbbTV|Roku)\b/i.test(navigator.userAgent) || matchMedia("(pointer: none)").matches && screen.width >= 900)) root.dataset.distance = "far";
 
   window.LR = { version: VERSION, base, stamp, css, queue: [] };
   const sheets = [css("core/core.css")];

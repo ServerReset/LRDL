@@ -1,0 +1,20 @@
+/* The gallery page only. Nothing here is part of the library. */
+#gallery { padding-inline: 0; } #gallery > lr-section { padding-inline: max(var(--gutter), (100% - var(--page)) / 2); }
+.g-family { content-visibility: auto; contain-intrinsic-size: auto 150rem; }
+.g-demos { display: grid; gap: var(--s-6) var(--s-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.g-demo { min-width: 0; display: grid; gap: .75rem; }
+.g-stage { min-width: 0; }
+.g-name { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.g-code { position: relative; display: block; width: 100%; padding: .625rem 2.75rem .625rem .875rem; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink-2); font: 500 var(--t-xs)/1.5 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--d-1); }
+.g-code:hover { background: color-mix(in oklab, var(--ink) 10%, var(--surface)); }
+.g-code[data-open] { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18.75rem; overflow: auto; }
+.g-code .lr-i { --i: 1rem; position: absolute; inset-inline-end: .875rem; inset-block-start: .6875rem; }
+@media (min-width: 900px) { .g-demos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g-demo[data-wide] { grid-column: 1 / -1; } }
+@media (min-width: 1900px) and (min-aspect-ratio: 2.1) { .g-demos { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g-demo[data-wide] { grid-column: span 2; } .g-demos { grid-auto-flow: dense; } }
+/* stress bench */
+#bench { width: min(var(--page), 100% - 2 * var(--gutter)); margin-inline: auto; position: sticky; inset-block-start: .625rem; z-index: var(--z-sticky); }
+.g-bench { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1.125rem; padding: .625rem 1rem; border-radius: var(--r-lg); position: relative; }
+.g-bench label { display: flex; align-items: center; gap: .625rem; font: var(--w-strong) var(--t-sm)/1 var(--sans); flex: 1 1 16.25rem; }
+.g-bench input[type=range] { flex: 1; min-width: 5.625rem; accent-color: var(--ink); }
+.g-bench output { min-width: 4.5ch; font-variant-numeric: tabular-nums; }
+[data-squeeze] .g-demos { grid-template-columns: minmax(0, 1fr); } [data-squeeze] .g-stage { width: min(100%, var(--squeeze)); }

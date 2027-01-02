@@ -1,4 +1,12 @@
-/* Tokens: the only place raw values live. Re-skin a site by setting --p-*. */
+/* Tokens: the only place raw values live. Re-skin a site by setting --p-*.
+
+   One unit: every length is rem, and the root follows the smaller usable side
+   of the screen. A laptop or phone is 16px. A 1440p desk is 18px, a 4K wall is
+   30px. A 32:9 ultrawide is only as tall as a desk, so it gets wider, not
+   bigger. A watch-sized square tightens instead of overflowing. */
+:root { --m: min(100vh, 62.5vw); font-size: max(100%, 100% + (var(--m) - 1080px) * .0056, 112.5% + (var(--m) - 1440px) * .0167); }
+:root[data-distance="far"] { font-size: max(150%, 150% + (var(--m) - 1080px) * .0222); }
+@media (max-width: 300px), (max-height: 300px) { :root { font-size: 90%; } }
 :root {
   /* palette: cream */
   --p-paper: #fbf6ec; --p-raised: #fffdf8; --p-ink: #1d1a16;
@@ -35,9 +43,9 @@
   /* lines */
   --line-c: var(--p-ink);
   --hair-c: color-mix(in oklab, var(--p-ink) 16%, transparent);
-  --line-w: 2px;
+  --line-w: max(2px, .125rem);
   --line: var(--line-w) solid var(--line-c);
-  --hair: 1.5px solid var(--hair-c);
+  --hair: max(1.5px, .09rem) solid var(--hair-c);
   --control-c: color-mix(in oklab, var(--p-ink) 60%, var(--p-raised)); /* input outlines: 3:1 */
   /* tones */
   --rust: var(--p-rust); --sun: var(--p-sun); --sky: var(--p-sky); --mint: var(--p-mint); --plum: var(--p-plum); --pink: var(--p-pink); --teal: var(--p-teal); --bad: var(--p-bad);
@@ -45,11 +53,11 @@
   --code-bg: #1d1a16; --code-ink: #f8f2e6;
   /* shadows: one hard, printed offset. sm: things you press. md: things that hold. lg: things lifted */
   --shadow-c: var(--p-ink);
-  --sh-sm: 2px; --sh-md: 4px; --sh-lg: 7px;
+  --sh-sm: max(2px, .14rem); --sh-md: .3125rem; --sh-lg: .5rem;
   --shadow-sm: var(--sh-sm) var(--sh-sm) 0 var(--shadow-c);
   --shadow: var(--sh-md) var(--sh-md) 0 var(--shadow-c);
   --shadow-lg: var(--sh-lg) var(--sh-lg) 0 var(--shadow-c);
-  --float: 0 1px 2px color-mix(in srgb, #140f08 14%, transparent), 0 8px 20px -6px color-mix(in srgb, #140f08 26%, transparent), 0 24px 56px -20px color-mix(in srgb, #140f08 40%, transparent);
+  --float: 0 1px 2px color-mix(in srgb, #140f08 14%, transparent), 0 .5rem 1.25rem -.375rem color-mix(in srgb, #140f08 26%, transparent), 0 1.5rem 3.5rem -1.25rem color-mix(in srgb, #140f08 40%, transparent);
   --scrim: color-mix(in srgb, #140f08 42%, transparent);
   /* glass */
   --glass-fill: color-mix(in srgb, var(--p-raised) 50%, transparent);
@@ -89,34 +97,39 @@
 
 :root {
   --art-ink: #1d1a16; --art-paper: #fffaf0;
-  /* type: two voices. Fraunces speaks, Atkinson works */
+  /* type: three voices. Fraunces speaks (heavy, then a thin italic aside), Roboto Flex
+     shouts (extended caps, sparingly), Atkinson works */
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --wide: "Roboto Flex", "Atkinson Hyperlegible Next", sans-serif;       /* with font-stretch: 151%; font-weight: 900; uppercase */
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   --scale: 1;
   --t-xs: calc(.78rem * var(--scale)); --t-sm: calc(.89rem * var(--scale)); --t-md: calc(1rem * var(--scale)); --t-lg: calc(1.14rem * var(--scale));
-  --t-xl: calc(1.36rem * var(--scale)); --t-2xl: calc(1.72rem * var(--scale)); --t-3xl: calc(clamp(1.9rem, 1.4rem + 2vw, 2.75rem) * var(--scale));
-  --t-4xl: calc(clamp(2.5rem, 1.5rem + 4.6vw, 4.9rem) * var(--scale));
+  --t-xl: calc(1.36rem * var(--scale)); --t-2xl: calc(1.72rem * var(--scale)); --t-3xl: calc(clamp(2.1rem, 1.4rem + 2.9vw, 3.7rem) * var(--scale));
+  --t-4xl: calc(clamp(2.9rem, 1.2rem + 7.6vw, 7.4rem) * var(--scale));
   --w-body: 420; --w-strong: 680; --w-title: 640;
   /* space */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px; --s-9: 112px;
-  --pad: 20px; --gap: 20px;                 /* inside a surface / between surfaces */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem; --s-9: 7rem;
+  --pad: 1.375rem; --gap: 1.25rem;                 /* inside a surface / between surfaces */
   /* corners: outer = inner + inset, always concentric */
-  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-full: 999px;
+  --r-xs: .5rem; --r-sm: .8125rem; --r-md: 1.125rem; --r-lg: 1.625rem; --r-xl: 2.25rem; --r-full: 62.4375rem;
   /* control heights */
-  --h-sm: 34px; --h-md: 42px; --h-lg: 52px;
+  --h-sm: 2.125rem; --h-md: 2.625rem; --h-lg: 3.25rem;
   /* motion */
   --snap: linear(0,.17 5%,.46 11%,.74 18%,.93 25%,1.03 33%,1.06 41%,1.05 50%,1.02 63%,1);
   --bounce: linear(0,.16 5%,.5 11%,.85 18%,1.08 25%,1.18 32%,1.17 39%,1.08 50%,.99 62%,.97 70%,1);
   --ease: cubic-bezier(.2,.8,.2,1);
   --d-1: 120ms; --d-2: 220ms; --d-3: 420ms;
   /* layout */
-  --page: 1180px; --gutter: clamp(18px, 4.5vw, 48px); --measure: 64ch;
+  --page: 73.75rem; --gutter: clamp(1.125rem, 4.5vw, 3rem); --measure: 64ch;
   --bar-space-top: 0px; --bar-space-bottom: 0px;    /* set by lr-bar */
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
   --z-sticky: 20; --z-bar: 60;
 }
 [data-text="sm"] { --scale: .93; } [data-text="lg"] { --scale: 1.13; } [data-text="xl"] { --scale: 1.28; }
 [data-font="plain"] { --serif: var(--sans); }
-[data-density="compact"] { --pad: 14px; --gap: 14px; --h-sm: 30px; --h-md: 36px; --h-lg: 44px; --s-8: 52px; }
-@media (max-width: 480px) { :root { --pad: 16px; --gap: 16px; --s-8: 56px; } }
+[data-density="compact"] { --pad: .875rem; --gap: .875rem; --h-sm: 1.875rem; --h-md: 2.25rem; --h-lg: 2.75rem; --s-8: 3.25rem; }
+@media (max-width: 480px) { :root { --pad: 1.125rem; --gap: 1rem; --s-8: 3.5rem; } }
+@media (max-width: 300px), (max-height: 300px) { :root { --pad: .875rem; --gap: .75rem; --gutter: .75rem; --s-5: 1rem; --s-6: 1.25rem; --s-7: 1.75rem; --s-8: 2rem; --t-xs: calc(.84rem * var(--scale)); --t-4xl: calc(2.3rem * var(--scale)); --t-3xl: calc(1.75rem * var(--scale)); } }
+/* room to spare sideways: 21:9 and 32:9 */
+@media (min-width: 1900px) and (min-aspect-ratio: 2.1) { :root { --page: min(150rem, 88vw); } }
