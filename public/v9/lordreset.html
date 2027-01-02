@@ -24,6 +24,16 @@
 <link rel="stylesheet" href="/lrdl/v9/lrdl.css">
 <link rel="stylesheet" href="/assets/css/games.css?v=20261209v5">
 <script type="module" src="/lrdl/v9/lrdl.js"></script>
+<style>
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--u-gap, 20px); align-items: start; }
+.game-card { display: grid; gap: 12px; padding: 20px; border: var(--line, 2px) solid var(--ink); border-radius: var(--r4, 22px); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-uniform); }
+.game-card:nth-child(2) { background: var(--tint-mint); color: var(--on-bright); }
+.game-card:nth-child(3) { background: var(--tint-sun); color: var(--on-bright); }
+.game-card .h3, .game-card p { margin: 0; }
+.game-tag { font: 800 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.78; }
+.game-panel { display: grid; gap: 10px; padding-top: 8px; }
+.game-panel[hidden] { display: none !important; }
+</style>
 </head>
 <body id="top">
 <a class="skip" href="#about">Skip to about</a>
@@ -118,7 +128,7 @@ section id="lab" nav="Lab" title="Experiments & skills" lead="Playgrounds, agent
 
     <section class="section" id="arcade" data-nav="Arcade">
       <p class="hero-kicker">Arcade</p>
-      <h2 class="h2">Little games, <em>no install.</em></h2>
+      <h2 class="h2 section-h2"><span class="section-ico" aria-hidden="true" data-sec-ico="Arcade"></span><span>Little games, <em>no install.</em></span></h2>
       <p class="lead">Two microgames and a fact machine. Keyboard friendly; haptics where your phone supports them.</p>
       <div class="games">
         <article class="game-card">

@@ -248,7 +248,7 @@ html[data-motion="off"] :is(.lrdl-box, [data-box])[data-box-lift]:hover {
 .rule .row-sub { font-size:14px; line-height:1.5; color:var(--ink-soft); margin-top:2px; }
 
 /* shelf / tags / links */
-.shelf-track { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:var(--dyn-computed-gap, var(--gap-card, 16px)); }
+.shelf-track { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap:var(--dyn-computed-gap, var(--gap-card, 20px)); align-items:stretch; }
 .shelf-track > .lrdl-box { min-height:100%; }
 .tag[data-tone="sun"] { background: var(--tint-sun); color: var(--on-bright); }
 .tag[data-tone="mint"] { background: var(--tint-mint); color: var(--on-bright); }

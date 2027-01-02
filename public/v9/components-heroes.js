@@ -73,22 +73,26 @@ define("hero-slot", {
 
 /* 3. hero-split-reveal (draggable before/after curtain hero) */
 define("hero-split-reveal", {
-  render: (o) => `<section class="lrdl-hero-x lrdl-hero-split" data-hero-split>
+  render: (o) => {
+    const title = o.title || "Paper meets full color.";
+    const lead = o.lead || "Drag the curtain left or right to wipe between calm paper mode and bold color pop.";
+    return `<section class="lrdl-hero-x lrdl-hero-split" data-hero-split>
     <div class="hsr-stage">
       <div class="hsr-layer hsr-before">
         <span class="hx-kicker">${esc(o.beforeTag || "Paper Minimal")}</span>
-        <h2 class="hx-title">${esc(o.beforeTitle || "Calm, crisp, readable.")}</h2>
-        <p class="hx-lead">${esc(o.beforeLead || "Drag the curtain left or right to compare clean paper mode against full color pop.")}</p>
+        <h2 class="hx-title">${esc(o.beforeTitle || title)}</h2>
+        <p class="hx-lead">${esc(o.beforeLead || lead)}</p>
       </div>
       <div class="hsr-layer hsr-after">
         <span class="hx-kicker">${esc(o.afterTag || "Full Color Pop")}</span>
-        <h2 class="hx-title">${esc(o.afterTitle || "Loud, playful, alive.")}</h2>
-        <p class="hx-lead">${esc(o.afterLead || "One design language covers calm docs, bold marketing pages, and expressive games.")}</p>
+        <h2 class="hx-title">${esc(o.afterTitle || title)}</h2>
+        <p class="hx-lead">${esc(o.afterLead || lead)}</p>
       </div>
       <div class="hsr-line" aria-hidden="true"></div>
       <input class="hsr-range" type="range" min="8" max="92" value="52" aria-label="Slide to compare hero styles" data-hsr-in>
     </div>
-  </section>`,
+  </section>`;
+  },
   wire: (root) => {
     DS.component.once(root, "[data-hero-split]", (host) => {
       const inp = host.querySelector("[data-hsr-in]");
