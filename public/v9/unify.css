@@ -3,12 +3,23 @@
    uniform spacing (--u-gap: 20px, --u-pad: 20px, --u-section: 56px),
    and simplified palette restraint across every component. */
 
-/* Uniform section rhythm */
-.section { display: flex; flex-direction: column; gap: var(--u-gap); padding: var(--u-section) 0 0; }
-.section:last-child { padding-bottom: var(--u-section); }
+:root { --shadow-pad: 8px; }
+
+/* Uniform section rhythm (reserves right/bottom clearance for uniform 5px 5px drop shadow) */
+.section { display: flex; flex-direction: column; gap: var(--u-gap); padding: var(--u-section) var(--shadow-pad) var(--shadow-pad) 0; box-sizing: border-box; }
+.section:last-child { padding-bottom: calc(var(--u-section) + var(--shadow-pad)); }
 .section > :is(h1, h2, h3, p, ul, ol, figure, blockquote) { margin-block: 0; }
 .section-head { margin-bottom: var(--u-gap); padding: var(--u-gap) 0; gap: 10px; }
 :where(.lrdl-box-host, main .wrap) > .lrdl-box + .lrdl-box { margin-top: var(--u-gap); }
+:where(.lrdl-box-host, .stack, .cluster, .grid, .grid-2, .grid-3, .grid-4) {
+  padding-inline-end: var(--shadow-pad);
+  padding-bottom: var(--shadow-pad);
+  box-sizing: border-box;
+}
+:where(.lrdl-box-host, .stack, .cluster, .grid, .grid-2, .grid-3, .grid-4) :is(.stack, .cluster, .grid, .grid-2, .grid-3, .grid-4) {
+  padding-inline-end: 0;
+  padding-bottom: 0;
+}
 
 /* Uniform gap across every layout & component grid */
 :is(

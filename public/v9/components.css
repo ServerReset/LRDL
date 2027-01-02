@@ -117,7 +117,7 @@
 .fold-inner { overflow: hidden; min-height: 0; }
 .fold.is-expanded > .fold-track,
 .fold[open]:not(.is-closing):not([data-smooth-details]) > .fold-track { grid-template-rows: 1fr; }
-.fold-body { margin-top: 0; padding-top: var(--s3); color: var(--ink-soft); opacity: 0; transform: translate3d(0, -6px, 0); transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.fold-body { margin-top: 0; padding: var(--s3) var(--shadow-pad, 8px) var(--shadow-pad, 8px) 0; color: var(--ink-soft); opacity: 0; transform: translate3d(0, -6px, 0); transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 .fold.is-expanded .fold-body,
 .fold[open]:not(.is-closing):not([data-smooth-details]) .fold-body { opacity: 1; transform: translate3d(0, 0, 0); }
 @media (prefers-reduced-motion: reduce) {
