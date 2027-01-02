@@ -163,13 +163,28 @@ function startServer() {
       DS.haptic = origHaptic;
       testBtn.remove();
 
+      /* Layer 1 Universal Standards Engine (DS.std) tests */
+      const S = L.standards;
+      const stdAttrsStr = S.attrs({ radius: "xl", size: "lg", density: "roomy", stroke: "bold", textRole: "title", resize: "auto" });
+      const stdTextHtml = S.text("kpi", "<42>");
+      const cBox = DS.ui.el("div", "", "");
+      cBox.style.width = "120px"; cBox.style.height = "60px";
+      document.body.appendChild(cBox);
+      const innerR = S.applyCorners(cBox, "xl", 10);
+      let roSeen = false;
+      S.resize(cBox, ({ width, height }) => { if (width > 0 && height > 0) roSeen = true; });
+      await new Promise((r) => setTimeout(r, 120));
+      const elW = cBox.style.getPropertyValue("--el-w");
+      cBox.remove();
+
       return {
         hasLayers: Boolean(layers?.layer1 && layers?.layer2 && layers?.layer3),
         version: L?.version,
         count: L?.count?.() || 0,
         fintechCount: L?.list?.("fintech")?.length || 0,
         missingServices,
-        mountedOk: Boolean(mounted && mounted.matches("[data-cat-name='ecom-cart-drawer']")),
+        mountedOk: Boolean(mounted && mounted.matches("[data-cat-name='ecom-cart-drawer'][data-radius='lg'][data-size='sm'][data-stroke='std']")),
+        mountedHasTextRole: Boolean(mounted?.querySelector("[data-text-role='heading']")),
         renderedOk: rendered.includes("Single Line!"),
         themeOk: pal === "reef" && mode === "dark" && themeHits >= 2,
         schedOk: beforeRm >= 2 && afterRm === beforeRm,
@@ -177,18 +192,27 @@ function startServer() {
         onceOk: wireCount === 1 && onceBox.className === "once-test" && onceBox.textContent === "hello",
         hapticOnceOk: hapticCount <= 1,
         hapticCount,
+        stdCornersOk: S.corners(22, 10) === 12 && S.corners("pill", 10) === 999 && innerR === 12,
+        stdAttrsOk: stdAttrsStr.includes('data-radius="xl"') && stdAttrsStr.includes('data-size="lg"') && stdAttrsStr.includes('data-density="roomy"') && stdAttrsStr.includes('data-stroke="bold"') && stdAttrsStr.includes('data-text-role="title"') && stdAttrsStr.includes('data-resize="auto"'),
+        stdTextOk: stdTextHtml.includes('data-text-role="kpi"') && stdTextHtml.includes("&lt;42&gt;"),
+        stdResizeOk: roSeen && elW === "120px",
+        stdResizeDetail: { roSeen, elW },
       };
     })()`);
 
     check("window.LRDL_LAYERS exposes all 3 layers", res.hasLayers, `v${res.version}, ${res.count} blocks`);
     check("LRDL.services exposes all core Layer 1 services", res.missingServices.length === 0, res.missingServices.join(", "));
-    check("LRDL.mount() works in one line", res.mountedOk);
+    check("LRDL.mount() works in one line with standards", res.mountedOk && res.mountedHasTextRole);
     check("LRDL.render() works in one line", res.renderedOk);
     check("LRDL.list('fintech') returns 40 blocks", res.fintechCount === 40, String(res.fintechCount));
     check("DS.theme setters mutate DOM & fire onChange", res.themeOk);
     check("DS.scheduler.every() auto-stops when detached", res.schedOk, JSON.stringify(res.schedDetail));
     check("DS.component.once() & DS.ui.el() work cleanly", res.onceOk);
     check("single-fire haptics on button click (no double fire)", res.hapticOnceOk, `count=${res.hapticCount}`);
+    check("DS.std concentric corner math & applyCorners()", res.stdCornersOk);
+    check("DS.std.attrs() emits all standard attributes", res.stdAttrsOk);
+    check("DS.std.text() escapes HTML & applies role", res.stdTextOk);
+    check("DS.std.resize() shared ResizeObserver publishes --el-w", res.stdResizeOk, JSON.stringify(res.stdResizeDetail));
     console.log(`\nLAYERS RESULT: ${passes} PASS, ${fails} FAIL`);
   } finally {
     cdp?.close();

@@ -341,18 +341,18 @@ const CATALOG = [];
 function renderArchetype(entry) {
   const { name, domainLabel, label, tone, arch, seed } = entry;
   const tid = `data-cat-${arch}`;
-  const head = `<div class="cat-c-head"><span class="cat-c-dom">${esc(domainLabel)}</span><b class="cat-c-title">${esc(label)}</b></div>`;
+  const head = `<div class="cat-c-head"><span class="cat-c-dom" data-text-role="label">${esc(domainLabel)}</span><b class="cat-c-title" data-text-role="heading">${esc(label)}</b></div>`;
   let body = "";
   switch (arch) {
     case "metric": {
       const val = 12 + (seed * 37) % 880;
       const pct = ((seed % 19) + 2);
-      body = `<div class="cat-c-row"><span class="cat-c-num" data-c-val>${val}</span>${badge(`+${pct}%`, { version: "pill", tone })}</div>
+      body = `<div class="cat-c-row"><span class="cat-c-num" data-text-role="kpi" data-c-val>${val}</span>${badge(`+${pct}%`, { version: "pill", tone })}</div>
         <div class="cat-c-row">${btn("−1", { size: "sm", extra: "data-c-dec" })}${btn("+1", { size: "sm", kind: "primary", extra: "data-c-inc" })}${btn("Roll", { size: "sm", extra: "data-c-roll" })}</div>`;
       break;
     }
     case "toggle":
-      body = `<div class="cat-c-row"><span class="cat-c-state" data-c-state>${seed % 2 ? "Active" : "Paused"}</span>
+      body = `<div class="cat-c-row"><span class="cat-c-state" data-text-role="caption" data-c-state>${seed % 2 ? "Active" : "Paused"}</span>
         ${btn(seed % 2 ? "Pause" : "Enable", { size: "sm", kind: seed % 2 ? "ghost" : "primary", extra: `data-c-tgl aria-pressed="${seed % 2 ? "true" : "false"}"` })}</div>`;
       break;
     case "action":
@@ -362,14 +362,14 @@ function renderArchetype(entry) {
     case "stepper": {
       const max = 4;
       const cur = (seed % max) + 1;
-      body = `<div class="cat-c-row"><span class="cat-c-state" data-c-step-lbl>Step ${cur} of ${max}</span></div>
-        <div class="cat-c-bar"><span data-c-bar style="width:${(cur / max) * 100}%"></span></div>
+      body = `<div class="cat-c-row"><span class="cat-c-state" data-text-role="caption" data-c-step-lbl>Step ${cur} of ${max}</span></div>
+        <div class="cat-c-bar" data-radius="pill"><span data-c-bar style="width:${(cur / max) * 100}%"></span></div>
         <div class="cat-c-row">${btn("Back", { size: "sm", extra: "data-c-prev" })}${btn("Next →", { size: "sm", kind: "primary", extra: "data-c-next" })}</div>`;
       break;
     }
     case "copy": {
       const token = `${entry.domain.toUpperCase()}-${String(1000 + seed * 13)}`;
-      body = `<div class="cat-c-row"><code class="cat-c-code">${esc(token)}</code>
+      body = `<div class="cat-c-row"><code class="cat-c-code" data-text-role="mono" data-radius="auto">${esc(token)}</code>
         ${btn("Copy", { size: "sm", extra: `data-c-copy="${esc(token)}"` })}</div>`;
       break;
     }
@@ -377,43 +377,43 @@ function renderArchetype(entry) {
       const cur = (seed % 5) + 1;
       body = `<div class="cat-c-row" role="group" aria-label="${esc(label)} rating">
         ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="cat-c-star${n <= cur ? " is-on" : ""}" data-c-star="${n}" aria-label="${n} star">★</button>`).join("")}
-        <span class="cat-c-state" data-c-rt>${cur}/5</span></div>`;
+        <span class="cat-c-state" data-text-role="caption" data-c-rt>${cur}/5</span></div>`;
       break;
     }
     case "counter": {
       const n = (seed % 9) + 1;
-      body = `<div class="cat-c-row">${btn("−", { size: "sm", extra: "data-c-dec" })}<span class="cat-c-num" data-c-cnt>${n}</span>${btn("+", { size: "sm", kind: "primary", extra: "data-c-inc" })}</div>`;
+      body = `<div class="cat-c-row">${btn("−", { size: "sm", extra: "data-c-dec" })}<span class="cat-c-num" data-text-role="kpi" data-c-cnt>${n}</span>${btn("+", { size: "sm", kind: "primary", extra: "data-c-inc" })}</div>`;
       break;
     }
     case "filter": {
       const opts = ["All", "Live", "Draft"];
-      body = `<div class="cat-c-row">${opts.map((o, i) => `<button type="button" class="cat-c-chip${i === seed % 3 ? " is-on" : ""}" data-c-chip>${o}</button>`).join("")}</div>`;
+      body = `<div class="cat-c-row">${opts.map((o, i) => `<button type="button" class="cat-c-chip${i === seed % 3 ? " is-on" : ""}" data-radius="pill" data-text-role="badge" data-c-chip>${o}</button>`).join("")}</div>`;
       break;
     }
     case "checklist": {
       body = `<div class="cat-c-list">
-        <label class="cat-c-chk"><input type="checkbox" ${seed % 2 ? "checked" : ""} data-c-cb><span>Verify ${esc(label.toLowerCase())}</span></label>
-        <label class="cat-c-chk"><input type="checkbox" data-c-cb><span>Confirm output</span></label>
-        <span class="cat-c-state" data-c-chk-sum>${seed % 2 ? "1" : "0"} / 2 done</span>
+        <label class="cat-c-chk" data-text-role="caption"><input type="checkbox" ${seed % 2 ? "checked" : ""} data-c-cb><span>Verify ${esc(label.toLowerCase())}</span></label>
+        <label class="cat-c-chk" data-text-role="caption"><input type="checkbox" data-c-cb><span>Confirm output</span></label>
+        <span class="cat-c-state" data-text-role="caption" data-c-chk-sum>${seed % 2 ? "1" : "0"} / 2 done</span>
       </div>`;
       break;
     }
     case "alert":
-      body = `<div class="cat-c-row"><span class="cat-c-msg">${esc(label)} check queued for review.</span>
+      body = `<div class="cat-c-row"><span class="cat-c-msg" data-text-role="caption">${esc(label)} check queued for review.</span>
         ${btn("Ack", { size: "sm", kind: "primary", extra: "data-c-ack" })}</div>`;
       break;
     case "search":
-      body = `<div class="cat-c-row"><input class="input cat-c-in" type="search" placeholder="Filter ${esc(domainLabel)}…" aria-label="Filter ${esc(label)}" data-c-q>
-        <span class="cat-c-state" data-c-qout>Ready</span></div>`;
+      body = `<div class="cat-c-row"><input class="input cat-c-in" data-radius="auto" type="search" placeholder="Filter ${esc(domainLabel)}…" aria-label="Filter ${esc(label)}" data-c-q>
+        <span class="cat-c-state" data-text-role="caption" data-c-qout>Ready</span></div>`;
       break;
     default: {
       const price = ((seed * 7) % 190) + 9;
-      body = `<div class="cat-c-row"><span class="cat-c-num" data-c-price>$${price}</span>
+      body = `<div class="cat-c-row"><span class="cat-c-num" data-text-role="kpi" data-c-price>$${price}</span>
         ${btn("Monthly", { size: "sm", extra: `data-c-mode data-base="${price}"` })}</div>`;
       break;
     }
   }
-  return `<article class="cat-card" data-cat-name="${esc(name)}" data-cat-tone="${esc(tone)}" ${tid}>${head}${body}</article>`;
+  return `<article class="cat-card" data-radius="lg" data-size="sm" data-stroke="std" data-cat-name="${esc(name)}" data-cat-tone="${esc(tone)}" ${tid}>${head}${body}</article>`;
 }
 
 function wireCatalogCard(host) {

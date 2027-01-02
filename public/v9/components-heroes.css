@@ -292,20 +292,20 @@
 
 .cat-card {
   display: grid;
-  gap: 10px;
-  padding: 14px;
-  border: var(--line) solid var(--ink);
-  border-radius: var(--r3);
+  gap: var(--std-gap);
+  padding: var(--std-pad);
+  border: var(--std-stroke) solid var(--ink);
+  border-radius: var(--std-r);
   background: var(--paper);
   color: var(--ink);
   min-width: 0;
 }
 .cat-c-head { display: grid; gap: 3px; min-width: 0; }
-.cat-c-dom { font: 800 10.5px/1.1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.cat-c-title { font: 800 15px/1.2 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+.cat-c-dom { color: var(--muted); }
+.cat-c-title { color: var(--ink); overflow-wrap: anywhere; }
 .cat-c-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.cat-c-num { font: 900 1.35rem/1 var(--mono); color: var(--ink); }
-.cat-c-state, .cat-c-msg { font: 700 12.5px/1.3 var(--sans); color: var(--muted); overflow-wrap: anywhere; }
+.cat-c-num { color: var(--ink); font-size: 1.35rem; }
+.cat-c-state, .cat-c-msg { color: var(--muted); overflow-wrap: anywhere; }
 .cat-c-code {
   font: 800 12px/1.2 var(--mono);
   padding: 5px 8px;

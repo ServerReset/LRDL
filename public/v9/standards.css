@@ -1,0 +1,96 @@
+/* LRDL v9 — Layer 1 Universal Component Standards
+   Single source of truth for concentric corners, sizing scale, density,
+   stroke weight, resizing hooks, and text roles across every component. */
+
+:root {
+  --std-r: var(--r3);
+  --std-pad-x: 16px;
+  --std-pad-y: 14px;
+  --std-pad: 14px;
+  --std-gap: 10px;
+  --std-h: 40px;
+  --std-fs: 0.94rem;
+  --std-density: 1;
+  --std-stroke: var(--line);
+  --std-r-inner: max(var(--r0), calc(var(--std-r) - var(--std-pad)));
+}
+
+/* 1. Concentric Corner Standard */
+[data-radius="none"] { --std-r: 0px; border-radius: 0px; }
+[data-radius="xs"]   { --std-r: var(--r0); border-radius: var(--r0); }
+[data-radius="sm"]   { --std-r: var(--r1); border-radius: var(--r1); }
+[data-radius="md"]   { --std-r: var(--r2); border-radius: var(--r2); }
+[data-radius="lg"]   { --std-r: var(--r3); border-radius: var(--r3); }
+[data-radius="xl"]   { --std-r: var(--r4); border-radius: var(--r4); }
+[data-radius="2xl"]  { --std-r: var(--r5); border-radius: var(--r5); }
+[data-radius="pill"] { --std-r: var(--pill); border-radius: var(--pill); }
+[data-radius] { --std-r-inner: max(var(--r0), calc(var(--std-r) - var(--std-pad))); }
+[data-radius] > [data-radius="auto"],
+[data-radius="auto"] { border-radius: var(--std-r-inner); }
+
+/* 2. Unified Sizing Scale */
+[data-size="xs"] { --std-pad-x: 10px; --std-pad-y: 6px;  --std-pad: 8px;  --std-gap: 6px;  --std-h: 28px; --std-fs: 0.78rem; }
+[data-size="sm"] { --std-pad-x: 12px; --std-pad-y: 8px;  --std-pad: 10px; --std-gap: 8px;  --std-h: 34px; --std-fs: 0.86rem; }
+[data-size="md"] { --std-pad-x: 16px; --std-pad-y: 12px; --std-pad: 14px; --std-gap: 10px; --std-h: 40px; --std-fs: 0.94rem; }
+[data-size="lg"] { --std-pad-x: 20px; --std-pad-y: 16px; --std-pad: 18px; --std-gap: 12px; --std-h: 48px; --std-fs: 1.04rem; }
+[data-size="xl"] { --std-pad-x: 26px; --std-pad-y: 22px; --std-pad: 24px; --std-gap: 16px; --std-h: 56px; --std-fs: 1.15rem; }
+
+/* 3. Density Multiplier */
+[data-density="compact"] { --std-density: 0.75; }
+[data-density="cozy"]    { --std-density: 1; }
+[data-density="roomy"]   { --std-density: 1.3; }
+
+/* 4. Stroke / Outline Standard */
+[data-stroke="none"] { --std-stroke: 0px; border-width: 0px; }
+[data-stroke="thin"] { --std-stroke: 1.5px; border-width: 1.5px; }
+[data-stroke="std"]  { --std-stroke: var(--line); border-width: var(--line); }
+[data-stroke="bold"] { --std-stroke: var(--line-3); border-width: var(--line-3); }
+
+/* 5. Universal Text Role Standard (data-text-role & .t-* aliases) */
+[data-text-role="display"], .t-display {
+  font: 900 clamp(2.1rem, 5.5vw, 4rem)/0.98 var(--serif);
+  letter-spacing: -0.03em;
+}
+[data-text-role="title"], .t-title {
+  font: 900 clamp(1.3rem, 3vw, 2rem)/1.05 var(--serif);
+  letter-spacing: -0.02em;
+}
+[data-text-role="heading"], .t-heading {
+  font: 800 1rem/1.2 var(--sans);
+  letter-spacing: -0.01em;
+}
+[data-text-role="body"], .t-body {
+  font: 500 0.96rem/1.48 var(--sans);
+}
+[data-text-role="label"], .t-label {
+  font: 800 0.7rem/1.15 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+[data-text-role="caption"], .t-caption {
+  font: 700 0.78rem/1.3 var(--sans);
+  color: var(--muted);
+}
+[data-text-role="mono"], .t-mono {
+  font: 800 0.78rem/1.2 var(--mono);
+}
+[data-text-role="kpi"], .t-kpi {
+  font: 900 clamp(1.35rem, 3vw, 2.6rem)/1 var(--mono);
+  letter-spacing: -0.02em;
+}
+[data-text-role="badge"], .t-badge {
+  font: 800 0.72rem/1 var(--sans);
+}
+
+/* 6. Universal Resize Hook */
+[data-resize] { min-width: 0; }
+[data-resize="both"]   { resize: both; overflow: auto; }
+[data-resize="width"]  { resize: horizontal; overflow: auto; }
+[data-resize="height"] { resize: vertical; overflow: auto; }
+[data-resize="auto"]   { transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-resize="auto"] { transition: none !important; }
+}
+html[data-motion="off"] [data-resize="auto"] { transition: none !important; }

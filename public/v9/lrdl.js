@@ -9,6 +9,7 @@ import "./anim.js";
 import "./resources.js";
 import "./backend.js";
 import "./scaffold.js";
+import "./standards.js";
 
 /* Layer 2: Thin component wrappers */
 import "./components.js";

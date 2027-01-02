@@ -19,6 +19,7 @@ const LAYERS = Object.freeze({
       "resources.js",
       "backend.js",
       "scaffold.js",
+      "standards.js",
       "blocks.js",
       "contrast.js",
       "bar.js",
@@ -52,6 +53,7 @@ const LAYERS = Object.freeze({
 
 /* Unified Layer 1 service namespace */
 const services = {
+  get standards() { return DS.std; },
   get haptic() { return DS.haptic; },
   get sound() { return DS.sound || DS.haptic; },
   get resize() { return DS.resize; },
@@ -106,6 +108,7 @@ const LRDL = Object.freeze({
   get version() { return window.LRDL_VERSION || "10.x"; },
   layers: LAYERS,
   services,
+  get standards() { return DS.std; },
   render,
   mount,
   assemble,

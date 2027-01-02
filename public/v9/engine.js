@@ -1208,6 +1208,8 @@ const componentEngine = {
       const axis = o["auto-resize"] || defaults.autoResize || "both";
       parts.push(`data-auto-resize="${esc(axis === true ? "both" : axis)}"`);
     }
+    const stdAttrs = DS.std?.attrs?.(o, defaults);
+    if (stdAttrs) parts.push(stdAttrs);
     return parts.join(" ");
   },
 
