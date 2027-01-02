@@ -189,6 +189,36 @@ const schedulerEngine = {
     wrapped.cancel = () => { clearTimeout(t); t = 0; };
     return wrapped;
   },
+  every(el, ms, fn, { active = true } = {}) {
+    if (typeof fn !== "function") return { stop: () => {}, pause: () => {}, resume: () => {} };
+    let iv = 0;
+    let paused = !active;
+    const stop = () => {
+      if (iv) { clearInterval(iv); iv = 0; }
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVis);
+    };
+    const tick = () => {
+      if (el && !el.isConnected) { stop(); return; }
+      if (typeof document !== "undefined" && document.hidden) return;
+      try { fn(); } catch (err) { errorsEngine.record("scheduler:every", err); }
+    };
+    const onVis = () => {
+      if (!paused && !document.hidden && !iv) iv = setInterval(tick, ms);
+      else if (document.hidden && iv) { clearInterval(iv); iv = 0; }
+    };
+    const resume = () => {
+      paused = false;
+      if (!iv && (typeof document === "undefined" || !document.hidden)) iv = setInterval(tick, ms);
+    };
+    const pause = () => {
+      paused = true;
+      if (iv) { clearInterval(iv); iv = 0; }
+    };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVis);
+    if (!paused) resume();
+    if (el) DS.component?.cleanup?.(el, stop);
+    return { stop, pause, resume };
+  },
 };
 
 /* ═══════════════════════════════════════════════════════════════════════

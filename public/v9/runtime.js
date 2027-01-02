@@ -238,9 +238,9 @@ function wire(root = document) {
         return;
       }
       const el = e.target.closest?.(
-        "button, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='switch'], [role='checkbox'], [role='radio'], summary, .chip, .bar-link, [data-dlg-open], [data-lb-open], a[download]"
+        "button, a.btn, a.pill, .kb-card, .cal-day, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='switch'], [role='checkbox'], [role='radio'], summary, .chip, .bar-link, [data-dlg-open], [data-lb-open], a[download]"
       );
-      if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      if (!el || el.disabled || el.getAttribute("aria-disabled") === "true" || el.closest("[data-no-haptic]")) return;
       if (el.matches("a[download]")) kit.haptic("success", el);
       else if (el.matches("[data-dlg-open], [data-lb-open]")) kit.haptic("open", el);
       else if (el.matches("[role='tab'], [role='option'], [role='menuitem']")) kit.haptic("select", el);

@@ -40,23 +40,23 @@ define("media-player", {
       const scrub = host.querySelector(".mp-scrub");
       const timeEl = host.querySelector("[data-mp-time]");
       const speeds = ["1×", "1.5×", "2×"];
-      let si = 0, playing = false, iv = null;
+      let si = 0, playing = false;
       const fmt = (p) => DS.res.formatTime((p / 100) * 134);
-      const stop = () => { playing = false; host.dataset.playing = "false"; playBtn.textContent = "▶"; playBtn.setAttribute("aria-label", "Play"); clearInterval(iv); iv = null; };
+      const job = DS.scheduler.every(host, 600, () => {
+        const next = (Number(scrub.value) + 1) % 101;
+        scrub.value = String(next);
+        if (timeEl) timeEl.textContent = fmt(next);
+      }, { active: false });
+      const stop = () => { playing = false; host.dataset.playing = "false"; playBtn.textContent = "▶"; playBtn.setAttribute("aria-label", "Play"); job.pause(); };
       playBtn.addEventListener("click", () => {
         if (playing) { stop(); DS.haptic?.("tap", playBtn); return; }
         playing = true; host.dataset.playing = "true"; playBtn.textContent = "❚❚"; playBtn.setAttribute("aria-label", "Pause");
         DS.anim?.play(playBtn, "pop");
         DS.haptic?.("select", playBtn);
-        iv = setInterval(() => {
-          const next = (Number(scrub.value) + 1) % 101;
-          scrub.value = String(next);
-          if (timeEl) timeEl.textContent = fmt(next);
-        }, 600);
+        job.resume();
       });
       scrub.addEventListener("input", () => { if (timeEl) timeEl.textContent = fmt(Number(scrub.value)); });
       spdBtn.addEventListener("click", () => { si = (si + 1) % speeds.length; spdBtn.textContent = speeds[si]; DS.anim?.play(spdBtn, "pulse"); });
-      DS.component.cleanup(host, stop);
     });
   },
 });
@@ -78,21 +78,21 @@ define("timer", {
       const out = host.querySelector("[data-tm-out]");
       const goBtn = host.querySelector("[data-tm-go]");
       const rstBtn = host.querySelector("[data-tm-rst]");
-      let sec = startVal, iv = null;
+      let sec = startVal, running = false;
       const paint = () => { out.textContent = DS.res.formatTime(sec); };
-      const stop = () => { clearInterval(iv); iv = null; goBtn.textContent = "Start"; };
+      const job = DS.scheduler.every(host, 1000, () => {
+        sec = mode === "countdown" ? Math.max(0, sec - 1) : sec + 1;
+        paint();
+        if (mode === "countdown" && sec === 0) { stop(); DS.haptic?.("success", host); DS.anim?.play(host, "bounce"); DS.fx?.confetti?.(host); }
+      }, { active: false });
+      const stop = () => { running = false; job.pause(); goBtn.textContent = "Start"; };
       goBtn.addEventListener("click", () => {
-        if (iv) { stop(); DS.haptic?.("tap", goBtn); return; }
-        goBtn.textContent = "Pause";
+        if (running) { stop(); DS.haptic?.("tap", goBtn); return; }
+        running = true; goBtn.textContent = "Pause";
         DS.anim?.play(out, "pulse");
-        iv = setInterval(() => {
-          sec = mode === "countdown" ? Math.max(0, sec - 1) : sec + 1;
-          paint();
-          if (mode === "countdown" && sec === 0) { stop(); DS.haptic?.("success", host); DS.anim?.play(host, "bounce"); DS.fx?.confetti?.(host); }
-        }, 1000);
+        job.resume();
       });
       rstBtn.addEventListener("click", () => { stop(); sec = startVal; paint(); DS.anim?.play(out, "pop"); });
-      DS.component.cleanup(host, stop);
     });
   },
 });

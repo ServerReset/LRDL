@@ -22,11 +22,12 @@ import "./components-heroes.js";
 import "./components-catalog.js";
 import "./contrast.js";
 import "./bar.js";
+import "./layers.js";
 
 DS.ready(() => {
   assemble(document);
   DS.wire(document);
-  /* importing lrdl gives every page a minimal settings/accessibility floating bar out of the box */
+  /* Layer 3 default: importing lrdl gives every page a minimal settings/accessibility floating bar out of the box */
   if (!document.querySelector("lrdl-bar") && document.body && !document.body.hasAttribute("data-no-bar")) {
     const bar = document.createElement("lrdl-bar");
     bar.setAttribute("no-brand", "");
@@ -36,13 +37,4 @@ DS.ready(() => {
   }
   /* the bar reads the page, so it refreshes after assembly */
   document.querySelectorAll("lrdl-bar").forEach((bar) => bar.refresh?.());
-  /* automatic base haptics across every button, link pill, tab, and disclosure summary */
-  if (!window.__lrdlBaseHaptics) {
-    window.__lrdlBaseHaptics = true;
-    document.addEventListener("pointerdown", (e) => {
-      const target = e.target?.closest?.("button, a.btn, a.pill, [role='tab'], summary, .kb-card, .cal-day");
-      if (!target || target.disabled || target.closest("[data-no-haptic], [data-pin], [data-sb], .bar, .bar-panel")) return;
-      DS.haptic?.("tap", target);
-    }, { passive: true });
-  }
 });

@@ -484,12 +484,12 @@ define("music-player", {
         if (fill) fill.style.width = `${Math.min(100, (sec / d) * 100).toFixed(1)}%`;
         if (timeEl) timeEl.textContent = `${fmt(sec)} / ${fmt(d)}`;
       };
+      const job = DS.scheduler.every(host, 1000, () => { sec = (sec + 1) % tracks[idx][2]; draw(); }, { active: false });
       playBtn?.addEventListener("click", () => {
         playing = !playing;
         host.classList.toggle("is-playing", playing);
         setLabel(playBtn, playing ? "Pause" : "Play", { duration: 160 });
-        clearInterval(iv);
-        if (playing) iv = setInterval(() => { sec = (sec + 1) % tracks[idx][2]; draw(); }, 1000);
+        playing ? job.resume() : job.pause();
         DS.haptic?.("select", playBtn);
       });
       host.querySelector("[data-mp-next]")?.addEventListener("click", () => { idx = (idx + 1) % tracks.length; sec = 0; draw(); });

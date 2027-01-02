@@ -850,6 +850,24 @@ const ensureThemeObserver = () => {
 
 const themeEngine = {
   current: snapshotTheme,
+  setPalette(palette, { persist = true } = {}) {
+    const p = String(palette || "default");
+    document.documentElement.dataset.palette = p;
+    if (persist) { try { localStorage.setItem("v9-palette", p); } catch { /* ignore */ } }
+    emitTheme();
+    return p;
+  },
+  setMode(mode, { persist = true } = {}) {
+    const m = mode === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = m;
+    if (persist) { try { localStorage.setItem("v9-theme", m); } catch { /* ignore */ } }
+    emitTheme();
+    return m;
+  },
+  toggleMode(opts) {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    return themeEngine.setMode(next, opts);
+  },
   onChange(fn, { immediate = false } = {}) {
     ensureThemeObserver();
     if (typeof fn !== "function") return () => {};

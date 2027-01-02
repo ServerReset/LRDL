@@ -54,10 +54,19 @@ define("timer-ring", {
 
       const setBtn = (lbl) => setLabel(toggleBtn, lbl, { duration: 180 });
 
+      const job = DS.scheduler.every(host, 1000, () => {
+        left = Math.max(0, left - 1);
+        render(true);
+        if (left <= 0) {
+          stop();
+          DS.haptic?.("warn", host);
+          DS.component.dispatch(host, "done", { total });
+        }
+      }, { active: false });
+
       const stop = () => {
         running = false;
-        clearInterval(timer);
-        timer = 0;
+        job.pause();
         if (toggleBtn) setBtn(left <= 0 ? "Restart" : "Start");
       };
 
@@ -71,15 +80,7 @@ define("timer-ring", {
         running = true;
         setBtn("Pause");
         DS.haptic?.("select", host);
-        timer = setInterval(() => {
-          left = Math.max(0, left - 1);
-          render(true);
-          if (left <= 0) {
-            stop();
-            DS.haptic?.("warn", host);
-            DS.component.dispatch(host, "done", { total });
-          }
-        }, 1000);
+        job.resume();
       });
 
       resetBtn?.addEventListener("click", () => {

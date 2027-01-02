@@ -214,8 +214,7 @@ define("countdown-banner", {
         }
       };
       paint(false);
-      const iv = setInterval(() => { secs = Math.max(0, secs - 1); paint(true); }, 1000);
-      DS.component.cleanup(host, () => clearInterval(iv));
+      DS.scheduler.every(host, 1000, () => { secs = Math.max(0, secs - 1); paint(true); });
     });
   },
 });
@@ -252,9 +251,7 @@ define("palette-bar", {
       bar.addEventListener("click", (e) => {
         const pick = e.target.closest("[data-pal-pick]");
         if (pick) {
-          const p = pick.dataset.palPick;
-          html.dataset.palette = p;
-          try { localStorage.setItem("v9-palette", p); } catch {}
+          DS.theme.setPalette(pick.dataset.palPick);
           sync();
           DS.anim?.play(pick, "rubber", { duration: 400 });
           DS.fx?.sparkle?.(pick);
@@ -264,9 +261,7 @@ define("palette-bar", {
         }
         const th = e.target.closest("[data-pal-theme]");
         if (th) {
-          const next = html.dataset.theme === "dark" ? "light" : "dark";
-          html.dataset.theme = next;
-          try { localStorage.setItem("v9-theme", next); } catch {}
+          const next = DS.theme.toggleMode();
           DS.anim?.play(th, "pop", { duration: 280 });
           DS.haptic?.("tap", th);
           DS.toast?.({ text: `Theme: ${next}`, tone: "ok", ms: 1400, origin: th });
