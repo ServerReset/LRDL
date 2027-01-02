@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LRDL v10 stage</title>
+<script src="../lrdl.js"></script>
+<style>
+  /* test bench: ?f=family[&only=3][&dir=rtl][&theme=dark][&palette=reef][&torture=1] */
+  main.stage { display: grid; gap: 28px; padding: 20px max(16px, (100% - 1180px) / 2); grid-template-columns: minmax(0, 1fr); }
+  main.stage > .demo { padding: 0; min-width: 0; } .demo > h2 { font: 600 13px/1.3 var(--sans); letter-spacing: 0; color: var(--ink-3); margin-bottom: 10px; }
+  @media (min-width: 900px) { main.stage { grid-template-columns: repeat(2, minmax(0, 1fr)); } .demo[data-wide] { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main class="stage"></main>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  if (q.get("dir")) document.documentElement.dir = q.get("dir");
+  const main = document.querySelector("main");
+  const { default: fam } = await import(`./${q.get("f") || "basics"}.js`);
+  const LONG = "Donaudampfschifffahrtsgesellschaftskapitänswitwe and an unreasonably long sentence that somebody will certainly type one day";
+  const only = q.get("only");
+  /* torture: every text attribute and text node becomes very long */
+  const torture = (root) => { for (const el of root.querySelectorAll("*")) { for (const a of ["title", "label", "text", "name", "sub", "kicker", "lead"]) if (el.hasAttribute(a) && !(a === "name" && el.matches("lr-icon,input,lr-input,[type]"))) el.setAttribute(a, `${el.getAttribute(a)} ${LONG}`); if (el.hasAttribute("items") && !el.getAttribute("items").trim().startsWith("[")) el.setAttribute("items", el.getAttribute("items").split(";").map((r, i) => (i ? r : r.replace(/^([^|]*)/, `$1 ${LONG}`))).join(";")); for (const t of el.childNodes) if (t.nodeType === 3 && t.nodeValue.trim() && !["SCRIPT", "STYLE", "OPTION"].includes(el.tagName)) t.nodeValue += ` ${LONG}`; } };
+  fam.demos.forEach((d, i) => {
+    if (only != null && +only !== i) return;
+    const t = document.createElement("template"); t.innerHTML = d.html; if (q.get("torture")) torture(t.content);
+    const box = document.createElement("section"); box.className = "demo"; box.dataset.i = i; if (d.wide) box.dataset.wide = ""; box.innerHTML = `<h2>${i}. ${d.title}</h2>`; box.append(t.content); main.append(box);
+  });
+  await LR.ready; await LR.scan(document.body); await LR.scan(document.body);
+  for (const k of ["theme", "palette", "text", "motion", "contrast", "density"]) if (q.get(k)) document.documentElement.dataset[k] = q.get(k);
+  await document.fonts.ready; document.documentElement.dataset.staged = "";
+</script>
+</body>
+</html>

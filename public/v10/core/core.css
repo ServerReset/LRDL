@@ -1,0 +1,7 @@
+/* LRDL v10 core styles: fonts, tokens, base, shared parts. */
+@import url("./fonts.css");
+@import url("./tokens.css") layer(lr.tokens);
+@import url("./base.css") layer(lr.base);
+@import url("./parts.css") layer(lr.core);
+@import url("./glass.css") layer(lr.core);
+@import url("./a11y.css") layer(lr.a11y);

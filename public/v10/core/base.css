@@ -1,0 +1,35 @@
+/* Base: plain HTML already looks right. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding: calc(var(--bar-space-top) + 24px) 0 calc(var(--bar-space-bottom) + 24px); tab-size: 2; background: var(--bg); }
+body { margin: 0; min-height: 100dvh; padding-block: var(--bar-space-top) var(--bar-space-bottom); background: var(--bg); color: var(--ink); font: var(--w-body) var(--t-md)/1.55 var(--sans); font-synthesis: none; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+html.lr-locked { overflow: hidden; scrollbar-gutter: stable; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; } legend { padding: 0; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: var(--w-title); line-height: 1.12; letter-spacing: -.018em; text-wrap: balance; font-optical-sizing: auto; }
+h1 { font-size: var(--t-4xl); font-weight: 780; letter-spacing: -.035em; line-height: 1; }
+h2 { font-size: var(--t-3xl); font-weight: 720; letter-spacing: -.028em; line-height: 1.05; }
+h3 { font-size: var(--t-xl); } h4 { font-size: var(--t-lg); }
+p { text-wrap: pretty; max-width: var(--measure); }
+strong, b { font-weight: var(--w-strong); }
+ul, ol { padding-inline-start: 1.3em; } li::marker { color: var(--ink-3); } ul[role=list], ol[role=list] { list-style: none; padding: 0; }
+a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--tone) 80%, var(--ink)); text-decoration-thickness: 2px; text-underline-offset: .2em; transition: text-decoration-thickness var(--d-1); }
+a:hover { text-decoration-thickness: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:disabled { cursor: not-allowed; }
+img, svg, video, canvas { display: block; max-width: 100%; } img, video { height: auto; }
+code, kbd, samp, pre { font-family: var(--mono); font-size: .9em; }
+pre code { font-size: inherit; }
+:not(pre) > code { background: var(--sunken); padding: .12em .38em; border-radius: var(--r-xs); overflow-wrap: anywhere; }
+kbd { display: inline-grid; place-items: center; min-width: 1.75em; padding: .1em .45em; border: 1.5px solid var(--hair-c); border-bottom-width: 3px; border-radius: var(--r-xs); background: var(--surface); font-size: var(--t-xs); font-weight: 600; line-height: 1.45; }
+mark { background: var(--tone-soft); color: inherit; padding-inline: .15em; border-radius: 3px; }
+hr { border: 0; border-top: var(--hair); margin: 0; }
+table { border-collapse: collapse; }
+::selection { background: color-mix(in oklab, var(--accent) 50%, transparent); color: var(--ink); }
+:focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 72%, var(--ink)); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+[hidden] { display: none !important; }
+dialog, [popover] { color: var(--ink); }
+/* component hosts are blocks unless they say otherwise */
+[data-ready]:where(:not([data-inline])) { display: block; }
+main { display: block; padding-block-end: var(--s-8); }

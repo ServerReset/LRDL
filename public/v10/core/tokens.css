@@ -1,0 +1,122 @@
+/* Tokens: the only place raw values live. Re-skin a site by setting --p-*. */
+:root {
+  /* palette: cream */
+  --p-paper: #fbf6ec; --p-raised: #fffdf8; --p-ink: #1d1a16;
+  --p-rust: #f47a3e; --p-sun: #f6c433; --p-sky: #4fb0f7; --p-mint: #35bd7a; --p-plum: #9a8af0; --p-pink: #f075ab; --p-teal: #2dbdb9;
+  --p-accent: var(--p-rust); --p-bad: #ee6157;
+}
+[data-palette="arcade"] { --p-paper: #f3f6ff; --p-raised: #fff; --p-ink: #14192d; --p-rust: #ff7d6b; --p-sky: #5b93fa; --p-plum: #a287fa; --p-pink: #ff77a8; --p-accent: var(--p-sky); }
+[data-palette="citrus"] { --p-paper: #fcfaea; --p-raised: #fffffa; --p-ink: #1e1c14; --p-rust: #ff8c38; --p-sun: #ffd23d; --p-mint: #7cc142; --p-teal: #24b0a8; --p-accent: var(--p-rust); }
+[data-palette="reef"] { --p-paper: #edf9f8; --p-raised: #fcffff; --p-ink: #102426; --p-rust: #f5826a; --p-sky: #36b1de; --p-mint: #2fbf9c; --p-accent: var(--p-teal); }
+[data-palette="candy"] { --p-paper: #fff3f7; --p-raised: #fffcfd; --p-ink: #261620; --p-rust: #ff8f6b; --p-pink: #f26fa6; --p-plum: #a886f2; --p-accent: var(--p-pink); }
+[data-palette="forest"] { --p-paper: #f3f4e8; --p-raised: #fdfdf6; --p-ink: #182119; --p-rust: #dd8449; --p-sun: #e3bd42; --p-mint: #62ac6c; --p-sky: #6facc4; --p-accent: var(--p-mint); }
+[data-palette="mono"] { --p-paper: #f5f5f4; --p-raised: #fff; --p-ink: #171717; --p-accent: #c9c9c6; }
+[data-theme="dark"] { --p-paper: #15130f; --p-raised: #201d18; --p-ink: #f8f2e6; }
+[data-theme="dark"][data-palette="arcade"] { --p-paper: #0e1322; --p-raised: #182036; --p-ink: #f0f4ff; }
+[data-theme="dark"][data-palette="citrus"] { --p-paper: #16150d; --p-raised: #222015; --p-ink: #fbf9ec; }
+[data-theme="dark"][data-palette="reef"] { --p-paper: #0b1a1c; --p-raised: #13282b; --p-ink: #ecf8f7; }
+[data-theme="dark"][data-palette="candy"] { --p-paper: #1a0f16; --p-raised: #291a23; --p-ink: #fff2f7; }
+[data-theme="dark"][data-palette="forest"] { --p-paper: #10160f; --p-raised: #1b231a; --p-ink: #f1f5e9; }
+[data-theme="dark"][data-palette="mono"] { --p-paper: #121212; --p-raised: #1e1e1e; --p-ink: #f5f5f5; --p-accent: #8f8f8c; }
+
+:root, [data-theme], [data-palette] {
+  color-scheme: light;
+  /* surfaces */
+  --bg: var(--p-paper);
+  --surface: var(--p-raised);
+  --sunken: color-mix(in oklab, var(--p-ink) 5%, var(--p-raised));   /* wells, tracks, code */
+  --hover: color-mix(in oklab, var(--p-ink) 7%, transparent);
+  --selected: color-mix(in oklab, var(--tone) 30%, var(--p-raised));
+  /* text */
+  --ink: var(--p-ink);
+  --ink-2: color-mix(in oklab, var(--p-ink) 76%, var(--p-raised));
+  --ink-3: color-mix(in oklab, var(--p-ink) 64%, var(--p-raised));   /* faintest allowed for text */
+  --on-bright: #1d1a16;                                               /* text on any tone */
+  /* lines */
+  --line-c: var(--p-ink);
+  --hair-c: color-mix(in oklab, var(--p-ink) 16%, transparent);
+  --line-w: 2px;
+  --line: var(--line-w) solid var(--line-c);
+  --hair: 1.5px solid var(--hair-c);
+  --control-c: color-mix(in oklab, var(--p-ink) 60%, var(--p-raised)); /* input outlines: 3:1 */
+  /* tones */
+  --rust: var(--p-rust); --sun: var(--p-sun); --sky: var(--p-sky); --mint: var(--p-mint); --plum: var(--p-plum); --pink: var(--p-pink); --teal: var(--p-teal); --bad: var(--p-bad);
+  --accent: var(--p-accent);
+  --code-bg: #1d1a16; --code-ink: #f8f2e6;
+  /* shadows: one hard, printed offset. sm: things you press. md: things that hold. lg: things lifted */
+  --shadow-c: var(--p-ink);
+  --sh-sm: 2px; --sh-md: 4px; --sh-lg: 7px;
+  --shadow-sm: var(--sh-sm) var(--sh-sm) 0 var(--shadow-c);
+  --shadow: var(--sh-md) var(--sh-md) 0 var(--shadow-c);
+  --shadow-lg: var(--sh-lg) var(--sh-lg) 0 var(--shadow-c);
+  --float: 0 1px 2px color-mix(in srgb, #140f08 14%, transparent), 0 8px 20px -6px color-mix(in srgb, #140f08 26%, transparent), 0 24px 56px -20px color-mix(in srgb, #140f08 40%, transparent);
+  --scrim: color-mix(in srgb, #140f08 42%, transparent);
+  /* glass */
+  --glass-fill: color-mix(in srgb, var(--p-raised) 50%, transparent);
+  --glass-frost: color-mix(in srgb, var(--p-raised) 80%, transparent);
+  --glass-rim: #fff;
+  --glass-rim-a: 92%;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --line-c: color-mix(in oklab, var(--p-ink) 78%, var(--p-paper));
+  --hair-c: color-mix(in oklab, var(--p-ink) 20%, transparent);
+  --shadow-c: color-mix(in oklab, var(--p-ink) 34%, var(--p-paper));
+  --sunken: color-mix(in oklab, var(--p-ink) 9%, var(--p-raised));
+  --code-bg: #0c0b09;
+  --glass-fill: color-mix(in srgb, var(--p-raised) 58%, transparent);
+  --glass-rim-a: 42%;
+}
+/* a tone is a family of four colours; tone="…" works on any element */
+:root, [data-theme], [data-palette], [tone] {
+  --on-tone: var(--on-bright);
+  --tone-soft: color-mix(in oklab, var(--tone) 34%, var(--surface));
+  --tone-wash: color-mix(in oklab, var(--tone) 15%, var(--surface));
+  --tone-text: color-mix(in oklab, var(--tone) 42%, var(--ink));
+}
+:root { --tone: var(--accent); }
+[tone="rust"] { --tone: var(--rust); } [tone="sun"] { --tone: var(--sun); } [tone="sky"] { --tone: var(--sky); } [tone="mint"] { --tone: var(--mint); }
+[tone="plum"] { --tone: var(--plum); } [tone="pink"] { --tone: var(--pink); } [tone="teal"] { --tone: var(--teal); } [tone="bad"] { --tone: var(--bad); } [tone="accent"] { --tone: var(--accent); }
+[data-theme="dark"], [data-theme="dark"] [tone] { --tone-soft: color-mix(in oklab, var(--tone) 27%, var(--surface)); }
+/* secondary text firms up on tinted surfaces so it stays AA */
+.lr-surface[tone]:not([fill="solid"]) { --ink-2: color-mix(in oklab, var(--ink) 88%, var(--surface)); --ink-3: color-mix(in oklab, var(--ink) 80%, var(--surface)); }
+[tone="ink"] { --tone: var(--p-ink); --on-tone: var(--p-paper); --tone-text: var(--ink); --tone-soft: color-mix(in oklab, var(--ink) 12%, var(--surface)); }
+/* inside a solid fill everything re-derives from the fill, in both themes */
+[fill="solid"]:not(.lr-chip) { --ink: var(--on-tone); --ink-2: var(--on-tone); --ink-3: color-mix(in oklab, var(--on-tone) 88%, var(--tone)); --surface: color-mix(in oklab, var(--tone) 16%, #fffdf8); --bg: var(--surface); --sunken: color-mix(in oklab, var(--on-tone) 12%, var(--tone)); --hover: color-mix(in oklab, var(--on-tone) 10%, transparent); --line-c: var(--on-bright); --shadow-c: var(--on-bright); --hair-c: color-mix(in oklab, var(--on-tone) 26%, transparent); --control-c: var(--on-tone); }
+[fill="solid"][tone="ink"]:not(.lr-chip) { --surface: color-mix(in oklab, var(--p-ink) 88%, var(--p-paper)); --line-c: var(--p-ink); --shadow-c: color-mix(in oklab, var(--p-ink) 42%, var(--p-paper)); }
+/* floating layers never inherit the fill they were opened from */
+.lr-float, .lr-modal { --ink: var(--p-ink); --ink-2: color-mix(in oklab, var(--p-ink) 82%, var(--p-raised)); --ink-3: color-mix(in oklab, var(--p-ink) 74%, var(--p-raised)); --surface: var(--p-raised); --bg: var(--p-paper); --hover: color-mix(in oklab, var(--p-ink) 9%, transparent); --hair-c: color-mix(in oklab, var(--p-ink) 20%, transparent); --tone-soft: color-mix(in oklab, var(--tone) 46%, var(--surface)); }
+
+:root {
+  --art-ink: #1d1a16; --art-paper: #fffaf0;
+  /* type: two voices. Fraunces speaks, Atkinson works */
+  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --scale: 1;
+  --t-xs: calc(.78rem * var(--scale)); --t-sm: calc(.89rem * var(--scale)); --t-md: calc(1rem * var(--scale)); --t-lg: calc(1.14rem * var(--scale));
+  --t-xl: calc(1.36rem * var(--scale)); --t-2xl: calc(1.72rem * var(--scale)); --t-3xl: calc(clamp(1.9rem, 1.4rem + 2vw, 2.75rem) * var(--scale));
+  --t-4xl: calc(clamp(2.5rem, 1.5rem + 4.6vw, 4.9rem) * var(--scale));
+  --w-body: 420; --w-strong: 680; --w-title: 640;
+  /* space */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px; --s-9: 112px;
+  --pad: 20px; --gap: 20px;                 /* inside a surface / between surfaces */
+  /* corners: outer = inner + inset, always concentric */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-full: 999px;
+  /* control heights */
+  --h-sm: 34px; --h-md: 42px; --h-lg: 52px;
+  /* motion */
+  --snap: linear(0,.17 5%,.46 11%,.74 18%,.93 25%,1.03 33%,1.06 41%,1.05 50%,1.02 63%,1);
+  --bounce: linear(0,.16 5%,.5 11%,.85 18%,1.08 25%,1.18 32%,1.17 39%,1.08 50%,.99 62%,.97 70%,1);
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --d-1: 120ms; --d-2: 220ms; --d-3: 420ms;
+  /* layout */
+  --page: 1180px; --gutter: clamp(18px, 4.5vw, 48px); --measure: 64ch;
+  --bar-space-top: 0px; --bar-space-bottom: 0px;    /* set by lr-bar */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --z-sticky: 20; --z-bar: 60;
+}
+[data-text="sm"] { --scale: .93; } [data-text="lg"] { --scale: 1.13; } [data-text="xl"] { --scale: 1.28; }
+[data-font="plain"] { --serif: var(--sans); }
+[data-density="compact"] { --pad: 14px; --gap: 14px; --h-sm: 30px; --h-md: 36px; --h-lg: 44px; --s-8: 52px; }
+@media (max-width: 480px) { :root { --pad: 16px; --gap: 16px; --s-8: 56px; } }

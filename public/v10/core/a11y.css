@@ -1,0 +1,8 @@
+/* Reader settings win over everything. */
+[data-links=underline] a { text-decoration: underline; }
+[data-contrast=more] { --ink-2: var(--ink); --ink-3: color-mix(in oklab, var(--p-ink) 86%, var(--p-raised)); --hair-c: color-mix(in oklab, var(--p-ink) 55%, transparent); --control-c: var(--ink); --glass-fill: var(--p-raised); --glass-frost: var(--p-raised); }
+@media (prefers-contrast: more) { :root { --ink-2: var(--p-ink); --ink-3: color-mix(in oklab, var(--p-ink) 86%, var(--p-raised)); --hair-c: color-mix(in oklab, var(--p-ink) 55%, transparent); --control-c: var(--p-ink); } }
+[data-motion=off] *, [data-motion=off] *::before, [data-motion=off] *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion=full]) *, :root:not([data-motion=full]) *::before, :root:not([data-motion=full]) *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { .lr-btn, .lr-surface, .lr-control, .lr-chip { border: 1px solid; } .lr-i { stroke: currentColor; } .lr-glass { background: Canvas; backdrop-filter: none; border: 1px solid; } }
+@media print { .lr-glass, lr-bar { display: none !important; } .lr-surface { box-shadow: none; break-inside: avoid; } }
