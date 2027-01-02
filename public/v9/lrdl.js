@@ -18,6 +18,8 @@ import "./components-workflow.js";
 import "./components-flair.js";
 import "./components-game.js";
 import "./components-flows.js";
+import "./components-heroes.js";
+import "./components-catalog.js";
 import "./contrast.js";
 import "./bar.js";
 

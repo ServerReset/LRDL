@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.22.0";
+const BAR_VERSION = "10.23.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -34,6 +34,8 @@ const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>
 ICONS.more = svg("M5 12h.01M12 12h.01M19 12h.01");
 /* section glyphs: matched on the heading text, else the first letter */
 const GLYPHS = [
+  [/\bheroes\b/i, svg("M12 2l3 6.5L22 9.5l-5 4.8 1.2 6.7L12 17.8 5.8 21 7 14.3 2 9.5l7-1Z")],
+  [/\bcatalog\b/i, svg("M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z")],
   [/flair|spark|shine|star|energy|bold/i, svg("M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z")],
   [/slider|range|dial|knob|tune|adjust/i, svg("M4 7h10m4 0h2M16 5v4M4 17h4m4 0h8M10 15v4M4 12h16")],
   [/\bflows?\b|checkout|pay|commerce|book/i, svg("M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0")],
