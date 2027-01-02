@@ -1,0 +1,23 @@
+export default {
+  title: "Media", icon: "images", lead: "Pictures, sound, maps and files. Mostly glass.",
+  demos: [
+    { title: "Carousel", wide: true, html: `<lr-carousel loop autoplay="6" ar="16/8" label="Places" items="Lisbon, uphill||Every street is the scenic route.|city; The Azores||Nine islands, one umbrella.|sea; Val d'Orcia||Somebody ironed these hills.|hills; Keukenhof||Seven million bulbs, no eye contact.|flower; Tromsø||The sun will see you in January.|orbit"></lr-carousel>` },
+    { title: "Video", wide: true, html: `<lr-video title="A day in the harbour"></lr-video>` },
+    { title: "Playlist", wide: true, html: `<lr-playlist title="Slow Sunday" items="Window Seat|Marlo Finch|3:12; Two Left Gloves|Odette & the Tide|2:47; Kettle Song|Hollis Ray|4:05; Nobody's Umbrella|The Small Hours|3:33; Postcards to Myself|Ines Calder|2:58; Lights on the Ring Road|Marlo Finch|5:21"></lr-playlist>` },
+    { title: "Gallery", wide: true, html: `<lr-gallery items="Morning ferry||The 6:40, on time for once.|sea; Rooftops||Count the cats.|city; Tulips||Bought for the vase.|flower; Lunch||Gone in four minutes.|bowl; Hills||Smaller in person.|hills; Tiles||Floor of the post office.|shapes; Planetarium||Row F.|orbit; Swell||Board stayed in the car.|waves"></lr-gallery>` },
+    { title: "Map with a route", wide: true, html: `<lr-map seed="harwick" route="walk" label="Saturday errands" pins="Home|17|74|house|sky|Kettle on by nine.; Bakery|44|36|croissant|sun|Cardamom buns until they run out, which is ten past.; Bookshop|79|63|book|rust|You went in for one book."></lr-map>` },
+    { title: "Podcast", wide: true, html: `<lr-podcast title="The lighthouse keeper's Wi-Fi" show="Small Problems" duration="42:10" chapters="0:00|A very remote router; 6:20|Why lighthouses are round; 15:45|Gulls versus cables; 27:30|The ladder incident; 36:05|Letters from listeners"></lr-podcast>` },
+    { title: "Compare", html: `<lr-compare before-label="Sketch" after-label="Print" kind="city" value="46"></lr-compare>` },
+    { title: "Zoom", html: `<lr-zoom alt="Nine fields near Siena" kind="city" ar="16/10" at="58,52"></lr-zoom>` },
+    { title: "Audio", html: `<lr-stack><lr-audio title="Kettle Song" artist="Hollis Ray" duration="4:05"></lr-audio><lr-audio title="Voice note from Mum" duration="0:38" tone="mint"></lr-audio></lr-stack>` },
+    { title: "Files", html: `<lr-file items="Lease, final FINAL v3.pdf|2400000; Floor plan.png|890000; Budget 2027.xlsx|48200; Moving day.mp4|1240000000||62"></lr-file>` },
+    { title: "QR code", html: `<lr-qr value="https://example.com/table/12" title="Table 12" text="Menu, bill and a small apology about the wobble." icon="utensils"></lr-qr>` },
+    { title: "Wi-Fi code", html: `<lr-qr wifi="Corner Cafe|flatwhite88" tone="teal"></lr-qr>` },
+    { title: "Stories", html: `<lr-stories items="Ada Park|Up at five. Regretting it / Coffee fixed most of it / Made the train|2h; Theo Lind|The dough is alive|4h; Noor Haddad|New plant / Named it Gary|5h; Sam Okafor|Took the long way home / Worth it|9h; June Abe|Day one of running / Day one of resting / Day two is a myth / Shoes look nice though|11h"></lr-stories>` },
+    { title: "Masonry", html: `<lr-gallery layout="masonry" items="Poppy|||flower; Dunes|||waves; Market|||bowl; Old Town|||city; Low tide|||sea; Ridge|||hills; Tram stop|||shapes"></lr-gallery>` },
+    { title: "Image", html: `<lr-image alt="A quiet bay at dusk" caption="Low tide, 7:12 pm" kind="sea"></lr-image>` },
+    { title: "Album", html: `<lr-lightbox title="Ten days of rain" items="Arrivals||Optimistic shoes.|city; The view||Allegedly.|hills; Museum one||Dry.|shapes; Soup||Also a museum, in a way.|bowl"></lr-lightbox>` },
+    { title: "Filmstrip", html: `<lr-gallery layout="strip" items="One|||sea; Two|||flower; Three|||city; Four|||orbit; Five|||hills"></lr-gallery>` },
+    { title: "Carousel of anything", wide: true, html: `<lr-carousel label="Reasons to stay in"><lr-card tone="sun" fill="solid" title="It is raining" text="It has been raining since Tuesday."></lr-card><lr-card tone="sky" fill="solid" title="The sofa is free" text="This will not last."></lr-card><lr-card tone="mint" fill="solid" title="There is soup" text="Somebody made too much on purpose."></lr-card><lr-card tone="pink" fill="solid" title="Nobody invited you" text="Which, tonight, is a feature."></lr-card></lr-carousel>` },
+  ],
+};

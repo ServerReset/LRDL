@@ -66,6 +66,9 @@ const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const own = (node, a) => { node.__lr = true; if (node.nodeType === 1) { node.__a = a || Object.fromEntries([...node.attributes].map((x) => [x.name, x.value])); node.__h = node.localName.startsWith("lr-") || node.hasAttribute("data-own") ? node.innerHTML : null; for (const k of node.childNodes) own(k); } };
 const same = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || (a.localName === b.localName && (a.__a?.["data-key"] ?? null) === b.getAttribute("data-key") && (a.__a?.["data-slot"] ?? null) === b.getAttribute("data-slot")));
 const patch = (host, next) => {
+  /* drop departed keyed nodes first: otherwise their surviving siblings get moved, and moving blurs */
+  const stay = new Set([...next.childNodes].map((x) => (x.nodeType === 1 ? x.getAttribute("data-key") : null)));
+  for (const x of [...host.childNodes]) if (x.__lr && x.__a?.["data-key"] != null && !stay.has(x.__a["data-key"])) x.remove();
   const old = [...host.childNodes].filter((x) => x.__lr);
   const used = new Set();
   const keyed = new Map(old.filter((x) => x.__a?.["data-key"] != null).map((x) => [x.__a["data-key"], x]));
@@ -199,13 +202,14 @@ export function define(name, def) {
       });
     }
     attributeChangedCallback(attr, was, now) {
-      if (this.#internal || was === now) return;
+      /* only our own write: other attributes still queued at upgrade arrive during it */
+      if (this.#internal === attr || was === now) return;
       const k = byAttr.get(attr);
       this.#set({ [k]: now === null ? types[k].default : now });
       if (attr === "title" && this.#up) this.#untitle();
     }
     /* title="…" is our heading prop; leaving it on the host would pop a browser tooltip */
-    #untitle() { if ("title" in types && this.hasAttribute("title")) { this.#internal = true; this.removeAttribute("title"); this.#internal = false; } }
+    #untitle() { if ("title" in types && this.hasAttribute("title")) { this.#internal = "title"; this.removeAttribute("title"); this.#internal = false; } }
     #set(obj, quiet) {
       for (const [k, v] of Object.entries(obj)) {
         if (!types[k]) { if (quiet) try { k.startsWith("on") && typeof v === "function" ? this.addEventListener(k.slice(2).toLowerCase(), v) : this.setAttribute(kebab(k), v === true ? "" : v); } catch { /* ignore */ } continue; }
@@ -213,7 +217,7 @@ export function define(name, def) {
         if (Object.is(next, this.#p[k])) continue;
         this.#p[k] = next;
         this.#changed.add(k);
-        if (reflect.has(k)) { this.#internal = true; if (next === false || next === "" || next == null) this.removeAttribute(kebab(k)); else this.setAttribute(kebab(k), next === true ? "" : next); this.#internal = false; }
+        if (reflect.has(k)) { this.#internal = kebab(k); if (next === false || next === "" || next == null) this.removeAttribute(kebab(k)); else this.setAttribute(kebab(k), next === true ? "" : next); this.#internal = false; }
       }
       if (this.#up && this.#changed.size && !this.#queued) { this.#queued = true; queueMicrotask(() => { if (this.#queued) this.#flush(); }); }
     }

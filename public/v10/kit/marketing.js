@@ -24,9 +24,9 @@ export function ruler(host, cls) {
   const probe = Object.assign(document.createElement("span"), { className: `${cls} lr-ruler` }); probe.setAttribute("aria-hidden", "true"); host.append(probe); const memo = new Map();
   return Object.assign((w) => { if (!memo.has(w)) { probe.textContent = w === " " ? "n n" : w; let v = probe.getBoundingClientRect().width; if (w === " ") { probe.textContent = "nn"; v -= probe.getBoundingClientRect().width; } memo.set(w, v); } return memo.get(w); }, { done: () => probe.remove() });
 }
-/** fitLines(text, {width, avail, cap, min}) -> {lines, size}: the largest type that fills
-    `avail`, broken into balanced lines only when that makes it clearly bigger */
-export function fitLines(text, { width, avail, cap, min = 26 }) {
+/** fitLines(text, {width, avail, cap, min, hold}) -> {lines, size}: the largest type that fills
+    `avail`, broken into balanced lines only below `hold` and when clearly bigger */
+export function fitLines(text, { width, avail, cap, min = 26, hold = cap }) {
   const limit = (avail / min) * 100; const gap = width(" ");
   const words = text.split(/\s+/).filter(Boolean).flatMap((w) => {
     if (width(w) <= limit) return [w];
@@ -41,7 +41,7 @@ export function fitLines(text, { width, avail, cap, min = 26 }) {
     for (let k = 0; k < 14 && hi - lo > 1; k++) { const mid = (lo + hi) / 2; if (wrap(mid).length <= n) hi = mid; else lo = mid; }
     const size = Math.min(cap, (avail / (hi + 1)) * 100);
     if (!best || size > best.size * 1.22 || (best.size < min && size > best.size)) best = { lines: wrap(hi + .5), size };
-    if (size >= cap) break;
+    if (size >= Math.min(cap, hold)) break;
   }
   return { lines: best.lines, size: r1(best.size) };
 }
@@ -69,7 +69,7 @@ export function pack(sizes, cols) {
   });
   const hole = () => { for (let y = 0; y < grid.length; y++) for (let x = 0; x < cols; x++) if (grid[y][x] == null) return [y, x]; return null; };
   for (let gap = hole(); gap; gap = hole()) {
-    const [y, x] = gap; const i = boxes.findIndex((q) => (q.c + q.w === x && y >= q.r && y < q.r + q.h && free(q.r, x, 1, q.h)) || (q.r + q.h === y && x >= q.c && x < q.c + q.w && free(y, q.c, q.w, 1)) || (q.c === x + 1 && y >= q.r && y < q.r + q.h && free(q.r, x, 1, q.h)));
+    const [y, x] = gap; const grow = [(q) => q.c + q.w === x && y >= q.r && y < q.r + q.h && free(q.r, x, 1, q.h), (q) => q.r + q.h === y && x >= q.c && x < q.c + q.w && free(y, q.c, q.w, 1), (q) => q.c === x + 1 && y >= q.r && y < q.r + q.h && free(q.r, x, 1, q.h)]; const i = grow.reduce((at, test) => (at < 0 ? boxes.findIndex(test) : at), -1);
     if (i < 0) { /* pinwheel: full rows of single-height cells */
       let c = 0; let r = 0; const flat = [];
       for (let [w] of sizes) { w = Math.min(w, cols); if (c + w > cols) { flat.at(-1).w += cols - c; c = 0; r++; } flat.push({ c, r, w, h: 1 }); c += w; }

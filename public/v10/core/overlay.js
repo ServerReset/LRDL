@@ -84,7 +84,7 @@ export function openModal(dialog, { kind = "center", onClose, dismiss = true } =
   dialog.classList.add("lr-modal"); dialog.dataset.kind = kind;
   const unglass = glass(dialog);
   dialog.showModal(); feel("open");
-  if (!locks++) document.documentElement.classList.add("lr-locked");
+  if (!locks++) { const root = document.documentElement; root.style.setProperty("--lock", `${innerWidth - root.clientWidth}px`); root.classList.add("lr-locked"); }
   animate(dialog, [{ transform: ENTER[kind], opacity: kind === "center" ? 0 : 1 }, { transform: "none", opacity: 1 }], { bounce: kind === "center" ? .22 : .06, ms: kind === "center" ? 380 : 440 });
   let closing = false;
   const close = async (value = "") => {

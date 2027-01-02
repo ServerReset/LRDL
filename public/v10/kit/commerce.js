@@ -9,6 +9,7 @@ import { toast } from "../core/overlay.js";
 import { money, hash, num } from "../core/format.js";
 import { ibtn, icon } from "./parts.js";
 import { spark } from "./chart.js";
+import { art } from "./art.js";
 import { range } from "./controls.js";
 
 /* ── money ──────────────────────────────────────────────────────────── */
@@ -17,13 +18,15 @@ export const places = (cur = "USD") => { try { return new Intl.NumberFormat("en"
 /** round to the currency's smallest coin, halves away from zero, without float drift */
 export const round = (v, cur) => { const k = 10 ** places(cur); return (Math.sign(v) * Math.round(+(Math.abs(v) * k).toFixed(6))) / k || 0; };
 /** cash(12.5, "EUR", "trim|sign") */
-export const cash = (v, cur = "USD", how = "") => { const o = { cents: how !== "trim", ...(how === "sign" && { signDisplay: "exceptZero" }) }; try { return money(v || 0, cur, o); } catch { return num(v || 0, { minimumFractionDigits: 2 }); } };
+export const cash = (v, cur = "USD", how = "") => { const o = { cents: !/trim/.test(how || ""), ...(/sign/.test(how) && { signDisplay: "exceptZero" }) }; try { return money(v || 0, cur, o); } catch { return num(v || 0, { minimumFractionDigits: 2 }); } };
 export const hush = () => Boolean(store.get("private"));
-const print = (v, cur, how) => { if (how === "secret" || how === "big") { if (hush()) return "••••"; } const s = cash(v, cur, how); const m = how === "big" && s.match(/^(.*?)([.,]\d{1,3})(\D*)$/); return m && places(cur) ? html`${m[1]}<small>${m[2]}${m[3]}</small>` : s; };
+const print = (v, cur, how) => { if (hush() && /secret|big/.test(how)) return "••••"; const s = cash(v, cur, how); const m = /big/.test(how) && s.match(/^(.*?)([.,]\d{1,3})(\D*)$/); return m && places(cur) ? html`${m[1]}<small>${m[2]}${m[3]}</small>` : s; };
+/** seg(): the shared segmented control, one line */
+export const seg = (label, items, value) => html`<lr-segmented aria="${label}" value="${value}" items="${items.map(([v, l]) => `${l}|${v}`).join(";")}"></lr-segmented>`;
 /** fig(12.5, cur, "big|secret|trim|sign"): a figure that rolls to its next value. "big" and "secret" obey the privacy switch */
 export const fig = (v, cur, how = "") => html`<span class="lr-cash" dir="ltr" data-own data-n="${v}"${attrs({ "data-cur": cur, "data-how": how })}>${print(v, cur, how)}</span>`;
-/** huge(v, cur): the focal amount, sized so any number of digits fits its container */
-export const huge = (v, cur, o = {}) => html`<span class="${cx("lr-num lr-fit", o.cls)}" style="--len:${hush() ? 6 : Math.max(5, cash(v, cur).length)}">${fig(v, cur, "big")}</span>`;
+/** huge(v, cur, {how}): the focal amount, sized so any number of digits fits its container */
+export const huge = (v, cur, o = {}) => html`<span class="${cx("lr-num lr-fit", o.cls)}" style="--len:${hush() ? 6 : Math.max(5, cash(v, cur, o.how).length)}">${fig(v, cur, o.how || "big")}</span>`;
 const shown = new WeakMap();
 export function roll(c) {
   for (const el of c.$$(".lr-cash")) {
@@ -36,7 +39,7 @@ export function roll(c) {
 
 /* ── choice groups ──────────────────────────────────────────────────── */
 /** choose("size", "Size", [{v, label, out, tone, css}], value, {swatch}) */
-export const choose = (name, label, items, value, o = {}) => html`<div class="${cx("lr-cluster", o.swatch ? "lr-swatches" : "lr-choices")}" role="radiogroup" aria-label="${label}" data-pick="${name}">${items.map((i) => { const v = i.v ?? i.label; const a = { type: "button", role: "radio", "aria-checked": String(v === value), "aria-disabled": i.out ? "true" : null, "data-v": v, "data-key": v }; return o.swatch ? html`<button class="lr-swatch"${attrs({ ...a, ...paint(i.tone), "aria-label": i.label + (i.out ? ", sold out" : "") })}></button>` : html`<button class="lr-chip"${attrs({ ...a, "aria-label": i.out ? `${i.label}, sold out` : i.aria })}><span>${i.label}</span></button>`; })}</div>`;
+export const choose = (name, label, items, value, o = {}) => html`<div class="${cx("lr-cluster", o.swatch ? "lr-cm-hues" : "lr-cm-opts")}" role="radiogroup" aria-label="${label}" data-pick="${name}">${items.map((i) => { const v = i.v ?? i.label; const a = { type: "button", role: "radio", "aria-checked": String(v === value), "aria-disabled": i.out ? "true" : null, "data-v": v, "data-key": v }; return o.swatch ? html`<button class="lr-cm-hue"${attrs({ ...a, ...paint(i.tone), "aria-label": i.label + (i.out ? ", sold out" : "") })}></button>` : html`<button class="lr-chip"${attrs({ ...a, "aria-label": i.out ? `${i.label}, sold out` : i.aria })}><span>${i.label}</span></button>`; })}</div>`;
 /** live(c, {size: fn}): wires choice groups and rolling figures. Call the result after each render */
 export function live(c, on = {}) {
   const wired = new Map();
@@ -88,7 +91,7 @@ export function fly(from, name, label) {
 const B = "var(--good)"; const P = "var(--art-paper)"; const S = "var(--sun)"; const N = 'fill="none"';
 const strap = (d, w = 22) => `<path d="${d}" ${N} stroke-width="${w}"/><path d="${d}" ${N} stroke-width="${w - 11}" style="stroke:${P}"/>`;
 const GOODS = {
-  tote: `${strap("M150 176V118a50 54 0 0 1 100 0V176")}<path d="M88 148H312L334 334Q337 362 308 362H92Q63 362 66 334Z" fill="${B}"/><path d="M84 184H316" ${N} stroke-dasharray="1 13"/>${strap("M150 236V130")}${strap("M250 236V130")}<path d="M132 148H268" style="stroke:${B}" stroke-width="5"/><rect x="164" y="262" width="72" height="50" rx="14" fill="${S}"/><path d="M182 288h36"/>`,
+  tote: `${strap("M150 176V118a50 54 0 0 1 100 0V176")}<path d="M88 148H312L334 334Q337 362 308 362H92Q63 362 66 334Z" fill="${B}"/><path d="M84 184H316" ${N} stroke-dasharray="1 13"/>${strap("M150 236V130")}${strap("M250 236V130")}<rect x="164" y="262" width="72" height="50" rx="14" fill="${S}"/><path d="M182 288h36"/>`,
   sneaker: `<path d="M50 292C44 236 56 184 84 150Q92 141 102 149C118 163 142 160 154 142Q162 131 172 143C196 178 228 210 276 222C326 234 352 250 354 292Z" fill="${B}"/><path d="M276 222C326 234 352 250 354 292H270Q262 250 276 222Z" fill="${P}"/><path d="M58 220Q92 226 104 292H50Q46 252 58 220Z" fill="${S}"/><path d="M170 186l30-22M194 210l30-24M222 228l26-26"/><path d="M128 292Q156 232 214 256"/><path d="M44 284H350Q366 284 366 300V308Q366 334 338 334H72Q40 334 40 302Q40 284 44 284Z" fill="${P}"/><path d="M42 308H365"/>`,
   bottle: `<path d="M172 96V72Q172 44 200 44T228 72V96" fill="${S}"/><rect x="158" y="86" width="84" height="38" rx="15" fill="${S}"/><path d="M162 124H238Q240 148 260 160Q276 170 276 196V330Q276 362 244 362H156Q124 362 124 330V196Q124 170 140 160Q160 148 162 124Z" fill="${B}"/><path d="M124 226H276V298H124Z" fill="${P}"/><path d="M124 262q19-17 38 0t38 0t38 0t38 0"/><path d="M150 188v10" stroke-width="9" style="stroke:${P}"/>`,
   mug: `<path d="M270 196H300Q346 196 346 242T300 288H266" ${N} stroke-width="32"/><path d="M270 196H300Q346 196 346 242T300 288H266" ${N} stroke-width="20" style="stroke:${B}"/><path d="M82 152H280V296Q280 350 226 350H136Q82 350 82 296Z" fill="${B}"/><ellipse cx="181" cy="152" rx="99" ry="22" fill="${P}"/><path d="M82 262Q130 236 181 262T280 262V296Q280 350 226 350H136Q82 350 82 296Z" fill="${P}"/><path d="M146 104q-16-20 0-40M184 96q-16-20 0-40M222 104q-16-20 0-40" ${N}/>`,
@@ -102,7 +105,7 @@ const kindOf = (seed) => GOODS[seed] ? seed : Object.keys(WORDS).find((k) => WOR
 /** good("Market tote", {view}): view 0 whole, 1 close up, 2 a row of them */
 export const good = (seed, { view = 0, alt = "" } = {}) => { const body = GOODS[kindOf(seed)]; const shade = '<ellipse cx="200" cy="362" rx="142" ry="12" fill="var(--art-ink)" stroke="none" opacity=".2"/>'; return html`<svg class="lr-good" viewBox="${["0 0 400 400", "96 96 176 176", "0 0 400 400"][view]}" preserveAspectRatio="xMidYMid ${view === 1 ? "slice" : "meet"}"${attrs(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": "true" })}><g fill="none" stroke="var(--art-ink)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">${raw(view === 2 ? `<g transform="translate(-30 30) scale(.62)">${shade}${body}</g><g transform="translate(182 30) scale(.62)">${shade}${body}</g><g transform="translate(64 128) scale(.68)">${shade}${body}</g>` : shade + body)}</g></svg>`; };
 /** shot({image, art, name}): the photo if there is one, otherwise the drawing */
-export const shot = (i, o = {}) => (i.image ? html`<img class="lr-shot" src="${i.image}" alt="${o.alt || ""}" loading="lazy">` : good(i.art || i.name || "tote", o));
+export const shot = (i, o = {}) => (i.image ? html`<img class="lr-shot" src="${i.image}" alt="${o.alt || ""}" loading="lazy">` : i.food ? art(i.art, { kind: "bowl", ar: "1/1" }) : good(i.art || i.name || "tote", o));
 export const thumb = (i) => html`<span class="lr-thumbnail" aria-hidden="true"${attrs(paint(i.tone || "sun"))}>${shot(i)}</span>`;
 
 /* ── trend: a sparkline you can run a finger along ──────────────────── */
@@ -130,6 +133,6 @@ const C39 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. *"; const BITS = "1g812p9s1d
 export function barcode(text, { label = "" } = {}) {
   const s = `*${String(text).toUpperCase().replace(/[^0-9A-Z\-. ]/g, "-")}*`; let x = 0; let d = "";
   for (const ch of s) { const b = parseInt(BITS.substr(C39.indexOf(ch) * 2, 2), 36); for (let i = 8; i >= 0; i--) { const w = b >> i & 1 ? 2.5 : 1; if (!(i % 2)) d += `M${x} 0h${w}v40h-${w}z`; x += w; } x += 1; }
-  return html`<svg class="lr-barcode" viewBox="0 0 ${x - 1} 40" preserveAspectRatio="none" role="img" aria-label="${label || `Barcode ${text}`}"><path d="${d}"/></svg>`;
+  return html`<svg class="lr-rc-bars" viewBox="0 0 ${x - 1} 40" preserveAspectRatio="none" role="img" aria-label="${label || `Barcode ${text}`}"><path d="${d}"/></svg>`;
 }
 export { icon };

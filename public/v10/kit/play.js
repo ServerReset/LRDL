@@ -35,7 +35,7 @@ export function flipDigits(el, was, now) {
 export const finish = (o) => html`<div class="lr-finish" data-key="finish"><p class="lr-num" size="xl" aria-hidden="true">${o.num}${o.of && html`<small>/${o.of}</small>`}</p><div class="lr-stack lr-finish-text"><h3 class="lr-title" size="lg" tabindex="-1">${o.title}</h3>${o.text && html`<p class="lr-sub">${o.text}</p>`}<div class="lr-cluster">${o.acts}</div></div>${o.body}</div>`;
 
 /** seal("star", {n}): a scalloped medal. Used by achievements and levels */
-export const SEAL = (() => { const p = []; for (let i = 0; i < 168; i++) { const t = (i / 168) * Math.PI * 2; const r = 45 + 3 * Math.cos(t * 14); p.push(`${(50 + r * Math.sin(t)).toFixed(2)} ${(50 - r * Math.cos(t)).toFixed(2)}`); } return `M${p.join("L")}Z`; })();
+export const SEAL = (() => { const p = []; for (let i = 0; i < 168; i++) { const t = (i / 168) * Math.PI * 2; const r = 43.5 + 4.5 * Math.abs(Math.cos(t * 7)); p.push(`${(50 + r * Math.sin(t)).toFixed(2)} ${(50 - r * Math.cos(t)).toFixed(2)}`); } return `M${p.join("L")}Z`; })();
 export const seal = (ic, body = "") => html`<span class="lr-seal"><svg class="lr-seal-art" viewBox="0 0 100 100" aria-hidden="true"><path class="lr-seal-edge" d="${SEAL}"/><circle class="lr-seal-in" cx="50" cy="50" r="34"/></svg><i class="lr-seal-shine" aria-hidden="true"></i>${ic ? icon(ic) : html`<b class="lr-num">${body}</b>`}</span>`;
 
 /* ── clues: two clues are "the same" when any reading of them meets ─── */

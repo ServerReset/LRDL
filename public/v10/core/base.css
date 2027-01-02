@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding: calc(var(--bar-space-top) + 1.5rem) 0 calc(var(--bar-space-bottom) + 1.5rem); tab-size: 2; background: var(--bg); }
 body { margin: 0; min-height: 100dvh; padding-block: var(--bar-space-top) var(--bar-space-bottom); background: var(--bg); color: var(--ink); font: var(--w-body) var(--t-md)/1.55 var(--sans); font-synthesis: none; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
-html.lr-locked { overflow: hidden; scrollbar-gutter: stable; }
+html.lr-locked { overflow: hidden; padding-right: var(--lock, 0); } /* --lock: the scrollbar that went away */
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre, fieldset { margin: 0; padding: 0; }
 fieldset { border: 0; min-width: 0; } legend { padding: 0; }
 h1, h2, h3, h4 { font-family: var(--serif); font-weight: var(--w-title); line-height: 1.12; letter-spacing: -.018em; text-wrap: balance; font-optical-sizing: auto; }

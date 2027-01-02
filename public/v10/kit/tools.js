@@ -3,7 +3,8 @@ import { html, attrs, cx } from "../core/element.js";
 import { ibtn, icon } from "./parts.js";
 import { openPanel } from "../core/overlay.js";
 import { glass } from "../core/glass.js";
-import { roving, keyLabel } from "../core/input.js";
+import { unit } from "../core/motion.js";
+import { roving, keyLabel, drag, clamp, snap, rtl } from "../core/input.js";
 import { feel } from "../core/feel.js";
 import { picker } from "./controls.js";
 
@@ -40,3 +41,13 @@ export function choose(anchor, items, { label = "Options", pick, onClose, ...o }
 export function download(name, data) { const url = data instanceof Blob ? URL.createObjectURL(data) : data; Object.assign(document.createElement("a"), { href: url, download: name }).click(); if (data instanceof Blob) setTimeout(() => URL.revokeObjectURL(url), 4000); }
 /** the computed value of a token, as a canvas can use it */
 export const ink = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
+/** onTheme(c, fn): canvases read tokens, so they repaint when the palette changes */
+export function onTheme(c, fn) { const m = new MutationObserver(() => requestAnimationFrame(fn)); m.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette", "style"] }); c.cleanup(() => m.disconnect()); }
+/** scrub(el, {get, set(v, final), min, max, step, text}): a number you pull sideways, type-free */
+export function scrub(el, { get, set, min, max, step = 1, px = 4, text }) {
+  let v0 = 0; const sync = () => { el.setAttribute("aria-valuemin", min); el.setAttribute("aria-valuemax", max); el.setAttribute("aria-valuenow", get()); if (text) el.setAttribute("aria-valuetext", text(get())); }; el.setAttribute("role", "slider"); el.tabIndex = 0;
+  const put = (v, final) => { v = clamp(snap(v, step, min), min, max); if (v !== get()) { set(v, final); feel("tick"); } else if (final) set(v, true); sync(); }; sync();
+  const off = drag(el, { start: () => { el.focus({ preventScroll: true }); v0 = get(); }, move: ({ dx, dy }) => put(v0 + Math.round((dx * (rtl(el) ? -1 : 1) - dy) / (px * unit())) * step), end: () => put(get(), true) }, { threshold: 0 });
+  el.addEventListener("keydown", (e) => { const d = { ArrowUp: 1, ArrowRight: rtl(el) ? -1 : 1, ArrowDown: -1, ArrowLeft: rtl(el) ? 1 : -1, PageUp: 10, PageDown: -10 }[e.key]; const to = d ? get() + d * step : e.key === "Home" ? min : e.key === "End" ? max : null; if (to == null) return; e.preventDefault(); put(to, true); });
+  return Object.assign(off, { sync });
+}

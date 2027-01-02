@@ -44,6 +44,8 @@ export const settingsView = (edge) => html`<div class="lr-set">
   <div class="lr-toggles">${SWITCHES.map(([label, ic, k, on, off]) => html`<button type="button" class="lr-toggle" role="switch" aria-checked="${String(prefs.get(k) !== off)}" data-feel="toggle" data-flip="${k}|${on}|${off}">${icon(ic)}<span>${label}</span></button>`)}</div>
 </div>`;
 
+/** call fn when a preference changes, or the page flips data-theme by itself */
+export function onPrefs(c, fn) { c.cleanup(prefs.on(fn)); const mo = new MutationObserver(fn); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); c.cleanup(() => mo.disconnect()); }
 /** wire every [data-seg] and [data-flip] under c.el. Returns sync(), to call after a render */
 export function wirePrefs(c, other = {}) {
   const live = new Map();
@@ -59,7 +61,7 @@ export function wirePrefs(c, other = {}) {
       const w = live.get(box); w.d?.sync(); w.r.sync(box.querySelector("[aria-checked=true]"));
     }
   };
-  c.cleanup(prefs.on(() => c.refresh())); c.cleanup(() => live.forEach((w) => w.stop())); sync();
+  onPrefs(c, () => c.refresh()); c.cleanup(() => live.forEach((w) => w.stop())); sync();
   return sync;
 }
 

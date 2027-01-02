@@ -122,7 +122,7 @@ export function diff(before, after) {
   const flush = () => {
     for (let k = 0; k < Math.max(del.length, add.length); k++) {
       const a = del[k]; const b = add[k]; const r = { a: a + 1 || 0, b: b + 1 || 0, old: a == null ? null : [[A[a], false]], new: b == null ? null : [[B[b], false]] };
-      if (r.old && r.new) { const x = words(A[a]); const y = words(B[b]); const ops = lcs(x, y); if (solid(ops.filter((o) => o[0] === " ").map((o) => x[o[1]])) / Math.max(1, Math.min(solid(x), solid(y))) > .34) { r.old = join(ops.filter((o) => o[0] !== "+").map((o) => [x[o[1]], o[0] === "-"])); r.new = join(ops.filter((o) => o[0] !== "-").map((o) => [y[o[2]], o[0] === "+"])); } }
+      if (r.old && r.new) { const x = words(A[a]); const y = words(B[b]); const ops = lcs(x, y); if (solid(ops.filter((o) => o[0] === " ").map((o) => x[o[1]])) / Math.max(1, Math.min(solid(x), solid(y))) > .5) { r.old = join(ops.filter((o) => o[0] !== "+").map((o) => [x[o[1]], o[0] === "-"])); r.new = join(ops.filter((o) => o[0] !== "-").map((o) => [y[o[2]], o[0] === "+"])); } }
       rows.push(r);
     } nd += del.length; na += add.length; del = []; add = [];
   };

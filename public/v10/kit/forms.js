@@ -5,16 +5,16 @@ import { field, icon } from "./parts.js";
 import { range } from "./controls.js";
 import { openPanel } from "../core/overlay.js";
 import { drag, clamp, snap, rtl, match } from "../core/input.js";
-import { onSize } from "../core/motion.js";
+import { onSize, unit } from "../core/motion.js";
 import { feel } from "../core/feel.js";
 
-/* ── control(): define() plus label, hint, error, required, disabled, name ──
+/* ── control.define(): define() plus label, hint, error, required, disabled, name ──
    body(c)      markup under the label          side(c)  small text beside the label
    ask          what a required, empty control says
    problem(c)   message when filled in wrongly   blank(c) is it empty?
    read(c)      what a form collects             target   what focus() focuses   */
 const BASE = { label: "", hint: "", error: "", message: "", name: "", required: false, disabled: false, aria: "" };
-export function control(tag, { props = {}, body, side, ask = "This one needs an answer", problem, blank = (c) => !c.p.value?.length, read = (c) => c.p.value, target = "input,button,[tabindex]", bare, setup, methods = {}, ...rest }) {
+function defineControl(tag, { props = {}, body, side, ask = "This one needs an answer", problem, blank = (c) => !c.p.value?.length, read = (c) => c.p.value, target = "input,button,[tabindex]", bare, setup, methods = {}, ...rest }) {
   const check = (c) => {
     if (c.p.disabled) return "";
     const empty = blank(c);
@@ -45,13 +45,15 @@ export function control(tag, { props = {}, body, side, ask = "This one needs an 
     ...rest,
   });
 }
+export const control = { define: defineControl };
 const short = (c) => { const l = c.p.label.trim(); return l && !/\?$/.test(l) && l.split(/\s+/).length <= 3 ? (/^[A-Z][a-z]/.test(l) ? l[0].toLowerCase() + l.slice(1) : l).replace(/^your /, "") : ""; };
 /** askFor("Enter")(c) -> "Enter your full name" */
 export const askFor = (verb) => (c) => { const l = short(c); return l ? `${verb} your ${l}` : "This one needs an answer"; };
-/** names a control for assistive tech. group: the label cannot reach it natively */
+/** names a control for assistive tech. group: the label cannot reach it natively;
+    suffix: ids of text inside that is part of the name, like a select's current value */
 export const named = (c, { group, fallback = "Value", suffix = "" } = {}) => {
   const id = c.id("in"); const p = c.p;
-  return { "aria-labelledby": group && p.label ? cx(`${id}-label`, suffix && `${id}-${suffix}`) : null, "aria-label": p.label ? null : p.aria || p.placeholder || fallback, "aria-describedby": cx(p.hint && !p.error && `${id}-hint`, p.error && `${id}-error`), "aria-invalid": p.error && !group ? "true" : null };
+  return { "aria-labelledby": group && (p.label || suffix) ? cx(p.label ? `${id}-label` : id, suffix && suffix.split(" ").map((x) => `${id}-${x}`)) : null, "aria-label": p.label ? null : p.aria || p.placeholder || fallback, "aria-describedby": cx(p.hint && !p.error && `${id}-hint`, p.error && `${id}-error`), "aria-invalid": p.error && !group ? "true" : null };
 };
 export const hidden = (c, v = c.p.value) => c.p.name && !c.p.disabled && (Array.isArray(v) ? v : [v]).map((x) => html`<input type="hidden" name="${c.p.name}" value="${x}">`);
 /** commit(c, {value}, final): store, then speak like a native control */
@@ -76,11 +78,13 @@ export const options = (items, chosen) => {
     A glass panel that belongs to the control: typing in the field keeps it open. */
 export function dropdown(c, { anchor, panel, trigger = anchor, match: same, focus = "none", onOpen, onClose }) {
   let shut = null;
+  /* on a watch-sized screen there is no room beside the field, so the panel takes the whole screen */
+  const where = () => (innerHeight < 300 * unit() ? { left: 0, right: innerWidth, top: 0, bottom: 0, width: innerWidth, height: 0 } : anchor.getBoundingClientRect());
   const close = (refocus = true) => { if (!shut) return; const inside = panel.contains(document.activeElement); const s = shut; shut = null; s(false); if (refocus && inside) trigger.focus({ preventScroll: true }); };
   const open = () => {
     if (shut || c.p.disabled) return;
     onOpen?.();
-    shut = openPanel(panel, { getBoundingClientRect: () => anchor.getBoundingClientRect() }, { manual: true, match: same, gap: 6, focus: typeof focus === "function" ? focus() : focus, onClose: () => { shut = null; trigger.setAttribute("aria-expanded", "false"); onClose?.(); } });
+    shut = openPanel(panel, { getBoundingClientRect: where }, { manual: true, match: same, gap: 6, focus: typeof focus === "function" ? focus() : focus, onClose: () => { shut = null; trigger.setAttribute("aria-expanded", "false"); onClose?.(); } });
     trigger.setAttribute("aria-expanded", "true");
   };
   c.on(document, "pointerdown", (e) => { if (shut && !c.el.contains(e.target)) close(false); });

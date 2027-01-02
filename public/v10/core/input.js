@@ -9,10 +9,12 @@ export const rtl = (el) => getComputedStyle(el).direction === "rtl";
     One pointer, captured, with velocity (px/ms). Sets [data-dragging]. */
 export function drag(el, { start, move, end }, { threshold = 3, axis } = {}) {
   let s = null;
+  /* the window hears a fast flick that leaves el before capture starts */
+  const listen = (fn) => { window[fn]("pointermove", onMove); window[fn]("pointerup", up); window[fn]("pointercancel", up); };
   const down = (e) => {
     if (e.button || s) return;
     if (start?.(e) === false) return;
-    s = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: e.timeStamp, vx: 0, vy: 0, on: threshold === 0 };
+    s = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: e.timeStamp, vx: 0, vy: 0, on: threshold === 0 }; listen("addEventListener");
     if (s.on) { el.setPointerCapture(s.id); el.setAttribute("data-dragging", ""); }
   };
   const info = (e) => ({ dx: e.clientX - s.x, dy: e.clientY - s.y, x: e.clientX, y: e.clientY, vx: s.vx, vy: s.vy, e });
@@ -21,7 +23,7 @@ export function drag(el, { start, move, end }, { threshold = 3, axis } = {}) {
     if (!s.on) {
       const ax = Math.abs(e.clientX - s.x); const ay = Math.abs(e.clientY - s.y);
       if (Math.max(ax, ay) < threshold) return;
-      if ((axis === "x" && ay > ax) || (axis === "y" && ax > ay)) { s = null; return; }
+      if ((axis === "x" && ay > ax) || (axis === "y" && ax > ay)) { s = null; listen("removeEventListener"); return; }
       s.on = true; el.setPointerCapture(s.id); el.setAttribute("data-dragging", "");
     }
     const dt = Math.max(1, e.timeStamp - s.t);
@@ -32,11 +34,11 @@ export function drag(el, { start, move, end }, { threshold = 3, axis } = {}) {
   const up = (e) => {
     if (!s || e.pointerId !== s.id) return;
     const was = s; if (e.timeStamp - s.t > 90) { s.vx = 0; s.vy = 0; }
-    const i = info(e); s = null; el.removeAttribute("data-dragging");
+    const i = info(e); s = null; listen("removeEventListener"); el.removeAttribute("data-dragging");
     if (was.on) { if (threshold) el.addEventListener("click", (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true, signal: AbortSignal.timeout(60) }); end?.(i); }
   };
-  el.addEventListener("pointerdown", down); el.addEventListener("pointermove", onMove); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
-  return () => { el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+  el.addEventListener("pointerdown", down);
+  return () => { el.removeEventListener("pointerdown", down); listen("removeEventListener"); };
 }
 
 /** roving(container, selector, {axis:"x"|"y"|"both", onMove(el), loop}): arrow keys + one tab stop */

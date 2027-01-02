@@ -1,7 +1,7 @@
 /* The floating glass bar, and the settings it holds. */
 import { define, html, attrs, list, oneOf } from "../core/element.js";
 import { btn, icon, head } from "../kit/parts.js";
-import { droplet, settingsView, paints, wirePrefs, isDefault, guessIcon } from "../kit/bar.js";
+import { droplet, settingsView, paints, onPrefs, wirePrefs, isDefault, guessIcon } from "../kit/bar.js";
 import { prefs } from "../core/prefs.js";
 import { store } from "../core/store.js";
 import { animate, flip, onSize, still, unit } from "../core/motion.js";
@@ -96,7 +96,7 @@ export default () => {
           /* one or two icons help nobody: show the name instead */
           nav.hidden = shown < Math.min(3, all); row.dataset.fit = nav.hidden ? "full" : "icons"; box.style.width = nav.hidden ? "max-content" : `${room}px`;
         }
-        box.style.maxWidth = ""; s.pill = box.offsetWidth; paint(false); if (s.open) box.style.width = `${wide()}px`;
+        box.style.maxWidth = ""; s.pill = Math.ceil(box.getBoundingClientRect().width); paint(false); if (s.open) box.style.width = `${wide()}px`;
       };
       const wide = () => Math.min(el.clientWidth, Math.max(s.pill, unit() * (s.page === "settings" ? 480 : s.links.length > 8 ? 960 : 620)));
       const tall = () => { const r = el.getBoundingClientRect(); const u = unit(); if (!c.p.inline) return Math.min(640 * u, innerHeight - r.height - 2 * Math.min(r.top, innerHeight - r.bottom) ); const up = r.top; const down = innerHeight - r.bottom; el.toggleAttribute("data-down", up < 420 * u && down > up); return clamp(Math.max(el.hasAttribute("data-down") ? down : up, 0) - 12 * u, 260 * u, 560 * u); };
@@ -141,14 +141,15 @@ export default () => {
         if (i !== active) { active = i; paint(); }
       };
       let queued = 0; c.on(window, "scroll", () => { queued ||= requestAnimationFrame(() => { queued = 0; spy(); }); }, { passive: true });
-      const release = debounce(() => { held = null; spy(); }, 140); c.on(window, "scroll", release, { passive: true });
+      /* a picked link stays current until the reader scrolls again themselves */
+      let landed = false; const land = debounce(() => { landed = true; }, 160); c.on(window, "scroll", () => { if (landed) held = null; else land(); }, { passive: true });
       s.go = (e, a) => {
         const href = a.getAttribute("href"); const to = byHash(href); const i = s.links.findIndex((l) => l.href === href || l.subs.some((x) => x.href === href));
         if (href[0] === "#") e.preventDefault();
         if (href === "#top" || to) {
-          held = s.links[i] || null; const behavior = still() ? "auto" : "smooth";
+          held = s.links[i] || null; landed = false; const behavior = still() ? "auto" : "smooth";
           if (to) to.scrollIntoView({ behavior }); else scrollTo({ top: 0, behavior });
-          history.replaceState(null, "", to ? href : location.pathname + location.search); release();
+          history.replaceState(null, "", to ? href : location.pathname + location.search); land();
         }
         if (i >= 0 && i !== active && (to || !s.links[i].el)) { active = i; paint(); }
         if (s.open) close(false); c.emit("navigate", { href });
@@ -174,6 +175,6 @@ export default () => {
     inline: true, props: { label: "Dark theme" },
     render: (c) => html`<button type="button" class="lr-sky" role="switch" data-feel="toggle" aria-label="${c.p.label}" aria-checked="${String(root.dataset.theme === "dark")}"><span class="lr-sky-stars"></span><span class="lr-sky-cloud"></span><span class="lr-sky-orb"></span></button>`,
     on: { "click button": () => prefs.toggle("theme") },
-    setup: (c) => { c.cleanup(prefs.on(() => { const was = c.$("button").getAttribute("aria-checked"); c.refresh(); if (c.$("button").getAttribute("aria-checked") !== was) c.emit("change", { value: root.dataset.theme }); })); },
+    setup: (c) => onPrefs(c, () => { const was = c.$("button").getAttribute("aria-checked"); c.refresh(); if (c.$("button").getAttribute("aria-checked") !== was) c.emit("change", { value: root.dataset.theme }); }),
   });
 };

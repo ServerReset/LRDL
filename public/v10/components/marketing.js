@@ -5,23 +5,26 @@ import { say, link, letters, ruler, fitLines, graphemes, burst, pave, belt, paus
 import { ring, spark } from "../kit/chart.js";
 import { animate, stagger, flip, height, onSize, every, confetti, still, unit } from "../core/motion.js";
 import { drag, roving, announce, keyLabel, clamp, rtl } from "../core/input.js";
-import { date, num, toDate, TONES } from "../core/format.js";
+import { date, num, toDate, initials, TONES } from "../core/format.js";
 import { feel } from "../core/feel.js";
 import { glass } from "../core/glass.js";
 import { store } from "../core/store.js";
 
 const mod = (n, m) => ((n % m) + m) % m;
 const no = (i) => String(i + 1).padStart(2, "0");
+/* stickers hold a few words: the rest is kept for screen readers */
+const trim = (t, n) => { const g = graphemes(t); return g.length > n ? `${g.slice(0, n).join("").trim()}…` : t; };
+const whole = (t, cut) => cut !== t && html`<span class="lr-sr">${t}</span>`;
 const plain = (t) => t.replace(/[*;]/g, " ");
 
 /* how a line is spoken: *thin*, SHOUTED, or heavy */
-const CAP = { sm: 52, md: 96, lg: 148, xl: 230 };
+const CAP = { sm: 52, md: 96, lg: 148, xl: 230, full: 460 };
 const VOICE = { thin: 1, serif: 1, shout: .62 };
 const voiceOf = (t, v) => (v === "tilt" ? "serif" : v !== "lines" ? "shout" : /^\*.*\*$/.test(t) ? "thin" : t === t.toUpperCase() && /\p{Lu}{2}/u.test(t) ? "shout" : "serif");
 function fitKinetic(c) {
   const { el, p, state: s } = c; const w = s.w || el.clientWidth; if (!w) return;
-  const free = p.variant === "lines"; const avail = Math.max(60, free ? w * .985 : w * .88 - 12); const cap = (CAP[p.size] * parseFloat(getComputedStyle(el).fontSize)) / 16; const rules = {};
-  const lay = (voice, text) => { const q = (rules[voice] ||= ruler(el, `lr-kin-type lr-kin-${voice}`)); return { voice, ...fitLines(text, { width: q, avail: avail * (voice === "thin" ? .93 : 1), cap: cap * VOICE[voice], min: 24 * unit() }) }; };
+  const free = p.variant === "lines"; const avail = Math.max(60, free ? w * .985 : w * .88 - 12); const cap = ((p.variant === "stack" ? 1.7 : 1) * CAP[p.size] * parseFloat(getComputedStyle(el).fontSize)) / 16; const rules = {};
+  const lay = (voice, text) => { const q = (rules[voice] ||= ruler(el, `lr-kin-type lr-kin-${voice}`)); return { voice, ...fitLines(text, { width: q, avail: avail * (voice === "thin" ? .93 : 1), cap: cap * VOICE[voice], min: 24 * unit(), hold: free ? 40 * unit() * VOICE[voice] : cap * VOICE[voice] }) }; };
   const lines = (free ? p.text.split(";").map((t) => t.trim()).filter(Boolean) : [p.text]).map((t) => lay(voiceOf(t, p.variant), t.replace(/^\*|\*$/g, ""))); const turns = free ? p.items.map((t) => lay("thin", t)) : [];
   const base = Math.min(cap, ...[...lines, ...turns].map((l) => l.size / VOICE[l.voice])); Object.values(rules).forEach((q) => q.done());
   for (const l of [...lines, ...turns]) l.size = base * VOICE[l.voice];
@@ -49,7 +52,7 @@ const SPAN = { sm: [1, 1], wide: [2, 1], tall: [1, 2], lg: [2, 2] };
 const cell = (i, cls, body) => { const tag = raw(i.href ? "a" : "article"); return html`<${tag}${attrs({ class: `lr-surface ${cls}${i.href ? " lr-press" : ""}`, href: i.href, tone: i.tone, fill: i.tone && "solid" })}>${body}</${tag}>`; };
 const by = (i, size) => i.name && html`<footer class="lr-by">${avatar(i.name, { src: i.src, size, deco: true })}<span><cite class="lr-label">${i.name}</cite>${i.role && html`<span class="lr-sub">${i.role}</span>`}</span></footer>`;
 const KIND = { new: ["New", "mint"], better: ["Better", "sky"], fixed: ["Fixed", "sun"], gone: ["Gone", "pink"] };
-const CHIPS = [[62, 66, 11], [118, 62, 9], [88, 108, 12], [136, 112, 10], [56, 128, 9], [104, 150, 10]];
+const CHIPS = [[64, 66, 15], [92, 112, 18], [58, 138, 12], [112, 62, 12], [138, 122, 15], [104, 156, 12]];
 const biscuit = (n, bitten) => html`<svg class="lr-biscuit" viewBox="0 0 200 200" aria-hidden="true"><path d="${bitten ? "M100 14a86 86 0 1 0 86 86a24 24 0 0 1-27-25a25 25 0 0 1-31-28a25 25 0 0 1-28-33Z" : "M100 14a86 86 0 1 0 0 172a86 86 0 1 0 0-172Z"}"/>${CHIPS.slice(0, n).map(([x, y, r]) => html`<circle cx="${x}" cy="${y}" r="${r}"/>`)}</svg>`;
 
 /* anything on a belt shares one pause switch */
@@ -59,7 +62,7 @@ const roll = (c, sel, speed) => { c.state.belt = belt(c.$(sel), speed); c.cleanu
 export default () => {
   /* ── posters, tapes and stickers ───────────────────────────────────── */
   define("kinetic", {
-    props: { text: "Say it loud", items: list(), variant: oneOf("lines", "tilt", "stack", "stamp"), size: oneOf("lg", "sm", "md", "xl"), tone: "", level: 0 },
+    props: { text: "Say it loud", items: list(), variant: oneOf("lines", "tilt", "stack", "stamp"), size: oneOf("lg", "sm", "md", "xl", "full"), tone: "", level: 0 },
     render: (c) => {
       const { p, state: s } = c; const tag = raw(p.level ? `h${clamp(p.level, 1, 6)}` : "p"); const at = s.at || 0;
       const type = (l, more = "") => html`<span class="lr-kin-type lr-kin-${l.voice}" style="--fs:${l.size.toFixed(1)}px"${raw(more)}>${l.lines.map((r) => html`<span class="lr-kin-row" data-text="${r}">${letters(r)}</span>`)}</span>`;
@@ -92,11 +95,11 @@ export default () => {
     inline: true,
     props: { text: "New", ring: "", shape: oneOf("star", "seal", "round"), tone: "sun", size: oneOf("md", "sm", "lg"), href: "" },
     render: (c) => {
-      const p = c.p; const tag = p.href ? "a" : c.el.hasAttribute("do") ? "button" : "span"; const words = p.text.replace(/\*/g, "").split(/\s+/).filter(Boolean); const id = c.id("ring");
+      const p = c.p; const tag = p.href ? "a" : c.el.hasAttribute("do") ? "button" : "span"; const text = trim(p.text, 40); const words = text.replace(/\*/g, "").split(/\s+/).filter(Boolean); const id = c.id("ring");
       /* type size in % of the burst: bounded by the longest word and by the total area */
-      const f = Math.min(26, 104 / clamp(Math.max(...words.map((w) => w.length)), 1, 14), 66 / Math.sqrt(words.join(" ").length || 1)) * (p.ring ? .8 : 1); const size = clamp(1230 / f, { sm: 84, md: 128, lg: 200 }[p.size], 320) / 16;
+      const f = Math.min(26, 104 / clamp(Math.max(...words.map((w) => w.length)), 1, 14), 60 / Math.sqrt(words.join(" ").length || 1)) * (p.ring ? .8 : 1); const size = clamp(1230 / f, { sm: 84, md: 128, lg: 200 }[p.size], 320) / 16;
       const d = p.shape === "round" ? "M100 8a92 92 0 1 1 0 184a92 92 0 1 1 0-184Z" : burst(p.shape, p.shape === "seal" ? 14 : 18, .83); const t = raw(tag);
-      return html`<${t}${attrs({ class: "lr-burst", href: p.href, type: tag === "button" && tag, tone: p.tone, style: `--size:${size.toFixed(2)}rem;--f:${f.toFixed(1)}` })}><svg viewBox="0 0 206 206" aria-hidden="true"><g transform="translate(6 6)"><path data-shade d="${d}"/></g><path data-face d="${d}"/>${p.ring && html`<g><path id="${id}" d="M100 30a70 70 0 1 1 0 140a70 70 0 1 1 0-140" fill="none"/><text><textPath href="#${id}" textLength="428" lengthAdjust="spacing">${p.ring}</textPath></text></g>`}</svg><b>${say(p.text)}</b>${p.ring && html`<span class="lr-sr">${p.ring}</span>`}</${t}>`;
+      return html`<${t}${attrs({ class: "lr-burst", href: p.href, type: tag === "button" && tag, tone: p.tone, style: `--size:${size.toFixed(2)}rem;--f:${f.toFixed(1)}` })}><svg viewBox="0 0 206 206" aria-hidden="true"><g transform="translate(6 6)"><path data-shade d="${d}"/></g><path data-face d="${d}"/>${p.ring && html`<g><path id="${id}" d="M100 30a70 70 0 1 1 0 140a70 70 0 1 1 0-140" fill="none"/><text><textPath href="#${id}" textLength="428" lengthAdjust="spacing">${p.ring}</textPath></text></g>`}</svg><b>${say(text)}</b>${whole(p.text, text)}${p.ring && html`<span class="lr-sr">${p.ring}</span>`}</${t}>`;
     },
     on: { click: (e, t, c) => { const b = c.$(".lr-burst"); animate(b, [{ transform: "scale(.82) rotate(-12deg)" }, { transform: "none" }], { bounce: .6, ms: 700 }); if (b.localName === "span") feel("tap"); c.emit("pop"); } },
   });
@@ -104,19 +107,21 @@ export default () => {
   /* sits on the edge of whatever card it is in, peels off when dragged */
   define("sticker", {
     props: { label: "", icon: "", tone: "sun", at: oneOf("top-right", "top", "top-left", "right", "left", "bottom-right", "bottom", "bottom-left"), stay: false },
-    render: (c) => html`<div class="lr-sticker"${attrs({ tone: c.p.tone, "data-bare": c.has(), role: c.p.stay && "button", tabindex: c.p.stay && "0", "aria-label": c.p.stay && `${c.p.label || c.text() || "Sticker"}, move with arrow keys` })}>${c.slot("") || html`${c.p.icon && icon(c.p.icon)}<span>${c.p.label || "New"}</span>`}</div>`,
+    render: (c) => html`<div class="lr-sticker"${attrs({ tone: c.p.tone, "data-bare": c.has(), role: c.p.stay && "button", tabindex: c.p.stay && "0", "aria-label": c.p.stay && `${c.p.label || c.text() || "Sticker"}, move with arrow keys` })}>${c.slot("") || html`${c.p.icon && icon(c.p.icon)}<span>${trim(c.p.label || "New", 26)}</span>${whole(c.p.label, trim(c.p.label, 26))}`}</div>`,
     setup: (c) => {
-      const box = c.el.parentElement.closest(".lr-surface,.lr-block") || c.el.parentElement; const s = c.$(".lr-sticker"); const st = c.el.style; let x = 0; let y = 0; box.classList.add("lr-sticker-host");
+      let box = null; let unbox = () => {}; const s = c.$(".lr-sticker"); const st = c.el.style; let x = 0; let y = 0;
+      /* a card may adopt us after we start, so the host is looked up each time */
+      const settle = () => { const now = c.el.parentElement?.closest(".lr-surface,.lr-block") || c.el.parentElement; if (!now || now === box) return; unbox(); box = now; box.classList.add("lr-sticker-host"); const off = onSize(box, () => c.state.place()); unbox = () => { off(); box.classList.remove("lr-sticker-host"); }; };
       const put = () => { st.setProperty("--dx", `${x}px`); st.setProperty("--dy", `${y}px`); };
       c.state.place = () => {
-        const { at } = c.p; const edge = at.split("-")[0]; const side = edge === "left" || edge === "right"; const bare = c.has(); const u = unit(); const b = box.getBoundingClientRect(); const pad = parseFloat(getComputedStyle(box).paddingInlineStart) || 0; if (!s.offsetWidth) return;
-        const [w, h] = side && !bare ? [s.offsetHeight, s.offsetWidth] : [s.offsetWidth, s.offsetHeight]; const room = Math.max(0, Math.min(b.left, document.documentElement.clientWidth - b.right) - 4 * u);
-        const ox = side ? Math.min(w - Math.min(pad * .7, w * .5), room) : at.includes("-") ? Math.min(w * .2, room) : 0; const oy = side ? 0 : Math.max(h * .4, h - Math.max(pad - 4 * u, h * .5));
+        settle(); if (!box) return; const { at } = c.p; const edge = at.split("-")[0]; const side = edge === "left" || edge === "right"; const u = unit(); const b = box.getBoundingClientRect(); const pad = parseFloat(getComputedStyle(box).paddingLeft) - (parseFloat(box.style.getPropertyValue("--keep-left")) || 0); if (!s.offsetWidth) return;
+        st.setProperty("--len", `${b.height * .5}px`); const w = s.offsetWidth; const h = s.offsetHeight; st.setProperty("--lean", side ? 0 : Math.min(1, (115 * u) / w).toFixed(2)); const room = Math.max(0, Math.min(b.left, document.documentElement.clientWidth - b.right) - 8 * u);
+        const ox = side ? Math.min(w - Math.min(pad * .7, w * .5), room) : at.includes("-") ? Math.min(w * .2, 20 * u, room) : 0; const oy = side ? 0 : Math.max(h * .4, h - Math.max(pad - 8 * u, h * .5));
         st.setProperty("--ox", `${ox}px`); st.setProperty("--oy", `${oy}px`); s.dataset.at = at;
         /* whatever still hangs inside gets its own room, so text is never covered */
         const over = side ? w - ox - pad : h - oy - pad; const art = edge === "top" && box.firstElementChild?.matches(".lr-bleed"); box.style.setProperty(`--keep-${edge}`, over > 0 && !art ? `${Math.round(over + 6 * u)}px` : "0px");
       };
-      c.state.place(); c.cleanup(onSize(box, c.state.place)); c.cleanup(onSize(s, c.state.place));
+      c.state.place(); queueMicrotask(c.state.place); c.cleanup(() => unbox()); c.cleanup(onSize(s, c.state.place));
       const inside = () => { const r = s.getBoundingClientRect(); x += Math.max(0, 4 - r.left) - Math.max(0, r.right - document.documentElement.clientWidth + 4); put(); }; let x0 = 0; let y0 = 0;
       c.cleanup(drag(s, {
         start: () => { x0 = x; y0 = y; },
@@ -170,13 +175,13 @@ export default () => {
     setup: (c) => { if (c.$(".lr-logos-belt")) roll(c, ".lr-logos-belt", () => 36); },
     update: (c, ch) => { if (ch.has("items")) c.state.belt?.refill(); },
   });
-  define("quote", { props: { text: "", name: "", role: "", src: "", tone: "" }, render: (c) => html`<blockquote${attrs({ class: `lr-quote${c.p.tone ? " lr-block" : ""}`, tone: c.p.tone, fill: c.p.tone && "solid" })}><p class="lr-display">${say(c.p.text || c.text() || "Nobody has said anything quotable *yet.*")}</p>${by(c.p)}</blockquote>` });
+  define("quote", { props: { text: "", name: "", from: "", src: "", tone: "" }, render: (c) => html`<blockquote${attrs({ class: `lr-quote${c.p.tone ? " lr-block" : ""}`, tone: c.p.tone, fill: c.p.tone && "solid" })}><p class="lr-display">${say(c.p.text || c.text() || "Nobody has said anything quotable *yet.*")}</p>${by({ ...c.p, role: c.p.from })}</blockquote>` });
   define("testimonials", {
     props: { items: list("text", "name", "role", "tone", "src"), variant: oneOf("wall", "spotlight"), show: 9 },
     render: (c) => {
       const { p, state: s } = c; const n = p.items.length; const at = s.at || 0; if (!n) return empty({ icon: "quote", title: "No kind words yet", text: "Ship something. Wait a day." });
       if (p.variant === "wall") { const all = s.all || n <= p.show; return html`<div class="lr-wall">${p.items.slice(0, all ? n : p.show).map((i) => html`<blockquote class="lr-surface"${attrs({ tone: i.tone, fill: i.tone && "solid" })}><p>${say(i.text)}</p>${by(i, "sm")}</blockquote>`)}</div>${!all && html`<div class="lr-more">${btn({ label: `Show all ${n}`, act: "all" })}</div>`}`; }
-      return html`<div class="lr-spot"><div class="lr-spot-stage">${p.items.map((i, k) => html`<blockquote${attrs({ id: c.id(`p${k}`), role: "tabpanel", "aria-labelledby": c.id(`t${k}`), "data-on": k === at })}><p class="lr-display">${say(i.text)}</p><footer><cite class="lr-label">${i.name}</cite> <span class="lr-sub">${i.role}</span></footer></blockquote>`)}</div>${n > 1 && html`<div class="lr-spot-nav"><div class="lr-spot-tabs" role="tablist" aria-label="People">${p.items.map((i, k) => html`<button role="tab" class="lr-spot-tab"${attrs({ type: "button", id: c.id(`t${k}`), "data-i": String(k), "aria-label": i.name || `Quote ${k + 1}`, "aria-selected": String(k === at), "aria-controls": c.id(`p${k}`) })}>${avatar(i.name, { src: i.src, tone: i.tone, deco: true })}</button>`)}</div>${pauseBtn(s.paused)}</div>`}</div>`;
+      return html`<div class="lr-spot"><div class="lr-spot-stage">${p.items.map((i, k) => html`<blockquote${attrs({ id: c.id(`p${k}`), role: "tabpanel", "aria-labelledby": c.id(`t${k}`), "data-on": k === at })}><p class="lr-display">${say(i.text)}</p><footer><cite class="lr-label">${i.name}</cite> <span class="lr-sub">${i.role}</span></footer></blockquote>`)}</div>${n > 1 && html`<div class="lr-spot-nav"><div class="lr-spot-tabs" role="tablist" aria-label="People">${p.items.map((i, k) => html`<button role="tab" class="lr-spot-tab"${attrs({ type: "button", id: c.id(`t${k}`), "data-i": String(k), "aria-label": `${initials(i.name || "?")}, ${i.name || `quote ${k + 1}`}`, "aria-selected": String(k === at), "aria-controls": c.id(`p${k}`) })}>${avatar(i.name, { src: i.src, tone: i.tone, deco: true })}</button>`)}</div>${pauseBtn(s.paused)}</div>`}</div>`;
     },
     on: { ...PAUSE, "click [data-act=all]": (e, t, c) => { c.state.all = true; c.refresh(); stagger(c.$$(".lr-wall > *").slice(c.p.show)); }, "click [role=tab]": (e, t, c) => c.state.go(+t.dataset.i) },
     setup: (c) => {
@@ -246,7 +251,7 @@ export default () => {
   });
   define("footer", {
     props: { brand: "", links: rows(), social: list("icon", "href", "label"), legal: "", tone: "" },
-    render: (c) => { const p = c.p; return html`<footer class="lr-foot"${attrs({ tone: p.tone, fill: p.tone && "solid" })}>${p.links.length > 0 && html`<nav class="lr-foot-nav" aria-label="Footer">${p.links.map(([name, ...ls]) => html`<div><p class="lr-title" size="sm">${name}</p><ul role="list">${ls.map(link).map((l) => html`<li><a href="${l.href}">${l.label}</a></li>`)}</ul></div>`)}</nav>`}${p.brand && html`<lr-kinetic size="xl" text="${plain(p.brand)}"></lr-kinetic>`}<div class="lr-foot-end"><small>${p.legal || `© ${new Date().getFullYear()} ${p.brand}`}</small>${p.social.length > 0 && html`<div class="lr-cluster">${p.social.map((s) => btn({ icon: s.icon, aria: s.label || s.icon, href: s.href || "#", variant: "ghost" }))}</div>`}</div></footer>`; },
+    render: (c) => { const p = c.p; return html`<footer class="lr-foot"${attrs({ tone: p.tone, fill: p.tone && "solid" })}>${p.links.length > 0 && html`<nav class="lr-foot-nav" aria-label="Footer">${p.links.map(([name, ...ls]) => html`<div><p class="lr-title" size="sm">${name}</p><ul role="list">${ls.map(link).map((l) => html`<li><a href="${l.href}">${l.label}</a></li>`)}</ul></div>`)}</nav>`}${p.brand && html`<lr-kinetic size="full" text="${plain(p.brand)}"></lr-kinetic>`}<div class="lr-foot-end"><small>${p.legal || `© ${new Date().getFullYear()} ${p.brand}`}</small>${p.social.length > 0 && html`<div class="lr-cluster">${p.social.map((s) => btn({ icon: s.icon, aria: s.label || s.icon, href: s.href || "#", variant: "ghost" }))}</div>`}</div></footer>`; },
   });
 
   /* ── people and long reads ─────────────────────────────────────────── */
@@ -256,8 +261,8 @@ export default () => {
     on: { "click .lr-team-btn": (e, t, c) => { const i = +t.dataset.i; c.state.open = c.state.open === i ? null : i; c.refresh(); }, keydown: (e, t, c) => { if (e.key === "Escape" && c.state.open != null) { c.state.open = null; c.refresh(); } } },
   });
   define("article", {
-    props: { title: "", author: "", when: "", lead: "", art: "", image: "", caption: "" },
-    render: (c) => { const p = c.p; const min = Math.max(1, Math.round(c.text().split(/\s+/).length / 220)); return html`<article class="lr-article">${p.title && html`<header><h2 class="lr-display">${say(p.title)}</h2>${p.lead && html`<p class="lr-article-lead">${p.lead}</p>`}<p class="lr-sub">${[p.author, p.when && date(p.when, { dateStyle: "long" }), `${min} min`].filter(Boolean).join(", ")}</p></header>`}${(p.art || p.image) && html`<figure>${media(p.image, "", { kind: p.art, seed: p.title, ar: "21/10" })}${p.caption && html`<figcaption>${p.caption}</figcaption>`}</figure>`}${c.slot("", "lr-prose") || html`<div class="lr-prose"><p>A blank page. The worst part is over once you type anything at all.</p></div>`}</article>`; },
+    props: { title: "", author: "", date: "", lead: "", art: "", image: "", caption: "" },
+    render: (c) => { const p = c.p; const min = Math.max(1, Math.round(c.text().split(/\s+/).length / 220)); return html`<article class="lr-article">${p.title && html`<header><h2 class="lr-display">${say(p.title)}</h2>${p.lead && html`<p class="lr-article-lead">${p.lead}</p>`}<p class="lr-sub">${[p.author, p.date && date(p.date, { dateStyle: "long" }), `${min} min`].filter(Boolean).join(", ")}</p></header>`}${(p.art || p.image) && html`<figure>${media(p.image, "", { kind: p.art, seed: p.title, ar: "21/10" })}${p.caption && html`<figcaption>${p.caption}</figcaption>`}</figure>`}${c.slot("", "lr-prose") || html`<div class="lr-prose"><p>A blank page. The worst part is over once you type anything at all.</p></div>`}</article>`; },
     /* <small> inside a paragraph becomes a numbered sidenote */
     setup: (c) => c.$$(".lr-prose p small").forEach((n, i) => { const ref = Object.assign(document.createElement("button"), { type: "button", className: "lr-note-ref lr-hit", textContent: i + 1, ariaLabel: `Note ${i + 1}`, ariaExpanded: "false" }); n.id = c.id(`n${i}`); n.className = "lr-note"; n.dataset.n = i + 1; n.setAttribute("role", "note"); ref.setAttribute("aria-controls", n.id); n.before(ref); c.on(ref, "click", () => { const on = n.toggleAttribute("data-open"); ref.ariaExpanded = String(on); animate(n, on ? "rise" : "bump", { ms: 300 }); }); }),
   });
@@ -267,7 +272,7 @@ export default () => {
     props: { title: "Cookies, *the boring kind.*", text: "We need one to keep you signed in. The rest is up to you.", items: list(), demo: false, value: "" },
     render: (c) => {
       const { p, state: s } = c; const kinds = p.items.length ? p.items : ["Statistics", "Adverts"]; const on = s.on ||= new Set(p.value.split(",").filter((x) => x && x !== "needed"));
-      const card = !s.hide && html`<section class="lr-float lr-cookies" aria-label="Cookie choices"${raw(p.demo ? "" : ' popover="manual"')}>${biscuit(2 + Math.round((on.size / kinds.length) * 4), s.bite)}<div><h3 class="lr-title" size="lg">${say(p.title)}</h3><p>${p.text}</p><div class="lr-cluster" role="group" aria-label="Optional cookies">${kinds.map((k) => chip(k, { button: true, pressed: on.has(k), icon: on.has(k) ? "check" : "plus", act: "kind", i: k }))}</div><div class="lr-cookies-acts">${btn({ label: on.size ? "Save choice" : "Only needed", act: "save" })}${btn({ label: "Take them all", act: "all" })}</div></div></section>`;
+      const card = !s.hide && html`<section class="lr-float lr-cookies" aria-label="Cookie choices"${raw(p.demo ? "" : ' popover="manual"')}>${biscuit(3 + Math.round((on.size / kinds.length) * 3), s.bite)}<div><h3 class="lr-title" size="lg">${say(p.title)}</h3><p>${p.text}</p><div class="lr-cluster" role="group" aria-label="Optional cookies">${kinds.map((k) => chip(k, { button: true, pressed: on.has(k), icon: on.has(k) ? "check" : "plus", act: "kind", i: k }))}</div><div class="lr-cookies-acts">${btn({ label: on.size ? "Save choice" : "Only needed", act: "save" })}${btn({ label: "Take them all", act: "all" })}</div></div></section>`;
       return p.demo ? html`<div class="lr-cookies-demo">${art("cookie jar", { kind: "shapes", ar: "auto" })}${card || btn({ icon: "cookie", label: "Cookie choices", act: "open" })}</div>` : card;
     },
     on: {

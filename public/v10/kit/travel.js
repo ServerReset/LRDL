@@ -1,6 +1,6 @@
 /* Times, time zones, opening hours, calendar files, barcodes and torn paper. */
 import { html, raw } from "../core/element.js";
-import { onSize, unit, onSeen, still } from "../core/motion.js";
+import { onSize, unit } from "../core/motion.js";
 import { rtl } from "../core/input.js";
 import { time, isoDay, toDate } from "../core/format.js";
 import { addDays } from "./dates.js";
@@ -15,7 +15,7 @@ export const lasts = (m) => { m = Math.max(0, Math.round(m)); const h = Math.flo
 const at = (m) => new Date(2024, 0, 1, 0, m);
 export const wall = (m) => time(at(m));
 /** face(665) -> 11:05 with a small AM, for big type */
-export const face = (m) => { const p = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { hour: "numeric", minute: "2-digit" }).formatToParts(at(m)); return html`<span class="lr-face">${p.filter((x) => x.type !== "dayPeriod").map((x) => x.value).join("").trim()}${p.filter((x) => x.type === "dayPeriod").map((x) => html`<small>${x.value}</small>`)}</span>`; };
+export const face = (m) => { const p = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { hour: "numeric", minute: "2-digit" }).formatToParts(at(m)); return html`<span class="lr-clock">${p.filter((x) => x.type !== "dayPeriod").map((x) => x.value).join("").trim()}${p.filter((x) => x.type === "dayPeriod").map((x) => html`<small>${x.value}</small>`)}</span>`; };
 
 /* ── time zones, by way of Intl ──────────────────────────────────────── */
 export const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -75,11 +75,11 @@ export function stubs(c) {
       const w = el.offsetWidth; const h = el.offsetHeight; if (!w) return; const o = Math.max(1, u); const R = Math.min(26 * u, h / 3) - o; const n = 11 * u; const first = i === 0;
       /* corners clockwise from top left: does the perforation pass here? */
       const E = side ? (first !== flip ? "right" : "left") : first ? "bottom" : "top"; const X0 = E === "left" ? 0 : o; const X1 = E === "right" ? w : w - o; const Y0 = E === "top" ? 0 : o; const Y1 = E === "bottom" ? h : h - o;
-      const corner = (x, y, a, b) => ((E === "left" && x === X0) || (E === "right" && x === X1) || (E === "top" && y === Y0) || (E === "bottom" && y === Y1) ? [`${x + a[0] * n} ${y + a[1] * n}`, `A${n} ${n} 0 0 0 ${x + b[0] * n} ${y + b[1] * n}`] : [`${x + a[0] * R} ${y + a[1] * R}`, `A${R} ${R} 0 0 1 ${x + b[0] * R} ${y + b[1] * R}`]);
+      const ring = (n) => { const corner = (x, y, a, b) => ((E === "left" && x === X0) || (E === "right" && x === X1) || (E === "top" && y === Y0) || (E === "bottom" && y === Y1) ? [`${x + a[0] * n} ${y + a[1] * n}`, `A${n} ${n} 0 0 0 ${x + b[0] * n} ${y + b[1] * n}`] : [`${x + a[0] * R} ${y + a[1] * R}`, `A${R} ${R} 0 0 1 ${x + b[0] * R} ${y + b[1] * R}`]);
       const c4 = [corner(X1, Y0, [-1, 0], [0, 1]), corner(X1, Y1, [0, -1], [-1, 0]), corner(X0, Y1, [1, 0], [0, -1]), corner(X0, Y0, [0, 1], [1, 0])];
-      const from = { right: 1, bottom: 2, left: 3, top: 0 }[E]; const path = Array.from({ length: 4 }, (_, k) => { const [s, a] = c4[(from + k) % 4]; return `${k ? "L" : "M"}${s}${a}`; }).join("");
-      const perf = { right: `M${w} ${n + 6 * u}V${h - n - 4 * u}`, left: `M0 ${n + 6 * u}V${h - n - 4 * u}`, top: `M${n + 6 * u} 0H${w - n - 4 * u}`, bottom: `M${n + 6 * u} ${h}H${w - n - 4 * u}` }[E]; const s = 5 * u;
-      el.firstElementChild.innerHTML = `<path class="lr-stub-shade" d="${path}Z" transform="translate(${s} ${s})"/><path class="lr-stub-face" d="${path}Z"/><path class="lr-stub-line" d="${path}"/><path class="lr-stub-perf" d="${perf}"/>`;
+      const from = { right: 1, bottom: 2, left: 3, top: 0 }[E]; const path = Array.from({ length: 4 }, (_, k) => { const [s, a] = c4[(from + k) % 4]; return `${k ? "L" : "M"}${s}${a}`; }).join(""); return path; };
+      const perf = { right: `M${w} ${n + 6 * u}V${h - n - 4 * u}`, left: `M0 ${n + 6 * u}V${h - n - 4 * u}`, top: `M${n + 6 * u} 0H${w - n - 4 * u}`, bottom: `M${n + 6 * u} ${h}H${w - n - 4 * u}` }[E]; const s = 5 * u; const path = ring(n);
+      el.firstElementChild.innerHTML = `<path class="lr-stub-shade" d="${ring(n + s * 1.5)}Z" transform="translate(${s} ${s})"/><path class="lr-stub-face" d="${path}Z"/><path class="lr-stub-line" d="${path}"/><path class="lr-stub-perf" d="${perf}"/>`;
     });
   };
   const offs = pieces.map((p) => onSize(p, cut)); cut();
@@ -90,5 +90,3 @@ export const EDGE = raw('<svg class="lr-stub-edge" data-own aria-hidden="true"><
 /* ── small shared behaviour ──────────────────────────────────────────── */
 /** relative("+3h" | "+2d 19:30" | ISO) -> Date, so examples never go stale */
 export function when(s) { const m = String(s).match(/^([+-]?)(\d+)\s*(m|h|d)(?:\s+(.+))?$/); if (!m) return toDate(s); const n = +m[2] * (m[1] === "-" ? -1 : 1); if (m[3] === "d") { const t = minutes(m[4] ?? "12:00"); const d = addDays(new Date(`${isoDay(new Date())}T00:00`), n); d.setMinutes(t); return d; } return new Date(Date.now() + n * { m: 6e4, h: 36e5 }[m[3]]); }
-/** once it is seen, add data-in so CSS can play an entrance */
-export const entrance = (c) => (still() ? c.el.setAttribute("data-in", "") : onSeen(c.el, () => c.el.setAttribute("data-in", "")));

@@ -71,7 +71,7 @@ export function glass(el, { refract = true } = {}) {
     const u = unit(); const cs = getComputedStyle(el); const w = parseFloat(cs.width); const h = parseFloat(cs.height); if (!w || !h) return;
     if (!refract || !canRefract || solid.matches || ["frost", "solid"].includes(root.dataset.glass) || w * h > 900000 * u * u) { drop(); return; }
     const corner = cs.borderTopLeftRadius; const half = Math.min(w, h) / 2; const r = Math.floor(Math.min(corner.includes("%") ? half : parseFloat(corner) || 0, half));
-    const edge = Math.round(Math.min(half, Math.max(10 * u, Math.min(24 * u, r * .8)))); const blur = Math.round((h > 110 * u ? 9 : 6) * u); const k = `${r}|${edge}|${blur}`;
+    const edge = Math.round(Math.min(half, Math.max(10 * u, Math.min(24 * u, r * .68)))); const blur = Math.round((h > 110 * u ? 9 : 6) * u); const k = `${r}|${edge}|${blur}`;
     if (k !== key) { lens?.f.remove(); lens = build(fid, r, edge, blur); defs ||= document.body.appendChild(svg("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;pointer-events:none" })); defs.append(lens.f); key = k; }
     lens.fit(w, h); el.style.setProperty("--lens", `url(#${fid})`); el.setAttribute("data-lens", "");
   };
