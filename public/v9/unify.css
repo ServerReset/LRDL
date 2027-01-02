@@ -117,16 +117,11 @@
   box-shadow: none;
 }
 
-/* Full-wide bands span true 100vw edge-to-edge behind the sidebar and side-docked bar */
+/* Full-wide ribbons span true 100vw edge-to-edge behind the sidebar and side-docked bar */
 :is(
   .bleed,
   .marquee:not([data-variant="pill"]),
-  .lrdl-tape,
-  .lrdl-alert[data-variant="bleed"],
-  .lrdl-footer[data-variant="bleed"],
-  .lrdl-announce[data-variant="bleed"],
-  .lrdl-cta[data-variant="bleed"],
-  .lrdl-cdown[data-variant="bleed"]
+  .lrdl-tape
 ) {
   --bleed-shift: calc((var(--page-pad-l, var(--side-l, 0px)) - var(--page-pad-r, var(--side-r, 0px))) / 2);
   width: 100vw;
@@ -144,28 +139,9 @@
   margin-inline-end: calc(50% - 50vw - 24px + var(--bleed-shift));
 }
 
-/* Keep text inside content-bearing full-wide banners clear of the sidebar/rail */
-:is(
-  .lrdl-alert[data-variant="bleed"],
-  .lrdl-announce[data-variant="bleed"],
-  .lrdl-cta[data-variant="bleed"],
-  .lrdl-cdown[data-variant="bleed"]
-) {
-  padding-inline-start: calc(var(--page-pad-l, var(--side-l, 0px)) + max(clamp(20px, 4.5vw, 60px), var(--safe-left, 0px)));
-  padding-inline-end: calc(var(--page-pad-r, var(--side-r, 0px)) + max(clamp(20px, 4.5vw, 60px), var(--safe-right, 0px)));
-}
-.lrdl-footer[data-variant="bleed"] .footer-card {
-  padding-inline-start: calc(var(--page-pad-l, var(--side-l, 0px)) + max(clamp(20px, 4.5vw, 60px), var(--safe-left, 0px)));
-  padding-inline-end: calc(var(--page-pad-r, var(--side-r, 0px)) + max(clamp(20px, 4.5vw, 60px), var(--safe-right, 0px)));
-}
-
 :is(
   .marquee:not([data-variant="pill"]),
-  .lrdl-tape,
-  .lrdl-alert[data-variant="bleed"],
-  .lrdl-announce[data-variant="bleed"],
-  .lrdl-cta[data-variant="bleed"],
-  .lrdl-cdown[data-variant="bleed"]
+  .lrdl-tape
 ) {
   box-shadow: 0 5px 0 var(--shadow-color);
 }

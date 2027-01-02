@@ -380,23 +380,41 @@ const track = (pct = 0, opts = {}) => {
   return `<div class="rs-track${opts.cls ? " " + opts.cls : ""}"><i${opts.extra ? " " + opts.extra : ""} style="${style}"></i></div>`;
 };
 
+/* Shared reel-animated label setter (single source of truth for word/number changes) */
+const setLabel = (el, text, opts = {}) => {
+  if (!el) return;
+  const next = String(text ?? "");
+  if (el.textContent === next && !opts.force) return;
+  if (DS.anim?.reel && opts.animate !== false) DS.anim.reel(el, next, { duration: opts.duration ?? 200, prev: opts.prev, dir: opts.dir });
+  else el.textContent = next;
+};
+
 /* Shared copy-to-clipboard button behavior with text swap + toast + haptic */
 const bindCopy = (el, getText, opts = {}) => {
   if (!el || el.__lrdlCopy) return;
   el.__lrdlCopy = true;
+  if (!el.dataset.lrdlOrigLabel) el.dataset.lrdlOrigLabel = (el.textContent || "").trim();
   el.addEventListener("click", () => {
     const val = typeof getText === "function" ? getText(el) : String(getText ?? "");
     DS.copy?.(val);
     DS.haptic?.("success", el);
     DS.anim?.play?.(el, "pop", { duration: 220 });
+    if (opts.confetti) DS.fx?.confetti?.(el, { count: typeof opts.confetti === "number" ? opts.confetti : 14 });
+    if (opts.copiedClass) el.classList.add(opts.copiedClass);
     if (opts.swap !== false) {
-      const orig = el.textContent;
-      DS.text?.swap?.(el, opts.doneLabel || "Copied!", { effect: opts.effect || "reel", resize: false });
-      setTimeout(() => DS.text?.swap?.(el, orig, { effect: opts.effect || "reel", resize: false }), opts.ms || 1200);
+      const orig = el.dataset.lrdlOrigLabel || "Copy";
+      setLabel(el, opts.doneLabel || "Copied!", { duration: 190 });
+      clearTimeout(el.__lrdlCopyT);
+      el.__lrdlCopyT = setTimeout(() => {
+        if (opts.copiedClass) el.classList.remove(opts.copiedClass);
+        setLabel(el, orig, { duration: 190 });
+      }, opts.ms || 1400);
     }
     if (opts.toast !== false) {
-      DS.toast?.({ text: opts.toastText || `Copied`, tone: "ok", ms: 1500, origin: el });
+      const txt = typeof opts.toastText === "function" ? opts.toastText(el) : (opts.toastText || "Copied");
+      DS.toast?.({ text: txt, tone: "ok", ms: 1500, origin: el });
     }
+    opts.onCopy?.(el, val);
   });
 };
 
@@ -1127,6 +1145,7 @@ DS.ui = {
   marquee,
   uploadQueue,
   bindCopy,
+  setLabel,
   bindDismiss,
   bindSurface,
   bindModal,

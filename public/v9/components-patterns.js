@@ -39,17 +39,14 @@ define("auth-card", {
           else toggle();
           DS.text?.swap?.(title, m === "signup" ? "Create your account" : m === "reset" ? "Reset password" : "Welcome back", { effect: "fade", resize: false });
           const nextCta = m === "signup" ? "Sign up" : m === "reset" ? "Send link" : "Sign in";
-          if (DS.anim?.reel) DS.anim.reel(cta, nextCta, { duration: 220 });
-          else cta.textContent = nextCta;
+          DS.ui.setLabel(cta, nextCta, { duration: 220 });
           DS.haptic?.("select", tab);
         });
       });
       pwBtn?.addEventListener("click", () => {
         const show = pwInp.type === "password";
         pwInp.type = show ? "text" : "password";
-        const nextLbl = show ? "Hide" : "Show";
-        if (DS.anim?.reel) DS.anim.reel(pwBtn, nextLbl, { duration: 180 });
-        else pwBtn.textContent = nextLbl;
+        DS.ui.setLabel(pwBtn, show ? "Hide" : "Show", { duration: 180 });
       });
       card.querySelector("[data-auth-form]")?.addEventListener("submit", (e) => {
         e.preventDefault();

@@ -163,6 +163,7 @@ const enforce = (root = document.body) => {
 
 let _rafId = 0;
 let _settleTid = 0;
+let _settleTid2 = 0;
 const scheduleEnforce = (delayMs = 0) => {
   if (delayMs > 0) {
     clearTimeout(_settleTid);
@@ -185,8 +186,10 @@ DS.ready(() => {
       if (m.attributeName === "data-theme" || m.attributeName === "data-palette" || m.attributeName === "data-contrast") {
         _colorCache.clear();
         clearFixes(document.body);
-        /* Wait for CSS color/background transitions to finish before measuring final contrast */
-        scheduleEnforce(420);
+        /* Wait for CSS color/background transitions to finish, plus a safety pass for low-power devices */
+        scheduleEnforce(480);
+        clearTimeout(_settleTid2);
+        _settleTid2 = setTimeout(() => { _colorCache.clear(); enforce(document.body); }, 920);
         break;
       }
     }

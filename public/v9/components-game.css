@@ -71,7 +71,7 @@
   scrollbar-width: none;
   align-items: center;
   gap: 8px;
-  padding: 6px;
+  padding: 8px 10px;
 }
 .lrdl-phase-rail::-webkit-scrollbar { display: none; }
 .pr-step {
@@ -223,7 +223,7 @@
 .wc-word {
   font: 900 clamp(2rem, 5.5vw, 3.2rem)/1.05 var(--serif);
   letter-spacing: -0.025em;
-  color: var(--ink);
+  color: var(--on-bright);
   transition: filter 240ms ease, transform 240ms var(--spring-soft);
 }
 .lrdl-word-card.is-hidden .wc-word {

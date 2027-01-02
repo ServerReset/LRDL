@@ -188,8 +188,7 @@ define("calendar", {
       const draw = (dir = 0) => {
         const update = () => {
           const nextTitle = `${MONTHS[m]} ${y}`;
-          if (dir && DS.anim?.reel) DS.anim.reel(title, nextTitle, { dir: dir > 0 ? 1 : -1, duration: 240 });
-          else title.textContent = nextTitle;
+          DS.ui.setLabel(title, nextTitle, { dir: dir > 0 ? 1 : -1, duration: 240, animate: Boolean(dir) });
           const first = new Date(y, m, 1).getDay();
           const days = new Date(y, m + 1, 0).getDate();
           let html = Array.from({ length: first }, () => `<span class="cal-pad"></span>`).join("");
@@ -240,10 +239,7 @@ define("kanban", {
       const cols = [...board.querySelectorAll("[data-kb-col]")];
       const syncCounts = () => cols.forEach((c) => {
         const n = String(c.querySelectorAll(".kb-card").length);
-        const b = c.querySelector("[data-kb-count]");
-        if (!b || b.textContent === n) return;
-        if (DS.anim?.reel) DS.anim.reel(b, n, { duration: 220 });
-        else b.textContent = n;
+        DS.ui.setLabel(c.querySelector("[data-kb-count]"), n, { duration: 220 });
       });
       board.addEventListener("click", (e) => {
         const card = e.target.closest("[data-kb-move]");

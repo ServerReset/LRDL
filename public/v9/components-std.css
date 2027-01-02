@@ -196,7 +196,9 @@
 .pr-desc { margin: 0; color: var(--ink-soft); }
 .pr-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; font-size: 14px; }
 .lrdl-testimonial { margin: 0; display: grid; gap: 12px; }
-.tm-stars { color: var(--sun-3); font-size: 17px; letter-spacing: 2px; text-shadow: none; }
+.tm-stars { color: #8a5e00; font-size: 17px; letter-spacing: 2px; text-shadow: none; }
+[data-theme="dark"] .tm-stars { color: var(--sun); }
+.pc-foot .tm-stars { color: inherit; }
 .lrdl-testimonial blockquote { margin: 0; font: italic 600 1.05rem/1.55 var(--serif); }
 .lrdl-testimonial figcaption { display: flex; align-items: center; gap: 10px; }
 .lrdl-testimonial figcaption b { display: block; font-size: 14px; }

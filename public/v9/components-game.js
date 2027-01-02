@@ -6,7 +6,7 @@ import { esc, has, list } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, btn, badge } = DS.ui;
+const { box, btn, badge, bindCopy, setLabel } = DS.ui;
 
 /* 1. timer-ring (SVG countdown ring with live stroke + reel seconds) */
 define("timer-ring", {
@@ -49,16 +49,10 @@ define("timer-ring", {
         const state = pct <= 0.2 ? "low" : pct <= 0.45 ? "warn" : "ok";
         host.dataset.state = state;
         const txt = String(Math.max(0, Math.ceil(left)));
-        if (valEl && valEl.textContent !== txt) {
-          if (roll && DS.anim?.reel) DS.anim.reel(valEl, txt, { duration: 180 });
-          else valEl.textContent = txt;
-        }
+        setLabel(valEl, txt, { duration: 180, animate: roll });
       };
 
-      const setBtn = (lbl) => {
-        if (DS.anim?.reel) DS.anim.reel(toggleBtn, lbl, { duration: 180 });
-        else toggleBtn.textContent = lbl;
-      };
+      const setBtn = (lbl) => setLabel(toggleBtn, lbl, { duration: 180 });
 
       const stop = () => {
         running = false;
@@ -244,9 +238,7 @@ define("word-card", {
 
       hideBtn?.addEventListener("click", () => {
         const isHid = host.classList.toggle("is-hidden");
-        const lbl = isHid ? "Reveal" : "Hide";
-        if (DS.anim?.reel) DS.anim.reel(hideBtn, lbl, { duration: 180 });
-        else hideBtn.textContent = lbl;
+        setLabel(hideBtn, isHid ? "Reveal" : "Hide", { duration: 180 });
         DS.haptic?.("tap", host);
       });
 
@@ -254,8 +246,7 @@ define("word-card", {
         clearStamp();
         idx = (idx + 1) % pool.length;
         const next = pool[idx];
-        if (DS.anim?.reel) DS.anim.reel(wordEl, next, { duration: 260 });
-        else wordEl.textContent = next;
+        setLabel(wordEl, next, { duration: 260 });
         DS.haptic?.("tick", host);
         DS.component.dispatch(host, "next", { word: next, index: idx });
       });
@@ -291,26 +282,12 @@ define("invite-btn", {
   }),
   wire: (root) => {
     root.querySelectorAll("[data-invite-btn]").forEach((b) => {
-      if (b.__inv) return; b.__inv = true;
-      const orig = b.textContent.trim();
-      let tid = 0;
-      b.addEventListener("click", async () => {
-        const url = b.dataset.inviteUrl || location.href;
-        try {
-          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
-        } catch { /* fallback ok */ }
-        b.classList.add("is-copied");
-        if (DS.anim?.reel) DS.anim.reel(b, "✓ Link copied", { duration: 220 });
-        else b.textContent = "✓ Link copied";
-        DS.fx?.confetti?.(b, { count: 16 });
-        DS.haptic?.("success", b);
-        DS.toast?.({ text: "Invite link copied!", tone: "ok", ms: 2000, origin: b });
-        clearTimeout(tid);
-        tid = setTimeout(() => {
-          b.classList.remove("is-copied");
-          if (DS.anim?.reel) DS.anim.reel(b, orig, { duration: 220 });
-          else b.textContent = orig;
-        }, 2200);
+      bindCopy(b, () => b.dataset.inviteUrl || location.href, {
+        doneLabel: "✓ Link copied",
+        toastText: "Invite link copied!",
+        copiedClass: "is-copied",
+        confetti: 16,
+        ms: 2200,
       });
     });
   },

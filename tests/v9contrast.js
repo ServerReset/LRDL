@@ -260,7 +260,7 @@ const AUDIT_SCRIPT = `(() => {
           document.documentElement.setAttribute("data-palette", ${JSON.stringify(palette)});
           return true;
         })()`);
-        await sleep(650);
+        await sleep(1050);
         const issues = await cdp.evalJs(AUDIT_SCRIPT);
         totalIssues += issues.length;
         matrix.push({ theme, palette, count: issues.length, issues });

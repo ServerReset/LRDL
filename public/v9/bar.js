@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.20.0";
+const BAR_VERSION = "10.21.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -1327,7 +1327,7 @@ class LrdlBar extends HTMLElement {
         if (msg) {
           const prev = msg.textContent || "";
           if (prev !== text) {
-            if (DS.anim?.reel) DS.anim.reel(msg, text, { prev, duration: 240 });
+            if (DS.ui?.setLabel) DS.ui.setLabel(msg, text, { prev, duration: 240 });
             else msg.textContent = text;
           }
         }

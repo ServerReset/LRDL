@@ -6,7 +6,7 @@ import { esc, has, list, pairs, num, safeHref } from "./helpers.js";
 import { DS } from "./runtime.js";
 
 const { define } = DS.component;
-const { box, badge, chip, track, closeBtn, bindCopy, bindDismiss, bindReactions } = DS.ui;
+const { box, btn, badge, chip, track, closeBtn, bindCopy, bindDismiss, bindReactions } = DS.ui;
 
 /* ---- 1. data-table (variant: card | striped | compact) — live filter + sort + row select ---- */
 define("data-table", {
@@ -32,10 +32,7 @@ define("data-table", {
         const vis = rows.filter((r) => !r.hidden).length;
         const sel = rows.filter((r) => r.querySelector("[data-dt-chk]")?.checked).length;
         const txt = sel ? `${sel} selected · ${vis} shown` : `${vis} rows`;
-        if (countEl && countEl.textContent !== txt) {
-          if (DS.anim?.reel) DS.anim.reel(countEl, txt, { duration: 200 });
-          else countEl.textContent = txt;
-        }
+        DS.ui.setLabel(countEl, txt, { duration: 200 });
         if (emptyEl) emptyEl.hidden = vis > 0;
       };
       search?.addEventListener("input", () => {
@@ -278,23 +275,14 @@ define("cred-row", {
       toggleBtn?.addEventListener("click", () => {
         revealed = !revealed;
         if (valEl) valEl.textContent = revealed ? raw : "•".repeat(Math.min(12, Math.max(8, raw.length)));
-        const lbl = revealed ? "Hide" : "Show";
-        if (DS.anim?.reel) DS.anim.reel(toggleBtn, lbl, { duration: 160 });
-        else toggleBtn.textContent = lbl;
+        DS.ui.setLabel(toggleBtn, revealed ? "Hide" : "Show", { duration: 160 });
         DS.haptic?.("tap", toggleBtn);
       });
 
-      copyBtn?.addEventListener("click", async () => {
-        try { await DS.kit?.copyText?.(raw); } catch { /* fallback handled in copyText */ }
-        const orig = copyBtn.textContent.trim();
-        if (DS.anim?.reel) DS.anim.reel(copyBtn, "Copied!", { duration: 180 });
-        else copyBtn.textContent = "Copied!";
-        DS.haptic?.("success", copyBtn);
-        DS.toast?.({ text: `${row.querySelector(".cr-label")?.textContent || "Value"} copied`, tone: "ok", ms: 1600, origin: copyBtn });
-        setTimeout(() => {
-          if (DS.anim?.reel) DS.anim.reel(copyBtn, orig, { duration: 180 });
-          else copyBtn.textContent = orig;
-        }, 1600);
+      DS.ui.bindCopy(copyBtn, () => raw, {
+        doneLabel: "Copied!",
+        toastText: () => `${row.querySelector(".cr-label")?.textContent || "Value"} copied`,
+        ms: 1600,
       });
     });
   },

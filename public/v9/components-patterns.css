@@ -77,9 +77,9 @@
 .sg-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--rust); flex: none; }
 .lb-row { display: flex; align-items: center; gap: 12px; }
 .lb-rank { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: var(--line) solid var(--ink); font: 900 13px/1 var(--mono); flex: none; background: var(--white); }
-.lb-rank.is-r1 { background: var(--sun); }
-.lb-rank.is-r2 { background: var(--mint); }
-.lb-rank.is-r3 { background: var(--sky); }
+.lb-rank.is-r1 { background: var(--sun); color: var(--on-bright); }
+.lb-rank.is-r2 { background: var(--mint); color: var(--on-bright); }
+.lb-rank.is-r3 { background: var(--sky); color: var(--on-bright); }
 .lb-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .lb-main > div:first-child { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
 .lb-main small { font-family: var(--mono); color: var(--muted); }
