@@ -262,3 +262,78 @@
   color: var(--ink-soft);
 }
 
+/* Live Services Directory (.svc-group / .svc-card / .svc-body / .auto-grid) */
+.svc-group {
+  display: grid;
+  gap: var(--u-gap, 20px);
+  margin-block: 32px;
+}
+.auto-grid,
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--u-gap, 20px);
+  align-items: start;
+  padding-inline-end: var(--shadow-pad, 8px);
+  padding-bottom: var(--shadow-pad, 8px);
+}
+@media (max-width: 1180px) { .auto-grid, .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { .auto-grid, .svc-grid { grid-template-columns: 1fr; } }
+.svc-card {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  align-content: start;
+  align-self: start;
+  min-width: 0;
+  border: var(--line) solid var(--ink) !important;
+  border-radius: var(--r4) !important;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-uniform);
+}
+.svc-card :is(h2, h3, h4) { margin: 0; font-family: var(--serif); line-height: 1.15; }
+.svc-card p { margin: 0; color: var(--ink-soft); font-size: 14.5px; line-height: 1.5; }
+.svc-card a[href^="http"]:not(.btn):not(.pill) {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 12.5px/1.3 var(--mono);
+  color: var(--rust-ink);
+}
+.svc-body {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 2px solid var(--hairline-strong, var(--ink));
+  border-radius: var(--r2);
+  background: var(--paper-2, var(--tint));
+}
+.svc-body[hidden] { display: none !important; }
+:where(.svc-card, .svc-body) :is(strong, b, dt) {
+  display: inline-block;
+  margin-inline-end: 8px;
+  color: var(--ink);
+  font-weight: 800;
+}
+:where(.svc-card, .svc-body) dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+:where(.svc-card, .svc-body) dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+:where(.svc-card, .svc-body) ol {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+

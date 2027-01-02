@@ -35,6 +35,37 @@ hr { border: 0; border-top: var(--line) solid var(--hairline); margin: var(--s6)
 ::selection { background: var(--sun); color: var(--on-bright); }
 :focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; border-radius: var(--r0); }
 
+/* Paper defaults for unclassed controls inside main (0 specificity via :where so every LRDL component overrides cleanly) */
+:where(main button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--pill);
+  background: var(--paper);
+  color: var(--ink);
+  font: 800 13px/1.15 var(--sans);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+:where(main button[aria-pressed="true"], main button.is-active, main button.active) {
+  background: var(--ink);
+  color: var(--paper);
+}
+:where(main input[type="search"], main input[type="text"], main input[type="email"], main input[type="password"], main input[type="url"], main select) {
+  padding: 10px 16px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--pill);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 14.5px/1.2 var(--sans);
+  min-width: 0;
+  max-width: 100%;
+}
+:where(main input)::placeholder { color: var(--muted); }
+
 /* type ---------------------------------------------------------------- */
 .display {
   overflow-wrap: break-word;
