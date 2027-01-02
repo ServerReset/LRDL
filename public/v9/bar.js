@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.31.0";
+const BAR_VERSION = "10.31.1";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -39,6 +39,8 @@ const GLYPHS = [
   [/\bwork\b|portfolio|projects?/i, svg("M4 6a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z")],
   [/\barcade\b/i, svg("M6 4h12v4a6 6 0 0 1-12 0V4ZM6 6H4a2 2 0 0 0 0 4h2m12-4h2a2 2 0 0 1 0 4h-2M12 14v4m-4 2h8")],
   [/\bhome\b|house|\bev\b/i, svg("M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z")],
+  [/identity|passkey|sso/i, svg("M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4Zm-2 10 1.5 1.5L15 10")],
+  [/\bhub\b|services?/i, svg("M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM5 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm14 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM9.5 8.5 6.5 15m8-6.5 3 6.5M8 18h8")],
   [/\bmore\b|links/i, svg("M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71")],
   [/\bclose\b|outro|bye/i, svg("M5 12h14m-6-6 6 6-6 6")],
   [/flair|spark|shine|star|energy|bold/i, svg("M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z")],
