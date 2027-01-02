@@ -10,7 +10,7 @@ export default {
 </lr-app-shell>` },
     { title: "Editor", html: `<lr-editor name="post" value="&lt;h2&gt;Notes on a small boat&lt;/h2&gt;&lt;p&gt;Everything on a boat has &lt;strong&gt;two names&lt;/strong&gt; and is &lt;em&gt;slightly wet&lt;/em&gt;. Select a few words to see what this can do.&lt;/p&gt;&lt;blockquote&gt;A boat is a hole in the water you pour money into.&lt;/blockquote&gt;&lt;ul&gt;&lt;li&gt;Check the bilge&lt;/li&gt;&lt;li&gt;Check it again&lt;/li&gt;&lt;/ul&gt;"></lr-editor>` },
     { title: "An empty page", html: `<lr-editor tall="200"></lr-editor>` },
-    { title: "Code editor", html: `<lr-code-editor title="tides.js" lang="js">
+    { title: "Code editor", html: `<lr-code-editor title="tides.js" language="js">
 // High water, give or take a duck
 const PERIOD = 12.42;
 
@@ -33,7 +33,7 @@ export function nextTide(now, last) {
     { title: "Piano", wide: true, html: `<lr-piano></lr-piano>` },
     { title: "Theme builder", wide: true, html: `<lr-theme-builder name="harbour"></lr-theme-builder>` },
     { title: "Settings", wide: true, html: `<lr-setting-list name="radio" items="# Sound; Volume|slider|65|0,100; Bass boost|switch|on||For people who live alone; Output|select|Kitchen|Kitchen,Bedroom,Whole house; # Mornings; Wake with radio|switch|on; Station|select|Jazz|Jazz,News,Shipping forecast; Snooze|slider|9|1,30; # The box; Name|text|Wireless; Updates|link|Up to date|#updates; Forget everything|action||"></lr-setting-list>` },
-    { title: "Split panes", html: `<lr-panes sizes="38,62" height="320"><div label="Letters"><h3>Letters</h3><p>Dear sir, regarding the goose.</p></div><lr-panes dir="col" sizes="62,38"><div label="Reply"><h3>Reply</h3><p>We were sorry to hear about your hat. The goose has been spoken to.</p></div><div label="Notes"><p class="lr-sub">Double-click a divider to even things out. Enter folds it away.</p></div></lr-panes></lr-panes>` },
+    { title: "Split panes", html: `<lr-panes sizes="38,62" height="320"><div label="Letters"><h3>Letters</h3><p>Dear sir, regarding the goose.</p></div><lr-panes split="col" sizes="62,38"><div label="Reply"><h3>Reply</h3><p>We were sorry to hear about your hat. The goose has been spoken to.</p></div><div label="Notes"><p class="lr-sub">Double-click a divider to even things out. Enter folds it away.</p></div></lr-panes></lr-panes>` },
     { title: "Windows", html: `<div><lr-window title="Read me" icon="file-text" w="330" h="250"><p>Drag me to an edge and I will take half the desk. Drag me to the top and I will take all of it.</p><p>Scroll, and the words slide under the glass.</p><lr-art kind="hills"></lr-art></lr-window><lr-window title="Clock" icon="clock" x="210" y="190" w="260" h="190"><p class="lr-num" size="xl">9:41</p></lr-window></div>` },
   ],
 };

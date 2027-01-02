@@ -55,12 +55,12 @@ export const appShell = {
 
 /* ── split panes ────────────────────────────────────────────────────── */
 export const panes = {
-  props: { dir: oneOf("row", "col"), sizes: "", min: 96, height: 0, save: "", handles: true },
+  props: { split: oneOf("row", "col"), sizes: "", min: 96, height: 0, save: "", handles: true },
   setup: (c) => {
     const box = c.el; const kids = [...box.children]; const n = kids.length; if (!n) { box.innerHTML = '<p class="lr-sub lr-panes-none">Two or more children make a split.</p>'; return; }
     const even = () => { const s = c.p.sizes.split(/[,/\s]+/).filter(Boolean).map(Number); const all = kids.map((_, i) => s[i] || 100 / n); const t = all.reduce((a, b) => a + b); return all.map((x) => (x / t) * 100); };
     const key = c.p.save && `save:panes-${c.p.save}`; let size = key && store.get(key)?.length === n ? [...store.get(key)] : even(); let flip = false; const kept = {};
-    const axis = () => (c.p.dir === "col" || flip ? "y" : "x"); const nested = box.parentElement.closest("lr-panes"); if (!nested) box.classList.add("lr-surface"); if (c.p.height) box.style.height = `${c.p.height / 16}rem`;
+    const axis = () => (c.p.split === "col" || flip ? "y" : "x"); const nested = box.parentElement.closest("lr-panes"); if (!nested) box.classList.add("lr-surface"); if (c.p.height) box.style.height = `${c.p.height / 16}rem`;
     const bars = kids.slice(1).map((k, i) => { const h = document.createElement("div"); h.className = "lr-panes-bar"; h.tabIndex = 0; h.setAttribute("role", "separator"); h.setAttribute("aria-label", `Resize ${kids[i].getAttribute("label") || `pane ${i + 1}`}`); h.innerHTML = "<i></i>"; k.before(h); return h; });
     kids.forEach((k) => { k.classList.add("lr-pn"); if (k.localName !== "lr-panes" && !k.hasAttribute("tabindex")) { k.tabIndex = 0; k.setAttribute("role", "region"); k.setAttribute("aria-label", k.getAttribute("label") || "Pane"); } });
     const total = () => { const r = box.getBoundingClientRect(); return axis() === "x" ? r.width : r.height; };
@@ -73,7 +73,7 @@ export const panes = {
       b.addEventListener("dblclick", () => { size = even(); put(); set(i, size[i], true); });
       b.addEventListener("keydown", (e) => { const d = { ArrowLeft: axis() === "x" && (rtl(box) ? 1 : -1), ArrowRight: axis() === "x" && (rtl(box) ? -1 : 1), ArrowUp: axis() === "y" && -1, ArrowDown: axis() === "y" && 1 }[e.key]; const pair = size[i] + size[i + 1]; if (d) { e.preventDefault(); set(i, size[i] + d * (e.shiftKey ? 10 : 3), true); feel("tick"); } else if (e.key === "Home" || e.key === "End") { e.preventDefault(); set(i, e.key === "End" ? pair : 0, true); } else if (e.key === "Enter") { e.preventDefault(); shut(i); } });
     });
-    c.cleanup(onSize(box, (w) => { flip = c.p.dir === "row" && w / unit() < 480; put(); })); put(); c.state.shut = shut;
+    c.cleanup(onSize(box, (w) => { flip = c.p.split === "row" && w / unit() < 480; put(); })); put(); c.state.shut = shut;
     c.cleanup(() => bars.forEach((b) => b.remove()));
   },
   methods: { toggle: (c, i = 0) => c.state.shut(i) },
