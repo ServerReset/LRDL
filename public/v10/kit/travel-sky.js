@@ -27,7 +27,7 @@ export function land(temps, { w, h, u }) {
   const k = u * Math.min(1.5, Math.max(.62, h / (320 * u))); const { line } = hill(temps, w, h); const back = h * .62; const hx = w * .8; const wave = w / 4; const n = Math.ceil(w / (210 * k));
   const ridge = (y, a, s) => `M${-wave} ${y}${Array.from({ length: 4 }, (_, i) => `q${wave / 2} ${(i + s) % 2 ? a : -a} ${wave} 0`).join("")}t${wave} 0t${wave} 0V${h + 9}H${-wave}Z`;
   const fall = (cls, count, one) => `<g class="lr-scape-fall ${cls}">${[0, 1].map((p) => `<g transform="translate(0 ${p * -h})">${Array.from({ length: count }, (_, i) => one(rnd(i, cls) * (w + h * .2), rnd(i, `${cls}y`) * h, i)).join("")}</g>`).join("")}</g>`;
-  const many = Math.min(150, Math.round((w * h) / (5200 * k * k)));
+  const many = Math.min(220, Math.round((w * h) / (2800 * k * k)));
   return raw(`<rect class="lr-scape-base" width="${w}" height="${h}"/>
   <g class="lr-scape-stars">${Array.from({ length: Math.min(70, Math.round(w / (15 * k))) }, (_, i) => `<circle cx="${rnd(i, "s") * w}" cy="${rnd(i, "t") * h * .55}" r="${(.8 + rnd(i, "r") * 1.3) * k}"/>`).join("")}</g>
   <g class="lr-scape-sun"><circle class="lr-scape-h3" r="${150 * k}"/><circle class="lr-scape-h2" r="${104 * k}"/><circle class="lr-scape-h1" r="${64 * k}"/><circle class="lr-scape-disc" r="${30 * k}"/></g>

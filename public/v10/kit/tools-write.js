@@ -18,19 +18,19 @@ const read = (root) => { const h = root.innerHTML.replace(/\u200b/g, ""); return
 export const editor = {
   host: "lr-surface",
   props: { value: "", placeholder: "Say something. Type / for blocks.", label: "Document", name: "", tall: 0 },
-  render: (c) => html`<div class="lr-write lr-prose" data-own contenteditable="true" role="textbox" aria-multiline="true" aria-label="${c.p.label}" spellcheck="true"${attrs({ style: c.p.tall && `min-height:${c.p.tall / 16}rem` })}></div><p class="lr-write-ghost" aria-hidden="true">${c.p.placeholder}</p>
+  render: (c) => html`<div class="lr-write" data-own contenteditable="true" role="textbox" aria-multiline="true" aria-label="${c.p.label}" spellcheck="true"${attrs({ style: c.p.tall && `min-height:${c.p.tall / 16}rem` })}></div><p class="lr-write-ghost" aria-hidden="true">${c.p.placeholder}</p>
     <footer class="lr-between lr-write-foot"><span class="lr-meta lr-tab" data-own></span>${toolbar("Blocks", BLOCKS.slice(1, 6).map(([k, i, l]) => tool(i, l, "block", { cls: `lr-b-${k}` })))}</footer>
-    <div class="lr-bubble" popover="manual" role="toolbar" aria-label="Format">${MARKS.map(([k, i, l]) => tool(i, l, "mark", { cls: `lr-m-${k}`, pressed: false }))}<form class="lr-bubble-link" hidden><input type="text" inputmode="url" aria-label="Link address" placeholder="Paste a link" autocomplete="off">${ibtn("check", "Save link", { size: "sm", type: "submit" })}${tool("unlink", "Remove link", "unlink")}</form></div>
-    <div class="lr-slash" popover="manual" role="listbox" aria-label="Insert"></div>${c.p.name && html`<input type="hidden" name="${c.p.name}" value="${c.p.value}">`}`,
+    <div class="lr-ed-bubble" popover="manual" role="toolbar" aria-label="Format">${MARKS.map(([k, i, l]) => tool(i, l, "mark", { cls: `lr-m-${k}`, pressed: false }))}<form class="lr-ed-bubble-link" hidden><input type="text" inputmode="url" aria-label="Link address" placeholder="Paste a link" autocomplete="off">${ibtn("check", "Save link", { size: "sm", type: "submit" })}${tool("unlink", "Remove link", "unlink")}</form></div>
+    <div class="lr-ed-slash" popover="manual" role="listbox" aria-label="Insert"></div>${c.p.name && html`<input type="hidden" name="${c.p.name}" value="${c.p.value}">`}`,
   on: {
     "click [data-act=mark]": (e, t, c) => c.state.mark(MARKS.find((m) => t.classList.contains(`lr-m-${m[0]}`))[0]),
     "click [data-act=block]": (e, t, c) => { c.state.focus(); c.state.block(BLOCKS.find((m) => t.classList.contains(`lr-b-${m[0]}`))[0]); },
-    "click [data-act=unlink]": (e, t, c) => c.state.link(""), "submit .lr-bubble-link": (e, t, c) => { e.preventDefault(); e.stopPropagation(); c.state.link(t.querySelector("input").value); },
+    "click [data-act=unlink]": (e, t, c) => c.state.link(""), "submit .lr-ed-bubble-link": (e, t, c) => { e.preventDefault(); e.stopPropagation(); c.state.link(t.querySelector("input").value); },
     /* a toolbar must not steal the selection */
-    "pointerdown .lr-tools, .lr-bubble": (e) => { if (!e.target.closest("input")) e.preventDefault(); },
+    "pointerdown .lr-tools, .lr-ed-bubble": (e) => { if (!e.target.closest("input")) e.preventDefault(); },
   },
   setup: (c) => {
-    const s = c.state; const root = c.$(".lr-write"); const bubble = c.$(".lr-bubble"); const slash = c.$(".lr-slash"); const form = c.$(".lr-bubble-link"); let keep = null; let pk = null; let pointer = false;
+    const s = c.state; const root = c.$(".lr-write"); const bubble = c.$(".lr-ed-bubble"); const slash = c.$(".lr-ed-slash"); const form = c.$(".lr-ed-bubble-link"); let keep = null; let pk = null; let pointer = false;
     root.innerHTML = clean(c.p.value || c.nodes("").map((n) => n.outerHTML ?? n.nodeValue).join("")); heal(root);
     const snap = past(() => root.innerHTML, (h) => { const m = mark(root); root.innerHTML = h; recall(root, m); }, () => {});
     const count = () => { const t = root.innerText.trim(); const n = t ? t.split(/\s+/).length : 0; c.$(".lr-write-foot .lr-meta").textContent = `${num(n)} ${n === 1 ? "word" : "words"}${n > 250 ? `, ${Math.round(n / 230)} min read` : ""}`; c.el.toggleAttribute("data-empty", !root.textContent && root.children.length === 1 && root.firstElementChild.nodeName === "P"); };

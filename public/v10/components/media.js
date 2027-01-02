@@ -11,7 +11,7 @@ import { range } from "../kit/controls.js";
 import { pane, lenses, shot, mend, openViewer, panzoom, far, handOn } from "../kit/media.js";
 import { player, seekbar, wireSeek, speeds, session, secs, level, peaks } from "../kit/media-player.js";
 import { film, shoot, CUES, LENGTH } from "../kit/media-film.js";
-import { city, draw, W, H } from "../kit/media-map.js";
+import { city, draw, W, H, SIDE } from "../kit/media-map.js";
 import { qr } from "../kit/qr.js";
 
 const PHOTO = () => list("title", "src", "caption", "kind");
@@ -260,10 +260,10 @@ export default () => {
     },
     setup(c) {
       lenses(c); const s = c.state; const box = c.$(".lr-map"); let pz = null; let panel = null; let size = "";
-      const least = () => Math.max(box.clientWidth / W, box.clientHeight / H);
+      const least = () => Math.max(box.clientWidth / (W + SIDE * 2), box.clientHeight / H);
       const apply = (q) => { const svg = c.$(".lr-map-svg"); const u = unit(); svg.firstElementChild.setAttribute("transform", `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${q.k.toFixed(4)})`); svg.style.setProperty("--k", q.k / u); svg.dataset.lod = q.k / u > 1.7 ? 2 : q.k / u > .62 ? 1 : 0; c.$$(".lr-pin").forEach((b, i) => { const p = s.pins[i]; const x = p.at[0] * q.k + q.x; const y = p.at[1] * q.k + q.y; b.style.transform = `translate(${x}px,${y}px)`; b.style.visibility = x < -20 || y < -4 || x > box.clientWidth + 20 || y > box.clientHeight + 60 ? "hidden" : ""; }); };
-      const all = () => { const u = unit(); const w = box.clientWidth; const h = box.clientHeight; if (!s.pins.length) return { k: least() * 1.15, x: (w - W * least() * 1.15) / 2, y: (h - H * least() * 1.15) / 2 }; const xs = s.pins.map((p) => p.at[0]).concat(s.path.map((n) => s.city.node[n][0])); const ys = s.pins.map((p) => p.at[1]).concat(s.path.map((n) => s.city.node[n][1])); const x0 = Math.min(...xs); const x1 = Math.max(...xs); const y0 = Math.min(...ys); const y1 = Math.max(...ys); const px = Math.min(64 * u, w * .2); const top = Math.min(64 * u, h * .3); const low = Math.min(70 * u, h * .25); const k = clamp(Math.min((w - px * 2) / (x1 - x0 + 1), (h - top - low) / (y1 - y0 + 1)), least(), 1.5 * u); return { k, x: w / 2 - 12 * u - ((x0 + x1) / 2) * k, y: top + (h - top - low) / 2 - ((y0 + y1) / 2) * k }; };
-      pz = panzoom(box, { min: least, max: 5 * unit(), origin: () => box.getBoundingClientRect(), limit: (q) => { const k = Math.max(q.k, least()); return { k, x: clamp(q.x, box.clientWidth - W * k, 0), y: clamp(q.y, box.clientHeight - H * k, 0) }; }, apply, wheel: () => box.hasAttribute("data-live") }); c.cleanup(pz.stop);
+      const all = () => { const u = unit(); const w = box.clientWidth; const h = box.clientHeight; if (!s.pins.length) return { k: least() * 1.15, x: (w - W * least() * 1.15) / 2, y: (h - H * least() * 1.15) / 2 }; const xs = s.pins.map((p) => p.at[0]).concat(s.path.map((n) => s.city.node[n][0])); const ys = s.pins.map((p) => p.at[1]).concat(s.path.map((n) => s.city.node[n][1])); const x0 = Math.min(...xs); const x1 = Math.max(...xs); const y0 = Math.min(...ys); const y1 = Math.max(...ys); const px = Math.min(64 * u, w * .2); const top = Math.min(64 * u, h * .3); const low = Math.min(98 * u, h * .3); const k = clamp(Math.min((w - px * 2) / (x1 - x0 + 1), (h - top - low) / (y1 - y0 + 1)), least(), 1.5 * u); return { k, x: w / 2 - 12 * u - ((x0 + x1) / 2) * k, y: top + (h - top - low) / 2 - ((y0 + y1) / 2) * k }; };
+      pz = panzoom(box, { min: least, max: 5 * unit(), origin: () => box.getBoundingClientRect(), limit: (q) => { const k = Math.max(q.k, least()); return { k, x: clamp(q.x, box.clientWidth - (W + SIDE) * k, SIDE * k), y: clamp(q.y, box.clientHeight - H * k, 0) }; }, apply, wheel: () => box.hasAttribute("data-live") }); c.cleanup(pz.stop);
       const reset = () => { const k = `${box.clientWidth}|${box.clientHeight}|${s.key}`; if (k !== size && box.clientWidth) { size = k; pz.put(all()); } else pz.put({}); }; s.reset = reset; s.pz = pz; s.fit = () => pz.to(all()); c.cleanup(onSize(box, reset)); reset();
       /* the page keeps its scroll until the map has been clicked */
       c.on(box, "pointerdown", () => box.setAttribute("data-live", "")); c.on(document, "pointerdown", (e) => { if (!c.el.contains(e.target)) box.removeAttribute("data-live"); });
