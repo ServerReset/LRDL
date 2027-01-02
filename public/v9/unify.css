@@ -91,6 +91,9 @@
 ) {
   box-shadow: var(--shadow-uniform);
 }
+:is(.lrdl-box[data-box="flat"], .lrdl-box[data-box="none"], .flat) {
+  box-shadow: none !important;
+}
 
 /* Crisp universal button outline so white/light buttons never merge into their shadow */
 .btn {

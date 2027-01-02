@@ -17,7 +17,10 @@ define("section", {
       return `<header class="hero"${o.id ? ` id="${esc(o.id)}"` : ""}>${o.kicker ? `<span class="hero-kicker">${esc(o.kicker)}</span>` : ""}<h1 class="hero-title" data-text-anim="rise" data-text-trigger="mount">${t}</h1>${o.lead ? `<p class="hero-lead">${esc(o.lead)}</p>` : ""}${body || ""}</header>`;
     }
     if (k === "palette") return `<div data-palette="${esc(o.name || "default")}">${body || ""}</div>`;
-    return `<section class="section"${o.id ? ` id="${esc(o.id)}"` : ""}${o.nav ? ` data-nav="${esc(o.nav)}"` : ""}>${o.kicker ? `<span class="hero-kicker">${esc(o.kicker)}</span>` : ""}${o.title ? `<h2 class="h2 section-h2"><span class="section-ico" aria-hidden="true" data-sec-ico="${esc(o.nav || o.title)}"></span><span>${esc(o.title)}</span></h2>` : ""}${o.lead ? `<p class="lead">${esc(o.lead)}</p>` : ""}${body || ""}</section>`;
+    const kicker = String(o.kicker || "").trim();
+    const title = String(o.title || "").trim();
+    const lead = String(o.lead || "").trim();
+    return `<section class="section"${o.id ? ` id="${esc(o.id)}"` : ""}${o.nav ? ` data-nav="${esc(o.nav)}"` : ""}>${kicker ? `<span class="hero-kicker">${esc(kicker)}</span>` : ""}${title ? `<h2 class="h2 section-h2"><span class="section-ico" aria-hidden="true" data-sec-ico="${esc(o.nav || title)}"></span><span>${esc(title)}</span></h2>` : ""}${lead ? `<p class="lead">${esc(lead)}</p>` : ""}${body || ""}</section>`;
   },
   aliases: { hero: { kind: "hero" }, palette: { kind: "palette" } },
 });
@@ -60,6 +63,7 @@ define("text", {
       const phrases = list(o.items || o.text || "Thin wrappers, deep backend.|Animated with DS.resize & DS.text.");
       return `<button type="button" ${box(o, { box: "sm", lift: true, cls: "typewriter-pill" })} data-tw-phrases="${esc(JSON.stringify(phrases))}" aria-label="Cycle text"><span class="tw-prompt" aria-hidden="true">▸</span><span class="tw-body"><span data-tw-out>${esc(phrases[0] || "")}</span><span class="tw-caret" aria-hidden="true"></span></span></button>`;
     }
+    if (t === "display") return `<p class="display"${id}>${inner}</p>`;
     return `<p${id}>${inner}</p>`;
   },
   wire: (root) => {
@@ -76,6 +80,7 @@ define("text", {
   },
   aliases: {
     p: { type: "p" }, h2: { type: "h2" }, h3: { type: "h3" }, h4: { type: "h4" },
+    display: { type: "display" },
     prose: { type: "prose" }, kbd: { type: "kbd" }, poster: { type: "poster" },
     gradient: { type: "gradient" }, highlight: { type: "highlight" },
     wobbly: { type: "wobbly" }, marquee: { type: "marquee" }, typewriter: { type: "typewriter" },

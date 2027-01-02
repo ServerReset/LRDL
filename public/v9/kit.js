@@ -68,7 +68,7 @@ export function haptic(kind = "tap", el = null) {
     ? kind
     : (HAPTIC_PATTERNS[kind] ?? HAPTIC_PATTERNS.tap);
   try {
-    if (typeof navigator.vibrate === "function") {
+    if (typeof navigator.vibrate === "function" && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
       return Boolean(navigator.vibrate(pat));
     }
   } catch { /* fall through to visual pulse */ }

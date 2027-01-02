@@ -89,7 +89,7 @@ define("hero-split-reveal", {
         <p class="hx-lead">${esc(o.afterLead || lead)}</p>
       </div>
       <div class="hsr-line" aria-hidden="true"></div>
-      <input class="hsr-range" type="range" min="8" max="92" value="52" aria-label="Slide to compare hero styles" data-hsr-in>
+      <input class="hsr-range" type="range" min="8" max="92" value="64" aria-label="Slide to compare hero styles" data-hsr-in>
     </div>
   </section>`;
   },
