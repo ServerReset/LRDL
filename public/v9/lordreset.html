@@ -5,27 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Lord Reset — Adi · Builder, Tinkerer, Homelab</title>
-<meta name="description" content="Adi (Lord Reset / ServerReset) — Android & Wear OS apps, Android XR widgets, EV tooling for IONIQ 5, custom mechanical keyboards, firmware, and a self-hosted homelab in Sunnyvale.">
+<meta name="description" content="Adi (Lord Reset / ServerReset) — Android, Wear OS & XR apps, EV tooling for IONIQ 5, custom mechanical keyboards, firmware, and a self-hosted homelab in Sunnyvale.">
 <meta name="theme-color" content="#fbf6ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="Lord Reset — builder, tinkerer, homelab">
-<meta property="og:description" content="Android apps, EV tooling, custom keyboards, firmware, and a homelab. Every service behind one key.">
-<meta property="og:type" content="profile">
-<meta property="og:url" content="https://lordreset.duckdns.org/">
-<meta property="og:image" content="https://lordreset.duckdns.org/assets/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lord Reset">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/lrdl/v9/lrdl.css">
-<link rel="stylesheet" href="/assets/css/games.css?v=20261209v5">
 <script type="module" src="/lrdl/v9/lrdl.js"></script>
 <style>
-.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--u-gap, 20px); align-items: start; }
+.games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u-gap, 20px); align-items: start; }
+@media (max-width: 900px) { .games { grid-template-columns: 1fr; } }
 .game-card { display: grid; gap: 12px; padding: 20px; border: var(--line, 2px) solid var(--ink); border-radius: var(--r4, 22px); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-uniform); }
 .game-card:nth-child(2) { background: var(--tint-mint); color: var(--on-bright); }
 .game-card:nth-child(3) { background: var(--tint-sun); color: var(--on-bright); }
@@ -33,6 +20,12 @@
 .game-tag { font: 800 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.78; }
 .game-panel { display: grid; gap: 10px; padding-top: 8px; }
 .game-panel[hidden] { display: none !important; }
+.pairs-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pair-tile { aspect-ratio: 1; border: 2px solid var(--ink); border-radius: var(--r2, 14px); background: var(--paper); color: var(--ink); font: 800 1.25rem/1 var(--sans); cursor: pointer; display: grid; place-items: center; }
+.pair-tile.is-done { background: var(--tint-mint); color: var(--on-bright); }
+.hunt { position: relative; height: 148px; border: 2px solid var(--ink); border-radius: var(--r2, 14px); background: var(--paper); overflow: hidden; }
+.hunt-key { position: absolute; border: 0; background: transparent; padding: 0; cursor: pointer; transition: left 0.16s ease, top 0.16s ease; }
+.hunt-bar { display: flex; align-items: center; gap: 10px; font: 800 13px/1 var(--mono); }
 </style>
 </head>
 <body id="top">
@@ -44,44 +37,50 @@
 hero kicker="Lord Reset · Adi · Sunnyvale, CA" title="I build things and keep them running." em="keep them running." lead="Android, Wear OS & XR apps, Hyundai IONIQ 5 tooling, custom mechanical keyboards, firmware, and a self-hosted rack at home. No ads, no analytics, no third-party scripts."
   cluster
     btn text="Services Hub" href="https://services.lordreset.duckdns.org/" kind="primary" size="lg" arrow
-    btn text="See the work" href="#work" kind="chunky" tone="sun" size="lg"
-    btn text="Play just one!" href="/just1/" kind="ghost" size="lg"
-  typewriter items="Bloo: Hyundai, Genesis & Kia on Android & Wear OS.|I'm Board: 2-layer mechanical keyboard PCB + ZMK firmware.|LRDL v9: zero-build design language with floating glass bar.|Homelab: Proxmox, Home Assistant, HAOS cluster & a Pi."
+    btn text="Explore Work (16)" href="#work" kind="chunky" tone="sun" size="lg"
+    btn text="Play just one!" href="./just1.html" kind="chunky" tone="mint" size="lg"
+    btn text="LRDL Showcase" href="./index.html" kind="ghost" size="lg"
+  typewriter items="Bloo: Hyundai, Genesis & Kia on Android & Wear OS.|I'm Board: 2-layer mechanical keyboard PCB + ZMK firmware.|LRDL v9: zero-build design language with 1,280+ blocks.|Homelab: Proxmox, Home Assistant, HAOS cluster & a Pi."
 
-marquee text="Android|Wear OS|Android XR|IONIQ 5|KiCad|ZMK|MicroPython|Proxmox|Home Assistant|3D Printing|Material 3 Expressive"
+marquee text="Android|Wear OS|Android XR|IONIQ 5|KiCad|ZMK|MicroPython|Proxmox|Home Assistant|3D Printing|Material 3 Expressive|LRDL v9"
+
+grid cols="4"
+  stat label="Open-Source Repos" value="30" suffix="+" note="Android, EV, PCB & Web" tone="sun"
+  stat label="IONIQ 5s Automated" value="2" note="Voice climate & Bloo" tone="mint"
+  stat label="Homelab Nodes" value="4" note="Proxmox, HAOS & Pi" tone="sky"
+  stat label="Trackers & Ads" value="0" note="Runs 100% at home"
 
 section id="about" nav="About" title="Builder, tinkerer, homelab owner." lead="I like owning what I use — from the phone app talking straight to the car, to the keyboard PCB under my fingers, to the DNS and services humming at home."
-  grid cols="2"
-    stack
-      panel title="At a glance"
-        dl items="Handle|Lord Reset · ServerReset on GitHub;Home|Sunnyvale, California;Builds|Android, Wear OS, XR, PCBs & firmware;Drives|Two Hyundai IONIQ 5s;Runs|Proxmox, Home Assistant, HAOS cluster & a Pi;Plays|City builders, Rocket League & ASCII classics"
-      panel title="One key for the house"
-        p text="Films, photos, music, DNS, and files are all self-hosted behind a single passkey. Bloo talks straight to the car maker and nobody else."
-        cluster
-          pill text="Services" href="https://services.lordreset.duckdns.org/"
-          pill text="Home Assistant" href="https://homeofmine.duckdns.org/"
-          pill text="GitHub" href="https://github.com/ServerReset"
-          pill text="LRDL Lab" href="/test/"
+  grid cols="3"
+    panel title="At a glance"
+      dl items="Handle|Lord Reset · ServerReset;Home|Sunnyvale, California;Builds|Android, Wear OS, XR & PCBs;Drives|Two Hyundai IONIQ 5s;Runs|Proxmox, HAOS cluster & a Pi;Plays|City builders & Rocket League"
+    panel title="One key for the house"
+      p text="Films, photos, music, DNS, and files are all self-hosted behind a single passkey. Bloo talks straight to the car maker and nobody else."
+      cluster
+        pill text="Services" href="./services.html"
+        pill text="Home Assistant" href="https://homeofmine.duckdns.org/"
+        pill text="GitHub" href="https://github.com/ServerReset"
+        pill text="LRDL Lab" href="./index.html"
+      tags items="EVs|sun;Keyboards|mint;3D printing|sky;Android XR|rust;Self-hosting|sky"
     stack
       card box="md" tone="sun" title="Currently obsessed with" text="Expressive Material 3 apps, adaptive Android XR widgets, local-first vehicle automation, and low-power liquid-glass UI primitives."
         badge pin="top-right" text="LIVE" tone="rust" fill="solid"
-      card box="md" tone="mint" title="Design ethos" text="Thin declarative wrappers over shared engines. Zero trackers, zero build-step bloat, real WCAG contrast across light, dark, and every palette."
-      tags items="EVs|sun;Keyboards|mint;3D printing|sky;Android XR|rust;City builders;Animation|mint;Hip-hop|sun;Self-hosting|sky"
+      card box="md" tone="mint" title="Design ethos" text="Thin declarative wrappers over shared Layer 1 services. Zero trackers, zero build-step bloat, real WCAG AA contrast across light, dark, and all 5 palettes."
 
-section id="work" nav="Work" title="Things that got out." lead="Grouped by what they touch — cars, phones & XR, hardware, and the rack at home."
+section id="work" nav="Work" title="Things that got out." lead="Sixteen shipped projects grouped into four clean 4-wide rows — cars, phones & XR, custom hardware, and the rack at home."
   h3 id="w-ev" text="EVs & Cars"
-  shelf label="EVs and Cars"
+  grid cols="4"
     card box="md" tone="sky" title="Bloo" text="Independent Android & Wear OS client for Hyundai, Genesis, and Kia: lock, climate, charge, and live status. Talks straight to the car — no server of mine."
       links items="Site|https://serverreset.github.io/Bloo/;Source|https://github.com/ServerReset/Bloo"
     card box="md" tone="mint" title="Hyundai Voice Control" text="Home Assistant + Google Home voice preconditioning for Bluelink with seat & steering comfort parsing and auto comfort by outside temperature."
       links items="Source|https://github.com/ServerReset/hyundai-voice-control"
     card box="md" tone="sun" title="HMG Quick Actions" text="Two HMG-API button mods for Gen5W head units: battery preconditioning on/off and the charge port door. Built for my IONIQ 5."
       links items="Source|https://github.com/ServerReset/hmg-quick-actions"
-    card box="md" title="EV Astera" text="EV charging coordination and carpools built for Astera."
+    card box="md" title="EV Astera" text="EV charging coordination, stall scheduling, and carpools built for Astera."
       links items="Source|https://github.com/ServerReset/ev-astera"
 
   h3 id="w-android" text="Android, Wear OS & XR"
-  shelf label="Android, Wear OS and XR"
+  grid cols="4"
     card box="md" tone="mint" title="FNB Studio" text="FNIRSI FNB USB power tester companion for Android over Bluetooth LE + USB HID, built with Material 3 Expressive and signed APK auto-updates."
       links items="Source|https://github.com/ServerReset/FNB-Studio"
     card box="md" tone="sky" title="GlassWidgets" text="Status widget companion for Google Intelligent Eyewear (Android XR): battery, connection, and recent imports from the projected-device SDK."
@@ -90,11 +89,9 @@ section id="work" nav="Work" title="Things that got out." lead="Grouped by what 
       links items="Source|https://github.com/ServerReset/OpenCode"
     card box="md" tone="sun" title="Oregon Trail" text="A faithful, full-featured ASCII recreation of The Oregon Trail for Android. Ford the river, die of dysentery."
       links items="Source|https://github.com/ServerReset/oregon-trail"
-    card box="md" title="Crunch Barcode" text="Logs into Crunch Fitness and generates your check-in barcode with Google Wallet support."
-      links items="Source|https://github.com/ServerReset/crunch-barcode-app"
 
   h3 id="w-hardware" text="Hardware, Keyboards & Handhelds"
-  shelf label="Hardware and Firmware"
+  grid cols="4"
     card box="md" tone="mint" title="I'm Board" text="Two-layer mechanical keyboard PCB: 161 nets, 280 footprints, and an A* autorouter — running custom ZMK firmware. I type on it daily."
       links items="Firmware|https://github.com/ServerReset/im-board-zmk"
     card box="md" tone="sun" title="ThumbTurbo" text="Top-down micro racer for a 128×128 screen: 50 circuits, 99 track pieces, plain MicroPython."
@@ -104,16 +101,16 @@ section id="work" nav="Work" title="Things that got out." lead="Grouped by what 
     card box="md" tone="sky" title="Framework Control" text="Lightweight Linux/Windows fan, power & charging control service with live RPM overlay for Framework laptops."
       links items="Fork|https://github.com/ServerReset/framework-control"
 
-  h3 id="w-homelab" text="Homelab, Design Systems & AI"
-  shelf label="Homelab and Systems"
-    card box="md" tone="sun" title="LRDL v9 Paperback" text="Lord Reset Design Language — single-import CSS/JS components, floating glass bar, auto-contrast guard, and zero build tooling. This page runs on it."
-      links items="Showcase|/test/;Source|https://github.com/ServerReset/LRDL"
+  h3 id="w-homelab" text="Homelab, Design Systems & Games"
+  grid cols="4"
+    card box="md" tone="sun" title="LRDL v9 Paperback" text="Lord Reset Design Language — single-import CSS/JS components, 1,280+ blocks, floating glass bar, auto-contrast guard, and zero build tooling."
+      links items="Showcase|./index.html;Source|https://github.com/ServerReset/LRDL"
     card box="md" tone="mint" title="hub-cluster" text="Self-hosted HAOS/Linux hub cluster: provision, join, failover, and recover."
       links items="Source|https://github.com/ServerReset/hub-cluster"
     card box="md" tone="sky" title="homelab-ai-map" text="AI-oriented map of my homelab documentation structure: where docs live, read order, and rules."
       links items="Source|https://github.com/ServerReset/homelab-ai-map"
     card box="md" title="just one!" text="A dependency-free hosted clone of the cooperative word game. Send a room name and play in ten seconds."
-      links items="Play|/just1/;Source|https://github.com/ServerReset/just1"
+      links items="Play|./just1.html;Source|https://github.com/ServerReset/just1"
 
 section id="lab" nav="Lab" title="Experiments & skills" lead="Playgrounds, agent skills, and UI prototypes I keep tinkering on."
   grid cols="3"
@@ -123,38 +120,38 @@ section id="lab" nav="Lab" title="Experiments & skills" lead="Playgrounds, agent
       links items="Source|https://github.com/ServerReset/sparse-reach"
     card box="sm" tone="mint" title="sparse-atlas" text="An interactive field guide to sparse attention — built as a standalone autonomous experiment."
       links items="Source|https://github.com/ServerReset/sparse-atlas"
-  links items="All 30+ repositories on GitHub|https://github.com/ServerReset"
+  links items="All 30+ repositories on GitHub|https://github.com/ServerReset;Services Hub|./services.html"
     </script>
 
     <section class="section" id="arcade" data-nav="Arcade">
       <p class="hero-kicker">Arcade</p>
       <h2 class="h2 section-h2"><span class="section-ico" aria-hidden="true" data-sec-ico="Arcade"></span><span>Little games, <em>no install.</em></span></h2>
-      <p class="lead">Two microgames and a fact machine. Keyboard friendly; haptics where your phone supports them.</p>
+      <p class="lead">Three playable micro-widgets right on the page — zero dependencies, keyboard friendly, with base haptics.</p>
       <div class="games">
         <article class="game-card">
           <span class="game-tag">01 · memory</span>
           <h3 class="h3">Sticker Pairs</h3>
-          <p>Six pairs, twelve cards. Match them in as few moves as you can.</p>
+          <p>Four pairs, eight tiles. Match them in as few moves as you can.</p>
           <button class="btn btn-sm" type="button" data-play="pairs">Play</button>
           <div class="game-panel" id="pairs-panel" hidden>
             <div class="pairs-board" id="pairs-board" role="group" aria-label="Memory board"></div>
-            <p class="game-status" id="pairs-status" aria-live="polite">Match all six pairs.</p>
+            <p class="game-status" id="pairs-status" aria-live="polite">Match all four pairs.</p>
             <button class="pill" type="button" id="pairs-reset">Restart</button>
           </div>
         </article>
         <article class="game-card">
           <span class="game-tag">02 · reflex</span>
           <h3 class="h3">Keyhole Hunt</h3>
-          <p>Fifteen seconds, one moving keyhole. Tap it as often as you can.</p>
+          <p>Ten seconds, one moving keyhole. Tap it as often as you can.</p>
           <button class="btn btn-sm" type="button" data-play="hunt">Play</button>
           <div class="game-panel" id="hunt-panel" hidden>
             <div class="hunt" id="hunt-arena">
               <button class="hunt-key" id="hunt-key" type="button" aria-label="Catch the keyhole" hidden>
-                <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="17" fill="#fbf6ec" stroke="#15130f" stroke-width="4"/><circle cx="32" cy="25" r="10.5" fill="#e2552b"/><path d="M24.5 30h15L37 52.5H27z" fill="#e2552b"/></svg>
+                <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="17" fill="#fbf6ec" stroke="#15130f" stroke-width="4"/><circle cx="32" cy="25" r="10.5" fill="#e2552b"/><path d="M24.5 30h15L37 52.5H27z" fill="#e2552b"/></svg>
               </button>
             </div>
             <p class="game-status" id="hunt-status" aria-live="polite">Press Start.</p>
-            <div class="hunt-bar"><button class="pill" id="hunt-start" type="button">Start</button><span id="hunt-score">0</span><span id="hunt-time">15s</span></div>
+            <div class="hunt-bar"><button class="pill" id="hunt-start" type="button">Start</button><span id="hunt-score">0</span><span id="hunt-time">10s</span></div>
           </div>
         </article>
         <article class="game-card">
@@ -172,21 +169,111 @@ section id="questions" nav="FAQ" title="Short answers." lead="No newsletter. No 
 
 cta-band tone="sun" title="Look around. Stay a while." text="All services live behind one passkey; all code lives openly on GitHub."
   cluster
-    btn text="Services Hub" href="https://services.lordreset.duckdns.org/" kind="primary" arrow
+    btn text="Services Hub" href="./services.html" kind="primary" arrow
     btn text="GitHub" href="https://github.com/ServerReset" kind="ghost"
 
-footer brand="Lord Reset" note="Built by Adi in Sunnyvale · Runs at home · No trackers." links="Services|https://services.lordreset.duckdns.org/;Home Assistant|https://homeofmine.duckdns.org/;just one!|/just1/;GitHub|https://github.com/ServerReset;LRDL Lab|/test/"
+footer brand="Lord Reset" note="Built by Adi in Sunnyvale · Runs at home · No trackers." links="Services|./services.html;Home Assistant|https://homeofmine.duckdns.org/;just one!|./just1.html;GitHub|https://github.com/ServerReset;LRDL Lab|./index.html"
 
 bar-page id="quick" label="Links"
   stack
     card box="sm" tone="sun" title="Quick Jump" text="Everything hosted at home or shipped on GitHub."
-      links items="Services Hub|https://services.lordreset.duckdns.org/;Home Assistant|https://homeofmine.duckdns.org/;Bloo|https://serverreset.github.io/Bloo/;just one!|/just1/;GitHub|https://github.com/ServerReset"
+      links items="Services Hub|./services.html;Home Assistant|https://homeofmine.duckdns.org/;Bloo|https://serverreset.github.io/Bloo/;just one!|./just1.html;GitHub|https://github.com/ServerReset"
     callout tone="mint" title="Privacy" text="Zero analytics, zero ads, zero third-party scripts."
     </script>
   </div>
 </main>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div id="ds-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-<script src="/assets/js/games.js?v=20261209v5" defer></script>
+<script>
+(() => {
+  const facts = [
+    "The rack is quieter than the AC and louder than the fridge.",
+    "Both IONIQ 5s precondition faster than the kettle boils.",
+    "I'm Board has 161 nets, 280 footprints, and zero regrets.",
+    "LRDL v9 ships 1,280+ components with zero build tooling.",
+    "The guest Wi-Fi VLAN has never once seen the Proxmox subnet.",
+  ];
+  let fi = 0;
+  document.getElementById("fact-next")?.addEventListener("click", () => {
+    fi = (fi + 1) % facts.length;
+    const el = document.getElementById("fact-text");
+    if (el) el.textContent = facts[fi];
+  });
+
+  document.querySelectorAll("[data-play]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = document.getElementById(`${btn.dataset.play}-panel`);
+      if (p) p.hidden = !p.hidden;
+    });
+  });
+
+  /* Sticker Pairs */
+  const icons = ["⚡", "⌨️", "🚗", "🔑"];
+  const board = document.getElementById("pairs-board");
+  const pStatus = document.getElementById("pairs-status");
+  let open = [], matched = 0, moves = 0;
+  const initPairs = () => {
+    if (!board) return;
+    open = []; matched = 0; moves = 0;
+    const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+    board.innerHTML = "";
+    deck.forEach((sym) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pair-tile"; b.textContent = "?"; b.dataset.sym = sym;
+      b.addEventListener("click", () => {
+        if (b.classList.contains("is-done") || open.includes(b) || open.length === 2) return;
+        b.textContent = sym; open.push(b);
+        if (open.length === 2) {
+          moves++;
+          const [a, c] = open;
+          if (a.dataset.sym === c.dataset.sym) {
+            a.classList.add("is-done"); c.classList.add("is-done"); matched++; open = [];
+            if (pStatus) pStatus.textContent = matched === icons.length ? `Cleared in ${moves} moves!` : `${matched}/${icons.length} matched`;
+          } else {
+            setTimeout(() => { a.textContent = "?"; c.textContent = "?"; open = []; }, 480);
+          }
+        }
+      });
+      board.appendChild(b);
+    });
+    if (pStatus) pStatus.textContent = "Match all four pairs.";
+  };
+  document.getElementById("pairs-reset")?.addEventListener("click", initPairs);
+  initPairs();
+
+  /* Keyhole Hunt */
+  const arena = document.getElementById("hunt-arena");
+  const keyBtn = document.getElementById("hunt-key");
+  const hScore = document.getElementById("hunt-score");
+  const hTime = document.getElementById("hunt-time");
+  const hStatus = document.getElementById("hunt-status");
+  let score = 0, left = 10, iv = 0;
+  const hop = () => {
+    if (!arena || !keyBtn) return;
+    const maxX = Math.max(10, arena.clientWidth - 46);
+    const maxY = Math.max(10, arena.clientHeight - 46);
+    keyBtn.style.left = `${Math.floor(Math.random() * maxX)}px`;
+    keyBtn.style.top = `${Math.floor(Math.random() * maxY)}px`;
+  };
+  keyBtn?.addEventListener("click", () => {
+    if (!iv) return;
+    score++; if (hScore) hScore.textContent = String(score);
+    hop();
+  });
+  document.getElementById("hunt-start")?.addEventListener("click", () => {
+    clearInterval(iv); score = 0; left = 10;
+    if (hScore) hScore.textContent = "0";
+    if (hTime) hTime.textContent = "10s";
+    if (hStatus) hStatus.textContent = "Catch the keyhole!";
+    if (keyBtn) { keyBtn.hidden = false; hop(); }
+    iv = setInterval(() => {
+      left--; if (hTime) hTime.textContent = `${left}s`;
+      if (left <= 0) {
+        clearInterval(iv); iv = 0;
+        if (keyBtn) keyBtn.hidden = true;
+        if (hStatus) hStatus.textContent = `Time! Final score: ${score}`;
+      }
+    }, 1000);
+  });
+})();
+</script>
 </body>
 </html>

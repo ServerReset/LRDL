@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Lord Reset — Services Hub</title>
-<meta name="description" content="Private homelab services directory — built on LRDL v9 Paperback with comprehensive service-hub boxes, offline QR codes, password reset & onboarding.">
+<meta name="description" content="Self-hosted homelab services directory — built on LRDL v9 Paperback with 3-wide & 4-wide service-hub boxes, offline QR codes, password reset, and user onboarding.">
 <link rel="stylesheet" href="/lrdl/v9/lrdl.css">
 <script type="module" src="/lrdl/v9/lrdl.js"></script>
 </head>
@@ -15,25 +15,54 @@
 <main>
   <div class="wrap">
     <script type="text/ldl">
-hero kicker="Lord Reset · Private Hub" title="Every service behind one key." em="one key." lead="Clean boxes with parent links, one-tap URL copy, offline QR codes, masked credentials, password reset, and user onboarding."
+hero kicker="Lord Reset · Private Homelab Hub" title="Every service behind one key." em="one key." lead="All household media, EV automation, network tools, and party games hosted at home in Sunnyvale — zero ads, zero trackers, one passkey."
   cluster
-    btn text="Media" href="#media" kind="primary" size="lg"
-    btn text="Home & Lab" href="#home" kind="chunky" tone="sun" size="lg"
+    btn text="Media (4)" href="#media" kind="primary" size="lg"
+    btn text="Home & EV (3)" href="#home" kind="chunky" tone="sun" size="lg"
+    btn text="Tools & Play (4)" href="#tools" kind="chunky" tone="mint" size="lg"
+    btn text="Access Guide" href="#access" kind="ghost" size="lg"
     btn text="Main Site" href="https://lordreset.duckdns.org/" kind="ghost" size="lg"
 
-section id="media" nav="Media" title="Media & requests" lead="Every service box includes status, parent link, copyable URL, offline QR code, and a smooth login, reset & onboard drawer."
-  grid cols="2"
-    service-hub title="Media Requests" category="Media" status="sign-in" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://requests.lordreset.duckdns.org/" text="Ask for a film or series and it lands in Moonfin when it is ready." user="{{REQUESTS_USER}}" pass="{{REQUESTS_PASS}}" steps="Open requests.lordreset.duckdns.org.|Sign in with the household login.|Search for a film or series and tap Request." open
-    service-hub title="Moonfin" category="Media" status="online" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://lordreset.duckdns.org/" text="Films, shows, and music streamed straight from home — zero trackers." user="{{MEDIA_USER}}" pass="{{MEDIA_PASS}}" steps="Open the Moonfin app or web client.|Enter the server URL and sign in.|Pick a profile and press play."
-    service-hub title="Music Box" category="Media" status="down" parent="Media Hub" parent-url="https://lordreset.duckdns.org/" url="https://musicbox.lordreset.duckdns.org/" text="Request an artist or album, browse the catalog, and search YouTube Music." reset onboard
-    service-hub title="Grab" category="Media" status="down" parent="Media Hub" parent-url="https://lordreset.duckdns.org/" url="https://grab.lordreset.duckdns.org/" text="Paste a link and it is automatically tagged into the media library." reset onboard
+grid cols="4"
+  stat label="Hosted Services" value="11" note="Media, home & tools" tone="sun"
+  stat label="Cluster Uptime" value="99.9" suffix="%" note="Proxmox + HAOS" tone="mint"
+  stat label="Auth Model" value="1" note="Passkey + local SSO" tone="sky"
+  stat label="Third-Party Trackers" value="0" note="100% self-hosted"
 
-section id="home" nav="Home & Lab" title="Home & infrastructure" lead="Core self-hosted utilities running on Proxmox, HAOS, and a Raspberry Pi."
-  grid cols="2"
-    service-hub title="Home Assistant" category="Home" status="online" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://homeofmine.duckdns.org/" text="Automations, lights, climate, and voice preconditioning for both IONIQ 5s." user="{{HA_USER}}" pass="{{HA_PASS}}" steps="Open homeofmine.duckdns.org.|Sign in with your household passkey or account."
-    service-hub title="just one!" category="Games" status="public" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://lordreset.duckdns.org/just1/" text="Cooperative one-word clue party game — share a room name and play in seconds."
+section id="media" nav="Media" title="Media & requests" lead="Four core media services laid out 4-wide on desktop. Tap QR Code to open on your phone or open the drawer for credentials, password reset, and invites."
+  grid cols="4"
+    service-hub title="Moonfin" category="Media" status="online" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://lordreset.duckdns.org/" text="Films, shows, and music streamed straight from home — zero trackers, direct play." user="{{MEDIA_USER}}" pass="{{MEDIA_PASS}}" steps="Open the Moonfin app or web client.|Enter the server URL and sign in.|Pick a profile and press play."
+    service-hub title="Media Requests" category="Media" status="sign-in" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://requests.lordreset.duckdns.org/" text="Ask for any film or series and it lands automatically in Moonfin when ready." user="{{REQUESTS_USER}}" pass="{{REQUESTS_PASS}}" steps="Open requests.lordreset.duckdns.org.|Sign in with the household login.|Search for a title and tap Request."
+    service-hub title="Music Box" category="Media" status="beta" parent="Media Hub" parent-url="https://lordreset.duckdns.org/" url="https://musicbox.lordreset.duckdns.org/" text="Request an artist or album, browse the lossless library, and search YouTube Music." reset onboard
+    service-hub title="Grab" category="Media" status="sign-in" parent="Media Hub" parent-url="https://lordreset.duckdns.org/" url="https://grab.lordreset.duckdns.org/" text="Paste a link and it is fetched, tagged, and filed directly into the household library." reset onboard
 
-footer brand="Lord Reset · Services" note="Replace {{PLACEHOLDER}} tokens on your private server before publishing. Never commit real passwords to git." links="Main Site|https://lordreset.duckdns.org/;Home Assistant|https://homeofmine.duckdns.org/;LRDL Lab|/test/"
+section id="home" nav="Home & EV" title="Home, EV & cluster" lead="Automations, voice preconditioning for both IONIQ 5s, and the Proxmox / HAOS nodes running the house."
+  grid cols="3"
+    service-hub title="Home Assistant" category="Home" status="online" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://homeofmine.duckdns.org/" text="Lights, climate, solar telemetry, presence, and voice preconditioning for both IONIQ 5s." user="{{HA_USER}}" pass="{{HA_PASS}}" steps="Open homeofmine.duckdns.org.|Sign in with your household passkey.|Pin the mobile companion app."
+    service-hub title="Bloo EV Client" category="EV" status="public" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://serverreset.github.io/Bloo/" text="Independent Android & Wear OS client for Hyundai, Genesis, and Kia — talks straight to the car." steps="Install the signed APK or Wear OS build.|Sign in with your Bluelink account.|Add climate & lock tiles."
+    service-hub title="Proxmox Cluster" category="Infra" status="sign-in" parent="Home Lab" parent-url="https://lordreset.duckdns.org/" url="https://pve.lordreset.duckdns.org/" text="Multi-node virtualization cluster hosting HAOS, media containers, DNS, and automated backups." user="{{PVE_USER}}" pass="{{PVE_PASS}}" reset onboard
+
+section id="tools" nav="Tools & Play" title="Utilities & party games" lead="DNS filtering, private file vault, the LRDL v9 showcase, and zero-install cooperative party games."
+  grid cols="4"
+    service-hub title="just one!" category="Games" status="public" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://lordreset.duckdns.org/just1/" text="Cooperative one-word clue party game — share a room name and play in ten seconds."
+    service-hub title="LRDL v9 Lab" category="Design" status="public" parent="Lord Reset" parent-url="https://lordreset.duckdns.org/" url="https://lordreset.duckdns.org/test/" text="Live interactive showcase of all 1,280+ LRDL v9 Paperback components, heroes, and themes."
+    service-hub title="Pi-hole DNS" category="Network" status="online" parent="Home Lab" parent-url="https://lordreset.duckdns.org/" url="https://dns.lordreset.duckdns.org/" text="Local recursive DNS and network-wide ad/tracker blocking on the household Raspberry Pi." user="{{DNS_USER}}" pass="{{DNS_PASS}}"
+    service-hub title="File Vault" category="Storage" status="sign-in" parent="Home Lab" parent-url="https://lordreset.duckdns.org/" url="https://files.lordreset.duckdns.org/" text="Encrypted household photo backup, firmware archives, and KiCad PCB backups." user="{{VAULT_USER}}" pass="{{VAULT_PASS}}" reset onboard
+
+section id="access" nav="Access" title="Access, passkeys & FAQ" lead="Everything you need to onboard a new device onto the household network."
+  grid cols="3"
+    card box="sm" tone="sun" title="1. Scan or Open" text="Use any service card's QR Code button to open the URL straight on a phone or tablet without typing."
+    card box="sm" tone="mint" title="2. Sign In With Passkey" text="Household members use a single passkey or the masked credentials inside each service drawer."
+    card box="sm" tone="sky" title="3. Reset or Invite" text="Use the built-in Reset Password generator or Onboard / Invite field inside any card to provision family access."
+  accordion items="Where are real passwords stored?|Never in git. Placeholder tokens like {{MEDIA_PASS}} are substituted on the private server at deploy time.;Does this work on local Wi-Fi without internet?|Yes — local split-horizon DNS routes every *.lordreset.duckdns.org hostname straight to the rack, and QR codes are generated 100% offline in SVG.;What if a service shows down or beta?|Check the Proxmox Cluster card or ping Adi — maintenance windows usually last under two minutes."
+
+footer brand="Lord Reset · Services Hub" note="Replace {{PLACEHOLDER}} tokens on your private server before publishing. Never commit real passwords to git." links="Main Site|https://lordreset.duckdns.org/;Home Assistant|https://homeofmine.duckdns.org/;just one!|/just1/;LRDL Lab|/test/"
+
+bar-page id="quick" label="Jump"
+  stack
+    card box="sm" tone="sun" title="Quick Services" text="Jump directly to the most-used household services."
+      links items="Moonfin|https://lordreset.duckdns.org/;Media Requests|https://requests.lordreset.duckdns.org/;Home Assistant|https://homeofmine.duckdns.org/;just one!|https://lordreset.duckdns.org/just1/"
+    callout tone="mint" title="Offline QR Ready" text="Every service card generates its QR code inline with zero external requests."
     </script>
   </div>
 </main>

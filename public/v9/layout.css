@@ -7,8 +7,8 @@ main {
 }
 .wrap { width: var(--wrap); margin-inline: auto; position: relative; box-sizing: border-box; }
 .wrap-wide { width: var(--wrap-wide); margin-inline: auto; position: relative; box-sizing: border-box; }
-main .wrap { width: min(1180px, 100%); max-width: 1180px; margin-inline: auto; }
-main .wrap-wide { width: min(1360px, 100%); max-width: 1360px; margin-inline: auto; }
+main .wrap { width: min(1440px, 100%); max-width: 1440px; margin-inline: auto; }
+main .wrap-wide { width: min(1680px, 100%); max-width: 1680px; margin-inline: auto; }
 
 .section { padding: clamp(48px, 7vw, 96px) var(--shadow-pad, 8px) var(--shadow-pad, 8px) 0; }
 .section + .section { content-visibility: auto; contain-intrinsic-size: auto 520px; overflow-clip-margin: var(--shadow-pad, 8px); }
@@ -45,11 +45,12 @@ main .wrap-wide { width: min(1360px, 100%); max-width: 1360px; margin-inline: au
 .group-rule { flex: 1 1 24px; height: 2px; background: var(--hairline); }
 .group-head .meta { white-space: nowrap; }
 
-/* grids that fill instead of stranding a column (shadow-aware gaps) */
-.grid { display: grid; gap: var(--dyn-computed-gap, var(--gap-card)); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 260px)), 1fr)); }
+/* grids that fill cleanly 4-wide / 3-wide on wide screens, stepping down to 2x2 and 1-col */
+.grid { display: grid; gap: var(--dyn-computed-gap, var(--gap-card)); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 280px)), 1fr)); }
 .grid-2 { display: grid; gap: var(--dyn-computed-gap, var(--gap-card)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-3 { display: grid; gap: var(--dyn-computed-gap, var(--gap-card)); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-4 { display: grid; gap: var(--dyn-computed-gap, var(--gap-card)); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 
