@@ -5,10 +5,10 @@ main {
   padding-inline-end: max(clamp(20px, 4.5vw, 60px), var(--safe-right, 0px));
   box-sizing: border-box;
 }
-.wrap { width: var(--wrap); margin-inline: auto; position: relative; }
-.wrap-wide { width: var(--wrap-wide); margin-inline: auto; position: relative; }
-main .wrap { width: min(1180px, 100%); }
-main .wrap-wide { width: min(1360px, 100%); }
+.wrap { width: var(--wrap); margin-inline: auto; position: relative; box-sizing: border-box; }
+.wrap-wide { width: var(--wrap-wide); margin-inline: auto; position: relative; box-sizing: border-box; }
+main .wrap { width: min(1180px, 100%); max-width: 1180px; margin-inline: auto; }
+main .wrap-wide { width: min(1360px, 100%); max-width: 1360px; margin-inline: auto; }
 
 .section { padding: clamp(48px, 7vw, 96px) var(--shadow-pad, 8px) var(--shadow-pad, 8px) 0; }
 .section + .section { content-visibility: auto; contain-intrinsic-size: auto 520px; overflow-clip-margin: var(--shadow-pad, 8px); }

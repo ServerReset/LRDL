@@ -10,7 +10,7 @@ const SKIP_TAGS = new Set([
 ]);
 
 /* Skip elements whose real visual background is an SVG or sibling sliding pill */
-const SKIP_ANCESTOR = ".skip, [hidden], [aria-hidden='true'], .sr-only, .lrdl-reel-old, .lrdl-starburst, .lrdl-indicator-host, .segmented, .pg-pages, .bar-tabs";
+const SKIP_ANCESTOR = ".skip, [hidden], [aria-hidden='true'], .sr-only, .lrdl-reel-old, .lrdl-starburst, .lrdl-indicator-host, .segmented, .pg-pages, .bar-tabs, .bar-links";
 
 const DARK_INK = { r: 20, g: 18, b: 16, a: 1, hex: "#141210" };
 const LIGHT_INK = { r: 251, g: 249, b: 244, a: 1, hex: "#fbf9f4" };

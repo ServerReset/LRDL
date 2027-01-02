@@ -22,6 +22,11 @@ define("section", {
   aliases: { hero: { kind: "hero" }, palette: { kind: "palette" } },
 });
 
+/* 1b. shelf (responsive multi-column card shelf over .shelf-track) */
+define("shelf", {
+  render: (o, body) => `<div class="shelf"${o.label ? ` aria-label="${esc(o.label)}"` : ""}><div class="shelf-track">${body || ""}</div></div>`,
+});
+
 /* 2. layout (stack | cluster | grid | split | bento | center | divider | sep) */
 define("layout", {
   render: (o, body) => {
