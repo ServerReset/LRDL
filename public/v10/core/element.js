@@ -175,15 +175,22 @@ export function define(name, def) {
       try {
         if (def.render && !this.#slots) this.#capture();
         if (def.render) this.#draw();
+        /* One listener per event type, with every target found before any handler
+           runs. Otherwise a re-render between two listeners can turn the pressed
+           button into a different one and fire its handler too. */
+        const wired = new Map();
         for (const [spec, fn] of Object.entries(def.on || {})) {
           const i = spec.indexOf(" ");
           const type = i < 0 ? spec : spec.slice(0, i);
-          const sel = i < 0 ? "" : spec.slice(i + 1);
+          if (!wired.has(type)) wired.set(type, []);
+          wired.get(type).push([i < 0 ? "" : spec.slice(i + 1), fn]);
+        }
+        for (const [type, rules] of wired) {
           const capture = ["focus", "blur", "scroll", "load", "error", "mouseenter", "mouseleave", "pointerenter", "pointerleave", "play", "pause", "timeupdate", "ended", "toggle", "close", "cancel", "invalid"].includes(type);
           c.on(this, type, (e) => {
-            const t = sel ? (e.target.closest?.(sel)) : this;
             /* ignore events that belong to a nested component's own innards */
-            if (t && (!sel || this.contains(t))) fn(e, t, c);
+            const hits = rules.map(([sel, fn]) => { const t = sel ? e.target.closest?.(sel) : this; return t && (!sel || this.contains(t)) && [t, fn]; }).filter(Boolean);
+            for (const [t, fn] of hits) fn(e, t, c);
           }, { capture, passive: type === "touchstart" || type === "wheel" ? false : undefined });
         }
         c.cleanup(def.setup?.(c));

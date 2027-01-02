@@ -300,7 +300,7 @@ export default () => {
     },
     on: {
       "click [data-act=key]": (e, t, c) => c.state.type(t.getAttribute("data-key")),
-      "click [data-act=again]": (e, t, c) => { c.state.sent = null; c.set({ value: "" }); c.refresh(); c.$(".lr-tr-sum input").focus(); },
+      "click [data-act=again]": (e, t, c) => { c.state.sent = null; c.set({ value: "" }); c.refresh(); const i = c.$(".lr-tr-sum input"); i.focus(); i.select(); requestAnimationFrame(() => i.select()); },
       "input .lr-tr-sum input": (e, t, c) => { e.stopPropagation(); let v = t.value.replace(/[^\d.]/g, "").replace(/^0+(?=\d)/, ""); const i = v.indexOf("."); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, "").slice(0, places(c.p.currency)); c.state.put(v.slice(0, 12)); },
       "change .lr-tr-sum input": (e) => e.stopPropagation(), "focusin .lr-tr-sum input": (e, t) => requestAnimationFrame(() => t.setSelectionRange(99, 99)),
     },
