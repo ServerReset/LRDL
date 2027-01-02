@@ -1,5 +1,7 @@
 # v8 - the port report
 
+> **Deprecated.** Build with v10: see [V10.md](V10.md).
+
 Generated from the v5/v6 and v8 stylesheets. A class counts as carried when v8 has it by name,
 carries its family (e.g. `car-nav` under the `carousel` block), or it maps to a known v8 equivalent.
 

@@ -11,41 +11,27 @@ source and **not licensed for cloning or reuse** — see [`LICENSE`](LICENSE).
 ## How the sites consume it
 
 The Pi keeps a local checkout at **`/share/projects/LRDL`**. nginx serves it at
-**`https://lordreset.duckdns.org/lrdl/*`**. Every site just links it:
+**`https://lordreset.duckdns.org/lrdl/*`**. A page imports one script:
 
 ```html
-<link rel="stylesheet" href="/lrdl/v9/lrdl.css">
-<script type="module" src="/lrdl/v9/lrdl.js"></script>
+<script src="/lrdl/v10/lrdl.js"></script>
 ```
 
-### v9 - Paperback (the current clean break)
-
-**v9 is the current layer**: the Bloo paper look, one line per element, and a
-horizontal-only floating bar (top or bottom, no side rail). It is a clean
-break, not an increment.
+Then each component is one line:
 
 ```html
-<link rel="stylesheet" href="/lrdl/v9/lrdl.css">
-<script type="module" src="/lrdl/v9/lrdl.js"></script>
+<lr-bar brand="My app"></lr-bar>
+<lr-stats items="Users|12.4k|+8%; Uptime|99.9%"></lr-stats>
 ```
 
-Read [`docs/V9.md`](V9.md) for the page language, the 346-block library, the
-bar and the palette. The v5/v6 material below stays as the historical reference.
+**v10 is the only version to build with.** Read [`docs/V10.md`](docs/V10.md).
+Live examples: `public/v10/index.html` (every component) and
+`public/v10/apps/` (whole apps, including the owner's sites).
 
-That is the whole import: `lrdl.css` pulls in the design system (fonts,
-tokens, base, layout, components, dock) plus the v5 glue, and `lrdl.js` loads
-the runtime (`ui.js`, `reflow.js`, `dock.js`) and the v5 component tags.
-[`docs/V5.md`](docs/V5.md) is the page-making guide.
+### Deprecated
 
-Then compose with the factory (or the CSS classes directly):
-
-```js
-const UI = window.DS.UI;
-UI.button({ label: "Go", act: "go" });
-UI.section({ kicker: "Work", title: "Things that got out." });
-UI.workCard({ num: "01", title: "Bloo", body: "…", links: [...] });
-UI.select({ … }); UI.slider({ … }); UI.fold({ … }); UI.segmented({ … });
-```
+Older layers still load so nothing already deployed breaks, but they get no
+fixes and no new work. See [`DEPRECATED.md`](DEPRECATED.md).
 
 ## Sync: local ⇄ GitHub
 

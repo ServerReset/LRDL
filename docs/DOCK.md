@@ -1,5 +1,7 @@
 # Dock — the requirements
 
+> **Deprecated.** Build with v10: see [V10.md](V10.md).
+
 The single, current list of what the dock must do. Superseded ideas are not
 included; where a requirement replaced an earlier one, only the replacement is
 listed.

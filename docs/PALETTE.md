@@ -1,5 +1,7 @@
 # One palette, every site
 
+> **Deprecated.** Build with v10: see [V10.md](V10.md).
+
 LRDL keeps colour in three layers. A site only ever edits **layer 1**.
 
 ```
