@@ -311,6 +311,24 @@ section id="game" nav="Game Kit" title="Game & party kit (from just one!)" lead=
         btn text="Play just one! →" href="./just1.html" kind="chunky" tone="mint"
   clue-wall items="Ada:Galaxy|Ben:Orbit|Cy:Galaxy|Dee:Moon|Eli:Rings"
 
+section id="flows" nav="Flows" title="Wild flair & full product flows" lead="Giant expanding pop-up type, stretched accordion letters, dual ribbons, split-flap tickers, 3D payment screens, multi-step checkout, ride-share booking, reservations, onboarding, boarding passes, audio player, and live chat."
+  grid cols="2"
+    pop-word items="BOOM!|POP!|WHOA!|ZOOM!" tone="sun"
+    accordion-text text="STRETCH ME" tone="mint"
+  marquee-stack
+  flip-ticker label="LRDL v9 is" items="SHIP FAST|60FPS|ZERO BUILD|ALL AA|BIG FLAIR"
+  payment-screen amount="$49.00"
+  grid cols="2"
+    checkout-flow
+    onboarding-flow
+  rideshare-book
+  grid cols="2"
+    booking-flow
+    flight-pass from="SJC" to="NRT" gate="B14" flight="LR-901" seat="12A" code="LRDL7X"
+  grid cols="2"
+    music-player
+    chat-flow
+
 section id="architecture" nav="Architecture" title="Layered architecture" lead="Shared backend engines below, thin declarative wrappers above."
   timeline items="engine.js|DS.resize, DS.text, DS.fx, DS.interact & auto-GC;backend.js|DS.store, DS.control, DS.guard, DS.theme & mount;scaffold.js|DS.schema, DS.bus, DS.scheduler, DS.errors, DS.a11y & DS.form;components*.js|50+ thin declarative component wrappers"
 

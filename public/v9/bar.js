@@ -19,7 +19,7 @@ const escBar = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const escRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WPM = 220;
 const WIDE = "(min-width: 720px)";
-const BAR_VERSION = "10.21.0";
+const BAR_VERSION = "10.22.0";
 window.LRDL_VERSION = BAR_VERSION;
 
 const ICONS = {
@@ -36,7 +36,8 @@ ICONS.more = svg("M5 12h.01M12 12h.01M19 12h.01");
 const GLYPHS = [
   [/flair|spark|shine|star|energy|bold/i, svg("M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z")],
   [/slider|range|dial|knob|tune|adjust/i, svg("M4 7h10m4 0h2M16 5v4M4 17h4m4 0h8M10 15v4M4 12h16")],
-  [/workflow|flow|pipe|ops|branch|step/i, svg("M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6 9v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M12 14v1")],
+  [/\bflows?\b|checkout|pay|commerce|book/i, svg("M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0")],
+  [/workflow|pipe|ops|branch|step/i, svg("M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6 9v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M12 14v1")],
   [/game\s*kit|party/i, svg("M6 12h4m-2-2v4m7-2h.01M17 10h.01M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-2.5l-2-2h-5l-2 2H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3Z")],
   [/fun\s*lab|\blab\b|play|exper|toy|game|confetti/i, svg("M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M8.5 15h7")],
   [/extra\s*kit|bonus|addon|plus/i, svg("M12 5v14M5 12h14")],

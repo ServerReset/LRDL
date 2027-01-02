@@ -167,16 +167,20 @@ const check = (ok, label, detail) => {
 
         if (w === 390 || w === 1280) {
           if (pg.name === "index" && w === 1280) {
-            await cdp.evalJs(`document.getElementById("game")?.scrollIntoView({ behavior: "instant", block: "start" }); true`);
+            await cdp.evalJs(`document.getElementById("flows")?.scrollIntoView({ behavior: "instant", block: "start" }); true`);
             await sleep(250);
-            await cdp.shot("index-game-desktop");
+            await cdp.shot("index-flows-desktop");
+            await cdp.evalJs(`document.querySelector("[data-pay-screen]")?.scrollIntoView({ behavior: "instant", block: "start" }); true`);
+            await sleep(200);
+            await cdp.shot("index-pay-desktop");
+            await cdp.evalJs(`document.querySelector("[data-ride]")?.scrollIntoView({ behavior: "instant", block: "start" }); true`);
+            await sleep(200);
+            await cdp.shot("index-ride-desktop");
             await cdp.evalJs(`window.scrollTo(0, 0); true`);
           } else if (pg.name === "index" && w === 390) {
-            await cdp.evalJs(`document.getElementById("workflow")?.scrollIntoView({ behavior: "instant", block: "start" }); true`);
+            await cdp.evalJs(`document.getElementById("flows")?.scrollIntoView({ behavior: "instant", block: "start" }); true`);
             await sleep(250);
-            await cdp.shot("index-workflow-phone");
-          } else if (pg.name === "just1" || pg.name === "services" || (pg.name === "lordreset" && w === 390)) {
-            await cdp.shot(`${pg.name}-${w === 390 ? "phone" : "desktop"}`);
+            await cdp.shot("index-flows-phone");
           }
         }
       }
